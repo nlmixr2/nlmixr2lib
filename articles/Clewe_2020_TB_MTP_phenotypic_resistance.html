@@ -313,11 +313,11 @@ F, S, N)</td>
 <p>Medians of the supplementary datasets S6-S8 (log10 counts per mL),
 used below to check the packaged models. MPN observations, which count
 the total F + S + N bacteria, are labelled
-<code>log_total_bacteria</code>; CFU observations
+<code>log_bacteria_total</code>; CFU observations
 <code>log_cfu</code>.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">obs_ng</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">time</span>, <span class="op">~</span><span class="va">log_cfu</span>, <span class="op">~</span><span class="va">log_total_bacteria</span>,</span>
+<span>  <span class="op">~</span><span class="va">time</span>, <span class="op">~</span><span class="va">log_cfu</span>, <span class="op">~</span><span class="va">log_bacteria_total</span>,</span>
 <span>  <span class="fl">0</span>, <span class="fl">4.01</span>, <span class="cn">NA</span>,</span>
 <span>  <span class="fl">4</span>, <span class="fl">5.07</span>, <span class="cn">NA</span>,</span>
 <span>  <span class="fl">7</span>, <span class="fl">6.83</span>, <span class="cn">NA</span>,</span>
@@ -331,14 +331,14 @@ the total F + S + N bacteria, are labelled
 <span>  <span class="fl">200</span>, <span class="fl">6.14</span>, <span class="fl">8.20</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">obs_rif</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">conc</span>, <span class="op">~</span><span class="va">log_cfu</span>, <span class="op">~</span><span class="va">log_total_bacteria</span>,</span>
+<span>  <span class="op">~</span><span class="va">conc</span>, <span class="op">~</span><span class="va">log_cfu</span>, <span class="op">~</span><span class="va">log_bacteria_total</span>,</span>
 <span>  <span class="fl">0</span>, <span class="fl">5.60</span>, <span class="fl">8.42</span>,</span>
 <span>  <span class="fl">12.5</span>, <span class="fl">3.78</span>, <span class="fl">6.42</span>,</span>
 <span>  <span class="fl">25</span>, <span class="fl">2.86</span>, <span class="fl">5.31</span>,</span>
 <span>  <span class="fl">50</span>, <span class="fl">2.08</span>, <span class="fl">4.59</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">obs_mouse</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">time</span>, <span class="op">~</span><span class="va">log_cfu</span>, <span class="op">~</span><span class="va">log_total_bacteria</span>,</span>
+<span>  <span class="op">~</span><span class="va">time</span>, <span class="op">~</span><span class="va">log_cfu</span>, <span class="op">~</span><span class="va">log_bacteria_total</span>,</span>
 <span>  <span class="fl">0</span>, <span class="fl">4.34</span>, <span class="cn">NA</span>,</span>
 <span>  <span class="fl">14</span>, <span class="fl">6.79</span>, <span class="fl">7.46</span>,</span>
 <span>  <span class="fl">28</span>, <span class="fl">7.41</span>, <span class="cn">NA</span>,</span>
@@ -355,7 +355,7 @@ the total F + S + N bacteria, are labelled
 <p>The models have no dosing events. Observation rows sit on the
 <code>fbugs</code> state with <code>dvid = 1</code> (the first endpoint,
 <code>log_cfu</code>); both <code>log_cfu</code> and
-<code>log_total_bacteria</code> are returned as columns at every
+<code>log_bacteria_total</code> are returned as columns at every
 row.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">solve_typical</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">mod</span>, <span class="va">times</span>, <span class="va">conc</span> <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">{</span></span>
@@ -370,20 +370,20 @@ row.</p>
 <span>  <span class="va">out</span><span class="op">$</span><span class="va">fraction_n</span> <span class="op">&lt;-</span> <span class="va">out</span><span class="op">$</span><span class="va">nbugs</span> <span class="op">/</span> <span class="op">(</span><span class="va">out</span><span class="op">$</span><span class="va">fbugs</span> <span class="op">+</span> <span class="va">out</span><span class="op">$</span><span class="va">sbugs</span> <span class="op">+</span> <span class="va">out</span><span class="op">$</span><span class="va">nbugs</span><span class="op">)</span></span>
 <span>  <span class="va">out</span></span>
 <span><span class="op">}</span></span>
-<span><span class="va">to_log10</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="va">d</span>, <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">log_cfu</span>, <span class="va">log_total_bacteria</span><span class="op">)</span>, <span class="op">~</span> <span class="va">.x</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">to_log10</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="va">d</span>, <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">log_cfu</span>, <span class="va">log_bacteria_total</span><span class="op">)</span>, <span class="op">~</span> <span class="va">.x</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="in-vitro-natural-growth-figure-2">In vitro natural growth (Figure 2)<a class="anchor" aria-label="anchor" href="#in-vitro-natural-growth-figure-2"></a>
 </h3>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim_ng</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">mod_ng</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">200</span>, by <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">to_log10</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalf0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_fbugs'</span></span>
 <span><span class="va">obs_long</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">d</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">log_cfu</span>, <span class="va">log_total_bacteria</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"assay"</span>, values_to <span class="op">=</span> <span class="st">"value"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">log_cfu</span>, <span class="va">log_bacteria_total</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"assay"</span>, values_to <span class="op">=</span> <span class="st">"value"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">value</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span></span>
-<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="va">sim_ng</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">log_cfu</span>, <span class="va">log_total_bacteria</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"assay"</span><span class="op">)</span>,</span>
+<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="va">sim_ng</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">log_cfu</span>, <span class="va">log_bacteria_total</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"assay"</span><span class="op">)</span>,</span>
 <span>  <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">value</span>, colour <span class="op">=</span> <span class="va">assay</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -409,7 +409,7 @@ row.</p>
 <span><span class="co">#&gt; No omega parameters in the model</span></span>
 <span><span class="va">end_rif</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">sim_rif</span>, <span class="va">time</span> <span class="op">==</span> <span class="fl">105</span><span class="op">)</span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span></span>
-<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="va">end_rif</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">log_cfu</span>, <span class="va">log_total_bacteria</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"assay"</span><span class="op">)</span>,</span>
+<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="va">end_rif</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">log_cfu</span>, <span class="va">log_bacteria_total</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"assay"</span><span class="op">)</span>,</span>
 <span>  <span class="fu">aes</span><span class="op">(</span><span class="va">conc</span>, <span class="va">value</span>, colour <span class="op">=</span> <span class="va">assay</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -423,7 +423,7 @@ row.</p>
 <p><img src="Clewe_2020_TB_MTP_phenotypic_resistance_files/figure-html/fig3-1.png" class="r-plt" alt="" width="672"></p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ggplot</span><span class="op">(</span></span>
-<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">sim_rif</span>, <span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">95</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">log_cfu</span>, <span class="va">log_total_bacteria</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"assay"</span><span class="op">)</span>,</span>
+<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">sim_rif</span>, <span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">95</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">log_cfu</span>, <span class="va">log_bacteria_total</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"assay"</span><span class="op">)</span>,</span>
 <span>  <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">value</span>, colour <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">conc</span><span class="op">)</span>, linetype <span class="op">=</span> <span class="va">assay</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -441,7 +441,7 @@ row.</p>
 <code class="sourceCode R"><span><span class="va">sim_mouse</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">mod_mouse</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">98</span>, by <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">to_log10</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: No omega parameters in the model</span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span></span>
-<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="va">sim_mouse</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">log_cfu</span>, <span class="va">log_total_bacteria</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"assay"</span><span class="op">)</span>,</span>
+<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="va">sim_mouse</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">log_cfu</span>, <span class="va">log_bacteria_total</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"assay"</span><span class="op">)</span>,</span>
 <span>  <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">value</span>, colour <span class="op">=</span> <span class="va">assay</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -467,7 +467,7 @@ the observed medians.</p>
 <span><span class="va">sim_vpc</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_mouse</span>, <span class="va">ev_vpc</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">vpc_sum</span> <span class="op">&lt;-</span> <span class="va">sim_vpc</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>assay <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">CMT</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">CMT</span><span class="op">)</span>, <span class="st">"log_cfu"</span>, <span class="st">"log_total_bacteria"</span><span class="op">)</span>, value <span class="op">=</span> <span class="va">sim</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>assay <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">CMT</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">CMT</span><span class="op">)</span>, <span class="st">"log_cfu"</span>, <span class="st">"log_bacteria_total"</span><span class="op">)</span>, value <span class="op">=</span> <span class="va">sim</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">assay</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
 <span>    lo <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">value</span>, <span class="fl">0.05</span><span class="op">)</span>, med <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">value</span><span class="op">)</span>, hi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">value</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
@@ -495,10 +495,10 @@ confirm the paper’s main finding about the persister fraction.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pred_at</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">sim</span>, <span class="va">obs</span>, <span class="va">key</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">obs</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">log_cfu</span>, <span class="va">log_total_bacteria</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"assay"</span>, values_to <span class="op">=</span> <span class="st">"observed"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">log_cfu</span>, <span class="va">log_bacteria_total</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"assay"</span>, values_to <span class="op">=</span> <span class="st">"observed"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">observed</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span></span>
-<span>      <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="va">sim</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">log_cfu</span>, <span class="va">log_total_bacteria</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"assay"</span>, values_to <span class="op">=</span> <span class="st">"predicted"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>      <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="va">sim</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">log_cfu</span>, <span class="va">log_bacteria_total</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"assay"</span>, values_to <span class="op">=</span> <span class="st">"predicted"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>        <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyselect.r-lib.org/reference/all_of.html" class="external-link">all_of</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">key</span>, <span class="st">"assay"</span>, <span class="st">"predicted"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>      by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">key</span>, <span class="st">"assay"</span><span class="op">)</span></span>
 <span>    <span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -539,45 +539,45 @@ confirm the paper’s main finding about the persister fraction.</p>
 <tbody>
 <tr class="odd">
 <td align="left">in vitro natural growth</td>
+<td align="left">log_bacteria_total</td>
+<td align="right">8</td>
+<td align="right">0.18</td>
+<td align="right">0.20</td>
+</tr>
+<tr class="even">
+<td align="left">in vitro natural growth</td>
 <td align="left">log_cfu</td>
 <td align="right">11</td>
 <td align="right">0.08</td>
 <td align="right">0.37</td>
 </tr>
-<tr class="even">
-<td align="left">in vitro natural growth</td>
-<td align="left">log_total_bacteria</td>
-<td align="right">8</td>
-<td align="right">0.18</td>
-<td align="right">0.20</td>
-</tr>
 <tr class="odd">
+<td align="left">in vitro rifampicin</td>
+<td align="left">log_bacteria_total</td>
+<td align="right">4</td>
+<td align="right">0.14</td>
+<td align="right">0.76</td>
+</tr>
+<tr class="even">
 <td align="left">in vitro rifampicin</td>
 <td align="left">log_cfu</td>
 <td align="right">4</td>
 <td align="right">0.03</td>
 <td align="right">0.09</td>
 </tr>
-<tr class="even">
-<td align="left">in vitro rifampicin</td>
-<td align="left">log_total_bacteria</td>
-<td align="right">4</td>
-<td align="right">0.14</td>
-<td align="right">0.76</td>
-</tr>
 <tr class="odd">
+<td align="left">mouse</td>
+<td align="left">log_bacteria_total</td>
+<td align="right">4</td>
+<td align="right">0.10</td>
+<td align="right">0.12</td>
+</tr>
+<tr class="even">
 <td align="left">mouse</td>
 <td align="left">log_cfu</td>
 <td align="right">8</td>
 <td align="right">0.02</td>
 <td align="right">0.05</td>
-</tr>
-<tr class="even">
-<td align="left">mouse</td>
-<td align="left">log_total_bacteria</td>
-<td align="right">4</td>
-<td align="right">0.10</td>
-<td align="right">0.12</td>
 </tr>
 </tbody>
 </table>
@@ -687,15 +687,15 @@ prints 41.8 under the CFU column and the S1 NMcode reports SIGMA =
 <strong>Shared residual error.</strong> Each source model has a
 single additive log-scale residual (<code>EPS(1)</code>) for both
 assays. nlmixr2 requires one residual parameter per endpoint, so
-<code>addSd_log_cfu</code> and <code>addSd_log_total_bacteria</code>
+<code>addSd_log_cfu</code> and <code>addSd_log_bacteria_total</code>
 carry the same value. A re-fit of these models would estimate them
 separately unless they are tied.</li>
 <li>
 <strong>F0 variability.</strong> The in vitro natural-growth code
 applies the Clewe 2016 F0 variance (22.37, log scale) to the CFU
-cultures only; the packaged model applies <code>etalf0</code> to every
-simulated culture. The other two models have OMEGA 0 on F0 and therefore
-no random effects.</li>
+cultures only; the packaged model applies <code>etalrbase_fbugs</code>
+to every simulated culture. The other two models have OMEGA 0 on F0 and
+therefore no random effects.</li>
 <li>
 <strong>Rifampicin input.</strong> The S2 NMcode places rifampicin
 in a fourth compartment dosed with the medium concentration at day 100

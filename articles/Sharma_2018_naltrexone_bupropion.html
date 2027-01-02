@@ -182,8 +182,8 @@ as 2.7 kg/year for the type-2 diabetic obese subpopulation);</li>
 loss <code>kout</code>, with the loss rate transiently stimulated by
 lifestyle intervention (LSI) via an inverse-Bateman function bounded by
 a maximal fractional increase <code>DSTIM</code> (race-stratified) and
-shaped by an onset rate <code>krel</code> and dissipation rate
-<code>kde</code>;</li>
+shaped by an onset rate <code>konset_lsi</code> and dissipation rate
+<code>k_loss_lsi</code>;</li>
 </ul>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><msub><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">W</mi></mrow><mrow><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">g</mi></mrow><mo>,</mo><mn>1</mn></mrow></msub></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><msub><mi>k</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>−</mo><msub><mi>k</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">W</mi></mrow><mrow><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">g</mi></mrow><mo>,</mo><mn>1</mn></mrow></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mrow><mi mathvariant="normal">D</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">T</mi><mi mathvariant="normal">I</mi><mi mathvariant="normal">M</mi></mrow><mo>⋅</mo><mstyle displaystyle="false"><mfrac><msub><mi>k</mi><mrow><mi>d</mi><mi>e</mi></mrow></msub><mrow><msub><mi>k</mi><mrow><mi>d</mi><mi>e</mi></mrow></msub><mo>−</mo><msub><mi>k</mi><mrow><mi>r</mi><mi>e</mi><mi>l</mi></mrow></msub></mrow></mfrac></mstyle><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msup><mi>e</mi><mrow><mi>−</mi><msub><mi>k</mi><mrow><mi>r</mi><mi>e</mi><mi>l</mi></mrow></msub><mi>t</mi></mrow></msup><mo>−</mo><msup><mi>e</mi><mrow><mi>−</mi><msub><mi>k</mi><mrow><mi>d</mi><mi>e</mi></mrow></msub><mi>t</mi></mrow></msup><mo stretchy="false" form="postfix">)</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">)</mo><mspace width="1.0em"></mspace><mtext mathvariant="normal">(Sharma 2018 Eq. 3)</mtext></mrow><annotation encoding="application/x-tex">\frac{d\mathrm{BW}_{\mathrm{prog},1}}{dt} = k_{\mathrm{in}} - k_{\mathrm{out}}\, \mathrm{BW}_{\mathrm{prog},1}\Bigl(1 + \mathrm{DSTIM} \cdot \tfrac{k_{de}}{k_{de} - k_{rel}}\, (e^{-k_{rel} t} - e^{-k_{de} t})\Bigr) \quad \text{(Sharma 2018 Eq. 3)}</annotation></semantics></math></p>
 <ul>
@@ -205,9 +205,9 @@ mellitus (DIS_DIAB)</strong> as a fixed covariate on <code>Emax</code>,
 Asian merged as the reference because of the small Asian subgroup, n =
 49; Black and a paper-pooled “Other” category as separate indicators).
 Inter-individual variability is on all parameters except
-<code>kde</code> and <code>kpro</code> (per Sharma 2018 Results: “no IIV
-was tested statistically significant on these parameters”). Residual
-error is additive on body weight (1.35 kg).</p>
+<code>k_loss_lsi</code> and <code>kpro</code> (per Sharma 2018 Results:
+“no IIV was tested statistically significant on these parameters”).
+Residual error is additive on body weight (1.35 kg).</p>
 <p>The nlmixr2lib encoding is in
 <code>inst/modeldb/specificDrugs/Sharma_2018_naltrexone_bupropion.R</code>.</p>
 </div>
@@ -290,14 +290,14 @@ Pharmacodynamic Model”</td>
 </tr>
 <tr class="even">
 <td>
-<code>lkrel</code> -&gt; <code>krel</code>
+<code>lkonset_lsi</code> -&gt; <code>konset_lsi</code>
 </td>
 <td>0.0344 (1/week)</td>
 <td>Sharma 2018 Table 2 DTPD column</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lkde</code> -&gt; <code>kde</code>
+<code>lk_loss_lsi</code> -&gt; <code>k_loss_lsi</code>
 </td>
 <td>0.0792 (1/week)</td>
 <td>Sharma 2018 Table 2 DTPD column</td>
@@ -395,7 +395,7 @@ nondiabetic 98.4</td>
 <td>Sharma 2018 Table 2 DTPD IIV column “kout 3.8%”</td>
 </tr>
 <tr class="even">
-<td><code>etalkrel</code></td>
+<td><code>etalkonset_lsi</code></td>
 <td>log(1.77^2 + 1) = 1.41908 (CV 177%)</td>
 <td>Sharma 2018 Table 2 DTPD IIV column “krel 177%”</td>
 </tr>
@@ -649,7 +649,7 @@ reference, 18.5% Black, 3.3% Other).</p>
 <span>  keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cohort"</span>, <span class="st">"DIS_DIAB"</span>, <span class="st">"RACE_BLACK"</span>, <span class="st">"RACE_OTHER"</span>, <span class="st">"treated"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkout', 'etalkrel', 'etaldstim', 'etalemax', 'etalet50', 'etaled50_nal', 'etaled50_bup', 'etalbw0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkout', 'etalkonset_lsi', 'etaldstim', 'etalemax', 'etalet50', 'etaled50_nal', 'etaled50_bup', 'etalbw0'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -686,7 +686,7 @@ typical-value trajectory uses a single representative race indicator
 <span>    diab      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">DIS_DIAB</span> <span class="op">==</span> <span class="fl">1L</span>, <span class="st">"DIS_DIAB obese"</span>, <span class="st">"nondiabetic obese"</span><span class="op">)</span>,</span>
 <span>                       levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"nondiabetic obese"</span>, <span class="st">"DIS_DIAB obese"</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkout', 'etalkrel', 'etaldstim', 'etalemax', 'etalet50', 'etaled50_nal', 'etaled50_bup', 'etalbw0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkout', 'etalkonset_lsi', 'etaldstim', 'etalemax', 'etalet50', 'etaled50_nal', 'etaled50_bup', 'etalbw0'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">fig3</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">pct_change</span>, colour <span class="op">=</span> <span class="va">diab</span>, linetype <span class="op">=</span> <span class="va">treatment</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -876,9 +876,10 @@ with the factor <code>365.25/7 = 52.1786 weeks/year</code>.</li>
 <li>
 <strong><code>ET50</code> unit reconciliation.</strong> Sharma 2018
 Table 2 prints the heading “T50 (week-1)” mechanically for the
-<code>T50</code> row alongside <code>kout</code>, <code>krel</code>, and
-<code>kde</code> (which are genuinely 1/week). In Eq. 4 the parameter
-enters as <code>t / (t + ET50)</code> with <code>t</code> in weeks, so
+<code>T50</code> row alongside <code>kout</code>,
+<code>konset_lsi</code>, and <code>k_loss_lsi</code> (which are
+genuinely 1/week). In Eq. 4 the parameter enters as
+<code>t / (t + ET50)</code> with <code>t</code> in weeks, so
 <code>ET50</code> has units of weeks (not 1/week); the file labels it
 accordingly.</li>
 <li>
@@ -904,12 +905,13 @@ for subjects without DIS_DIAB”; the diabetic <code>kpro</code> value of
 <code>cov_t2dm_kpro</code> multiplicative shift, which is <em>not</em>
 wrapped in <code>fixed()</code>.</li>
 <li>
-<strong><code>kde</code> and <code>kpro</code> have no IIV.</strong>
-Per Sharma 2018 Results “Population Dose- and Time-Dependent
-Pharmacodynamic Model”: “IIV was added exponentially on all final model
-parameter estimates except on kde and kpro because no IIV was tested
-statistically significant on these parameters.” Accordingly the packaged
-file has no <code>etalkde</code> or <code>etalkpro</code> terms.</li>
+<strong><code>k_loss_lsi</code> and <code>kpro</code> have no
+IIV.</strong> Per Sharma 2018 Results “Population Dose- and
+Time-Dependent Pharmacodynamic Model”: “IIV was added exponentially on
+all final model parameter estimates except on kde and kpro because no
+IIV was tested statistically significant on these parameters.”
+Accordingly the packaged file has no <code>etalkde</code> or
+<code>etalkpro</code> terms.</li>
 <li>
 <strong><code>units$concentration = "kg"</code>.</strong> Deliberate
 non-PK-output encoding: the single-output <code>Cc</code> here is the

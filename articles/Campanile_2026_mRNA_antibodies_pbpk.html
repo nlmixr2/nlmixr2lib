@@ -378,7 +378,7 @@ printed in Tables 1–3 and Table S1).</p>
 </tr>
 <tr class="odd">
 <td>
-<code>iadj</code> (unitless)</td>
+<code>sf_v_interstitial</code> (unitless)</td>
 <td>1 (fixed)</td>
 <td>1 (fixed)</td>
 <td>0.5</td>
@@ -432,7 +432,7 @@ printed in Tables 1–3 and Table S1).</p>
 </tr>
 <tr class="even">
 <td>
-<code>fr_escape</code> (fraction)</td>
+<code>f_endosomal_escape</code> (fraction)</td>
 <td>0.02 (fixed)</td>
 <td>0.02 (fixed)</td>
 <td>0.02 (fixed)</td>
@@ -462,7 +462,7 @@ printed in Tables 1–3 and Table S1).</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lkrec</code> (1/h)</td>
+<code>lk_recycling_fcrn</code> (1/h)</td>
 <td>–</td>
 <td>–</td>
 <td>–</td>
@@ -796,8 +796,8 @@ in every organ of the FcRn-binding IgG models.</li>
 <span><span class="co"># 2. Endosomal FcRn conservation in pembrolizumab and trastuzumab</span></span>
 <span><span class="va">check_fcrn_conservation</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">mod</span>, <span class="va">mw_kda</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">solve_single</span><span class="op">(</span><span class="va">mod</span>, <span class="st">"plasma"</span>, <span class="fu">dose_ug</span><span class="op">(</span><span class="fl">10</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">24</span>, <span class="fl">168</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">fcrn_init_li</span> <span class="op">&lt;-</span> <span class="va">s</span><span class="op">$</span><span class="va">fr_liver</span><span class="op">[</span><span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">0</span><span class="op">]</span></span>
-<span>  <span class="va">fcrn_tot_li</span> <span class="op">&lt;-</span> <span class="va">s</span><span class="op">$</span><span class="va">fr_liver</span> <span class="op">+</span> <span class="va">s</span><span class="op">$</span><span class="va">eb_liver</span> <span class="op">*</span> <span class="fl">1000.0</span> <span class="op">/</span> <span class="va">mw_kda</span></span>
+<span>  <span class="va">fcrn_init_li</span> <span class="op">&lt;-</span> <span class="va">s</span><span class="op">$</span><span class="va">liver_fcrn_unbound</span><span class="op">[</span><span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">0</span><span class="op">]</span></span>
+<span>  <span class="va">fcrn_tot_li</span> <span class="op">&lt;-</span> <span class="va">s</span><span class="op">$</span><span class="va">liver_fcrn_unbound</span> <span class="op">+</span> <span class="va">s</span><span class="op">$</span><span class="va">liver_endosome_bound</span> <span class="op">*</span> <span class="fl">1000.0</span> <span class="op">/</span> <span class="va">mw_kda</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">fcrn_tot_li</span> <span class="op">/</span> <span class="va">fcrn_init_li</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">err_pembro</span> <span class="op">&lt;-</span> <span class="fu">check_fcrn_conservation</span><span class="op">(</span><span class="va">mods</span><span class="op">[[</span><span class="st">"Campanile_2026_pembrolizumab_mouse_pbpk"</span><span class="op">]</span><span class="op">]</span>, <span class="fl">146.195918</span><span class="op">)</span></span>

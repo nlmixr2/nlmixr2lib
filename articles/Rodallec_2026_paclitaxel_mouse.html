@@ -271,14 +271,15 @@ logit-normal, then set to 36%</td>
 </tr>
 <tr class="even">
 <td>
-<code>lgamma</code> (<code>gamma</code>)</td>
+<code>llog_capacity_ratio</code>
+(<code>log_capacity_ratio</code>)</td>
 <td>
 <code>log(7.17)</code> (RSE 5.25%)</td>
 <td>Table S2 (identical in Table S1)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lbeta</code> (<code>beta</code>)</td>
+<code>lkdecay_growth</code> (<code>kdecay_growth</code>)</td>
 <td>
 <code>log(0.0013)</code> 1/h (RSE 10.3%)</td>
 <td>Table S2 (identical in Table S1)</td>
@@ -337,7 +338,7 @@ logit-normal, then set to 36%</td>
 </tr>
 <tr class="odd">
 <td>
-<code>etalbeta</code> (<code>Omega_beta</code>)</td>
+<code>etalkdecay_growth</code> (<code>Omega_beta</code>)</td>
 <td>
 <code>0.0196</code> (<code>0.14^2</code>, RSE 24.5%)</td>
 <td>Table S2 (Monolix log-normal SD)</td>
@@ -558,9 +559,10 @@ index while dose rows target <code>cmt = "central"</code> (IV Ptx) or
 <p>All solves pass <code>covsInterpolation = "locf"</code> explicitly
 and carry group labels via <code>keep = "treatment"</code>. Stochastic
 cohorts exercise full inter-animal variability (<code>etalvc</code>,
-<code>etalk12</code>, <code>etalka</code>, <code>etalbeta</code>,
-<code>etalemax1</code>); typical-value profiles use
-<code><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">rxode2::zeroRe()</a></code> for deterministic closed-form checks.</p>
+<code>etalk12</code>, <code>etalka</code>,
+<code>etalkdecay_growth</code>, <code>etalemax1</code>); typical-value
+profiles use <code><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">rxode2::zeroRe()</a></code> for deterministic closed-form
+checks.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim_pk</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="va">mod</span>, events <span class="op">=</span> <span class="va">ev_pk</span>, keep <span class="op">=</span> <span class="st">"treatment"</span>, covsInterpolation <span class="op">=</span> <span class="st">"locf"</span></span>
@@ -572,7 +574,7 @@ cohorts exercise full inter-animal variability (<code>etalvc</code>,
 <span>  <span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">ev_pk_typ</span>, keep <span class="op">=</span> <span class="st">"treatment"</span>,</span>
 <span>  covsInterpolation <span class="op">=</span> <span class="st">"locf"</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalk12', 'etalka', 'etalbeta', 'etalemax1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalk12', 'etalka', 'etalkdecay_growth', 'etalemax1'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">sim_fig4</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
@@ -593,7 +595,7 @@ cohorts exercise full inter-animal variability (<code>etalvc</code>,
 <span>  <span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">ev_fig5_pd_typ</span>, keep <span class="op">=</span> <span class="st">"treatment"</span>,</span>
 <span>  covsInterpolation <span class="op">=</span> <span class="st">"locf"</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalk12', 'etalka', 'etalbeta', 'etalemax1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalk12', 'etalka', 'etalkdecay_growth', 'etalemax1'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="co"># Guard against numerical failure or negative solver overshoot</span></span>
@@ -1042,8 +1044,8 @@ parameters than the estimated random effects tabulated in Tables S1 and
 S2. Following Materials and Methods (Mixed-Effects Statistical Modeling:
 “no random effects, see Table S1”), the packaged model places log-normal
 random effects on <code>V1</code>, <code>k12</code>, <code>kb</code>,
-<code>beta</code>, and <code>Emax1</code> using the Table S2 Monolix
-standard deviations squared to variances.</li>
+<code>kdecay_growth</code>, and <code>Emax1</code> using the Table S2
+Monolix standard deviations squared to variances.</li>
 <li>
 <strong>Unreported PD residual error</strong>: Materials and Methods
 specifies a Monolix Combined 2 residual error model

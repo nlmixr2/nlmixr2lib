@@ -203,12 +203,12 @@ information is in
 measured before DDAVP administration’); Results ‘PK analysis’</td>
 </tr>
 <tr class="odd">
-<td><code>lka_iv</code></td>
+<td><code>lkrel_iv</code></td>
 <td>log(53.1 1/h), fixed</td>
 <td>Table 3 ‘Intravenous Ka’</td>
 </tr>
 <tr class="even">
-<td><code>lka_extravascular</code></td>
+<td><code>lkrel_extravascular</code></td>
 <td>log(2.89 1/h), fixed</td>
 <td>Table 3 ‘Subcutaneous and intranasal Ka’, final model</td>
 </tr>
@@ -1025,8 +1025,8 @@ for a 0/1 indicator.</li>
 <li>
 <strong>Route coding.</strong> IV is the reference (both
 <code>ROUTE_SC</code> and <code>ROUTE_INTRANASAL</code> 0). Both SC and
-intranasal doses use the pooled <code>lka_extravascular</code>; IV uses
-<code>lka_iv</code>.</li>
+intranasal doses use the pooled <code>lkrel_extravascular</code>; IV
+uses <code>lkrel_iv</code>.</li>
 <li>
 <strong>Baseline.</strong> The pre-DDAVP FVIII:C is a covariate
 (<code>FVIIIRECENT</code>) added to the prediction and is constant over

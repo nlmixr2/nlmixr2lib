@@ -235,19 +235,7 @@ the blood-to-plasma ratio <code>Rb</code>; the inter-organ fluxes carry
 <span><span class="co">#&gt;   # concentrations C/Kp back to blood). Parent-to-metabolite conversion is 1:1</span></span>
 <span><span class="co">#&gt;   # on the hepatic-intrinsic-clearance flux (molecular weights 246 vs 248 are</span></span>
 <span><span class="co">#&gt;   # used only for the in silico Kp / Rb estimation, not in the ODEs).</span></span>
-<span><span class="co">#&gt;   paper_specific_parameters &lt;- c(</span></span>
-<span><span class="co">#&gt;     "lclhint",</span></span>
-<span><span class="co">#&gt;     "lclhint_m1",</span></span>
-<span><span class="co">#&gt;     "fup",</span></span>
-<span><span class="co">#&gt;     "kph",</span></span>
-<span><span class="co">#&gt;     "clr",</span></span>
-<span><span class="co">#&gt;     "fup_m1",</span></span>
-<span><span class="co">#&gt;     "rb_m1",</span></span>
-<span><span class="co">#&gt;     "kph_m1",</span></span>
-<span><span class="co">#&gt;     "kpr_m1",</span></span>
-<span><span class="co">#&gt;     "clr_m1",</span></span>
-<span><span class="co">#&gt;     "vh"</span></span>
-<span><span class="co">#&gt;   )</span></span>
+<span><span class="co">#&gt;   paper_specific_parameters &lt;- c("lclhint", "lclhint_m1", "kph_m1", "kpr_m1", "clr_m1")</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   units &lt;- list(time = "h", dosing = "mg", concentration = "ug/mL")</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -333,23 +321,23 @@ the blood-to-plasma ratio <code>Rb</code>; the inter-organ fluxes carry
 <span><span class="co">#&gt;     #      estimated from logP and fu,p using in silico tools, held fixed). ----</span></span>
 <span><span class="co">#&gt;     fafg &lt;- fixed(1)</span></span>
 <span><span class="co">#&gt;     label("Loxoprofen fraction absorbed x intestinal availability Fa*Fg (unitless)") # Table 2 'Fraction absorbed x intestinal availability' = 1</span></span>
-<span><span class="co">#&gt;     fup &lt;- fixed(0.0681)</span></span>
+<span><span class="co">#&gt;     fu_plasma &lt;- fixed(0.0681)</span></span>
 <span><span class="co">#&gt;     label("Loxoprofen plasma unbound fraction fu,p (unitless)") # Table 2 'Plasma unbound fraction' = 0.0681</span></span>
-<span><span class="co">#&gt;     rb &lt;- fixed(0.799)</span></span>
+<span><span class="co">#&gt;     bpr &lt;- fixed(0.799)</span></span>
 <span><span class="co">#&gt;     label("Loxoprofen blood-to-plasma concentration ratio Rb (unitless)") # Table 2 'Blood-plasma concentration ratio' = 0.799</span></span>
-<span><span class="co">#&gt;     kph &lt;- fixed(1.15)</span></span>
+<span><span class="co">#&gt;     kp_liver &lt;- fixed(1.15)</span></span>
 <span><span class="co">#&gt;     label("Loxoprofen liver-to-plasma concentration ratio Kp,h (unitless)") # Table 2 'Liver-plasma concentration ratio' = 1.15</span></span>
 <span><span class="co">#&gt;     # Kp,r (kidney-to-plasma) is not tabulated separately; the simplified model</span></span>
 <span><span class="co">#&gt;     # estimates one in silico tissue:plasma ratio per compound, so the kidney</span></span>
 <span><span class="co">#&gt;     # compartment reuses the reported liver value. See vignette Errata.</span></span>
-<span><span class="co">#&gt;     kpr &lt;- fixed(1.15)</span></span>
+<span><span class="co">#&gt;     kp_kidney &lt;- fixed(1.15)</span></span>
 <span><span class="co">#&gt;     label("Loxoprofen kidney-to-plasma concentration ratio Kp,r; set equal to Kp,h (unitless)") # not tabulated; equals Table 2 'Liver-plasma concentration ratio' 1.15 (single in silico Kp)</span></span>
-<span><span class="co">#&gt;     clr &lt;- fixed(0.10)</span></span>
+<span><span class="co">#&gt;     cl_renal &lt;- fixed(0.10)</span></span>
 <span><span class="co">#&gt;     label("Loxoprofen renal clearance CLr (L/h)") # Table 2 'Renal clearance, L/h' = 0.10</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     fup_m1 &lt;- fixed(0.0559)</span></span>
+<span><span class="co">#&gt;     fu_plasma_m1 &lt;- fixed(0.0559)</span></span>
 <span><span class="co">#&gt;     label("trans-Alcohol metabolite plasma unbound fraction fu,p,m (unitless)") # Table 2 metabolite 'Plasma unbound fraction' = 0.0559</span></span>
-<span><span class="co">#&gt;     rb_m1 &lt;- fixed(0.782)</span></span>
+<span><span class="co">#&gt;     bpr_m1 &lt;- fixed(0.782)</span></span>
 <span><span class="co">#&gt;     label("trans-Alcohol metabolite blood-to-plasma concentration ratio Rb,m (unitless)") # Table 2 metabolite 'Blood-plasma concentration ratio' = 0.782</span></span>
 <span><span class="co">#&gt;     kph_m1 &lt;- fixed(1.49)</span></span>
 <span><span class="co">#&gt;     label("trans-Alcohol metabolite liver-to-plasma concentration ratio Kp,h,m (unitless)") # Table 2 metabolite 'Liver-plasma concentration ratio' = 1.49</span></span>
@@ -361,9 +349,9 @@ the blood-to-plasma ratio <code>Rb</code>; the inter-organ fluxes carry
 <span><span class="co">#&gt;     # ---- Fixed physiological constants (shared organ volumes and blood flows;</span></span>
 <span><span class="co">#&gt;     #      the metabolite liver / kidney compartments reuse the same organ</span></span>
 <span><span class="co">#&gt;     #      volumes). ----</span></span>
-<span><span class="co">#&gt;     vh &lt;- fixed(1.5)</span></span>
+<span><span class="co">#&gt;     v_liver &lt;- fixed(1.5)</span></span>
 <span><span class="co">#&gt;     label("Liver volume Vh (L)") # Methods 'V h and V r are the liver (1.5 L) and kidney (0.28 L) volumes'</span></span>
-<span><span class="co">#&gt;     vr &lt;- fixed(0.28)</span></span>
+<span><span class="co">#&gt;     v_kidney &lt;- fixed(0.28)</span></span>
 <span><span class="co">#&gt;     label("Kidney volume Vr (L)") # Methods 'the liver (1.5 L) and kidney (0.28 L) volumes'</span></span>
 <span><span class="co">#&gt;     q_hepatic &lt;- fixed(96.6)</span></span>
 <span><span class="co">#&gt;     label("Hepatic blood flow Qh (L/h)") # Methods 'Q h /Q r are the blood flow rates ... (96.6 L/h)'</span></span>
@@ -390,12 +378,12 @@ the blood-to-plasma ratio <code>Rb</code>; the inter-organ fluxes carry
 <span><span class="co">#&gt;     # ---- Organ concentrations (state amounts / organ volumes) ----</span></span>
 <span><span class="co">#&gt;     # Systemic states hold a BLOOD concentration; tissue states hold a tissue</span></span>
 <span><span class="co">#&gt;     # concentration whose plasma-referenced value is C/Kp (Eqs 1-7 of Methods).</span></span>
-<span><span class="co">#&gt;     Ch &lt;- liver / vh # loxoprofen liver concentration</span></span>
+<span><span class="co">#&gt;     Ch &lt;- liver / v_liver # loxoprofen liver concentration</span></span>
 <span><span class="co">#&gt;     Cb &lt;- central / vc # loxoprofen systemic blood concentration</span></span>
-<span><span class="co">#&gt;     Cr &lt;- kidney / vr # loxoprofen kidney concentration</span></span>
-<span><span class="co">#&gt;     Ch_m1 &lt;- liver_m1 / vh # metabolite liver concentration</span></span>
+<span><span class="co">#&gt;     Cr &lt;- kidney / v_kidney # loxoprofen kidney concentration</span></span>
+<span><span class="co">#&gt;     Ch_m1 &lt;- liver_m1 / v_liver # metabolite liver concentration</span></span>
 <span><span class="co">#&gt;     Cb_m1 &lt;- central_m1 / vc_m1 # metabolite systemic blood concentration</span></span>
-<span><span class="co">#&gt;     Cr_m1 &lt;- kidney_m1 / vr # metabolite kidney concentration</span></span>
+<span><span class="co">#&gt;     Cr_m1 &lt;- kidney_m1 / v_kidney # metabolite kidney concentration</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # ---- Loxoprofen ODEs (Eqs 1-4) ----</span></span>
 <span><span class="co">#&gt;     # Eq 1: first-order loss of gut amount; dose enters gut scaled by Fa*Fg.</span></span>
@@ -403,29 +391,29 @@ the blood-to-plasma ratio <code>Rb</code>; the inter-organ fluxes carry
 <span><span class="co">#&gt;     f(gut) &lt;- fafg</span></span>
 <span><span class="co">#&gt;     # Eq 2: liver gains absorption and arterial blood, loses venous outflow and</span></span>
 <span><span class="co">#&gt;     # hepatic metabolism (on the unbound, plasma-referenced liver concentration).</span></span>
-<span><span class="co">#&gt;     d/dt(liver) &lt;- ka * gut - q_hepatic * Ch * rb / kph - clhint * (Ch / kph) * fup + q_hepatic * Cb</span></span>
+<span><span class="co">#&gt;     d/dt(liver) &lt;- ka * gut - q_hepatic * Ch * bpr / kp_liver - clhint * (Ch / kp_liver) * fu_plasma + q_hepatic * Cb</span></span>
 <span><span class="co">#&gt;     # Eq 3: systemic blood balance across liver and kidney.</span></span>
-<span><span class="co">#&gt;     d/dt(central) &lt;- -(q_hepatic + q_renal) * Cb + q_hepatic * Ch * rb / kph + q_renal * Cr * rb / kpr</span></span>
+<span><span class="co">#&gt;     d/dt(central) &lt;- -(q_hepatic + q_renal) * Cb + q_hepatic * Ch * bpr / kp_liver + q_renal * Cr * bpr / kp_kidney</span></span>
 <span><span class="co">#&gt;     # Eq 4: kidney gains arterial blood, loses venous outflow and renal clearance.</span></span>
-<span><span class="co">#&gt;     d/dt(kidney) &lt;- q_renal * Cb - q_renal * Cr * rb / kpr - clr * (Cr / kpr) * fup</span></span>
+<span><span class="co">#&gt;     d/dt(kidney) &lt;- q_renal * Cb - q_renal * Cr * bpr / kp_kidney - cl_renal * (Cr / kp_kidney) * fu_plasma</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # ---- trans-Alcohol metabolite ODEs (Eqs 5-7) ----</span></span>
 <span><span class="co">#&gt;     # Eq 5: metabolite liver; formed 1:1 from the loxoprofen hepatic-metabolism</span></span>
 <span><span class="co">#&gt;     # flux and eliminated by the metabolite's own hepatic intrinsic clearance.</span></span>
-<span><span class="co">#&gt;     d/dt(liver_m1) &lt;- q_hepatic * Cb_m1 - q_hepatic * Ch_m1 * rb_m1 / kph_m1 + clhint * (Ch / kph) * fup - clhint_m1 * (Ch_m1 / kph_m1) * fup_m1</span></span>
+<span><span class="co">#&gt;     d/dt(liver_m1) &lt;- q_hepatic * Cb_m1 - q_hepatic * Ch_m1 * bpr_m1 / kph_m1 + clhint * (Ch / kp_liver) * fu_plasma - clhint_m1 * (Ch_m1 / kph_m1) * fu_plasma_m1</span></span>
 <span><span class="co">#&gt;     # Eq 6: metabolite systemic blood balance.</span></span>
-<span><span class="co">#&gt;     d/dt(central_m1) &lt;- -(q_hepatic + q_renal) * Cb_m1 + q_hepatic * Ch_m1 * rb_m1 / kph_m1 + q_renal * Cr_m1 * rb_m1 / kpr_m1</span></span>
+<span><span class="co">#&gt;     d/dt(central_m1) &lt;- -(q_hepatic + q_renal) * Cb_m1 + q_hepatic * Ch_m1 * bpr_m1 / kph_m1 + q_renal * Cr_m1 * bpr_m1 / kpr_m1</span></span>
 <span><span class="co">#&gt;     # Eq 7: metabolite kidney.</span></span>
-<span><span class="co">#&gt;     d/dt(kidney_m1) &lt;- q_renal * Cb_m1 - q_renal * Cr_m1 * rb_m1 / kpr_m1 - clr_m1 * (Cr_m1 / kpr_m1) * fup_m1</span></span>
+<span><span class="co">#&gt;     d/dt(kidney_m1) &lt;- q_renal * Cb_m1 - q_renal * Cr_m1 * bpr_m1 / kpr_m1 - clr_m1 * (Cr_m1 / kpr_m1) * fu_plasma_m1</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # ---- Observations (plasma concentrations = blood concentration / Rb) ----</span></span>
-<span><span class="co">#&gt;     Cc &lt;- Cb / rb # loxoprofen plasma concentration (ug/mL)</span></span>
-<span><span class="co">#&gt;     Cc_m1 &lt;- Cb_m1 / rb_m1 # trans-alcohol metabolite plasma concentration (ug/mL)</span></span>
+<span><span class="co">#&gt;     Cc &lt;- Cb / bpr # loxoprofen plasma concentration (ug/mL)</span></span>
+<span><span class="co">#&gt;     Cc_m1 &lt;- Cb_m1 / bpr_m1 # trans-alcohol metabolite plasma concentration (ug/mL)</span></span>
 <span><span class="co">#&gt;     Cc ~ prop(propSd)</span></span>
 <span><span class="co">#&gt;     Cc_m1 ~ prop(propSd_m1)</span></span>
 <span><span class="co">#&gt;   })</span></span>
 <span><span class="co">#&gt; }</span></span>
-<span><span class="co">#&gt; &lt;environment: 0x564255b01670&gt;</span></span></code></pre></div>
+<span><span class="co">#&gt; &lt;environment: 0x555657809838&gt;</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="population">Population<a class="anchor" aria-label="anchor" href="#population"></a>
@@ -505,43 +493,43 @@ from the Methods paragraph following the equations.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>fup</code> / <code>fup_m1</code>
+<code>fu_plasma</code> / <code>fu_plasma_m1</code>
 </td>
 <td>0.0681 / 0.0559</td>
 <td>Table 2, ‘Plasma unbound fraction’</td>
 </tr>
 <tr class="even">
 <td>
-<code>rb</code> / <code>rb_m1</code>
+<code>bpr</code> / <code>bpr_m1</code>
 </td>
 <td>0.799 / 0.782</td>
 <td>Table 2, ‘Blood-plasma concentration ratio’</td>
 </tr>
 <tr class="odd">
 <td>
-<code>kph</code> / <code>kph_m1</code>
+<code>kp_liver</code> / <code>kph_m1</code>
 </td>
 <td>1.15 / 1.49</td>
 <td>Table 2, ‘Liver-plasma concentration ratio’</td>
 </tr>
 <tr class="even">
 <td>
-<code>kpr</code> / <code>kpr_m1</code>
+<code>kp_kidney</code> / <code>kpr_m1</code>
 </td>
 <td>1.15 / 1.49</td>
-<td>not tabulated; set equal to <code>kph</code> (single in silico Kp,
-see Errata)</td>
+<td>not tabulated; set equal to <code>kp_liver</code> (single in silico
+Kp, see Errata)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>clr</code> / <code>clr_m1</code>
+<code>cl_renal</code> / <code>clr_m1</code>
 </td>
 <td>0.10 / 1.1 L/h</td>
 <td>Table 2, ‘Renal clearance’</td>
 </tr>
 <tr class="even">
 <td>
-<code>vh</code> / <code>vr</code>
+<code>v_liver</code> / <code>v_kidney</code>
 </td>
 <td>1.5 / 0.28 L</td>
 <td>Methods: ‘liver (1.5 L) and kidney (0.28 L) volumes’</td>
@@ -920,7 +908,7 @@ the source (see Errata).</p>
 <h2 id="assumptions-and-deviations">Assumptions and deviations<a class="anchor" aria-label="anchor" href="#assumptions-and-deviations"></a>
 </h2>
 <ul>
-<li><p><strong>Kidney-to-plasma ratio (<code>kpr</code>,
+<li><p><strong>Kidney-to-plasma ratio (<code>kp_kidney</code>,
 <code>kpr_m1</code>).</strong> Table 2 tabulates a single
 tissue-to-plasma ratio per compound (labelled “liver-plasma”). The
 simplified PBPK framework estimates one in silico tissue-to-plasma

@@ -194,11 +194,11 @@ fit:</p>
 </tbody>
 </table>
 <p>Each model carries the PK, the MIC of the study strain, a 24 h AUC
-accumulator (<code>fauc_0_24</code> of free plasma drug, or
+accumulator (<code>auc_0_24_unbound</code> of free plasma drug, or
 <code>auc_elf_0_24</code> of total ELF drug), the index
-(<code>fauc_mic</code> or <code>auc_mic</code>) and the Imax output
-<code>dlog10cfu</code>, the change in lung burden in log10 CFU/lung over
-the 24 h treatment window.</p>
+(<code>aucmic_unbound</code> or <code>auc_mic</code>) and the Imax
+output <code>dlog10cfu</code>, the change in lung burden in log10
+CFU/lung over the 24 h treatment window.</p>
 </div>
 <div class="section level2">
 <h2 id="population">Population<a class="anchor" aria-label="anchor" href="#population"></a>
@@ -322,10 +322,10 @@ Observation rows sit on the drug-holding state (<code>central</code> or
 <span>    <span class="op">}</span></span>
 <span>  <span class="op">)</span></span>
 <span>  <span class="va">conc</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">matrix</span> <span class="op">==</span> <span class="st">"plasma"</span><span class="op">)</span> <span class="va">s</span><span class="op">$</span><span class="va">Cc</span> <span class="kw">else</span> <span class="va">s</span><span class="op">$</span><span class="va">Celf</span></span>
-<span>  <span class="va">index</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">matrix</span> <span class="op">==</span> <span class="st">"plasma"</span><span class="op">)</span> <span class="va">s</span><span class="op">$</span><span class="va">fauc_mic</span> <span class="kw">else</span> <span class="va">s</span><span class="op">$</span><span class="va">auc_mic</span></span>
+<span>  <span class="va">index</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">matrix</span> <span class="op">==</span> <span class="st">"plasma"</span><span class="op">)</span> <span class="va">s</span><span class="op">$</span><span class="va">aucmic_unbound</span> <span class="kw">else</span> <span class="va">s</span><span class="op">$</span><span class="va">auc_mic</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    drug <span class="op">=</span> <span class="va">drug</span>, matrix <span class="op">=</span> <span class="va">matrix</span>, id <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">id</span>, dose <span class="op">=</span> <span class="va">doses</span><span class="op">[</span><span class="va">s</span><span class="op">$</span><span class="va">id</span><span class="op">]</span>, time <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">time</span>,</span>
-<span>    conc <span class="op">=</span> <span class="va">conc</span>, free <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="va">matrix</span> <span class="op">==</span> <span class="st">"plasma"</span><span class="op">)</span> <span class="va">s</span><span class="op">$</span><span class="va">Cu</span> <span class="kw">else</span> <span class="va">s</span><span class="op">$</span><span class="va">Celf</span>,</span>
+<span>    conc <span class="op">=</span> <span class="va">conc</span>, free <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="va">matrix</span> <span class="op">==</span> <span class="st">"plasma"</span><span class="op">)</span> <span class="va">s</span><span class="op">$</span><span class="va">Cc_unbound</span> <span class="kw">else</span> <span class="va">s</span><span class="op">$</span><span class="va">Celf</span>,</span>
 <span>    index <span class="op">=</span> <span class="va">index</span>, dlog10cfu <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">dlog10cfu</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span>
@@ -1284,8 +1284,8 @@ difference is small.</li>
 <li>
 <strong>Free plasma, total ELF.</strong> The plasma models predict
 total concentrations (<code>Cc</code>), and <code>Cu = fu * Cc</code>
-drives <code>fauc_0_24</code>, as the paper’s index is fAUC/MIC. The ELF
-index is AUC/MIC of the urea-corrected ELF concentration with no
+drives <code>auc_0_24_unbound</code>, as the paper’s index is fAUC/MIC.
+The ELF index is AUC/MIC of the urea-corrected ELF concentration with no
 unbound-fraction correction, as in the paper.</li>
 <li>
 <strong>Separate plasma and ELF models.</strong> The ELF data were

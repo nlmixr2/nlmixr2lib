@@ -507,9 +507,9 @@ twice daily.
 vendor reference compound file and is not reproducible from the
 publication, so <code>Kim_2022_esomeprazole</code> consumes the unbound
 plasma esomeprazole concentration as the covariate
-<code>CU_ESOMEPRAZOLE_UM</code>. To demonstrate the PD model we supply
-an <em>illustrative</em> one-compartment unbound-concentration profile
-for 40 mg once daily (peak near 0.1 umol/L, consistent with the
+<code>CONC_ESOMEPRAZOLE_UNBOUND_UM</code>. To demonstrate the PD model
+we supply an <em>illustrative</em> one-compartment unbound-concentration
+profile for 40 mg once daily (peak near 0.1 umol/L, consistent with the
 literature total Cmax of 1220 ng/mL at an esomeprazole unbound fraction
 of about 0.03); the shape, not the exact level, is what the
 demonstration needs.</p>
@@ -529,7 +529,7 @@ demonstration needs.</p>
 <span><span class="va">drv</span><span class="op">$</span><span class="va">cu_um</span> <span class="op">&lt;-</span> <span class="va">drv</span><span class="op">$</span><span class="va">cu_um</span> <span class="op">*</span> <span class="fl">0.1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">drv</span><span class="op">$</span><span class="va">cu_um</span><span class="op">)</span> <span class="co"># scale peak to ~0.1 umol/L</span></span>
 <span></span>
 <span><span class="va">ev_pd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="va">tgrid</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">ev_pd</span><span class="op">$</span><span class="va">CU_ESOMEPRAZOLE_UM</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/approxfun.html" class="external-link">approx</a></span><span class="op">(</span><span class="va">drv</span><span class="op">$</span><span class="va">time</span>, <span class="va">drv</span><span class="op">$</span><span class="va">cu_um</span>, <span class="va">ev_pd</span><span class="op">$</span><span class="va">time</span>, rule <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">$</span><span class="va">y</span></span>
+<span><span class="va">ev_pd</span><span class="op">$</span><span class="va">CONC_ESOMEPRAZOLE_UNBOUND_UM</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/approxfun.html" class="external-link">approx</a></span><span class="op">(</span><span class="va">drv</span><span class="op">$</span><span class="va">time</span>, <span class="va">drv</span><span class="op">$</span><span class="va">cu_um</span>, <span class="va">ev_pd</span><span class="op">$</span><span class="va">time</span>, rule <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">$</span><span class="va">y</span></span>
 <span><span class="va">eso</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">modE_t</span>, <span class="va">ev_pd</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
 <img src="Kim_2022_fexuprazan_files/figure-html/fig3g-1.png" class="r-plt" alt="Esomeprazole 40 mg QD intragastric pH from the indirect-response model, driven by an illustrative unbound-concentration profile (compare Figure 3G)." width="672"><p class="caption">
@@ -594,11 +594,11 @@ Scenario C value as ng/mL, equivalent at density 1 g/mL).</li>
 esomeprazole concentration is a Simcyp PBPK output that the publication
 does not restate, so <code>Kim_2022_esomeprazole</code> is PD-only and
 consumes the unbound plasma esomeprazole concentration as the covariate
-<code>CU_ESOMEPRAZOLE_UM</code>. The driver used in the figure above is
-an illustrative one-compartment profile, not the authors’ Simcyp output;
-a user should supply their own esomeprazole concentration trajectory.
-The esomeprazole baseline pH of 14 - kin/kout is 2.10 (kin and kout
-fitted independently), and Imax was fixed at 0.5.</li>
+<code>CONC_ESOMEPRAZOLE_UNBOUND_UM</code>. The driver used in the figure
+above is an illustrative one-compartment profile, not the authors’
+Simcyp output; a user should supply their own esomeprazole concentration
+trajectory. The esomeprazole baseline pH of 14 - kin/kout is 2.10 (kin
+and kout fitted independently), and Imax was fixed at 0.5.</li>
 <li>
 <strong>Circadian pH omitted.</strong> The authors deliberately
 excluded the lunch, dinner and nocturnal pH bursts seen in the placebo

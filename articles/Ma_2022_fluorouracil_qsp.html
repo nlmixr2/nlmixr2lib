@@ -365,7 +365,7 @@ volume.</li>
 <code>isf</code>, <code>intracellular</code>,
 <code>anabolites</code>; <code>q_isf</code>, <code>vmax_influx</code>,
 <code>km_influx</code>, <code>vmax_efflux</code>,
-<code>km_efflux</code>, <code>k03</code>, <code>vmax_anab</code>,
+<code>km_efflux</code>, <code>kel_isf</code>, <code>vmax_anab</code>,
 <code>km_anab</code>
 </td>
 <td>Eqs 4-6; Table 1</td>
@@ -373,30 +373,36 @@ volume.</li>
 <tr class="odd">
 <td>FU-RNA, FU-DNA with delayed excision (Eqs 7-8)</td>
 <td>
-<code>fu_rna</code>, <code>fu_dna</code>; <code>k65</code>,
-<code>k56</code>, <code>k06</code>, <code>gamma_rna</code>,
+<code>fluorouracil_rna</code>, <code>fluorouracil_dna</code>;
+<code>k_anabolites_fluorouracil_rna</code>,
+<code>k_fluorouracil_rna_anabolites</code>,
+<code>coef_excision_lag_fluorouracil_rna</code>,
+<code>pow_excision_lag_fluorouracil_rna</code>,
 <code>vmax_dna_in</code>, <code>km_dna_in</code>,
-<code>vmax_dna_out</code>, <code>km_dna_out</code>, <code>k07</code>,
-<code>gamma_dna</code>, <code>td_rna</code>, <code>td_dna</code>
+<code>vmax_dna_out</code>, <code>km_dna_out</code>,
+<code>coef_excision_lag_fluorouracil_dna</code>,
+<code>pow_excision_lag_fluorouracil_dna</code>, <code>td_rna</code>,
+<code>td_dna</code>
 </td>
 <td>Eqs 7-8; Table 1</td>
 </tr>
 <tr class="even">
 <td>TS-FdUMP complex, total TS, TS-dUMP, dUMP (Eqs 9-15)</td>
 <td>
-<code>ts_fdump</code>, <code>dump</code>; <code>k95</code>,
-<code>k59</code>, <code>k09</code>, <code>kd_dump</code>,
-<code>g0_dump</code>, <code>kcat</code>, <code>k08</code>,
-<code>alpha_ts</code>, <code>kd_ts</code>, <code>ts0</code>
+<code>ts_fdump</code>, <code>dump</code>; <code>kon_ts_fdump</code>,
+<code>koff_ts_fdump</code>, <code>kdeg_ts_fdump</code>,
+<code>kd_dump</code>, <code>g0_dump</code>, <code>kcat</code>,
+<code>kdeg_dump</code>, <code>ratio_ts_stimulated_baseline</code>,
+<code>kd_ts</code>, <code>rbase_thymidylate_synthase_total</code>
 </td>
 <td>Eqs 9-15; Table 1</td>
 </tr>
 <tr class="odd">
 <td>dNTP-pool imbalance and salvage (Eqs 17-19)</td>
 <td>
-<code>nucp</code>, <code>salvage</code>; <code>k1_dntp</code> …
-<code>k10_dntp</code>, <code>kb_dntp</code>, <code>ka_dntp</code>,
-<code>gamma_dntp</code>
+<code>nucp</code>, <code>salvage</code>; <code>kprod_max_nucp</code>
+… <code>kprod_max_salvage</code>, <code>kb_dntp</code>,
+<code>ka_dntp</code>, <code>hill_dntp</code>
 </td>
 <td>Eqs 17-19; Table 1</td>
 </tr>
@@ -405,7 +411,7 @@ volume.</li>
 <td>
 <code>dsb</code>, <code>dsb_baseline</code>; <code>vmax_dntp</code>,
 <code>km_dntp</code>, <code>vmax_hr</code>, <code>km_hr</code>,
-<code>ki_hr</code>, <code>k0_dsb</code>, <code>gamma_dsb</code>,
+<code>ki_hr</code>, <code>kin_dsb</code>, <code>hill_dsb</code>,
 <code>td_dsb</code>
 </td>
 <td>Eqs 20-22; Table 1; <code>km_dntp</code> from the deposited MCMC
@@ -417,8 +423,8 @@ chain</td>
 <code>cycling_cells</code>, <code>damaged_cells1</code>,
 <code>tumor_vol</code>; <code>td_tv</code>, <code>ic50</code>,
 <code>emax_damage</code>, <code>ec50_damage</code>,
-<code>lambda_g</code>, <code>popmax</code>, <code>lambda_d</code>,
-<code>gamma_tv</code>
+<code>kgrow_tumor</code>, <code>popmax</code>,
+<code>kdeath_tumor</code>, <code>hill_tv</code>
 </td>
 <td>Eqs 23-28; Table 4 (per model)</td>
 </tr>
@@ -462,7 +468,7 @@ embedded in their deposited code and are overlaid here.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">t_sd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span>, <span class="fl">5</span>, <span class="fl">10</span>, <span class="fl">20</span>, <span class="fl">30</span>, <span class="fl">45</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">60</span>, <span class="fl">4320</span>, by <span class="op">=</span> <span class="fl">30</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">sd1</span> <span class="op">&lt;-</span> <span class="fu">sim_regimen</span><span class="op">(</span><span class="va">models</span><span class="op">$</span><span class="va">file</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="fl">100</span>, <span class="fl">7</span>, <span class="fl">1L</span>, <span class="fl">125</span>, <span class="va">t_sd</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">mutate</span><span class="op">(</span>pct_free_ts <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">ts_free</span> <span class="op">/</span> <span class="va">ts_total</span><span class="op">)</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>pct_free_ts <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">ts_unbound</span> <span class="op">/</span> <span class="va">ts_total</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">obs_sd</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>var <span class="op">=</span> <span class="st">"Plasma 5-FU (ug/mL)"</span>, time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">10</span>, <span class="fl">20</span>, <span class="fl">30</span>, <span class="fl">60</span>, <span class="fl">90</span>, <span class="fl">120</span>, <span class="fl">240</span><span class="op">)</span>,</span>
@@ -491,8 +497,8 @@ embedded in their deposited code and are overlaid here.</p>
 <span>    <span class="st">"Plasma 5-FU (ug/mL)"</span> <span class="op">=</span> <span class="va">Cc</span>,</span>
 <span>    <span class="st">"Intracellular 5-FU (pmol/mg)"</span> <span class="op">=</span> <span class="va">intracellular</span>,</span>
 <span>    <span class="st">"Anabolites (pmol/mg)"</span> <span class="op">=</span> <span class="va">anabolites</span>,</span>
-<span>    <span class="st">"FU-RNA (pmol/mg)"</span> <span class="op">=</span> <span class="va">fu_rna</span>,</span>
-<span>    <span class="st">"FU-DNA (pmol/mg)"</span> <span class="op">=</span> <span class="va">fu_dna</span>,</span>
+<span>    <span class="st">"FU-RNA (pmol/mg)"</span> <span class="op">=</span> <span class="va">fluorouracil_rna</span>,</span>
+<span>    <span class="st">"FU-DNA (pmol/mg)"</span> <span class="op">=</span> <span class="va">fluorouracil_dna</span>,</span>
 <span>    <span class="st">"TS-FdUMP complex (pmol/mg)"</span> <span class="op">=</span> <span class="va">ts_fdump</span>,</span>
 <span>    <span class="st">"dUMP (pmol/mg)"</span> <span class="op">=</span> <span class="va">dump</span>,</span>
 <span>    <span class="st">"dNTP-pool imbalance"</span> <span class="op">=</span> <span class="va">nucp</span>,</span>
@@ -858,8 +864,8 @@ deviations’).</p>
 <span><span class="va">control_closed</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">time</span>, <span class="va">n</span>, <span class="va">tv0</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">th</span> <span class="op">&lt;-</span> <span class="va">ui</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">theta</span></span>
 <span>  <span class="va">p0</span> <span class="op">&lt;-</span> <span class="va">tv0</span> <span class="op">/</span> <span class="fl">1000</span></span>
-<span>  <span class="va">r</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lambda_g"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lambda_d"</span><span class="op">]</span><span class="op">]</span></span>
-<span>  <span class="va">k</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"popmax"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lambda_d"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lambda_g"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="va">r</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kgrow_tumor"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kdeath_tumor"</span><span class="op">]</span><span class="op">]</span></span>
+<span>  <span class="va">k</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"popmax"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kdeath_tumor"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kgrow_tumor"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="va">k</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="op">(</span><span class="va">k</span> <span class="op">/</span> <span class="va">p0</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">r</span> <span class="op">*</span> <span class="va">time</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="va">p0</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">tgi_ctl</span> <span class="op">&lt;-</span> <span class="va">models</span> <span class="op">|&gt;</span></span>
@@ -1003,9 +1009,10 @@ reuses the model 3 efficacy parameters, fits only moderately, and model
 <h3 id="drug-free-arm-identity">Drug-free arm identity<a class="anchor" aria-label="anchor" href="#drug-free-arm-identity"></a>
 </h3>
 <p>With no dose the anabolites and the DSB excess stay at zero, so Eq 23
-reduces to <code>dP/dt = lambda_g P (1 - P/Pmax) - lambda_d P</code>
-with a closed-form logistic solution. Solving the model for an untreated
-TGI model 7 animal checks the TGI code path against it.</p>
+reduces to
+<code>dP/dt = kgrow_tumor P (1 - P/Pmax) - kdeath_tumor P</code> with a
+closed-form logistic solution. Solving the model for an untreated TGI
+model 7 animal checks the TGI code path against it.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">m7</span> <span class="op">&lt;-</span> <span class="va">models</span><span class="op">[</span><span class="va">models</span><span class="op">$</span><span class="va">n</span> <span class="op">==</span> <span class="fl">7L</span>, <span class="op">]</span></span>
 <span><span class="va">ctl7</span> <span class="op">&lt;-</span> <span class="fu">sim_regimen</span><span class="op">(</span><span class="va">m7</span><span class="op">$</span><span class="va">file</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">1L</span>, <span class="va">m7</span><span class="op">$</span><span class="va">tv0</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">m7</span><span class="op">$</span><span class="va">dur_day</span> <span class="op">*</span> <span class="fl">1440</span>, by <span class="op">=</span> <span class="fl">720</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1234,15 +1241,17 @@ and <code>Km</code> in ug/mL), and the authors start each dose at the
 first measured plasma concentration (92.9936 ug/mL for 100 mg/kg),
 scaled linearly with dose.</li>
 <li>
-<strong>Units printed in Table 1.</strong> <code>k06</code> and
-<code>k07</code> (min^-1 in Table 1) multiply an amount inside
-<code>(1 + k * A)^gamma</code> and therefore carry mg/pmol;
-<code>k95</code> multiplies TS and A5 and carries mg/pmol/min;
-<code>G0</code> is printed as mg/min but is a zero-order synthesis rate
-in pmol/mg/min; the dNTP-layer constants are printed as unitless
-although <code>k1</code>, <code>k3</code>, <code>k5</code>,
-<code>k9</code> and <code>k10</code> act as rates per minute. The
-parameter labels state the dimensionally consistent unit.</li>
+<strong>Units printed in Table 1.</strong>
+<code>coef_excision_lag_fluorouracil_rna</code> and
+<code>coef_excision_lag_fluorouracil_dna</code> (min^-1 in Table 1)
+multiply an amount inside <code>(1 + k * A)^gamma</code> and therefore
+carry mg/pmol; <code>kon_ts_fdump</code> multiplies TS and A5 and
+carries mg/pmol/min; <code>G0</code> is printed as mg/min but is a
+zero-order synthesis rate in pmol/mg/min; the dNTP-layer constants are
+printed as unitless although <code>k1</code>, <code>k3</code>,
+<code>k5</code>, <code>k9</code> and <code>k10</code> act as rates per
+minute. The parameter labels state the dimensionally consistent
+unit.</li>
 <li>
 <strong>Control and treated residual variances.</strong> Table 4
 reports separate noise variances for the control and treated tumour

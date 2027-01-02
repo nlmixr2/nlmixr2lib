@@ -262,7 +262,7 @@ partitions <code>kp_*</code>
 <td>Normal APAP metabolism section (Ameer et al. 1983)</td>
 </tr>
 <tr class="even">
-<td>NAPQI-GSH constant <code>kii</code>
+<td>NAPQI-GSH constant <code>kconjugation_napqi_gsh</code>
 </td>
 <td>1.92e6 mL/(mmol min)</td>
 <td>Table 2 (Coles et al. 1988)</td>
@@ -308,13 +308,13 @@ typical-subject prediction directly. All doses are instantaneous inputs
 blood.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">solve_apap</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">dose_g</span>, <span class="va">route</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"oral"</span>, <span class="st">"iv"</span><span class="op">)</span>, <span class="va">times</span>, <span class="va">ii</span> <span class="op">=</span> <span class="fl">0</span>, <span class="va">until</span> <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>                       <span class="va">cog</span> <span class="op">=</span> <span class="fl">1</span>, <span class="va">cos</span> <span class="op">=</span> <span class="fl">1</span>, <span class="va">co_ox</span> <span class="op">=</span> <span class="fl">1</span>, <span class="va">fgsh_scale</span> <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>                       <span class="va">sf_vmax_glucuronidation</span> <span class="op">=</span> <span class="fl">1</span>, <span class="va">sf_vmax_sulfation</span> <span class="op">=</span> <span class="fl">1</span>, <span class="va">co_ox</span> <span class="op">=</span> <span class="fl">1</span>, <span class="va">fgsh_scale</span> <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>                       <span class="va">gsh_baseline_scale</span> <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">route</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/match.arg.html" class="external-link">match.arg</a></span><span class="op">(</span><span class="va">route</span><span class="op">)</span></span>
 <span>  <span class="va">cmt</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">route</span> <span class="op">==</span> <span class="st">"oral"</span><span class="op">)</span> <span class="st">"gut"</span> <span class="kw">else</span> <span class="st">"venous"</span></span>
 <span>  <span class="va">m</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span></span>
-<span>      cog <span class="op">=</span> <span class="va">cog</span>, cos <span class="op">=</span> <span class="va">cos</span>, co_ox <span class="op">=</span> <span class="va">co_ox</span>,</span>
+<span>      sf_vmax_glucuronidation <span class="op">=</span> <span class="va">sf_vmax_glucuronidation</span>, sf_vmax_sulfation <span class="op">=</span> <span class="va">sf_vmax_sulfation</span>, co_ox <span class="op">=</span> <span class="va">co_ox</span>,</span>
 <span>      fgsh_scale <span class="op">=</span> <span class="va">fgsh_scale</span>, gsh_baseline_scale <span class="op">=</span> <span class="va">gsh_baseline_scale</span></span>
 <span>    <span class="op">)</span></span>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="va">ii</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">{</span></span>
@@ -335,8 +335,8 @@ disposition check of Figure 2 (observed data from Rawlins et al. 1977
 and Kennedy and Van Rij 2006).</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim_iv</span> <span class="op">&lt;-</span> <span class="fu">solve_apap</span><span class="op">(</span><span class="fl">1</span>, <span class="st">"iv"</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">360</span>, by <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `cog` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `cos` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_vmax_glucuronidation` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_vmax_sulfation` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `co_ox` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `fgsh_scale` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `gsh_baseline_scale` to `1`</span></span>
@@ -414,8 +414,8 @@ disposition check of Figure 3; observed data from Gelotte et
 al. 2007).</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim_q6h</span> <span class="op">&lt;-</span> <span class="fu">solve_apap</span><span class="op">(</span><span class="fl">1</span>, <span class="st">"oral"</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5040</span>, by <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>, ii <span class="op">=</span> <span class="fl">360</span>, until <span class="op">=</span> <span class="fl">4320</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `cog` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `cos` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_vmax_glucuronidation` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_vmax_sulfation` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `co_ox` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `fgsh_scale` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `gsh_baseline_scale` to `1`</span></span>
@@ -444,18 +444,18 @@ independent reproductions.</p>
 <span>  <span class="fu">solve_apap</span><span class="op">(</span><span class="va">single_doses</span><span class="op">[[</span><span class="va">lbl</span><span class="op">]</span><span class="op">]</span>, <span class="st">"oral"</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">3000</span>, by <span class="op">=</span> <span class="fl">5</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>dose <span class="op">=</span> <span class="va">lbl</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `cog` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `cos` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_vmax_glucuronidation` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_vmax_sulfation` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `co_ox` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `fgsh_scale` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `gsh_baseline_scale` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `cog` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `cos` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_vmax_glucuronidation` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_vmax_sulfation` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `co_ox` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `fgsh_scale` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `gsh_baseline_scale` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `cog` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `cos` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_vmax_glucuronidation` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_vmax_sulfation` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `co_ox` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `fgsh_scale` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `gsh_baseline_scale` to `1`</span></span>
@@ -493,12 +493,13 @@ supra-therapeutic doses<a class="anchor" aria-label="anchor" href="#replicate-fi
 <p>Hepatic GSH during chronic dosing of 1, 2, and 5 g every 6 hours,
 with the observed shift in metabolism (increased glucuronidation,
 reduced sulfation; Gelotte et al. 2007) applied through the
-<code>cog</code>/<code>cos</code> multipliers. The paper reports that
-chronic 1 g/6 h reduces steady-state GSH by only ~15% and that none of
-these regimens drops GSH below 30% of normal.</p>
+<code>sf_vmax_glucuronidation</code>/<code>sf_vmax_sulfation</code>
+multipliers. The paper reports that chronic 1 g/6 h reduces steady-state
+GSH by only ~15% and that none of these regimens drops GSH below 30% of
+normal.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">chronic</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">lbl</span>,      <span class="op">~</span><span class="va">dose</span>, <span class="op">~</span><span class="va">cog</span>,  <span class="op">~</span><span class="va">cos</span>,</span>
+<span>  <span class="op">~</span><span class="va">lbl</span>,      <span class="op">~</span><span class="va">dose</span>, <span class="op">~</span><span class="va">sf_vmax_glucuronidation</span>,  <span class="op">~</span><span class="va">sf_vmax_sulfation</span>,</span>
 <span>  <span class="st">"1 g/6h"</span>,  <span class="fl">1</span>,     <span class="fl">1.5</span>,   <span class="fl">0.5</span>,</span>
 <span>  <span class="st">"2 g/6h"</span>,  <span class="fl">2</span>,     <span class="fl">2.25</span>,  <span class="fl">0.3</span>,</span>
 <span>  <span class="st">"5 g/6h"</span>,  <span class="fl">5</span>,     <span class="fl">2.25</span>,  <span class="fl">0.3</span></span>
@@ -506,21 +507,21 @@ these regimens drops GSH below 30% of normal.</p>
 <span><span class="va">sim_chronic</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">chronic</span><span class="op">)</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">r</span> <span class="op">&lt;-</span> <span class="va">chronic</span><span class="op">[</span><span class="va">i</span>, <span class="op">]</span></span>
 <span>  <span class="fu">solve_apap</span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">dose</span>, <span class="st">"oral"</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">7200</span>, by <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>,</span>
-<span>             ii <span class="op">=</span> <span class="fl">360</span>, until <span class="op">=</span> <span class="fl">7200</span>, cog <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">cog</span>, cos <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">cos</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>             ii <span class="op">=</span> <span class="fl">360</span>, until <span class="op">=</span> <span class="fl">7200</span>, sf_vmax_glucuronidation <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">sf_vmax_glucuronidation</span>, sf_vmax_sulfation <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">sf_vmax_sulfation</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>regimen <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">lbl</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `cog` to `1.5`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `cos` to `0.5`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_vmax_glucuronidation` to `1.5`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_vmax_sulfation` to `0.5`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `co_ox` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `fgsh_scale` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `gsh_baseline_scale` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `cog` to `2.25`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `cos` to `0.3`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_vmax_glucuronidation` to `2.25`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_vmax_sulfation` to `0.3`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `co_ox` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `fgsh_scale` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `gsh_baseline_scale` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `cog` to `2.25`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `cos` to `0.3`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_vmax_glucuronidation` to `2.25`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_vmax_sulfation` to `0.3`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `co_ox` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `fgsh_scale` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `gsh_baseline_scale` to `1`</span></span>
@@ -569,25 +570,25 @@ reference.</p>
 <code class="sourceCode R"><span><span class="va">scen</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Healthy (well-fed)"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  <span class="st">"Alcohol"</span>            <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>co_ox <span class="op">=</span> <span class="fl">2.14</span>, fgsh_scale <span class="op">=</span> <span class="fl">0.5</span>, gsh_baseline_scale <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>,</span>
-<span>  <span class="st">"Fasting"</span>            <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>cog <span class="op">=</span> <span class="fl">0.6</span>, cos <span class="op">=</span> <span class="fl">0.7</span>, co_ox <span class="op">=</span> <span class="fl">1.5</span>,</span>
+<span>  <span class="st">"Fasting"</span>            <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>sf_vmax_glucuronidation <span class="op">=</span> <span class="fl">0.6</span>, sf_vmax_sulfation <span class="op">=</span> <span class="fl">0.7</span>, co_ox <span class="op">=</span> <span class="fl">1.5</span>,</span>
 <span>                             fgsh_scale <span class="op">=</span> <span class="fl">0.75</span>, gsh_baseline_scale <span class="op">=</span> <span class="fl">0.75</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">sim_scen</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">scen</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">lbl</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">args</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>dose_g <span class="op">=</span> <span class="fl">4</span>, route <span class="op">=</span> <span class="st">"oral"</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">3000</span>, by <span class="op">=</span> <span class="fl">5</span><span class="op">)</span><span class="op">)</span>, <span class="va">scen</span><span class="op">[[</span><span class="va">lbl</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">solve_apap</span>, <span class="va">args</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>scenario <span class="op">=</span> <span class="va">lbl</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `cog` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `cos` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_vmax_glucuronidation` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_vmax_sulfation` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `co_ox` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `fgsh_scale` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `gsh_baseline_scale` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `cog` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `cos` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_vmax_glucuronidation` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_vmax_sulfation` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `co_ox` to `2.14`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `fgsh_scale` to `0.5`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `gsh_baseline_scale` to `0.5`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `cog` to `0.6`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `cos` to `0.7`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_vmax_glucuronidation` to `0.6`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_vmax_sulfation` to `0.7`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `co_ox` to `1.5`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `fgsh_scale` to `0.75`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `gsh_baseline_scale` to `0.75`</span></span>
@@ -646,8 +647,9 @@ values.</strong> The paper ramps the metabolic and GSH scenario
 coefficients from 1 to their scenario values over 1-5 days (chronic
 induction over 3 days, Eq 7-8; alcohol CYP recovery over 5 days, Eq 9;
 alcohol GSH regeneration recovery over 1 day, Eq 10). The packaged model
-exposes these coefficients as multiplier parameters (<code>cog</code>,
-<code>cos</code>, <code>co_ox</code>, <code>fgsh_scale</code>,
+exposes these coefficients as multiplier parameters
+(<code>sf_vmax_glucuronidation</code>, <code>sf_vmax_sulfation</code>,
+<code>co_ox</code>, <code>fgsh_scale</code>,
 <code>gsh_baseline_scale</code>) that default to 1 and are set to their
 fully-developed values for the scenario simulations here; the
 steady-state levels reproduced for Figures 4-7 are reached after the

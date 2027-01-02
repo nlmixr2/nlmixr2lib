@@ -168,10 +168,10 @@ weight-based regimen (17 dose levels between 10 and 83 kg) with an
 eight-band fixed-dose regimen.</p>
 <p>The structural model is one compartment with first-order elimination
 and a <strong>change-point first-order absorption</strong>: the
-absorption rate constant is <code>ka1</code> (2.21 1/h) while time after
-dose is below the change-point (0.31 h) and drops to <code>ka2</code>
-(0.06 1/h) afterwards. NONMEM implemented the switch with
-<code>MTIME</code>.</p>
+absorption rate constant is <code>ka_early</code> (2.21 1/h) while time
+after dose is below the change-point (0.31 h) and drops to
+<code>ka_late</code> (0.06 1/h) afterwards. NONMEM implemented the
+switch with <code>MTIME</code>.</p>
 <div class="section level3">
 <h3 id="simulation-requirements-for-this-model">Simulation requirements for this model<a class="anchor" aria-label="anchor" href="#simulation-requirements-for-this-model"></a>
 </h3>
@@ -333,19 +333,19 @@ dose</td>
 </tr>
 <tr class="even">
 <td>
-<code>lka1</code> (Ka1)</td>
+<code>lka_early</code> (Ka1)</td>
 <td>2.21 1/h</td>
 <td>Qi 2024 Table 5 (%SE 14.7)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lka2</code> (Ka2)</td>
+<code>lka_late</code> (Ka2)</td>
 <td>0.06 1/h</td>
 <td>Qi 2024 Table 5 (%SE 3.8)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lmtime</code> (change-point)</td>
+<code>ltkacut</code> (change-point)</td>
 <td>0.31 h</td>
 <td>Qi 2024 Table 5 (%SE 7.3)</td>
 </tr>
@@ -380,7 +380,7 @@ dose</td>
 <td>Qi 2024 Table 5 IIV V = 24.2 (CV, %)</td>
 </tr>
 <tr class="odd">
-<td><code>etalmtime</code></td>
+<td><code>etaltkacut</code></td>
 <td><code>fixed(0.05)</code></td>
 <td>Qi 2024 Table 5 IIV change-point (fixed) = 22.4</td>
 </tr>
@@ -1010,7 +1010,7 @@ Cmax relative to the observed data (Sect. 3.4 and Discussion
 limitations), which is the same structural feature seen from the other
 side.</p>
 <p>Terminal half-life is deliberately not compared. With
-<code>ka2</code> (0.06 1/h) far below <code>kel</code>
+<code>ka_late</code> (0.06 1/h) far below <code>kel</code>
 (<code>CL/F / (V/F)</code> = 2.64 1/h at 20 kg) the model is in
 flip-flop, so a terminal slope taken from the model’s tail reflects the
 slow absorption phase (t-half about 11.6 h) rather than the 21-28 min
@@ -1046,7 +1046,7 @@ be 0.605 and 0.562.</li>
 effect. Taken literally together with the fixed 22.4% variability that
 is an additive SD of 0.224 h on a 0.31 h change-point, a 72% relative
 spread that would be negative for roughly 8% of subjects. The model file
-encodes the change-point log-normally (<code>lmtime</code> with
+encodes the change-point log-normally (<code>ltkacut</code> with
 <code>etalmtime ~ fixed(0.05)</code>), which reproduces the reported
 22.4% spread (SD 0.0693 h vs 0.0694 h for the additive reading),
 guarantees positivity, and matches the log-scale parameterisation used

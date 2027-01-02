@@ -231,13 +231,13 @@ Consolidated here for review:</p>
 </tr>
 <tr class="odd">
 <td>
-<code>logitf</code> (logit of F, fasted)</td>
+<code>logitfdepot</code> (logit of F, fasted)</td>
 <td>logit(0.456) = -0.1765</td>
 <td>Table 4 (RSE 7.03 %); footnote d “Variance on a logit scale”</td>
 </tr>
 <tr class="even">
 <td>
-<code>cov_fed_logitf</code> (FED on logit-F)</td>
+<code>cov_fed_logitfdepot</code> (FED on logit-F)</td>
 <td>logit(0.4) - logit(0.456) = -0.229</td>
 <td>Table 4 (“unknown/fed” F = 0.4)</td>
 </tr>
@@ -306,7 +306,7 @@ increase)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>etalogitf</code> (BSV F, logit-scale variance)</td>
+<code>etalogitfdepot</code> (BSV F, logit-scale variance)</td>
 <td>0.223</td>
 <td>Table 4 (RSE 19.13 %, footnote d)</td>
 </tr>
@@ -473,7 +473,7 @@ dose across a CLCR grid.</p>
 <span><span class="va">mod_typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="fu">mod</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">ri_sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">ri_events</span>,</span>
 <span>                                         keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"crcl_label"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalogitf', 'etalcl_nonrenal', 'etalvc', 'etalq'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalogitfdepot', 'etalcl_nonrenal', 'etalvc', 'etalq'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">ri_total_cl</span> <span class="op">&lt;-</span> <span class="va">ri_sim</span> <span class="op">|&gt;</span></span>
@@ -708,7 +708,7 @@ the model.</li>
 <li>
 <strong>Logit-scale BSV on bioavailability.</strong> Savic 2017
 Table 4 footnote d notes “Variance on a logit scale” for the BSV of F.
-The packaged model implements this by adding <code>etalogitf</code>
+The packaged model implements this by adding <code>etalogitfdepot</code>
 inside the logit transform, then applying the inverse logit to keep F
 bounded in (0, 1). The variance 0.223 is on the logit scale, not the
 linear F scale.</li>

@@ -232,7 +232,7 @@ Figure 1</td>
 </tr>
 <tr class="even">
 <td>
-<code>fu</code> (pregnant), <code>fu_fet</code>
+<code>fu</code> (pregnant), <code>fu_fetal</code>
 </td>
 <td>0.0049, 0.0036</td>
 <td>Table S1 ‘Fraction unbound in plasma’</td>
@@ -252,7 +252,7 @@ Figure 1</td>
 </tr>
 <tr class="odd">
 <td>
-<code>fumic</code>, <code>MPPGL</code>
+<code>fu_microsomes</code>, <code>MPPGL</code>
 </td>
 <td>0.817, 39.79067 mg/g</td>
 <td>Table S1; File S2</td>
@@ -462,7 +462,7 @@ checks the ODE topology directly (every flow in must have a matching
 flow out).</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">elim</span> <span class="op">&lt;-</span> <span class="va">ss</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>rate <span class="op">=</span> <span class="va">cl_liver</span> <span class="op">*</span> <span class="va">cu_liver</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>rate <span class="op">=</span> <span class="va">cl_liver</span> <span class="op">*</span> <span class="va">c_liver_unbound</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>amount <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">tad</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">rate</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">rate</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">elim</span><span class="op">$</span><span class="va">amount</span></span>
 <span><span class="co">#&gt; [1] 40.18308</span></span>
@@ -578,7 +578,7 @@ dosing.</p>
 <p>Gestational age (<code>GA</code>) drives every physiological
 regression of Table S2, so the model accepts it as a covariate. The
 paper simulated and validated 34 weeks only. The protein-binding inputs
-<code>fu</code> and <code>fu_fet</code> are the 34-week values and do
+<code>fu</code> and <code>fu_fetal</code> are the 34-week values and do
 not change with GA. The table below is therefore an extrapolation that
 shows the physiological drift only.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">

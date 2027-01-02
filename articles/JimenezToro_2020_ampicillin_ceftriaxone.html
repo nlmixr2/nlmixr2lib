@@ -887,7 +887,7 @@ paper, so the pooled curve is not packaged; use the per-arm curves.</p>
 <span><span class="va">pf</span> <span class="op">&lt;-</span> <span class="fu">fit_hill</span><span class="op">(</span><span class="va">pooled</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>emax <span class="op">=</span> <span class="fl">5</span>, hill <span class="op">=</span> <span class="fl">2</span>, ed50 <span class="op">=</span> <span class="fl">50</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">pf</span></span>
 <span><span class="co">#&gt;       emax     hill     ed50       syx</span></span>
-<span><span class="co">#&gt; 1 5.152856 1.683404 51.06448 0.4084701</span></span>
+<span><span class="co">#&gt; 1 5.152855 1.683404 51.06448 0.4084701</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">pf</span><span class="op">$</span><span class="va">emax</span> <span class="op">-</span> <span class="fl">5.15</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.01</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">pf</span><span class="op">$</span><span class="va">ed50</span> <span class="op">-</span> <span class="fl">51.1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.1</span></span>

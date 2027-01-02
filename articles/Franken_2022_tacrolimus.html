@@ -180,7 +180,7 @@ mass transfer (Figure 1, Equation 3):</p>
 could not be estimated from trough samples and was fixed at 0.9 1/h. The
 steady-state ratio
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mrow><mi>W</mi><mi>B</mi><mo>:</mo><mi>I</mi><mi>C</mi></mrow></msub><annotation encoding="application/x-tex">R_{WB:IC}</annotation></semantics></math>
-(here <code>ppc</code>, the canonical effect-compartment
+(here <code>ratio_pbmc_blood</code>, the canonical effect-compartment
 pseudo-partition coefficient) was estimated with a power effect of lean
 body weight and of haematocrit (Equation 4).</p>
 </div>
@@ -296,24 +296,24 @@ umol/L, 34 %, 58.94 kg)</td>
 </td>
 </tr>
 <tr class="odd">
-<td><code>lppc</code></td>
+<td><code>lratio_pbmc_blood</code></td>
 <td>log(14100 / 1000)</td>
 <td>Table 2 ‘R WB:IC’ final model; Equation 4; Data S1
 <code>THETA(5)</code>
 </td>
 </tr>
 <tr class="even">
-<td><code>cov_lbm_ppc</code></td>
+<td><code>cov_lbm_ratio_pbmc_blood</code></td>
 <td>1.01</td>
 <td>Table 2 ‘Covariate effect on R WB:IC’; Equation 4</td>
 </tr>
 <tr class="odd">
-<td><code>cov_hct_ppc</code></td>
+<td><code>cov_hct_ratio_pbmc_blood</code></td>
 <td>-1.22</td>
 <td>Table 2; Equation 4</td>
 </tr>
 <tr class="even">
-<td><code>etalppc</code></td>
+<td><code>etalratio_pbmc_blood</code></td>
 <td>38.9 %CV -&gt; 0.140910</td>
 <td>Table 2 ‘IIV R WB-IC’</td>
 </tr>
@@ -341,7 +341,7 @@ umol/L, 34 %, 58.94 kg)</td>
 </tr>
 <tr class="even">
 <td>
-<code>ppc</code> covariate model</td>
+<code>ratio_pbmc_blood</code> covariate model</td>
 <td>n/a</td>
 <td>Equation 4; Data S1
 <code>RPIC = THETA(5)*(LBW/59.5)**THETA(6)*(HCT/0.34)**THETA(7)</code>
@@ -552,12 +552,13 @@ peak.</p>
 <h2 id="replicate-figure-4-and-supplementary-table-s1">Replicate Figure 4 and Supplementary Table S1<a class="anchor" aria-label="anchor" href="#replicate-figure-4-and-supplementary-table-s1"></a>
 </h2>
 <p>The Supplementary Table S1 interquartile ranges are as wide as the
-38.9 % inter-individual variability of <code>ppc</code> alone predicts.
-For example, the IC IQR at haematocrit 0.28 is 0.77-1.28 times the
-median, against exp(-/+0.674 x 0.375) = 0.78-1.29. So the published
-simulation varied only that random effect and kept the whole-blood layer
-at its typical values. The replication does the same: the whole-blood
-etas are set to zero and 200 patients are simulated per scenario.</p>
+38.9 % inter-individual variability of <code>ratio_pbmc_blood</code>
+alone predicts. For example, the IC IQR at haematocrit 0.28 is 0.77-1.28
+times the median, against exp(-/+0.674 x 0.375) = 0.78-1.29. So the
+published simulation varied only that random effect and kept the
+whole-blood layer at its typical values. The replication does the same:
+the whole-blood etas are set to zero and 200 patients are simulated per
+scenario.</p>
 <p>The paper calls these steady-state pre-dose concentrations but gives
 neither the dose nor the number of doses. Each published IC median times
 its ratio gives the whole-blood trough the paper simulated. Relative to
@@ -727,11 +728,12 @@ scenario.</caption>
 <span>  <span class="fu">theme</span><span class="op">(</span>axis.text.x <span class="op">=</span> <span class="fu">element_text</span><span class="op">(</span>angle <span class="op">=</span> <span class="fl">20</span>, hjust <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="Franken_2022_tacrolimus_files/figure-html/figure-4-1.png" class="r-plt" alt="" width="768"></p>
 <p>Supplementary Table S1 reports the ratio as whole blood over
-intracellular, the reciprocal of <code>ppc</code>. The typical-value
-ratio is exact, because it comes from a solve with no random effects.
-The stochastic median and IQR come from the 200-patient simulation. The
-ratio barely depends on how long dosing has run: it is <code>ppc</code>
-scaled by a small lag factor from the effect compartment.</p>
+intracellular, the reciprocal of <code>ratio_pbmc_blood</code>. The
+typical-value ratio is exact, because it comes from a solve with no
+random effects. The stochastic median and IQR come from the 200-patient
+simulation. The ratio barely depends on how long dosing has run: it is
+<code>ratio_pbmc_blood</code> scaled by a small lag factor from the
+effect compartment.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">s1</span> <span class="op">&lt;-</span> <span class="va">trough</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span>scenario <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">scenario</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -971,7 +973,7 @@ published numbers.</p>
 <span><span class="va">nca_wb</span> <span class="op">&lt;-</span> <span class="fu">run_nca</span><span class="op">(</span><span class="st">"Cc"</span><span class="op">)</span></span>
 <span><span class="va">nca_ic</span> <span class="op">&lt;-</span> <span class="fu">run_nca</span><span class="op">(</span><span class="st">"Cpbmc"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">ppc_typ</span> <span class="op">&lt;-</span> <span class="va">sim_nca</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">scenario</span>, <span class="va">ppc</span><span class="op">)</span></span>
+<span><span class="va">ppc_typ</span> <span class="op">&lt;-</span> <span class="va">sim_nca</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">scenario</span>, <span class="va">ratio_pbmc_blood</span><span class="op">)</span></span>
 <span><span class="va">nca_tab</span> <span class="op">&lt;-</span> <span class="va">nca_wb</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">inner_join</a></span><span class="op">(</span><span class="va">nca_ic</span>, by <span class="op">=</span> <span class="st">"scenario"</span>, suffix <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"_wb"</span>, <span class="st">"_ic"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">inner_join</a></span><span class="op">(</span><span class="va">ppc_typ</span>, by <span class="op">=</span> <span class="st">"scenario"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -983,29 +985,29 @@ published numbers.</p>
 <span></span>
 <span><span class="va">nca_tab</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">scenario</span>, <span class="va">cmax_wb</span>, <span class="va">cmin_wb</span>, <span class="va">auclast_wb</span>, <span class="va">cmax_ic</span>, <span class="va">cmin_ic</span>,</span>
-<span>                <span class="va">auclast_ic</span>, <span class="va">auc_ratio</span>, <span class="va">ppc</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>                <span class="va">auclast_ic</span>, <span class="va">auc_ratio</span>, <span class="va">ratio_pbmc_blood</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span></span>
 <span>    <span class="st">"Scenario"</span> <span class="op">=</span> <span class="va">scenario</span>,</span>
 <span>    <span class="st">"WB Cmax (ng/mL)"</span> <span class="op">=</span> <span class="va">cmax_wb</span>, <span class="st">"WB Cmin (ng/mL)"</span> <span class="op">=</span> <span class="va">cmin_wb</span>,</span>
 <span>    <span class="st">"WB AUCtau (ng*h/mL)"</span> <span class="op">=</span> <span class="va">auclast_wb</span>,</span>
 <span>    <span class="st">"IC Cmax (ng/mL)"</span> <span class="op">=</span> <span class="va">cmax_ic</span>, <span class="st">"IC Cmin (ng/mL)"</span> <span class="op">=</span> <span class="va">cmin_ic</span>,</span>
 <span>    <span class="st">"IC AUCtau (ng*h/mL)"</span> <span class="op">=</span> <span class="va">auclast_ic</span>,</span>
-<span>    <span class="st">"AUC IC/WB"</span> <span class="op">=</span> <span class="va">auc_ratio</span>, <span class="st">"ppc"</span> <span class="op">=</span> <span class="va">ppc</span></span>
+<span>    <span class="st">"AUC IC/WB"</span> <span class="op">=</span> <span class="va">auc_ratio</span>, <span class="st">"ratio_pbmc_blood"</span> <span class="op">=</span> <span class="va">ratio_pbmc_blood</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">3</span>, caption <span class="op">=</span> <span class="st">"Steady-state NCA (PKNCA) over one 12 h interval, 4 mg twice daily, typical values."</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
+<table style="width:100%;" class="table">
 <caption>Steady-state NCA (PKNCA) over one 12 h interval, 4 mg twice
 daily, typical values.</caption>
 <colgroup>
-<col width="14%">
+<col width="13%">
+<col width="10%">
+<col width="10%">
+<col width="13%">
+<col width="10%">
+<col width="10%">
+<col width="13%">
+<col width="6%">
 <col width="11%">
-<col width="11%">
-<col width="14%">
-<col width="11%">
-<col width="11%">
-<col width="14%">
-<col width="7%">
-<col width="4%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Scenario</th>
@@ -1016,7 +1018,7 @@ daily, typical values.</caption>
 <th align="right">IC Cmin (ng/mL)</th>
 <th align="right">IC AUCtau (ng*h/mL)</th>
 <th align="right">AUC IC/WB</th>
-<th align="right">ppc</th>
+<th align="right">ratio_pbmc_blood</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
@@ -1091,7 +1093,7 @@ daily, typical values.</caption>
 <code class="sourceCode R"><span></span>
 <span><span class="co"># Exact identity, so a tight bound; the only error is the trapezoid rule on</span></span>
 <span><span class="co"># the 0.05 h output grid.</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">nca_tab</span><span class="op">$</span><span class="va">auc_ratio</span> <span class="op">/</span> <span class="va">nca_tab</span><span class="op">$</span><span class="va">ppc</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-3</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">nca_tab</span><span class="op">$</span><span class="va">auc_ratio</span> <span class="op">/</span> <span class="va">nca_tab</span><span class="op">$</span><span class="va">ratio_pbmc_blood</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-3</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="simulated-cohort-versus-the-reported-individual-ratios">Simulated cohort versus the reported individual ratios<a class="anchor" aria-label="anchor" href="#simulated-cohort-versus-the-reported-individual-ratios"></a>
@@ -1101,11 +1103,12 @@ daily, typical values.</caption>
 as 14371 (IQR 13060-17937) in the 16 patients with biopsy-proven acute
 rejection and 12274 (IQR 10708-15159) in the 158 without. These are
 empirical Bayes estimates on the paper’s scale, which is
-<code>ppc</code> x 1000. Below they are set beside the <code>ppc</code>
-distribution of a virtual cohort whose lean body mass and haematocrit
-are drawn to match the Table 1 medians and IQRs. Empirical Bayes
-estimates are pulled towards the typical value (33 % shrinkage, Table
-2), so this is a context check rather than a gate.</p>
+<code>ratio_pbmc_blood</code> x 1000. Below they are set beside the
+<code>ratio_pbmc_blood</code> distribution of a virtual cohort whose
+lean body mass and haematocrit are drawn to match the Table 1 medians
+and IQRs. Empirical Bayes estimates are pulled towards the typical value
+(33 % shrinkage, Table 2), so this is a context check rather than a
+gate.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2022</span><span class="op">)</span></span>
 <span><span class="va">n_cohort</span> <span class="op">&lt;-</span> <span class="fl">200L</span></span>
@@ -1128,10 +1131,10 @@ estimates are pulled towards the typical value (33 % shrinkage, Table
 <span>  `Q1` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">cohort</span><span class="op">$</span><span class="va">ppc_x1000</span>, <span class="fl">0.25</span><span class="op">)</span>, <span class="fl">10708</span>, <span class="fl">13060</span><span class="op">)</span>,</span>
 <span>  `Q3` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">cohort</span><span class="op">$</span><span class="va">ppc_x1000</span>, <span class="fl">0.75</span><span class="op">)</span>, <span class="fl">15159</span>, <span class="fl">17937</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">0</span>, caption <span class="op">=</span> <span class="st">"Individual R WB:IC (ppc x 1000) in a virtual cohort and as reported in Section 3.6."</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">0</span>, caption <span class="op">=</span> <span class="st">"Individual R WB:IC (ratio_pbmc_blood x 1000) in a virtual cohort and as reported in Section 3.6."</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
-<caption>Individual R WB:IC (ppc x 1000) in a virtual cohort and as
-reported in Section 3.6.</caption>
+<caption>Individual R WB:IC (ratio_pbmc_blood x 1000) in a virtual
+cohort and as reported in Section 3.6.</caption>
 <thead><tr class="header">
 <th align="left">Source</th>
 <th align="right">Median R WB:IC</th>
@@ -1201,9 +1204,9 @@ per-occasion eta on CL/F with variance log(1 + 0.136^2) = 0.0184.</li>
 (<code>A(2)/V2</code>, dose in mg and volume in L). The intracellular
 state is in ug/L (Supplementary Table S1). The estimate 14100 therefore
 carries a factor of 1000. This model drives the effect compartment with
-<code>Cc</code> in ng/mL (= ug/L), so <code>ppc</code> = 14100 / 1000 =
-14.1, the “14-fold higher concentration in the PBMCs” of Results
-3.2.</li>
+<code>Cc</code> in ng/mL (= ug/L), so <code>ratio_pbmc_blood</code> =
+14100 / 1000 = 14.1, the “14-fold higher concentration in the PBMCs” of
+Results 3.2.</li>
 <li>
 <strong>Ratio naming in the paper.</strong> Table 2 and Equation 4
 call the estimated quantity

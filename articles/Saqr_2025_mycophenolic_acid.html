@@ -271,7 +271,7 @@ Most patients were on antibiotics (levofloxacin 85%, cefepime
 </tr>
 <tr class="even">
 <td>
-<code>dge</code> (emptying duration)</td>
+<code>dur_gallbladder_emptying</code> (emptying duration)</td>
 <td>0.5 h (fixed)</td>
 <td>Supplementary File 3 (MTIME(2) = MTIME(1) + 30 min)</td>
 </tr>
@@ -283,7 +283,7 @@ Most patients were on antibiotics (levofloxacin 85%, cefepime
 </tr>
 <tr class="even">
 <td>
-<code>lkicv</code> (K51, gut MPAG to MPA)</td>
+<code>lk_gut_mpag_central</code> (K51, gut MPAG to MPA)</td>
 <td>0.18 1/h</td>
 <td>Table 3</td>
 </tr>
@@ -420,9 +420,9 @@ model sets FrEHC to essentially zero.</p>
 <span>    STOOL_COMMUNITY_BACTEROIDES_VULGATUS_PCT <span class="op">=</span> <span class="va">med_c2</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
-<span><span class="va">mod_no_gb</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mod_typ</span>, lmtime1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-8</span><span class="op">)</span>, dge <span class="op">=</span> <span class="fl">1e6</span>, lkehc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1000</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">mod_no_gb</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mod_typ</span>, lmtime1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-8</span><span class="op">)</span>, dur_gallbladder_emptying <span class="op">=</span> <span class="fl">1e6</span>, lkehc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1000</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lmtime1` to `-18.4206807439524`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `dge` to `1e+06`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `dur_gallbladder_emptying` to `1e+06`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lkehc` to `6.90775527898214`</span></span>
 <span><span class="va">mod_no_ehc</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mod_typ</span>, logitfrehc <span class="op">=</span> <span class="op">-</span><span class="fl">50</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `logitfrehc` to `-50`</span></span>
@@ -1374,14 +1374,15 @@ was handled.</li>
 <strong>Allometric scaling of rate constants.</strong> Supplementary
 File 3 scales “rate constants” (plural) with exponent -0.25 but does not
 list which ones. Both rate constants of the EHC loop are scaled here:
-the estimated K51 (<code>kicv</code>) and the fixed literature
-gallbladder emptying rate KGG (<code>kehc</code>, 3.71 1/h at 70 kg).
-Neither Table 3 nor the Figure 1 legend gives either a per-weight unit,
-so scaling KGG is a reading of the plural, not something the paper
-states. The emptying time <code>mtime1</code> is a time, not a rate
-constant, and is not scaled. At the 70 kg reference used by every
-published simulation the choice has no effect; it changes predictions
-only for other body weights, such as the virtual cohort below.</li>
+the estimated K51 (<code>k_gut_mpag_central</code>) and the fixed
+literature gallbladder emptying rate KGG (<code>kehc</code>, 3.71 1/h at
+70 kg). Neither Table 3 nor the Figure 1 legend gives either a
+per-weight unit, so scaling KGG is a reading of the plural, not
+something the paper states. The emptying time <code>mtime1</code> is a
+time, not a rate constant, and is not scaled. At the 70 kg reference
+used by every published simulation the choice has no effect; it changes
+predictions only for other body weights, such as the virtual cohort
+below.</li>
 <li>
 <strong>Table 4 is a first-dose simulation.</strong> The Table 4
 percentage changes are reproduced to within 1-2 percentage points by a

@@ -328,7 +328,7 @@ summary), not population typical values.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>fha</code>, <code>fpv</code>
+<code>f_hepatic_artery</code>, <code>f_portal_vein</code>
 </td>
 <td>0.25, 0.75 (fixed)</td>
 <td>Methods, after Eq. 3</td>
@@ -348,7 +348,7 @@ summary), not population typical values.</p>
 </tr>
 <tr class="even">
 <td>
-<code>beta_pv_*</code> (beta)</td>
+<code>thalf_portal_vein_*</code> (beta)</td>
 <td>four scan-condition means (DIF only)</td>
 <td>Tables I-IV</td>
 </tr>
@@ -437,7 +437,7 @@ above.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">models</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"3c_aif"</span>, <span class="st">"3c_dif"</span>, <span class="st">"4c_aif"</span>, <span class="st">"4c_dif"</span><span class="op">)</span></span>
 <span><span class="va">stem</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"HernandezLozano_2019_erlotinib_"</span>, <span class="va">m</span><span class="op">)</span></span>
-<span><span class="va">ini_name</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>k1 <span class="op">=</span> <span class="st">"kinf_liver"</span>, k2 <span class="op">=</span> <span class="st">"keff_liver"</span>, k3 <span class="op">=</span> <span class="st">"kbile"</span>, k5 <span class="op">=</span> <span class="st">"ktr_bile"</span>, beta <span class="op">=</span> <span class="st">"beta_pv"</span><span class="op">)</span></span>
+<span><span class="va">ini_name</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>k1 <span class="op">=</span> <span class="st">"kinf_liver"</span>, k2 <span class="op">=</span> <span class="st">"keff_liver"</span>, k3 <span class="op">=</span> <span class="st">"kbile"</span>, k5 <span class="op">=</span> <span class="st">"ktr_bile"</span>, beta <span class="op">=</span> <span class="st">"thalf_portal_vein"</span><span class="op">)</span></span>
 <span><span class="va">cond_suffix</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"erl.bl"</span> <span class="op">=</span> <span class="st">"erlbl"</span>, <span class="st">"erl.post"</span> <span class="op">=</span> <span class="st">"erlpost"</span>, <span class="st">"rif.bl"</span> <span class="op">=</span> <span class="st">"rifbl"</span>, <span class="st">"rif.post"</span> <span class="op">=</span> <span class="st">"rifpost"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">ini_check</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">models</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="op">{</span></span>
@@ -843,8 +843,8 @@ numerical convolution of that arterial curve.</p>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">mod_4c_dif</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode2</a></span><span class="op">(</span><span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/graphics/stem.html" class="external-link">stem</a></span><span class="op">(</span><span class="st">"4c_dif"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">mod_p30</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mod_4c_dif</span>, beta_pv_erlpost <span class="op">=</span> <span class="fl">1.050</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `beta_pv_erlpost` to `1.05`</span></span>
+<span><span class="va">mod_p30</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mod_4c_dif</span>, thalf_portal_vein_erlpost <span class="op">=</span> <span class="fl">1.050</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `thalf_portal_vein_erlpost` to `1.05`</span></span>
 <span><span class="va">sim_pv</span> <span class="op">&lt;-</span> <span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod_p30</span>, <span class="fu">make_events</span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span>,</span>
 <span>                  atol <span class="op">=</span> <span class="fl">1e-10</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span><span class="op">)</span></span>
 <span></span>
@@ -1084,11 +1084,11 @@ from Supplemental Fig. 5c.</p>
 <code class="sourceCode R"><span><span class="va">p30</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="st">"3c_aif"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kinf_liver_erlpost <span class="op">=</span> <span class="fl">2.080</span>, keff_liver_erlpost <span class="op">=</span> <span class="fl">0.137</span>, kbile_erlpost <span class="op">=</span> <span class="fl">0.0001</span><span class="op">)</span>,</span>
 <span>  <span class="st">"3c_dif"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kinf_liver_erlpost <span class="op">=</span> <span class="fl">3.585</span>, keff_liver_erlpost <span class="op">=</span> <span class="fl">0.092</span>, kbile_erlpost <span class="op">=</span> <span class="fl">0.0002</span>,</span>
-<span>               beta_pv_erlpost <span class="op">=</span> <span class="fl">2.154</span><span class="op">)</span>,</span>
+<span>               thalf_portal_vein_erlpost <span class="op">=</span> <span class="fl">2.154</span><span class="op">)</span>,</span>
 <span>  <span class="st">"4c_aif"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kinf_liver_erlpost <span class="op">=</span> <span class="fl">2.606</span>, keff_liver_erlpost <span class="op">=</span> <span class="fl">0.189</span>, kbile_erlpost <span class="op">=</span> <span class="fl">0.002</span>,</span>
 <span>               ktr_bile_erlpost <span class="op">=</span> <span class="fl">0.003</span><span class="op">)</span>,</span>
 <span>  <span class="st">"4c_dif"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kinf_liver_erlpost <span class="op">=</span> <span class="fl">4.000</span>, keff_liver_erlpost <span class="op">=</span> <span class="fl">0.140</span>, kbile_erlpost <span class="op">=</span> <span class="fl">0.006</span>,</span>
-<span>               ktr_bile_erlpost <span class="op">=</span> <span class="fl">0.002</span>, beta_pv_erlpost <span class="op">=</span> <span class="fl">1.050</span><span class="op">)</span></span>
+<span>               ktr_bile_erlpost <span class="op">=</span> <span class="fl">0.002</span>, thalf_portal_vein_erlpost <span class="op">=</span> <span class="fl">1.050</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">published_peak</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"3c_aif"</span> <span class="op">=</span> <span class="cn">NA</span>, <span class="st">"3c_dif"</span> <span class="op">=</span> <span class="fl">48.4</span>, <span class="st">"4c_aif"</span> <span class="op">=</span> <span class="fl">56.1</span>, <span class="st">"4c_dif"</span> <span class="op">=</span> <span class="fl">55.3</span><span class="op">)</span></span>
 <span><span class="va">p30_tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">models</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="op">{</span></span>
@@ -1109,7 +1109,7 @@ from Supplemental Fig. 5c.</p>
 <span><span class="co">#&gt; ℹ change initial estimate of `kinf_liver_erlpost` to `3.585`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `keff_liver_erlpost` to `0.092`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `kbile_erlpost` to `2e-04`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `beta_pv_erlpost` to `2.154`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `thalf_portal_vein_erlpost` to `2.154`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `kinf_liver_erlpost` to `2.606`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `keff_liver_erlpost` to `0.189`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `kbile_erlpost` to `0.002`</span></span>
@@ -1118,7 +1118,7 @@ from Supplemental Fig. 5c.</p>
 <span><span class="co">#&gt; ℹ change initial estimate of `keff_liver_erlpost` to `0.14`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `kbile_erlpost` to `0.006`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ktr_bile_erlpost` to `0.002`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `beta_pv_erlpost` to `1.05`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `thalf_portal_vein_erlpost` to `1.05`</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">p30_tab</span>, digits <span class="op">=</span> <span class="fl">1</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>             caption <span class="op">=</span> <span class="st">"p30 after oral erlotinib: liver ROI (kBq/mL)."</span><span class="op">)</span></span></code></pre></div>
 <table class="table">

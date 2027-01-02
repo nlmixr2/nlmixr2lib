@@ -231,31 +231,31 @@ comments in
 midpoint)</td>
 </tr>
 <tr class="even">
-<td><code>lkx</code></td>
+<td><code>lq_bladder_voiding</code></td>
 <td>
 <code>log(0.83)</code> L/h</td>
 <td>Lu 2014 Table 2 (DeFronzo et al. 2013 healthy baseline range
 midpoint)</td>
 </tr>
 <tr class="odd">
-<td><code>lvmax1</code></td>
+<td><code>lvmax_sglt1</code></td>
 <td>
 <code>log(20.0)</code> mmol/h</td>
 <td>Lu 2014 Table 2 calibrated</td>
 </tr>
 <tr class="even">
-<td><code>lvmax2</code></td>
+<td><code>lvmax_sglt2</code></td>
 <td>
 <code>log(93.5)</code> mmol/h</td>
 <td>Lu 2014 Table 2 calibrated (healthy)</td>
 </tr>
 <tr class="odd">
-<td><code>cov_t2dm_vmax2</code></td>
+<td><code>cov_t2dm_vmax_sglt2</code></td>
 <td><code>0.176</code></td>
 <td>Lu 2014 Table 2: Vmax2 = 110 vs 93.5 mmol/h</td>
 </tr>
 <tr class="even">
-<td><code>lkm1</code></td>
+<td><code>lkm_sglt1</code></td>
 <td>
 <code>log(0.5)</code> mmol/L</td>
 <td>Lu 2014 Table 2 calibrated</td>
@@ -267,13 +267,13 @@ midpoint)</td>
 <td>Lu 2014 Table 2 calibrated</td>
 </tr>
 <tr class="even">
-<td><code>lki1</code></td>
+<td><code>lki_sglt1</code></td>
 <td>
 <code>log(400)</code> nmol/L</td>
 <td>Lu 2014 Table 3 (dapagliflozin, Hummel et al. 2011)</td>
 </tr>
 <tr class="odd">
-<td><code>lki2</code></td>
+<td><code>lki_sglt2</code></td>
 <td>
 <code>log(0.3)</code> nmol/L</td>
 <td>Lu 2014 Table 3 (dapagliflozin, calibrated; Hummel et al. 2011
@@ -318,10 +318,10 @@ starting point 6 nM)</td>
 </tr>
 </tbody>
 </table>
-<p>Canagliflozin defaults are documented in the <code>lki1</code>,
-<code>lki2</code>, and <code>lfu</code> labels in the model file
-(<code>lki1</code> = 200 nmol/L, <code>lki2</code> = 0.6 nmol/L,
-<code>lfu</code> = 0.01); to simulate canagliflozin instead of
+<p>Canagliflozin defaults are documented in the <code>lki_sglt1</code>,
+<code>lki_sglt2</code>, and <code>lfu</code> labels in the model file
+(<code>lki_sglt1</code> = 200 nmol/L, <code>lki_sglt2</code> = 0.6
+nmol/L, <code>lfu</code> = 0.01); to simulate canagliflozin instead of
 dapagliflozin, edit the model file’s <code>ini()</code> block or
 override the parameters at simulation time.</p>
 </div>
@@ -352,9 +352,9 @@ under the stepped hyperglycemic-clamp procedure (qualitative Figure 2 D
 shape with elevated UGE post-dose).</li>
 <li>
 <strong>Loss-of-function-mutation simulation (Figure 6A).</strong>
-Reduce <code>vmax2</code> to zero in steps and verify that the simulated
-UGE at normoglycemia tracks the published Figure 6A shape (steep rise
-between 80% and 100% loss of SGLT2 function).</li>
+Reduce <code>vmax_sglt2</code> to zero in steps and verify that the
+simulated UGE at normoglycemia tracks the published Figure 6A shape
+(steep rise between 80% and 100% loss of SGLT2 function).</li>
 </ol>
 <p>The simulations below use the typical-value mechanism model (no IIV,
 no residual error) because that is the published model’s intended use;
@@ -714,10 +714,10 @@ after-treatment).</p>
 <h2 id="loss-of-function-mutation-simulation-figure-6a">4. Loss-of-function-mutation simulation (Figure 6A)<a class="anchor" aria-label="anchor" href="#loss-of-function-mutation-simulation-figure-6a"></a>
 </h2>
 <p>Reduce SGLT2 capacity in a normoglycemic healthy subject by scaling
-<code>vmax2</code> to a fraction of the typical value, and record the
-daily UGE (integrated <code>uge_rate</code> over 24 h) and the percent
-reduction in total renal reabsorption. Replicates Lu 2014 Figure 6A
-shape.</p>
+<code>vmax_sglt2</code> to a fraction of the typical value, and record
+the daily UGE (integrated <code>uge_rate</code> over 24 h) and the
+percent reduction in total renal reabsorption. Replicates Lu 2014 Figure
+6A shape.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fractions</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.125</span>, <span class="fl">0.25</span>, <span class="fl">0.375</span>, <span class="fl">0.5</span>, <span class="fl">0.625</span>, <span class="fl">0.75</span>, <span class="fl">0.875</span>, <span class="fl">1.0</span><span class="op">)</span></span>
 <span></span>
@@ -732,7 +732,7 @@ shape.</p>
 <span>  <span class="co"># rxode2 exposes parameters via the params argument of rxSolve.</span></span>
 <span>  <span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>    <span class="va">mod</span>, <span class="va">ev</span>,</span>
-<span>    params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lvmax2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">93.5</span> <span class="op">*</span> <span class="va">retained_fraction</span> <span class="op">+</span> <span class="fl">1e-9</span><span class="op">)</span><span class="op">)</span></span>
+<span>    params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lvmax_sglt2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">93.5</span> <span class="op">*</span> <span class="va">retained_fraction</span> <span class="op">+</span> <span class="fl">1e-9</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -855,9 +855,9 @@ conversion factors.</li>
 <strong>Constant <code>GFR</code> and <code>KX</code> per
 simulation.</strong> The Lu 2014 paper uses study-specific GFR and
 urine-flow ranges (Table 2). The packaged model exposes <code>gfr</code>
-and <code>kx</code> as estimable typical-value parameters with the
-DeFronzo healthy-baseline range midpoints (6.65 L/h GFR, 0.83 L/h KX);
-users can override per-simulation by passing
+and <code>q_bladder_voiding</code> as estimable typical-value parameters
+with the DeFronzo healthy-baseline range midpoints (6.65 L/h GFR, 0.83
+L/h KX); users can override per-simulation by passing
 <code>params = c(lgfr = log(X), lkx = log(Y))</code> to
 <code>rxSolve</code>. For time-varying GFR (clamp procedures with
 measured iohexol clearance changing over the visit), an upstream
@@ -867,13 +867,13 @@ here.</li>
 <strong>DIS_DIAB vs healthy Vmax2.</strong> The typical-value Vmax2
 in <code>ini()</code> is the calibrated healthy value (93.5 mmol/h); the
 DIS_DIAB = 1 cohort uses Vmax2_TYP * (1 + 0.176) = 110 mmol/h via the
-covariate effect <code>cov_t2dm_vmax2</code>. All other SGLT-kinetics
-parameters (Vmax1, Km1, Km2, Ki1, Ki2) are held common between DIS_DIAB
-and healthy per Lu 2014 Methods.</li>
+covariate effect <code>cov_t2dm_vmax_sglt2</code>. All other
+SGLT-kinetics parameters (Vmax1, Km1, Km2, Ki1, Ki2) are held common
+between DIS_DIAB and healthy per Lu 2014 Methods.</li>
 <li>
 <strong>Dapagliflozin defaults in <code>ini()</code>.</strong>
-<code>lki1</code>, <code>lki2</code>, and <code>lfu</code> default to
-the dapagliflozin values from Lu 2014 Table 3. To simulate
+<code>lki_sglt1</code>, <code>lki_sglt2</code>, and <code>lfu</code>
+default to the dapagliflozin values from Lu 2014 Table 3. To simulate
 canagliflozin, override the parameters at simulation time
 (<code>lki1 = log(200)</code>, <code>lki2 = log(0.6)</code>,
 <code>lfu = log(0.01)</code>) or edit the model file. The canagliflozin

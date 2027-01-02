@@ -142,7 +142,8 @@ Direct</em> 2011;6:42. <a href="https://doi.org/10.1186/1745-6150-6-42" class="e
 (PMC3203257, open access).</li>
 <li>Additional File 1 (Supplemental Text and Supplemental Table 1) gives
 the per-drug and per-class viral-cycle rate constants and the derived
-drug-intrinsic rate <code>kdrug</code> for 27 antiretrovirals.</li>
+drug-intrinsic rate <code>k_inhibition</code> for 27
+antiretrovirals.</li>
 </ul>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Sedaghat_2011_antiretroviral_viralcycle"</span><span class="op">)</span></span>
@@ -180,7 +181,7 @@ drug-intrinsic rate <code>kdrug</code> for 27 antiretrovirals.</li>
 <span><span class="co">#&gt;     sep = " "</span></span>
 <span><span class="co">#&gt;   )</span></span>
 <span><span class="co">#&gt;   vignette &lt;- "Sedaghat_2011_antiretroviral_viralcycle"</span></span>
-<span><span class="co">#&gt;   paper_specific_parameters &lt;- c("delta_inhib", "delta_pre", "kHIV", "lkdrug")</span></span>
+<span><span class="co">#&gt;   paper_specific_parameters &lt;- c("k_xpre_xpost", "lk_inhibition")</span></span>
 <span><span class="co">#&gt;   units &lt;- list(time = "day", dosing = "umol/L", concentration = "umol/L")</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   # xpre / xpost / xinhib are the three infected-cell stages of the viral</span></span>
@@ -244,36 +245,36 @@ drug-intrinsic rate <code>kdrug</code> for 27 antiretrovirals.</li>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   ini({</span></span>
 <span><span class="co">#&gt;     # Default parameterisation: abacavir (nRTI), Supplemental Table 1, ABC row.</span></span>
-<span><span class="co">#&gt;     lkdrug &lt;- fixed(log(212.82))</span></span>
+<span><span class="co">#&gt;     lk_inhibition &lt;- fixed(log(212.82))</span></span>
 <span><span class="co">#&gt;     # Dimension is 1/(day*(umol/L)^m), m-dependent, so the paper gives no</span></span>
 <span><span class="co">#&gt;     # explicit unit for kdrug.</span></span>
 <span><span class="co">#&gt;     label("Drug-intrinsic action rate kdrug on the log scale (not stated)") # Additional File 1, Supplemental Table 1, ABC row, kdrug column = 212.82</span></span>
 <span><span class="co">#&gt;     hill &lt;- fixed(0.95)</span></span>
 <span><span class="co">#&gt;     label("Hill coefficient m of the concentration-response (unitless)") # Additional File 1, Supplemental Table 1, ABC row, 'm-value' column = 0.95</span></span>
-<span><span class="co">#&gt;     kHIV &lt;- fixed(8.32)</span></span>
+<span><span class="co">#&gt;     k_xpre_xpost &lt;- fixed(8.32)</span></span>
 <span><span class="co">#&gt;     label("Rate of transition from drug-susceptible to committed stage (1/day)") # Supplemental Table 1, ABC row, 'kHIV' column = 8.32 (nRTI class)</span></span>
-<span><span class="co">#&gt;     delta_pre &lt;- fixed(0.3466)</span></span>
+<span><span class="co">#&gt;     kdeath_xpre &lt;- fixed(0.3466)</span></span>
 <span><span class="co">#&gt;     label("Decay rate of the drug-susceptible stage xpre (1/day)") # Supplemental Table 1, ABC row, 'delta_pre' column = 0.3466 (2-day half-life)</span></span>
-<span><span class="co">#&gt;     delta_inhib &lt;- fixed(0.3466)</span></span>
+<span><span class="co">#&gt;     kdeath_xinhib &lt;- fixed(0.3466)</span></span>
 <span><span class="co">#&gt;     label("Decay rate of the drug-inhibited stage xinhib (1/day)") # Additional File 3: delta_I set equal to delta_pre per cell type (activated CD4+ T = 0.3466)</span></span>
 <span><span class="co">#&gt;     koff &lt;- fixed(0)</span></span>
 <span><span class="co">#&gt;     label("Inhibition-reversal (dissociation) rate k-I (1/day)") # Main text: neglected under tight binding (delta_I &gt;&gt; k-I); fixed to 0</span></span>
 <span><span class="co">#&gt;   })</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   model({</span></span>
-<span><span class="co">#&gt;     kdrug &lt;- exp(lkdrug)</span></span>
+<span><span class="co">#&gt;     k_inhibition &lt;- exp(lk_inhibition)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # kI = kdrug * [c]^m (Methods, law of mass action); [c] is the applied</span></span>
 <span><span class="co">#&gt;     # drug concentration carried in `central` and held constant over the</span></span>
 <span><span class="co">#&gt;     # short assay.</span></span>
-<span><span class="co">#&gt;     kI &lt;- kdrug * central^hill</span></span>
+<span><span class="co">#&gt;     kI &lt;- k_inhibition * central^hill</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # Eqs 2-4: three infected-cell stages. `central` holds the applied</span></span>
 <span><span class="co">#&gt;     # concentration and does not change over the assay.</span></span>
 <span><span class="co">#&gt;     d/dt(central) &lt;- 0</span></span>
-<span><span class="co">#&gt;     d/dt(xpre) &lt;- koff * xinhib - (kI + delta_pre + kHIV) * xpre # Eq 2</span></span>
-<span><span class="co">#&gt;     d/dt(xpost) &lt;- kHIV * xpre # Eq 3</span></span>
-<span><span class="co">#&gt;     d/dt(xinhib) &lt;- kI * xpre - (koff + delta_inhib) * xinhib # Eq 4</span></span>
+<span><span class="co">#&gt;     d/dt(xpre) &lt;- koff * xinhib - (kI + kdeath_xpre + k_xpre_xpost) * xpre # Eq 2</span></span>
+<span><span class="co">#&gt;     d/dt(xpost) &lt;- k_xpre_xpost * xpre # Eq 3</span></span>
+<span><span class="co">#&gt;     d/dt(xinhib) &lt;- kI * xpre - (koff + kdeath_xinhib) * xinhib # Eq 4</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # One newly-infected cell enters the susceptible stage at t=0; the</span></span>
 <span><span class="co">#&gt;     # normalisation cancels in funaffected, so this is a convenient unit</span></span>
@@ -283,24 +284,24 @@ drug-intrinsic rate <code>kdrug</code> for 27 antiretrovirals.</li>
 <span><span class="co">#&gt;     # funaffected = xpost(inf)|drug / xpost(inf)|no drug. With the unit</span></span>
 <span><span class="co">#&gt;     # initial condition the drug-free steady state is kHIV/(delta_pre+kHIV),</span></span>
 <span><span class="co">#&gt;     # so dividing xpost by it gives Eq 5 at steady state (read at large t).</span></span>
-<span><span class="co">#&gt;     funaffected &lt;- xpost * (delta_pre + kHIV) / kHIV</span></span>
+<span><span class="co">#&gt;     f_unaffected &lt;- xpost * (kdeath_xpre + k_xpre_xpost) / k_xpre_xpost</span></span>
 <span><span class="co">#&gt;     # Instantaneous inhibitory potential: log10-fold drop in viral</span></span>
 <span><span class="co">#&gt;     # replication (Shen 2008; Results).</span></span>
-<span><span class="co">#&gt;     iip &lt;- -log10(funaffected)</span></span>
+<span><span class="co">#&gt;     iip &lt;- -log10(f_unaffected)</span></span>
 <span><span class="co">#&gt;     # Closed-form IC50 (Eq 6); with koff = 0 this reduces to</span></span>
 <span><span class="co">#&gt;     # ((delta_pre+kHIV)/kdrug)^(1/m) and reproduces Supplemental Table 1.</span></span>
-<span><span class="co">#&gt;     ic50 &lt;- ((delta_pre + kHIV) * (koff + delta_inhib) / (delta_inhib * kdrug))^(1 / hill)</span></span>
+<span><span class="co">#&gt;     ic50 &lt;- ((kdeath_xpre + k_xpre_xpost) * (koff + kdeath_xinhib) / (kdeath_xinhib * k_inhibition))^(1 / hill)</span></span>
 <span><span class="co">#&gt;   })</span></span>
 <span><span class="co">#&gt; }</span></span>
-<span><span class="co">#&gt; &lt;environment: 0x55c988990158&gt;</span></span></code></pre></div>
+<span><span class="co">#&gt; &lt;environment: 0x55de9f19b2e0&gt;</span></span></code></pre></div>
 <p>This is a mechanistic quantitative-systems-pharmacology model of
 <strong>how the kinetics of the HIV life cycle shape the
 pharmacodynamics of antiretroviral drugs</strong>. It is not a
 population PK model: there are no patients and no fitted individual
 data. The authors instead combine previously published in-vitro IC50 and
 Hill-coefficient values with viral-cycle rate constants to derive, for
-each drug, a single drug-intrinsic action rate <code>kdrug</code> that
-(unlike IC50) correlates with measured antiviral activity.</p>
+each drug, a single drug-intrinsic action rate <code>k_inhibition</code>
+that (unlike IC50) correlates with measured antiviral activity.</p>
 <p>Because there are no subjects, no covariates and no stochastic
 element, the validation below is a <strong>mechanistic consistency and
 figure-replication</strong> exercise rather than an NCA comparison: the
@@ -331,7 +332,7 @@ initial amount is the applied concentration in umol/L). Drug inhibits
 the susceptible stage at rate <code>kI = kdrug * c^m</code>.</p>
 <p>The governing ODEs are the paper’s Eqs 2-4:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><msub><mi>x</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi></mrow></msub></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><msub><mi>k</mi><mrow><mi>−</mi><mi>I</mi></mrow></msub><msub><mi>x</mi><mi>I</mi></msub><mo>−</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>k</mi><mi>I</mi></msub><mo>+</mo><msub><mi>δ</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi></mrow></msub><mo>+</mo><msub><mi>k</mi><mrow><mi mathvariant="normal">H</mi><mi mathvariant="normal">I</mi><mi mathvariant="normal">V</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><msub><mi>x</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\frac{dx_\mathrm{pre}}{dt} = k_{-I} x_I - (k_I + \delta_\mathrm{pre} + k_\mathrm{HIV}) x_\mathrm{pre}</annotation></semantics></math><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><msub><mi>x</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><msub><mi>k</mi><mrow><mi mathvariant="normal">H</mi><mi mathvariant="normal">I</mi><mi mathvariant="normal">V</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>x</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\frac{dx_\mathrm{post}}{dt} = k_\mathrm{HIV}\, x_\mathrm{pre}</annotation></semantics></math><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><msub><mi>x</mi><mi>I</mi></msub></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><msub><mi>k</mi><mi>I</mi></msub><msub><mi>x</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi></mrow></msub><mo>−</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>k</mi><mrow><mi>−</mi><mi>I</mi></mrow></msub><mo>+</mo><msub><mi>δ</mi><mi>I</mi></msub><mo stretchy="false" form="postfix">)</mo><msub><mi>x</mi><mi>I</mi></msub></mrow><annotation encoding="application/x-tex">\frac{dx_I}{dt} = k_I x_\mathrm{pre} - (k_{-I} + \delta_I) x_I</annotation></semantics></math></p>
-<p>The model output <code>funaffected</code> is the fraction of
+<p>The model output <code>f_unaffected</code> is the fraction of
 uninhibited viral replication, defined as the ratio of the
 committed-stage steady state with and without drug,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>∞</mi><mo stretchy="false" form="postfix">)</mo><msub><mo stretchy="false" form="prefix">|</mo><mrow><msub><mi>k</mi><mi>I</mi></msub><mo>≠</mo><mn>0</mn></mrow></msub><mi>/</mi><msub><mi>x</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>∞</mi><mo stretchy="false" form="postfix">)</mo><msub><mo stretchy="false" form="prefix">|</mo><mrow><msub><mi>k</mi><mi>I</mi></msub><mo>=</mo><mn>0</mn></mrow></msub></mrow><annotation encoding="application/x-tex">x_\mathrm{post}(\infty)|_{k_I\ne0} / x_\mathrm{post}(\infty)|_{k_I=0}</annotation></semantics></math>.
@@ -340,7 +341,7 @@ With the unit initial condition
 the drug-free steady state is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mrow><mi mathvariant="normal">H</mi><mi mathvariant="normal">I</mi><mi mathvariant="normal">V</mi></mrow></msub><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>δ</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi></mrow></msub><mo>+</mo><msub><mi>k</mi><mrow><mi mathvariant="normal">H</mi><mi mathvariant="normal">I</mi><mi mathvariant="normal">V</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">k_\mathrm{HIV}/(\delta_\mathrm{pre}+k_\mathrm{HIV})</annotation></semantics></math>,
 so the model computes
-<code>funaffected = xpost * (delta_pre + kHIV) / kHIV</code> at large
+<code>funaffected = xpost * (kdeath_xpre + kHIV) / kHIV</code> at large
 time.</p>
 </div>
 <div class="section level2">
@@ -368,10 +369,10 @@ rate constants from Supplemental Text section 3.</p>
 <tbody>
 <tr class="odd">
 <td>Drug-intrinsic rate (log)</td>
-<td><code>lkdrug</code></td>
+<td><code>lk_inhibition</code></td>
 <td>log(212.82)</td>
 <td>1/(day*(umol/L)^m)</td>
-<td>Suppl. Table 1, ABC, <code>kdrug</code> = 212.82</td>
+<td>Suppl. Table 1, ABC, <code>k_inhibition</code> = 212.82</td>
 </tr>
 <tr class="even">
 <td>Hill coefficient</td>
@@ -382,21 +383,21 @@ rate constants from Supplemental Text section 3.</p>
 </tr>
 <tr class="odd">
 <td>Susceptible-&gt;committed rate</td>
-<td><code>kHIV</code></td>
+<td><code>k_xpre_xpost</code></td>
 <td>8.32</td>
 <td>1/day</td>
 <td>Suppl. Table 1, ABC (nRTI class) = 8.32</td>
 </tr>
 <tr class="even">
 <td>Susceptible-stage decay</td>
-<td><code>delta_pre</code></td>
+<td><code>kdeath_xpre</code></td>
 <td>0.3466</td>
 <td>1/day</td>
 <td>Suppl. Table 1, ABC = 0.3466 (2-day half-life)</td>
 </tr>
 <tr class="odd">
 <td>Inhibited-stage decay</td>
-<td><code>delta_inhib</code></td>
+<td><code>kdeath_xinhib</code></td>
 <td>0.3466</td>
 <td>1/day</td>
 <td>Add. File 3: delta_I = delta_pre</td>
@@ -438,12 +439,12 @@ rate constants from Supplemental Text section 3.</p>
 <tr class="odd">
 <td>Eq 5 (fraction unaffected)</td>
 <td>Results</td>
-<td><code>funaffected &lt;- xpost * (delta_pre + kHIV) / kHIV</code></td>
+<td><code>funaffected &lt;- xpost * (kdeath_xpre + kHIV) / kHIV</code></td>
 </tr>
 <tr class="even">
 <td>Eq 6 (closed-form IC50)</td>
 <td>Results</td>
-<td><code>ic50 &lt;- ((delta_pre+kHIV)*(koff+delta_inhib)/(delta_inhib*kdrug))^(1/hill)</code></td>
+<td><code>ic50 &lt;- ((kdeath_xpre+kHIV)*(koff+kdeath_xinhib)/(kdeath_xinhib*kdrug))^(1/hill)</code></td>
 </tr>
 </tbody>
 </table>
@@ -452,13 +453,13 @@ rate constants from Supplemental Text section 3.</p>
 <h2 id="per-drug-parameters-supplemental-table-1">Per-drug parameters (Supplemental Table 1)<a class="anchor" aria-label="anchor" href="#per-drug-parameters-supplemental-table-1"></a>
 </h2>
 <p>The viral-cycle rate constants are class-specific:
-<code>delta_pre</code> = 0.3466/day for every drug except the fusion
-inhibitors (8.32/day), and <code>kHIV</code> is 8.32/day (nRTI),
+<code>kdeath_xpre</code> = 0.3466/day for every drug except the fusion
+inhibitors (8.32/day), and <code>k_xpre_xpost</code> is 8.32/day (nRTI),
 4.16/day (nnRTI), 1.39/day (PI), 8.32/day (FI) or 24.0/day (INI). The
 full table, transcribed from the source:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">drugs</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">class</span>,  <span class="op">~</span><span class="va">drug</span>,            <span class="op">~</span><span class="va">IC50</span>,   <span class="op">~</span><span class="va">m</span>,    <span class="op">~</span><span class="va">delta_pre</span>, <span class="op">~</span><span class="va">kHIV</span>,  <span class="op">~</span><span class="va">kdrug</span>,</span>
+<span>  <span class="op">~</span><span class="va">class</span>,  <span class="op">~</span><span class="va">drug</span>,            <span class="op">~</span><span class="va">IC50</span>,   <span class="op">~</span><span class="va">m</span>,    <span class="op">~</span><span class="va">kdeath_xpre</span>, <span class="op">~</span><span class="va">k_xpre_xpost</span>,  <span class="op">~</span><span class="va">k_inhibition</span>,</span>
 <span>  <span class="st">"nRTI"</span>,  <span class="st">"3TC"</span>,            <span class="fl">0.0298</span>,  <span class="fl">1.15</span>,  <span class="fl">0.3466</span>,     <span class="fl">8.32</span>,   <span class="fl">492.48</span>,</span>
 <span>  <span class="st">"nRTI"</span>,  <span class="st">"ABC"</span>,            <span class="fl">0.0344</span>,  <span class="fl">0.95</span>,  <span class="fl">0.3466</span>,     <span class="fl">8.32</span>,   <span class="fl">212.82</span>,</span>
 <span>  <span class="st">"nRTI"</span>,  <span class="st">"AZT"</span>,            <span class="fl">0.1823</span>,  <span class="fl">0.85</span>,  <span class="fl">0.3466</span>,     <span class="fl">8.32</span>,   <span class="fl">36.82</span>,</span>
@@ -495,9 +496,9 @@ full table, transcribed from the source:</p>
 <th align="left">drug</th>
 <th align="right">IC50</th>
 <th align="right">m</th>
-<th align="right">delta_pre</th>
-<th align="right">kHIV</th>
-<th align="right">kdrug</th>
+<th align="right">kdeath_xpre</th>
+<th align="right">k_xpre_xpost</th>
+<th align="right">k_inhibition</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
@@ -754,35 +755,35 @@ full table, transcribed from the source:</p>
 <span><span class="co"># applied concentrations and return funaffected and the derived IC50.</span></span>
 <span><span class="va">solve_drug</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">mod</span>, <span class="va">par</span>, <span class="va">conc</span>, <span class="va">tmax</span> <span class="op">=</span> <span class="fl">300</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">pars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    lkdrug <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">par</span><span class="op">$</span><span class="va">kdrug</span><span class="op">)</span>, hill <span class="op">=</span> <span class="va">par</span><span class="op">$</span><span class="va">m</span>, kHIV <span class="op">=</span> <span class="va">par</span><span class="op">$</span><span class="va">kHIV</span>,</span>
-<span>    delta_pre <span class="op">=</span> <span class="va">par</span><span class="op">$</span><span class="va">delta_pre</span>, delta_inhib <span class="op">=</span> <span class="va">par</span><span class="op">$</span><span class="va">delta_pre</span>, koff <span class="op">=</span> <span class="fl">0</span></span>
+<span>    lk_inhibition <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">par</span><span class="op">$</span><span class="va">k_inhibition</span><span class="op">)</span>, hill <span class="op">=</span> <span class="va">par</span><span class="op">$</span><span class="va">m</span>, k_xpre_xpost <span class="op">=</span> <span class="va">par</span><span class="op">$</span><span class="va">k_xpre_xpost</span>,</span>
+<span>    kdeath_xpre <span class="op">=</span> <span class="va">par</span><span class="op">$</span><span class="va">kdeath_xpre</span>, kdeath_xinhib <span class="op">=</span> <span class="va">par</span><span class="op">$</span><span class="va">kdeath_xpre</span>, koff <span class="op">=</span> <span class="fl">0</span></span>
 <span>  <span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">conc</span>, <span class="kw">function</span><span class="op">(</span><span class="va">c0</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span>amt <span class="op">=</span> <span class="va">c0</span>, cmt <span class="op">=</span> <span class="st">"central"</span><span class="op">)</span></span>
 <span>    <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="va">ev</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">tmax</span><span class="op">)</span><span class="op">)</span></span>
 <span>    <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">pars</span>, <span class="va">ev</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span>    <span class="va">last</span> <span class="op">&lt;-</span> <span class="va">s</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span>, <span class="op">]</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>conc <span class="op">=</span> <span class="va">c0</span>, funaffected <span class="op">=</span> <span class="va">last</span><span class="op">$</span><span class="va">funaffected</span>, ic50 <span class="op">=</span> <span class="va">last</span><span class="op">$</span><span class="va">ic50</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>conc <span class="op">=</span> <span class="va">c0</span>, f_unaffected <span class="op">=</span> <span class="va">last</span><span class="op">$</span><span class="va">f_unaffected</span>, ic50 <span class="op">=</span> <span class="va">last</span><span class="op">$</span><span class="va">ic50</span><span class="op">)</span></span>
 <span>  <span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="validation-1-ode-reproduces-the-closed-form-fraction-eq-5">Validation 1 – ODE reproduces the closed-form fraction (Eq 5)<a class="anchor" aria-label="anchor" href="#validation-1-ode-reproduces-the-closed-form-fraction-eq-5"></a>
 </h2>
-<p>For abacavir, the steady-state <code>funaffected</code> from the ODE
+<p>For abacavir, the steady-state <code>f_unaffected</code> from the ODE
 solve must equal the closed form
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><msub><mi>k</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">g</mi></mrow></msub><mspace width="0.167em"></mspace><msup><mi>c</mi><mi>m</mi></msup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>δ</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi></mrow></msub><mo>+</mo><msub><mi>k</mi><mrow><mi mathvariant="normal">H</mi><mi mathvariant="normal">I</mi><mi mathvariant="normal">V</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1/(1 + k_\mathrm{drug}\,c^{m}/(\delta_\mathrm{pre}+k_\mathrm{HIV}))</annotation></semantics></math>
 (Eq 5 with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mrow><mi>−</mi><mi>I</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k_{-I}=0</annotation></semantics></math>)
 to numerical precision.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">abc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>kdrug <span class="op">=</span> <span class="fl">212.82</span>, m <span class="op">=</span> <span class="fl">0.95</span>, delta_pre <span class="op">=</span> <span class="fl">0.3466</span>, kHIV <span class="op">=</span> <span class="fl">8.32</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">abc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>k_inhibition <span class="op">=</span> <span class="fl">212.82</span>, m <span class="op">=</span> <span class="fl">0.95</span>, kdeath_xpre <span class="op">=</span> <span class="fl">0.3466</span>, k_xpre_xpost <span class="op">=</span> <span class="fl">8.32</span><span class="op">)</span></span>
 <span><span class="va">grid</span> <span class="op">&lt;-</span> <span class="fl">10</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">3</span>, <span class="fl">1</span>, length.out <span class="op">=</span> <span class="fl">25</span><span class="op">)</span></span>
 <span><span class="va">ode</span> <span class="op">&lt;-</span> <span class="fu">solve_drug</span><span class="op">(</span><span class="va">mod</span>, <span class="va">abc</span>, <span class="va">grid</span><span class="op">)</span></span>
-<span><span class="va">ode</span><span class="op">$</span><span class="va">closed_form</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">abc</span><span class="op">$</span><span class="va">kdrug</span> <span class="op">*</span> <span class="va">grid</span><span class="op">^</span><span class="va">abc</span><span class="op">$</span><span class="va">m</span> <span class="op">/</span> <span class="op">(</span><span class="va">abc</span><span class="op">$</span><span class="va">delta_pre</span> <span class="op">+</span> <span class="va">abc</span><span class="op">$</span><span class="va">kHIV</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">ode</span><span class="op">$</span><span class="va">pct_diff</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">ode</span><span class="op">$</span><span class="va">funaffected</span> <span class="op">-</span> <span class="va">ode</span><span class="op">$</span><span class="va">closed_form</span><span class="op">)</span> <span class="op">/</span> <span class="va">ode</span><span class="op">$</span><span class="va">closed_form</span></span>
+<span><span class="va">ode</span><span class="op">$</span><span class="va">closed_form</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">abc</span><span class="op">$</span><span class="va">k_inhibition</span> <span class="op">*</span> <span class="va">grid</span><span class="op">^</span><span class="va">abc</span><span class="op">$</span><span class="va">m</span> <span class="op">/</span> <span class="op">(</span><span class="va">abc</span><span class="op">$</span><span class="va">kdeath_xpre</span> <span class="op">+</span> <span class="va">abc</span><span class="op">$</span><span class="va">k_xpre_xpost</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">ode</span><span class="op">$</span><span class="va">pct_diff</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">ode</span><span class="op">$</span><span class="va">f_unaffected</span> <span class="op">-</span> <span class="va">ode</span><span class="op">$</span><span class="va">closed_form</span><span class="op">)</span> <span class="op">/</span> <span class="va">ode</span><span class="op">$</span><span class="va">closed_form</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"max |ODE - closed form| = %.2e (relative %.2e%%)\n"</span>,</span>
-<span>            <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ode</span><span class="op">$</span><span class="va">funaffected</span> <span class="op">-</span> <span class="va">ode</span><span class="op">$</span><span class="va">closed_form</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>            <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ode</span><span class="op">$</span><span class="va">f_unaffected</span> <span class="op">-</span> <span class="va">ode</span><span class="op">$</span><span class="va">closed_form</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>            <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ode</span><span class="op">$</span><span class="va">pct_diff</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; max |ODE - closed form| = 6.22e-15 (relative 1.12e-11%)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ode</span><span class="op">$</span><span class="va">pct_diff</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.1</span><span class="op">)</span></span></code></pre></div>
@@ -791,19 +792,20 @@ to numerical precision.</p>
 <h2 id="validation-2-derived-ic50-reproduces-supplemental-table-1">Validation 2 – derived IC50 reproduces Supplemental Table 1<a class="anchor" aria-label="anchor" href="#validation-2-derived-ic50-reproduces-supplemental-table-1"></a>
 </h2>
 <p>The closed-form IC50 (Eq 6) computed inside the model, from each
-drug’s <code>kdrug</code>, <code>m</code>, <code>delta_pre</code> and
-<code>kHIV</code>, must return the published IC50 column. The
-relationship <code>kdrug = (delta_pre + kHIV) / IC50^m</code> is the one
-the authors used to populate the <code>kdrug</code> column, so this is a
-round-trip check of the table’s internal consistency and of the model
-code.</p>
+drug’s <code>k_inhibition</code>, <code>m</code>,
+<code>kdeath_xpre</code> and <code>k_xpre_xpost</code>, must return the
+published IC50 column. The relationship
+<code>kdrug = (kdeath_xpre + kHIV) / IC50^m</code> is the one the
+authors used to populate the <code>k_inhibition</code> column, so this
+is a round-trip check of the table’s internal consistency and of the
+model code.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ic50_check</span> <span class="op">&lt;-</span> <span class="va">drugs</span> <span class="op">%&gt;%</span></span>
 <span>  <span class="fu">rowwise</span><span class="op">(</span><span class="op">)</span> <span class="op">%&gt;%</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
 <span>    ic50_model <span class="op">=</span> <span class="fu">solve_drug</span><span class="op">(</span></span>
 <span>      <span class="va">mod</span>,</span>
-<span>      <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>kdrug <span class="op">=</span> <span class="va">kdrug</span>, m <span class="op">=</span> <span class="va">m</span>, delta_pre <span class="op">=</span> <span class="va">delta_pre</span>, kHIV <span class="op">=</span> <span class="va">kHIV</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>k_inhibition <span class="op">=</span> <span class="va">k_inhibition</span>, m <span class="op">=</span> <span class="va">m</span>, kdeath_xpre <span class="op">=</span> <span class="va">kdeath_xpre</span>, k_xpre_xpost <span class="op">=</span> <span class="va">k_xpre_xpost</span><span class="op">)</span>,</span>
 <span>      conc <span class="op">=</span> <span class="va">IC50</span></span>
 <span>    <span class="op">)</span><span class="op">$</span><span class="va">ic50</span>,</span>
 <span>    pct_err <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">ic50_model</span> <span class="op">-</span> <span class="va">IC50</span><span class="op">)</span> <span class="op">/</span> <span class="va">IC50</span></span>
@@ -1045,14 +1047,14 @@ that holds regardless of the T1249 table inconsistency above).</p>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
 <span>    ic50_model <span class="op">=</span> <span class="fu">solve_drug</span><span class="op">(</span></span>
 <span>      <span class="va">mod</span>,</span>
-<span>      <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>kdrug <span class="op">=</span> <span class="va">kdrug</span>, m <span class="op">=</span> <span class="va">m</span>, delta_pre <span class="op">=</span> <span class="va">delta_pre</span>, kHIV <span class="op">=</span> <span class="va">kHIV</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>k_inhibition <span class="op">=</span> <span class="va">k_inhibition</span>, m <span class="op">=</span> <span class="va">m</span>, kdeath_xpre <span class="op">=</span> <span class="va">kdeath_xpre</span>, k_xpre_xpost <span class="op">=</span> <span class="va">k_xpre_xpost</span><span class="op">)</span>,</span>
 <span>      conc <span class="op">=</span> <span class="va">IC50</span></span>
 <span>    <span class="op">)</span><span class="op">$</span><span class="va">ic50</span>,</span>
 <span>    fun_at_ic50 <span class="op">=</span> <span class="fu">solve_drug</span><span class="op">(</span></span>
 <span>      <span class="va">mod</span>,</span>
-<span>      <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>kdrug <span class="op">=</span> <span class="va">kdrug</span>, m <span class="op">=</span> <span class="va">m</span>, delta_pre <span class="op">=</span> <span class="va">delta_pre</span>, kHIV <span class="op">=</span> <span class="va">kHIV</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>k_inhibition <span class="op">=</span> <span class="va">k_inhibition</span>, m <span class="op">=</span> <span class="va">m</span>, kdeath_xpre <span class="op">=</span> <span class="va">kdeath_xpre</span>, k_xpre_xpost <span class="op">=</span> <span class="va">k_xpre_xpost</span><span class="op">)</span>,</span>
 <span>      conc <span class="op">=</span> <span class="va">ic50_model</span></span>
-<span>    <span class="op">)</span><span class="op">$</span><span class="va">funaffected</span></span>
+<span>    <span class="op">)</span><span class="op">$</span><span class="va">f_unaffected</span></span>
 <span>  <span class="op">)</span> <span class="op">%&gt;%</span></span>
 <span>  <span class="fu">ungroup</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"funaffected at c = model IC50: range %.4f - %.4f (expect 0.5)\n"</span>,</span>
@@ -1069,21 +1071,21 @@ umol/L), and shows that halving abacavir’s IC50 (to 0.0172 umol/L)
 improves its activity. The curves are plotted log-log as in the
 paper.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">nfv</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>kdrug <span class="op">=</span> <span class="fl">44.32</span>,  m <span class="op">=</span> <span class="fl">1.81</span>, delta_pre <span class="op">=</span> <span class="fl">0.3466</span>, kHIV <span class="op">=</span> <span class="fl">1.39</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">nfv</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>k_inhibition <span class="op">=</span> <span class="fl">44.32</span>,  m <span class="op">=</span> <span class="fl">1.81</span>, kdeath_xpre <span class="op">=</span> <span class="fl">0.3466</span>, k_xpre_xpost <span class="op">=</span> <span class="fl">1.39</span><span class="op">)</span></span>
 <span><span class="co"># abacavir with IC50 halved: kdrug doubles-ish via kdrug = (dpre+kHIV)/IC50^m.</span></span>
-<span><span class="va">abc_half_kdrug</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">abc</span><span class="op">$</span><span class="va">delta_pre</span> <span class="op">+</span> <span class="va">abc</span><span class="op">$</span><span class="va">kHIV</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">0.0172</span><span class="op">)</span><span class="op">^</span><span class="va">abc</span><span class="op">$</span><span class="va">m</span></span>
+<span><span class="va">abc_half_kdrug</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">abc</span><span class="op">$</span><span class="va">kdeath_xpre</span> <span class="op">+</span> <span class="va">abc</span><span class="op">$</span><span class="va">k_xpre_xpost</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">0.0172</span><span class="op">)</span><span class="op">^</span><span class="va">abc</span><span class="op">$</span><span class="va">m</span></span>
 <span><span class="va">cgrid</span> <span class="op">&lt;-</span> <span class="fl">10</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">3</span>, <span class="fl">1</span>, length.out <span class="op">=</span> <span class="fl">60</span><span class="op">)</span></span>
 <span><span class="va">curves</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span></span>
 <span>  <span class="fu">solve_drug</span><span class="op">(</span><span class="va">mod</span>, <span class="va">nfv</span>, <span class="va">cgrid</span><span class="op">)</span> <span class="op">%&gt;%</span> <span class="fu">mutate</span><span class="op">(</span>curve <span class="op">=</span> <span class="st">"nelfinavir (IC50 0.1668)"</span><span class="op">)</span>,</span>
 <span>  <span class="fu">solve_drug</span><span class="op">(</span><span class="va">mod</span>, <span class="va">abc</span>, <span class="va">cgrid</span><span class="op">)</span> <span class="op">%&gt;%</span> <span class="fu">mutate</span><span class="op">(</span>curve <span class="op">=</span> <span class="st">"abacavir (IC50 0.0344)"</span><span class="op">)</span>,</span>
-<span>  <span class="fu">solve_drug</span><span class="op">(</span><span class="va">mod</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>kdrug <span class="op">=</span> <span class="va">abc_half_kdrug</span>, m <span class="op">=</span> <span class="va">abc</span><span class="op">$</span><span class="va">m</span>,</span>
-<span>                       delta_pre <span class="op">=</span> <span class="va">abc</span><span class="op">$</span><span class="va">delta_pre</span>, kHIV <span class="op">=</span> <span class="va">abc</span><span class="op">$</span><span class="va">kHIV</span><span class="op">)</span>, <span class="va">cgrid</span><span class="op">)</span> <span class="op">%&gt;%</span></span>
+<span>  <span class="fu">solve_drug</span><span class="op">(</span><span class="va">mod</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>k_inhibition <span class="op">=</span> <span class="va">abc_half_kdrug</span>, m <span class="op">=</span> <span class="va">abc</span><span class="op">$</span><span class="va">m</span>,</span>
+<span>                       kdeath_xpre <span class="op">=</span> <span class="va">abc</span><span class="op">$</span><span class="va">kdeath_xpre</span>, k_xpre_xpost <span class="op">=</span> <span class="va">abc</span><span class="op">$</span><span class="va">k_xpre_xpost</span><span class="op">)</span>, <span class="va">cgrid</span><span class="op">)</span> <span class="op">%&gt;%</span></span>
 <span>    <span class="fu">mutate</span><span class="op">(</span>curve <span class="op">=</span> <span class="st">"abacavir (IC50 0.0172)"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">curves</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">conc</span>, <span class="va">funaffected</span>, colour <span class="op">=</span> <span class="va">curve</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">curves</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">conc</span>, <span class="va">f_unaffected</span>, colour <span class="op">=</span> <span class="va">curve</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_x_log10</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu">scale_y_log10</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Drug concentration (umol/L)"</span>, y <span class="op">=</span> <span class="st">"funaffected"</span>,</span>
+<span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Drug concentration (umol/L)"</span>, y <span class="op">=</span> <span class="st">"f_unaffected"</span>,</span>
 <span>       colour <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">theme_bw</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu">theme</span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
@@ -1126,35 +1128,36 @@ Supplemental Table 1 (the Figure 4B worked example); the identical
 structure serves the other 26 antiretrovirals, as the per-drug table
 above shows.</li>
 <li>
-<strong><code>delta_I = delta_pre</code>.</strong> Additional File 3
-reports the two decay rates as equal within each cell type; the shipped
-value uses the activated-CD4+ T-cell value 0.3466/day for both.</li>
+<strong><code>delta_I = kdeath_xpre</code>.</strong> Additional File
+3 reports the two decay rates as equal within each cell type; the
+shipped value uses the activated-CD4+ T-cell value 0.3466/day for
+both.</li>
 <li>
 <strong><code>k-I</code> (inhibition reversal) set to 0.</strong>
-The main text derives <code>kdrug</code> under the tight-binding
-assumption <code>delta_I &gt;&gt; k-I</code>, so <code>kdrug</code> in
-Supplemental Table 1 was computed with <code>k-I</code> neglected; the
-shipped model matches that derivation (<code>koff = fixed(0)</code>).
-The ODE field for <code>xpre</code> retains the general
-<code>k-I * xinhib</code> term so the full Eqs 2-4 can be exercised by
-setting <code>koff</code>.</li>
+The main text derives <code>k_inhibition</code> under the tight-binding
+assumption <code>delta_I &gt;&gt; k-I</code>, so
+<code>k_inhibition</code> in Supplemental Table 1 was computed with
+<code>k-I</code> neglected; the shipped model matches that derivation
+(<code>koff = fixed(0)</code>). The ODE field for <code>xpre</code>
+retains the general <code>k-I * xinhib</code> term so the full Eqs 2-4
+can be exercised by setting <code>koff</code>.</li>
 <li>
 <strong>Applied concentration carried as a dosed, held-constant
 state.</strong> The assay concentration is approximately constant over
 the short experiment; <code>central</code> is dosed to the nominal
 concentration and <code>d/dt(central) = 0</code>.</li>
 <li>
-<strong><code>kdrug</code> units.</strong> The paper assigns no
-explicit unit to <code>kdrug</code>; its dimension (1/(day*(umol/L)^m))
-depends on the Hill coefficient m, so the <code>ini()</code> label
-records the unit as “not stated”.</li>
+<strong><code>k_inhibition</code> units.</strong> The paper assigns
+no explicit unit to <code>k_inhibition</code>; its dimension
+(1/(day*(umol/L)^m)) depends on the Hill coefficient m, so the
+<code>ini()</code> label records the unit as “not stated”.</li>
 <li>
 <strong>T1249 printed-table inconsistency.</strong> In Supplemental
-Table 1 the fusion inhibitor T1249’s printed <code>kdrug</code>
+Table 1 the fusion inhibitor T1249’s printed <code>k_inhibition</code>
 (57949.17) is not consistent with its own printed IC50 (0.0112 umol/L),
-m (1.97) and class rates (<code>delta_pre = kHIV = 8.32</code>): the
+m (1.97) and class rates (<code>kdeath_xpre = kHIV = 8.32</code>): the
 relationship the authors used to build the column,
-<code>kdrug = (delta_pre + kHIV) / IC50^m</code>, gives ~116445, about
+<code>kdrug = (kdeath_xpre + kHIV) / IC50^m</code>, gives ~116445, about
 twice the printed value. The 26 other drugs round-trip to &lt; 0.12%.
 The table values are transcribed exactly as printed; the inconsistency
 is the source’s, not a transcription error (verified against Additional

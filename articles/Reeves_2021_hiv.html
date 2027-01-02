@@ -270,7 +270,7 @@ consolidated below.</p>
 </tr>
 <tr class="even">
 <td>
-<code>ltdet</code>
+<code>ldur_deterministic_phase</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mtext mathvariant="normal">det</mtext></msub><annotation encoding="application/x-tex">t_{\text{det}}</annotation></semantics></math>)</td>
 <td>
 <code>log(10.52)</code> day</td>
@@ -278,7 +278,7 @@ consolidated below.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lalphaS</code>
+<code>lkprod_target</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>S</mi></msub><annotation encoding="application/x-tex">\alpha_S</annotation></semantics></math>)</td>
 <td>
 <code>log(42.7)</code> cells/uL/day</td>
@@ -287,7 +287,7 @@ Model 2h)</td>
 </tr>
 <tr class="even">
 <td>
-<code>ldeltaS</code>
+<code>lkdeath_target</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>δ</mi><mi>S</mi></msub><annotation encoding="application/x-tex">\delta_S</annotation></semantics></math>)</td>
 <td>
 <code>log(0.001)</code> 1/day</td>
@@ -295,7 +295,7 @@ Model 2h)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lbeta</code>
+<code>lkinfect</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>)</td>
 <td>
 <code>-4.31 * log(10)</code> (<code>4.898e-5</code>
@@ -304,9 +304,9 @@ uL/virion/day)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lrho</code>
+<code>lk_production_virus</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>,
-coded as <code>rho</code>)</td>
+coded as <code>k_production_virus</code>)</td>
 <td>
 <code>1.33 * log(10)</code> (<code>21.38</code>
 virions/cell/day)</td>
@@ -314,7 +314,7 @@ virions/cell/day)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lkappa</code>
+<code>lkdeath_infected</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi><annotation encoding="application/x-tex">\kappa</annotation></semantics></math>)</td>
 <td>
 <code>log(0.42)</code> <code>(cells/uL)^-h/day</code>
@@ -331,7 +331,7 @@ virions/cell/day)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lgamma</code>
+<code>lkel_virus</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math>)</td>
 <td>
 <code>fixed(log(23))</code> 1/day</td>
@@ -340,7 +340,7 @@ al. 1999)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lV0</code>
+<code>lrbase_viral_load</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mn>0</mn></msub><annotation encoding="application/x-tex">V_0</annotation></semantics></math>)</td>
 <td>
 <code>fixed(log(0.01))</code> copies/mL</td>
@@ -348,7 +348,7 @@ al. 1999)</td>
 (<code>V(-tdet) = 0.01 copies/mL</code>)</td>
 </tr>
 <tr class="odd">
-<td><code>etaltdet</code></td>
+<td><code>etaldur_deterministic_phase</code></td>
 <td>
 <code>0.2704</code> (<code>0.52^2</code>)</td>
 <td>Table S2 (<code>omega_tdet = 0.52</code>, RSE 11.46%)</td>
@@ -360,25 +360,25 @@ al. 1999)</td>
 <td>Table S2 (<code>omega_h = 0.22</code>, RSE 41.45%)</td>
 </tr>
 <tr class="odd">
-<td><code>etaldeltaS</code></td>
+<td><code>etalkdeath_target</code></td>
 <td>
 <code>2.0164</code> (<code>1.42^2</code>)</td>
 <td>Table S2 (<code>omega_deltaS = 1.42</code>, RSE 16.48%)</td>
 </tr>
 <tr class="even">
-<td><code>etalbeta</code></td>
+<td><code>etalkinfect</code></td>
 <td>
 <code>1.972836</code> (<code>(0.61 * log(10))^2</code>)</td>
 <td>Table S2 (<code>omega_log10beta = 0.61</code>, RSE 12.16%)</td>
 </tr>
 <tr class="odd">
-<td><code>etalrho</code></td>
+<td><code>etalk_production_virus</code></td>
 <td>
 <code>1.325475</code> (<code>(0.50 * log(10))^2</code>)</td>
 <td>Table S2 (<code>omega_log10pi = 0.50</code>, RSE 16.43%)</td>
 </tr>
 <tr class="even">
-<td><code>etalkappa</code></td>
+<td><code>etalkdeath_infected</code></td>
 <td>
 <code>0.2500</code> (<code>0.50^2</code>)</td>
 <td>Table S2 (<code>omega_deltaI = 0.50</code>, RSE 40.67%; Model 2h
@@ -426,7 +426,7 @@ for <code>virus</code>), and observed plasma viral load multiplies
 <tr class="odd">
 <td><code>d/dt(target)</code></td>
 <td>
-<code>alphaS</code> (<code>cells/uL/day</code>),
+<code>kprod_target</code> (<code>cells/uL/day</code>),
 <code>deltaS * target</code> (<code>1/day * cells/uL</code>),
 <code>beta * target * virus</code>
 (<code>uL/virion/day * cells/uL * virions/uL</code>)</td>
@@ -506,15 +506,15 @@ cells/uL/day).</p>
 <span><span class="va">s_ss</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="va">mod_typ</span>,</span>
 <span>  events <span class="op">=</span> <span class="va">ev_ss</span>,</span>
-<span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lV0 <span class="op">=</span> <span class="op">-</span><span class="fl">1000</span><span class="op">)</span>,</span>
+<span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lrbase_viral_load <span class="op">=</span> <span class="op">-</span><span class="fl">1000</span><span class="op">)</span>,</span>
 <span>  rtol <span class="op">=</span> <span class="fl">1e-10</span>,</span>
 <span>  atol <span class="op">=</span> <span class="fl">1e-12</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltdet', 'etalkilling_exponent', 'etaldeltaS', 'etalbeta', 'etalrho', 'etalkappa'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldur_deterministic_phase', 'etalkilling_exponent', 'etalkdeath_target', 'etalkinfect', 'etalk_production_virus', 'etalkdeath_infected'</span></span>
 <span></span>
-<span><span class="va">flux_prod</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mod</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lalphaS"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">flux_loss</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mod</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"ldeltaS"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="va">flux_prod</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mod</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"ldeltaS"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">flux_prod</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mod</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkprod_target"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">flux_loss</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mod</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkdeath_target"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="va">flux_prod</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mod</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkdeath_target"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Virus-free flux balance: prod = %.4f, loss = %.4f, net = %.2e cells/uL/day\n"</span>,</span>
 <span>  <span class="va">flux_prod</span>, <span class="va">flux_loss</span>, <span class="va">flux_prod</span> <span class="op">-</span> <span class="va">flux_loss</span></span>
@@ -559,17 +559,17 @@ days:</p>
 <span></span>
 <span><span class="va">s_low</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">ev_low</span>,</span>
-<span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lV0 <span class="op">=</span> <span class="op">-</span><span class="fl">1000</span><span class="op">)</span>,</span>
+<span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lrbase_viral_load <span class="op">=</span> <span class="op">-</span><span class="fl">1000</span><span class="op">)</span>,</span>
 <span>  rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>scenario <span class="op">=</span> <span class="st">"0.5 * S0"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltdet', 'etalkilling_exponent', 'etaldeltaS', 'etalbeta', 'etalrho', 'etalkappa'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldur_deterministic_phase', 'etalkilling_exponent', 'etalkdeath_target', 'etalkinfect', 'etalk_production_virus', 'etalkdeath_infected'</span></span>
 <span></span>
 <span><span class="va">s_high</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">ev_high</span>,</span>
-<span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lV0 <span class="op">=</span> <span class="op">-</span><span class="fl">1000</span><span class="op">)</span>,</span>
+<span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lrbase_viral_load <span class="op">=</span> <span class="op">-</span><span class="fl">1000</span><span class="op">)</span>,</span>
 <span>  rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>scenario <span class="op">=</span> <span class="st">"2.0 * S0"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltdet', 'etalkilling_exponent', 'etaldeltaS', 'etalbeta', 'etalrho', 'etalkappa'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldur_deterministic_phase', 'etalkilling_exponent', 'etalkdeath_target', 'etalkinfect', 'etalk_production_virus', 'etalkdeath_infected'</span></span>
 <span></span>
 <span><span class="co"># Exact analytic trajectory: S(t) = S0 + (S(0) - S0) * exp(-deltaS * t)</span></span>
 <span><span class="va">err_low</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">s_low</span><span class="op">$</span><span class="va">target</span> <span class="op">-</span> <span class="op">(</span><span class="fl">42700</span> <span class="op">+</span> <span class="op">(</span><span class="fl">0.5</span> <span class="op">*</span> <span class="fl">42700</span> <span class="op">-</span> <span class="fl">42700</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.001</span> <span class="op">*</span> <span class="va">s_low</span><span class="op">$</span><span class="va">time</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -602,17 +602,18 @@ toward S0 = 42,700 cells/uL.
 <h3 id="random-effects-covariance-block-verification">Random-effects covariance block verification<a class="anchor" aria-label="anchor" href="#random-effects-covariance-block-verification"></a>
 </h3>
 <p>Supplementary Table S2 reports the four-parameter correlated
-random-effects block (<code>deltaS</code>, <code>log10(beta)</code>,
-<code>log10(pi)</code>, <code>kappa</code>) to two decimal places. When
-assembled directly from the rounded correlations, the smallest
-eigenvalue is <code>-0.00368</code>, so Cholesky decomposition fails.
-The packaged block uses the nearest positive-definite correlation matrix
-(Higham projection), shifting no entry by more than <code>0.00179</code>
-(well inside the +/-0.005 two-decimal rounding interval) and rounding
-back to every published two-decimal correlation:</p>
+random-effects block (<code>kdeath_target</code>,
+<code>log10(beta)</code>, <code>log10(pi)</code>,
+<code>kdeath_infected</code>) to two decimal places. When assembled
+directly from the rounded correlations, the smallest eigenvalue is
+<code>-0.00368</code>, so Cholesky decomposition fails. The packaged
+block uses the nearest positive-definite correlation matrix (Higham
+projection), shifting no entry by more than <code>0.00179</code> (well
+inside the +/-0.005 two-decimal rounding interval) and rounding back to
+every published two-decimal correlation:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">om</span> <span class="op">&lt;-</span> <span class="va">mod</span><span class="op">$</span><span class="va">omega</span></span>
-<span><span class="va">blk_names</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"etaldeltaS"</span>, <span class="st">"etalbeta"</span>, <span class="st">"etalrho"</span>, <span class="st">"etalkappa"</span><span class="op">)</span></span>
+<span><span class="va">blk_names</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"etalkdeath_target"</span>, <span class="st">"etalkinfect"</span>, <span class="st">"etalk_production_virus"</span>, <span class="st">"etalkdeath_infected"</span><span class="op">)</span></span>
 <span><span class="va">om_blk</span> <span class="op">&lt;-</span> <span class="va">om</span><span class="op">[</span><span class="va">blk_names</span>, <span class="va">blk_names</span><span class="op">]</span></span>
 <span><span class="va">eig_vals</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/eigen.html" class="external-link">eigen</a></span><span class="op">(</span><span class="va">om_blk</span>, symmetric <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">values</span></span>
 <span><span class="va">cor_blk</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cov2cor</a></span><span class="op">(</span><span class="va">om_blk</span><span class="op">)</span></span>
@@ -655,7 +656,7 @@ trajectories in Figure 3b and the three-compartment dynamics in
 Supplementary Figure 2a.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">s3</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">participant</span>, <span class="op">~</span><span class="va">tdet</span>, <span class="op">~</span><span class="va">deltaS</span>, <span class="op">~</span><span class="va">log10beta</span>, <span class="op">~</span><span class="va">log10pi</span>, <span class="op">~</span><span class="va">kappa</span>, <span class="op">~</span><span class="va">h</span>,</span>
+<span>  <span class="op">~</span><span class="va">participant</span>, <span class="op">~</span><span class="va">dur_deterministic_phase</span>, <span class="op">~</span><span class="va">kdeath_target</span>, <span class="op">~</span><span class="va">log10beta</span>, <span class="op">~</span><span class="va">log10pi</span>, <span class="op">~</span><span class="va">kdeath_infected</span>, <span class="op">~</span><span class="va">h</span>,</span>
 <span>  <span class="fl">10066L</span>,  <span class="fl">9.62324</span>, <span class="fl">0.00015132</span>, <span class="op">-</span><span class="fl">4.65193</span>, <span class="fl">0.909672</span>, <span class="fl">0.277224</span>, <span class="fl">0.123357</span>,</span>
 <span>  <span class="fl">10203L</span>,  <span class="fl">8.54516</span>, <span class="fl">0.00204632</span>, <span class="op">-</span><span class="fl">3.26718</span>, <span class="fl">0.817297</span>, <span class="fl">0.527654</span>, <span class="fl">0.127292</span>,</span>
 <span>  <span class="fl">10220L</span>,  <span class="fl">6.65122</span>, <span class="fl">0.00313841</span>, <span class="op">-</span><span class="fl">3.08099</span>, <span class="fl">0.620871</span>, <span class="fl">0.401491</span>, <span class="fl">0.114859</span>,</span>
@@ -709,11 +710,11 @@ Supplementary Figure 2a.</p>
 <span><span class="va">indiv_params</span> <span class="op">&lt;-</span> <span class="va">s3</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">transmute</span><span class="op">(</span></span>
 <span>    id <span class="op">=</span> <span class="va">id</span>,</span>
-<span>    etaltdet <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">tdet</span><span class="op">)</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"ltdet"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    etaldeltaS <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">deltaS</span><span class="op">)</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"ldeltaS"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    etalbeta <span class="op">=</span> <span class="va">log10beta</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lbeta"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    etalrho <span class="op">=</span> <span class="va">log10pi</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lrho"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    etalkappa <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">kappa</span><span class="op">)</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lkappa"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    etaldur_deterministic_phase <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">dur_deterministic_phase</span><span class="op">)</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"ldur_deterministic_phase"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    etalkdeath_target <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">kdeath_target</span><span class="op">)</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lkdeath_target"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    etalkinfect <span class="op">=</span> <span class="va">log10beta</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lkinfect"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    etalk_production_virus <span class="op">=</span> <span class="va">log10pi</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lk_production_virus"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    etalkdeath_infected <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">kdeath_infected</span><span class="op">)</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lkdeath_infected"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>    etalkilling_exponent <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">h</span><span class="op">)</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lkilling_exponent"</span><span class="op">]</span><span class="op">]</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
@@ -739,17 +740,17 @@ Supplementary Figure 2a.</p>
 <span>    <span class="op">}</span></span>
 <span>  <span class="op">}</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">left_join</span><span class="op">(</span><span class="va">s3</span> <span class="op">|&gt;</span> <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">participant</span>, tdet_pub <span class="op">=</span> <span class="va">tdet</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">left_join</span><span class="op">(</span><span class="va">s3</span> <span class="op">|&gt;</span> <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">participant</span>, tdet_pub <span class="op">=</span> <span class="va">dur_deterministic_phase</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
 <span>    weeks_rel <span class="op">=</span> <span class="va">t_rel_first_pos</span> <span class="op">/</span> <span class="fl">7</span>,</span>
-<span>    s0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lalphaS"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"ldeltaS"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">indiv_params</span><span class="op">$</span><span class="va">etaldeltaS</span><span class="op">[</span><span class="va">id</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    s0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkprod_target"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkdeath_target"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">indiv_params</span><span class="op">$</span><span class="va">etalkdeath_target</span><span class="op">[</span><span class="va">id</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    pct_dev_S <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">target</span> <span class="op">-</span> <span class="va">s0</span><span class="op">)</span> <span class="op">/</span> <span class="va">s0</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
 <span><span class="va">s3_summary</span> <span class="op">&lt;-</span> <span class="va">sim_s3</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">id</span>, <span class="va">participant</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">summarise</span><span class="op">(</span></span>
-<span>    tdet <span class="op">=</span> <span class="fu">first</span><span class="op">(</span><span class="va">tdet_pub</span><span class="op">)</span>,</span>
+<span>    dur_deterministic_phase <span class="op">=</span> <span class="fu">first</span><span class="op">(</span><span class="va">tdet_pub</span><span class="op">)</span>,</span>
 <span>    peak_log10_vl <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">log10_viral_load</span><span class="op">)</span>,</span>
 <span>    peak_week_rel <span class="op">=</span> <span class="va">weeks_rel</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">log10_viral_load</span><span class="op">)</span><span class="op">]</span>,</span>
 <span>    setpoint_log10_vl <span class="op">=</span> <span class="va">log10_viral_load</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">weeks_rel</span> <span class="op">-</span> <span class="fl">9</span><span class="op">)</span><span class="op">)</span><span class="op">]</span>,</span>
@@ -760,7 +761,7 @@ Supplementary Figure 2a.</p>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span></span>
 <span>  <span class="st">"46 RV217 fits: median tdet = %.2f d (range %.2f-%.2f d); median peak log10 VL = %.2f (range %.2f-%.2f); median wk-9 setpoint = %.2f (range %.2f-%.2f); median S depletion = %.1f%% (IQR %.1f%%-%.1f%%)\n"</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">s3_summary</span><span class="op">$</span><span class="va">tdet</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">s3_summary</span><span class="op">$</span><span class="va">tdet</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">s3_summary</span><span class="op">$</span><span class="va">tdet</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">s3_summary</span><span class="op">$</span><span class="va">dur_deterministic_phase</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">s3_summary</span><span class="op">$</span><span class="va">dur_deterministic_phase</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">s3_summary</span><span class="op">$</span><span class="va">dur_deterministic_phase</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">s3_summary</span><span class="op">$</span><span class="va">peak_log10_vl</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">s3_summary</span><span class="op">$</span><span class="va">peak_log10_vl</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">s3_summary</span><span class="op">$</span><span class="va">peak_log10_vl</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">s3_summary</span><span class="op">$</span><span class="va">setpoint_log10_vl</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">s3_summary</span><span class="op">$</span><span class="va">setpoint_log10_vl</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">s3_summary</span><span class="op">$</span><span class="va">setpoint_log10_vl</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">s3_summary</span><span class="op">$</span><span class="va">max_s_depletion_pct</span><span class="op">)</span>,</span>
@@ -773,7 +774,7 @@ Supplementary Figure 2a.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">s3_summary</span><span class="op">)</span> <span class="op">==</span> <span class="fl">46L</span>,</span>
 <span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_s3</span><span class="op">$</span><span class="va">log10_viral_load</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">s3_summary</span><span class="op">$</span><span class="va">tdet</span><span class="op">)</span> <span class="op">-</span> <span class="fl">10.18</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.05</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">s3_summary</span><span class="op">$</span><span class="va">dur_deterministic_phase</span><span class="op">)</span> <span class="op">-</span> <span class="fl">10.18</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.05</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">s3_summary</span><span class="op">$</span><span class="va">peak_log10_vl</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">5.0</span> <span class="op">&amp;&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">s3_summary</span><span class="op">$</span><span class="va">peak_log10_vl</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">8.5</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">s3_summary</span><span class="op">$</span><span class="va">setpoint_log10_vl</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">2.0</span> <span class="op">&amp;&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">s3_summary</span><span class="op">$</span><span class="va">setpoint_log10_vl</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">6.5</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">s3_summary</span><span class="op">$</span><span class="va">max_s_depletion_pct</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">40</span> <span class="op">&amp;&amp;</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">s3_summary</span><span class="op">$</span><span class="va">max_s_depletion_pct</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">85</span></span>
@@ -822,10 +823,10 @@ detection.
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
 <span>    weeks_rel <span class="op">=</span> <span class="va">t_rel_first_pos</span> <span class="op">/</span> <span class="fl">7</span>,</span>
-<span>    s0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lalphaS"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"ldeltaS"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>    s0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkprod_target"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkdeath_target"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>    pct_dev_S <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">target</span> <span class="op">-</span> <span class="va">s0</span><span class="op">)</span> <span class="op">/</span> <span class="va">s0</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltdet', 'etalkilling_exponent', 'etaldeltaS', 'etalbeta', 'etalrho', 'etalkappa'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldur_deterministic_phase', 'etalkilling_exponent', 'etalkdeath_target', 'etalkinfect', 'etalk_production_virus', 'etalkdeath_infected'</span></span>
 <span></span>
 <span><span class="va">comp_indiv</span> <span class="op">&lt;-</span> <span class="va">sim_s3</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">weeks_rel</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">3</span>, <span class="va">weeks_rel</span> <span class="op">&lt;=</span> <span class="fl">10</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -975,26 +976,26 @@ typical-value trajectory (dashed black).
 individual EBEs confirms positive shrinkage on every random effect and
 verifies that Table S2’s <code>omega_deltaI = 0.50</code> and
 <code>corr(deltaS, deltaI) = 0.60</code> correspond to Model 2h’s
-<code>kappa</code>:</p>
+<code>kdeath_infected</code>:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ebe_tab</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  Parameter <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"tdet (day)"</span>, <span class="st">"deltaS (1/day)"</span>, <span class="st">"log10(beta)"</span>, <span class="st">"log10(pi)"</span>, <span class="st">"kappa ((cells/uL)^-h/day)"</span>, <span class="st">"h (unitless)"</span><span class="op">)</span>,</span>
 <span>  Pop_typical <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10.52</span>, <span class="fl">0.001</span>, <span class="op">-</span><span class="fl">4.31</span>, <span class="fl">1.33</span>, <span class="fl">0.42</span>, <span class="fl">0.15</span><span class="op">)</span>,</span>
 <span>  EBE_center <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">s3</span><span class="op">$</span><span class="va">tdet</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">s3</span><span class="op">$</span><span class="va">deltaS</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">s3</span><span class="op">$</span><span class="va">dur_deterministic_phase</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">s3</span><span class="op">$</span><span class="va">kdeath_target</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">s3</span><span class="op">$</span><span class="va">log10beta</span><span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">s3</span><span class="op">$</span><span class="va">log10pi</span><span class="op">)</span>,</span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">s3</span><span class="op">$</span><span class="va">kappa</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">s3</span><span class="op">$</span><span class="va">kdeath_infected</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">s3</span><span class="op">$</span><span class="va">h</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  Pop_omega <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.52</span>, <span class="fl">1.42</span>, <span class="fl">0.61</span>, <span class="fl">0.50</span>, <span class="fl">0.50</span>, <span class="fl">0.22</span><span class="op">)</span>,</span>
 <span>  EBE_sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">s3</span><span class="op">$</span><span class="va">tdet</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">s3</span><span class="op">$</span><span class="va">deltaS</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">s3</span><span class="op">$</span><span class="va">dur_deterministic_phase</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">s3</span><span class="op">$</span><span class="va">kdeath_target</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">s3</span><span class="op">$</span><span class="va">log10beta</span><span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">s3</span><span class="op">$</span><span class="va">log10pi</span><span class="op">)</span>,</span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">s3</span><span class="op">$</span><span class="va">kappa</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">s3</span><span class="op">$</span><span class="va">kdeath_infected</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">s3</span><span class="op">$</span><span class="va">h</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
@@ -1106,18 +1107,19 @@ crossing, peak height/timing, and week-9 setpoint).</li>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>
-(coded as <code>rho</code>).</strong> Methods Section 4.2 models
+(coded as <code>k_production_virus</code>).</strong> Methods Section 4.2
+models
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><msub><mi>β</mi><mi>i</mi></msub><mo>=</mo><msub><mi>θ</mi><mi>β</mi></msub><mo>+</mo><msub><mi>η</mi><mrow><mi>β</mi><mo>,</mo><mi>i</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\log_{10}\beta_i = \theta_\beta + \eta_{\beta,i}</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><msub><mi>π</mi><mi>i</mi></msub><mo>=</mo><msub><mi>θ</mi><mi>π</mi></msub><mo>+</mo><msub><mi>η</mi><mrow><mi>π</mi><mo>,</mo><mi>i</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\log_{10}\pi_i = \theta_\pi + \eta_{\pi,i}</annotation></semantics></math>
 as normal on the base-10 log scale. The packaged model encodes the
 mathematically identical distribution on the natural-log scale
-(<code>lbeta = -4.31 * log(10)</code>,
+(<code>lkinfect = -4.31 * log(10)</code>,
 <code>lrho = 1.33 * log(10)</code>, with SDs multiplied by
 <code>log(10)</code> and correlations unchanged) and names
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>
-as <code>rho</code> to avoid shadowing the mathematical constant
-<code>pi</code> in R and C.</li>
+as <code>k_production_virus</code> to avoid shadowing the mathematical
+constant <code>pi</code> in R and C.</li>
 <li>
 <strong>Table S2 notation typo (<code>omega_deltaI</code> /
 <code>corr(deltaS, deltaI)</code>).</strong> Supplementary Table S2
@@ -1129,7 +1131,7 @@ in place of Model 2h’s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi><annotation encoding="application/x-tex">\kappa</annotation></semantics></math>.
 Supplementary Table S1 row 2h (<code>sigma_kappa</code> and
 <code>Omega(deltaS, kappa)</code>) and the Table S3 EBEs confirm both
-entries belong to <code>kappa</code>.</li>
+entries belong to <code>kdeath_infected</code>.</li>
 <li>
 <strong>Positive-definiteness repair of the 4x4 correlation
 block.</strong> Rounded to two decimal places in Table S2, the six
@@ -1142,9 +1144,10 @@ perturbing no correlation by more than <code>0.00179</code> (inside the
 identically.</li>
 <li>
 <strong>Deterministic phase only.</strong> Reeves et al. combine
-this deterministic ODE model (<code>tdet</code>) with a separate
-discrete-state Python tau-leap stochastic simulation (<code>tsto</code>,
-from a single infected cell <code>I(0) = 1</code> in volume
+this deterministic ODE model (<code>dur_deterministic_phase</code>) with
+a separate discrete-state Python tau-leap stochastic simulation
+(<code>tsto</code>, from a single infected cell <code>I(0) = 1</code> in
+volume
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><msup><mn>10</mn><mn>8</mn></msup></mrow><annotation encoding="application/x-tex">v = 10^8</annotation></semantics></math>
 uL up to <code>V0 = 0.01 copies/mL</code>, adding a median ~5 days).
 Only the fitted continuous-time pNLME ODE model (Model 2h) is packaged

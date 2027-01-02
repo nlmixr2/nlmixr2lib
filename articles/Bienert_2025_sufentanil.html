@@ -179,28 +179,38 @@ kinetics).</p>
 <span><span class="co">#&gt;  ── rxode2-based free-form 4-cmt ODE model ────────────────────────────────────── </span></span>
 <span><span class="co">#&gt;  ── Initalization: ──  </span></span>
 <span><span class="co">#&gt; Fixed Effects ($theta): </span></span>
-<span><span class="co">#&gt;       lcl        lq       lvc       lvp       lka     lka14     lka41     expSd </span></span>
-<span><span class="co">#&gt;  4.172848  3.875359  2.322388  6.226537  1.184790  2.701361 -1.966113  0.310000 </span></span>
-<span><span class="co">#&gt;        nu </span></span>
-<span><span class="co">#&gt;  3.810000 </span></span>
+<span><span class="co">#&gt;                       lcl                        lq                       lvc </span></span>
+<span><span class="co">#&gt;                  4.172848                  3.875359                  2.322388 </span></span>
+<span><span class="co">#&gt;                       lvp                       lka lk_depot_depot_peripheral </span></span>
+<span><span class="co">#&gt;                  6.226537                  1.184790                  2.701361 </span></span>
+<span><span class="co">#&gt; lk_depot_peripheral_depot                     expSd                 dof_resid </span></span>
+<span><span class="co">#&gt;                 -1.966113                  0.310000                  3.810000 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Omega ($omega): </span></span>
-<span><span class="co">#&gt;               etalcl        etalq       etalvc       etalvp       etalka</span></span>
-<span><span class="co">#&gt; etalcl    0.24010000  0.006945750  0.187194700 -0.003616200 -0.002205000</span></span>
-<span><span class="co">#&gt; etalq     0.00694575  0.202500000 -0.028674900  0.000440955  0.002980800</span></span>
-<span><span class="co">#&gt; etalvc    0.18719470 -0.028674900  2.280100000 -0.027921410  0.001723212</span></span>
-<span><span class="co">#&gt; etalvp   -0.00361620  0.000440955 -0.027921410  0.168100000  0.003808080</span></span>
-<span><span class="co">#&gt; etalka   -0.00220500  0.002980800  0.001723212  0.003808080  0.129600000</span></span>
-<span><span class="co">#&gt; etalka14  0.00465500  0.003471300 -0.054797900 -0.003739200  0.010369440</span></span>
-<span><span class="co">#&gt; etalka41  0.04581500  0.023850000  0.083805000 -0.007277500 -0.014598000</span></span>
-<span><span class="co">#&gt;             etalka14   etalka41</span></span>
-<span><span class="co">#&gt; etalcl    0.00465500  0.0458150</span></span>
-<span><span class="co">#&gt; etalq     0.00347130  0.0238500</span></span>
-<span><span class="co">#&gt; etalvc   -0.05479790  0.0838050</span></span>
-<span><span class="co">#&gt; etalvp   -0.00373920 -0.0072775</span></span>
-<span><span class="co">#&gt; etalka    0.01036944 -0.0145980</span></span>
-<span><span class="co">#&gt; etalka14  0.14440000  0.0212800</span></span>
-<span><span class="co">#&gt; etalka41  0.02128000  0.2500000</span></span>
+<span><span class="co">#&gt;                                   etalcl        etalq       etalvc       etalvp</span></span>
+<span><span class="co">#&gt; etalcl                        0.24010000  0.006945750  0.187194700 -0.003616200</span></span>
+<span><span class="co">#&gt; etalq                         0.00694575  0.202500000 -0.028674900  0.000440955</span></span>
+<span><span class="co">#&gt; etalvc                        0.18719470 -0.028674900  2.280100000 -0.027921410</span></span>
+<span><span class="co">#&gt; etalvp                       -0.00361620  0.000440955 -0.027921410  0.168100000</span></span>
+<span><span class="co">#&gt; etalka                       -0.00220500  0.002980800  0.001723212  0.003808080</span></span>
+<span><span class="co">#&gt; etalk_depot_depot_peripheral  0.00465500  0.003471300 -0.054797900 -0.003739200</span></span>
+<span><span class="co">#&gt; etalk_depot_peripheral_depot  0.04581500  0.023850000  0.083805000 -0.007277500</span></span>
+<span><span class="co">#&gt;                                    etalka etalk_depot_depot_peripheral</span></span>
+<span><span class="co">#&gt; etalcl                       -0.002205000                   0.00465500</span></span>
+<span><span class="co">#&gt; etalq                         0.002980800                   0.00347130</span></span>
+<span><span class="co">#&gt; etalvc                        0.001723212                  -0.05479790</span></span>
+<span><span class="co">#&gt; etalvp                        0.003808080                  -0.00373920</span></span>
+<span><span class="co">#&gt; etalka                        0.129600000                   0.01036944</span></span>
+<span><span class="co">#&gt; etalk_depot_depot_peripheral  0.010369440                   0.14440000</span></span>
+<span><span class="co">#&gt; etalk_depot_peripheral_depot -0.014598000                   0.02128000</span></span>
+<span><span class="co">#&gt;                              etalk_depot_peripheral_depot</span></span>
+<span><span class="co">#&gt; etalcl                                          0.0458150</span></span>
+<span><span class="co">#&gt; etalq                                           0.0238500</span></span>
+<span><span class="co">#&gt; etalvc                                          0.0838050</span></span>
+<span><span class="co">#&gt; etalvp                                         -0.0072775</span></span>
+<span><span class="co">#&gt; etalka                                         -0.0145980</span></span>
+<span><span class="co">#&gt; etalk_depot_depot_peripheral                    0.0212800</span></span>
+<span><span class="co">#&gt; etalk_depot_peripheral_depot                    0.2500000</span></span>
 <span><span class="co">#&gt; attr(,"lotriLabels")</span></span>
 <span><span class="co">#&gt; [1] NA                                                                                                                                                        </span></span>
 <span><span class="co">#&gt; [2] NA                                                                                                                                                        </span></span>
@@ -210,14 +220,30 @@ kinetics).</p>
 <span><span class="co">#&gt; [6] NA                                                                                                                                                        </span></span>
 <span><span class="co">#&gt; [7] "Table 1: omegaCL 0.49, omegaQ 0.45, omegaV1 1.51, omegaV2 0.41, omegaKA 0.36, omegaKA14 0.38, omegaKA41 0.5; rho from the deposited parameters-table.csv"</span></span>
 <span><span class="co">#&gt; attr(,"lotriFix")</span></span>
-<span><span class="co">#&gt;          etalcl etalq etalvc etalvp etalka etalka14 etalka41</span></span>
-<span><span class="co">#&gt; etalcl    FALSE FALSE  FALSE  FALSE  FALSE    FALSE    FALSE</span></span>
-<span><span class="co">#&gt; etalq     FALSE FALSE  FALSE  FALSE  FALSE    FALSE    FALSE</span></span>
-<span><span class="co">#&gt; etalvc    FALSE FALSE  FALSE  FALSE  FALSE    FALSE    FALSE</span></span>
-<span><span class="co">#&gt; etalvp    FALSE FALSE  FALSE  FALSE  FALSE    FALSE    FALSE</span></span>
-<span><span class="co">#&gt; etalka    FALSE FALSE  FALSE  FALSE  FALSE    FALSE    FALSE</span></span>
-<span><span class="co">#&gt; etalka14  FALSE FALSE  FALSE  FALSE  FALSE    FALSE    FALSE</span></span>
-<span><span class="co">#&gt; etalka41  FALSE FALSE  FALSE  FALSE  FALSE    FALSE    FALSE</span></span>
+<span><span class="co">#&gt;                              etalcl etalq etalvc etalvp etalka</span></span>
+<span><span class="co">#&gt; etalcl                        FALSE FALSE  FALSE  FALSE  FALSE</span></span>
+<span><span class="co">#&gt; etalq                         FALSE FALSE  FALSE  FALSE  FALSE</span></span>
+<span><span class="co">#&gt; etalvc                        FALSE FALSE  FALSE  FALSE  FALSE</span></span>
+<span><span class="co">#&gt; etalvp                        FALSE FALSE  FALSE  FALSE  FALSE</span></span>
+<span><span class="co">#&gt; etalka                        FALSE FALSE  FALSE  FALSE  FALSE</span></span>
+<span><span class="co">#&gt; etalk_depot_depot_peripheral  FALSE FALSE  FALSE  FALSE  FALSE</span></span>
+<span><span class="co">#&gt; etalk_depot_peripheral_depot  FALSE FALSE  FALSE  FALSE  FALSE</span></span>
+<span><span class="co">#&gt;                              etalk_depot_depot_peripheral</span></span>
+<span><span class="co">#&gt; etalcl                                              FALSE</span></span>
+<span><span class="co">#&gt; etalq                                               FALSE</span></span>
+<span><span class="co">#&gt; etalvc                                              FALSE</span></span>
+<span><span class="co">#&gt; etalvp                                              FALSE</span></span>
+<span><span class="co">#&gt; etalka                                              FALSE</span></span>
+<span><span class="co">#&gt; etalk_depot_depot_peripheral                        FALSE</span></span>
+<span><span class="co">#&gt; etalk_depot_peripheral_depot                        FALSE</span></span>
+<span><span class="co">#&gt;                              etalk_depot_peripheral_depot</span></span>
+<span><span class="co">#&gt; etalcl                                              FALSE</span></span>
+<span><span class="co">#&gt; etalq                                               FALSE</span></span>
+<span><span class="co">#&gt; etalvc                                              FALSE</span></span>
+<span><span class="co">#&gt; etalvp                                              FALSE</span></span>
+<span><span class="co">#&gt; etalka                                              FALSE</span></span>
+<span><span class="co">#&gt; etalk_depot_depot_peripheral                        FALSE</span></span>
+<span><span class="co">#&gt; etalk_depot_peripheral_depot                        FALSE</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; States ($state or $stateDf): </span></span>
 <span><span class="co">#&gt;   Compartment Number Compartment Name</span></span>
@@ -226,14 +252,14 @@ kinetics).</p>
 <span><span class="co">#&gt; 3                  3          central</span></span>
 <span><span class="co">#&gt; 4                  4      peripheral1</span></span>
 <span><span class="co">#&gt;  ── μ-referencing ($muRefTable): ──  </span></span>
-<span><span class="co">#&gt;   theta      eta level</span></span>
-<span><span class="co">#&gt; 1   lcl   etalcl    id</span></span>
-<span><span class="co">#&gt; 2    lq    etalq    id</span></span>
-<span><span class="co">#&gt; 3   lvc   etalvc    id</span></span>
-<span><span class="co">#&gt; 4   lvp   etalvp    id</span></span>
-<span><span class="co">#&gt; 5   lka   etalka    id</span></span>
-<span><span class="co">#&gt; 6 lka14 etalka14    id</span></span>
-<span><span class="co">#&gt; 7 lka41 etalka41    id</span></span>
+<span><span class="co">#&gt;                       theta                          eta level</span></span>
+<span><span class="co">#&gt; 1                       lcl                       etalcl    id</span></span>
+<span><span class="co">#&gt; 2                        lq                        etalq    id</span></span>
+<span><span class="co">#&gt; 3                       lvc                       etalvc    id</span></span>
+<span><span class="co">#&gt; 4                       lvp                       etalvp    id</span></span>
+<span><span class="co">#&gt; 5                       lka                       etalka    id</span></span>
+<span><span class="co">#&gt; 6 lk_depot_depot_peripheral etalk_depot_depot_peripheral    id</span></span>
+<span><span class="co">#&gt; 7 lk_depot_peripheral_depot etalk_depot_peripheral_depot    id</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  ── Model (Normalized Syntax): ── </span></span>
 <span><span class="co">#&gt; function() {</span></span>
@@ -256,7 +282,8 @@ kinetics).</p>
 <span><span class="co">#&gt;     description &lt;- "Two-compartment population PK model for epidural sufentanil in adults undergoing major abdominal surgery under general anaesthesia with epidural analgesia (epidural bolus plus continuous epidural infusion for up to about 3 days). Absorption from the epidural space is itself two-compartmental: the dose enters an epidural absorption compartment that drains first order into plasma (KA) and exchanges with a slowly returning epidural distribution compartment (epidural fat; KA14 out, KA41 back), which produces flip-flop kinetics. Linear elimination from the central compartment. Full Bayesian fit (Stan/Torsten); typical values are posterior means. Log-normal IIV on all seven parameters with a full correlation matrix; residual error additive on the log scale with a Student-t distribution."</span></span>
 <span><span class="co">#&gt;     dosing &lt;- "depot"</span></span>
 <span><span class="co">#&gt;     paper_specific_compartments &lt;- "depot_peripheral"</span></span>
-<span><span class="co">#&gt;     paper_specific_parameters &lt;- "nu"</span></span>
+<span><span class="co">#&gt;     paper_specific_parameters &lt;- c("lk_depot_depot_peripheral", </span></span>
+<span><span class="co">#&gt;         "lk_depot_peripheral_depot")</span></span>
 <span><span class="co">#&gt;     population &lt;- list(species = "human", n_subjects = 23L, n_studies = 1L, </span></span>
 <span><span class="co">#&gt;         age_range = "30-83 years", age_median = "60 years (IQR 42.5-65)", </span></span>
 <span><span class="co">#&gt;         weight_median = "71 kg (IQR 59-80.5)", sex_female_pct = 52, </span></span>
@@ -278,13 +305,13 @@ kinetics).</p>
 <span><span class="co">#&gt;         label("Peripheral volume of distribution (L)")</span></span>
 <span><span class="co">#&gt;         lka &lt;- 1.18478998490916</span></span>
 <span><span class="co">#&gt;         label("Absorption rate constant, epidural space to plasma (1/h)")</span></span>
-<span><span class="co">#&gt;         lka14 &lt;- 2.70136121295141</span></span>
+<span><span class="co">#&gt;         lk_depot_depot_peripheral &lt;- 2.70136121295141</span></span>
 <span><span class="co">#&gt;         label("Rate constant, epidural absorption to epidural distribution compartment (1/h)")</span></span>
-<span><span class="co">#&gt;         lka41 &lt;- -1.96611285637283</span></span>
+<span><span class="co">#&gt;         lk_depot_peripheral_depot &lt;- -1.96611285637283</span></span>
 <span><span class="co">#&gt;         label("Rate constant, epidural distribution compartment back to epidural absorption compartment (1/h)")</span></span>
 <span><span class="co">#&gt;         expSd &lt;- c(0, 0.31)</span></span>
 <span><span class="co">#&gt;         label("Residual scale on the log concentration; Student-t (unitless)")</span></span>
-<span><span class="co">#&gt;         nu &lt;- c(0, 3.81)</span></span>
+<span><span class="co">#&gt;         dof_resid &lt;- c(0, 3.81)</span></span>
 <span><span class="co">#&gt;         label("Degrees of freedom of the Student-t residual error (unitless)")</span></span>
 <span><span class="co">#&gt;         etalcl ~ c(etalcl = 0.2401)</span></span>
 <span><span class="co">#&gt;         etalq ~ c(etalcl = 0.00694575, etalq = 0.2025)</span></span>
@@ -293,11 +320,12 @@ kinetics).</p>
 <span><span class="co">#&gt;             etalvc = -0.02792141, etalvp = 0.1681)</span></span>
 <span><span class="co">#&gt;         etalka ~ c(etalcl = -0.002205, etalq = 0.0029808, etalvc = 0.001723212, </span></span>
 <span><span class="co">#&gt;             etalvp = 0.00380808, etalka = 0.1296)</span></span>
-<span><span class="co">#&gt;         etalka14 ~ c(etalcl = 0.004655, etalq = 0.0034713, etalvc = -0.0547979, </span></span>
-<span><span class="co">#&gt;             etalvp = -0.0037392, etalka = 0.01036944, etalka14 = 0.1444)</span></span>
-<span><span class="co">#&gt;         etalka41 ~ c(etalcl = 0.045815, etalq = 0.02385, etalvc = 0.083805, </span></span>
-<span><span class="co">#&gt;             etalvp = -0.0072775, etalka = -0.014598, etalka14 = 0.02128, </span></span>
-<span><span class="co">#&gt;             etalka41 = 0.25)</span></span>
+<span><span class="co">#&gt;         etalk_depot_depot_peripheral ~ c(etalcl = 0.004655, etalq = 0.0034713, </span></span>
+<span><span class="co">#&gt;             etalvc = -0.0547979, etalvp = -0.0037392, etalka = 0.01036944, </span></span>
+<span><span class="co">#&gt;             etalk_depot_depot_peripheral = 0.1444)</span></span>
+<span><span class="co">#&gt;         etalk_depot_peripheral_depot ~ c(etalcl = 0.045815, etalq = 0.02385, </span></span>
+<span><span class="co">#&gt;             etalvc = 0.083805, etalvp = -0.0072775, etalka = -0.014598, </span></span>
+<span><span class="co">#&gt;             etalk_depot_depot_peripheral = 0.02128, etalk_depot_peripheral_depot = 0.25)</span></span>
 <span><span class="co">#&gt;         label("Table 1: omegaCL 0.49, omegaQ 0.45, omegaV1 1.51, omegaV2 0.41, omegaKA 0.36, omegaKA14 0.38, omegaKA41 0.5; rho from the deposited parameters-table.csv")</span></span>
 <span><span class="co">#&gt;     })</span></span>
 <span><span class="co">#&gt;     model({</span></span>
@@ -306,18 +334,22 @@ kinetics).</p>
 <span><span class="co">#&gt;         vc &lt;- exp(lvc + etalvc)</span></span>
 <span><span class="co">#&gt;         vp &lt;- exp(lvp + etalvp)</span></span>
 <span><span class="co">#&gt;         ka &lt;- exp(lka + etalka)</span></span>
-<span><span class="co">#&gt;         ka14 &lt;- exp(lka14 + etalka14)</span></span>
-<span><span class="co">#&gt;         ka41 &lt;- exp(lka41 + etalka41)</span></span>
+<span><span class="co">#&gt;         k_depot_depot_peripheral &lt;- exp(lk_depot_depot_peripheral + </span></span>
+<span><span class="co">#&gt;             etalk_depot_depot_peripheral)</span></span>
+<span><span class="co">#&gt;         k_depot_peripheral_depot &lt;- exp(lk_depot_peripheral_depot + </span></span>
+<span><span class="co">#&gt;             etalk_depot_peripheral_depot)</span></span>
 <span><span class="co">#&gt;         kel &lt;- cl/vc</span></span>
 <span><span class="co">#&gt;         k12 &lt;- q/vc</span></span>
 <span><span class="co">#&gt;         k21 &lt;- q/vp</span></span>
-<span><span class="co">#&gt;         d/dt(depot) &lt;- -(ka + ka14) * depot + ka41 * depot_peripheral</span></span>
-<span><span class="co">#&gt;         d/dt(depot_peripheral) &lt;- ka14 * depot - ka41 * depot_peripheral</span></span>
+<span><span class="co">#&gt;         d/dt(depot) &lt;- -(ka + k_depot_depot_peripheral) * depot + </span></span>
+<span><span class="co">#&gt;             k_depot_peripheral_depot * depot_peripheral</span></span>
+<span><span class="co">#&gt;         d/dt(depot_peripheral) &lt;- k_depot_depot_peripheral * </span></span>
+<span><span class="co">#&gt;             depot - k_depot_peripheral_depot * depot_peripheral</span></span>
 <span><span class="co">#&gt;         d/dt(central) &lt;- ka * depot - (kel + k12) * central + </span></span>
 <span><span class="co">#&gt;             k21 * peripheral1</span></span>
 <span><span class="co">#&gt;         d/dt(peripheral1) &lt;- k12 * central - k21 * peripheral1</span></span>
 <span><span class="co">#&gt;         Cc &lt;- 1000 * central/vc</span></span>
-<span><span class="co">#&gt;         Cc ~ lnorm(expSd) + dt(nu)</span></span>
+<span><span class="co">#&gt;         Cc ~ lnorm(expSd) + dt(dof_resid)</span></span>
 <span><span class="co">#&gt;     })</span></span>
 <span><span class="co">#&gt; }</span></span></code></pre></div>
 </div>
@@ -403,12 +435,12 @@ deposited Stan code (<code>model/torsten/3b/3b.stan</code>)</td>
 <td>Table 1, thetaKA mean</td>
 </tr>
 <tr class="even">
-<td><code>lka14</code></td>
+<td><code>lk_depot_depot_peripheral</code></td>
 <td>14.9 1/h</td>
 <td>Table 1, thetaKA14 mean</td>
 </tr>
 <tr class="odd">
-<td><code>lka41</code></td>
+<td><code>lk_depot_peripheral_depot</code></td>
 <td>0.14 1/h</td>
 <td>Table 1, thetaKA41 mean</td>
 </tr>
@@ -435,7 +467,7 @@ deposited Stan code (<code>model/torsten/3b/3b.stan</code>)</td>
 <td>Table 1, sigma mean</td>
 </tr>
 <tr class="even">
-<td><code>nu</code></td>
+<td><code>dof_resid</code></td>
 <td>3.81</td>
 <td>Table 1, nu mean</td>
 </tr>
@@ -463,14 +495,14 @@ exact integral of the rate over its interval.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span>
 <span><span class="va">ka</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mod</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lka"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">ka14</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mod</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lka14"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">ka41</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mod</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lka41"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">k_depot_depot_peripheral</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mod</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lk_depot_depot_peripheral"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">k_depot_peripheral_depot</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mod</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lk_depot_peripheral_depot"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">cl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mod</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lcl"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">rss</span> <span class="op">&lt;-</span> <span class="fl">3</span></span>
 <span><span class="va">dt_seg</span> <span class="op">&lt;-</span> <span class="fl">0.05</span></span>
 <span><span class="va">t_seg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">72</span> <span class="op">-</span> <span class="va">dt_seg</span>, by <span class="op">=</span> <span class="va">dt_seg</span><span class="op">)</span></span>
 <span><span class="va">seg_amt</span> <span class="op">&lt;-</span> <span class="va">rss</span> <span class="op">*</span> <span class="va">dt_seg</span> <span class="op">+</span></span>
-<span>  <span class="op">(</span><span class="va">ka14</span> <span class="op">/</span> <span class="va">ka</span><span class="op">)</span> <span class="op">*</span> <span class="va">rss</span> <span class="op">/</span> <span class="va">ka41</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">ka41</span> <span class="op">*</span> <span class="va">t_seg</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">ka41</span> <span class="op">*</span> <span class="op">(</span><span class="va">t_seg</span> <span class="op">+</span> <span class="va">dt_seg</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">(</span><span class="va">k_depot_depot_peripheral</span> <span class="op">/</span> <span class="va">ka</span><span class="op">)</span> <span class="op">*</span> <span class="va">rss</span> <span class="op">/</span> <span class="va">k_depot_peripheral_depot</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">k_depot_peripheral_depot</span> <span class="op">*</span> <span class="va">t_seg</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">k_depot_peripheral_depot</span> <span class="op">*</span> <span class="op">(</span><span class="va">t_seg</span> <span class="op">+</span> <span class="va">dt_seg</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">ev_s10</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1L</span>, time <span class="op">=</span> <span class="fl">0</span>, amt <span class="op">=</span> <span class="va">rss</span> <span class="op">/</span> <span class="va">ka</span>, rate <span class="op">=</span> <span class="fl">0</span>, evid <span class="op">=</span> <span class="fl">1L</span>, cmt <span class="op">=</span> <span class="st">"depot"</span><span class="op">)</span>,</span>
@@ -479,10 +511,10 @@ exact integral of the rate over its interval.</p>
 <span><span class="op">)</span></span>
 <span><span class="va">sim_s10</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">typ</span>, <span class="va">ev_s10</span>, atol <span class="op">=</span> <span class="fl">1e-10</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalq', 'etalvc', 'etalvp', 'etalka', 'etalka14', 'etalka41'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalq', 'etalvc', 'etalvp', 'etalka', 'etalk_depot_depot_peripheral', 'etalk_depot_peripheral_depot'</span></span>
 <span></span>
 <span><span class="va">rate_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">72</span>, by <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>value <span class="op">=</span> <span class="va">rss</span> <span class="op">+</span> <span class="op">(</span><span class="va">ka14</span> <span class="op">/</span> <span class="va">ka</span><span class="op">)</span> <span class="op">*</span> <span class="va">rss</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">ka41</span> <span class="op">*</span> <span class="va">time</span><span class="op">)</span>, panel <span class="op">=</span> <span class="st">"Infusion rate (ug/h)"</span><span class="op">)</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>value <span class="op">=</span> <span class="va">rss</span> <span class="op">+</span> <span class="op">(</span><span class="va">k_depot_depot_peripheral</span> <span class="op">/</span> <span class="va">ka</span><span class="op">)</span> <span class="op">*</span> <span class="va">rss</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">k_depot_peripheral_depot</span> <span class="op">*</span> <span class="va">time</span><span class="op">)</span>, panel <span class="op">=</span> <span class="st">"Infusion rate (ug/h)"</span><span class="op">)</span></span>
 <span><span class="va">plot_s10</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="va">rate_df</span>,</span>
 <span>  <span class="va">sim_s10</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">time</span>, value <span class="op">=</span> <span class="va">depot</span>, panel <span class="op">=</span> <span class="st">"Epidural absorption compartment (ug)"</span><span class="op">)</span>,</span>
@@ -537,8 +569,8 @@ exact integral of the rate over its interval.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  initial_rate <span class="op">=</span> <span class="va">rss</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">ka14</span> <span class="op">/</span> <span class="va">ka</span><span class="op">)</span>,</span>
-<span>  initial_rate_ratio <span class="op">=</span> <span class="fl">1</span> <span class="op">+</span> <span class="va">ka14</span> <span class="op">/</span> <span class="va">ka</span>,</span>
+<span>  initial_rate <span class="op">=</span> <span class="va">rss</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">k_depot_depot_peripheral</span> <span class="op">/</span> <span class="va">ka</span><span class="op">)</span>,</span>
+<span>  initial_rate_ratio <span class="op">=</span> <span class="fl">1</span> <span class="op">+</span> <span class="va">k_depot_depot_peripheral</span> <span class="op">/</span> <span class="va">ka</span>,</span>
 <span>  depot_target <span class="op">=</span> <span class="va">rss</span> <span class="op">/</span> <span class="va">ka</span>,</span>
 <span>  plasma_ss <span class="op">=</span> <span class="fl">1000</span> <span class="op">*</span> <span class="va">rss</span> <span class="op">/</span> <span class="va">cl</span></span>
 <span><span class="op">)</span></span>
@@ -552,7 +584,7 @@ exact integral of the rate over its interval.</p>
 <span>  <span class="co"># Plasma curve matches the published panel.</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">s10_at</span><span class="op">$</span><span class="va">Cc</span> <span class="op">/</span> <span class="va">s10_at</span><span class="op">$</span><span class="va">Cc_fig</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.10</span><span class="op">)</span>,</span>
 <span>  <span class="co"># The paper's 'initial dose rate must be about 5.5 higher'.</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">ka14</span> <span class="op">/</span> <span class="va">ka</span><span class="op">)</span> <span class="op">-</span> <span class="fl">5.5</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.2</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">k_depot_depot_peripheral</span> <span class="op">/</span> <span class="va">ka</span><span class="op">)</span> <span class="op">-</span> <span class="fl">5.5</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.2</span>,</span>
 <span>  <span class="co"># Plasma approaches Rss / CL (46.2 pg/mL) by 72 h.</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">s10_at</span><span class="op">$</span><span class="va">Cc</span><span class="op">[</span><span class="va">s10_at</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">72</span><span class="op">]</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1000</span> <span class="op">*</span> <span class="va">rss</span> <span class="op">/</span> <span class="va">cl</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.02</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -579,7 +611,7 @@ gives:</p>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="va">k_out</span> <span class="op">+</span> <span class="va">k_fwd</span> <span class="op">+</span> <span class="va">k_back</span></span>
 <span>  <span class="fl">0.5</span> <span class="op">*</span> <span class="op">(</span><span class="va">s</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">s</span><span class="op">^</span><span class="fl">2</span> <span class="op">-</span> <span class="fl">4</span> <span class="op">*</span> <span class="va">k_back</span> <span class="op">*</span> <span class="va">k_out</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
-<span><span class="va">thalf_abs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="fu">beta_rate</span><span class="op">(</span><span class="va">ka</span>, <span class="va">ka14</span>, <span class="va">ka41</span><span class="op">)</span></span>
+<span><span class="va">thalf_abs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="fu">beta_rate</span><span class="op">(</span><span class="va">ka</span>, <span class="va">k_depot_depot_peripheral</span>, <span class="va">k_depot_peripheral_depot</span><span class="op">)</span></span>
 <span><span class="va">thalf_dis</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="fu">beta_rate</span><span class="op">(</span><span class="va">cl</span> <span class="op">/</span> <span class="va">vc</span>, <span class="va">q</span> <span class="op">/</span> <span class="va">vc</span>, <span class="va">q</span> <span class="op">/</span> <span class="va">vp</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  process <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"absorption (beta)"</span>, <span class="st">"disposition (beta)"</span><span class="op">)</span>,</span>
@@ -796,10 +828,10 @@ assembled covariance matrix is positive definite. The SDs are the Table
 <code>log(Cobs)</code> with a Student-t error of scale sigma and nu
 degrees of freedom. This is encoded as
 <code>lnorm(expSd) + dt(nu)</code>; rxode2 uses the same scale
-parameterisation as Stan. <code>nu</code> is the paper’s name for the
-degrees of freedom. No canonical name exists for a t-distribution
+parameterisation as Stan. <code>dof_resid</code> is the paper’s name for
+the degrees of freedom. No canonical name exists for a t-distribution
 degrees-of-freedom parameter, so <code><a href="../reference/checkModelConventions.html">checkModelConventions()</a></code>
-warns that <code>nu</code> is not one of <code>propSd</code> /
+warns that <code>dof_resid</code> is not one of <code>propSd</code> /
 <code>addSd</code> / <code>expSd</code>; the warning is expected.</li>
 <li>
 <strong>Epidural distribution compartment.</strong> The paper’s A4
@@ -809,8 +841,8 @@ plasma, a role no registered compartment name covers
 <code>depot2</code> denotes a second dosing route). It is named
 <code>depot_peripheral</code> and declared in the model’s
 <code>paper_specific_compartments</code>. The paper’s own rate-constant
-names KA14 and KA41 are kept (<code>ka14</code>,
-<code>ka41</code>).</li>
+names KA14 and KA41 are kept (<code>k_depot_depot_peripheral</code>,
+<code>k_depot_peripheral_depot</code>).</li>
 <li>
 <strong>Bioavailability.</strong> The model assumes complete
 absorption from the epidural space, as the paper does (Discussion); CL

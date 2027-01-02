@@ -226,30 +226,33 @@ on day tau (0 to 365) and taken each day with probability alpha (0 to
 </tr>
 <tr class="even">
 <td>
-<code>s_t</code>, <code>s_m</code>
+<code>kprod_tcell_uninfected</code>,
+<code>kprod_macrophage_uninfected</code>
 </td>
 <td>Table 2</td>
 <td>1e4, 150 cells/mL/day</td>
 </tr>
 <tr class="odd">
 <td>
-<code>k_t</code>, <code>k_m</code>
+<code>k_infection_tcell</code>,
+<code>k_infection_macrophage</code>
 </td>
 <td>Table 2</td>
 <td>4.5714e-8, 4.3333e-11 mL/virion/day</td>
 </tr>
 <tr class="even">
 <td>
-<code>p_t</code>, <code>p_m</code>
+<code>prod_virus_tcell</code>,
+<code>prod_virus_macrophage</code>
 </td>
 <td>Table 2</td>
 <td>38, 35 virions/cell/day</td>
 </tr>
 <tr class="odd">
 <td>
-<code>delta_t</code>, <code>delta_t_inf</code>,
-<code>delta_m</code>, <code>delta_m_inf</code>,
-<code>delta_v</code>
+<code>kdeath_tcell</code>, <code>kdeath_infected_tcell</code>,
+<code>kdeath_macrophage</code>, <code>kdeath_infected_macrophage</code>,
+<code>kel_virus</code>
 </td>
 <td>Table 2</td>
 <td>0.01, 0.4, 0.001, 0.001, 2.4 /day</td>
@@ -257,7 +260,8 @@ on day tau (0 to 365) and taken each day with probability alpha (0 to
 <tr class="even">
 <td>
 <code>kprol_t_cell</code>, <code>kprol_macrophage</code>,
-<code>c_t</code>, <code>c_m</code>
+<code>ec50_virus_tcell_proliferation</code>,
+<code>ec50_proliferation_macrophage</code>
 </td>
 <td>Table 2</td>
 <td>0.01, 0.003 /day; 3e5, 2.2e5 virions/mL</td>

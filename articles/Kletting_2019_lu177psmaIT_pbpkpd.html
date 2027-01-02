@@ -246,7 +246,7 @@ veins, arteries, protein-bound)</td>
 <tr class="even">
 <td>
 <code>kon</code>, <code>kd</code>, <code>kint</code>,
-<code>kpr</code>, <code>lambda_phy</code>
+<code>kbind_serum_protein</code>, <code>kdecay_physical</code>
 </td>
 <td>0.046 L/nmol/min, 1 nmol/L, 0.001 /min, 4.7e-4 /min, 7.15e-5
 /min</td>
@@ -277,7 +277,7 @@ veins, arteries, protein-bound)</td>
 <td>Supplemental Table C1</td>
 </tr>
 <tr class="even">
-<td><code>lalpha_tumor</code></td>
+<td><code>lradiosensitivity_linear_tumor</code></td>
 <td>log(0.0172) /Gy</td>
 <td>Abstract, Results, Table 2</td>
 </tr>
@@ -337,13 +337,14 @@ veins, arteries, protein-bound)</td>
 </tr>
 <tr class="even">
 <td>
-<code>phi_gfr</code>, <code>f_ex</code>
+<code>ratio_sieving_ligand_edta</code>,
+<code>f_excreted_filtered</code>
 </td>
 <td>0.66, 0.96</td>
 <td>Supplemental Table A1</td>
 </tr>
 <tr class="odd">
-<td><code>xk</code></td>
+<td><code>f_filtration</code></td>
 <td>0.18</td>
 <td>Begum 2018 Supplemental Table C1 (see Assumptions)</td>
 </tr>
@@ -719,7 +720,7 @@ the PET/CT to the second PET/CT.</p>
 <span><span class="va">sim_typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, <span class="va">events</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span>,</span>
 <span>                           atol <span class="op">=</span> <span class="fl">1e-10</span>, rtol <span class="op">=</span> <span class="fl">1e-8</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">left_join</span><span class="op">(</span><span class="va">cohort</span> <span class="op">|&gt;</span> <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">t_ther</span>, <span class="va">t_pet2</span>, <span class="va">lab</span>, <span class="va">unl</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrdens_kidney', 'etalrdens_tumor1', 'etalrdens_tumor2', 'etalkrel_kidney', 'etalkrel_tumor1', 'etalkrel_tumor2', 'etalq_tumor1_density', 'etalq_tumor2_density', 'etalq_tumor_rest_density', 'etalq_kidney_density', 'etalalpha_tumor'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrdens_kidney', 'etalrdens_tumor1', 'etalrdens_tumor2', 'etalkrel_kidney', 'etalkrel_tumor1', 'etalkrel_tumor2', 'etalq_tumor1_density', 'etalq_tumor2_density', 'etalq_tumor_rest_density', 'etalq_kidney_density', 'etalradiosensitivity_linear_tumor'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_typ</span><span class="op">$</span><span class="va">Vtumor1</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_typ</span><span class="op">$</span><span class="va">bed_tumor2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="time-course-for-one-patient">Time course for one patient<a class="anchor" aria-label="anchor" href="#time-course-for-one-patient"></a>
@@ -1375,7 +1376,7 @@ parameters, so this is a numerical identity).</p>
 <span>  <span class="fu">arrange</span><span class="op">(</span><span class="va">time</span>, <span class="fu">desc</span><span class="op">(</span><span class="va">evid</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">nm</span> <span class="kw">in</span> <span class="va">COVS</span><span class="op">)</span> <span class="va">ev1</span><span class="op">[[</span><span class="va">nm</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="va">nm</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">s1</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, <span class="va">ev1</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span>, atol <span class="op">=</span> <span class="fl">1e-10</span>, rtol <span class="op">=</span> <span class="fl">1e-8</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrdens_kidney', 'etalrdens_tumor1', 'etalrdens_tumor2', 'etalkrel_kidney', 'etalkrel_tumor1', 'etalkrel_tumor2', 'etalq_tumor1_density', 'etalq_tumor2_density', 'etalq_tumor_rest_density', 'etalq_kidney_density', 'etalalpha_tumor'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrdens_kidney', 'etalrdens_tumor1', 'etalrdens_tumor2', 'etalkrel_kidney', 'etalkrel_tumor1', 'etalkrel_tumor2', 'etalq_tumor1_density', 'etalq_tumor2_density', 'etalq_tumor_rest_density', 'etalq_kidney_density', 'etalradiosensitivity_linear_tumor'</span></span>
 <span><span class="va">s1</span> <span class="op">&lt;-</span> <span class="va">s1</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/duplicated.html" class="external-link">duplicated</a></span><span class="op">(</span><span class="va">s1</span><span class="op">$</span><span class="va">time</span><span class="op">)</span>, <span class="op">]</span></span>
 <span><span class="va">mu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="fl">60</span> <span class="op">/</span> <span class="fl">1.9</span></span>
 <span><span class="va">dr</span> <span class="op">&lt;-</span> <span class="va">s1</span><span class="op">$</span><span class="va">doserate_tumor1</span></span>
@@ -1508,9 +1509,9 @@ below about 10 Gy grow, as for patient 6.</p>
 <p>The same structure describes the 68Ga-PSMA-HBED-CC PET tracer with
 the 68Ga decay constant and the PET sieving ratio of Supplemental Table
 A1. The PET ligand is injected as a bolus at time zero, so the
-simulation below sets <code>lambda_phy</code> and <code>phi_gfr</code>
-for the tracer and doses patient 1’s mean tracer amount (1.6 nmol, 115
-MBq; Methods).</p>
+simulation below sets <code>kdecay_physical</code> and
+<code>ratio_sieving_ligand_edta</code> for the tracer and doses patient
+1’s mean tracer amount (1.6 nmol, 115 MBq; Methods).</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="va">cohort</span><span class="op">[</span><span class="va">cohort</span><span class="op">$</span><span class="va">id</span> <span class="op">==</span> <span class="fl">1</span>, <span class="op">]</span></span>
 <span><span class="va">lab_pet</span> <span class="op">&lt;-</span> <span class="fl">115</span> <span class="op">/</span> <span class="va">asp_ga68</span></span>
@@ -1520,9 +1521,9 @@ MBq; Methods).</p>
 <span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">arrange</span><span class="op">(</span><span class="va">time</span>, <span class="fu">desc</span><span class="op">(</span><span class="va">evid</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">ev_pet</span><span class="op">$</span><span class="va">id</span> <span class="op">&lt;-</span> <span class="fl">1</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">nm</span> <span class="kw">in</span> <span class="va">COVS</span><span class="op">)</span> <span class="va">ev_pet</span><span class="op">[[</span><span class="va">nm</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="va">nm</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="va">pet</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, <span class="va">ev_pet</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lambda_phy <span class="op">=</span> <span class="fl">1.03e-2</span>, phi_gfr <span class="op">=</span> <span class="fl">0.75</span><span class="op">)</span>,</span>
+<span><span class="va">pet</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, <span class="va">ev_pet</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kdecay_physical <span class="op">=</span> <span class="fl">1.03e-2</span>, ratio_sieving_ligand_edta <span class="op">=</span> <span class="fl">0.75</span><span class="op">)</span>,</span>
 <span>                       returnType <span class="op">=</span> <span class="st">"data.frame"</span>, atol <span class="op">=</span> <span class="fl">1e-12</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrdens_kidney', 'etalrdens_tumor1', 'etalrdens_tumor2', 'etalkrel_kidney', 'etalkrel_tumor1', 'etalkrel_tumor2', 'etalq_tumor1_density', 'etalq_tumor2_density', 'etalq_tumor_rest_density', 'etalq_kidney_density', 'etalalpha_tumor'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrdens_kidney', 'etalrdens_tumor1', 'etalrdens_tumor2', 'etalkrel_kidney', 'etalkrel_tumor1', 'etalkrel_tumor2', 'etalq_tumor1_density', 'etalq_tumor2_density', 'etalq_tumor_rest_density', 'etalq_kidney_density', 'etalradiosensitivity_linear_tumor'</span></span>
 <span><span class="co"># Fraction of injected activity, decay-corrected to the injection time.</span></span>
 <span><span class="va">pet_long</span> <span class="op">&lt;-</span> <span class="va">pet</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">transmute</span><span class="op">(</span><span class="va">time</span>,</span>
@@ -1789,10 +1790,11 @@ and are not part of the packaged model.</li>
 <strong>PET tracer.</strong> The fit ran the 68Ga PET tracer and the
 therapy in one timeline. The packaged model has one labelled system; the
 PET tracer is simulated separately by setting
-<code>lambda_phy = 1.03e-2</code> and <code>phi_gfr = 0.75</code>, with
-the same binding constants (Supplemental Table A1, footnote a). The
-tracer’s 1.6 nmol occupies a negligible share of the binding sites by
-the time of therapy.</li>
+<code>kdecay_physical = 1.03e-2</code> and
+<code>ratio_sieving_ligand_edta = 0.75</code>, with the same binding
+constants (Supplemental Table A1, footnote a). The tracer’s 1.6 nmol
+occupies a negligible share of the binding sites by the time of
+therapy.</li>
 <li>
 <strong>Residual error.</strong> The fit weighted the posttherapy
 tumour volumes with an assumed 10 % relative error; the weights of the

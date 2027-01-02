@@ -291,7 +291,7 @@ the authors’ MATLAB implementation
 </tr>
 <tr class="even">
 <td>
-<code>lpi_ale_apop</code> (<code>Pi_act^Ale</code>)</td>
+<code>lslope_ale_apop</code> (<code>Pi_act^Ale</code>)</td>
 <td><code>log(0.039926)</code></td>
 <td><code>day*m^3/mg</code></td>
 <td>
@@ -300,7 +300,8 @@ the authors’ MATLAB implementation
 </tr>
 <tr class="odd">
 <td>
-<code>lpi_ale_res</code> (<code>Pi_rep^Ale</code>)</td>
+<code>lslope_inhibition_ale_res</code>
+(<code>Pi_rep^Ale</code>)</td>
 <td><code>log(0.044023)</code></td>
 <td><code>day*m^3/mg</code></td>
 <td>
@@ -351,7 +352,8 @@ Deviations)</td>
 </td>
 </tr>
 <tr class="odd">
-<td>Bone cell kinetics (<code>d_obu</code>..<code>eta_ocy</code>)</td>
+<td>Bone cell kinetics
+(<code>d_obu</code>..<code>ratio_ocy_bone_matrix</code>)</td>
 <td>15 fixed values</td>
 <td>various</td>
 <td>Supp Table S1, <code>fu_modelparameters.m(1-7, 26, 40)</code>
@@ -375,7 +377,7 @@ Deviations)</td>
 </tr>
 <tr class="even">
 <td>PMO progression
-(<code>p_rankl_pmo_max</code>..<code>t50_pmo</code>)</td>
+(<code>kprod_rankl_pmo_max</code>..<code>t50_pmo</code>)</td>
 <td>4 fixed values</td>
 <td>various</td>
 <td>Eq. 29, Supp Table S1, <code>fu_modelparameters.m(57-60)</code>
@@ -533,7 +535,7 @@ minus resorption repair <code>dam * k_res_ale * oc_act / fbm</code>
 <td><code>g/cm^3</code></td>
 <td>
 <code>dens_tis * fbm / 100</code> where
-<code>dens_tis = 1 + (rho_min - 1)*v_min + (rho_org - 1)*v_org</code>
+<code>dens_tis = 1 + (density_bone_mineral - 1)*v_min + (density_bone_organic - 1)*v_org</code>
 </td>
 </tr>
 </tbody>
@@ -592,10 +594,10 @@ MATLAB algebraic DAE constraint <code>F1(RANKL) = 0</code>.</p>
 <span><span class="va">check_rankl_f1</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">df</span>, <span class="va">site_hip</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">th</span> <span class="op">&lt;-</span> <span class="va">mod_ui</span><span class="op">$</span><span class="va">theta</span></span>
 <span>  <span class="va">obp_t0</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">site_hip</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span> <span class="va">th</span><span class="op">[[</span><span class="st">"obp0_hip"</span><span class="op">]</span><span class="op">]</span> <span class="kw">else</span> <span class="va">th</span><span class="op">[[</span><span class="st">"obp0_ls"</span><span class="op">]</span><span class="op">]</span></span>
-<span>  <span class="va">pth_tot</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"beta_pth"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"deg_pth"</span><span class="op">]</span><span class="op">]</span></span>
-<span>  <span class="va">pi_pth_rep</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">pth_tot</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kd_pth_rep"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="va">pth_total</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kprod_pth"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"deg_pth"</span><span class="op">]</span><span class="op">]</span></span>
+<span>  <span class="va">pi_pth_rep</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">pth_total</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kd_pth_rep"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="va">rank_v</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"n_rank_ocp"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">df</span><span class="op">$</span><span class="va">oc_pre</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">df</span><span class="op">$</span><span class="va">rankl</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"k_rank_rankl"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span>  <span class="va">opg_num</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"beta_opg"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">pi_pth_rep</span> <span class="op">*</span> <span class="va">df</span><span class="op">$</span><span class="va">ob_act</span></span>
+<span>  <span class="va">opg_num</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kprod_opg"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">pi_pth_rep</span> <span class="op">*</span> <span class="va">df</span><span class="op">$</span><span class="va">ob_act</span></span>
 <span>  <span class="va">opg_v</span> <span class="op">&lt;-</span> <span class="va">opg_num</span> <span class="op">/</span> <span class="op">(</span><span class="va">opg_num</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"opg_max"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"deg_opg"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span></span>
 <span>    <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"deg_rankl"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"k_opg_rankl"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">df</span><span class="op">$</span><span class="va">rankl</span><span class="op">)</span></span>
 <span>  <span class="va">rankl_tot</span> <span class="op">&lt;-</span> <span class="va">df</span><span class="op">$</span><span class="va">rankl</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">rank_v</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"k_rank_rankl"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">opg_v</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"k_opg_rankl"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
@@ -1446,9 +1448,10 @@ the weighted arithmetic mean <code>fbmprom = 0.772</code>
 (<code>0.80 * 0.93 + 0.20 * 0.14 = 0.772</code>). The code’s
 <code>0.772</code> is used.</li>
 <li>
-<em>Alendronate PD potency constants (<code>lpi_ale_apop</code>,
-<code>lpi_ale_res</code>) and bone volume (<code>v_bone</code>)</em>:
-Table 2 reports <code>Pi_act^Ale = 12.98 day/mM</code> and
+<em>Alendronate PD potency constants (<code>lslope_ale_apop</code>,
+<code>lslope_inhibition_ale_res</code>) and bone volume
+(<code>v_bone</code>)</em>: Table 2 reports
+<code>Pi_act^Ale = 12.98 day/mM</code> and
 <code>Pi_rep^Ale = 14.31 day/mM</code>, whereas
 <code>fu_modelparameters.m</code> uses <code>0.039926</code> and
 <code>0.044023</code> (<code>12.98 / 325.12</code> and
@@ -1480,10 +1483,11 @@ whereas <code>FU_sv.m</code> uses <code>32.2</code>. The code’s
 <li>
 <em>Osteocyte concentration in signalling pathways</em>: The ODE
 state <code>ocy</code> is integrated via
-<code>d/dt(ocy) = eta_ocy * d/dt(fbm)</code> from site-specific initial
-values, whereas the signalling equations (<code>fu_WNT.m</code>,
-<code>fu_bi_NO_PTH.m</code>, <code>P_RANKL2</code>) use
-<code>ocy_act = eta_ocy * fbm</code> directly, as coded in
+<code>d/dt(ocy) = ratio_ocy_bone_matrix * d/dt(fbm)</code> from
+site-specific initial values, whereas the signalling equations
+(<code>fu_WNT.m</code>, <code>fu_bi_NO_PTH.m</code>,
+<code>P_RANKL2</code>) use
+<code>ocy_act = ratio_ocy_bone_matrix * fbm</code> directly, as coded in
 <code>fu_bonecelldynamics_wSclAb.m</code>.</li>
 </ol>
 </li>

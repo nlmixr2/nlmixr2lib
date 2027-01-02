@@ -242,8 +242,8 @@ provenance.</p>
 <td>1. Maturation signal + DC</td>
 <td>Eqs 1-3</td>
 <td>
-<code>beta_ms</code>, <code>beta_id</code>, <code>delta_id</code>,
-<code>KMS</code>, <code>beta_md</code>, <code>iDC0</code>
+<code>kel_ms</code>, <code>kdeath_idc</code>, <code>kact_idc</code>,
+<code>KMS</code>, <code>kdeath_md</code>, <code>iDC0</code>
 </td>
 <td>
 <code>MS</code>, <code>iDC</code>, <code>mDC</code>
@@ -253,8 +253,8 @@ provenance.</p>
 <td>2. Antigen presentation</td>
 <td>Eqs 4-13, 14.2</td>
 <td>
-<code>alpha_ag_e</code>, <code>beta_ag_e</code>,
-<code>beta_pep</code>, <code>beta_mhc</code>, <code>beta_pm</code>,
+<code>kint_ag_e</code>, <code>kdeg_ag_e</code>,
+<code>kdeg_pep</code>, <code>kdeg_mhc</code>, <code>kdeg_pm</code>,
 <code>kExt</code>, <code>k_int_cplx</code>, <code>Vendo</code>,
 <code>kon_mhc</code>, <code>KpMN</code>, <code>KpMM</code>,
 <code>cp0pl</code>, <code>koffC</code>, <code>koffT</code> (= Kd x
@@ -270,9 +270,9 @@ provenance.</p>
 <td>3. T helper cell</td>
 <td>Eqs 14-18 (with 14.1, 15.1, 16.1, 16.2)</td>
 <td>
-<code>beta_nt</code>, <code>delta_nt</code>, <code>rhoAT</code>,
-<code>beta_at</code>, <code>delta_mt</code>, <code>beta_mt</code>,
-<code>beta_ft</code>, <code>frac_t1</code>, <code>NT0</code>
+<code>kdeath_nt</code>, <code>kact_nt</code>, <code>rhoAT</code>,
+<code>kdeath_at</code>, <code>kact_mt</code>, <code>kdeath_mt</code>,
+<code>kdeath_ft</code>, <code>frac_t1</code>, <code>NT0</code>
 </td>
 <td>
 <code>NT</code>, <code>aTn</code>, <code>aTm</code>,
@@ -284,11 +284,11 @@ provenance.</p>
 <td>Eqs 19-24 (with 19.1, 19.2, 19.3, 20.1, 20.2, 21.1), Eqs
 4.1.1-4.1.8</td>
 <td>
-<code>delta_nb</code>, <code>delta_mb</code>, <code>beta_mb</code>,
-<code>beta_sp</code>, <code>beta_lp</code>, <code>rho_abn</code>,
-<code>rho_abm</code>, <code>beta_bcell_death</code>,
-<code>frac_b1</code>, <code>frac_b2</code>, <code>CCN</code>,
-<code>CCM</code>, <code>BRN</code>, <code>KRb</code>, <code>Kab</code>,
+<code>kact_nb</code>, <code>kact_mb</code>, <code>kdeath_mb</code>,
+<code>kdeath_sp</code>, <code>kdeath_lp</code>, <code>kgrow_abn</code>,
+<code>kgrow_abm</code>, <code>kdeath_bcell</code>, <code>frac_b1</code>,
+<code>frac_b2</code>, <code>CCN</code>, <code>CCM</code>,
+<code>BRN</code>, <code>KRb</code>, <code>Kab</code>,
 <code>NB0</code>
 </td>
 <td>
@@ -300,8 +300,8 @@ provenance.</p>
 <td>5. ADA disposition</td>
 <td>Eq 25</td>
 <td>
-<code>alpha_ab</code>, <code>betaAb</code>,
-<code>beta_cmp</code>
+<code>kprod_ab</code>, <code>kel_ab</code>,
+<code>kel_cmp</code>
 </td>
 <td><code>Ab</code></td>
 </tr>
@@ -543,7 +543,7 @@ t1/2 = 2 days.</li>
 <strong>Endosomal MHC-II synthesis rate <code>Msynth</code> is not
 tabulated in Table S2.</strong> The paper’s equation 6 describes MHC-II
 synthesis (“synthesis of MkE”) but the rate constant does not appear in
-Table S2. The packaged model uses <code>Msynth = beta_mhc * 1e-6</code>
+Table S2. The packaged model uses <code>Msynth = kdeg_mhc * 1e-6</code>
 pmole/DC/day (order-of-magnitude default from the Agrawal &amp;
 Linderman 1996 antigen-processing framework the paper cites).
 <strong>Consequence:</strong> the antigen-presentation cascade produces
@@ -575,14 +575,14 @@ effect.</li>
 and ADA responses stay far below the paper’s Figure 4. This is a known
 gap, not a reproduction. It is most likely attributable to the
 untabulated <code>Msynth</code> above, and to the “Ag-specific”
-<code>beta_cmp</code> and <code>MS0</code> below, for which the packaged
+<code>kel_cmp</code> and <code>MS0</code> below, for which the packaged
 model uses neutral defaults.</li>
 <li>
-<strong>Immune-complex clearance rate <code>beta_cmp</code> marked
+<strong>Immune-complex clearance rate <code>kel_cmp</code> marked
 “Ag-specific” in Table S2</strong> - no default value given. Set to
-<code>beta_cmp = betaAb</code> (0.0301 /day) as the neutral choice
-(Ag-Ab complex cleared at same rate as free Ab). Real Ag-Ab complexes
-are often cleared faster via FcRn / phagocyte pathways.</li>
+<code>kel_cmp = kel_ab</code> (0.0301 /day) as the neutral choice (Ag-Ab
+complex cleared at same rate as free Ab). Real Ag-Ab complexes are often
+cleared faster via FcRn / phagocyte pathways.</li>
 <li>
 <strong>Maturation signal initial dose <code>MS0</code> marked
 “Ag-specific”</strong> - no default in Table S2. The vignette simulation

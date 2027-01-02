@@ -288,7 +288,7 @@ plasma&lt;-&gt;peripheral)</td>
 peripheral, L/kg)</td>
 </tr>
 <tr class="odd">
-<td><code>lfk40</code></td>
+<td><code>lratio_kout_brain_ecf_kel</code></td>
 <td><code>fixed(log(0.302))</code></td>
 <td>
 <code>.lst</code> L1283, <code>TH9 FIX</code> (.mod L113: K40 = FK40
@@ -302,7 +302,7 @@ peripheral, L/kg)</td>
 intranasal absorption rate KA)</td>
 </tr>
 <tr class="odd">
-<td><code>lftot</code></td>
+<td><code>lf_total</code></td>
 <td><code>fixed(log(0.892))</code></td>
 <td>
 <code>.lst</code> L1283, <code>TH11 FIX</code> (.mod L115: total
@@ -316,7 +316,7 @@ intranasal bioavailability)</td>
 * THETA(12))</td>
 </tr>
 <tr class="odd">
-<td><code>lk24</code></td>
+<td><code>lka_depot_brain</code></td>
 <td><code>fixed(log(0.0331))</code></td>
 <td>
 <code>.lst</code> L1283, <code>TH13 FIX</code> (.mod L117: K24 *
@@ -329,13 +329,14 @@ intranasal bioavailability)</td>
 (.mod L56: typical baseline plasma prolactin, single-dose study) |
 | `lemax_prl`            | `log(17.5)`          | `.lst` L1284, `TH15`
 (.mod L61) |
-| `lstdm`                | `log(0.125)`         | `.lst` L1284, `TH16`
-(.mod L63: positive-feedback synthesis-stimulation slope) |
+| `lgain_feedback_synthesis`                | `log(0.125)`         |
+`.lst` L1284, `TH16` (.mod L63: positive-feedback synthesis-stimulation
+slope) |
 | `cov_studydd_bsl`        | `-0.290`             | `.lst` L1284, `TH17`
 (.mod L56: TBSL = THETA(14) * (1 + THETA(17) * STDY)) |
 | `lk_release` (= K67)   | `log(0.740)`         | `.lst` L1284, `TH18`
 (.mod L59: lactotroph-&gt;plasma release rate) |
-| `gamma_prl`            | `fixed(1.00)`        | `.lst` L1284, `TH19
+| `hill_prl`            | `fixed(1.00)`        | `.lst` L1284, `TH19
 FIX` (.mod L64: Hill coefficient on the brain-ECF remoxipride
 stimulation term) |
 | `etalrbase`              | `~ 0.0465`           | `.lst` line 1294,
@@ -355,8 +356,8 @@ k24<em>depot_brain + k34</em>central - k43<em>brain_csf -
 k40</em>brain_csf<code>| n/a |</code>.mod<code></code><span class="math inline">$DES` L78 (DADT(4)) |
 | `d/dt(peripheral1) = k35*central - k53*peripheral1` | n/a | `.mod`
 `$</span>DES<code>L88 (DADT(5)) | |</code>eff = 1 + emax_prl *
-cp_brain^gamma_prl / (ec50_prl^gamma_prl +
-cp_brain^gamma_prl)<code>| n/a |</code>.mod<code></code><span class="math inline">$DES` L80-86 (drug effect on prolactin release) |
+cp_brain^hill_prl / (ec50_prl^hill_prl +
+cp_brain^hill_prl)<code>| n/a |</code>.mod<code></code><span class="math inline">$DES` L80-86 (drug effect on prolactin release) |
 | `lna7 = max(prolactin, bsl_i)`              | n/a | `.mod`
 `$</span>DES<code>L85-93 (positive-feedback floor) | |</code>std = stdm
 * (lna7 - bsl_i)<code>| n/a |</code>.mod<code></code><span class="math inline">$DES` L95 |
@@ -779,7 +780,7 @@ variable is <code>prolactin</code>, not <code>Cc</code>, because the
 observed quantity is plasma prolactin (an endogenous hormone) rather
 than a drug concentration. <code><a href="../reference/checkModelConventions.html">checkModelConventions()</a></code> flags
 this as a warning; the rationale is the same as for
-<code>tumorSize</code>, <code>freeIgE</code>, and other paper-named
+<code>tumorSize</code>, <code>IgE_unbound</code>, and other paper-named
 non-PK output variables in
 <code>data-raw/registers/covariates/</code>.</li>
 <li>

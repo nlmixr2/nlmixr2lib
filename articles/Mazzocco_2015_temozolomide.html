@@ -221,49 +221,49 @@ observations</td>
 </tr>
 <tr class="even">
 <td>
-<code>lp0</code> (P0)</td>
+<code>lrbase_prolif</code> (P0)</td>
 <td><code>log(1.72)</code></td>
 <td>Table 2: P0 = 1.72 mm (RSE 21%)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lq0</code> (Q0)</td>
+<code>lrbase_quiesc</code> (Q0)</td>
 <td><code>log(32.1)</code></td>
 <td>Table 2: Q0 = 32.1 mm (RSE 7%)</td>
 </tr>
 <tr class="even">
 <td>
-<code>llambdap</code> (lambda_P)</td>
+<code>lkgrow_proliferative</code> (lambda_P)</td>
 <td><code>log(0.143)</code></td>
 <td>Table 2: lambda_P = 0.143 1/month (RSE 12%)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lkpq</code> (kPQ)</td>
+<code>lk_prolif_quiesc</code> (kPQ)</td>
 <td><code>log(0.0429)</code></td>
 <td>Table 2: kPQ = 0.0429 1/month (RSE 21%)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lkqpp</code> (kQpP, non-codel ref)</td>
+<code>lk_quiescDam_prolif</code> (kQpP, non-codel ref)</td>
 <td><code>log(0.00947)</code></td>
 <td>Table 2: kQpP 1p/19q non-codeleted = 0.00947 1/month (RSE 42%)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>ldqp</code> (dQp)</td>
+<code>lkdeath_quiescDam</code> (dQp)</td>
 <td><code>log(0.0188)</code></td>
 <td>Table 2: dQp = 0.0188 1/month (RSE 19%)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lgamma</code> (gamma, p53 wild ref)</td>
+<code>lkkill</code> (gamma, p53 wild ref)</td>
 <td><code>log(0.254)</code></td>
 <td>Table 2: gamma p53 wild = 0.254 unitless (RSE 18%)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lres</code> (res)</td>
+<code>lkdecay_drug_effect</code> (res)</td>
 <td><code>log(0.1)</code></td>
 <td>Table 2: res = 0.1 1/month (RSE 22%)</td>
 </tr>
@@ -281,60 +281,60 @@ equivalent)</td>
 Ribba 2012)</td>
 </tr>
 <tr class="even">
-<td><code>cov_p53_gamma</code></td>
+<td><code>cov_p53_kkill</code></td>
 <td><code>log(0.143/0.254) = -0.5743</code></td>
 <td>Table 2: gamma p53 mutated = 0.143; gamma p53 wild = 0.254</td>
 </tr>
 <tr class="odd">
-<td><code>cov_codel_kqpp</code></td>
+<td><code>cov_codel_k_quiescDam_prolif</code></td>
 <td><code>log(0.00807/0.00947) = -0.1601</code></td>
 <td>Table 2: kQpP 1p/19q codeleted = 0.00807; non-codeleted =
 0.00947</td>
 </tr>
 <tr class="even">
-<td><code>etalp0</code></td>
+<td><code>etalrbase_prolif</code></td>
 <td>
 <code>1.1135</code> (CV 143%)</td>
 <td>Table 2 CV column; omega^2 = log((CV/100)^2 + 1)</td>
 </tr>
 <tr class="odd">
-<td><code>etalq0</code></td>
+<td><code>etalrbase_quiesc</code></td>
 <td>
 <code>0.2711</code> (CV 55.8%)</td>
 <td>Table 2 CV column</td>
 </tr>
 <tr class="even">
-<td><code>etallambdap</code></td>
+<td><code>etalkgrow_proliferative</code></td>
 <td>
 <code>0.3352</code> (CV 63.1%)</td>
 <td>Table 2 CV column</td>
 </tr>
 <tr class="odd">
-<td><code>etalkpq</code></td>
+<td><code>etalk_prolif_quiesc</code></td>
 <td>
 <code>0.5045</code> (CV 81%)</td>
 <td>Table 2 CV column</td>
 </tr>
 <tr class="even">
-<td><code>etalkqpp</code></td>
+<td><code>etalk_quiescDam_prolif</code></td>
 <td>
 <code>1.2877</code> (CV 162%)</td>
 <td>Table 2 CV column</td>
 </tr>
 <tr class="odd">
-<td><code>etaldqp</code></td>
+<td><code>etalkdeath_quiescDam</code></td>
 <td>
 <code>0.5556</code> (CV 86.2%)</td>
 <td>Table 2 CV column</td>
 </tr>
 <tr class="even">
-<td><code>etalgamma</code></td>
+<td><code>etalkkill</code></td>
 <td>
 <code>0.3857</code> (CV 68.6%)</td>
 <td>Table 2 CV column</td>
 </tr>
 <tr class="odd">
-<td><code>etalres</code></td>
+<td><code>etalkdecay_drug_effect</code></td>
 <td>
 <code>0.4996</code> (CV 80.5%)</td>
 <td>Table 2 CV column</td>
@@ -453,7 +453,7 @@ kQpP.</p>
 <span>  keep   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"genotype_label"</span>, <span class="st">"TUM_TP53_MUT"</span>, <span class="st">"TUM_1P19Q_CODEL"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalp0', 'etalq0', 'etallambdap', 'etalkpq', 'etalkqpp', 'etaldqp', 'etalgamma', 'etalres', 'etalkel'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_prolif', 'etalrbase_quiesc', 'etalkgrow_proliferative', 'etalk_prolif_quiesc', 'etalk_quiescDam_prolif', 'etalkdeath_quiescDam', 'etalkkill', 'etalkdecay_drug_effect', 'etalkel'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">typ_summary</span> <span class="op">&lt;-</span> <span class="va">sim_typ</span> <span class="op">|&gt;</span></span>
@@ -707,7 +707,7 @@ early-time decay of a single-cycle simulation.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>predicted <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">8.3</span> <span class="op">*</span> <span class="va">time</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalp0', 'etalq0', 'etallambdap', 'etalkpq', 'etalkqpp', 'etaldqp', 'etalgamma', 'etalres', 'etalkel'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_prolif', 'etalrbase_quiesc', 'etalkgrow_proliferative', 'etalk_prolif_quiesc', 'etalk_quiescDam_prolif', 'etalkdeath_quiescDam', 'etalkkill', 'etalkdecay_drug_effect', 'etalkel'</span></span>
 <span></span>
 <span><span class="va">kel_check</span> <span class="op">&lt;-</span> <span class="va">sim_kel</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">depot_kpd</span>, <span class="va">predicted</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -801,7 +801,7 @@ typical-value <code>tumor_size</code> must remain bounded above by
 <span></span>
 <span><span class="va">sim_cap</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">no_dose_events</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalp0', 'etalq0', 'etallambdap', 'etalkpq', 'etalkqpp', 'etaldqp', 'etalgamma', 'etalres', 'etalkel'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_prolif', 'etalrbase_quiesc', 'etalkgrow_proliferative', 'etalk_prolif_quiesc', 'etalk_quiescDam_prolif', 'etalkdeath_quiescDam', 'etalkkill', 'etalkdecay_drug_effect', 'etalkel'</span></span>
 <span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>  <span class="va">sim_cap</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">12</span>, <span class="fl">24</span>, <span class="fl">60</span>, <span class="fl">120</span>, <span class="fl">240</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -962,7 +962,7 @@ used by the upstream Ribba 2012 K-PD parameterisation that Mazzocco 2015
 builds on. Users supplying a different <code>amt</code> magnitude will
 see proportionally rescaled <code>depot_kpd</code> trajectories; to
 preserve the published efficacy magnitude with a different dose unit,
-scale <code>gamma</code> by the same factor.</li>
+scale <code>kkill</code> by the same factor.</li>
 <li>
 <strong>Resistance-clock origin.</strong> The drug-effect resistance
 term <code>exp(-res * t)</code> is built on the rxode2 simulation time
@@ -996,9 +996,10 @@ model.</strong> Mazzocco 2015 Methods note that TP53 missense mutation
 and 1p/19q codeletion are mutually exclusive in their cohort. The model
 file does not enforce that constraint at the parameter level – users
 with the rare double-mutant case will see compounded covariate effects
-(both <code>cov_p53_gamma</code> and <code>cov_codel_kqpp</code>
-applied); the typical-value cohort in this vignette therefore omits the
-double-mutant combination.</li>
+(both <code>cov_p53_kkill</code> and
+<code>cov_codel_k_quiescDam_prolif</code> applied); the typical-value
+cohort in this vignette therefore omits the double-mutant
+combination.</li>
 <li>
 <strong>PKNCA validation is omitted.</strong> This is a
 tumour-size-dynamics PD model with no drug-concentration ODE – there is

@@ -271,7 +271,7 @@ equation, with its location in the source.</p>
 <span>             <span class="st">"etalcl / etalvc / etalk12 / etalk21"</span>,</span>
 <span>             <span class="st">"addSd"</span>, <span class="st">"propSd"</span>,</span>
 <span>             <span class="st">"Two-compartment ODE structure"</span>,</span>
-<span>             <span class="st">"q, vp"</span>, <span class="st">"Cc"</span>, <span class="st">"Cfree"</span>, <span class="st">"FU"</span>,</span>
+<span>             <span class="st">"q, vp"</span>, <span class="st">"Cc"</span>, <span class="st">"Cc_unbound"</span>, <span class="st">"FU"</span>,</span>
 <span>             <span class="st">"CRCL (excluded)"</span>, <span class="st">"WT (excluded)"</span><span class="op">)</span>,</span>
 <span>    Value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"log(5.66) L/h"</span>, <span class="st">"log(5.81) L"</span>, <span class="st">"log(4.29) 1/h"</span>, <span class="st">"log(2.25) 1/h"</span>,</span>
 <span>              <span class="st">"0.05013 / 0.31306 / 0.50089 / 0.91615"</span>,</span>
@@ -358,7 +358,7 @@ data better than a one-compartment model (AIC 548)’</td>
 <td align="left">Units declaration: dose mg, vc L</td>
 </tr>
 <tr class="odd">
-<td align="left">Cfree</td>
+<td align="left">Cc_unbound</td>
 <td align="left">FU * Cc</td>
 <td align="left">Methods, individual target attainment analysis</td>
 </tr>
@@ -516,7 +516,7 @@ essentially zero.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">trough</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">%&gt;%</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">time</span> <span class="op">-</span> <span class="va">NDOSE</span> <span class="op">*</span> <span class="va">tau</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span><span class="op">)</span> <span class="op">%&gt;%</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">regimen</span>, Ctrough <span class="op">=</span> <span class="va">Cc</span>, Ctrough_free <span class="op">=</span> <span class="va">Cfree</span><span class="op">)</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">regimen</span>, Ctrough <span class="op">=</span> <span class="va">Cc</span>, Ctrough_free <span class="op">=</span> <span class="va">Cc_unbound</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">trough</span>, digits <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>             caption <span class="op">=</span> <span class="st">"Steady-state trough at the end of the final interval."</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -826,7 +826,7 @@ arithmetic.</p>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="va">subj</span><span class="op">[</span><span class="va">subj</span><span class="op">$</span><span class="va">id</span> <span class="op">==</span> <span class="va">i</span>, <span class="op">]</span></span>
 <span>  <span class="va">grid15</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">(</span><span class="va">NDOSE</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">tau</span>, <span class="va">NDOSE</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">tau</span> <span class="op">-</span> <span class="fl">0.25</span>, by <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span></span>
 <span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="va">sim</span><span class="op">[</span><span class="va">sim</span><span class="op">$</span><span class="va">id</span> <span class="op">==</span> <span class="va">i</span>, <span class="op">]</span></span>
-<span>  <span class="va">cf</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/approxfun.html" class="external-link">approx</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">time</span>, <span class="va">d</span><span class="op">$</span><span class="va">Cfree</span>, xout <span class="op">=</span> <span class="va">grid15</span><span class="op">)</span><span class="op">$</span><span class="va">y</span></span>
+<span>  <span class="va">cf</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/approxfun.html" class="external-link">approx</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">time</span>, <span class="va">d</span><span class="op">$</span><span class="va">Cc_unbound</span>, xout <span class="op">=</span> <span class="va">grid15</span><span class="op">)</span><span class="op">$</span><span class="va">y</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    id <span class="op">=</span> <span class="va">i</span>, regimen <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">regimen</span>, MIC <span class="op">=</span> <span class="va">MICS</span>,</span>
 <span>    ft <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">MICS</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">cf</span> <span class="op">&gt;</span> <span class="va">m</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
@@ -1465,8 +1465,8 @@ predict renal impairment.</p></li>
 reported protein binding.</strong> Koenig 2025 reports protein binding,
 so <code>FU = 1 - PB/100</code>; the Table 3 per-subject values give FU
 0.43-0.65 (mean 0.52). <code>FU</code> scales only the free
-concentration <code>Cfree</code> that drives target attainment; it does
-not scale any disposition parameter. In the simulated cohort above,
+concentration <code>Cc_unbound</code> that drives target attainment; it
+does not scale any disposition parameter. In the simulated cohort above,
 <code>FU</code> is resampled from the nine measured values because the
 paper reports no distribution for it.</p></li>
 <li><p><strong>The Methods protein-binding formula is missing a

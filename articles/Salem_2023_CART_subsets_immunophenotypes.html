@@ -1125,7 +1125,7 @@ source’s assumed 30 kg receives 1 x 10^6 CAR+ cells/kg.</p>
 <span>  atol <span class="op">=</span> <span class="fl">1e-10</span>, rtol <span class="op">=</span> <span class="fl">1e-8</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkexp_max_cd8', 'etalpct_cd8', 'etalpct_cd4', 'etalrm', 'etalkel_m', 'etalk12', 'etalk21'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkexp_max_cd8', 'etalpct_cd8', 'etalpct_cd4', 'etalk_carte_cartm', 'etalkel_m', 'etalk12', 'etalk21'</span></span>
 <span></span>
 <span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSetSeed.html" class="external-link">rxSetSeed</a></span><span class="op">(</span><span class="fl">20231009</span><span class="op">)</span></span>
 <span><span class="co"># Some sampled children relapse or never respond (typically a high K21 with a</span></span>
@@ -1263,10 +1263,10 @@ day 720-1080); see <em>Long-horizon simulations</em> below for why.</p>
 <span>  <span class="va">s</span><span class="op">$</span><span class="va">patient</span> <span class="op">&lt;-</span> <span class="va">pts</span><span class="op">$</span><span class="va">patient</span><span class="op">[</span><span class="va">i</span><span class="op">]</span></span>
 <span>  <span class="va">s</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkexp_max_cd8', 'etalrm1', 'etalrm2', 'etalrm3', 'etalkel_m', 'etalk12', 'etalk21'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkexp_max_cd8', 'etalrm1', 'etalrm2', 'etalrm3', 'etalkel_m', 'etalk12', 'etalk21'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkexp_max_cd8', 'etalrm1', 'etalrm2', 'etalrm3', 'etalkel_m', 'etalk12', 'etalk21'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkexp_max_cd8', 'etalrm1', 'etalrm2', 'etalrm3', 'etalkel_m', 'etalk12', 'etalk21'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkexp_max_cd8', 'etalk_tscm_tcm', 'etalk_tcm_tem', 'etalk_tem_teff', 'etalkel_m', 'etalk12', 'etalk21'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkexp_max_cd8', 'etalk_tscm_tcm', 'etalk_tcm_tem', 'etalk_tem_teff', 'etalkel_m', 'etalk12', 'etalk21'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkexp_max_cd8', 'etalk_tscm_tcm', 'etalk_tcm_tem', 'etalk_tem_teff', 'etalkel_m', 'etalk12', 'etalk21'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkexp_max_cd8', 'etalk_tscm_tcm', 'etalk_tcm_tem', 'etalk_tem_teff', 'etalkel_m', 'etalk12', 'etalk21'</span></span>
 <span><span class="va">sim_immuno</span><span class="op">$</span><span class="va">patient</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">sim_immuno</span><span class="op">$</span><span class="va">patient</span>, levels <span class="op">=</span> <span class="va">pts</span><span class="op">$</span><span class="va">patient</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Replicates Figure 5 of Salem 2023: percentage of each immunophenotype among</span></span>
@@ -1441,14 +1441,14 @@ parameters were carried over from step 2.</li>
 <li>
 <strong>Step 3: Table 2 and Appendix S1 over the Appendix S2
 code.</strong> The step-3 Monolix code in Appendix S2 is an earlier
-iteration: it uses a single <code>rm</code> for every blood transition,
-KC50 4.05, an initial bone-marrow tumour burden of 7.8E10 cells/L, a
-qPCR link of 6.42 / 0.823 and no polyclonality effect. The packaged
-model follows Table 2 and Appendix S1 Eqs. 43-66 (separate Rm1-Rm3, KC50
-0.28, 1.06E11 cells/L, polyclonality on Rm1-Rm3). The Appendix S1
-equations are written for one subset “applying similarly for both CD4
-and CD8 subsets”; each subset keeps its own complexes, as in step 2 and
-the code.</li>
+iteration: it uses a single <code>k_carte_cartm</code> for every blood
+transition, KC50 4.05, an initial bone-marrow tumour burden of 7.8E10
+cells/L, a qPCR link of 6.42 / 0.823 and no polyclonality effect. The
+packaged model follows Table 2 and Appendix S1 Eqs. 43-66 (separate
+Rm1-Rm3, KC50 0.28, 1.06E11 cells/L, polyclonality on Rm1-Rm3). The
+Appendix S1 equations are written for one subset “applying similarly for
+both CD4 and CD8 subsets”; each subset keeps its own complexes, as in
+step 2 and the code.</li>
 <li>
 <strong>KmaxExpCD4 in step 3.</strong> Table 2 prints
 “KmaxExpCD8/1.12 = 2.9”, but 3.44 / 1.12 = 3.07; the ratio form is

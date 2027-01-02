@@ -229,8 +229,6 @@ parameter table.</li>
 <span><span class="co">#&gt;     "complex_cdk4_csf",</span></span>
 <span><span class="co">#&gt;     "complex_cdk6_csf"</span></span>
 <span><span class="co">#&gt;   )</span></span>
-<span><span class="co">#&gt;   paper_specific_parameters &lt;- c("kd4")</span></span>
-<span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   # Issue #482: what each ODE state holds, in what amount units, in what</span></span>
 <span><span class="co">#&gt;   # biological matrix. Both states are molar concentrations of the drug-CDK</span></span>
 <span><span class="co">#&gt;   # complex (the CDK pools are declared as 0.1 uM concentrations, not amounts).</span></span>
@@ -341,7 +339,7 @@ parameter table.</li>
 <span><span class="co">#&gt;     # ======================================================================</span></span>
 <span><span class="co">#&gt;     # Equilibrium dissociation constants, one per kinase isoform.</span></span>
 <span><span class="co">#&gt;     # ======================================================================</span></span>
-<span><span class="co">#&gt;     kd4 &lt;- fixed(10)</span></span>
+<span><span class="co">#&gt;     kd_cdk4 &lt;- fixed(10)</span></span>
 <span><span class="co">#&gt;     label("Equilibrium dissociation constant of ribociclib for CDK4 (nmol/L)")</span></span>
 <span><span class="co">#&gt;     # Zhang 2026 Table 1, CDK4/6 occupancy block, "K i (nM) 10/39" (source:</span></span>
 <span><span class="co">#&gt;     # ref 24), first of the pair. The paper labels this Ki, but its own gloss</span></span>
@@ -353,7 +351,7 @@ parameter table.</li>
 <span><span class="co">#&gt;     # which is a true inhibition constant and belongs to the un-extracted</span></span>
 <span><span class="co">#&gt;     # PBPK layer.</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     kd6 &lt;- fixed(39)</span></span>
+<span><span class="co">#&gt;     kd_cdk6 &lt;- fixed(39)</span></span>
 <span><span class="co">#&gt;     label("Equilibrium dissociation constant of ribociclib for CDK6 (nmol/L)")</span></span>
 <span><span class="co">#&gt;     # Zhang 2026 Table 1, CDK4/6 occupancy block, "K i (nM) 10/39", second of</span></span>
 <span><span class="co">#&gt;     # the pair. Ribociclib is roughly 4-fold less potent against CDK6 than</span></span>
@@ -376,7 +374,7 @@ parameter table.</li>
 <span><span class="co">#&gt;     # steady-state result: koff cancels out of the equilibrium occupancy</span></span>
 <span><span class="co">#&gt;     # C/(C + Kd) and sets only the rate of approach to it.</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     cdk0 &lt;- fixed(100)</span></span>
+<span><span class="co">#&gt;     rbase_cdk &lt;- fixed(100)</span></span>
 <span><span class="co">#&gt;     label("Starting expression of each CDK isoform, CDK4/6_0 (nmol/L)")</span></span>
 <span><span class="co">#&gt;     # Zhang 2026 Methods, prose beneath Eq 1: "The initial expression level of</span></span>
 <span><span class="co">#&gt;     # CDK4/6 was set to a value of 0.1 uM, given the absence of reported human</span></span>
@@ -411,8 +409,8 @@ parameter table.</li>
 <span><span class="co">#&gt;     # 2. Free (unoccupied) CDK available in each pool. One analyte, so each</span></span>
 <span><span class="co">#&gt;     #    pool has a single binding partner and no competition term.</span></span>
 <span><span class="co">#&gt;     # =====================================================================</span></span>
-<span><span class="co">#&gt;     free_cdk4 &lt;- cdk0 - complex_cdk4_csf</span></span>
-<span><span class="co">#&gt;     free_cdk6 &lt;- cdk0 - complex_cdk6_csf</span></span>
+<span><span class="co">#&gt;     cdk4_unbound &lt;- rbase_cdk - complex_cdk4_csf</span></span>
+<span><span class="co">#&gt;     cdk6_unbound &lt;- rbase_cdk - complex_cdk6_csf</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # =====================================================================</span></span>
 <span><span class="co">#&gt;     # 3. Target engagement. Zhang 2026 Eq 1, transcribed from the PDF:</span></span>
@@ -422,8 +420,8 @@ parameter table.</li>
 <span><span class="co">#&gt;     #    "no tumor compartment was included in the model. Instead, we used the</span></span>
 <span><span class="co">#&gt;     #    free RIB concentration in CSF to calculate CDK4/6 occupancy."</span></span>
 <span><span class="co">#&gt;     # =====================================================================</span></span>
-<span><span class="co">#&gt;     d/dt(complex_cdk4_csf) &lt;- koff / kd4 * free_cdk4 * ccsf - koff * complex_cdk4_csf</span></span>
-<span><span class="co">#&gt;     d/dt(complex_cdk6_csf) &lt;- koff / kd6 * free_cdk6 * ccsf - koff * complex_cdk6_csf</span></span>
+<span><span class="co">#&gt;     d/dt(complex_cdk4_csf) &lt;- koff / kd_cdk4 * cdk4_unbound * ccsf - koff * complex_cdk4_csf</span></span>
+<span><span class="co">#&gt;     d/dt(complex_cdk6_csf) &lt;- koff / kd_cdk6 * cdk6_unbound * ccsf - koff * complex_cdk6_csf</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # =====================================================================</span></span>
 <span><span class="co">#&gt;     # 4. Occupancy per isoform, as a percentage. Zhang 2026 uses a CDK4/6</span></span>
@@ -437,15 +435,15 @@ parameter table.</li>
 <span><span class="co">#&gt;     #    [trough] CDK4/6 occupancy in CSF". Both are computable from these</span></span>
 <span><span class="co">#&gt;     #    outputs; the vignette reports both and tabulates the consequence.</span></span>
 <span><span class="co">#&gt;     # =====================================================================</span></span>
-<span><span class="co">#&gt;     occCdk4Csf &lt;- 100 * complex_cdk4_csf / cdk0</span></span>
-<span><span class="co">#&gt;     occCdk6Csf &lt;- 100 * complex_cdk6_csf / cdk0</span></span>
+<span><span class="co">#&gt;     occCdk4Csf &lt;- 100 * complex_cdk4_csf / rbase_cdk</span></span>
+<span><span class="co">#&gt;     occCdk6Csf &lt;- 100 * complex_cdk6_csf / rbase_cdk</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # Mass-balance check quantities: each equals cdk0 at all times.</span></span>
-<span><span class="co">#&gt;     totalCdk4Csf &lt;- free_cdk4 + complex_cdk4_csf</span></span>
-<span><span class="co">#&gt;     totalCdk6Csf &lt;- free_cdk6 + complex_cdk6_csf</span></span>
+<span><span class="co">#&gt;     csf_cdk4_total &lt;- cdk4_unbound + complex_cdk4_csf</span></span>
+<span><span class="co">#&gt;     csf_cdk6_total &lt;- cdk6_unbound + complex_cdk6_csf</span></span>
 <span><span class="co">#&gt;   })</span></span>
 <span><span class="co">#&gt; }</span></span>
-<span><span class="co">#&gt; &lt;environment: 0x55c990a454c8&gt;</span></span></code></pre></div>
+<span><span class="co">#&gt; &lt;environment: 0x55da880624c0&gt;</span></span></code></pre></div>
 <p>Ribociclib (RIB) is a CDK4/6 inhibitor approved for
 hormone-receptor-positive, HER2-negative advanced breast cancer at 600
 mg once daily (OD). Zhang 2026 asks whether that regimen delivers enough
@@ -621,10 +619,10 @@ rather than a measurement.</td>
 <span>  <span class="st">"Molecular weight"</span>,              <span class="st">"mw_rib"</span>,       <span class="st">"434.6 g/mol"</span>, <span class="st">"Table 1, physicochemical block, MW row (ref 18)"</span>,</span>
 <span>  <span class="st">"Fraction unbound in plasma"</span>,    <span class="st">"fu"</span>,          <span class="st">"0.12"</span>,        <span class="st">"Table 1, physicochemical block, f_up row (ref 19)"</span>,</span>
 <span>  <span class="st">"CSF-to-plasma unbound ratio"</span>,   <span class="st">"kpuu_csf"</span>,         <span class="st">"1.03"</span>,        <span class="st">"Results, 'PBPK model validation for plasma PK': predicted Kp,uu 0.99 / 1.03 / 1.10 at 400 / 600 / 900 mg"</span>,</span>
-<span>  <span class="st">"Ki (equilibrium Kd) for CDK4"</span>,  <span class="st">"kd4"</span>,          <span class="st">"10 nmol/L"</span>,   <span class="st">"Table 1, CDK4/6 occupancy block, 'K i (nM) 10/39', first of pair (ref 24)"</span>,</span>
-<span>  <span class="st">"Ki (equilibrium Kd) for CDK6"</span>,  <span class="st">"kd6"</span>,          <span class="st">"39 nmol/L"</span>,   <span class="st">"Table 1, CDK4/6 occupancy block, 'K i (nM) 10/39', second of pair (ref 24)"</span>,</span>
+<span>  <span class="st">"Ki (equilibrium Kd) for CDK4"</span>,  <span class="st">"kd_cdk4"</span>,          <span class="st">"10 nmol/L"</span>,   <span class="st">"Table 1, CDK4/6 occupancy block, 'K i (nM) 10/39', first of pair (ref 24)"</span>,</span>
+<span>  <span class="st">"Ki (equilibrium Kd) for CDK6"</span>,  <span class="st">"kd_cdk6"</span>,          <span class="st">"39 nmol/L"</span>,   <span class="st">"Table 1, CDK4/6 occupancy block, 'K i (nM) 10/39', second of pair (ref 24)"</span>,</span>
 <span>  <span class="st">"Dissociation rate constant"</span>,    <span class="st">"koff"</span>,         <span class="st">"3.78 /h"</span>,     <span class="st">"Table 1, koff row: 0.063 /min, x 60 min/h (ref 25)"</span>,</span>
-<span>  <span class="st">"Starting CDK4/6 expression"</span>,    <span class="st">"cdk0"</span>,         <span class="st">"100 nmol/L"</span>,  <span class="st">"Methods prose beneath Eq 1: 'set to a value of 0.1 uM'"</span>,</span>
+<span>  <span class="st">"Starting CDK4/6 expression"</span>,    <span class="st">"rbase_cdk"</span>,         <span class="st">"100 nmol/L"</span>,  <span class="st">"Methods prose beneath Eq 1: 'set to a value of 0.1 uM'"</span>,</span>
 <span>  <span class="st">"Target-engagement ODE"</span>,         <span class="st">"d/dt(complex)"</span>,<span class="st">"Eq 1"</span>,        <span class="st">"Methods, Eq 1 (read from the typeset PDF page; the equation does not survive plain text extraction)"</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
@@ -663,14 +661,14 @@ predicted Kp,uu 0.99 / 1.03 / 1.10 at 400 / 600 / 900 mg</td>
 </tr>
 <tr class="even">
 <td align="left">Ki (equilibrium Kd) for CDK4</td>
-<td align="left">kd4</td>
+<td align="left">kd_cdk4</td>
 <td align="left">10 nmol/L</td>
 <td align="left">Table 1, CDK4/6 occupancy block, ‘K i (nM) 10/39’,
 first of pair (ref 24)</td>
 </tr>
 <tr class="odd">
 <td align="left">Ki (equilibrium Kd) for CDK6</td>
-<td align="left">kd6</td>
+<td align="left">kd_cdk6</td>
 <td align="left">39 nmol/L</td>
 <td align="left">Table 1, CDK4/6 occupancy block, ‘K i (nM) 10/39’,
 second of pair (ref 24)</td>
@@ -683,7 +681,7 @@ second of pair (ref 24)</td>
 </tr>
 <tr class="odd">
 <td align="left">Starting CDK4/6 expression</td>
-<td align="left">cdk0</td>
+<td align="left">rbase_cdk</td>
 <td align="left">100 nmol/L</td>
 <td align="left">Methods prose beneath Eq 1: ‘set to a value of 0.1
 uM’</td>
@@ -783,7 +781,7 @@ consistent.</p>
 <col width="10%">
 <col width="7%">
 <col width="5%">
-<col width="76%">
+<col width="75%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">name</th>
@@ -813,14 +811,14 @@ consistent.</p>
 (unitless)</td>
 </tr>
 <tr class="even">
-<td align="left">kd4</td>
+<td align="left">kd_cdk4</td>
 <td align="right">10.00</td>
 <td align="left">TRUE</td>
 <td align="left">Equilibrium dissociation constant of ribociclib for
 CDK4 (nmol/L)</td>
 </tr>
 <tr class="odd">
-<td align="left">kd6</td>
+<td align="left">kd_cdk6</td>
 <td align="right">39.00</td>
 <td align="left">TRUE</td>
 <td align="left">Equilibrium dissociation constant of ribociclib for
@@ -834,7 +832,7 @@ CDK6 (nmol/L)</td>
 complex (1/h)</td>
 </tr>
 <tr class="odd">
-<td align="left">cdk0</td>
+<td align="left">rbase_cdk</td>
 <td align="right">100.00</td>
 <td align="left">TRUE</td>
 <td align="left">Starting expression of each CDK isoform, CDK4/6_0
@@ -1021,14 +1019,14 @@ occupancies at zero for all time.</p>
 <h3 id="mass-balance-each-cdk-pool-is-conserved">2. Mass balance: each CDK pool is conserved<a class="anchor" aria-label="anchor" href="#mass-balance-each-cdk-pool-is-conserved"></a>
 </h3>
 <p><code>free_cdk4 + complex_cdk4_csf</code> must equal
-<code>cdk0</code> = 100 nmol/L at every time point, and likewise for
-CDK6. This is exact by construction, so the tolerance is solver noise
-rather than a modelling allowance.</p>
+<code>rbase_cdk</code> = 100 nmol/L at every time point, and likewise
+for CDK6. This is exact by construction, so the tolerance is solver
+noise rather than a modelling allowance.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mb</span> <span class="op">&lt;-</span> <span class="fu">solve_const</span><span class="op">(</span>cp_ngml <span class="op">=</span> <span class="fu">plasma_from_csf</span><span class="op">(</span><span class="fl">220.0</span>, <span class="fl">1.10</span><span class="op">)</span>, kpuu_csf <span class="op">=</span> <span class="fl">1.10</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">err4</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">mb</span><span class="op">$</span><span class="va">totalCdk4Csf</span> <span class="op">-</span> <span class="fl">100</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">err6</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">mb</span><span class="op">$</span><span class="va">totalCdk6Csf</span> <span class="op">-</span> <span class="fl">100</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">err4</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">mb</span><span class="op">$</span><span class="va">csf_cdk4_total</span> <span class="op">-</span> <span class="fl">100</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">err6</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">mb</span><span class="op">$</span><span class="va">csf_cdk6_total</span> <span class="op">-</span> <span class="fl">100</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">err4</span> <span class="op">&lt;</span> <span class="fl">1e-8</span>, <span class="va">err6</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>max_massbalance_error_cdk4 <span class="op">=</span> <span class="va">err4</span>, max_massbalance_error_cdk6 <span class="op">=</span> <span class="va">err6</span><span class="op">)</span></span>
 <span><span class="co">#&gt; max_massbalance_error_cdk4 max_massbalance_error_cdk6 </span></span>
@@ -1653,7 +1651,7 @@ and lists the absence of experimentally determined CDK4/6 occupancy as a
 study limitation. Occupancy is a ratio to that pool, so it is
 insensitive to the choice except through target-mediated depletion,
 which is negligible here (free ribociclib in CSF is 1-5x
-<code>cdk0</code> at the simulated doses).</li>
+<code>rbase_cdk</code> at the simulated doses).</li>
 </ul>
 </div>
 <div class="section level3">

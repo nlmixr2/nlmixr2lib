@@ -310,7 +310,7 @@ excluding deadwood <code>r_45</code>, <code>r_50</code>)</td>
 <td>Hematocrit (<code>Hct</code>), Hemoglobin (<code>Ch</code>), LDH
 (<code>CLDH</code>)</td>
 <td>
-<code>ce*Ve*100</code>; <code>ce*N_h_e*MW_h/NA/10</code>;
+<code>ce*Ve*100</code>; <code>ce*N_h_e*mw_hemoglobin/NA/10</code>;
 <code>LDHmax/(1+exp(Ch-H_LDH50))+LDH0</code>
 </td>
 <td>Methods Eqs 4-6; S2 Appendix rows 2-9</td>
@@ -389,7 +389,7 @@ parameters are wrapped in fixed()).</caption>
 <td align="left">Hemoglobin level at half-maximal LDH levels (g/dL)</td>
 </tr>
 <tr class="odd">
-<td align="left">LDH0</td>
+<td align="left">rbase_ldh</td>
 <td align="right">2.9600e+02</td>
 <td align="left">Baseline LDH level (U/L)</td>
 </tr>
@@ -441,7 +441,7 @@ parameters are wrapped in fixed()).</caption>
 <td align="left">Association of P to C3b on cell (1/(M*s))</td>
 </tr>
 <tr class="odd">
-<td align="left">tau</td>
+<td align="left">t_hemolysis</td>
 <td align="right">1.3306e+06</td>
 <td align="left">Hemolysis scaling coefficient (s)</td>
 </tr>
@@ -518,13 +518,13 @@ reaction rate <code>r_k</code> and state derivative
 </tr>
 <tr class="even">
 <td>Hematocrit (<code>Hct</code>, Eq 4)</td>
-<td><code>ce_curr [cells/L] * V_e [L/cell] * 100 [%]</code></td>
+<td><code>ce_curr [cells/L] * vcell_rbc [L/cell] * 100 [%]</code></td>
 <td><code>(cells/L) * (L/cell) * %</code></td>
 <td><code>%</code></td>
 </tr>
 <tr class="odd">
 <td>Hemoglobin (<code>Ch</code>, Eq 5)</td>
-<td><code>ce_curr [cells/L] * N_h_e [1/cell] * MW_h [g/mol] / Avogadro [1/mol] / 10 [dL/L]</code></td>
+<td><code>ce_curr [cells/L] * N_h_e [1/cell] * mw_hemoglobin [g/mol] / Avogadro [1/mol] / 10 [dL/L]</code></td>
 <td><code>(g/L) / (10 dL/L)</code></td>
 <td><code>g/dL</code></td>
 </tr>

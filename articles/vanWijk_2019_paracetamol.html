@@ -214,26 +214,26 @@ listing.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>lk25</code> (K25 elimination at 3 dpf, 1/min)</td>
+<code>lkel</code> (K25 elimination at 3 dpf, 1/min)</td>
 <td><code>log(0.0193)</code></td>
 <td>DDMODEL00000294 .lst FINAL THETA(1) = 1.93E-02</td>
 </tr>
 <tr class="even">
 <td>
-<code>lk12</code> (K12 absorption at 3 dpf, pmol/min)</td>
+<code>lka</code> (K12 absorption at 3 dpf, pmol/min)</td>
 <td><code>log(0.289)</code></td>
 <td>DDMODEL00000294 .lst FINAL THETA(2) = 2.89E-01</td>
 </tr>
 <tr class="odd">
 <td>
-<code>cov_age_dpf_k12</code> (fractional K12 step at &gt;= 4
+<code>cov_age_dpf_ka</code> (fractional K12 step at &gt;= 4
 dpf)</td>
 <td><code>1.06</code></td>
 <td>DDMODEL00000294 .lst FINAL THETA(3) = 1.06E+00</td>
 </tr>
 <tr class="even">
 <td>
-<code>cov_age_dpf_k25</code> (per-day fractional K25 increase)</td>
+<code>cov_age_dpf_kel</code> (per-day fractional K25 increase)</td>
 <td><code>0.174</code></td>
 <td>DDMODEL00000294 .lst FINAL THETA(4) = 1.74E-01</td>
 </tr>
@@ -681,15 +681,15 @@ absorbed into the rate constants and there is no explicit V parameter.
 Cc therefore reads as an amount per larva rather than the conventional
 mass / volume concentration.</li>
 <li>
-<strong>Naming deviation: <code>lk25</code> and <code>lk12</code>
+<strong>Naming deviation: <code>lkel</code> and <code>lka</code>
 rather than canonical <code>lcl</code> / <code>lvc</code> /
 <code>lka</code>.</strong> Because the source parameterises the model in
 micro-constants (K25 = 1/min first-order elimination rate, K12 =
 pmol/min zero-order absorption rate from a constant-amount depot) rather
 than in CL / V / ka, the canonical <code>(lka, lcl, lvc)</code>
 parameter set does not map cleanly. The package’s log-prefix naming rule
-is preserved (<code>lk25</code>, <code>lk12</code>), and the
-source-trace comments tie each name to its <code>THETA(*)</code> slot.
+is preserved (<code>lkel</code>, <code>lka</code>), and the source-trace
+comments tie each name to its <code>THETA(*)</code> slot.
 <code><a href="../reference/checkModelConventions.html">checkModelConventions()</a></code> reported zero issues for this
 model.</li>
 <li>

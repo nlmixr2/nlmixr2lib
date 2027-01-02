@@ -243,14 +243,14 @@ against the PET data.</p>
 </tr>
 <tr class="even">
 <td>
-<code>Kpb</code> = <code>kpb</code>
+<code>Kpb</code> = <code>k_central_brain_striatum</code>
 </td>
 <td>0.01898 /min</td>
 <td>Results “Model parameters” (fitted)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>Kbp</code> = <code>kbp</code>
+<code>Kbp</code> = <code>k_brain_striatum_central</code>
 </td>
 <td>0.01780 /min</td>
 <td>Results “Model parameters” (fitted)</td>
@@ -828,11 +828,11 @@ Hedaya et al.). We confirm the ratio for the base-case profile.</p>
 <span><span class="va">auc2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">s_r</span><span class="op">$</span><span class="va">time</span><span class="op">)</span> <span class="op">*</span></span>
 <span>              <span class="op">(</span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">s_r</span><span class="op">$</span><span class="va">Cbrain_striatum</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
 <span>                 <span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">s_r</span><span class="op">$</span><span class="va">Cbrain_striatum</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="va">kpb</span> <span class="op">&lt;-</span> <span class="fl">0.01898</span>; <span class="va">kbp</span> <span class="op">&lt;-</span> <span class="fl">0.01780</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>auc_ratio <span class="op">=</span> <span class="va">auc2</span> <span class="op">/</span> <span class="va">auc1</span>, kpb_over_kbp <span class="op">=</span> <span class="va">kpb</span> <span class="op">/</span> <span class="va">kbp</span><span class="op">)</span></span>
+<span><span class="va">k_central_brain_striatum</span> <span class="op">&lt;-</span> <span class="fl">0.01898</span>; <span class="va">k_brain_striatum_central</span> <span class="op">&lt;-</span> <span class="fl">0.01780</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>auc_ratio <span class="op">=</span> <span class="va">auc2</span> <span class="op">/</span> <span class="va">auc1</span>, kpb_over_kbp <span class="op">=</span> <span class="va">k_central_brain_striatum</span> <span class="op">/</span> <span class="va">k_brain_striatum_central</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    auc_ratio kpb_over_kbp </span></span>
 <span><span class="co">#&gt;     1.066292     1.066292</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">auc2</span> <span class="op">/</span> <span class="va">auc1</span> <span class="op">-</span> <span class="va">kpb</span> <span class="op">/</span> <span class="va">kbp</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.02</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">auc2</span> <span class="op">/</span> <span class="va">auc1</span> <span class="op">-</span> <span class="va">k_central_brain_striatum</span> <span class="op">/</span> <span class="va">k_brain_striatum_central</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.02</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="assumptions-and-deviations">Assumptions and deviations<a class="anchor" aria-label="anchor" href="#assumptions-and-deviations"></a>

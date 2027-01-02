@@ -257,7 +257,7 @@ transcription error (see <em>Errata</em>).</p>
 </tr>
 <tr class="odd">
 <td>
-<code>ro_db</code>, <code>target_tot</code>, <code>ro_sb</code>,
+<code>ro_db</code>, <code>target_total</code>, <code>ro_sb</code>,
 <code>ro</code>
 </td>
 <td>n/a</td>
@@ -329,7 +329,7 @@ the absence of the drug”)</td>
 <td>Table S2 ISF</td>
 </tr>
 <tr class="odd">
-<td><code>kp</code></td>
+<td><code>f_isf_available</code></td>
 <td>0.8</td>
 <td>Table S2 Kp</td>
 </tr>
@@ -339,14 +339,15 @@ the absence of the drug”)</td>
 <td>Table S2 L</td>
 </tr>
 <tr class="odd">
-<td><code>clp</code></td>
+<td><code>cl_nonspecific</code></td>
 <td>4.2e-4 / 6.94e-3 L/h</td>
 <td>Table S2 CLp</td>
 </tr>
 <tr class="even">
 <td>
-<code>sigma_tight</code>, <code>sigma_leaky</code>,
-<code>sigma_l</code>
+<code>reflection_vascular_tight</code>,
+<code>reflection_vascular_leaky</code>,
+<code>reflection_lymph</code>
 </td>
 <td>0.985, 0.656, 0.2</td>
 <td>Table S2</td>
@@ -372,8 +373,8 @@ the absence of the drug”)</td>
 </tr>
 <tr class="even">
 <td>
-<code>kon1</code>, <code>kd1</code>, <code>kon2</code>,
-<code>kd2</code>
+<code>kon_complex_sb</code>, <code>kd_complex_sb</code>,
+<code>kon_complex_db</code>, <code>kd_complex_db</code>
 </td>
 <td>0.1, 9, 3.6, 0.2</td>
 <td>Table S2</td>
@@ -768,7 +769,7 @@ during and after daily CDX-301 dosing.
 </p>
 </div>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">ggplot</span><span class="op">(</span><span class="va">study2</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span> <span class="op">/</span> <span class="fl">24</span>, <span class="va">DCtotal</span>, colour <span class="op">=</span> <span class="va">treatment</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<code class="sourceCode R"><span><span class="fu">ggplot</span><span class="op">(</span><span class="va">study2</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span> <span class="op">/</span> <span class="fl">24</span>, <span class="va">DC_total</span>, colour <span class="op">=</span> <span class="va">treatment</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Time (days)"</span>, y <span class="op">=</span> <span class="st">"Total DC (cells/mL)"</span>, colour <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">theme_bw</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
@@ -786,7 +787,7 @@ with saturation apparent around day 10.</p>
 <code class="sourceCode R"><span><span class="va">peakStudy2</span> <span class="op">&lt;-</span></span>
 <span>  <span class="va">study2</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">ugkg</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">summarise</span><span class="op">(</span>peakDCtotal <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">DCtotal</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span>
+<span>  <span class="fu">summarise</span><span class="op">(</span>peakDCtotal <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">DC_total</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">peakStudy2</span>, digits <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>             caption <span class="op">=</span> <span class="st">"Peak total DC count after 14 days of daily recombinant FLT3L."</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -827,7 +828,7 @@ FLT3L.</caption>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">peakStudy2</span><span class="op">$</span><span class="va">peakDCtotal</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">peakStudy2</span><span class="op">$</span><span class="va">peakDCtotal</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">peakStudy2</span><span class="op">$</span><span class="va">peakDCtotal</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1.5</span>,</span>
 <span>  <span class="co"># Baseline is held exactly in the absence of drug.</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">study2</span><span class="op">$</span><span class="va">DCtotal</span><span class="op">[</span><span class="va">study2</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">0</span><span class="op">]</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="op">(</span><span class="fl">1180</span> <span class="op">+</span> <span class="fl">12700</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">study2</span><span class="op">$</span><span class="va">DC_total</span><span class="op">[</span><span class="va">study2</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">0</span><span class="op">]</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="op">(</span><span class="fl">1180</span> <span class="op">+</span> <span class="fl">12700</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -860,12 +861,12 @@ parameters.</p>
 <span><span class="va">fcCyno</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">doses</span>, <span class="va">solveFc</span>, params <span class="op">=</span> <span class="va">CYNO_DERIVED</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fcHum</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">treatment</span>, <span class="va">Cc</span>, <span class="va">cdc1</span>, <span class="va">DCtotal</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="va">cdc1</span>, <span class="va">DCtotal</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"output"</span>, values_to <span class="op">=</span> <span class="st">"value"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">treatment</span>, <span class="va">Cc</span>, <span class="va">cdc1</span>, <span class="va">DC_total</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="va">cdc1</span>, <span class="va">DC_total</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"output"</span>, values_to <span class="op">=</span> <span class="st">"value"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>output <span class="op">=</span> <span class="fu">recode</span><span class="op">(</span><span class="va">output</span>,</span>
 <span>                         Cc <span class="op">=</span> <span class="st">"FLT3L-Fc (ug/mL)"</span>,</span>
 <span>                         cdc1 <span class="op">=</span> <span class="st">"cDC1 (cells/mL)"</span>,</span>
-<span>                         DCtotal <span class="op">=</span> <span class="st">"Total DC (cells/mL)"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>                         DC_total <span class="op">=</span> <span class="st">"Total DC (cells/mL)"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">time</span> <span class="op">/</span> <span class="fl">24</span>, <span class="va">value</span>, colour <span class="op">=</span> <span class="va">treatment</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span><span class="va">output</span>, ncol <span class="op">=</span> <span class="fl">1</span>, scales <span class="op">=</span> <span class="st">"free_y"</span><span class="op">)</span> <span class="op">+</span></span>
@@ -940,7 +941,7 @@ total DC plateau near 70 000 and 1 000 000 cells/mL respectively.</p>
 <span>    <span class="va">fcCyno</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>scenario <span class="op">=</span> <span class="st">"Cyno-derived"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">scenario</span>, <span class="va">dose_mgkg</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">summarise</span><span class="op">(</span>peak_cDC1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">cdc1</span><span class="op">)</span>, peak_DCtotal <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">DCtotal</span><span class="op">)</span>,</span>
+<span>  <span class="fu">summarise</span><span class="op">(</span>peak_cDC1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">cdc1</span><span class="op">)</span>, peak_DCtotal <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">DC_total</span><span class="op">)</span>,</span>
 <span>            .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">arrange</span><span class="op">(</span><span class="fu">desc</span><span class="op">(</span><span class="va">scenario</span><span class="op">)</span>, <span class="va">dose_mgkg</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">plateau</span>, digits <span class="op">=</span> <span class="fl">0</span>,</span>
@@ -1053,8 +1054,8 @@ complex), and the supplement’s SimBiology export confirms Eq 3:
 <code>kon2_1nMh*Complex_SB_Central_nM*TargetCentral_nM</code>. The
 mechanism requires the latter — a homodimer is one drug bridging two
 receptors — and only the latter conserves drug mass, which is why the
-plasma ODE carries no <code>kon2</code> term. The models encode the
-supplement form.</li>
+plasma ODE carries no <code>kon_complex_db</code> term. The models
+encode the supplement form.</li>
 <li>
 <strong><code>km_prolif</code> is on the fraction scale, not the
 percentage scale.</strong> The manuscript calls it “the percentage of

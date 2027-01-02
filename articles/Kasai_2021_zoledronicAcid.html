@@ -255,7 +255,7 @@ fractures in the zoledronic-acid arm (7.3%) and 52 in the placebo arm
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\theta_2</annotation></semantics></math>
 /
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mn>3</mn></msub><annotation encoding="application/x-tex">\theta_3</annotation></semantics></math>
-(<code>lalfa_haz</code>, <code>llam_haz</code>,
+(<code>lhaz_shape</code>, <code>lhaz_rate</code>,
 <code>cov_tracp5b_haz</code>,
 <code>cov_vertebral_fracture_count_bl_haz</code>)</td>
 <td>1.06 / -9.37 / 0.781 / 0.351</td>
@@ -270,7 +270,7 @@ fractures in the zoledronic-acid arm (7.3%) and 52 in the placebo arm
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\theta_2</annotation></semantics></math>
 /
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mn>3</mn></msub><annotation encoding="application/x-tex">\theta_3</annotation></semantics></math>
-(<code>lalfa_haz</code>, <code>llam_haz</code>,
+(<code>lhaz_shape</code>, <code>lhaz_rate</code>,
 <code>cov_bmdpct_haz</code>,
 <code>cov_vertebral_fracture_count_bl_haz</code>)</td>
 <td>1.06 / -9.36 / -0.115 / 0.352</td>
@@ -688,73 +688,73 @@ zero.</p>
 <span>    <span class="fu">mutate</span><span class="op">(</span>decrease <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">drop</span><span class="op">)</span>, edk50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">root</span><span class="op">)</span>, risk <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="va">sur</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `-11.5129254649702`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `2.30258509299405`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `-0.632293708882984`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `-6.07260958692661`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `-1.49658803708844`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `-1.84724986971379`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `-1.81140969552018`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `-1.81275150663916`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `-1.81275697121129`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `-1.81275696621129`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `-1.81275697121129`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `-1.81275697121129`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `-11.5129254649702`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `2.30258509299405`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `-4.43775102577576`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `-4.14977241886174`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `-4.26313700046987`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `-4.26317018870615`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `-4.26317017709641`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `-4.26317017209641`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `-4.26317017709641`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `-4.26317017709641`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `-11.5129254649702`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `2.30258509299405`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `-8.24320834266853`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `-2.97031162483724`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `-7.08846632714315`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `-6.62181049563266`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `-6.68053671917979`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `-6.67780978593935`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `-6.67779254675061`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `-6.67779255175061`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `-6.67779254675061`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ledk50` to `-6.67779254675061`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span></span>
 <span><span class="va">fig4</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">decrease</span>, `TRACP-5b (mU/dL)` <span class="op">=</span> <span class="va">TRACP5b</span>, `Fracture risk` <span class="op">=</span> <span class="va">risk</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -922,7 +922,7 @@ tolerance is the integrator’s.</p>
 <span>  <span class="fu">left_join</span><span class="op">(</span><span class="fu">distinct</span><span class="op">(</span><span class="va">pl_events</span>, <span class="va">id</span>, N <span class="op">=</span> <span class="va">VERTEBRAL_FRACTURE_COUNT_BL</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>closed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">9.36</span> <span class="op">+</span> <span class="fl">0.352</span> <span class="op">*</span> <span class="va">N</span><span class="op">)</span> <span class="op">*</span> <span class="va">time</span><span class="op">^</span><span class="fl">1.06</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">bmd_pl</span><span class="op">$</span><span class="va">cumhaz</span> <span class="op">/</span> <span class="va">bmd_pl</span><span class="op">$</span><span class="va">closed</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-5</span><span class="op">)</span></span>
 <span></span>
@@ -931,13 +931,13 @@ tolerance is the integrator’s.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="fl">730</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalt50', 'etalke0', 'etascale_bmd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaledk50', 'etaemax_dp', 'etalslope_dp', 'etalemax_dp_t50', 'etalke0', 'etascale_bmd'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">drift_hazard</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">t</span>, <span class="va">bl</span>, <span class="va">n</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">ratio</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">bl</span> <span class="op">/</span> <span class="fl">400</span><span class="op">)</span></span>
 <span>  <span class="va">slope</span> <span class="op">&lt;-</span> <span class="fl">2.688e-4</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.350</span> <span class="op">*</span> <span class="va">ratio</span><span class="op">)</span></span>
-<span>  <span class="va">t50</span> <span class="op">&lt;-</span> <span class="fl">116.6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.319</span> <span class="op">*</span> <span class="va">ratio</span><span class="op">)</span></span>
-<span>  <span class="va">tr</span> <span class="op">&lt;-</span> <span class="va">bl</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">slope</span> <span class="op">*</span> <span class="va">t</span> <span class="op">-</span> <span class="fl">8.266e-2</span> <span class="op">*</span> <span class="va">t</span> <span class="op">/</span> <span class="op">(</span><span class="va">t50</span> <span class="op">+</span> <span class="va">t</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">emax_dp_t50</span> <span class="op">&lt;-</span> <span class="fl">116.6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.319</span> <span class="op">*</span> <span class="va">ratio</span><span class="op">)</span></span>
+<span>  <span class="va">tr</span> <span class="op">&lt;-</span> <span class="va">bl</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">slope</span> <span class="op">*</span> <span class="va">t</span> <span class="op">-</span> <span class="fl">8.266e-2</span> <span class="op">*</span> <span class="va">t</span> <span class="op">/</span> <span class="op">(</span><span class="va">emax_dp_t50</span> <span class="op">+</span> <span class="va">t</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">9.37</span> <span class="op">+</span> <span class="fl">0.781</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">tr</span> <span class="op">/</span> <span class="fl">400</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0.351</span> <span class="op">*</span> <span class="va">n</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1.06</span> <span class="op">*</span> <span class="va">t</span><span class="op">^</span><span class="fl">0.06</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">tr_closed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mapply.html" class="external-link">mapply</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">bl</span>, <span class="va">n</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/stats/integrate.html" class="external-link">integrate</a></span><span class="op">(</span><span class="va">drift_hazard</span>, <span class="fl">0</span>, <span class="fl">730</span>, bl <span class="op">=</span> <span class="va">bl</span>, n <span class="op">=</span> <span class="va">n</span>, rel.tol <span class="op">=</span> <span class="fl">1e-10</span><span class="op">)</span><span class="op">$</span><span class="va">value</span>,</span>

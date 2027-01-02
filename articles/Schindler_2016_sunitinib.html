@@ -527,49 +527,49 @@ the OS / dropout cumulative-hazard ODEs use the correct predictor.</li>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">as_tibble</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">distinct</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, .keep_all <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdrug', 'etaldrug', 'etaldrug_les1', 'etaldrug_les2', 'etaldrug_les3', 'etaldrug_les4', 'etaldrug_les5', 'etalrbase_sld', 'etalbase', 'etalbase_les1', 'etalbase_les2', 'etalbase_les3', 'etalbase_les4', 'etalbase_les5', 'etalkgrow'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkkill', 'etalslope_drug_suvmax', 'etaldrug_les1', 'etaldrug_les2', 'etaldrug_les3', 'etaldrug_les4', 'etaldrug_les5', 'etalrbase_sld', 'etalbase', 'etalbase_les1', 'etalbase_les2', 'etalbase_les3', 'etalbase_les4', 'etalbase_les5', 'etalkgrow'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="fu">glimpse</span><span class="op">(</span><span class="va">sim_stage1</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Rows: 505</span></span>
 <span><span class="co">#&gt; Columns: 38</span></span>
-<span><span class="co">#&gt; $ id          &lt;int&gt; 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1…</span></span>
-<span><span class="co">#&gt; $ time        &lt;dbl&gt; 0, 24, 48, 72, 96, 120, 144, 168, 192, 216, 240, 264, 288,…</span></span>
-<span><span class="co">#&gt; $ auc_daily   &lt;dbl&gt; 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0…</span></span>
-<span><span class="co">#&gt; $ kout        &lt;dbl&gt; 0.003307345, 0.003307345, 0.003307345, 0.003307345, 0.0033…</span></span>
-<span><span class="co">#&gt; $ drug_typ    &lt;dbl&gt; 0.94569, 0.94569, 0.94569, 0.94569, 0.94569, 0.94569, 0.94…</span></span>
-<span><span class="co">#&gt; $ base_typ    &lt;dbl&gt; 7.58866, 7.58866, 7.58866, 7.58866, 7.58866, 7.58866, 7.58…</span></span>
-<span><span class="co">#&gt; $ drug1       &lt;dbl&gt; 0.94569, 0.94569, 0.94569, 0.94569, 0.94569, 0.94569, 0.94…</span></span>
-<span><span class="co">#&gt; $ drug2       &lt;dbl&gt; 0.94569, 0.94569, 0.94569, 0.94569, 0.94569, 0.94569, 0.94…</span></span>
-<span><span class="co">#&gt; $ drug3       &lt;dbl&gt; 0.94569, 0.94569, 0.94569, 0.94569, 0.94569, 0.94569, 0.94…</span></span>
-<span><span class="co">#&gt; $ drug4       &lt;dbl&gt; 0.94569, 0.94569, 0.94569, 0.94569, 0.94569, 0.94569, 0.94…</span></span>
-<span><span class="co">#&gt; $ drug5       &lt;dbl&gt; 0.94569, 0.94569, 0.94569, 0.94569, 0.94569, 0.94569, 0.94…</span></span>
-<span><span class="co">#&gt; $ ibase1      &lt;dbl&gt; 7.58866, 7.58866, 7.58866, 7.58866, 7.58866, 7.58866, 7.58…</span></span>
-<span><span class="co">#&gt; $ ibase2      &lt;dbl&gt; 7.58866, 7.58866, 7.58866, 7.58866, 7.58866, 7.58866, 7.58…</span></span>
-<span><span class="co">#&gt; $ ibase3      &lt;dbl&gt; 7.58866, 7.58866, 7.58866, 7.58866, 7.58866, 7.58866, 7.58…</span></span>
-<span><span class="co">#&gt; $ ibase4      &lt;dbl&gt; 7.58866, 7.58866, 7.58866, 7.58866, 7.58866, 7.58866, 7.58…</span></span>
-<span><span class="co">#&gt; $ ibase5      &lt;dbl&gt; 7.58866, 7.58866, 7.58866, 7.58866, 7.58866, 7.58866, 7.58…</span></span>
-<span><span class="co">#&gt; $ kgrow       &lt;dbl&gt; 6.237857e-05, 6.237857e-05, 6.237857e-05, 6.237857e-05, 6.…</span></span>
-<span><span class="co">#&gt; $ lambda      &lt;dbl&gt; 0.0001193625, 0.0001193625, 0.0001193625, 0.0001193625, 0.…</span></span>
-<span><span class="co">#&gt; $ kdrug       &lt;dbl&gt; 9.879226e-05, 9.879226e-05, 9.879226e-05, 9.879226e-05, 9.…</span></span>
-<span><span class="co">#&gt; $ rbase_sld   &lt;dbl&gt; 263.064, 263.064, 263.064, 263.064, 263.064, 263.064, 263.…</span></span>
-<span><span class="co">#&gt; $ lambh       &lt;dbl&gt; 0.0001132738, 0.0001132738, 0.0001132738, 0.0001132738, 0.…</span></span>
-<span><span class="co">#&gt; $ lambd       &lt;dbl&gt; 0.0001185952, 0.0001185952, 0.0001185952, 0.0001185952, 0.…</span></span>
-<span><span class="co">#&gt; $ keo         &lt;dbl&gt; 0.01386294, 0.01386294, 0.01386294, 0.01386294, 0.01386294…</span></span>
-<span><span class="co">#&gt; $ ipredSim    &lt;dbl&gt; 7.588660, 7.506310, 7.303497, 7.033815, 6.734994, 6.431882…</span></span>
-<span><span class="co">#&gt; $ sim         &lt;dbl&gt; 7.588660, 7.506310, 7.303497, 7.033815, 6.734994, 6.431882…</span></span>
-<span><span class="co">#&gt; $ effect      &lt;dbl&gt; 0.00000000, 0.28302236, 0.48594307, 0.63143269, 0.73574548…</span></span>
-<span><span class="co">#&gt; $ suv1        &lt;dbl&gt; 7.588660, 7.506310, 7.303497, 7.033815, 6.734994, 6.431882…</span></span>
-<span><span class="co">#&gt; $ suv2        &lt;dbl&gt; 7.588660, 7.506310, 7.303497, 7.033815, 6.734994, 6.431882…</span></span>
-<span><span class="co">#&gt; $ suv3        &lt;dbl&gt; 7.588660, 7.506310, 7.303497, 7.033815, 6.734994, 6.431882…</span></span>
-<span><span class="co">#&gt; $ suv4        &lt;dbl&gt; 7.588660, 7.506310, 7.303497, 7.033815, 6.734994, 6.431882…</span></span>
-<span><span class="co">#&gt; $ suv5        &lt;dbl&gt; 7.588660, 7.506310, 7.303497, 7.033815, 6.734994, 6.431882…</span></span>
-<span><span class="co">#&gt; $ sld         &lt;dbl&gt; 263.0640, 263.3650, 263.5168, 263.5623, 263.5322, 263.4486…</span></span>
-<span><span class="co">#&gt; $ cumhaz_os   &lt;dbl&gt; 0.000000000, 0.002718571, 0.005437143, 0.008155714, 0.0108…</span></span>
-<span><span class="co">#&gt; $ cumhaz_drop &lt;dbl&gt; 0.000000000, 0.002846286, 0.005692571, 0.008538857, 0.0113…</span></span>
-<span><span class="co">#&gt; $ DOSE        &lt;dbl&gt; 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 0,…</span></span>
-<span><span class="co">#&gt; $ CMT         &lt;dbl&gt; 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2…</span></span>
-<span><span class="co">#&gt; $ CLI         &lt;dbl&gt; 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50…</span></span>
-<span><span class="co">#&gt; $ RCFB1MAX    &lt;dbl&gt; 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0…</span></span></code></pre></div>
+<span><span class="co">#&gt; $ id               &lt;int&gt; 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,…</span></span>
+<span><span class="co">#&gt; $ time             &lt;dbl&gt; 0, 24, 48, 72, 96, 120, 144, 168, 192, 216, 240, 264,…</span></span>
+<span><span class="co">#&gt; $ auc_daily        &lt;dbl&gt; 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0,…</span></span>
+<span><span class="co">#&gt; $ kout             &lt;dbl&gt; 0.003307345, 0.003307345, 0.003307345, 0.003307345, 0…</span></span>
+<span><span class="co">#&gt; $ drug_typ         &lt;dbl&gt; 0.94569, 0.94569, 0.94569, 0.94569, 0.94569, 0.94569,…</span></span>
+<span><span class="co">#&gt; $ base_typ         &lt;dbl&gt; 7.58866, 7.58866, 7.58866, 7.58866, 7.58866, 7.58866,…</span></span>
+<span><span class="co">#&gt; $ drug1            &lt;dbl&gt; 0.94569, 0.94569, 0.94569, 0.94569, 0.94569, 0.94569,…</span></span>
+<span><span class="co">#&gt; $ drug2            &lt;dbl&gt; 0.94569, 0.94569, 0.94569, 0.94569, 0.94569, 0.94569,…</span></span>
+<span><span class="co">#&gt; $ drug3            &lt;dbl&gt; 0.94569, 0.94569, 0.94569, 0.94569, 0.94569, 0.94569,…</span></span>
+<span><span class="co">#&gt; $ drug4            &lt;dbl&gt; 0.94569, 0.94569, 0.94569, 0.94569, 0.94569, 0.94569,…</span></span>
+<span><span class="co">#&gt; $ drug5            &lt;dbl&gt; 0.94569, 0.94569, 0.94569, 0.94569, 0.94569, 0.94569,…</span></span>
+<span><span class="co">#&gt; $ ibase1           &lt;dbl&gt; 7.58866, 7.58866, 7.58866, 7.58866, 7.58866, 7.58866,…</span></span>
+<span><span class="co">#&gt; $ ibase2           &lt;dbl&gt; 7.58866, 7.58866, 7.58866, 7.58866, 7.58866, 7.58866,…</span></span>
+<span><span class="co">#&gt; $ ibase3           &lt;dbl&gt; 7.58866, 7.58866, 7.58866, 7.58866, 7.58866, 7.58866,…</span></span>
+<span><span class="co">#&gt; $ ibase4           &lt;dbl&gt; 7.58866, 7.58866, 7.58866, 7.58866, 7.58866, 7.58866,…</span></span>
+<span><span class="co">#&gt; $ ibase5           &lt;dbl&gt; 7.58866, 7.58866, 7.58866, 7.58866, 7.58866, 7.58866,…</span></span>
+<span><span class="co">#&gt; $ kgrow            &lt;dbl&gt; 6.237857e-05, 6.237857e-05, 6.237857e-05, 6.237857e-0…</span></span>
+<span><span class="co">#&gt; $ k_resistance_on  &lt;dbl&gt; 0.0001193625, 0.0001193625, 0.0001193625, 0.000119362…</span></span>
+<span><span class="co">#&gt; $ kkill            &lt;dbl&gt; 9.879226e-05, 9.879226e-05, 9.879226e-05, 9.879226e-0…</span></span>
+<span><span class="co">#&gt; $ rbase_sld        &lt;dbl&gt; 263.064, 263.064, 263.064, 263.064, 263.064, 263.064,…</span></span>
+<span><span class="co">#&gt; $ haz_rate_os      &lt;dbl&gt; 0.0001132738, 0.0001132738, 0.0001132738, 0.000113273…</span></span>
+<span><span class="co">#&gt; $ haz_rate_dropout &lt;dbl&gt; 0.0001185952, 0.0001185952, 0.0001185952, 0.000118595…</span></span>
+<span><span class="co">#&gt; $ keo              &lt;dbl&gt; 0.01386294, 0.01386294, 0.01386294, 0.01386294, 0.013…</span></span>
+<span><span class="co">#&gt; $ ipredSim         &lt;dbl&gt; 7.588660, 7.506310, 7.303497, 7.033815, 6.734994, 6.4…</span></span>
+<span><span class="co">#&gt; $ sim              &lt;dbl&gt; 7.588660, 7.506310, 7.303497, 7.033815, 6.734994, 6.4…</span></span>
+<span><span class="co">#&gt; $ effect           &lt;dbl&gt; 0.00000000, 0.28302236, 0.48594307, 0.63143269, 0.735…</span></span>
+<span><span class="co">#&gt; $ suv1             &lt;dbl&gt; 7.588660, 7.506310, 7.303497, 7.033815, 6.734994, 6.4…</span></span>
+<span><span class="co">#&gt; $ suv2             &lt;dbl&gt; 7.588660, 7.506310, 7.303497, 7.033815, 6.734994, 6.4…</span></span>
+<span><span class="co">#&gt; $ suv3             &lt;dbl&gt; 7.588660, 7.506310, 7.303497, 7.033815, 6.734994, 6.4…</span></span>
+<span><span class="co">#&gt; $ suv4             &lt;dbl&gt; 7.588660, 7.506310, 7.303497, 7.033815, 6.734994, 6.4…</span></span>
+<span><span class="co">#&gt; $ suv5             &lt;dbl&gt; 7.588660, 7.506310, 7.303497, 7.033815, 6.734994, 6.4…</span></span>
+<span><span class="co">#&gt; $ sld              &lt;dbl&gt; 263.0640, 263.3650, 263.5168, 263.5623, 263.5322, 263…</span></span>
+<span><span class="co">#&gt; $ cumhaz_os        &lt;dbl&gt; 0.000000000, 0.002718571, 0.005437143, 0.008155714, 0…</span></span>
+<span><span class="co">#&gt; $ cumhaz_drop      &lt;dbl&gt; 0.000000000, 0.002846286, 0.005692571, 0.008538857, 0…</span></span>
+<span><span class="co">#&gt; $ DOSE             &lt;dbl&gt; 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 5…</span></span>
+<span><span class="co">#&gt; $ CMT              &lt;dbl&gt; 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,…</span></span>
+<span><span class="co">#&gt; $ CLI              &lt;dbl&gt; 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 5…</span></span>
+<span><span class="co">#&gt; $ RCFB1MAX         &lt;dbl&gt; 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,…</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="compute-rcfb1max-from-week-1-suvmax">Compute RCFB1MAX from week-1 SUVmax<a class="anchor" aria-label="anchor" href="#compute-rcfb1max-from-week-1-suvmax"></a>
@@ -647,7 +647,7 @@ the OS / dropout cumulative-hazard ODEs use the correct predictor.</li>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">as_tibble</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">distinct</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, .keep_all <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdrug', 'etaldrug', 'etaldrug_les1', 'etaldrug_les2', 'etaldrug_les3', 'etaldrug_les4', 'etaldrug_les5', 'etalrbase_sld', 'etalbase', 'etalbase_les1', 'etalbase_les2', 'etalbase_les3', 'etalbase_les4', 'etalbase_les5', 'etalkgrow'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkkill', 'etalslope_drug_suvmax', 'etaldrug_les1', 'etaldrug_les2', 'etaldrug_les3', 'etaldrug_les4', 'etaldrug_les5', 'etalrbase_sld', 'etalbase', 'etalbase_les1', 'etalbase_les2', 'etalbase_les3', 'etalbase_les4', 'etalbase_les5', 'etalkgrow'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -673,12 +673,14 @@ medians and 5th-95th percentile bands instead.</p>
 <span>            q95 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">suvmax</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
 <span>            .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">time</span> <span class="op">/</span> <span class="fl">24</span>, y <span class="op">=</span> <span class="va">med</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">q05</span>, ymax <span class="op">=</span> <span class="va">q95</span><span class="op">)</span>, alpha <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">q05</span>, ymax <span class="op">=</span> <span class="va">q95</span><span class="op">)</span>, slope_progression_suvmax <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span><span class="va">lesion</span>, ncol <span class="op">=</span> <span class="fl">5</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Time (days)"</span>, y <span class="op">=</span> <span class="st">"Simulated SUVmax"</span>,</span>
 <span>       title <span class="op">=</span> <span class="st">"Per-lesion SUVmax trajectory"</span>,</span>
 <span>       caption <span class="op">=</span> <span class="st">"Replicates qualitative shape of Schindler 2016 Figure 2 (per-lesion SUVmax VPC)."</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning in geom_ribbon(aes(ymin = q05, ymax = q95), slope_progression_suvmax =</span></span>
+<span><span class="co">#&gt; 0.25): Ignoring unknown parameters: `slope_progression_suvmax`</span></span>
 <span></span>
 <span><span class="va">p_sld</span> <span class="op">&lt;-</span> <span class="va">sim_stage2</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">time</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -687,11 +689,13 @@ medians and 5th-95th percentile bands instead.</p>
 <span>            q95 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">sld</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
 <span>            .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">time</span> <span class="op">/</span> <span class="fl">24</span>, y <span class="op">=</span> <span class="va">med</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">q05</span>, ymax <span class="op">=</span> <span class="va">q95</span><span class="op">)</span>, alpha <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">q05</span>, ymax <span class="op">=</span> <span class="va">q95</span><span class="op">)</span>, slope_progression_suvmax <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Time (days)"</span>, y <span class="op">=</span> <span class="st">"Simulated SLD (mm)"</span>,</span>
 <span>       title <span class="op">=</span> <span class="st">"Sum-of-longest-diameters trajectory"</span>,</span>
 <span>       caption <span class="op">=</span> <span class="st">"Replicates qualitative shape of Schindler 2016 Figure 3 (SLD VPC)."</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning in geom_ribbon(aes(ymin = q05, ymax = q95), slope_progression_suvmax =</span></span>
+<span><span class="co">#&gt; 0.25): Ignoring unknown parameters: `slope_progression_suvmax`</span></span>
 <span></span>
 <span><span class="va">p_haz</span> <span class="op">&lt;-</span> <span class="va">sim_stage2</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">cumhaz_os</span>, <span class="va">cumhaz_drop</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -702,11 +706,13 @@ medians and 5th-95th percentile bands instead.</p>
 <span>            q95 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">cum_hazard</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
 <span>            .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">time</span> <span class="op">/</span> <span class="fl">24</span>, y <span class="op">=</span> <span class="va">med</span>, colour <span class="op">=</span> <span class="va">endpoint</span>, fill <span class="op">=</span> <span class="va">endpoint</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">q05</span>, ymax <span class="op">=</span> <span class="va">q95</span><span class="op">)</span>, alpha <span class="op">=</span> <span class="fl">0.20</span>, colour <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">q05</span>, ymax <span class="op">=</span> <span class="va">q95</span><span class="op">)</span>, slope_progression_suvmax <span class="op">=</span> <span class="fl">0.20</span>, colour <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Time (days)"</span>, y <span class="op">=</span> <span class="st">"Cumulative hazard"</span>,</span>
 <span>       title <span class="op">=</span> <span class="st">"OS and dropout cumulative hazards"</span>,</span>
 <span>       caption <span class="op">=</span> <span class="st">"OS hazard depends on per-subject RCFB1MAX; dropout hazard does not."</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning in geom_ribbon(aes(ymin = q05, ymax = q95), slope_progression_suvmax =</span></span>
+<span><span class="co">#&gt; 0.2, : Ignoring unknown parameters: `slope_progression_suvmax`</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">p_suv</span><span class="op">)</span></span></code></pre></div>
 <p><img src="Schindler_2016_sunitinib_files/figure-html/fig-trajectories-1.png" class="r-plt" alt="" width="672"></p>
@@ -751,7 +757,7 @@ per-time-point.</p>
 <span>                               returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">as_tibble</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">distinct</span><span class="op">(</span><span class="va">time</span>, .keep_all <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdrug', 'etaldrug', 'etaldrug_les1', 'etaldrug_les2', 'etaldrug_les3', 'etaldrug_les4', 'etaldrug_les5', 'etalrbase_sld', 'etalbase', 'etalbase_les1', 'etalbase_les2', 'etalbase_les3', 'etalbase_les4', 'etalbase_les5', 'etalkgrow'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkkill', 'etalslope_drug_suvmax', 'etaldrug_les1', 'etaldrug_les2', 'etaldrug_les3', 'etaldrug_les4', 'etaldrug_les5', 'etalrbase_sld', 'etalbase', 'etalbase_les1', 'etalbase_les2', 'etalbase_les3', 'etalbase_les4', 'etalbase_les5', 'etalkgrow'</span></span>
 <span></span>
 <span><span class="va">t0_row</span> <span class="op">&lt;-</span> <span class="va">sim_typical</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="fl">0</span><span class="op">)</span></span>
 <span></span>

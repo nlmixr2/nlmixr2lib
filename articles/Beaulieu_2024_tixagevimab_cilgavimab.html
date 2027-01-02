@@ -259,7 +259,8 @@ The table below collects the complete provenance in one place.</p>
 </tr>
 <tr class="even">
 <td>
-<code>ltau</code> (<code>tau</code>, Gompertz inflection time)</td>
+<code>ltinflection_ed50</code> (<code>tinflection_ed50</code>,
+Gompertz inflection time)</td>
 <td><code>log(22.26)</code></td>
 <td>day</td>
 <td>Table S1: 22.26 days (RSE 9%)</td>
@@ -292,28 +293,32 @@ The table below collects the complete provenance in one place.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lp</code> (viral production <code>p</code>)</td>
+<code>lprod_virus</code> (viral production
+<code>prod_virus</code>)</td>
 <td><code>log(2.86e7)</code></td>
 <td>virions/cell/day</td>
 <td>Table S1: <code>2.86 x 10^7</code> (RSE 47%); Results p. 2890</td>
 </tr>
 <tr class="even">
 <td>
-<code>ldelta</code> (infected-cell loss <code>delta</code>)</td>
+<code>lkdeath_infected</code> (infected-cell loss
+<code>kdeath_infected</code>)</td>
 <td><code>log(2.37)</code></td>
 <td>1/day</td>
 <td>Table S1: 2.37 (RSE 53%); Results p. 2890</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lphi</code> (refractory conversion <code>phi</code>)</td>
+<code>lk_target_refractory</code> (refractory conversion
+<code>k_target_refractory</code>)</td>
 <td><code>log(2.02e-6)</code></td>
 <td>1/(cell*day)</td>
 <td>Table S1: <code>2.02 x 10^-6</code> (RSE 82%)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lrho</code> (refractory reversion <code>rho</code>)</td>
+<code>lk_refractory_target</code> (refractory reversion
+<code>k_refractory_target</code>)</td>
 <td><code>log(1.01)</code></td>
 <td>1/day</td>
 <td>Table S1: 1.01 (RSE 28%)</td>
@@ -341,7 +346,8 @@ The table below collects the complete provenance in one place.</p>
 </tr>
 <tr class="even">
 <td>
-<code>mu</code> (infectious fraction <code>mu</code>)</td>
+<code>f_virus_infectious</code> (infectious fraction
+<code>f_virus_infectious</code>)</td>
 <td><code>fixed(1e-4)</code></td>
 <td>fraction</td>
 <td>Methods p. 2889: fixed at <code>10^-4</code> (ref 23)</td>
@@ -355,7 +361,8 @@ The table below collects the complete provenance in one place.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lgamma</code> (bound-virion clearance <code>gamma</code>)</td>
+<code>lkel_complex</code> (bound-virion clearance
+<code>kel_complex</code>)</td>
 <td><code>fixed(log(30))</code></td>
 <td>1/day</td>
 <td>Methods p. 2889: fixed at <code>3 * c = 30 d^-1</code> (ref 21)</td>
@@ -390,7 +397,7 @@ The table below collects the complete provenance in one place.</p>
 <td>Table S1: <code>omega = 0.24</code> (RSE 20%)</td>
 </tr>
 <tr class="odd">
-<td><code>etaltau</code></td>
+<td><code>etaltinflection_ed50</code></td>
 <td>
 <code>fixed(0.01)</code> (<code>0.10^2</code>)</td>
 <td>variance</td>
@@ -404,7 +411,7 @@ The table below collects the complete provenance in one place.</p>
 <td>Table S1: <code>omega = 0.68</code> (RSE 18%)</td>
 </tr>
 <tr class="odd">
-<td><code>etalr0</code></td>
+<td><code>etalreproduction_basic</code></td>
 <td>
 <code>0.5329</code> (<code>0.73^2</code>)</td>
 <td>variance</td>
@@ -578,7 +585,7 @@ the expected viral-clearance acceleration across variants.</p>
 <span>  rtol <span class="op">=</span> <span class="fl">1e-10</span>,</span>
 <span>  atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaled50_max', 'etalk_gompertz', 'etaltau', 'etald_evusheld', 'etalr0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaled50_max', 'etalk_gompertz', 'etaltinflection_ed50', 'etald_evusheld', 'etalreproduction_basic'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_df</span><span class="op">$</span><span class="va">target</span> <span class="op">-</span> <span class="fl">4e6</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_df</span><span class="op">$</span><span class="va">infected</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-10</span>,</span>
@@ -620,7 +627,7 @@ the expected viral-clearance acceleration across variants.</p>
 <span>  rtol <span class="op">=</span> <span class="fl">1e-10</span>,</span>
 <span>  atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaled50_max', 'etalk_gompertz', 'etaltau', 'etald_evusheld', 'etalr0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaled50_max', 'etalk_gompertz', 'etaltinflection_ed50', 'etald_evusheld', 'etalreproduction_basic'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">sim_typ_chk</span> <span class="op">&lt;-</span> <span class="va">sim_typ</span> <span class="op">|&gt;</span></span>
@@ -767,9 +774,9 @@ drawn from the Table S1 log-normal IIV distributions.</p>
 <span>  id <span class="op">=</span> <span class="va">subj_base</span><span class="op">$</span><span class="va">id</span>,</span>
 <span>  led50_max <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1501</span><span class="op">)</span> <span class="op">+</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n_total</span>, <span class="fl">0</span>, <span class="fl">1.74</span><span class="op">)</span>,</span>
 <span>  lk_gompertz <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.14</span><span class="op">)</span> <span class="op">+</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n_total</span>, <span class="fl">0</span>, <span class="fl">0.24</span><span class="op">)</span>,</span>
-<span>  ltau <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">22.26</span><span class="op">)</span> <span class="op">+</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n_total</span>, <span class="fl">0</span>, <span class="fl">0.10</span><span class="op">)</span>,</span>
+<span>  ltinflection_ed50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">22.26</span><span class="op">)</span> <span class="op">+</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n_total</span>, <span class="fl">0</span>, <span class="fl">0.10</span><span class="op">)</span>,</span>
 <span>  ld_evusheld <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">5956</span><span class="op">)</span> <span class="op">+</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n_total</span>, <span class="fl">0</span>, <span class="fl">0.68</span><span class="op">)</span>,</span>
-<span>  lr0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">4.51</span><span class="op">)</span> <span class="op">+</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n_total</span>, <span class="fl">0</span>, <span class="fl">0.73</span><span class="op">)</span></span>
+<span>  lreproduction_basic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">4.51</span><span class="op">)</span> <span class="op">+</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n_total</span>, <span class="fl">0</span>, <span class="fl">0.73</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">build_events</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">subj_df</span>, <span class="va">treated</span>, <span class="va">arm_label</span>, <span class="va">id_offset</span> <span class="op">=</span> <span class="fl">0L</span><span class="op">)</span> <span class="op">{</span></span>
@@ -814,8 +821,7 @@ drawn from the Table S1 log-normal IIV distributions.</p>
 <span>    variant <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">variant</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Pre-Omicron"</span>, <span class="st">"Omicron BA.1"</span>, <span class="st">"Omicron BA.2"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    arm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">arm</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Evusheld"</span>, <span class="st">"Placebo"</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaled50_max', 'etalk_gompertz', 'etaltau', 'etald_evusheld', 'etalr0'</span></span>
-<span><span class="co">#&gt; [lsoda -- internal t + h = t (h too small for machine precision)]: 86 warning(s) for subject(s): 568, 584, 648, 658, 670, ... (2 more)</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaled50_max', 'etalk_gompertz', 'etaltinflection_ed50', 'etald_evusheld', 'etalreproduction_basic'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_all</span><span class="op">$</span><span class="va">log10_viral_load</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_all</span><span class="op">$</span><span class="va">log10_ed50</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -983,7 +989,7 @@ reduction<a class="anchor" aria-label="anchor" href="#figure-7-evusheld-neutrali
 <span>  covsInterpolation <span class="op">=</span> <span class="st">"locf"</span>,</span>
 <span>  maxsteps <span class="op">=</span> <span class="fl">1e5</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaled50_max', 'etalk_gompertz', 'etaltau', 'etald_evusheld', 'etalr0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaled50_max', 'etalk_gompertz', 'etaltinflection_ed50', 'etald_evusheld', 'etalreproduction_basic'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">log10_D_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.1</span>, <span class="fl">2.5</span>, <span class="fl">3.0</span>, <span class="fl">3.5</span>, <span class="fl">4.0</span>, <span class="fl">4.5</span>, <span class="fl">5.0</span>, <span class="fl">5.5</span>, <span class="fl">5.9</span><span class="op">)</span></span>
@@ -1010,32 +1016,23 @@ reduction<a class="anchor" aria-label="anchor" href="#figure-7-evusheld-neutrali
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span>cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Day 5"</span>, <span class="st">"Day 7"</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"day"</span>, values_to <span class="op">=</span> <span class="st">"vl_reduction"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaled50_max', 'etalk_gompertz', 'etaltau', 'etald_evusheld', 'etalr0'</span></span>
-<span><span class="co">#&gt; [lsoda -- internal t + h = t (h too small for machine precision)]: 10 warning(s) for subject(s): 118</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaled50_max', 'etalk_gompertz', 'etaltinflection_ed50', 'etald_evusheld', 'etalreproduction_basic'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaled50_max', 'etalk_gompertz', 'etaltau', 'etald_evusheld', 'etalr0'</span></span>
-<span><span class="co">#&gt; [lsoda -- internal t + h = t (h too small for machine precision)]: 9 warning(s) for subject(s): 118</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaled50_max', 'etalk_gompertz', 'etaltinflection_ed50', 'etald_evusheld', 'etalreproduction_basic'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaled50_max', 'etalk_gompertz', 'etaltau', 'etald_evusheld', 'etalr0'</span></span>
-<span><span class="co">#&gt; [lsoda -- internal t + h = t (h too small for machine precision)]: 19 warning(s) for subject(s): 118, 134</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaled50_max', 'etalk_gompertz', 'etaltinflection_ed50', 'etald_evusheld', 'etalreproduction_basic'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaled50_max', 'etalk_gompertz', 'etaltau', 'etald_evusheld', 'etalr0'</span></span>
-<span><span class="co">#&gt; [lsoda -- internal t + h = t (h too small for machine precision)]: 26 warning(s) for subject(s): 118, 134</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaled50_max', 'etalk_gompertz', 'etaltinflection_ed50', 'etald_evusheld', 'etalreproduction_basic'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaled50_max', 'etalk_gompertz', 'etaltau', 'etald_evusheld', 'etalr0'</span></span>
-<span><span class="co">#&gt; [lsoda -- internal t + h = t (h too small for machine precision)]: 25 warning(s) for subject(s): 20, 118, 134</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaled50_max', 'etalk_gompertz', 'etaltinflection_ed50', 'etald_evusheld', 'etalreproduction_basic'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaled50_max', 'etalk_gompertz', 'etaltau', 'etald_evusheld', 'etalr0'</span></span>
-<span><span class="co">#&gt; [lsoda -- internal t + h = t (h too small for machine precision)]: 36 warning(s) for subject(s): 14, 20, 76, 118, 134</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaled50_max', 'etalk_gompertz', 'etaltinflection_ed50', 'etald_evusheld', 'etalreproduction_basic'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaled50_max', 'etalk_gompertz', 'etaltau', 'etald_evusheld', 'etalr0'</span></span>
-<span><span class="co">#&gt; [lsoda -- internal t + h = t (h too small for machine precision)]: 50 warning(s) for subject(s): 14, 20, 76, 118, 134, ... (1 more)</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaled50_max', 'etalk_gompertz', 'etaltinflection_ed50', 'etald_evusheld', 'etalreproduction_basic'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaled50_max', 'etalk_gompertz', 'etaltau', 'etald_evusheld', 'etalr0'</span></span>
-<span><span class="co">#&gt; [lsoda -- internal t + h = t (h too small for machine precision)]: 66 warning(s) for subject(s): 14, 20, 76, 118, 134, ... (2 more)</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaled50_max', 'etalk_gompertz', 'etaltinflection_ed50', 'etald_evusheld', 'etalreproduction_basic'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaled50_max', 'etalk_gompertz', 'etaltau', 'etald_evusheld', 'etalr0'</span></span>
-<span><span class="co">#&gt; [lsoda -- internal t + h = t (h too small for machine precision)]: 108 warning(s) for subject(s): 14, 20, 32, 75, 76, ... (4 more)</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaled50_max', 'etalk_gompertz', 'etaltinflection_ed50', 'etald_evusheld', 'etalreproduction_basic'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="co"># Monotone saturation check on Figure 7: Day 5 plateau exceeds Day 7 plateau</span></span>

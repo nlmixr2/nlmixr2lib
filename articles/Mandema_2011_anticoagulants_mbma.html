@@ -274,7 +274,7 @@ its source. The table below collects them.</p>
 <td>Supplement parameter table, <code>Emax</code> [2.59 to 3.76]</td>
 </tr>
 <tr class="odd">
-<td><code>emax_totalvte</code></td>
+<td><code>emax_vte_total</code></td>
 <td>-0.744</td>
 <td>Supplement parameter table, <code>EmaxtotalVTE</code> [-1.18 to
 -0.303]</td>
@@ -407,54 +407,54 @@ its source. The table below collects them.</p>
 [0.286 to 0.466]</td>
 </tr>
 <tr class="odd">
-<td><code>ratio_ed50_totalvte</code></td>
+<td><code>ratio_ed50_vte_total</code></td>
 <td>0.721</td>
 <td>Supplement, <code>ED50,totalVTE</code> [0.549 to 0.947]</td>
 </tr>
 <tr class="even">
-<td><code>ratio_ed50_totalvte_lmwh</code></td>
+<td><code>ratio_ed50_vte_total_lmwh</code></td>
 <td>1.26</td>
 <td>Supplement, <code>ED50,totalVTE LMWH other than enoxaparin</code>
 [1.04 to 1.52]</td>
 </tr>
 <tr class="odd">
-<td><code>ratio_ed50_totalvte_dfxa</code></td>
+<td><code>ratio_ed50_vte_total_dfxa</code></td>
 <td>0.769</td>
 <td>Supplement, <code>ED50,totalVTE direct FXa inhibitor</code> [0.621
 to 0.953]</td>
 </tr>
 <tr class="even">
-<td><code>ratio_ed50_totalvte_ifxa</code></td>
+<td><code>ratio_ed50_vte_total_ifxa</code></td>
 <td>0.499</td>
 <td>Supplement, <code>ED50,totalVTE indirect FXa inhibitor</code> [0.331
 to 0.752]</td>
 </tr>
 <tr class="odd">
-<td><code>ratio_ed50_totalvte_uthr</code></td>
+<td><code>ratio_ed50_vte_total_uthr</code></td>
 <td>1.28</td>
 <td>Supplement, <code>ED50,totalVTE univalent thrombin inhibitor</code>
 [1.1 to 1.48]</td>
 </tr>
 <tr class="even">
-<td><code>ratio_ed50_totalvte_bthr</code></td>
+<td><code>ratio_ed50_vte_total_bthr</code></td>
 <td>1.03</td>
 <td>Supplement, <code>ED50,totalVTE bivalent thrombin inhibitor</code>
 [0.744 to 1.44]</td>
 </tr>
 <tr class="odd">
-<td><code>ratio_ed50_totalvte_mixed</code></td>
+<td><code>ratio_ed50_vte_total_mixed</code></td>
 <td>1.97</td>
 <td>Supplement,
 <code>ED50,totalVTE mixed FXa and thrombin inhibitors</code> [0.626 to
 6.2]</td>
 </tr>
 <tr class="even">
-<td><code>ratio_ed50_totalvte_heparin</code></td>
+<td><code>ratio_ed50_vte_total_heparin</code></td>
 <td>0.535</td>
 <td>Supplement, <code>ED50,totalVTE Heparin</code> [0.332 to 0.864]</td>
 </tr>
 <tr class="odd">
-<td><code>ratio_ed50_totalvte_warfarin</code></td>
+<td><code>ratio_ed50_vte_total_warfarin</code></td>
 <td>1.7</td>
 <td>Supplement, <code>ED50,totalVTE Warfarin</code> [1.34 to 2.15]</td>
 </tr>
@@ -505,12 +505,12 @@ to 2.16]</td>
 <td>Supplement, <code>EDbld Heparin</code> [0.142 to 0.687]</td>
 </tr>
 <tr class="even">
-<td><code>sc_bld_crnm</code></td>
+<td><code>coef_slope_bld_crnm</code></td>
 <td>-0.291</td>
 <td>Supplement, <code>Scbld,CRNM+major</code> [-0.501 to -0.0804]</td>
 </tr>
 <tr class="odd">
-<td><code>sc_bld_total</code></td>
+<td><code>coef_slope_bld_total</code></td>
 <td>-0.369</td>
 <td>Supplement, <code>Scbld,total bleed</code> [-0.494 to -0.243]</td>
 </tr>
@@ -528,7 +528,7 @@ Assumptions)</td>
 <strong>Figure 1, major VTE panel</strong> - digitized</td>
 </tr>
 <tr class="even">
-<td><code>e0_totalvte</code></td>
+<td><code>e0_vte_total</code></td>
 <td>-0.644</td>
 <td>
 <strong>Figure 1, VTE panel</strong> - digitized</td>
@@ -547,7 +547,7 @@ Assumptions)</td>
 digitized</td>
 </tr>
 <tr class="odd">
-<td><code>e0_totalbld</code></td>
+<td><code>e0_bld_total</code></td>
 <td>-2.953</td>
 <td>
 <strong>Figure 2, total bleeding panel</strong> - digitized</td>
@@ -699,8 +699,8 @@ is an exact check.</p>
 <span></span>
 <span><span class="va">placebo_check</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  endpoint  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">e0</span><span class="op">)</span>,</span>
-<span>  simulated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">plc</span><span class="op">$</span><span class="va">p_pe</span>, <span class="va">plc</span><span class="op">$</span><span class="va">p_majorvte</span>, <span class="va">plc</span><span class="op">$</span><span class="va">p_totalvte</span>,</span>
-<span>                <span class="va">plc</span><span class="op">$</span><span class="va">p_majorbld</span>, <span class="va">plc</span><span class="op">$</span><span class="va">p_crnmbld</span>, <span class="va">plc</span><span class="op">$</span><span class="va">p_totalbld</span><span class="op">)</span>,</span>
+<span>  simulated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">plc</span><span class="op">$</span><span class="va">p_pe</span>, <span class="va">plc</span><span class="op">$</span><span class="va">p_majorvte</span>, <span class="va">plc</span><span class="op">$</span><span class="va">p_vte_total</span>,</span>
+<span>                <span class="va">plc</span><span class="op">$</span><span class="va">p_majorbld</span>, <span class="va">plc</span><span class="op">$</span><span class="va">p_crnmbld</span>, <span class="va">plc</span><span class="op">$</span><span class="va">p_bld_total</span><span class="op">)</span>,</span>
 <span>  expected  <span class="op">=</span> <span class="fu">ilogit</span><span class="op">(</span><span class="va">e0</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -761,7 +761,7 @@ once potency is accounted for. The model emits that x-axis directly as
 <code class="sourceCode R"><span><span class="va">efficacy_long</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">drug</span> <span class="op">!=</span> <span class="st">"placebo"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">drug</span>, <span class="va">drug_class</span>, <span class="va">dose_enox_equiv</span>,</span>
-<span>                `total VTE` <span class="op">=</span> <span class="va">p_totalvte</span>, `major VTE` <span class="op">=</span> <span class="va">p_majorvte</span>, `PE` <span class="op">=</span> <span class="va">p_pe</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>                `total VTE` <span class="op">=</span> <span class="va">p_vte_total</span>, `major VTE` <span class="op">=</span> <span class="va">p_majorvte</span>, `PE` <span class="op">=</span> <span class="va">p_pe</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">`total VTE`</span>, <span class="va">`major VTE`</span>, <span class="va">`PE`</span><span class="op">)</span>,</span>
 <span>                      names_to <span class="op">=</span> <span class="st">"endpoint"</span>, values_to <span class="op">=</span> <span class="st">"p"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>endpoint <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">endpoint</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"total VTE"</span>, <span class="st">"major VTE"</span>, <span class="st">"PE"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -802,7 +802,7 @@ class, which is the paper’s drug-class interaction finding.</p>
 <span><span class="va">class_at_40</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">drug</span> <span class="op">!=</span> <span class="st">"placebo"</span>, <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/between.html" class="external-link">between</a></span><span class="op">(</span><span class="va">dose_enox_equiv</span>, <span class="fl">39.5</span>, <span class="fl">40.5</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">drug_class</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>p <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">p_totalvte</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>p <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">p_vte_total</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span>
 <span><span class="co"># At least a 2 percentage-point spread across classes at a matched equivalent dose.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="va">class_at_40</span><span class="op">$</span><span class="va">p</span><span class="op">)</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">2</span><span class="op">)</span></span>
 <span></span>
@@ -823,7 +823,7 @@ class, which is the paper’s drug-class interaction finding.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">drug</span>, <span class="va">drug_class</span>, <span class="va">dose_enox_equiv</span>,</span>
 <span>                `major bleeding` <span class="op">=</span> <span class="va">p_majorbld</span>,</span>
 <span>                `major + CRNM bleeding` <span class="op">=</span> <span class="va">p_crnmbld</span>,</span>
-<span>                `total bleeding` <span class="op">=</span> <span class="va">p_totalbld</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>                `total bleeding` <span class="op">=</span> <span class="va">p_bld_total</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">drug</span>, <span class="va">drug_class</span>, <span class="va">dose_enox_equiv</span><span class="op">)</span>,</span>
 <span>                      names_to <span class="op">=</span> <span class="st">"endpoint"</span>, values_to <span class="op">=</span> <span class="st">"p"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>endpoint <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">endpoint</span>,</span>
@@ -854,18 +854,18 @@ for major bleeding”. Both are checked directly.</p>
 <span><span class="co"># 1. Bleeding is strictly increasing in dose for all three endpoints.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">enox_curve</span><span class="op">$</span><span class="va">p_majorbld</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span>,</span>
 <span>          <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">enox_curve</span><span class="op">$</span><span class="va">p_crnmbld</span><span class="op">)</span>  <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span>,</span>
-<span>          <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">enox_curve</span><span class="op">$</span><span class="va">p_totalbld</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span>          <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">enox_curve</span><span class="op">$</span><span class="va">p_bld_total</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 2. Efficacy is strictly decreasing in dose for all three endpoints.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">enox_curve</span><span class="op">$</span><span class="va">p_pe</span><span class="op">)</span>       <span class="op">&lt;</span> <span class="fl">0</span><span class="op">)</span>,</span>
 <span>          <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">enox_curve</span><span class="op">$</span><span class="va">p_majorvte</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0</span><span class="op">)</span>,</span>
-<span>          <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">enox_curve</span><span class="op">$</span><span class="va">p_totalvte</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span>          <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">enox_curve</span><span class="op">$</span><span class="va">p_vte_total</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 3. Slope ordering on the log-odds scale: total bleeding shallower than major.</span></span>
 <span><span class="va">slope</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">lor</span>, <span class="va">dose</span><span class="op">)</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">lor</span> <span class="op">~</span> <span class="va">dose</span><span class="op">)</span><span class="op">)</span><span class="op">[[</span><span class="st">"dose"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">s_major</span> <span class="op">&lt;-</span> <span class="fu">slope</span><span class="op">(</span><span class="va">enox_curve</span><span class="op">$</span><span class="va">lor_majorbld</span>, <span class="va">enox_curve</span><span class="op">$</span><span class="va">dose</span><span class="op">)</span></span>
 <span><span class="va">s_crnm</span>  <span class="op">&lt;-</span> <span class="fu">slope</span><span class="op">(</span><span class="va">enox_curve</span><span class="op">$</span><span class="va">lor_crnmbld</span>,  <span class="va">enox_curve</span><span class="op">$</span><span class="va">dose</span><span class="op">)</span></span>
-<span><span class="va">s_total</span> <span class="op">&lt;-</span> <span class="fu">slope</span><span class="op">(</span><span class="va">enox_curve</span><span class="op">$</span><span class="va">lor_totalbld</span>, <span class="va">enox_curve</span><span class="op">$</span><span class="va">dose</span><span class="op">)</span></span>
+<span><span class="va">s_total</span> <span class="op">&lt;-</span> <span class="fu">slope</span><span class="op">(</span><span class="va">enox_curve</span><span class="op">$</span><span class="va">lor_bld_total</span>, <span class="va">enox_curve</span><span class="op">$</span><span class="va">dose</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">s_total</span> <span class="op">&lt;</span> <span class="va">s_crnm</span>, <span class="va">s_crnm</span> <span class="op">&lt;</span> <span class="va">s_major</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># The scalars are exactly the published (1 + Sc) factors.</span></span>
@@ -1075,7 +1075,7 @@ confidence interval 0.53-0.82) for thrombin inhibitors”.</p>
 <span>  <span class="va">grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">info</span><span class="op">$</span><span class="va">dose_hi</span> <span class="op">/</span> <span class="fl">5000</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">info</span><span class="op">$</span><span class="va">dose_hi</span> <span class="op">*</span> <span class="fl">500</span><span class="op">)</span>, length.out <span class="op">=</span> <span class="fl">4000</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, events <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">make_arms</span><span class="op">(</span><span class="va">drug_name</span>, <span class="va">grid</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>                       returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span>  <span class="va">g_tv</span> <span class="op">&lt;-</span> <span class="va">e0</span><span class="op">[[</span><span class="st">"totalvte"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">p_totalvte</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">s</span><span class="op">$</span><span class="va">p_totalvte</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">g_tv</span> <span class="op">&lt;-</span> <span class="va">e0</span><span class="op">[[</span><span class="st">"totalvte"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">p_vte_total</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">s</span><span class="op">$</span><span class="va">p_vte_total</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">ed50_tv</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/approxfun.html" class="external-link">approx</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">g_tv</span>, y <span class="op">=</span> <span class="va">grid</span>, xout <span class="op">=</span> <span class="op">(</span><span class="va">emax</span> <span class="op">+</span> <span class="va">emax_tv</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span>, ties <span class="op">=</span> <span class="st">"ordered"</span><span class="op">)</span><span class="op">$</span><span class="va">y</span></span>
 <span>  <span class="va">edbld</span>   <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/approxfun.html" class="external-link">approx</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">lor_majorbld</span>, y <span class="op">=</span> <span class="va">grid</span>, xout <span class="op">=</span> <span class="fl">1</span>, ties <span class="op">=</span> <span class="st">"ordered"</span><span class="op">)</span><span class="op">$</span><span class="va">y</span></span>
 <span>  <span class="va">edbld</span> <span class="op">/</span> <span class="va">ed50_tv</span></span>
@@ -1145,8 +1145,8 @@ efficacy and lower bleeding risk than enoxaparin”.</p>
 <span>                       returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>    class <span class="op">=</span> <span class="va">label</span>, r <span class="op">=</span> <span class="va">r</span>,</span>
-<span>    `total VTE`      <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">p_totalvte</span> <span class="op">/</span> <span class="va">ref</span><span class="op">$</span><span class="va">p_totalvte</span>,</span>
-<span>    `total bleeding` <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">p_totalbld</span> <span class="op">/</span> <span class="va">ref</span><span class="op">$</span><span class="va">p_totalbld</span></span>
+<span>    `total VTE`      <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">p_vte_total</span> <span class="op">/</span> <span class="va">ref</span><span class="op">$</span><span class="va">p_vte_total</span>,</span>
+<span>    `total bleeding` <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">p_bld_total</span> <span class="op">/</span> <span class="va">ref</span><span class="op">$</span><span class="va">p_bld_total</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">`total VTE`</span>, <span class="va">`total bleeding`</span><span class="op">)</span>,</span>
 <span>                        names_to <span class="op">=</span> <span class="st">"endpoint"</span>, values_to <span class="op">=</span> <span class="st">"rr"</span><span class="op">)</span></span>
@@ -1224,11 +1224,11 @@ of that range, near the hip-surgery value.</p>
 <span></span>
 <span><span class="va">enox_regimens</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
-<span>    `Total VTE (%)`      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="va">enox_pred</span><span class="op">$</span><span class="va">p_totalvte</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>    `Total VTE (%)`      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="va">enox_pred</span><span class="op">$</span><span class="va">p_vte_total</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>    `Major VTE (%)`      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="va">enox_pred</span><span class="op">$</span><span class="va">p_majorvte</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>    `PE (%)`             <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="va">enox_pred</span><span class="op">$</span><span class="va">p_pe</span>, <span class="fl">2</span><span class="op">)</span>,</span>
 <span>    `Major bleeding (%)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="va">enox_pred</span><span class="op">$</span><span class="va">p_majorbld</span>, <span class="fl">2</span><span class="op">)</span>,</span>
-<span>    `Total bleeding (%)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="va">enox_pred</span><span class="op">$</span><span class="va">p_totalbld</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span>    `Total bleeding (%)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="va">enox_pred</span><span class="op">$</span><span class="va">p_bld_total</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span><span class="st">"Enoxaparin regimen"</span> <span class="op">=</span> <span class="va">regimen</span>, <span class="st">"Daily dose (mg)"</span> <span class="op">=</span> <span class="va">dose</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>caption <span class="op">=</span> <span class="st">"Predicted per-arm incidence for the three approved enoxaparin regimens."</span><span class="op">)</span></span></code></pre></div>
@@ -1287,8 +1287,8 @@ regimens.</caption>
 <code class="sourceCode R"><span></span>
 <span><span class="co"># Predicted total VTE under enoxaparin must sit inside the reported 1.7-46%</span></span>
 <span><span class="co"># between-trial range and within a few points of the 13.5% hip-surgery figure.</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">enox_pred</span><span class="op">$</span><span class="va">p_totalvte</span> <span class="op">&gt;</span> <span class="fl">0.017</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">enox_pred</span><span class="op">$</span><span class="va">p_totalvte</span> <span class="op">&lt;</span> <span class="fl">0.46</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="va">enox_pred</span><span class="op">$</span><span class="va">p_totalvte</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">-</span> <span class="fl">13.5</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">enox_pred</span><span class="op">$</span><span class="va">p_vte_total</span> <span class="op">&gt;</span> <span class="fl">0.017</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">enox_pred</span><span class="op">$</span><span class="va">p_vte_total</span> <span class="op">&lt;</span> <span class="fl">0.46</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="va">enox_pred</span><span class="op">$</span><span class="va">p_vte_total</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">-</span> <span class="fl">13.5</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="warfarin-has-no-bleeding-dose-response">Warfarin has no bleeding dose-response<a class="anchor" aria-label="anchor" href="#warfarin-has-no-bleeding-dose-response"></a>
@@ -1304,7 +1304,7 @@ predicting a placebo bleeding rate for warfarin arms.</p>
 <span><span class="co"># Bleeding predictions for warfarin equal the control-arm rate: no dose-response.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">warf</span><span class="op">$</span><span class="va">p_majorbld</span> <span class="op">-</span> <span class="fu">ilogit</span><span class="op">(</span><span class="va">e0</span><span class="op">[[</span><span class="st">"majorbld"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-12</span><span class="op">)</span></span>
 <span><span class="co"># The efficacy side IS estimated for warfarin, so it must move with dose.</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">warf</span><span class="op">$</span><span class="va">p_totalvte</span><span class="op">)</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">warf</span><span class="op">$</span><span class="va">p_vte_total</span><span class="op">)</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"warfarin arms flagged as bleeding-undefined:"</span>, <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">warf</span><span class="op">$</span><span class="va">warfarin_bleeding_undefined</span><span class="op">)</span>,</span>
 <span>    <span class="st">"of"</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">warf</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span>

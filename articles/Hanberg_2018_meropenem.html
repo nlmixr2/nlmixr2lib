@@ -264,7 +264,8 @@ typical CL = 0.0460 * 59.5 = 2.737 L/h (Discussion p. 7)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>logitfu_sct</code> (fraction unbound in SCT)</td>
+<code>logitfu_subcutaneous_tissue</code> (fraction unbound in
+SCT)</td>
 <td>logit(0.790)</td>
 <td>Table 2 final-model row “f_u” = 0.790 (%RSE 4.6)</td>
 </tr>
@@ -1350,18 +1351,18 @@ nlmixr2lib multi-output convention). Both carry the same initial value
 operationally a single estimated quantity in the source publication,
 though they would appear as two separate <code>$SIGMA</code> parameters
 if the model were re-fitted in nlmixr2.</p></li>
-<li><p><strong><code>logitfu_sct</code> (logit-transformed fraction
-unbound in SCT) naming.</strong> Hanberg 2018 reports
-<code>f_u,tissue</code> as a fraction (0.790, %RSE 4.6); the model
-encodes it on the logit scale per the nlmixr2lib <code>logitfr</code> /
-<code>logitfu</code> convention (precedent:
+<li><p><strong><code>logitfu_subcutaneous_tissue</code>
+(logit-transformed fraction unbound in SCT) naming.</strong> Hanberg
+2018 reports <code>f_u,tissue</code> as a fraction (0.790, %RSE 4.6);
+the model encodes it on the logit scale per the nlmixr2lib
+<code>logitfr</code> / <code>logitfu</code> convention (precedent:
 <code>Tsuji_2017_linezolid.R::logitfu</code> for plasma protein-binding
 fraction unbound). The trailing <code>_sct</code> suffix disambiguates
 the SCT-tissue fraction from a plasma-protein-binding fraction; the
 paper assumes plasma protein binding of meropenem is negligible
 (&lt;2%), so the tissue fraction is the dominant partition factor and is
 interpretable as the SCT-to-plasma AUC ratio. The convention treats
-<code>logitfu_sct</code> as a trivial application of the
+<code>logitfu_subcutaneous_tissue</code> as a trivial application of the
 <code>logit</code> + fraction-name pattern (not a new structural
 canonical concept requiring maintainer approval).</p></li>
 <li><p><strong><code>CRCL</code> stored under the canonical name despite

@@ -294,13 +294,13 @@ FAUCHi/gamma_hi)</td>
 <td>Table 1, “Population size (In)”; Methods, Epidemiology module</td>
 </tr>
 <tr class="even">
-<td><code>lbeta_trans</code></td>
+<td><code>lktransmission</code></td>
 <td>log(0.21)</td>
 <td>Table 1, “beta, Moderate infectivity = 0.21 /day” (high infectivity
 = 0.41 /day)</td>
 </tr>
 <tr class="odd">
-<td><code>lkappa</code></td>
+<td><code>lk_exposed_infected</code></td>
 <td>log(1)</td>
 <td>Table 1, “Latency period (1/kappa) = 1 day”</td>
 </tr>
@@ -402,7 +402,7 @@ is checked to have units of <code>individuals / day</code>.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>(beta_trans / npop) * susceptible * infected</code></td>
+<td><code>(ktransmission / npop) * susceptible * infected</code></td>
 <td>(1/day) / individuals x individuals x individuals</td>
 <td>individuals/day</td>
 </tr>
@@ -432,7 +432,7 @@ is checked to have units of <code>individuals / day</code>.</p>
 <td>1/day</td>
 </tr>
 <tr class="odd">
-<td><code>reproNumber = beta_trans * tshedeff</code></td>
+<td><code>reproNumber = ktransmission * tshedeff</code></td>
 <td>(1/day) x day</td>
 <td>unitless</td>
 </tr>
@@ -459,8 +459,8 @@ treatment, oseltamivir 75 mg twice daily, oseltamivir 150 mg twice
 daily, each for 5 days) and three antiviral uptake levels (25%, 50%, 80%
 of infected individuals). The model file defaults to the untreated,
 moderate-transmissibility arm; each other arm is produced by overriding
-<code>lbeta_trans</code>, <code>f_uptake</code>, <code>f_auchigh</code>
-and the <code>etaf_auchigh</code> variance.</p>
+<code>lktransmission</code>, <code>f_uptake</code>,
+<code>f_auchigh</code> and the <code>etaf_auchigh</code> variance.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># readModelDb() returns the model *function*; rxode() evaluates it into the</span></span>
 <span><span class="co"># rxUi object that ini() / zeroRe() / rxSolve() operate on.</span></span>
@@ -470,7 +470,7 @@ and the <code>etaf_auchigh</code> variance.</p>
 <span><span class="co"># One rxode2 model per scenario arm. The dose selects the target-attainment</span></span>
 <span><span class="co"># fraction and its variance (Kamal 2017 Table 1).</span></span>
 <span><span class="va">arm_model</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">beta</span>, <span class="va">dose_mg</span>, <span class="va">uptake</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mod</span>, lbeta_trans <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">beta</span><span class="op">)</span>, f_uptake <span class="op">=</span> <span class="va">uptake</span><span class="op">)</span></span>
+<span>  <span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mod</span>, lktransmission <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">beta</span><span class="op">)</span>, f_uptake <span class="op">=</span> <span class="va">uptake</span><span class="op">)</span></span>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="va">dose_mg</span> <span class="op">==</span> <span class="fl">150</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">m</span>, f_auchigh <span class="op">=</span> <span class="fl">0.795</span><span class="op">)</span></span>
 <span>    <span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">m</span>, <span class="va">etaf_auchigh</span> <span class="op">~</span> <span class="fl">0.009025</span><span class="op">)</span></span>
@@ -521,7 +521,7 @@ solver thread count.</p>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">base</span> <span class="op">&lt;-</span> <span class="fu">det_solve</span><span class="op">(</span><span class="fl">0.21</span>, <span class="fl">0L</span>, <span class="fl">0</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta_trans` to `-1.56064774826467`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lktransmission` to `-1.56064774826467`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0`</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltshed0', 'etaltshed_low', 'etaltshed_high', 'etaf_auchigh'</span></span>
@@ -544,69 +544,69 @@ solver thread count.</p>
 <span>  <span class="op">}</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta_trans` to `-1.56064774826467`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lktransmission` to `-1.56064774826467`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0`</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltshed0', 'etaltshed_low', 'etaltshed_high', 'etaf_auchigh'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta_trans` to `-0.891598119283784`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lktransmission` to `-0.891598119283784`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0`</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltshed0', 'etaltshed_low', 'etaltshed_high', 'etaf_auchigh'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta_trans` to `-1.56064774826467`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lktransmission` to `-1.56064774826467`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0.25`</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltshed0', 'etaltshed_low', 'etaltshed_high', 'etaf_auchigh'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta_trans` to `-0.891598119283784`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lktransmission` to `-0.891598119283784`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0.25`</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltshed0', 'etaltshed_low', 'etaltshed_high', 'etaf_auchigh'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta_trans` to `-1.56064774826467`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0.25`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `f_auchigh` to `0.795`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `etaf_auchigh` to `0.009025`</span></span>
-<span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltshed0', 'etaltshed_low', 'etaltshed_high', 'etaf_auchigh'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta_trans` to `-0.891598119283784`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lktransmission` to `-1.56064774826467`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0.25`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_auchigh` to `0.795`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `etaf_auchigh` to `0.009025`</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltshed0', 'etaltshed_low', 'etaltshed_high', 'etaf_auchigh'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta_trans` to `-1.56064774826467`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lktransmission` to `-0.891598119283784`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0.25`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `f_auchigh` to `0.795`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `etaf_auchigh` to `0.009025`</span></span>
+<span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltshed0', 'etaltshed_low', 'etaltshed_high', 'etaf_auchigh'</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lktransmission` to `-1.56064774826467`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0.5`</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltshed0', 'etaltshed_low', 'etaltshed_high', 'etaf_auchigh'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta_trans` to `-0.891598119283784`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lktransmission` to `-0.891598119283784`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0.5`</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltshed0', 'etaltshed_low', 'etaltshed_high', 'etaf_auchigh'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta_trans` to `-1.56064774826467`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lktransmission` to `-1.56064774826467`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0.5`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_auchigh` to `0.795`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `etaf_auchigh` to `0.009025`</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltshed0', 'etaltshed_low', 'etaltshed_high', 'etaf_auchigh'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta_trans` to `-0.891598119283784`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lktransmission` to `-0.891598119283784`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0.5`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_auchigh` to `0.795`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `etaf_auchigh` to `0.009025`</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltshed0', 'etaltshed_low', 'etaltshed_high', 'etaf_auchigh'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta_trans` to `-1.56064774826467`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lktransmission` to `-1.56064774826467`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0.8`</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltshed0', 'etaltshed_low', 'etaltshed_high', 'etaf_auchigh'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta_trans` to `-0.891598119283784`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lktransmission` to `-0.891598119283784`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0.8`</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltshed0', 'etaltshed_low', 'etaltshed_high', 'etaf_auchigh'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta_trans` to `-1.56064774826467`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lktransmission` to `-1.56064774826467`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0.8`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_auchigh` to `0.795`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `etaf_auchigh` to `0.009025`</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltshed0', 'etaltshed_low', 'etaltshed_high', 'etaf_auchigh'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta_trans` to `-0.891598119283784`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lktransmission` to `-0.891598119283784`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0.8`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_auchigh` to `0.795`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `etaf_auchigh` to `0.009025`</span></span>
@@ -629,7 +629,7 @@ solver thread count.</p>
 <span>                 <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1e-9</span>, <span class="fl">1</span> <span class="op">-</span> <span class="fl">1e-12</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">root</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">hi</span> <span class="op">&lt;-</span> <span class="fu">det_solve</span><span class="op">(</span><span class="fl">0.41</span>, <span class="fl">0L</span>, <span class="fl">0</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta_trans` to `-0.891598119283784`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lktransmission` to `-0.891598119283784`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0`</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltshed0', 'etaltshed_low', 'etaltshed_high', 'etaf_auchigh'</span></span>
@@ -711,8 +711,8 @@ line of Figure 2B) rather than the observed data.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Replicates Figure 2B of Kamal 2017: fitted SEIR prevalence curve for the</span></span>
 <span><span class="co"># 2007-2008 Midwestern USA influenza season.</span></span>
-<span><span class="va">mod_2b</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mod</span>, lbeta_trans <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.73</span><span class="op">)</span>, ltshed0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">4.1</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta_trans` to `-0.3147107448397`</span></span>
+<span><span class="va">mod_2b</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mod</span>, lktransmission <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.73</span><span class="op">)</span>, ltshed0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">4.1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lktransmission` to `-0.3147107448397`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ltshed0` to `1.41098697371026`</span></span>
 <span><span class="va">fig2b</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod_2b</span><span class="op">)</span>, <span class="va">obs_times</span>,</span>
 <span>                         returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
@@ -798,56 +798,56 @@ target-attainment fraction.</p>
 <span>  <span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>pct_typical <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">typical</span> <span class="op">-</span> <span class="va">published</span><span class="op">)</span> <span class="op">/</span> <span class="va">published</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta_trans` to `-1.56064774826467`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lktransmission` to `-1.56064774826467`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltshed0', 'etaltshed_low', 'etaltshed_high', 'etaf_auchigh'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta_trans` to `-0.891598119283784`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lktransmission` to `-0.891598119283784`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltshed0', 'etaltshed_low', 'etaltshed_high', 'etaf_auchigh'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta_trans` to `-1.56064774826467`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lktransmission` to `-1.56064774826467`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0.25`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltshed0', 'etaltshed_low', 'etaltshed_high', 'etaf_auchigh'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta_trans` to `-0.891598119283784`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lktransmission` to `-0.891598119283784`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0.25`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltshed0', 'etaltshed_low', 'etaltshed_high', 'etaf_auchigh'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta_trans` to `-1.56064774826467`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0.25`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `f_auchigh` to `0.795`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `etaf_auchigh` to `0.009025`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltshed0', 'etaltshed_low', 'etaltshed_high', 'etaf_auchigh'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta_trans` to `-0.891598119283784`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lktransmission` to `-1.56064774826467`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0.25`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_auchigh` to `0.795`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `etaf_auchigh` to `0.009025`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltshed0', 'etaltshed_low', 'etaltshed_high', 'etaf_auchigh'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta_trans` to `-1.56064774826467`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lktransmission` to `-0.891598119283784`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0.25`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `f_auchigh` to `0.795`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `etaf_auchigh` to `0.009025`</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltshed0', 'etaltshed_low', 'etaltshed_high', 'etaf_auchigh'</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lktransmission` to `-1.56064774826467`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0.5`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltshed0', 'etaltshed_low', 'etaltshed_high', 'etaf_auchigh'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta_trans` to `-0.891598119283784`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lktransmission` to `-0.891598119283784`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0.5`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltshed0', 'etaltshed_low', 'etaltshed_high', 'etaf_auchigh'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta_trans` to `-1.56064774826467`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lktransmission` to `-1.56064774826467`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0.5`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_auchigh` to `0.795`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `etaf_auchigh` to `0.009025`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltshed0', 'etaltshed_low', 'etaltshed_high', 'etaf_auchigh'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta_trans` to `-0.891598119283784`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lktransmission` to `-0.891598119283784`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0.5`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_auchigh` to `0.795`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `etaf_auchigh` to `0.009025`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltshed0', 'etaltshed_low', 'etaltshed_high', 'etaf_auchigh'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta_trans` to `-1.56064774826467`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lktransmission` to `-1.56064774826467`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0.8`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltshed0', 'etaltshed_low', 'etaltshed_high', 'etaf_auchigh'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta_trans` to `-0.891598119283784`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lktransmission` to `-0.891598119283784`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0.8`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltshed0', 'etaltshed_low', 'etaltshed_high', 'etaf_auchigh'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta_trans` to `-1.56064774826467`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lktransmission` to `-1.56064774826467`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0.8`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_auchigh` to `0.795`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `etaf_auchigh` to `0.009025`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltshed0', 'etaltshed_low', 'etaltshed_high', 'etaf_auchigh'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta_trans` to `-0.891598119283784`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lktransmission` to `-0.891598119283784`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0.8`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_auchigh` to `0.795`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `etaf_auchigh` to `0.009025`</span></span>
@@ -1160,12 +1160,12 @@ between-simulation variability.</p>
 <code class="sourceCode R"><span><span class="co"># The packaged model must return exactly these fractions in the typical-value</span></span>
 <span><span class="co"># solve for each regimen.</span></span>
 <span><span class="va">f75</span> <span class="op">&lt;-</span> <span class="fu">det_solve</span><span class="op">(</span><span class="fl">0.21</span>, <span class="fl">75L</span>, <span class="fl">0.5</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta_trans` to `-1.56064774826467`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lktransmission` to `-1.56064774826467`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0.5`</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltshed0', 'etaltshed_low', 'etaltshed_high', 'etaf_auchigh'</span></span>
 <span><span class="va">f150</span> <span class="op">&lt;-</span> <span class="fu">det_solve</span><span class="op">(</span><span class="fl">0.21</span>, <span class="fl">150L</span>, <span class="fl">0.5</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta_trans` to `-1.56064774826467`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lktransmission` to `-1.56064774826467`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_uptake` to `0.5`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_auchigh` to `0.795`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `etaf_auchigh` to `0.009025`</span></span>

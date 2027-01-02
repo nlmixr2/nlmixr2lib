@@ -267,7 +267,7 @@ of squares (RSS; Table 2, bottom section).</p>
 <span>  <span class="st">"lec50_c23"</span>, <span class="st">"EC50,C23"</span>, <span class="st">"Fitted"</span>, <span class="st">"20.9"</span>, <span class="st">"18.7"</span>, <span class="st">"nmol/L"</span>, <span class="st">"Table 2"</span>,</span>
 <span>  <span class="st">"lec50_elb"</span>, <span class="st">"EC50,ELB"</span>, <span class="st">"Fitted"</span>, <span class="st">"6.0e-05"</span>, <span class="st">"1.7e-04"</span>, <span class="st">"nmol/L"</span>, <span class="st">"Table 2"</span>,</span>
 <span>  <span class="st">"lec50_sof"</span>, <span class="st">"EC50,SOF"</span>, <span class="st">"Fitted"</span>, <span class="st">"2447"</span>, <span class="st">"1812"</span>, <span class="st">"nmol/L"</span>, <span class="st">"Table 2"</span>,</span>
-<span>  <span class="st">"ltau_sof"</span>, <span class="st">"tau_SOF"</span>, <span class="st">"Fitted"</span>, <span class="st">"7.6"</span>, <span class="st">"9.1"</span>, <span class="st">"h"</span>, <span class="st">"Table 2"</span></span>
+<span>  <span class="st">"ltlag_sofosbuvir"</span>, <span class="st">"tau_SOF"</span>, <span class="st">"Fitted"</span>, <span class="st">"7.6"</span>, <span class="st">"9.1"</span>, <span class="st">"h"</span>, <span class="st">"Table 2"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
@@ -278,13 +278,13 @@ of squares (RSS; Table 2, bottom section).</p>
 <caption>Source trace for all fixed and fitted parameters in Benzine et
 al. (2017) Table 2.</caption>
 <colgroup>
-<col width="13%">
-<col width="10%">
+<col width="17%">
+<col width="9%">
 <col width="7%">
 <col width="8%">
 <col width="8%">
-<col width="16%">
-<col width="34%">
+<col width="15%">
+<col width="32%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Parameter</th>
@@ -432,7 +432,7 @@ al. (2017) Table 2.</caption>
 <td align="left">Table 2</td>
 </tr>
 <tr class="even">
-<td align="left">ltau_sof</td>
+<td align="left">ltlag_sofosbuvir</td>
 <td align="left">tau_SOF</td>
 <td align="left">Fitted</td>
 <td align="left">7.6</td>
@@ -1272,7 +1272,7 @@ The three antiviral concentrations (<code>elbasvir</code>,
 the in vitro static-concentration convention used across
 <code>nlmixr2lib</code>. The pharmacological delay of sofosbuvir
 (<code>tau_SOF = 7.6 h</code> for H77D, <code>9.1 h</code> for H77S.3)
-is encoded as <code>alag(sofosbuvir) &lt;- tau_sof</code>, which
+is encoded as <code>alag(sofosbuvir) &lt;- tlag_sofosbuvir</code>, which
 reproduces the paper’s step onset (<code>0</code> for
 <code>t &lt; tau_SOF</code> and <code>[SOF]</code> for
 <code>t &gt;= tau_SOF</code>) cleanly for any treatment start time

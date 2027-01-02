@@ -218,7 +218,7 @@ convention is that the .mod carries the publication’s
 <tbody>
 <tr class="odd">
 <td>
-<code>b01</code> (-6.12)</td>
+<code>logit_grade_ge1_prev0</code> (-6.12)</td>
 <td>
 <code>THETA(1)</code> B01</td>
 <td>TH 1 = -6.12E+00</td>
@@ -226,7 +226,7 @@ convention is that the .mod carries the publication’s
 </tr>
 <tr class="even">
 <td>
-<code>b11</code> (1.67)</td>
+<code>intercept_logit_ge1_prev_grade1_2</code> (1.67)</td>
 <td>
 <code>THETA(2)</code> B11</td>
 <td>TH 2 = 1.67E+00</td>
@@ -234,7 +234,7 @@ convention is that the .mod carries the publication’s
 </tr>
 <tr class="odd">
 <td>
-<code>b21</code> (1.59)</td>
+<code>intercept_logit_ge1_prev_grade3plus</code> (1.59)</td>
 <td>
 <code>THETA(3)</code> B21</td>
 <td>TH 3 = 1.59E+00</td>
@@ -242,7 +242,7 @@ convention is that the .mod carries the publication’s
 </tr>
 <tr class="even">
 <td>
-<code>b02</code> (-3.20)</td>
+<code>dlogit_grade_ge2_prev0</code> (-3.20)</td>
 <td>
 <code>THETA(4)</code> B02</td>
 <td>TH 4 = -3.20E+00</td>
@@ -250,7 +250,7 @@ convention is that the .mod carries the publication’s
 </tr>
 <tr class="odd">
 <td>
-<code>b12</code> (-7.65)</td>
+<code>diff_logit_ge2_prev_grade1_2</code> (-7.65)</td>
 <td>
 <code>THETA(5)</code> B12</td>
 <td>TH 5 = -7.65E+00</td>
@@ -258,7 +258,7 @@ convention is that the .mod carries the publication’s
 </tr>
 <tr class="even">
 <td>
-<code>b22</code> (-0.214)</td>
+<code>diff_logit_ge2_prev_grade3plus</code> (-0.214)</td>
 <td>
 <code>THETA(6)</code> B22</td>
 <td>TH 6 = -2.14E-01</td>
@@ -274,7 +274,7 @@ convention is that the .mod carries the publication’s
 </tr>
 <tr class="even">
 <td>
-<code>emax0</code> (4.04)</td>
+<code>emax_pdv0</code> (4.04)</td>
 <td>
 <code>THETA(8)</code> EMAX0</td>
 <td>TH 8 = 4.04E+00</td>
@@ -282,7 +282,7 @@ convention is that the .mod carries the publication’s
 </tr>
 <tr class="odd">
 <td>
-<code>emax1</code> (-0.483)</td>
+<code>emax_nopdv0</code> (-0.483)</td>
 <td>
 <code>THETA(9)</code> EMAX1</td>
 <td>TH 9 = -4.83E-01</td>
@@ -336,7 +336,7 @@ convention is that the .mod carries the publication’s
 </tr>
 <tr class="even">
 <td>
-<code>llambda</code> (-3.32)</td>
+<code>lhaz_base</code> (-3.32)</td>
 <td>
 <code>THETA(16)</code> LNLAMBDA</td>
 <td>TH 16 = -3.32E+00</td>
@@ -344,7 +344,7 @@ convention is that the .mod carries the publication’s
 </tr>
 <tr class="odd">
 <td>
-<code>lalpha</code> (0.232)</td>
+<code>lhaz_shape</code> (0.232)</td>
 <td>
 <code>THETA(17)</code> LNALPHA</td>
 <td>TH 17 = 2.32E-01</td>
@@ -621,27 +621,27 @@ b01+b21+b02+b22). The Emax level also shifts (emax0 vs emax1).</p>
 <span><span class="va">prev_grid</span><span class="op">$</span><span class="va">exposure_used</span> <span class="op">&lt;-</span> <span class="fl">6900</span>  <span class="co"># the simulated mid-week central state from the cohort above</span></span>
 <span></span>
 <span><span class="co"># Re-evaluate aa1 / aa2 by hand at the typical-value parameters.</span></span>
-<span><span class="va">b01</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">6.12</span>; <span class="va">b11</span> <span class="op">&lt;-</span> <span class="fl">1.67</span>; <span class="va">b21</span> <span class="op">&lt;-</span> <span class="fl">1.59</span></span>
-<span><span class="va">b02</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">3.20</span>; <span class="va">b12</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">7.65</span>; <span class="va">b22</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">0.214</span></span>
-<span><span class="va">emax0</span> <span class="op">&lt;-</span> <span class="fl">4.04</span>; <span class="va">emax1</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">0.483</span></span>
+<span><span class="va">logit_grade_ge1_prev0</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">6.12</span>; <span class="va">intercept_logit_ge1_prev_grade1_2</span> <span class="op">&lt;-</span> <span class="fl">1.67</span>; <span class="va">intercept_logit_ge1_prev_grade3plus</span> <span class="op">&lt;-</span> <span class="fl">1.59</span></span>
+<span><span class="va">dlogit_grade_ge2_prev0</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">3.20</span>; <span class="va">diff_logit_ge2_prev_grade1_2</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">7.65</span>; <span class="va">diff_logit_ge2_prev_grade3plus</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">0.214</span></span>
+<span><span class="va">emax_pdv0</span> <span class="op">&lt;-</span> <span class="fl">4.04</span>; <span class="va">emax_nopdv0</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">0.483</span></span>
 <span><span class="va">led50</span> <span class="op">&lt;-</span> <span class="fl">7.69</span>; <span class="va">ed50</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">led50</span><span class="op">)</span></span>
 <span><span class="va">e_hypert</span> <span class="op">&lt;-</span> <span class="fl">0.539</span>; <span class="va">e_regi</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">0.399</span>; <span class="va">e_cmax</span> <span class="op">&lt;-</span> <span class="fl">0.000902</span></span>
 <span></span>
 <span><span class="va">eff</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">prev</span>, <span class="va">expo</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">emax_iv</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">prev</span> <span class="op">&lt;</span> <span class="fl">0.5</span>, <span class="va">emax0</span>, <span class="va">emax1</span><span class="op">)</span></span>
+<span>  <span class="va">emax_iv</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">prev</span> <span class="op">&lt;</span> <span class="fl">0.5</span>, <span class="va">emax_pdv0</span>, <span class="va">emax_nopdv0</span><span class="op">)</span></span>
 <span>  <span class="va">emax_iv</span> <span class="op">*</span> <span class="va">expo</span> <span class="op">/</span> <span class="op">(</span><span class="va">expo</span> <span class="op">+</span> <span class="va">ed50</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">a1</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">prev</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">fps0</span> <span class="op">&lt;-</span> <span class="va">prev</span> <span class="op">&lt;</span> <span class="fl">0.5</span></span>
 <span>  <span class="va">fps1</span> <span class="op">&lt;-</span> <span class="va">prev</span> <span class="op">&gt;=</span> <span class="fl">0.5</span> <span class="op">&amp;</span> <span class="va">prev</span> <span class="op">&lt;</span> <span class="fl">2.5</span></span>
 <span>  <span class="va">fps2</span> <span class="op">&lt;-</span> <span class="va">prev</span> <span class="op">&gt;=</span> <span class="fl">2.5</span></span>
-<span>  <span class="va">fps0</span> <span class="op">*</span> <span class="va">b01</span> <span class="op">+</span> <span class="va">fps1</span> <span class="op">*</span> <span class="va">b11</span> <span class="op">+</span> <span class="va">fps2</span> <span class="op">*</span> <span class="va">b21</span>  <span class="co"># NOTE: b11/b21 are increments per source</span></span>
+<span>  <span class="va">fps0</span> <span class="op">*</span> <span class="va">logit_grade_ge1_prev0</span> <span class="op">+</span> <span class="va">fps1</span> <span class="op">*</span> <span class="va">intercept_logit_ge1_prev_grade1_2</span> <span class="op">+</span> <span class="va">fps2</span> <span class="op">*</span> <span class="va">intercept_logit_ge1_prev_grade3plus</span>  <span class="co"># NOTE: b11/b21 are increments per source</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">a2</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">prev</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">fps0</span> <span class="op">&lt;-</span> <span class="va">prev</span> <span class="op">&lt;</span> <span class="fl">0.5</span></span>
 <span>  <span class="va">fps1</span> <span class="op">&lt;-</span> <span class="va">prev</span> <span class="op">&gt;=</span> <span class="fl">0.5</span> <span class="op">&amp;</span> <span class="va">prev</span> <span class="op">&lt;</span> <span class="fl">2.5</span></span>
 <span>  <span class="va">fps2</span> <span class="op">&lt;-</span> <span class="va">prev</span> <span class="op">&gt;=</span> <span class="fl">2.5</span></span>
-<span>  <span class="fu">a1</span><span class="op">(</span><span class="va">prev</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="va">fps0</span> <span class="op">*</span> <span class="va">b02</span> <span class="op">+</span> <span class="va">fps1</span> <span class="op">*</span> <span class="va">b12</span> <span class="op">+</span> <span class="va">fps2</span> <span class="op">*</span> <span class="va">b22</span><span class="op">)</span></span>
+<span>  <span class="fu">a1</span><span class="op">(</span><span class="va">prev</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="va">fps0</span> <span class="op">*</span> <span class="va">dlogit_grade_ge2_prev0</span> <span class="op">+</span> <span class="va">fps1</span> <span class="op">*</span> <span class="va">diff_logit_ge2_prev_grade1_2</span> <span class="op">+</span> <span class="va">fps2</span> <span class="op">*</span> <span class="va">diff_logit_ge2_prev_grade3plus</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">prev_grid</span><span class="op">$</span><span class="va">aa1</span> <span class="op">&lt;-</span> <span class="fu">a1</span><span class="op">(</span><span class="va">prev_grid</span><span class="op">$</span><span class="va">prev</span><span class="op">)</span> <span class="op">+</span> <span class="fu">eff</span><span class="op">(</span><span class="va">prev_grid</span><span class="op">$</span><span class="va">prev</span>, <span class="va">prev_grid</span><span class="op">$</span><span class="va">exposure_used</span><span class="op">)</span></span>
@@ -908,8 +908,8 @@ the default initial Markov state.</li>
 <code>.mod</code>. <code>emax2</code> is referenced only inside an
 <code>IF(PREVSCOR.GE.3) EMAX = EMAX2</code> branch that is
 <code>;</code>-commented out in the executable, so the active
-emax-selection is <code>emax0</code> vs <code>emax1</code> only.
-<code>THETA(12)</code> is the exponent in the term
+emax-selection is <code>emax_pdv0</code> vs <code>emax_nopdv0</code>
+only. <code>THETA(12)</code> is the exponent in the term
 <code>(CL_IND/39.4)^THETA(12)</code> in the ED50 expression; with
 <code>THETA(12) = 0</code> the term collapses to 1 and ED50 reduces to
 <code>exp(led50)</code>. nlmixr2 rejects ini-only parameters that are

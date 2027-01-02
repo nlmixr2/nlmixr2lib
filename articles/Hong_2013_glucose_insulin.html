@@ -247,7 +247,7 @@ them in one place.</p>
 <td>Table I</td>
 </tr>
 <tr class="odd">
-<td><code>gamma</code></td>
+<td><code>slope_secretion_phase2</code></td>
 <td>0.000431 mU/(min^2*(mg/L))</td>
 <td>Table I</td>
 </tr>
@@ -472,15 +472,15 @@ consistently.</p>
 <span><span class="va">mod_mtt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Hong_2013_glucose_insulin_MTT"</span><span class="op">)</span></span>
 <span><span class="va">mod_hgc_typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod_hgc</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_clg_1, etaiov_clg_2, etaiov_vg_1, etaiov_vg_2</span></span>
+<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_cl_glucose_insulin_independent_1, etaiov_cl_glucose_insulin_independent_2, etaiov_vc_glucose_1, etaiov_vc_glucose_2</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_clg_1, etaiov_clg_2, etaiov_vg_1, etaiov_vg_2</span></span>
+<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_cl_glucose_insulin_independent_1, etaiov_cl_glucose_insulin_independent_2, etaiov_vc_glucose_1, etaiov_vc_glucose_2</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
 <span><span class="va">mod_mtt_typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod_mtt</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_clg_1, etaiov_clg_2, etaiov_clg_3, etaiov_clg_4, etaiov_vg_1, etaiov_vg_2, etaiov_vg_3, etaiov_vg_4</span></span>
+<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_cl_glucose_insulin_independent_1, etaiov_cl_glucose_insulin_independent_2, etaiov_cl_glucose_insulin_independent_3, etaiov_cl_glucose_insulin_independent_4, etaiov_vc_glucose_1, etaiov_vc_glucose_2, etaiov_vc_glucose_3, etaiov_vc_glucose_4</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_clg_1, etaiov_clg_2, etaiov_clg_3, etaiov_clg_4, etaiov_vg_1, etaiov_vg_2, etaiov_vg_3, etaiov_vg_4</span></span>
+<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_cl_glucose_insulin_independent_1, etaiov_cl_glucose_insulin_independent_2, etaiov_cl_glucose_insulin_independent_3, etaiov_cl_glucose_insulin_independent_4, etaiov_vc_glucose_1, etaiov_vc_glucose_2, etaiov_vc_glucose_3, etaiov_vc_glucose_4</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -513,7 +513,7 @@ below.</p>
 <span><span class="va">ss_events</span><span class="op">$</span><span class="va">INS_BL</span> <span class="op">&lt;-</span> <span class="fl">13</span></span>
 <span><span class="va">ss_events</span><span class="op">$</span><span class="va">OCC</span>    <span class="op">&lt;-</span> <span class="fl">1</span>        <span class="co"># occasion index for the IOV terms; see Assumptions</span></span>
 <span><span class="va">ss_hgc</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_hgc_typ</span>, events <span class="op">=</span> <span class="va">ss_events</span>, returnType <span class="op">=</span> <span class="st">"tibble"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclg', 'etalvg', 'etalamplitude', 'etalcli', 'etalvi', 'etalke0_insulin', 'etaiov_clg_1', 'etaiov_clg_2', 'etaiov_vg_1', 'etaiov_vg_2'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl_glucose_insulin_independent', 'etalvc_glucose', 'etalamplitude', 'etalcl_insulin', 'etalvc_insulin', 'etalke0_insulin', 'etaiov_cl_glucose_insulin_independent_1', 'etaiov_cl_glucose_insulin_independent_2', 'etaiov_vc_glucose_1', 'etaiov_vc_glucose_2'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"HGC Gc range:"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">ss_hgc</span><span class="op">$</span><span class="va">Gc</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span>, <span class="st">"mg/L\n"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; HGC Gc range: 1298.195 1300 mg/L</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"HGC Ic range:"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">ss_hgc</span><span class="op">$</span><span class="va">Ic</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span>, <span class="st">"mU/L\n"</span><span class="op">)</span></span>
@@ -526,7 +526,7 @@ below.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">ss_hgc</span><span class="op">$</span><span class="va">Ic</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">-</span> <span class="fl">13</span><span class="op">)</span>   <span class="op">&lt;</span> <span class="fl">0.01</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ss_mtt</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_mtt_typ</span>, events <span class="op">=</span> <span class="va">ss_events</span>, returnType <span class="op">=</span> <span class="st">"tibble"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt', 'etalbio', 'etalclgi_mtt', 'etalemax', 'etaliprg', 'etaiov_clg_1', 'etaiov_clg_2', 'etaiov_clg_3', 'etaiov_clg_4', 'etaiov_vg_1', 'etaiov_vg_2', 'etaiov_vg_3', 'etaiov_vg_4'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt', 'etalfdepot', 'etalcl_glucose_insulin_dependent_mtt', 'etalemax', 'etalpow_glucose_insulin_secretion', 'etaiov_cl_glucose_insulin_independent_1', 'etaiov_cl_glucose_insulin_independent_2', 'etaiov_cl_glucose_insulin_independent_3', 'etaiov_cl_glucose_insulin_independent_4', 'etaiov_vc_glucose_1', 'etaiov_vc_glucose_2', 'etaiov_vc_glucose_3', 'etaiov_vc_glucose_4'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"MTT Gc range:"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">ss_mtt</span><span class="op">$</span><span class="va">Gc</span><span class="op">)</span>, <span class="fl">6</span><span class="op">)</span>, <span class="st">"mg/L\n"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; MTT Gc range: 1300 1300 mg/L</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"MTT Ic range:"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">ss_mtt</span><span class="op">$</span><span class="va">Ic</span><span class="op">)</span>, <span class="fl">6</span><span class="op">)</span>, <span class="st">"mU/L\n"</span><span class="op">)</span></span>
@@ -551,7 +551,7 @@ constant infusion rate calibrated to hold the typical-value system near
 <code class="sourceCode R"><span><span class="co"># Baseline values</span></span>
 <span><span class="va">gcss</span> <span class="op">&lt;-</span> <span class="fl">1300</span>         <span class="co"># mg/L  (= 130 mg/dL)</span></span>
 <span><span class="va">icss</span> <span class="op">&lt;-</span> <span class="fl">13</span>           <span class="co"># mU/L</span></span>
-<span><span class="va">vg</span>   <span class="op">&lt;-</span> <span class="fl">23.7</span></span>
+<span><span class="va">vc_glucose</span>   <span class="op">&lt;-</span> <span class="fl">23.7</span></span>
 <span></span>
 <span><span class="co"># Loading dose: 150 mg/kg * 70 kg = 10500 mg</span></span>
 <span><span class="va">loading_dose</span> <span class="op">&lt;-</span> <span class="fl">150</span> <span class="op">*</span> <span class="fl">70</span></span>
@@ -575,7 +575,7 @@ constant infusion rate calibrated to hold the typical-value system near
 <span><span class="va">hgc_events</span><span class="op">$</span><span class="va">OCC</span>    <span class="op">&lt;-</span> <span class="fl">1</span></span>
 <span></span>
 <span><span class="va">hgc_sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_hgc_typ</span>, events <span class="op">=</span> <span class="va">hgc_events</span>, returnType <span class="op">=</span> <span class="st">"tibble"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclg', 'etalvg', 'etalamplitude', 'etalcli', 'etalvi', 'etalke0_insulin', 'etaiov_clg_1', 'etaiov_clg_2', 'etaiov_vg_1', 'etaiov_vg_2'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl_glucose_insulin_independent', 'etalvc_glucose', 'etalamplitude', 'etalcl_insulin', 'etalvc_insulin', 'etalke0_insulin', 'etaiov_cl_glucose_insulin_independent_1', 'etaiov_cl_glucose_insulin_independent_2', 'etaiov_vc_glucose_1', 'etaiov_vc_glucose_2'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">hgc_sim</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>y <span class="op">=</span> <span class="va">Gc</span>, colour <span class="op">=</span> <span class="st">"Glucose (mg/L)"</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
@@ -631,7 +631,7 @@ deviations).</p>
 <span><span class="va">mtt_events</span><span class="op">$</span><span class="va">OCC</span>    <span class="op">&lt;-</span> <span class="fl">1</span></span>
 <span></span>
 <span><span class="va">mtt_sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_mtt_typ</span>, events <span class="op">=</span> <span class="va">mtt_events</span>, returnType <span class="op">=</span> <span class="st">"tibble"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt', 'etalbio', 'etalclgi_mtt', 'etalemax', 'etaliprg', 'etaiov_clg_1', 'etaiov_clg_2', 'etaiov_clg_3', 'etaiov_clg_4', 'etaiov_vg_1', 'etaiov_vg_2', 'etaiov_vg_3', 'etaiov_vg_4'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt', 'etalfdepot', 'etalcl_glucose_insulin_dependent_mtt', 'etalemax', 'etalpow_glucose_insulin_secretion', 'etaiov_cl_glucose_insulin_independent_1', 'etaiov_cl_glucose_insulin_independent_2', 'etaiov_cl_glucose_insulin_independent_3', 'etaiov_cl_glucose_insulin_independent_4', 'etaiov_vc_glucose_1', 'etaiov_vc_glucose_2', 'etaiov_vc_glucose_3', 'etaiov_vc_glucose_4'</span></span>
 <span></span>
 <span><span class="co"># The meal arrives: glucose rises well above its baseline within the 4 h,</span></span>
 <span><span class="co"># insulin follows it, and glucose has turned back down by the end.</span></span>
@@ -701,7 +701,7 @@ mU/L).</p>
 <span><span class="va">hgc_pop_sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_hgc</span>, events <span class="op">=</span> <span class="va">hgc_pop_events</span>,</span>
 <span>                               returnType <span class="op">=</span> <span class="st">"tibble"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_clg_1, etaiov_clg_2, etaiov_vg_1, etaiov_vg_2</span></span>
+<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_cl_glucose_insulin_independent_1, etaiov_cl_glucose_insulin_independent_2, etaiov_vc_glucose_1, etaiov_vc_glucose_2</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
 <span></span>
 <span><span class="va">hgc_pop_summary</span> <span class="op">&lt;-</span> <span class="va">hgc_pop_sim</span> <span class="op">|&gt;</span></span>
@@ -764,7 +764,7 @@ moves by about 20% from one random draw to the next.</p>
 <span><span class="va">mtt_pop_sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_mtt</span>, events <span class="op">=</span> <span class="va">mtt_pop_events</span>,</span>
 <span>                               returnType <span class="op">=</span> <span class="st">"tibble"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_clg_1, etaiov_clg_2, etaiov_clg_3, etaiov_clg_4, etaiov_vg_1, etaiov_vg_2, etaiov_vg_3, etaiov_vg_4</span></span>
+<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_cl_glucose_insulin_independent_1, etaiov_cl_glucose_insulin_independent_2, etaiov_cl_glucose_insulin_independent_3, etaiov_cl_glucose_insulin_independent_4, etaiov_vc_glucose_1, etaiov_vc_glucose_2, etaiov_vc_glucose_3, etaiov_vc_glucose_4</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
 <span></span>
 <span><span class="va">mtt_pop_summary</span> <span class="op">&lt;-</span> <span class="va">mtt_pop_sim</span> <span class="op">|&gt;</span></span>
@@ -1015,17 +1015,17 @@ indicators.</strong> Hong 2013 Tables I and II report IOV on CLG (31.8%
 CV HGC, 65.7% CV MTT) and VG (9.22% HGC, 19.5% MTT), and both model
 files now encode it. The form is the occasion-indicator expansion used
 throughout this library: one eta slot per occasion
-(<code>etaiov_clg_&lt;occ&gt;</code>,
-<code>etaiov_vg_&lt;occ&gt;</code>) selected inside <code>model()</code>
-by mutually exclusive <code>oc&lt;n&gt;</code> indicators built from the
-required <code>OCC</code> column – two occasions for HGC (one per
-treatment period of the crossover), four for MTT (two crossover periods
-x palosuran / placebo). Occasions after the first have their variance
-<code>fixed()</code> to the first, which is what NONMEM writes as
-<code>$OMEGA BLOCK(1) SAME</code>. The simulations in this vignette set
-<code>OCC = 1</code> throughout, so they show the between-subject
-component only; supply a varying <code>OCC</code> to exercise the
-between-occasion component as well.</li>
+(<code>etaiov_cl_glucose_insulin_independent_&lt;occ&gt;</code>,
+<code>etaiov_vc_glucose_&lt;occ&gt;</code>) selected inside
+<code>model()</code> by mutually exclusive <code>oc&lt;n&gt;</code>
+indicators built from the required <code>OCC</code> column – two
+occasions for HGC (one per treatment period of the crossover), four for
+MTT (two crossover periods x palosuran / placebo). Occasions after the
+first have their variance <code>fixed()</code> to the first, which is
+what NONMEM writes as <code>$OMEGA BLOCK(1) SAME</code>. The simulations
+in this vignette set <code>OCC = 1</code> throughout, so they show the
+between-subject component only; supply a varying <code>OCC</code> to
+exercise the between-occasion component as well.</li>
 </ul>
 </div>
 <div class="section level2">

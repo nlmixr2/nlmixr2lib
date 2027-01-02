@@ -180,9 +180,9 @@ and a homoscedastic exponential residual error model:</p>
 <p>In the packaged model, <code>BASE_i</code> is supplied through the
 canonical covariate <code>TUM_SLD</code> (mm, converted to cm internally
 as <code>rbase = TUM_SLD / 10</code>), <code>SR</code> is encoded as
-<code>kse</code> (1/week), <code>TPR</code> as <code>p</code> (cm/week),
-the <em>EGFR</em> covariate as <code>TUM_EGFR_MUT</code> (1 = mutant, 0
-= wild-type or untested), and the observation variable as
+<code>kse</code> (1/week), <code>TPR</code> as <code>kgrow_linear</code>
+(cm/week), the <em>EGFR</em> covariate as <code>TUM_EGFR_MUT</code> (1 =
+mutant, 0 = wild-type or untested), and the observation variable as
 <code>tumor_size</code> (cm).</p>
 </div>
 <div class="section level2">
@@ -350,8 +350,8 @@ below)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lp</code> (<code>theta_TPR</code>, linear tumor progression
-rate)</td>
+<code>lkgrow_linear</code> (<code>theta_TPR</code>, linear tumor
+progression rate)</td>
 <td>
 <code>log(0.187)</code> (0.187 cm/week)</td>
 <td>Results, Table 5 (<code>theta_TPR = 0.187</code>, RSE 41.3%);
@@ -379,7 +379,8 @@ defines IIV as <code>sqrt(omega^2)</code>, so
 </tr>
 <tr class="odd">
 <td>
-<code>etalp</code> (IIV variance on <code>TPR</code>)</td>
+<code>etalkgrow_linear</code> (IIV variance on
+<code>TPR</code>)</td>
 <td>
 <code>0.3364</code> (<code>SD = 0.58</code>)</td>
 <td>Results, Table 5 (<code>IIV = 58</code>, shrinkage 5.49%); Methods
@@ -439,9 +440,9 @@ standard-deviation definitions (<code>sqrt(omega^2)</code>).</p>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkse"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkse"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"cov_tum_egfr_mut_kse"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>    <span class="va">th</span><span class="op">[[</span><span class="st">"cov_tum_egfr_mut_kse"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lp"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkgrow_linear"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>    <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">om</span><span class="op">[</span><span class="st">"etalkse"</span>, <span class="st">"etalkse"</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>    <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">om</span><span class="op">[</span><span class="st">"etalp"</span>, <span class="st">"etalp"</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>    <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">om</span><span class="op">[</span><span class="st">"etalkgrow_linear"</span>, <span class="st">"etalkgrow_linear"</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>    <span class="va">th</span><span class="op">[[</span><span class="st">"expSd"</span><span class="op">]</span><span class="op">]</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
@@ -563,11 +564,11 @@ limit of Figure 3.</li>
 <span>  keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TUM_SLD"</span>, <span class="st">"TUM_EGFR_MUT"</span>, <span class="st">"egfr_label"</span>, <span class="st">"sld_label"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkse', 'etalp'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkse', 'etalkgrow_linear'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="co"># Structural identity: solved tumor_size equals Methods Eq 1 to machine precision</span></span>
-<span><span class="va">eq1_val</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">sim_typ</span><span class="op">$</span><span class="va">TUM_SLD</span> <span class="op">/</span> <span class="fl">10</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">sim_typ</span><span class="op">$</span><span class="va">kse</span> <span class="op">*</span> <span class="va">sim_typ</span><span class="op">$</span><span class="va">time</span><span class="op">)</span> <span class="op">+</span> <span class="va">sim_typ</span><span class="op">$</span><span class="va">p</span> <span class="op">*</span> <span class="va">sim_typ</span><span class="op">$</span><span class="va">time</span></span>
+<span><span class="va">eq1_val</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">sim_typ</span><span class="op">$</span><span class="va">TUM_SLD</span> <span class="op">/</span> <span class="fl">10</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">sim_typ</span><span class="op">$</span><span class="va">kse</span> <span class="op">*</span> <span class="va">sim_typ</span><span class="op">$</span><span class="va">time</span><span class="op">)</span> <span class="op">+</span> <span class="va">sim_typ</span><span class="op">$</span><span class="va">kgrow_linear</span> <span class="op">*</span> <span class="va">sim_typ</span><span class="op">$</span><span class="va">time</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_typ</span><span class="op">$</span><span class="va">tumor_size</span> <span class="op">-</span> <span class="va">eq1_val</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Compute nadir and +20% RECIST progression time (in weeks and days)</span></span>
@@ -771,7 +772,7 @@ mark each profile’s +20% progression threshold above nadir.
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    day_scale_pred <span class="op">=</span> <span class="fl">8.3</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.063</span> <span class="op">*</span> <span class="op">(</span><span class="va">time</span> <span class="op">*</span> <span class="fl">7</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0.187</span> <span class="op">*</span> <span class="op">(</span><span class="va">time</span> <span class="op">*</span> <span class="fl">7</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkse', 'etalp'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkse', 'etalkgrow_linear'</span></span>
 <span></span>
 <span><span class="va">sim_pr</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">6</span>, <span class="fl">18</span>, <span class="fl">42</span>, <span class="fl">60</span>, <span class="fl">78</span>, <span class="fl">96</span>, <span class="fl">108</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -906,7 +907,7 @@ of Figure 3.</p>
 <span>  keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TUM_SLD"</span>, <span class="st">"TUM_EGFR_MUT"</span>, <span class="st">"egfr_group"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkse', 'etalp'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkse', 'etalkgrow_linear'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">sim_vpc</span><span class="op">$</span><span class="va">pred</span> <span class="op">&lt;-</span> <span class="va">sim_pred_match</span><span class="op">$</span><span class="va">tumor_size</span></span>
@@ -1024,7 +1025,7 @@ centering both groups near zero with SDs of 0.76 (<code>SR</code>) and
 <span>    <span class="co"># Recover individual ETAs directly from simulated kse and p</span></span>
 <span>    sr_tv <span class="op">=</span> <span class="fl">0.063</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">0.85</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">TUM_EGFR_MUT</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    eta_sr <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">kse</span> <span class="op">/</span> <span class="va">sr_tv</span><span class="op">)</span>,</span>
-<span>    eta_tpr <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">p</span> <span class="op">/</span> <span class="fl">0.187</span><span class="op">)</span>,</span>
+<span>    eta_tpr <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">kgrow_linear</span> <span class="op">/</span> <span class="fl">0.187</span><span class="op">)</span>,</span>
 <span>    egfr_short <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">TUM_EGFR_MUT</span> <span class="op">==</span> <span class="fl">1</span>, <span class="st">"EGFR+"</span>, <span class="st">"EGFR-"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
@@ -1177,7 +1178,7 @@ encoded as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ω</mi><mn>2</mn></msup><mo>=</mo><msup><mn>0.76</mn><mn>2</mn></msup><mo>=</mo><mn>0.5776</mn></mrow><annotation encoding="application/x-tex">\omega^2 = 0.76^2 = 0.5776</annotation></semantics></math>
 (<code>etalkse</code>) and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ω</mi><mn>2</mn></msup><mo>=</mo><msup><mn>0.58</mn><mn>2</mn></msup><mo>=</mo><mn>0.3364</mn></mrow><annotation encoding="application/x-tex">\omega^2 = 0.58^2 = 0.3364</annotation></semantics></math>
-(<code>etalp</code>), rather than
+(<code>etalkgrow_linear</code>), rather than
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>C</mi><msup><mi>V</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\ln(1 + CV^2)</annotation></semantics></math>.</li>
 <li>
 <strong>Residual error encoding:</strong> Methods Eq 3 specifies

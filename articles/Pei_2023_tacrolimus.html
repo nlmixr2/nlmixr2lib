@@ -326,7 +326,7 @@ pancreas -&gt; liver)</td>
 <td>Table 3, model building dataset (SE 506.3)</td>
 </tr>
 <tr class="even">
-<td><code>fg</code></td>
+<td><code>fa</code></td>
 <td>0.2</td>
 <td>Methods 2.5 (“Fg was assumed to be constant (Fg = 0.2)”)</td>
 </tr>
@@ -368,7 +368,7 @@ pancreas -&gt; liver)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>ki_vori</code> / <code>fub_vori</code>
+<code>ki_vori</code> / <code>fu_blood_vori</code>
 </td>
 <td>8.70 ng/mL / 0.42</td>
 <td>Table S6</td>
@@ -765,8 +765,8 @@ cardiac output with the liver taking its physiological share.</p>
 <span>               <span class="st">"Table S1 lung entry 0.54 kg * 629 L/h/kg (L/h)"</span>,</span>
 <span>               <span class="st">"Total hepatic blood flow (L/h)"</span>,</span>
 <span>               <span class="st">"Hepatic fraction of cardiac output"</span><span class="op">)</span>,</span>
-<span>  value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">weights_sum</span>, <span class="va">ref_row</span><span class="op">$</span><span class="va">q_lung</span>, <span class="fl">0.54</span> <span class="op">*</span> <span class="fl">629</span>, <span class="va">ref_row</span><span class="op">$</span><span class="va">q_livertot</span>,</span>
-<span>            <span class="va">ref_row</span><span class="op">$</span><span class="va">q_livertot</span> <span class="op">/</span> <span class="va">ref_row</span><span class="op">$</span><span class="va">q_lung</span><span class="op">)</span></span>
+<span>  value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">weights_sum</span>, <span class="va">ref_row</span><span class="op">$</span><span class="va">q_lung</span>, <span class="fl">0.54</span> <span class="op">*</span> <span class="fl">629</span>, <span class="va">ref_row</span><span class="op">$</span><span class="va">q_liver_total</span>,</span>
+<span>            <span class="va">ref_row</span><span class="op">$</span><span class="va">q_liver_total</span> <span class="op">/</span> <span class="va">ref_row</span><span class="op">$</span><span class="va">q_lung</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span><span class="st">"Quantity"</span> <span class="op">=</span> <span class="va">quantity</span>, <span class="st">"Value"</span> <span class="op">=</span> <span class="va">value</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">3</span>, caption <span class="op">=</span> <span class="st">"Physiology consistency checks."</span><span class="op">)</span></span></code></pre></div>

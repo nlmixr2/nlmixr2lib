@@ -519,76 +519,79 @@ Fig 2 baseline <code>[P]</code> on the bifurcation-diagram y-axis).</p>
 <span><span class="va">events_h</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">24</span> <span class="op">*</span> <span class="fl">365</span> <span class="op">*</span> <span class="fl">3</span>, by <span class="op">=</span> <span class="fl">24</span><span class="op">)</span><span class="op">)</span>  <span class="co"># 3 years, daily samples</span></span>
 <span><span class="va">sim_h</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_combined</span>, <span class="va">events_h</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">sim_h</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"time"</span>, <span class="st">"alpha_syn"</span>, <span class="st">"pfree"</span>, <span class="st">"ros"</span>, <span class="st">"hill_asyn"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt;       time  alpha_syn pfree         ros    hill_asyn</span></span>
-<span><span class="co">#&gt; 1096 26280 0.03324079     1 0.001012209 1.220914e-06</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">sim_h</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"time"</span>, <span class="st">"alpha_syn"</span>, <span class="st">"proteasome_unbound"</span>, <span class="st">"ros"</span>, <span class="st">"hill_asyn"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="co">#&gt;       time  alpha_syn proteasome_unbound         ros    hill_asyn</span></span>
+<span><span class="co">#&gt; 1096 26280 0.03324079                  1 0.001012209 1.220914e-06</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="bistable-switch-triggered-by-increased-basal-ros-production-k0-scan">Bistable switch triggered by increased basal ROS production (k0
 scan)<a class="anchor" aria-label="anchor" href="#bistable-switch-triggered-by-increased-basal-ros-production-k0-scan"></a>
 </h3>
-<p>The paper’s Fig 2(A) bifurcation diagram uses <code>k0</code> (basal
-cytoplasmic ROS production) as the bifurcation input on the horizontal
-axis. At low <code>k0</code> the system rests in a
-low-<code>alpha_syn</code> healthy attractor; as <code>k0</code>
-increases beyond a threshold the system switches to a high-
-<code>alpha_syn</code> diseased attractor (elevated misfolded
-alpha-synuclein).</p>
+<p>The paper’s Fig 2(A) bifurcation diagram uses
+<code>ksyn_ros_basal</code> (basal cytoplasmic ROS production) as the
+bifurcation input on the horizontal axis. At low
+<code>ksyn_ros_basal</code> the system rests in a
+low-<code>alpha_syn</code> healthy attractor; as
+<code>ksyn_ros_basal</code> increases beyond a threshold the system
+switches to a high- <code>alpha_syn</code> diseased attractor (elevated
+misfolded alpha-synuclein).</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">k0_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.001</span>, <span class="fl">0.01</span>, <span class="fl">0.1</span>, <span class="fl">0.5</span>, <span class="fl">1.0</span>, <span class="fl">5.0</span>, <span class="fl">10.0</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">scan_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">k0_grid</span>, <span class="kw">function</span><span class="op">(</span><span class="va">k0v</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_combined</span>, <span class="va">events_h</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>k0 <span class="op">=</span> <span class="va">k0v</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_combined</span>, <span class="va">events_h</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>ksyn_ros_basal <span class="op">=</span> <span class="va">k0v</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">final</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>k0 <span class="op">=</span> <span class="va">k0v</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>ksyn_ros_basal <span class="op">=</span> <span class="va">k0v</span>,</span>
 <span>             alpha_syn <span class="op">=</span> <span class="va">final</span><span class="op">$</span><span class="va">alpha_syn</span>,</span>
-<span>             pfree     <span class="op">=</span> <span class="va">final</span><span class="op">$</span><span class="va">pfree</span>,</span>
+<span>             proteasome_unbound     <span class="op">=</span> <span class="va">final</span><span class="op">$</span><span class="va">proteasome_unbound</span>,</span>
 <span>             ros       <span class="op">=</span> <span class="va">final</span><span class="op">$</span><span class="va">ros</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">scan_df</span></span>
-<span><span class="co">#&gt;      k0   alpha_syn     pfree          ros</span></span>
-<span><span class="co">#&gt; 1 1e-03  0.03324079 1.0000000  0.001012209</span></span>
-<span><span class="co">#&gt; 2 1e-02  0.03931844 1.0000000  0.010023899</span></span>
-<span><span class="co">#&gt; 3 1e-01  0.10069324 1.0000000  0.101027914</span></span>
-<span><span class="co">#&gt; 4 5e-01  6.96840624 1.0574966 10.495760808</span></span>
-<span><span class="co">#&gt; 5 1e+00  7.14057065 1.1312791 10.996154954</span></span>
-<span><span class="co">#&gt; 6 5e+00  7.14650476 2.1564934 14.996167462</span></span>
-<span><span class="co">#&gt; 7 1e+01 13.88963092 0.7566091 19.999731305</span></span></code></pre></div>
+<span><span class="co">#&gt;   ksyn_ros_basal   alpha_syn proteasome_unbound          ros</span></span>
+<span><span class="co">#&gt; 1          1e-03  0.03324079          1.0000000  0.001012209</span></span>
+<span><span class="co">#&gt; 2          1e-02  0.03931844          1.0000000  0.010023899</span></span>
+<span><span class="co">#&gt; 3          1e-01  0.10069324          1.0000000  0.101027914</span></span>
+<span><span class="co">#&gt; 4          5e-01  6.96840624          1.0574966 10.495760808</span></span>
+<span><span class="co">#&gt; 5          1e+00  7.14057065          1.1312791 10.996154954</span></span>
+<span><span class="co">#&gt; 6          5e+00  7.14650476          2.1564934 14.996167462</span></span>
+<span><span class="co">#&gt; 7          1e+01 13.88963092          0.7566091 19.999731305</span></span></code></pre></div>
 <p>The switch is visible in the <code>alpha_syn</code> column: at
 <code>k0 &lt;= 0.1</code> the system remains near the
 low-<code>alpha_syn</code> healthy state; between <code>k0 = 0.1</code>
 and <code>k0 = 0.5</code> the system tips into the diseased attractor
 with <code>alpha_syn</code> about two orders of magnitude higher. Free
-proteasome <code>pfree</code> stays approximately unchanged at the
-switch – matching the Fig 2(A) / Fig S1(D) description (“Both transient
-(pulse) and permanent (step) changes in <code>k0</code> can trigger a
-switch to a diseased state … having a relatively minor effect (relative
-to panels c and e) on the proteasome levels”).</p>
+proteasome <code>proteasome_unbound</code> stays approximately unchanged
+at the switch – matching the Fig 2(A) / Fig S1(D) description (“Both
+transient (pulse) and permanent (step) changes in
+<code>ksyn_ros_basal</code> can trigger a switch to a diseased state …
+having a relatively minor effect (relative to panels c and e) on the
+proteasome levels”).</p>
 </div>
 <div class="section level3">
 <h3 id="step-input-reproduction-figure-s1d-analogue">Step-input reproduction (Figure S1(D) analogue)<a class="anchor" aria-label="anchor" href="#step-input-reproduction-figure-s1d-analogue"></a>
 </h3>
-<p>The paper’s Fig S1(D) shows a step increase in <code>k0</code> that
-permanently switches the system to the diseased state. We reproduce this
-qualitatively by holding <code>k0</code> at 0.001 for the first 6 months
-(system in healthy attractor), then stepping to 0.5 for the remainder of
-the simulation.</p>
+<p>The paper’s Fig S1(D) shows a step increase in
+<code>ksyn_ros_basal</code> that permanently switches the system to the
+diseased state. We reproduce this qualitatively by holding
+<code>ksyn_ros_basal</code> at 0.001 for the first 6 months (system in
+healthy attractor), then stepping to 0.5 for the remainder of the
+simulation.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Two-segment simulation: pre-step at k0 = 0.001, post-step at k0 = 0.5</span></span>
 <span><span class="va">t_step</span> <span class="op">&lt;-</span> <span class="fl">24</span> <span class="op">*</span> <span class="fl">30</span> <span class="op">*</span> <span class="fl">6</span>   <span class="co"># 6 months = end of pre-step segment (hours)</span></span>
 <span><span class="va">t_end</span>  <span class="op">&lt;-</span> <span class="fl">24</span> <span class="op">*</span> <span class="fl">365</span> <span class="op">*</span> <span class="fl">2</span>  <span class="co"># 2 years total</span></span>
 <span></span>
 <span><span class="va">ev_pre</span>  <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">t_step</span>, by <span class="op">=</span> <span class="fl">24</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">sim_pre</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_combined</span>, <span class="va">ev_pre</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>k0 <span class="op">=</span> <span class="fl">0.001</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">sim_pre</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_combined</span>, <span class="va">ev_pre</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>ksyn_ros_basal <span class="op">=</span> <span class="fl">0.001</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">end_pre</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">sim_pre</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">sim_pre</span><span class="op">)</span><span class="op">)</span>, <span class="op">]</span></span>
 <span></span>
 <span><span class="va">ev_post</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">t_end</span> <span class="op">-</span> <span class="va">t_step</span>, by <span class="op">=</span> <span class="fl">24</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">sim_post</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_combined</span>, <span class="va">ev_post</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>k0 <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>,</span>
+<span><span class="va">sim_post</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_combined</span>, <span class="va">ev_post</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>ksyn_ros_basal <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>,</span>
 <span>                            inits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>alpha_syn <span class="op">=</span> <span class="va">end_pre</span><span class="op">$</span><span class="va">alpha_syn</span>,</span>
 <span>                                      fagg      <span class="op">=</span> <span class="va">end_pre</span><span class="op">$</span><span class="va">fagg</span>,</span>
-<span>                                      pfree     <span class="op">=</span> <span class="va">end_pre</span><span class="op">$</span><span class="va">pfree</span>,</span>
+<span>                                      proteasome_unbound     <span class="op">=</span> <span class="va">end_pre</span><span class="op">$</span><span class="va">proteasome_unbound</span>,</span>
 <span>                                      pcomplex  <span class="op">=</span> <span class="va">end_pre</span><span class="op">$</span><span class="va">pcomplex</span>,</span>
 <span>                                      ros       <span class="op">=</span> <span class="va">end_pre</span><span class="op">$</span><span class="va">ros</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -612,35 +615,37 @@ the simulation.</p>
 analogue)<a class="anchor" aria-label="anchor" href="#proteasome-availability-intervention-figure-2i-s2-analogue"></a>
 </h3>
 <p>The paper’s Fig 2(I) demonstrates that increasing proteasome
-availability (parameter <code>sigma</code>, background proteasome
-production) can raise the switching threshold and lower the
+availability (parameter <code>ksyn_proteasome</code>, background
+proteasome production) can raise the switching threshold and lower the
 diseased-state misfolded alpha-syn level. We reproduce this by scanning
-<code>sigma</code> at fixed elevated <code>k0 = 1.0</code> (well into
-the diseased regime for baseline <code>sigma</code>).</p>
+<code>ksyn_proteasome</code> at fixed elevated <code>k0 = 1.0</code>
+(well into the diseased regime for baseline
+<code>ksyn_proteasome</code>).</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sigma_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.0042</span>, <span class="fl">0.0084</span>, <span class="fl">0.0208</span>, <span class="fl">0.0416</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">int_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">sigma_grid</span>, <span class="kw">function</span><span class="op">(</span><span class="va">sig</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_combined</span>, <span class="va">events_h</span>,</span>
-<span>                       params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>k0 <span class="op">=</span> <span class="fl">1.0</span>, sigma <span class="op">=</span> <span class="va">sig</span><span class="op">)</span><span class="op">)</span></span>
+<span>                       params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>ksyn_ros_basal <span class="op">=</span> <span class="fl">1.0</span>, ksyn_proteasome <span class="op">=</span> <span class="va">sig</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">final</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>sigma <span class="op">=</span> <span class="va">sig</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>ksyn_proteasome <span class="op">=</span> <span class="va">sig</span>,</span>
 <span>             alpha_syn <span class="op">=</span> <span class="va">final</span><span class="op">$</span><span class="va">alpha_syn</span>,</span>
-<span>             pfree     <span class="op">=</span> <span class="va">final</span><span class="op">$</span><span class="va">pfree</span>,</span>
+<span>             proteasome_unbound     <span class="op">=</span> <span class="va">final</span><span class="op">$</span><span class="va">proteasome_unbound</span>,</span>
 <span>             ros       <span class="op">=</span> <span class="va">final</span><span class="op">$</span><span class="va">ros</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">int_df</span></span>
-<span><span class="co">#&gt;    sigma alpha_syn    pfree       ros</span></span>
-<span><span class="co">#&gt; 1 0.0042 7.1405706 1.131279 10.996155</span></span>
-<span><span class="co">#&gt; 2 0.0084 5.6159416 2.000001 10.989957</span></span>
-<span><span class="co">#&gt; 3 0.0208 3.2315064 4.952381 10.909131</span></span>
-<span><span class="co">#&gt; 4 0.0416 0.1832608 9.904762  1.011266</span></span></code></pre></div>
-<p>Increasing <code>sigma</code> from the baseline 0.0042 up to 0.0416
-(about a 10-fold increase) raises the steady-state <code>pfree</code>
-(matching the paper’s inferred <code>[P]_ss = sigma / kP</code> = 10x).
-At the highest sigma the system can exit the diseased attractor entirely
-– the same mechanism the paper’s Fig 2(I) demonstrates.</p>
+<span><span class="co">#&gt;   ksyn_proteasome alpha_syn proteasome_unbound       ros</span></span>
+<span><span class="co">#&gt; 1          0.0042 7.1405706           1.131279 10.996155</span></span>
+<span><span class="co">#&gt; 2          0.0084 5.6159416           2.000001 10.989957</span></span>
+<span><span class="co">#&gt; 3          0.0208 3.2315064           4.952381 10.909131</span></span>
+<span><span class="co">#&gt; 4          0.0416 0.1832608           9.904762  1.011266</span></span></code></pre></div>
+<p>Increasing <code>ksyn_proteasome</code> from the baseline 0.0042 up
+to 0.0416 (about a 10-fold increase) raises the steady-state
+<code>proteasome_unbound</code> (matching the paper’s inferred
+<code>[P]_ss = sigma / kP</code> = 10x). At the highest sigma the system
+can exit the diseased attractor entirely – the same mechanism the
+paper’s Fig 2(I) demonstrates.</p>
 </div>
 </div>
 <div class="section level2">
@@ -653,7 +658,7 @@ At the highest sigma the system can exit the diseased attractor entirely
 (<code>da_cyto</code>) is elevated. Because cytoplasmic DA contributes
 to ROS production via the <code>kDA</code> term (Supinfo2 Eq 7), the
 system is already close to (or in) the diseased attractor at low
-<code>k0</code>.</p>
+<code>ksyn_ros_basal</code>.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod_da</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Menon_2024_parkinsonPathogenesis_DA"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -673,28 +678,28 @@ system is already close to (or in) the diseased attractor at low
 <div class="section level3">
 <h3 id="da-transporter-inhibition-tr3-sweep">DA transporter inhibition (tr3 sweep)<a class="anchor" aria-label="anchor" href="#da-transporter-inhibition-tr3-sweep"></a>
 </h3>
-<p>Reducing <code>tr3</code> (DA transport from extracellular space into
-cytoplasm, the therapeutic target the paper discusses) lowers
-steady-state cytoplasmic DA and raises the switching threshold in
-<code>alpha_syn</code>.</p>
+<p>Reducing <code>k_da_extracellular_da_cyto</code> (DA transport from
+extracellular space into cytoplasm, the therapeutic target the paper
+discusses) lowers steady-state cytoplasmic DA and raises the switching
+threshold in <code>alpha_syn</code>.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># The paper's Fig S8(B) scenario tabulates tr3 = 40000, 20000, 400 h^-1</span></span>
 <span><span class="va">tr3_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">400</span>, <span class="fl">20000</span>, <span class="fl">40000</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">tr3_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">tr3_grid</span>, <span class="kw">function</span><span class="op">(</span><span class="va">tr3v</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_da</span>, <span class="va">events_da</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>tr3 <span class="op">=</span> <span class="va">tr3v</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_da</span>, <span class="va">events_da</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>k_da_extracellular_da_cyto <span class="op">=</span> <span class="va">tr3v</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">final</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>tr3      <span class="op">=</span> <span class="va">tr3v</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>k_da_extracellular_da_cyto      <span class="op">=</span> <span class="va">tr3v</span>,</span>
 <span>             alpha_syn <span class="op">=</span> <span class="va">final</span><span class="op">$</span><span class="va">alpha_syn</span>,</span>
 <span>             ros       <span class="op">=</span> <span class="va">final</span><span class="op">$</span><span class="va">ros</span>,</span>
 <span>             da_cyto   <span class="op">=</span> <span class="va">final</span><span class="op">$</span><span class="va">da_cyto</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">tr3_df</span></span>
-<span><span class="co">#&gt;     tr3   alpha_syn         ros   da_cyto</span></span>
-<span><span class="co">#&gt; 1   400  0.01401091  0.01401120 0.2602163</span></span>
-<span><span class="co">#&gt; 2 20000  0.04060003  0.04066913 0.7928395</span></span>
-<span><span class="co">#&gt; 3 40000 10.12504849 10.12504858 2.5000000</span></span></code></pre></div>
+<span><span class="co">#&gt;   k_da_extracellular_da_cyto   alpha_syn         ros   da_cyto</span></span>
+<span><span class="co">#&gt; 1                        400  0.01401091  0.01401120 0.2602163</span></span>
+<span><span class="co">#&gt; 2                      20000  0.04060003  0.04066913 0.7928395</span></span>
+<span><span class="co">#&gt; 3                      40000 10.12504849 10.12504858 2.5000000</span></span></code></pre></div>
 <p>At <code>tr3 = 400</code> (low-transport / DAT-inhibition scenario)
 the system remains in the low-<code>alpha_syn</code> healthy attractor.
 At <code>tr3 = 40000</code> (baseline high-transport) the system settles
@@ -790,17 +795,18 @@ records this.</p>
 <div class="section level3">
 <h3 id="bifurcation-parameter-default-k0-0-001">Bifurcation-parameter default <code>k0 = 0.001</code><a class="anchor" aria-label="anchor" href="#bifurcation-parameter-default-k0-0-001"></a>
 </h3>
-<p>Neither model file’s <code>k0</code> default is a paper-tabulated
-value. Supinfo3 does not tabulate a specific numeric value of
-<code>k0</code> – instead <code>k0</code> is the bifurcation-input
-parameter that the paper varies continuously along the horizontal axis
-of each Fig 2 / S1 / S3-S7 bifurcation diagram. The
-<code>k0 = 0.001</code> default placed in <code>ini()</code> is chosen
-small enough to hold the system in the healthy attractor at steady state
-(see the “Healthy baseline steady state” chunk above); users interested
-in reproducing the diseased-state trajectories should override
-<code>k0</code> via the <code>params = c(k0 = &lt;value&gt;)</code>
-argument to <code><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxode2::rxSolve()</a></code>.</p>
+<p>Neither model file’s <code>ksyn_ros_basal</code> default is a
+paper-tabulated value. Supinfo3 does not tabulate a specific numeric
+value of <code>ksyn_ros_basal</code> – instead
+<code>ksyn_ros_basal</code> is the bifurcation-input parameter that the
+paper varies continuously along the horizontal axis of each Fig 2 / S1 /
+S3-S7 bifurcation diagram. The <code>k0 = 0.001</code> default placed in
+<code>ini()</code> is chosen small enough to hold the system in the
+healthy attractor at steady state (see the “Healthy baseline steady
+state” chunk above); users interested in reproducing the diseased-state
+trajectories should override <code>ksyn_ros_basal</code> via the
+<code>params = c(k0 = &lt;value&gt;)</code> argument to
+<code><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxode2::rxSolve()</a></code>.</p>
 </div>
 <div class="section level3">
 <h3 id="time-scaling-and-dimensionless-concentrations">Time-scaling and dimensionless concentrations<a class="anchor" aria-label="anchor" href="#time-scaling-and-dimensionless-concentrations"></a>

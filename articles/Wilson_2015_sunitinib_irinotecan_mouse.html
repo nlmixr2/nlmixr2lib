@@ -229,7 +229,7 @@ with combined …”</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lk_growth</code> (lambda)</td>
+<code>lkgrow</code> (lambda)</td>
 <td><code>log(1.34)</code></td>
 <td>Wilson 2015 Table 1: lambda = 1.34 day^-1 (RSE 10%)</td>
 </tr>
@@ -241,29 +241,29 @@ with combined …”</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lbeta_s</code> (beta_S)</td>
+<code>lslope_sunitinib</code> (beta_S)</td>
 <td><code>log(0.0317)</code></td>
 <td>Wilson 2015 Table 1: beta_S = 0.0317 conc.unit^-1 (RSE 0.31%)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lbeta_c</code> (beta_C)</td>
+<code>lkkill_irinotecan</code> (beta_C)</td>
 <td><code>log(0.3847)</code></td>
 <td>Wilson 2015 Table 1: beta_C = 0.3847 conc.unit^-1 (RSE 5%)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lks</code> (k_S)</td>
+<code>lktr_damaged_cells</code> (k_S)</td>
 <td><code>log(0.155)</code></td>
 <td>Wilson 2015 Table 1: k_S = 0.155 (RSE 6%)</td>
 </tr>
 <tr class="even">
-<td><code>d0</code></td>
+<td><code>rbase_tumor</code></td>
 <td><code>fixed(0.29)</code></td>
 <td>Wilson 2015 Table 1: D(t=0) = 0.29 mm (fixed)</td>
 </tr>
 <tr class="odd">
-<td><code>k0</code></td>
+<td><code>rbase_carrying_capacity</code></td>
 <td><code>fixed(7.43)</code></td>
 <td>Wilson 2015 Table 1: K(t=0) = 7.43 mm (fixed)</td>
 </tr>
@@ -281,7 +281,7 @@ with combined …”</td>
 </tr>
 <tr class="even">
 <td>
-<code>alpha_logistic</code> (alpha)</td>
+<code>pow_logistic</code> (alpha)</td>
 <td><code>fixed(0.1)</code></td>
 <td>Wilson 2015 page 723 prose: alpha = 0.1 (fixed; “nearly
 Gompertzian”)</td>
@@ -612,12 +612,12 @@ with vasculature growth).</p>
 <td><code>mm / day</code></td>
 </tr>
 <tr class="even">
-<td><code>(1 - (cycling_cells / carrying_capacity)^alpha_logistic)</code></td>
+<td><code>(1 - (cycling_cells / carrying_capacity)^pow_logistic)</code></td>
 <td>unitless</td>
 <td>unitless</td>
 </tr>
 <tr class="odd">
-<td><code>beta_c * kel_irinotecan * depot_kpd_irinotecan * cycling_cells</code></td>
+<td><code>kkill_irinotecan * kel_irinotecan * depot_kpd_irinotecan * cycling_cells</code></td>
 <td><code>(1/cu) * (1/day) * cu * mm</code></td>
 <td><code>mm / day</code></td>
 </tr>
@@ -632,7 +632,7 @@ with vasculature growth).</p>
 <td><code>mm / day</code></td>
 </tr>
 <tr class="even">
-<td><code>beta_s * kel_sunitinib * depot_kpd_sunitinib * carrying_capacity</code></td>
+<td><code>slope_sunitinib * kel_sunitinib * depot_kpd_sunitinib * carrying_capacity</code></td>
 <td><code>(1/cu) * (1/day) * cu * mm</code></td>
 <td><code>mm / day</code></td>
 </tr>

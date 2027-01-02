@@ -205,8 +205,9 @@ e.g. <code>readModelDb("Sinek_2009_doxorubicin_qsp")()$population</code>.</p>
 </h2>
 <p>For both drugs the extracellular (medium) concentration
 <code>s1</code> (uM) is an imposed input, held constant at
-<code>sv</code> during an exposure window <code>texp</code> and zero
-afterwards (washout). Intracellular amounts are in fmole/cell.</p>
+<code>conc_medium_exposure</code> during an exposure window
+<code>t_exposure_end</code> and zero afterwards (washout). Intracellular
+amounts are in fmole/cell.</p>
 <p><strong>Doxorubicin</strong> (Sinek 2009 Eq. 2, all four
 compartments):</p>
 <pre><code><span><span class="va">uptake</span>          <span class="op">=</span> <span class="va">k12</span> <span class="op">*</span> <span class="op">(</span><span class="va">Vc</span> <span class="op">*</span> <span class="fl">1e-6</span><span class="op">)</span> <span class="op">*</span> <span class="va">s1</span></span>
@@ -238,6 +239,12 @@ the DNA-bound drug-time product <code>x = auc_dnabound</code>
 its source; they are collected here. All values are from Sinek 2009
 Table 1 (doxorubicin and cisplatin columns) unless noted.</p>
 <table class="table">
+<colgroup>
+<col width="25%">
+<col width="30%">
+<col width="25%">
+<col width="18%">
+</colgroup>
 <thead><tr class="header">
 <th>Parameter</th>
 <th>Doxorubicin</th>
@@ -247,35 +254,35 @@ Table 1 (doxorubicin and cisplatin columns) unless noted.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>k12</code> (1/min)</td>
+<code>k_medium_cytosol</code> (1/min)</td>
 <td>5.40</td>
 <td>0.054</td>
 <td>Table 1 ‘Drug uptake’</td>
 </tr>
 <tr class="even">
 <td>
-<code>k21</code> (1/min)</td>
+<code>k_cytosol_medium</code> (1/min)</td>
 <td>5.40</td>
 <td>1.56e-3</td>
 <td>Table 1 ‘Drug efflux’</td>
 </tr>
 <tr class="odd">
 <td>
-<code>k23</code> (1/min)</td>
+<code>k_cytosol_dna_bound</code> (1/min)</td>
 <td>8.02e5</td>
 <td>3.82e-4</td>
 <td>Table 1 ‘Drug-DNA binding’</td>
 </tr>
 <tr class="even">
 <td>
-<code>k32</code> (1/min)</td>
+<code>k_dna_bound_cytosol</code> (1/min)</td>
 <td>1.80e3</td>
 <td>0</td>
 <td>Table 1 ‘Drug-DNA release’</td>
 </tr>
 <tr class="odd">
 <td>
-<code>k3</code> (1/min)</td>
+<code>k_repair_dna_bound</code> (1/min)</td>
 <td>0</td>
 <td>0.015</td>
 <td>Table 1 ‘Drug-DNA repair’</td>
@@ -296,7 +303,7 @@ Table 1 (doxorubicin and cisplatin columns) unless noted.</p>
 </tr>
 <tr class="even">
 <td>
-<code>sm</code> (fmole/cell)</td>
+<code>bmax_dna</code> (fmole/cell)</td>
 <td>1.00</td>
 <td>infinity</td>
 <td>Table 1 ‘Drug-DNA capacity’</td>
@@ -315,13 +322,13 @@ Table 1 (doxorubicin and cisplatin columns) unless noted.</p>
 <td>Table 1 ‘Phenomenological PD parameter’; Eq. 4</td>
 </tr>
 <tr class="odd">
-<td><code>m</code></td>
+<td><code>hill</code></td>
 <td>1.14</td>
 <td>1.58</td>
 <td>Table 1 ‘Phenomenological PD parameter’; Eq. 4</td>
 </tr>
 <tr class="even">
-<td><code>p</code></td>
+<td><code>pow_nutrient</code></td>
 <td>0.4</td>
 <td>0 (N/A)</td>
 <td>Table 1 ‘Nutrient effect parameter’</td>
@@ -378,16 +385,16 @@ consistency.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Solve the monolayer model for a given medium concentration sv over an</span></span>
 <span><span class="co"># exposure of texp minutes followed by washout to tend minutes.</span></span>
-<span><span class="va">solve_mono</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">mod</span>, <span class="va">sv</span>, <span class="va">texp</span> <span class="op">=</span> <span class="fl">120</span>, <span class="va">tend</span> <span class="op">=</span> <span class="fl">1200</span>, <span class="va">nutrient</span> <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">{</span></span>
+<span><span class="va">solve_mono</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">mod</span>, <span class="va">conc_medium_exposure</span>, <span class="va">t_exposure_end</span> <span class="op">=</span> <span class="fl">120</span>, <span class="va">tend</span> <span class="op">=</span> <span class="fl">1200</span>, <span class="va">nutrient</span> <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">tend</span>, by <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">pars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>sv <span class="op">=</span> <span class="va">sv</span>, texp <span class="op">=</span> <span class="va">texp</span><span class="op">)</span></span>
+<span>  <span class="va">pars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>conc_medium_exposure <span class="op">=</span> <span class="va">conc_medium_exposure</span>, t_exposure_end <span class="op">=</span> <span class="va">t_exposure_end</span><span class="op">)</span></span>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">nutrient</span><span class="op">)</span><span class="op">)</span> <span class="va">pars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">pars</span>, nutrient <span class="op">=</span> <span class="va">nutrient</span><span class="op">)</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">ev</span>, params <span class="op">=</span> <span class="va">pars</span>, atol <span class="op">=</span> <span class="fl">1e-12</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
-<span><span class="va">final_E</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">mod</span>, <span class="va">sv</span>, <span class="va">...</span><span class="op">)</span> <span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu">solve_mono</span><span class="op">(</span><span class="va">mod</span>, <span class="va">sv</span>, <span class="va">...</span><span class="op">)</span><span class="op">$</span><span class="va">E</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">final_E</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">mod</span>, <span class="va">conc_medium_exposure</span>, <span class="va">...</span><span class="op">)</span> <span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu">solve_mono</span><span class="op">(</span><span class="va">mod</span>, <span class="va">conc_medium_exposure</span>, <span class="va">...</span><span class="op">)</span><span class="op">$</span><span class="va">E</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="co"># Medium concentration giving 50% cell inhibition under the 2 h + 18 h protocol.</span></span>
 <span><span class="va">ic50_mono</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">mod</span>, <span class="va">interval</span>, <span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/uniroot.html" class="external-link">uniroot</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">sv</span><span class="op">)</span> <span class="fu">final_E</span><span class="op">(</span><span class="va">mod</span>, <span class="va">sv</span>, <span class="va">...</span><span class="op">)</span> <span class="op">-</span> <span class="fl">0.5</span>, <span class="va">interval</span><span class="op">)</span><span class="op">$</span><span class="va">root</span></span>
+<span>  <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/uniroot.html" class="external-link">uniroot</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">conc_medium_exposure</span><span class="op">)</span> <span class="fu">final_E</span><span class="op">(</span><span class="va">mod</span>, <span class="va">conc_medium_exposure</span>, <span class="va">...</span><span class="op">)</span> <span class="op">-</span> <span class="fl">0.5</span>, <span class="va">interval</span><span class="op">)</span><span class="op">$</span><span class="va">root</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="monolayer-ic50-table-2">1. Monolayer IC50 (Table 2)<a class="anchor" aria-label="anchor" href="#monolayer-ic50-table-2"></a>
@@ -440,8 +447,8 @@ deterministic targets (Sinek 2009 Table 2: doxorubicin
 </table>
 <p>Cisplatin matches to well under 1%. Doxorubicin is within ~10%; the
 residual reflects rounding of the published <code>A</code>,
-<code>m</code> and the exact monolayer exposure schedule (the paper does
-not state it to the minute). Both are structural matches – a
+<code>hill</code> and the exact monolayer exposure schedule (the paper
+does not state it to the minute). Both are structural matches – a
 mis-transcribed rate constant or the wrong uptake unit factor would move
 these by orders of magnitude, not a few percent.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
@@ -459,8 +466,8 @@ lysosomally sequestered drug (Hurwitz 1997; ratio <code>k24/k42</code>
 only). Solving at a trace, non-saturating concentration under constant
 medium reproduces this.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">solve_mono</span><span class="op">(</span><span class="va">dox</span>, sv <span class="op">=</span> <span class="fl">1e-6</span>, texp <span class="op">=</span> <span class="fl">1e6</span>, tend <span class="op">=</span> <span class="fl">2000</span>, nutrient <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">ratio</span> <span class="op">&lt;-</span> <span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">dnabound</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">/</span> <span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">lysosome</span>, <span class="fl">1</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">solve_mono</span><span class="op">(</span><span class="va">dox</span>, conc_medium_exposure <span class="op">=</span> <span class="fl">1e-6</span>, t_exposure_end <span class="op">=</span> <span class="fl">1e6</span>, tend <span class="op">=</span> <span class="fl">2000</span>, nutrient <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">ratio</span> <span class="op">&lt;-</span> <span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">dna_bound</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">/</span> <span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">lysosome</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"DNA-bound : lysosomal ratio at equilibrium = %.2f (target ~3)\n"</span>, <span class="va">ratio</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; DNA-bound : lysosomal ratio at equilibrium = 3.12 (target ~3)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ratio</span> <span class="op">-</span> <span class="fl">3</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.5</span><span class="op">)</span></span></code></pre></div>
@@ -472,8 +479,8 @@ medium reproduces this.</p>
 closed form <code>x50 = (1/A)^(1/m)</code>. Evaluating <code>E</code> at
 <code>x = x50</code> must return exactly 0.5.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">x50</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">A</span>, <span class="va">m</span><span class="op">)</span> <span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">A</span><span class="op">)</span><span class="op">^</span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">m</span><span class="op">)</span></span>
-<span><span class="va">Edet</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">A</span>, <span class="va">m</span>, <span class="va">x</span>, <span class="va">N</span> <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="va">N</span> <span class="op">*</span> <span class="va">A</span> <span class="op">*</span> <span class="va">x</span><span class="op">^</span><span class="va">m</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">A</span> <span class="op">*</span> <span class="va">x</span><span class="op">^</span><span class="va">m</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">x50</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">A</span>, <span class="va">hill</span><span class="op">)</span> <span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">A</span><span class="op">)</span><span class="op">^</span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">hill</span><span class="op">)</span></span>
+<span><span class="va">Edet</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">A</span>, <span class="va">hill</span>, <span class="va">x</span>, <span class="va">N</span> <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="va">N</span> <span class="op">*</span> <span class="va">A</span> <span class="op">*</span> <span class="va">x</span><span class="op">^</span><span class="va">hill</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">A</span> <span class="op">*</span> <span class="va">x</span><span class="op">^</span><span class="va">hill</span><span class="op">)</span></span>
 <span><span class="va">x50_dox</span> <span class="op">&lt;-</span> <span class="fu">x50</span><span class="op">(</span><span class="fl">0.188</span>, <span class="fl">1.14</span><span class="op">)</span></span>
 <span><span class="va">x50_cis</span> <span class="op">&lt;-</span> <span class="fu">x50</span><span class="op">(</span><span class="fl">7.75</span>, <span class="fl">1.58</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"x50 dox = %.3f fmole*min, x50 cis = %.3f fmole*min\n"</span>, <span class="va">x50_dox</span>, <span class="va">x50_cis</span><span class="op">)</span><span class="op">)</span></span>
@@ -490,10 +497,10 @@ closed form <code>x50 = (1/A)^(1/m)</code>. Evaluating <code>E</code> at
 For cisplatin the DNA-bound adduct balances binding against repair, so
 at steady state <code>k23 * cytosol = k3 * dnabound</code>.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">sc</span> <span class="op">&lt;-</span> <span class="fu">solve_mono</span><span class="op">(</span><span class="va">cis</span>, sv <span class="op">=</span> <span class="fl">7.05</span>, texp <span class="op">=</span> <span class="fl">1e6</span>, tend <span class="op">=</span> <span class="fl">5000</span><span class="op">)</span></span>
-<span><span class="va">k23</span> <span class="op">&lt;-</span> <span class="fl">3.82e-4</span>; <span class="va">k3</span> <span class="op">&lt;-</span> <span class="fl">0.015</span></span>
-<span><span class="va">flux_in</span> <span class="op">&lt;-</span> <span class="va">k23</span> <span class="op">*</span> <span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">sc</span><span class="op">$</span><span class="va">cytosol</span>, <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">flux_out</span> <span class="op">&lt;-</span> <span class="va">k3</span> <span class="op">*</span> <span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">sc</span><span class="op">$</span><span class="va">dnabound</span>, <span class="fl">1</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">sc</span> <span class="op">&lt;-</span> <span class="fu">solve_mono</span><span class="op">(</span><span class="va">cis</span>, conc_medium_exposure <span class="op">=</span> <span class="fl">7.05</span>, t_exposure_end <span class="op">=</span> <span class="fl">1e6</span>, tend <span class="op">=</span> <span class="fl">5000</span><span class="op">)</span></span>
+<span><span class="va">k_cytosol_dna_bound</span> <span class="op">&lt;-</span> <span class="fl">3.82e-4</span>; <span class="va">k_repair_dna_bound</span> <span class="op">&lt;-</span> <span class="fl">0.015</span></span>
+<span><span class="va">flux_in</span> <span class="op">&lt;-</span> <span class="va">k_cytosol_dna_bound</span> <span class="op">*</span> <span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">sc</span><span class="op">$</span><span class="va">cytosol</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">flux_out</span> <span class="op">&lt;-</span> <span class="va">k_repair_dna_bound</span> <span class="op">*</span> <span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">sc</span><span class="op">$</span><span class="va">dna_bound</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"cisplatin DNA-adduct steady-state fluxes: in = %.4e, out = %.4e\n"</span>,</span>
 <span>  <span class="va">flux_in</span>, <span class="va">flux_out</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; cisplatin DNA-adduct steady-state fluxes: in = 3.8938e-05, out = 3.8938e-05</span></span>
@@ -512,13 +519,13 @@ once the medium is removed. This retention is the mechanism the paper
 invokes to explain doxorubicin’s clinical performance despite poor
 penetration (Discussion).</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">td</span> <span class="op">&lt;-</span> <span class="fu">solve_mono</span><span class="op">(</span><span class="va">dox</span>, sv <span class="op">=</span> <span class="fl">0.175</span>, texp <span class="op">=</span> <span class="fl">120</span>, tend <span class="op">=</span> <span class="fl">1200</span>, nutrient <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">tc</span> <span class="op">&lt;-</span> <span class="fu">solve_mono</span><span class="op">(</span><span class="va">cis</span>, sv <span class="op">=</span> <span class="fl">7.05</span>, texp <span class="op">=</span> <span class="fl">120</span>, tend <span class="op">=</span> <span class="fl">1200</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">td</span> <span class="op">&lt;-</span> <span class="fu">solve_mono</span><span class="op">(</span><span class="va">dox</span>, conc_medium_exposure <span class="op">=</span> <span class="fl">0.175</span>, t_exposure_end <span class="op">=</span> <span class="fl">120</span>, tend <span class="op">=</span> <span class="fl">1200</span>, nutrient <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">tc</span> <span class="op">&lt;-</span> <span class="fu">solve_mono</span><span class="op">(</span><span class="va">cis</span>, conc_medium_exposure <span class="op">=</span> <span class="fl">7.05</span>, t_exposure_end <span class="op">=</span> <span class="fl">120</span>, tend <span class="op">=</span> <span class="fl">1200</span><span class="op">)</span></span>
 <span><span class="va">tc_long</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>time <span class="op">=</span> <span class="va">td</span><span class="op">$</span><span class="va">time</span>, Drug <span class="op">=</span> <span class="st">"Doxorubicin"</span>,</span>
-<span>    Cytosolic <span class="op">=</span> <span class="va">td</span><span class="op">$</span><span class="va">cytosol</span>, `DNA-bound` <span class="op">=</span> <span class="va">td</span><span class="op">$</span><span class="va">dnabound</span>, check.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
+<span>    Cytosolic <span class="op">=</span> <span class="va">td</span><span class="op">$</span><span class="va">cytosol</span>, `DNA-bound` <span class="op">=</span> <span class="va">td</span><span class="op">$</span><span class="va">dna_bound</span>, check.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>time <span class="op">=</span> <span class="va">tc</span><span class="op">$</span><span class="va">time</span>, Drug <span class="op">=</span> <span class="st">"Cisplatin"</span>,</span>
-<span>    Cytosolic <span class="op">=</span> <span class="va">tc</span><span class="op">$</span><span class="va">cytosol</span>, `DNA-bound` <span class="op">=</span> <span class="va">tc</span><span class="op">$</span><span class="va">dnabound</span>, check.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>    Cytosolic <span class="op">=</span> <span class="va">tc</span><span class="op">$</span><span class="va">cytosol</span>, `DNA-bound` <span class="op">=</span> <span class="va">tc</span><span class="op">$</span><span class="va">dna_bound</span>, check.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cytosolic"</span>, <span class="st">"DNA-bound"</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"Compartment"</span>,</span>
 <span>    values_to <span class="op">=</span> <span class="st">"amount"</span><span class="op">)</span></span>
@@ -608,14 +615,15 @@ DNA-bound
 printed <code>10^6</code> exponent is treated as a typographic/sign
 artifact in the published equation.</li>
 <li>
-<strong>Exposure as model input.</strong> <code>sv</code> (medium
-concentration), <code>texp</code> (exposure duration) and, for
-doxorubicin, <code>nutrient</code> (<code>n</code>) are imposed
-experimental conditions encoded as overridable <code>ini()</code>
-parameters rather than dosing events, because the monolayer model holds
-the extracellular concentration constant rather than letting it deplete.
-Override them per simulation via <code>rxSolve(params = ...)</code>.
-Defaults reproduce the monolayer IC50 reference.</li>
+<strong>Exposure as model input.</strong>
+<code>conc_medium_exposure</code> (medium concentration),
+<code>t_exposure_end</code> (exposure duration) and, for doxorubicin,
+<code>nutrient</code> (<code>n</code>) are imposed experimental
+conditions encoded as overridable <code>ini()</code> parameters rather
+than dosing events, because the monolayer model holds the extracellular
+concentration constant rather than letting it deplete. Override them per
+simulation via <code>rxSolve(params = ...)</code>. Defaults reproduce
+the monolayer IC50 reference.</li>
 <li>
 <strong>All parameters fixed.</strong> This is a deterministic
 mechanistic model with no inter-individual variability and no residual
@@ -623,12 +631,12 @@ error; every parameter is a calibrated constant (<code>fixed()</code>),
 consistent with the paper’s use of a single prototypical cell.</li>
 <li>
 <strong>Rate-constant naming.</strong> The membrane rate constants
-keep the paper’s symbols <code>k12</code> / <code>k21</code> rather than
-the log-transformed PK convention (<code>lcl</code> etc.);
-<code><a href="../reference/checkModelConventions.html">checkModelConventions()</a></code> emits a log-transform suggestion
-for them. These are fixed mechanistic rate constants, not estimated PK
-parameters, so the paper’s notation is retained (per the
-mechanistic-model naming guidance).</li>
+keep the paper’s symbols <code>k_medium_cytosol</code> /
+<code>k_cytosol_medium</code> rather than the log-transformed PK
+convention (<code>lcl</code> etc.); <code><a href="../reference/checkModelConventions.html">checkModelConventions()</a></code>
+emits a log-transform suggestion for them. These are fixed mechanistic
+rate constants, not estimated PK parameters, so the paper’s notation is
+retained (per the mechanistic-model naming guidance).</li>
 <li>
 <strong>Cisplatin k23.</strong> Printed in Table 1 as “3.82E-4”
 (with a stray closing parenthesis, an OCR artifact); the surrounding
@@ -636,7 +644,7 @@ text derives the refined range 5.19e-4 to 3.65e-3 min^-1 and the final
 fitted value, consistent with 3.82e-4.</li>
 <li>
 <strong>PD exposure schedule.</strong> The pharmacodynamic
-parameters <code>A</code>, <code>m</code> were fit by the authors (in
+parameters <code>A</code>, <code>hill</code> were fit by the authors (in
 Excel) to Levasseur 1998 A2780 survival data with ~24 h washout; the
 monolayer IC50 reference here uses the paper’s 2 h + 18 h in-silico
 protocol. Doxorubicin’s result is insensitive to the washout length (it

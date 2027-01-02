@@ -169,9 +169,10 @@ systems pharmacology (QSP) model of within-host SARS-CoV-2 infection
 coupled to innate (cytokines and natural killer cells) and adaptive
 (cytotoxic T lymphocytes, B lymphocytes, and antibodies with a Heaviside
 activation delay) immune responses. Antiviral drugs enter via fractional
-inhibition of healthy-cell infection (<code>eps1</code>) and viral
-production from infected cells (<code>eps2</code>), while vaccination
-removes the antibody activation delay (<code>tau_ab = 0</code>).</p>
+inhibition of healthy-cell infection (<code>efficacy_infection</code>)
+and viral production from infected cells
+(<code>efficacy_production</code>), while vaccination removes the
+antibody activation delay (<code>tdelay_antibody = 0</code>).</p>
 </div>
 <div class="section level2">
 <h2 id="population-and-biological-context">Population and biological context<a class="anchor" aria-label="anchor" href="#population-and-biological-context"></a>
@@ -305,7 +306,7 @@ condition, and unit check for audit.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lbeta</code>
+<code>lkinfect</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>,
 est.)</td>
 <td><code>1.7505e-6</code></td>
@@ -315,7 +316,7 @@ est.)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lk1</code>
+<code>lprod_virus</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mn>1</mn></msub><annotation encoding="application/x-tex">k_1</annotation></semantics></math>,
 est.)</td>
 <td><code>379</code></td>
@@ -325,7 +326,7 @@ est.)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lp2</code>
+<code>lk_neutralization_cytokine</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mn>2</mn></msub><annotation encoding="application/x-tex">p_2</annotation></semantics></math>,
 est.)</td>
 <td><code>0.2805</code></td>
@@ -335,7 +336,7 @@ est.)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lp3</code>
+<code>lk_neutralization_antibody</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mn>3</mn></msub><annotation encoding="application/x-tex">p_3</annotation></semantics></math>,
 est.)</td>
 <td><code>0.0316</code></td>
@@ -345,7 +346,7 @@ est.)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lmu3</code>
+<code>lkel_virus</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mn>3</mn></msub><annotation encoding="application/x-tex">\mu_3</annotation></semantics></math>,
 est.)</td>
 <td><code>0.8108</code></td>
@@ -355,7 +356,7 @@ est.)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lpi_h</code>
+<code>lkprod_target</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Π</mi><annotation encoding="application/x-tex">\Pi</annotation></semantics></math>)</td>
 <td><code>4e3</code></td>
 <td><code>4e3</code></td>
@@ -364,7 +365,7 @@ est.)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lgamma_v</code>
+<code>lslope_inhibition_virus</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math>)</td>
 <td><code>0.5</code></td>
 <td><code>0.5</code></td>
@@ -373,7 +374,7 @@ est.)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lp1</code>
+<code>lkkill_tcell</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mn>1</mn></msub><annotation encoding="application/x-tex">p_1</annotation></semantics></math>)</td>
 <td><code>0.001</code></td>
 <td><code>0.001</code></td>
@@ -382,7 +383,7 @@ est.)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lp4</code>
+<code>lkdeg_antibody_virus</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mn>4</mn></msub><annotation encoding="application/x-tex">p_4</annotation></semantics></math>)</td>
 <td><code>3e-7</code></td>
 <td><code>3e-7</code></td>
@@ -391,7 +392,7 @@ est.)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lp5</code>
+<code>lkkill_nkcell</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mn>5</mn></msub><annotation encoding="application/x-tex">p_5</annotation></semantics></math>)</td>
 <td><code>5.74e-4</code></td>
 <td><code>5.74e-4</code></td>
@@ -400,7 +401,7 @@ est.)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lk2</code>
+<code>lkprod_cytokine</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mn>2</mn></msub><annotation encoding="application/x-tex">k_2</annotation></semantics></math>)</td>
 <td><code>5</code></td>
 <td><code>5</code></td>
@@ -410,7 +411,7 @@ est.)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lr_nk</code>
+<code>lkprod_nkcell</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>)</td>
 <td><code>0.52</code></td>
 <td><code>0.52</code></td>
@@ -419,7 +420,7 @@ est.)</td>
 </tr>
 <tr class="even">
 <td>
-<code>llam1</code>
+<code>lkgrow_tcell</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\lambda_1</annotation></semantics></math>)</td>
 <td><code>0.1</code></td>
 <td><code>0.1</code></td>
@@ -428,7 +429,7 @@ est.)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>llam2</code>
+<code>lkgrow_bcell</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\lambda_2</annotation></semantics></math>)</td>
 <td><code>0.01</code></td>
 <td><code>0.01</code></td>
@@ -447,7 +448,7 @@ est.)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lmu1</code>
+<code>lkdeath_target</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\mu_1</annotation></semantics></math>)</td>
 <td><code>0.14</code></td>
 <td><code>0.14</code></td>
@@ -456,7 +457,7 @@ est.)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lmu2</code>
+<code>lkdeath_infected</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\mu_2</annotation></semantics></math>)</td>
 <td><code>0.65</code></td>
 <td><code>0.65</code></td>
@@ -466,7 +467,7 @@ est.)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lmu4</code>
+<code>lkdeg_cytokine</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mn>4</mn></msub><annotation encoding="application/x-tex">\mu_4</annotation></semantics></math>)</td>
 <td><code>0.7</code></td>
 <td><code>0.7</code></td>
@@ -475,7 +476,7 @@ est.)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lmu5</code>
+<code>lkdeath_nkcell</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mn>5</mn></msub><annotation encoding="application/x-tex">\mu_5</annotation></semantics></math>)</td>
 <td><code>0.07</code></td>
 <td><code>0.07</code></td>
@@ -484,7 +485,7 @@ est.)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lmu6</code>
+<code>lkdeath_tcell</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mn>6</mn></msub><annotation encoding="application/x-tex">\mu_6</annotation></semantics></math>)</td>
 <td><code>1</code></td>
 <td><code>1</code></td>
@@ -493,7 +494,7 @@ est.)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lmu7</code>
+<code>lkdeath_bcell</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mn>7</mn></msub><annotation encoding="application/x-tex">\mu_7</annotation></semantics></math>)</td>
 <td><code>0.2</code></td>
 <td><code>0.2</code></td>
@@ -502,7 +503,7 @@ est.)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lmu8</code>
+<code>lkdeg_antibody</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mn>8</mn></msub><annotation encoding="application/x-tex">\mu_8</annotation></semantics></math>)</td>
 <td><code>0.07</code></td>
 <td><code>0.07</code></td>
@@ -511,7 +512,7 @@ est.)</td>
 </tr>
 <tr class="even">
 <td>
-<code>tau_ab</code>
+<code>tdelay_antibody</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>)</td>
 <td><code>7</code></td>
 <td><code>7</code></td>
@@ -521,7 +522,7 @@ est.)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>eps1</code>, <code>eps2</code>
+<code>efficacy_infection</code>, <code>efficacy_production</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ϵ</mi><mn>1</mn></msub><mo>,</mo><msub><mi>ϵ</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\epsilon_1, \epsilon_2</annotation></semantics></math>)</td>
 <td>
 <code>0</code>, <code>0</code>
@@ -589,7 +590,7 @@ in Table 1:</p>
 <tr class="odd">
 <td>
 <code>target</code> (cells/mL)</td>
-<td><code>pi_h</code></td>
+<td><code>kprod_target</code></td>
 <td><code>cells/mL/day</code></td>
 <td>Yes</td>
 </tr>
@@ -642,8 +643,8 @@ in Table 1:</p>
 <code>1 * [copies/(cell*day)] * [cells/mL]</code> =
 <code>copies/mL/day</code>
 </td>
-<td>Yes (Table 1 writes <code>k1</code> as <code>day^-1</code>, folding
-copies/cell into the rate)</td>
+<td>Yes (Table 1 writes <code>prod_virus</code> as <code>day^-1</code>,
+folding copies/cell into the rate)</td>
 </tr>
 <tr class="odd">
 <td>
@@ -697,7 +698,7 @@ copies/cell into the rate)</td>
 <td>
 <code>nkcell</code> (cells/mL)</td>
 <td>
-<code>r_nk * cytokine</code>, <code>mu5 * nkcell</code>
+<code>kprod_nkcell * cytokine</code>, <code>mu5 * nkcell</code>
 </td>
 <td>
 <code>[1/day] * [cells/mL]</code> = <code>cells/mL/day</code>
@@ -870,17 +871,17 @@ cancel symbolically and numerically.</li>
 <span><span class="co"># 3. Theorem 1: local stability of E0 when R0 &lt; 1 (beta = 2e-8, k1 = 500, mu3 = 0.9 =&gt; R0 = 0.488)</span></span>
 <span><span class="va">mod_subcrit</span> <span class="op">&lt;-</span> <span class="va">mod_a</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ini</span><span class="op">(</span></span>
-<span>    lbeta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2e-8</span><span class="op">)</span>,</span>
-<span>    lk1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">500</span><span class="op">)</span>,</span>
-<span>    lmu3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.9</span><span class="op">)</span>,</span>
-<span>    lp2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.001</span><span class="op">)</span>,</span>
-<span>    lp3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.05</span><span class="op">)</span></span>
+<span>    lkinfect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2e-8</span><span class="op">)</span>,</span>
+<span>    lprod_virus <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">500</span><span class="op">)</span>,</span>
+<span>    lkel_virus <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.9</span><span class="op">)</span>,</span>
+<span>    lk_neutralization_cytokine <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.001</span><span class="op">)</span>,</span>
+<span>    lk_neutralization_antibody <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.05</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-17.7275335633924`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lk1` to `6.21460809842219`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lmu3` to `-0.105360515657826`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lp2` to `-6.90775527898214`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lp3` to `-2.99573227355399`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkinfect` to `-17.7275335633924`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lprod_virus` to `6.21460809842219`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkel_virus` to `-0.105360515657826`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lk_neutralization_cytokine` to `-6.90775527898214`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lk_neutralization_antibody` to `-2.99573227355399`</span></span>
 <span><span class="va">sim_subcrit</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_subcrit</span>, <span class="va">ev_ss</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
@@ -890,12 +891,12 @@ cancel symbolically and numerically.</li>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 4. Symbolic and numerical flux balance at E0 and immune-free persistence E1</span></span>
-<span><span class="va">pi_h</span> <span class="op">&lt;-</span> <span class="fl">4e3</span>; <span class="va">mu1</span> <span class="op">&lt;-</span> <span class="fl">0.14</span>; <span class="va">mu2</span> <span class="op">&lt;-</span> <span class="fl">0.65</span>; <span class="va">mu3_a</span> <span class="op">&lt;-</span> <span class="fl">0.8108</span></span>
+<span><span class="va">kprod_target</span> <span class="op">&lt;-</span> <span class="fl">4e3</span>; <span class="va">kdeath_target</span> <span class="op">&lt;-</span> <span class="fl">0.14</span>; <span class="va">kdeath_infected</span> <span class="op">&lt;-</span> <span class="fl">0.65</span>; <span class="va">mu3_a</span> <span class="op">&lt;-</span> <span class="fl">0.8108</span></span>
 <span><span class="va">beta_a</span> <span class="op">&lt;-</span> <span class="fl">1.7505e-6</span>; <span class="va">k1_a</span> <span class="op">&lt;-</span> <span class="fl">379</span></span>
-<span><span class="va">r0_a</span> <span class="op">&lt;-</span> <span class="va">pi_h</span> <span class="op">*</span> <span class="va">beta_a</span> <span class="op">*</span> <span class="va">k1_a</span> <span class="op">/</span> <span class="op">(</span><span class="va">mu1</span> <span class="op">*</span> <span class="va">mu2</span> <span class="op">*</span> <span class="va">mu3_a</span><span class="op">)</span></span>
-<span><span class="va">h1</span> <span class="op">&lt;-</span> <span class="va">pi_h</span> <span class="op">/</span> <span class="op">(</span><span class="va">mu1</span> <span class="op">*</span> <span class="va">r0_a</span><span class="op">)</span></span>
-<span><span class="va">i1</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">mu1</span> <span class="op">*</span> <span class="va">mu3_a</span> <span class="op">/</span> <span class="op">(</span><span class="va">beta_a</span> <span class="op">*</span> <span class="va">k1_a</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="va">r0_a</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">v1</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">mu1</span> <span class="op">/</span> <span class="va">beta_a</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="va">r0_a</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">r0_a</span> <span class="op">&lt;-</span> <span class="va">kprod_target</span> <span class="op">*</span> <span class="va">beta_a</span> <span class="op">*</span> <span class="va">k1_a</span> <span class="op">/</span> <span class="op">(</span><span class="va">kdeath_target</span> <span class="op">*</span> <span class="va">kdeath_infected</span> <span class="op">*</span> <span class="va">mu3_a</span><span class="op">)</span></span>
+<span><span class="va">h1</span> <span class="op">&lt;-</span> <span class="va">kprod_target</span> <span class="op">/</span> <span class="op">(</span><span class="va">kdeath_target</span> <span class="op">*</span> <span class="va">r0_a</span><span class="op">)</span></span>
+<span><span class="va">i1</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">kdeath_target</span> <span class="op">*</span> <span class="va">mu3_a</span> <span class="op">/</span> <span class="op">(</span><span class="va">beta_a</span> <span class="op">*</span> <span class="va">k1_a</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="va">r0_a</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">v1</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">kdeath_target</span> <span class="op">/</span> <span class="va">beta_a</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="va">r0_a</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">flux_tbl</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  check <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -905,9 +906,9 @@ cancel symbolically and numerically.</li>
 <span>    <span class="st">"E1 V flux (k1*I1 - mu3*V1)"</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  residual <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    <span class="va">pi_h</span> <span class="op">-</span> <span class="va">mu1</span> <span class="op">*</span> <span class="va">h_star</span>,</span>
-<span>    <span class="va">pi_h</span> <span class="op">-</span> <span class="va">beta_a</span> <span class="op">*</span> <span class="va">h1</span> <span class="op">*</span> <span class="va">v1</span> <span class="op">-</span> <span class="va">mu1</span> <span class="op">*</span> <span class="va">h1</span>,</span>
-<span>    <span class="va">beta_a</span> <span class="op">*</span> <span class="va">h1</span> <span class="op">*</span> <span class="va">v1</span> <span class="op">-</span> <span class="va">mu2</span> <span class="op">*</span> <span class="va">i1</span>,</span>
+<span>    <span class="va">kprod_target</span> <span class="op">-</span> <span class="va">kdeath_target</span> <span class="op">*</span> <span class="va">h_star</span>,</span>
+<span>    <span class="va">kprod_target</span> <span class="op">-</span> <span class="va">beta_a</span> <span class="op">*</span> <span class="va">h1</span> <span class="op">*</span> <span class="va">v1</span> <span class="op">-</span> <span class="va">kdeath_target</span> <span class="op">*</span> <span class="va">h1</span>,</span>
+<span>    <span class="va">beta_a</span> <span class="op">*</span> <span class="va">h1</span> <span class="op">*</span> <span class="va">v1</span> <span class="op">-</span> <span class="va">kdeath_infected</span> <span class="op">*</span> <span class="va">i1</span>,</span>
 <span>    <span class="va">k1_a</span> <span class="op">*</span> <span class="va">i1</span> <span class="op">-</span> <span class="va">mu3_a</span> <span class="op">*</span> <span class="va">v1</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
@@ -1048,43 +1049,43 @@ and to a positive endemic level once
 <span></span>
 <span><span class="va">bif_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">beta_grid</span>, <span class="kw">function</span><span class="op">(</span><span class="va">b</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
-<span>    <span class="va">mod_subcrit</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>lbeta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">b</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    <span class="va">mod_subcrit</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>lkinfect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">b</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    <span class="va">ev_bif</span>,</span>
 <span>    rtol <span class="op">=</span> <span class="fl">1e-8</span>,</span>
 <span>    atol <span class="op">=</span> <span class="fl">1e-10</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>beta <span class="op">=</span> <span class="va">b</span>, R0 <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">R0</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span><span class="op">]</span>, V_asymp <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">virus</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>kinfect <span class="op">=</span> <span class="va">b</span>, R0 <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">R0</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span><span class="op">]</span>, V_asymp <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">virus</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-20.7232658369464`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-19.2385314030133`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-18.6656116494515`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-18.3036642855662`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-18.0384724980085`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-17.8290699826118`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-17.6560151481454`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-17.5085365280401`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-17.3800385574805`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-17.2661879968898`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-17.1639846337102`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-17.0712650132178`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-16.9864175739454`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-16.9082095550476`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-16.8356768568555`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-16.7680512329355`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-16.7047105888077`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-16.6451441102312`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-16.5889272090495`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-16.5357031458922`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-16.4851693021179`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-16.4370667572716`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-16.3911722606762`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-16.3472919661039`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-16.305256484393`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-16.2649169347129`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-16.2261417619383`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-16.1888141484127`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-16.1528298916728`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-16.1180956509583`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkinfect` to `-20.7232658369464`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkinfect` to `-19.2385314030133`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkinfect` to `-18.6656116494515`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkinfect` to `-18.3036642855662`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkinfect` to `-18.0384724980085`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkinfect` to `-17.8290699826118`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkinfect` to `-17.6560151481454`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkinfect` to `-17.5085365280401`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkinfect` to `-17.3800385574805`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkinfect` to `-17.2661879968898`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkinfect` to `-17.1639846337102`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkinfect` to `-17.0712650132178`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkinfect` to `-16.9864175739454`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkinfect` to `-16.9082095550476`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkinfect` to `-16.8356768568555`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkinfect` to `-16.7680512329355`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkinfect` to `-16.7047105888077`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkinfect` to `-16.6451441102312`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkinfect` to `-16.5889272090495`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkinfect` to `-16.5357031458922`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkinfect` to `-16.4851693021179`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkinfect` to `-16.4370667572716`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkinfect` to `-16.3911722606762`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkinfect` to `-16.3472919661039`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkinfect` to `-16.305256484393`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkinfect` to `-16.2649169347129`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkinfect` to `-16.2261417619383`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkinfect` to `-16.1888141484127`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkinfect` to `-16.1528298916728`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkinfect` to `-16.1180956509583`</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">bif_df</span><span class="op">$</span><span class="va">V_asymp</span><span class="op">[</span><span class="va">bif_df</span><span class="op">$</span><span class="va">R0</span> <span class="op">&lt;</span> <span class="fl">0.9</span><span class="op">]</span> <span class="op">&lt;</span> <span class="fl">1</span><span class="op">)</span>,</span>
@@ -1265,17 +1266,17 @@ or block viral production
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod_avg</span> <span class="op">&lt;-</span> <span class="va">mod_a</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ini</span><span class="op">(</span></span>
-<span>    lbeta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="op">(</span><span class="fl">1.7505e-6</span> <span class="op">+</span> <span class="fl">5.561e-7</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span>,</span>
-<span>    lk1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="op">(</span><span class="fl">379</span> <span class="op">+</span> <span class="fl">128</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span>,</span>
-<span>    lp2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="op">(</span><span class="fl">0.2805</span> <span class="op">+</span> <span class="fl">0.9403</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span>,</span>
-<span>    lp3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="op">(</span><span class="fl">0.0316</span> <span class="op">+</span> <span class="fl">0.0057</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span>,</span>
-<span>    lmu3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="op">(</span><span class="fl">0.8108</span> <span class="op">+</span> <span class="fl">0.99</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span></span>
+<span>    lkinfect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="op">(</span><span class="fl">1.7505e-6</span> <span class="op">+</span> <span class="fl">5.561e-7</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span>,</span>
+<span>    lprod_virus <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="op">(</span><span class="fl">379</span> <span class="op">+</span> <span class="fl">128</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span>,</span>
+<span>    lk_neutralization_cytokine <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="op">(</span><span class="fl">0.2805</span> <span class="op">+</span> <span class="fl">0.9403</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span>,</span>
+<span>    lk_neutralization_antibody <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="op">(</span><span class="fl">0.0316</span> <span class="op">+</span> <span class="fl">0.0057</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span>,</span>
+<span>    lkel_virus <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="op">(</span><span class="fl">0.8108</span> <span class="op">+</span> <span class="fl">0.99</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-13.6728831597145`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lk1` to `5.53536382303124`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lp2` to `-0.49364079901189`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lp3` to `-3.98190913289231`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lmu3` to `-0.10491616994956`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkinfect` to `-13.6728831597145`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lprod_virus` to `5.53536382303124`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lk_neutralization_cytokine` to `-0.49364079901189`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lk_neutralization_antibody` to `-3.98190913289231`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkel_virus` to `-0.10491616994956`</span></span>
 <span></span>
 <span><span class="va">ev_tx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="fl">1L</span>,</span>
@@ -1288,36 +1289,36 @@ or block viral production
 <span><span class="va">eff_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.3</span>, <span class="fl">0.5</span>, <span class="fl">0.7</span>, <span class="fl">0.9</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim_eps1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">eff_grid</span>, <span class="kw">function</span><span class="op">(</span><span class="va">e</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_avg</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>eps1 <span class="op">=</span> <span class="va">e</span>, eps2 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, <span class="va">ev_tx</span>, rtol <span class="op">=</span> <span class="fl">1e-9</span>, atol <span class="op">=</span> <span class="fl">1e-11</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_avg</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>efficacy_infection <span class="op">=</span> <span class="va">e</span>, efficacy_production <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, <span class="va">ev_tx</span>, rtol <span class="op">=</span> <span class="fl">1e-9</span>, atol <span class="op">=</span> <span class="fl">1e-11</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">mutate</span><span class="op">(</span>efficacy <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">e</span><span class="op">)</span>, mechanism <span class="op">=</span> <span class="st">"Block infection (eps1)"</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `eps1` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `eps2` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `eps1` to `0.3`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `eps2` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `eps1` to `0.5`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `eps2` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `eps1` to `0.7`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `eps2` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `eps1` to `0.9`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `eps2` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `efficacy_infection` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `efficacy_production` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `efficacy_infection` to `0.3`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `efficacy_production` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `efficacy_infection` to `0.5`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `efficacy_production` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `efficacy_infection` to `0.7`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `efficacy_production` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `efficacy_infection` to `0.9`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `efficacy_production` to `0`</span></span>
 <span></span>
 <span><span class="va">sim_eps2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">eff_grid</span>, <span class="kw">function</span><span class="op">(</span><span class="va">e</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_avg</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>eps1 <span class="op">=</span> <span class="fl">0</span>, eps2 <span class="op">=</span> <span class="va">e</span><span class="op">)</span>, <span class="va">ev_tx</span>, rtol <span class="op">=</span> <span class="fl">1e-9</span>, atol <span class="op">=</span> <span class="fl">1e-11</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_avg</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>efficacy_infection <span class="op">=</span> <span class="fl">0</span>, efficacy_production <span class="op">=</span> <span class="va">e</span><span class="op">)</span>, <span class="va">ev_tx</span>, rtol <span class="op">=</span> <span class="fl">1e-9</span>, atol <span class="op">=</span> <span class="fl">1e-11</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">mutate</span><span class="op">(</span>efficacy <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">e</span><span class="op">)</span>, mechanism <span class="op">=</span> <span class="st">"Block viral production (eps2)"</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `eps1` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `eps2` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `eps1` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `eps2` to `0.3`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `eps1` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `eps2` to `0.5`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `eps1` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `eps2` to `0.7`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `eps1` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `eps2` to `0.9`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `efficacy_infection` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `efficacy_production` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `efficacy_infection` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `efficacy_production` to `0.3`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `efficacy_infection` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `efficacy_production` to `0.5`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `efficacy_infection` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `efficacy_production` to `0.7`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `efficacy_infection` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `efficacy_production` to `0.9`</span></span>
 <span></span>
 <span><span class="va">sim_tx</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="va">sim_eps1</span>, <span class="va">sim_eps2</span><span class="op">)</span></span>
 <span></span>
@@ -1365,14 +1366,14 @@ days).</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tau_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">7</span>, <span class="fl">5</span>, <span class="fl">3</span>, <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="va">sim_vax</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">tau_grid</span>, <span class="kw">function</span><span class="op">(</span><span class="va">tv</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_avg</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>tau_ab <span class="op">=</span> <span class="va">tv</span><span class="op">)</span>, <span class="va">ev_tx</span>, rtol <span class="op">=</span> <span class="fl">1e-9</span>, atol <span class="op">=</span> <span class="fl">1e-11</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_avg</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>tdelay_antibody <span class="op">=</span> <span class="va">tv</span><span class="op">)</span>, <span class="va">ev_tx</span>, rtol <span class="op">=</span> <span class="fl">1e-9</span>, atol <span class="op">=</span> <span class="fl">1e-11</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">mutate</span><span class="op">(</span>tau_label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"tau = "</span>, <span class="va">tv</span>, <span class="st">" day"</span><span class="op">)</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"tau = "</span>, <span class="va">tau_grid</span>, <span class="st">" day"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `tau_ab` to `7`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `tau_ab` to `5`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `tau_ab` to `3`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `tau_ab` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `tdelay_antibody` to `7`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `tdelay_antibody` to `5`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `tdelay_antibody` to `3`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `tdelay_antibody` to `0`</span></span>
 <span></span>
 <span><span class="va">vax_summary</span> <span class="op">&lt;-</span> <span class="va">sim_vax</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">tau_label</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1432,13 +1433,14 @@ is named <code>prod_ab</code> (<code>lprod_ab</code> in
 <code>eta*</code> random-effect naming convention, and healthy-cell
 influx
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Π</mi><annotation encoding="application/x-tex">\Pi</annotation></semantics></math>
-is named <code>pi_h</code> (<code>lpi_h</code> in <code>ini()</code>) to
-avoid shadowing the built-in mathematical constant <code>pi</code>.</li>
+is named <code>kprod_target</code> (<code>lkprod_target</code> in
+<code>ini()</code>) to avoid shadowing the built-in mathematical
+constant <code>pi</code>.</li>
 <li>
 <strong>Unit shorthand in Table 1:</strong> Ghosh (2021) Table 1
-prints <code>k1</code> (viral production rate from infected cells) and
-<code>eta</code> (antibody production rate from B cells) with unit
-<code>day^-1</code> rather than explicit per-cell stoichiometry
+prints <code>prod_virus</code> (viral production rate from infected
+cells) and <code>eta</code> (antibody production rate from B cells) with
+unit <code>day^-1</code> rather than explicit per-cell stoichiometry
 (<code>copies/(cell*day)</code> and <code>molecules/(cell*day)</code>),
 and assigns cytokine state
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>

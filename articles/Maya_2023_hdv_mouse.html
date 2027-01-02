@@ -259,7 +259,7 @@ its source location; they are collected here for review.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lkl</code> (loss after binding, hNTCP)</td>
+<code>lkel_virus_bound</code> (loss after binding, hNTCP)</td>
 <td>
 <code>0.07</code> 1/h</td>
 <td>Table 3, kl = 0.07 1/h (SE 0.04); kl = 0 for NRG</td>
@@ -341,7 +341,7 @@ dosing events into <code>virus</code>, scaled by bioavailability
 <span>  <span class="st">"kon (1/h)"</span>,   <span class="fl">0.05</span>,               <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkon"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>  <span class="st">"koff (1/h)"</span>,  <span class="fl">0.11</span>,               <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkoff"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>  <span class="st">"c (1/h)"</span>,     <span class="fl">1.18</span>,               <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkel_virus"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>  <span class="st">"kl (1/h)"</span>,    <span class="fl">0.07</span>,               <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkl"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="st">"kl (1/h)"</span>,    <span class="fl">0.07</span>,               <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkel_virus_bound"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">paper</span>, digits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">3</span>, <span class="fl">3</span><span class="op">)</span>, caption <span class="op">=</span> <span class="st">"Maya 2023 Table 3 vs. the packaged model."</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -387,7 +387,7 @@ dosing events into <code>virus</code>, scaled by bioavailability
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkon"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">0.05</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkoff"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">0.11</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkel_virus"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1.18</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkl"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">0.07</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkel_virus_bound"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">0.07</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -425,7 +425,7 @@ clearance and confirm conservation.</p>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_virus', 'etalkon', 'etalkoff', 'etalkel_virus', 'etalkl'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_virus', 'etalkon', 'etalkoff', 'etalkel_virus', 'etalkel_virus_bound'</span></span>
 <span><span class="va">total</span> <span class="op">&lt;-</span> <span class="va">sim_cons</span><span class="op">$</span><span class="va">virus</span> <span class="op">+</span> <span class="va">sim_cons</span><span class="op">$</span><span class="va">virus_bound</span></span>
 <span><span class="va">v0</span> <span class="op">&lt;-</span> <span class="fl">10</span><span class="op">^</span><span class="fl">7.9</span></span>
 <span><span class="co"># Total virus is conserved at V0 once dosed (ignore the pre-dose t=0 row).</span></span>
@@ -454,8 +454,8 @@ second phase is steeper, the paper’s key finding.</p>
 <span>  <span class="va">out</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">traj</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu">sim_single</span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>, <span class="fu">sim_single</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_virus', 'etalkon', 'etalkoff', 'etalkel_virus', 'etalkl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_virus', 'etalkon', 'etalkoff', 'etalkel_virus', 'etalkl'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_virus', 'etalkon', 'etalkoff', 'etalkel_virus', 'etalkel_virus_bound'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_virus', 'etalkon', 'etalkoff', 'etalkel_virus', 'etalkel_virus_bound'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">traj</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">log10_viral_load</span>, colour <span class="op">=</span> <span class="va">group</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
@@ -509,8 +509,8 @@ initial peak and the biphasic decline resumes. We reproduce the 4 h and
 <span>  <span class="va">out</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">reinoc</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu">sim_reinoc</span><span class="op">(</span><span class="fl">4</span><span class="op">)</span>, <span class="fu">sim_reinoc</span><span class="op">(</span><span class="fl">12</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_virus', 'etalkon', 'etalkoff', 'etalkel_virus', 'etalkl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_virus', 'etalkon', 'etalkoff', 'etalkel_virus', 'etalkl'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_virus', 'etalkon', 'etalkoff', 'etalkel_virus', 'etalkel_virus_bound'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_virus', 'etalkon', 'etalkoff', 'etalkel_virus', 'etalkel_virus_bound'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">reinoc</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">log10_viral_load</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">1</span>, colour <span class="op">=</span> <span class="st">"#2c7fb8"</span><span class="op">)</span> <span class="op">+</span></span>
@@ -605,16 +605,16 @@ reported inter-individual variability. Supply a non-zero
 <li>
 <strong>hNTCP transgene as the covariate
 <code>STRAIN_HNTCP_TG</code>.</strong> The loss-after-binding rate
-<code>kl</code> was fitted as a covariate effect of the human-NTCP
-transgene (<code>kl = 0</code> in non-transgenic NRG mice,
+<code>kel_virus_bound</code> was fitted as a covariate effect of the
+human-NTCP transgene (<code>kl = 0</code> in non-transgenic NRG mice,
 <code>kl &gt; 0</code> in NRG-hNTCP mice). The maintainers encode this
 with the binary genetic-line covariate <code>STRAIN_HNTCP_TG</code> (1 =
 hNTCP transgenic), a member of the <code>STRAIN_&lt;GROUP&gt;</code>
 animal-line family. The paper’s reparameterisation
 <code>kl_i = 1e-9 * exp(beta_hNTCP + eta)</code> is mathematically a
-group-specific <code>kl</code>; the packaged model uses the equivalent
-<code>kl = STRAIN_HNTCP_TG * exp(lkl + etalkl)</code> with the Table 3
-value 0.07 1/h for the transgenic group.</li>
+group-specific <code>kel_virus_bound</code>; the packaged model uses the
+equivalent <code>kl = STRAIN_HNTCP_TG * exp(lkl + etalkl)</code> with
+the Table 3 value 0.07 1/h for the transgenic group.</li>
 <li>
 <strong>First-phase descriptive slopes are not model
 outputs.</strong> The paper’s Table 1 first-phase slopes (e.g. 1.2

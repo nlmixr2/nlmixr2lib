@@ -181,9 +181,9 @@ no IIV, no residual error. The “covariates” of the system are:</p>
 EGFR + 3600 IFNR per Daudi-EGFR cell.</li>
 <li>
 <strong>IFN variant</strong> – chooses the IFN-IFNR association rate
-<code>k2on</code> and dissociation rate <code>k2off</code>. EGF-EGFR
-rates are fixed at the wild-type EGF values (paper Table 1, ref. 30 and
-31).</li>
+<code>kon_ifn</code> and dissociation rate <code>koff_ifn</code>.
+EGF-EGFR rates are fixed at the wild-type EGF values (paper Table 1,
+ref. 30 and 31).</li>
 <li>
 <strong>Extracellular ligand concentration <code>L</code></strong> –
 held constant during the 8-hour assay window per the paper’s Methods
@@ -246,22 +246,22 @@ The table below consolidates the references.</p>
 <td>Doldan-Martelli 2013, p. 6, Eqs. 11-15</td>
 </tr>
 <tr class="odd">
-<td><code>k1on</code></td>
+<td><code>kon_egf</code></td>
 <td>0.09 (nmol/L)^-1 min^-1</td>
 <td>Doldan-Martelli 2013, Table 1, ref. 30</td>
 </tr>
 <tr class="even">
-<td><code>k1off</code></td>
+<td><code>koff_egf</code></td>
 <td>0.24 min^-1</td>
 <td>Doldan-Martelli 2013, Table 1, ref. 30</td>
 </tr>
 <tr class="odd">
-<td><code>ke1</code></td>
+<td><code>kint_egf</code></td>
 <td>0.15 min^-1</td>
 <td>Doldan-Martelli 2013, Table 1, ref. 31</td>
 </tr>
 <tr class="even">
-<td><code>h1</code></td>
+<td><code>height_egfr</code></td>
 <td>90 Angstrom</td>
 <td>Doldan-Martelli 2013, Table 1, ref. 32-33</td>
 </tr>
@@ -273,47 +273,47 @@ The table below consolidates the references.</p>
 </tr>
 <tr class="even">
 <td>
-<code>k2on</code> (WT)</td>
+<code>kon_ifn</code> (WT)</td>
 <td>0.22 (nmol/L)^-1 min^-1</td>
 <td>Doldan-Martelli 2013, Table 1, ref. 29</td>
 </tr>
 <tr class="odd">
 <td>
-<code>k2off</code> (WT)</td>
+<code>koff_ifn</code> (WT)</td>
 <td>0.66 min^-1</td>
 <td>Doldan-Martelli 2013, Table 1, ref. 29</td>
 </tr>
 <tr class="even">
 <td>
-<code>k2on</code> (K133A)</td>
+<code>kon_ifn</code> (K133A)</td>
 <td>0.041 (nmol/L)^-1 min^-1</td>
 <td>Doldan-Martelli 2013, Table 1, ref. 29</td>
 </tr>
 <tr class="odd">
 <td>
-<code>k2off</code> (K133A)</td>
+<code>koff_ifn</code> (K133A)</td>
 <td>1.08 min^-1</td>
 <td>Doldan-Martelli 2013, Table 1, ref. 29</td>
 </tr>
 <tr class="even">
 <td>
-<code>k2on</code> (R144A)</td>
+<code>kon_ifn</code> (R144A)</td>
 <td>0.021 (nmol/L)^-1 min^-1</td>
 <td>Doldan-Martelli 2013, Table 1, ref. 29</td>
 </tr>
 <tr class="odd">
 <td>
-<code>k2off</code> (R144A)</td>
+<code>koff_ifn</code> (R144A)</td>
 <td>2.58 min^-1</td>
 <td>Doldan-Martelli 2013, Table 1, ref. 29</td>
 </tr>
 <tr class="even">
-<td><code>ke2</code></td>
+<td><code>kint_ifn</code></td>
 <td>0.046 min^-1</td>
 <td>Doldan-Martelli 2013, Table 1, ref. 28</td>
 </tr>
 <tr class="odd">
-<td><code>h2</code></td>
+<td><code>height_ifnr</code></td>
 <td>50 Angstrom</td>
 <td>Doldan-Martelli 2013, Table 1, ref. 34</td>
 </tr>
@@ -461,7 +461,7 @@ counts indefinitely. This verifies the initial conditions
 <code>c_egf(0) = c_ifn(0) = c_full(0) = 0</code> match the paper’s text
 after Eq. 15.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">mod_off</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">suppressMessages</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mod_typ</span>, l <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">mod_off</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">suppressMessages</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mod_typ</span>, conc_ligand <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">et</span><span class="op">(</span>amt <span class="op">=</span> <span class="fl">0</span>, time <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">et</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">480</span>, by <span class="op">=</span> <span class="fl">30</span><span class="op">)</span><span class="op">)</span>  <span class="co"># 8 hours</span></span>
 <span><span class="va">s_off</span> <span class="op">&lt;-</span> <span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod_off</span>, <span class="va">ev</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">s_off</span><span class="op">$</span><span class="va">egfr</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5640</span>, <span class="fl">5640</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -545,10 +545,10 @@ low-affinity IFN mutants.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">run_scenario</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">label</span>, <span class="va">k2on_v</span>, <span class="va">k2off_v</span>, <span class="va">R1_v</span>, <span class="va">R2_v</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">suppressMessages</a></span><span class="op">(</span></span>
-<span>    <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mod_typ</span>, k2on <span class="op">=</span> <span class="va">k2on_v</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>      <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>k2off <span class="op">=</span> <span class="va">k2off_v</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>      <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>r1_0 <span class="op">=</span> <span class="va">R1_v</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>      <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>r2_0 <span class="op">=</span> <span class="va">R2_v</span><span class="op">)</span></span>
+<span>    <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mod_typ</span>, kon_ifn <span class="op">=</span> <span class="va">k2on_v</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>      <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>koff_ifn <span class="op">=</span> <span class="va">k2off_v</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>      <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>rbase_egfr <span class="op">=</span> <span class="va">R1_v</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>      <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>rbase_ifnr <span class="op">=</span> <span class="va">R2_v</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxSolve</span><span class="op">(</span><span class="va">m</span>, <span class="va">ev_fine</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -668,19 +668,19 @@ high activity only when EGFR is plentiful).</p>
 <code class="sourceCode R"><span><span class="va">grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>R1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">100</span>, <span class="fl">1000</span>, <span class="fl">3000</span>, <span class="fl">5000</span><span class="op">)</span>,</span>
 <span>                    R2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">500</span>, <span class="fl">1500</span>, <span class="fl">3000</span>, <span class="fl">5000</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">variants</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  WT    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>k2on <span class="op">=</span> <span class="fl">0.22</span>,  k2off <span class="op">=</span> <span class="fl">0.66</span><span class="op">)</span>,</span>
-<span>  K133A <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>k2on <span class="op">=</span> <span class="fl">0.041</span>, k2off <span class="op">=</span> <span class="fl">1.08</span><span class="op">)</span>,</span>
-<span>  R144A <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>k2on <span class="op">=</span> <span class="fl">0.021</span>, k2off <span class="op">=</span> <span class="fl">2.58</span><span class="op">)</span></span>
+<span>  WT    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>kon_ifn <span class="op">=</span> <span class="fl">0.22</span>,  koff_ifn <span class="op">=</span> <span class="fl">0.66</span><span class="op">)</span>,</span>
+<span>  K133A <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>kon_ifn <span class="op">=</span> <span class="fl">0.041</span>, koff_ifn <span class="op">=</span> <span class="fl">1.08</span><span class="op">)</span>,</span>
+<span>  R144A <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>kon_ifn <span class="op">=</span> <span class="fl">0.021</span>, koff_ifn <span class="op">=</span> <span class="fl">2.58</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">sweep</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">variants</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">v</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">pars</span> <span class="op">&lt;-</span> <span class="va">variants</span><span class="op">[[</span><span class="va">v</span><span class="op">]</span><span class="op">]</span></span>
 <span>  <span class="va">rows</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">grid</span><span class="op">)</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">R1</span> <span class="op">&lt;-</span> <span class="va">grid</span><span class="op">$</span><span class="va">R1</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>; <span class="va">R2</span> <span class="op">&lt;-</span> <span class="va">grid</span><span class="op">$</span><span class="va">R2</span><span class="op">[</span><span class="va">i</span><span class="op">]</span></span>
 <span>    <span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">suppressMessages</a></span><span class="op">(</span></span>
-<span>      <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mod_typ</span>, k2on <span class="op">=</span> <span class="va">pars</span><span class="op">$</span><span class="va">k2on</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>        <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>k2off <span class="op">=</span> <span class="va">pars</span><span class="op">$</span><span class="va">k2off</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>        <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>r1_0 <span class="op">=</span> <span class="va">R1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>        <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>r2_0 <span class="op">=</span> <span class="va">R2</span><span class="op">)</span></span>
+<span>      <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mod_typ</span>, kon_ifn <span class="op">=</span> <span class="va">pars</span><span class="op">$</span><span class="va">kon_ifn</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>        <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>koff_ifn <span class="op">=</span> <span class="va">pars</span><span class="op">$</span><span class="va">koff_ifn</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>        <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>rbase_egfr <span class="op">=</span> <span class="va">R1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>        <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>rbase_ifnr <span class="op">=</span> <span class="va">R2</span><span class="op">)</span></span>
 <span>    <span class="op">)</span></span>
 <span>    <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxSolve</span><span class="op">(</span><span class="va">m</span>, <span class="va">ev_fine</span><span class="op">)</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>variant <span class="op">=</span> <span class="va">v</span>, R1 <span class="op">=</span> <span class="va">R1</span>, R2 <span class="op">=</span> <span class="va">R2</span>, max_ifn <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">ifn_active</span><span class="op">)</span><span class="op">)</span></span>
@@ -754,12 +754,12 @@ depletion should add a state and adjust the <code>k1on * egfr * L</code>
 <li>
 <strong>Three IFN variants share one model file.</strong> The file
 defaults to wild-type IFN; the K133A and R144A mutants are parameter
-swaps on <code>k2on</code> and <code>k2off</code> (and <code>ke2</code>
-if the user has a more recent source with mutant-specific
-internalization rates – the paper Table 1 reports the same
-<code>ke2 = 0.046 /min</code> for all three). The cell-line choice is a
-parameter swap on <code>R1_0</code> and <code>R2_0</code>. The vignette
-scenarios above demonstrate each combination.</li>
+swaps on <code>kon_ifn</code> and <code>koff_ifn</code> (and
+<code>kint_ifn</code> if the user has a more recent source with
+mutant-specific internalization rates – the paper Table 1 reports the
+same <code>ke2 = 0.046 /min</code> for all three). The cell-line choice
+is a parameter swap on <code>R1_0</code> and <code>R2_0</code>. The
+vignette scenarios above demonstrate each combination.</li>
 <li>
 <strong>Dose-response calibration to cytotoxicity (paper Figure 3
 and Figure 6) is not in this model.</strong> The paper fits a sigmoidal

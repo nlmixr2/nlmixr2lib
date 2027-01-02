@@ -284,9 +284,9 @@ collected here for review.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td>Model structure (depot with parallel <code>ka1</code> /
-<code>ka2</code> exits, 5-compartment <code>ktr</code> transit chain,
-parent -&gt; metabolite)</td>
+<td>Model structure (depot with parallel <code>ka</code> /
+<code>k_depot_transit1</code> exits, 5-compartment <code>ktr</code>
+transit chain, parent -&gt; metabolite)</td>
 <td>n/a</td>
 <td>Figure 1 (model schematic); Results, “Risperidone (Parent) PK
 Model”</td>
@@ -319,13 +319,13 @@ Model”</td>
 </tr>
 <tr class="even">
 <td>
-<code>lka1</code> (KA1)</td>
+<code>lka</code> (KA1)</td>
 <td>0.000632 1/h</td>
 <td>Table 3, risperidone (parent)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lka2</code> (KA2)</td>
+<code>lk_depot_transit1</code> (KA2)</td>
 <td>0.000408 1/h</td>
 <td>Table 3, risperidone (parent)</td>
 </tr>
@@ -337,25 +337,25 @@ Model”</td>
 </tr>
 <tr class="odd">
 <td>
-<code>cov_bmi_ka1</code> (KA1BMI1)</td>
+<code>cov_bmi_ka</code> (KA1BMI1)</td>
 <td>-1.1</td>
 <td>Table 3</td>
 </tr>
 <tr class="even">
 <td>
-<code>cov_dose_ka1</code> (KA1INJV1)</td>
+<code>cov_dose_ka</code> (KA1INJV1)</td>
 <td>-0.384</td>
 <td>Table 3</td>
 </tr>
 <tr class="odd">
 <td>
-<code>cov_injsite_arm_ka1</code> (KA1ADMSITE1)</td>
+<code>cov_injsite_arm_ka</code> (KA1ADMSITE1)</td>
 <td>0.331</td>
 <td>Table 3; Results (“33% higher KA1” in the upper arm)</td>
 </tr>
 <tr class="even">
 <td>
-<code>cov_bmi_ka2</code> (KA2BMI1)</td>
+<code>cov_bmi_k_depot_transit1</code> (KA2BMI1)</td>
 <td>1.7</td>
 <td>Table 3</td>
 </tr>
@@ -378,7 +378,7 @@ Model”</td>
 </tr>
 <tr class="even">
 <td>
-<code>etalka2</code> / <code>etalka1</code> block</td>
+<code>etalk_depot_transit1</code> / <code>etalka</code> block</td>
 <td>254.2% / 51.0% CV, correlation 42.8%</td>
 <td>Table 3, random effects</td>
 </tr>
@@ -704,7 +704,7 @@ therapeutic plasma TAM concentrations (&gt;= 10 ng/mL) within 24 h
 following first dose administration”. At 24 h the transit chain has
 delivered essentially nothing, so this claim is carried entirely by the
 <strong>fast direct route</strong> – it is a sharp, almost independent
-check on <code>ka1</code> and its covariate reference values.</p>
+check on <code>ka</code> and its covariate reference values.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># At 24 h after the first injection the dosing interval is irrelevant -- only the</span></span>
 <span><span class="co"># dose strength (through the injection-volume covariate on ka1) matters -- so the</span></span>
@@ -798,8 +798,8 @@ contribution is “marginal” by 24 h), and the published claim is a
 population statement, which the median column satisfies from 75 mg
 upward.</p>
 <p>The population median runs above the typical participant because
-interindividual variability on <code>ka1</code> is lognormal and the
-24-h concentration is close to linear in <code>ka1</code>, so the
+interindividual variability on <code>ka</code> is lognormal and the 24-h
+concentration is close to linear in <code>ka</code>, so the
 covariate-free typical value is not the median of the cohort.</p>
 </div>
 <div class="section level2">
@@ -1333,7 +1333,7 @@ is treated here as a directional rather than a numerical check.</p>
 <h2 id="injection-site">Injection site<a class="anchor" aria-label="anchor" href="#injection-site"></a>
 </h2>
 <p>Replicates Figure 4 of Perlstein 2025 (impact of injection site on
-TAM exposure). Upper-arm injection raises <code>ka1</code> by 33%, but
+TAM exposure). Upper-arm injection raises <code>ka</code> by 33%, but
 the paper’s conclusion is that this does not translate into an exposure
 difference, “indicating that the sites of injection can be
 interchangeable”.</p>
@@ -1496,8 +1496,8 @@ the Table 2 overall means – <strong>BMI 28.7 kg/m^2</strong> and
 <strong>injection volume 0.303 mL</strong> – as centring values. Both
 are published numbers for the same population, and the resulting error
 is small: a 100 mg injection (0.278 mL) is mis-scaled by
-<code>(0.278/0.303)^-0.384 - 1</code> = +3.4% on <code>ka1</code>, and a
-BMI shift of 0.2 kg/m^2 moves <code>ka1</code> by under 1%. A user who
+<code>(0.278/0.303)^-0.384 - 1</code> = +3.4% on <code>ka</code>, and a
+BMI shift of 0.2 kg/m^2 moves <code>ka</code> by under 1%. A user who
 knows the true medians can override the two constants in
 <code>model()</code>.</li>
 <li>

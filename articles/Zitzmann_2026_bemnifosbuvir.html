@@ -279,7 +279,7 @@ on the log scale relative to 150 mg/day.</p>
 <tr class="even">
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math></td>
 <td>
-<code>ldelta</code> = log(0.44) /day</td>
+<code>lkdeath_infected</code> = log(0.44) /day</td>
 <td>Table S6</td>
 </tr>
 <tr class="odd">
@@ -291,25 +291,25 @@ on the log scale relative to 150 mg/day.</p>
 <tr class="even">
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mi>v</mi></msub><annotation encoding="application/x-tex">\tau_v</annotation></semantics></math></td>
 <td>
-<code>ltau</code> = log(0.22) day</td>
+<code>ltlag_effect</code> = log(0.22) day</td>
 <td>Table S6</td>
 </tr>
 <tr class="odd">
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>R</mi></msub><annotation encoding="application/x-tex">\alpha_R</annotation></semantics></math></td>
 <td>
-<code>lalpha_r</code> = log(40), fixed</td>
+<code>lkprod_vrna</code> = log(40), fixed</td>
 <td>Table S6; Methods</td>
 </tr>
 <tr class="even">
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math></td>
 <td>
-<code>lrho</code> = log(8.18) /day, fixed</td>
+<code>lk_assembly_secretion</code> = log(8.18) /day, fixed</td>
 <td>Table S6; Methods</td>
 </tr>
 <tr class="odd">
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math></td>
 <td>
-<code>lmu</code> = log(1) /day, fixed</td>
+<code>lkdeg_vrna</code> = log(1) /day, fixed</td>
 <td>Table S6; Methods</td>
 </tr>
 <tr class="even">
@@ -317,9 +317,10 @@ on the log scale relative to 150 mg/day.</p>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mi>α</mi></msub><annotation encoding="application/x-tex">\varepsilon_\alpha</annotation></semantics></math>
 150 / 300 / 600 mg/day</td>
 <td>
-<code>logiteps_alpha</code> = logit(0.882);
-<code>cov_dose_bemnifosbuvir_mgd300_eps_alpha</code> = logit(0.988) -
-logit(0.882); <code>cov_dose_bemnifosbuvir_mgd600_eps_alpha</code> =
+<code>logitefficacy_rna_production</code> = logit(0.882);
+<code>cov_dose_bemnifosbuvir_mgd300_efficacy_rna_production</code> =
+logit(0.988) - logit(0.882);
+<code>cov_dose_bemnifosbuvir_mgd600_efficacy_rna_production</code> =
 logit(0.995) - logit(0.882)</td>
 <td>Table S6; Table 2 and Table S4 (model 42)</td>
 </tr>
@@ -328,7 +329,7 @@ logit(0.995) - logit(0.882)</td>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\varepsilon_s</annotation></semantics></math>
 (all doses)</td>
 <td>
-<code>logiteps_s</code> = logit(0.949)</td>
+<code>logitefficacy_assembly_secretion</code> = logit(0.949)</td>
 <td>Table S6; Table 2; Table S4</td>
 </tr>
 <tr class="even">
@@ -336,16 +337,16 @@ logit(0.995) - logit(0.882)</td>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi><annotation encoding="application/x-tex">\kappa</annotation></semantics></math>
 150 / 300 / 600 mg/day</td>
 <td>
-<code>lkappa</code> = log(1.050);
-<code>cov_dose_bemnifosbuvir_mgd300_kappa</code> = log(1.488) -
-log(1.050); <code>cov_dose_bemnifosbuvir_mgd600_kappa</code> =
+<code>lsf_kdeg_vrna</code> = log(1.050);
+<code>cov_dose_bemnifosbuvir_mgd300_sf_kdeg_vrna</code> = log(1.488) -
+log(1.050); <code>cov_dose_bemnifosbuvir_mgd600_sf_kdeg_vrna</code> =
 log(2.689) - log(1.050)</td>
 <td>Table S6; Table 2; Table S4</td>
 </tr>
 <tr class="odd">
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math></td>
 <td>
-<code>gamma_rc</code> = 0, fixed</td>
+<code>kdeg_rc_drug</code> = 0, fixed</td>
 <td>Table S4 (model 42); Supporting Information text</td>
 </tr>
 <tr class="even">
@@ -507,9 +508,9 @@ here.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">7</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">dose</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">summarise</span><span class="op">(</span></span>
-<span>    eps_alpha <span class="op">=</span> <span class="fu">first</span><span class="op">(</span><span class="va">eps_alpha</span><span class="op">)</span>,</span>
-<span>    eps_s <span class="op">=</span> <span class="fu">first</span><span class="op">(</span><span class="va">eps_s</span><span class="op">)</span>,</span>
-<span>    kappa <span class="op">=</span> <span class="fu">first</span><span class="op">(</span><span class="va">kappa</span><span class="op">)</span>,</span>
+<span>    efficacy_rna_production <span class="op">=</span> <span class="fu">first</span><span class="op">(</span><span class="va">efficacy_rna_production</span><span class="op">)</span>,</span>
+<span>    efficacy_assembly_secretion <span class="op">=</span> <span class="fu">first</span><span class="op">(</span><span class="va">efficacy_assembly_secretion</span><span class="op">)</span>,</span>
+<span>    sf_kdeg_vrna <span class="op">=</span> <span class="fu">first</span><span class="op">(</span><span class="va">sf_kdeg_vrna</span><span class="op">)</span>,</span>
 <span>    `Decline at 24 h (log10)` <span class="op">=</span> <span class="op">-</span><span class="va">dlog</span><span class="op">[</span><span class="va">time</span> <span class="op">==</span> <span class="fl">1</span><span class="op">]</span>,</span>
 <span>    `Decline at day 7 (log10)` <span class="op">=</span> <span class="op">-</span><span class="va">dlog</span><span class="op">[</span><span class="va">time</span> <span class="op">==</span> <span class="fl">7</span><span class="op">]</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
@@ -517,18 +518,18 @@ here.</p>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">dose_tab</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <colgroup>
-<col width="13%">
-<col width="12%">
-<col width="7%">
-<col width="7%">
-<col width="29%">
-<col width="30%">
+<col width="8%">
+<col width="19%">
+<col width="22%">
+<col width="10%">
+<col width="19%">
+<col width="20%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">dose</th>
-<th align="right">eps_alpha</th>
-<th align="right">eps_s</th>
-<th align="right">kappa</th>
+<th align="right">efficacy_rna_production</th>
+<th align="right">efficacy_assembly_secretion</th>
+<th align="right">sf_kdeg_vrna</th>
 <th align="right">Decline at 24 h (log10)</th>
 <th align="right">Decline at day 7 (log10)</th>
 </tr></thead>
@@ -563,9 +564,9 @@ here.</p>
 <code class="sourceCode R"><span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="co"># the per-dose effectiveness values reproduce Table S6</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">dose_tab</span><span class="op">$</span><span class="va">eps_alpha</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.882</span>, <span class="fl">0.988</span>, <span class="fl">0.995</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">dose_tab</span><span class="op">$</span><span class="va">kappa</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.050</span>, <span class="fl">1.488</span>, <span class="fl">2.689</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">dose_tab</span><span class="op">$</span><span class="va">eps_s</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0.949</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">dose_tab</span><span class="op">$</span><span class="va">efficacy_rna_production</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.882</span>, <span class="fl">0.988</span>, <span class="fl">0.995</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">dose_tab</span><span class="op">$</span><span class="va">sf_kdeg_vrna</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.050</span>, <span class="fl">1.488</span>, <span class="fl">2.689</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">dose_tab</span><span class="op">$</span><span class="va">efficacy_assembly_secretion</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0.949</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="co"># the decline deepens monotonically with dose</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">dose_tab</span><span class="op">$</span><span class="va">`Decline at day 7 (log10)`</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>

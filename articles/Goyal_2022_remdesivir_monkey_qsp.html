@@ -355,7 +355,7 @@ the authors’ published R simulation scripts (<code>Fig_5A.R</code>,
 </tr>
 <tr class="odd">
 <td>Cell infection rate (<code>betaU = betaL</code>)</td>
-<td><code>lbeta</code></td>
+<td><code>lkinfect</code></td>
 <td>
 <code>log(10^-6.73)</code> = 1.86e-7 /(virion*day)</td>
 <td>Table S4: <code>Log10(beta) = -6.73</code> (RSE 2.44%)</td>
@@ -363,7 +363,7 @@ the authors’ published R simulation scripts (<code>Fig_5A.R</code>,
 <tr class="even">
 <td>Nasal infected-cell death rate</td>
 <td>
-<code>ldelta_nasal</code> (<code>deltaU</code>)</td>
+<code>lkdeath_infected_nasal</code> (<code>deltaU</code>)</td>
 <td>
 <code>log(0.95)</code> (IIV SD 0.36)</td>
 <td>Table S4: <code>deltaU = 0.95</code>, SD 0.36 (RSE 18.6%)</td>
@@ -371,7 +371,7 @@ the authors’ published R simulation scripts (<code>Fig_5A.R</code>,
 <tr class="odd">
 <td>Lung infected-cell death rate</td>
 <td>
-<code>ldelta_lung</code> (<code>deltaL</code>)</td>
+<code>lkdeath_infected_lung</code> (<code>deltaL</code>)</td>
 <td>
 <code>log(0.4)</code> (IIV SD 0.13)</td>
 <td>Table S4: <code>deltaL = 0.4</code>, SD 0.13 (RSE 33.4%)</td>
@@ -387,7 +387,7 @@ the authors’ published R simulation scripts (<code>Fig_5A.R</code>,
 <tr class="odd">
 <td>Nasal viral production rate</td>
 <td>
-<code>lpi_nasal</code> (<code>piU</code>)</td>
+<code>lprod_virus_nasal</code> (<code>piU</code>)</td>
 <td>
 <code>log(10^2.77)</code> = 588.8 /day (IIV SD 0.02 log10)</td>
 <td>Table S4/S6 &amp; <code>Fig_5A.R</code>:
@@ -396,7 +396,7 @@ the authors’ published R simulation scripts (<code>Fig_5A.R</code>,
 <tr class="even">
 <td>Lung viral production rate</td>
 <td>
-<code>lpi_lung</code> (<code>piL</code>)</td>
+<code>lprod_virus_lung</code> (<code>piL</code>)</td>
 <td>
 <code>log(10^1.0)</code> = 10.0 /day (IIV SD 0.16 log10)</td>
 <td>Table S4/S6 &amp; <code>Fig_5A.R</code>:
@@ -405,7 +405,7 @@ the authors’ published R simulation scripts (<code>Fig_5A.R</code>,
 <tr class="odd">
 <td>Free virus clearance rate</td>
 <td>
-<code>lgamma_virus</code> (<code>gamma</code>)</td>
+<code>lkel_virus</code> (<code>gamma</code>)</td>
 <td>
 <code>fixed(log(15))</code> /day</td>
 <td>STAR Methods: <code>gammaL = gammaU = 15 /day</code>
@@ -414,7 +414,7 @@ the authors’ published R simulation scripts (<code>Fig_5A.R</code>,
 <tr class="even">
 <td>Lung refractory conversion rate</td>
 <td>
-<code>lrho_lung</code> (<code>rhoL</code>)</td>
+<code>lkrefractory_lung</code> (<code>rhoL</code>)</td>
 <td>
 <code>log(10^-6.88)</code> (fixed IIV SD 0.1 log10)</td>
 <td>Table S7: <code>Log10(rhoL) = -6.88</code>, SD 0.1 fixed (RSE
@@ -440,7 +440,7 @@ nM/gm</td>
 <tr class="odd">
 <td>Nasal antiviral onset delay</td>
 <td>
-<code>lnu_nasal</code> (<code>nuU</code>)</td>
+<code>ltdelay_nasal</code> (<code>nuU</code>)</td>
 <td>
 <code>log(0.29)</code> day (fixed IIV SD 0.1)</td>
 <td>Table S7: <code>nuU = 0.29 day</code>, SD 0.1 fixed (RSE 42%)</td>
@@ -448,7 +448,7 @@ nM/gm</td>
 <tr class="even">
 <td>Lung antiviral onset delay</td>
 <td>
-<code>lnu_lung</code> (<code>nuL</code>)</td>
+<code>ltdelay_lung</code> (<code>nuL</code>)</td>
 <td>
 <code>log(0.09)</code> day (fixed IIV SD 0.1)</td>
 <td>Table S7: <code>nuL = 0.09 day</code>, SD 0.1 fixed (RSE 176%)</td>
@@ -456,7 +456,7 @@ nM/gm</td>
 <tr class="odd">
 <td>Multiplicity of infection</td>
 <td>
-<code>moi</code> (<code>m</code>)</td>
+<code>multiplicity_of_infection</code> (<code>m</code>)</td>
 <td><code>fixed(1e-5)</code></td>
 <td>STAR Methods &amp; Table S3/S4: <code>m = 10^-5</code>
 </td>
@@ -464,7 +464,7 @@ nM/gm</td>
 <tr class="even">
 <td>Initial susceptible nasal cells</td>
 <td>
-<code>su0</code> (<code>SU(0)</code>)</td>
+<code>rbase_target_nasal</code> (<code>SU(0)</code>)</td>
 <td>
 <code>fixed(3 * 3.7e8 / 430)</code> = 2.581e6 cells</td>
 <td>
@@ -474,7 +474,7 @@ nM/gm</td>
 <tr class="odd">
 <td>Initial susceptible lung cells</td>
 <td>
-<code>sl0</code> (<code>SL(0) = NL</code>)</td>
+<code>rbase_target_lung</code> (<code>SL(0) = NL</code>)</td>
 <td>
 <code>fixed(3.7e8)</code> cells</td>
 <td>STAR Methods &amp; <code>Fig_5A.R</code>/<code>Fig_5B.R</code>:
@@ -482,7 +482,7 @@ nM/gm</td>
 </tr>
 <tr class="even">
 <td>Treatment initiation time</td>
-<td><code>t_tx</code></td>
+<td><code>time_treatment_start</code></td>
 <td>
 <code>fixed(0.5)</code> day</td>
 <td>STAR Methods &amp; <code>Fig_5B.R</code>: 12 h post-infection</td>
@@ -530,11 +530,11 @@ molecular-weight factor.</p>
 <code>infected_*</code>, and <code>refractory_lung</code> are in
 <code>cells</code> and <code>virus_*</code> is in <code>copies/mL</code>
 (treated numerically as virion equivalents in the infection term
-<code>beta * V * S</code> with <code>beta</code> in
+<code>beta * V * S</code> with <code>kinfect</code> in
 <code>1/(virion*day)</code>). The density-dependent death term
 <code>delta * I^(1 + k)</code> has units
 <code>(day^-1 cells^-k) * cells^(1+k) = cells/day</code>;
-<code>rho_lung * SL * IL</code> has units
+<code>krefractory_lung * SL * IL</code> has units
 <code>(day^-1 cells^-1) * cells^2 = cells/day</code>; logistic
 proliferation <code>r_lung * SL * (1 - (SL + IL + RL)/NL)</code> has
 units <code>cells/day</code>; and viral production/clearance
@@ -842,10 +842,10 @@ timing<a class="anchor" aria-label="anchor" href="#figures-s5-and-s6-sensitivity
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>scenario <span class="op">=</span> <span class="st">"No treatment"</span><span class="op">)</span>,</span>
 <span>  <span class="va">sim_typ</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">treatment</span> <span class="op">==</span> <span class="st">"Remdesivir"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>scenario <span class="op">=</span> <span class="st">"Start day 0.5"</span><span class="op">)</span>,</span>
-<span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">ev_d2</span>, omega <span class="op">=</span> <span class="cn">NA</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>t_tx <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>,</span>
+<span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">ev_d2</span>, omega <span class="op">=</span> <span class="cn">NA</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>time_treatment_start <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>,</span>
 <span>                  maxsteps <span class="op">=</span> <span class="fl">1e5</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>scenario <span class="op">=</span> <span class="st">"Start day 2"</span><span class="op">)</span>,</span>
-<span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">ev_d4</span>, omega <span class="op">=</span> <span class="cn">NA</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>t_tx <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>,</span>
+<span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">ev_d4</span>, omega <span class="op">=</span> <span class="cn">NA</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>time_treatment_start <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>,</span>
 <span>                  maxsteps <span class="op">=</span> <span class="fl">1e5</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>scenario <span class="op">=</span> <span class="st">"Start day 4"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1006,7 +1006,7 @@ macaques).</caption>
 <code class="sourceCode R"><span><span class="co"># 1. Disease-free steady-state hold (moi = 0, no drug): epithelial pools remain constant.</span></span>
 <span><span class="va">ev_df</span> <span class="op">&lt;-</span> <span class="fu">make_cohort</span><span class="op">(</span><span class="fl">1L</span>, treated <span class="op">=</span> <span class="cn">FALSE</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">14</span>, by <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
 <span>                     id_offset <span class="op">=</span> <span class="fl">0L</span>, treatment_label <span class="op">=</span> <span class="st">"Disease-free"</span><span class="op">)</span></span>
-<span><span class="va">sim_df</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">ev_df</span>, omega <span class="op">=</span> <span class="cn">NA</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>moi <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
+<span><span class="va">sim_df</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">ev_df</span>, omega <span class="op">=</span> <span class="cn">NA</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>multiplicity_of_infection <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
 <span>                          rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span>, maxsteps <span class="op">=</span> <span class="fl">1e5</span>,</span>
 <span>                          returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span><span class="va">su0_val</span> <span class="op">&lt;-</span> <span class="fl">3</span> <span class="op">*</span> <span class="fl">3.7e8</span> <span class="op">/</span> <span class="fl">430</span></span>

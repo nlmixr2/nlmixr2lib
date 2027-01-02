@@ -513,7 +513,7 @@ the typical patient).</p>
 <span>  <span class="fu">mutate</span><span class="op">(</span>CONMED_AZACITIDINE <span class="op">=</span> <span class="fl">0L</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">fixed_covs</span>, <span class="va">median_patient</span><span class="op">)</span></span>
 <span><span class="va">ss</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">ev_untreated</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalmtt_plt', 'etalkdel_plt', 'etalmtt_anc', 'etalkdel_anc', 'etalmtt_rbc', 'etalkdel_rbc', 'etalkprol_stem', 'etalkmat_plt', 'etalkmat_anc', 'etalkmat_rbc', 'etalfp_mds', 'etalslope_stem', 'etalslope_mds', 'etalslope_prol_anc', 'etalaza_stem', 'etalkdel_prol_plt', 'etalkdel_prol_anc', 'etalkdel_prol_rbc', 'etalaza_prol', 'etalslope_prol_plt'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalmtt_plt', 'etalkdeath_plt', 'etalmtt_anc', 'etalkdeath_anc', 'etalmtt_rbc', 'etalkdeath_rbc', 'etalkprol_stem', 'etalkmat_plt', 'etalkmat_anc', 'etalkmat_rbc', 'etalfp_mds', 'etalslope_stem', 'etalslope_mds', 'etalslope_prol_anc', 'etalaza_stem', 'etalkdeath_prol_plt', 'etalkdeath_prol_anc', 'etalkdeath_prol_rbc', 'etalaza_prol', 'etalslope_prol_plt'</span></span>
 <span><span class="va">ss_end</span> <span class="op">&lt;-</span> <span class="va">ss</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">time</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">ss_check</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="op">(</span></span>
 <span>  endpoint <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Blasts (%)"</span>, <span class="st">"Neutrophils (10^9/L)"</span>, <span class="st">"Platelets (10^9/L)"</span>, <span class="st">"RBC (10^12/L)"</span><span class="op">)</span>,</span>
@@ -580,7 +580,7 @@ cycle.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">fixed_covs</span>, <span class="va">median_patient</span><span class="op">)</span></span>
 <span><span class="va">sim_typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">ev_typ</span>, keep <span class="op">=</span> <span class="st">"arm"</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span>, cores <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>arm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">arm</span>, levels <span class="op">=</span> <span class="va">arm_levels</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalmtt_plt', 'etalkdel_plt', 'etalmtt_anc', 'etalkdel_anc', 'etalmtt_rbc', 'etalkdel_rbc', 'etalkprol_stem', 'etalkmat_plt', 'etalkmat_anc', 'etalkmat_rbc', 'etalfp_mds', 'etalslope_stem', 'etalslope_mds', 'etalslope_prol_anc', 'etalaza_stem', 'etalkdel_prol_plt', 'etalkdel_prol_anc', 'etalkdel_prol_rbc', 'etalaza_prol', 'etalslope_prol_plt'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalmtt_plt', 'etalkdeath_plt', 'etalmtt_anc', 'etalkdeath_anc', 'etalmtt_rbc', 'etalkdeath_rbc', 'etalkprol_stem', 'etalkmat_plt', 'etalkmat_anc', 'etalkmat_rbc', 'etalfp_mds', 'etalslope_stem', 'etalslope_mds', 'etalslope_prol_anc', 'etalaza_stem', 'etalkdeath_prol_plt', 'etalkdeath_prol_anc', 'etalkdeath_prol_rbc', 'etalaza_prol', 'etalslope_prol_plt'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">sim_typ</span> <span class="op">|&gt;</span></span>
@@ -666,7 +666,7 @@ AUC must equal <code>F x Dose / CL</code>.</p>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">fixed_covs</span>, <span class="va">median_patient</span><span class="op">)</span></span>
 <span><span class="va">pk_sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">pk_events</span>, keep <span class="op">=</span> <span class="st">"treatment"</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span>, cores <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalmtt_plt', 'etalkdel_plt', 'etalmtt_anc', 'etalkdel_anc', 'etalmtt_rbc', 'etalkdel_rbc', 'etalkprol_stem', 'etalkmat_plt', 'etalkmat_anc', 'etalkmat_rbc', 'etalfp_mds', 'etalslope_stem', 'etalslope_mds', 'etalslope_prol_anc', 'etalaza_stem', 'etalkdel_prol_plt', 'etalkdel_prol_anc', 'etalkdel_prol_rbc', 'etalaza_prol', 'etalslope_prol_plt'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalmtt_plt', 'etalkdeath_plt', 'etalmtt_anc', 'etalkdeath_anc', 'etalmtt_rbc', 'etalkdeath_rbc', 'etalkprol_stem', 'etalkmat_plt', 'etalkmat_anc', 'etalkmat_rbc', 'etalfp_mds', 'etalslope_stem', 'etalslope_mds', 'etalslope_prol_anc', 'etalaza_stem', 'etalkdeath_prol_plt', 'etalkdeath_prol_anc', 'etalkdeath_prol_rbc', 'etalaza_prol', 'etalslope_prol_plt'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">sim_nca</span> <span class="op">&lt;-</span> <span class="va">pk_sim</span> <span class="op">|&gt;</span></span>
@@ -849,15 +849,15 @@ solved independently of the treated ones.</p>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>arm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">arm</span>, levels <span class="op">=</span> <span class="va">arm_levels</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; [lsoda -- internal t + h = t (h too small for machine precision)]: 119075 warning(s) for subject(s): 151, 301, 451, 497, 601, ... (3 more)</span></span>
-<span><span class="co">#&gt; [solve error: non-finite state values after the failed step: depot, central, peripheral1, hsc, hsc_mds, ... (15 more)]: 25 warning(s) for subject(s): 40, 79, 93, 116, 144, ... (20 more)</span></span>
+<span><span class="co">#&gt; [lsoda -- internal t + h = t (h too small for machine precision)]: 118990 warning(s) for subject(s): 151, 301, 451, 497, 601, ... (3 more)</span></span>
+<span><span class="co">#&gt; [solve error: non-finite state values after the failed step: depot, central, peripheral1, hsc, hsc_mds, ... (15 more)]: 20 warning(s) for subject(s): 40, 93, 110, 150, 151, ... (15 more)</span></span>
 <span><span class="co">#&gt; [solve error: non-finite state values after the failed step: hsc, hsc_mds, prol_anc, transit1_anc, transit2_anc, ... (12 more)]: 6 warning(s) for subject(s): 243, 300, 393, 450, 543, ... (1 more)</span></span>
-<span><span class="co">#&gt; [solve error: states span &gt;= 8 orders of magnitude (circ_rbc = 15049.1 +/- 2267.75 (11647.8/16220.7), depot = 2.29762e-22 +/- 1.08715e-22 (1.01194e-22/3.25526e-22)); consider rescaling the states or setting atol per state]: 4 warning(s) for subject(s): 152, 302, 416, 452</span></span>
-<span><span class="co">#&gt; [solve error: states span &gt;= 8 orders of magnitude (circ_rbc = 16527.7 +/- 2297.63 (13082.4/17756), hsc = 6.51431e-25 +/- 1.30286e-24 (5.90354e-181/2.60572e-24)); consider rescaling the states or setting atol per state]: 4 warning(s) for subject(s): 337, 410, 663, 713</span></span>
-<span><span class="co">#&gt; [solve error: states span &gt;= 8 orders of magnitude (circ_rbc = 16737.2 +/- 29.8892 (16703.8/16761.5), prol_plt = -7.60437e-13 +/- 7.77662e-13 (-1.56161e-12/-8.63556e-15)); consider rescaling the states or setting atol per state]: 3 warning(s) for subject(s): 247, 397, 547</span></span>
+<span><span class="co">#&gt; [solve error: states span &gt;= 8 orders of magnitude (circ_rbc = 16184.8, depot = 1.78297e-22); consider rescaling the states or setting atol per state]: 1 warning(s) for subject(s): 302</span></span>
+<span><span class="co">#&gt; [solve error: states span &gt;= 8 orders of magnitude (circ_rbc = 16127.8 +/- 2096.46 (13086.8/18204), hsc = 1.42171e-15 +/- 3.61351e-15 (4.2137e-181/9.61134e-15)); consider rescaling the states or setting atol per state]: 7 warning(s) for subject(s): 110, 247, 397, 410, 547, ... (2 more)</span></span>
+<span><span class="co">#&gt; [solve error: states span &gt;= 8 orders of magnitude (circ_rbc = 18133, prol_plt = 2.70074e-28); consider rescaling the states or setting atol per state]: 1 warning(s) for subject(s): 613</span></span>
 <span><span class="co">#&gt; [solve error: states span &gt;= 8 orders of magnitude (hsc = 7.46732e+12, depot = 7.72311e-16); consider rescaling the states or setting atol per state]: 1 warning(s) for subject(s): 301</span></span>
 <span><span class="co">#&gt; [solve error: states span &gt;= 8 orders of magnitude (hsc = 6.35941e+13 +/- 9.98461e+13 (1.55308e+12/2.56032e+14), hsc_mds = 0.195143 +/- 0.217261 (9.33278e-09/0.567781)); consider rescaling the states or setting atol per state]: 7 warning(s) for subject(s): 151, 451, 497, 601, 651, ... (2 more)</span></span>
-<span><span class="co">#&gt; [solve error: the ODE solver failed (an exception, or a step it could not take)]: 31 warning(s) for subject(s): 40, 79, 93, 116, 144, ... (26 more)</span></span>
+<span><span class="co">#&gt; [solve error: the ODE solver failed (an exception, or a step it could not take)]: 26 warning(s) for subject(s): 40, 93, 110, 150, 151, ... (21 more)</span></span>
 <span><span class="co">#&gt; Warning: some ID(s) could not solve the ODEs correctly; These values are</span></span>
 <span><span class="co">#&gt; replaced with 'NA'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
@@ -880,22 +880,22 @@ solved independently of the treated ones.</p>
 <tr class="odd">
 <td align="left">AZA monotherapy</td>
 <td align="left">Ven days 1-14</td>
-<td align="right">6</td>
+<td align="right">4</td>
 </tr>
 <tr class="even">
 <td align="left">AZA + 100 mg Ven</td>
 <td align="left">Ven days 1-14</td>
-<td align="right">5</td>
+<td align="right">4</td>
 </tr>
 <tr class="odd">
 <td align="left">AZA + 100 mg Ven</td>
 <td align="left">Ven days 1-28</td>
-<td align="right">1</td>
+<td align="right">2</td>
 </tr>
 <tr class="even">
 <td align="left">AZA + 200 mg Ven</td>
 <td align="left">Ven days 1-14</td>
-<td align="right">8</td>
+<td align="right">6</td>
 </tr>
 <tr class="odd">
 <td align="left">AZA + 200 mg Ven</td>
@@ -905,7 +905,7 @@ solved independently of the treated ones.</p>
 <tr class="even">
 <td align="left">AZA + 400 mg Ven</td>
 <td align="left">Ven days 1-14</td>
-<td align="right">6</td>
+<td align="right">5</td>
 </tr>
 <tr class="odd">
 <td align="left">AZA + 400 mg Ven</td>
@@ -917,7 +917,7 @@ solved independently of the treated ones.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">n_failed</span> <span class="op">&lt;=</span> <span class="fl">45L</span><span class="op">)</span></span>
 <span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">id</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">failed</span><span class="op">$</span><span class="va">id</span><span class="op">[</span><span class="op">!</span><span class="va">failed</span><span class="op">$</span><span class="va">bad</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
-<p>31 of 750 simulated patient-regimens did not solve and are excluded
+<p>26 of 750 simulated patient-regimens did not solve and are excluded
 below.</p>
 </div>
 <div class="section level2">
@@ -974,34 +974,34 @@ of the five cycles.</p>
 <tbody>
 <tr class="odd">
 <td align="left">AZA monotherapy</td>
-<td align="right">144</td>
-<td align="right">8.3</td>
+<td align="right">146</td>
+<td align="right">7.5</td>
 <td align="right">16.0</td>
-<td align="right">44.4</td>
+<td align="right">43.8</td>
 <td align="right">47.5</td>
 </tr>
 <tr class="even">
 <td align="left">AZA + 100 mg Ven</td>
-<td align="right">145</td>
-<td align="right">15.9</td>
+<td align="right">146</td>
+<td align="right">15.8</td>
 <td align="right">21.0</td>
-<td align="right">64.1</td>
+<td align="right">64.4</td>
 <td align="right">66.0</td>
 </tr>
 <tr class="odd">
 <td align="left">AZA + 200 mg Ven</td>
-<td align="right">142</td>
-<td align="right">16.2</td>
+<td align="right">144</td>
+<td align="right">16.7</td>
 <td align="right">23.0</td>
-<td align="right">71.1</td>
+<td align="right">70.8</td>
 <td align="right">73.0</td>
 </tr>
 <tr class="even">
 <td align="left">AZA + 400 mg Ven</td>
-<td align="right">144</td>
-<td align="right">20.1</td>
+<td align="right">145</td>
+<td align="right">20.0</td>
 <td align="right">24.5</td>
-<td align="right">81.9</td>
+<td align="right">82.1</td>
 <td align="right">77.0</td>
 </tr>
 </tbody>
@@ -1110,17 +1110,17 @@ cycles 2-5.</caption>
 <tbody>
 <tr class="odd">
 <td align="left">AZA + 100 mg Ven</td>
-<td align="right">69.8</td>
-<td align="right">74.3</td>
+<td align="right">69.4</td>
+<td align="right">73.8</td>
 </tr>
 <tr class="even">
 <td align="left">AZA + 200 mg Ven</td>
-<td align="right">70.4</td>
+<td align="right">70.1</td>
 <td align="right">77.2</td>
 </tr>
 <tr class="odd">
 <td align="left">AZA + 400 mg Ven</td>
-<td align="right">70.4</td>
+<td align="right">70.1</td>
 <td align="right">82.0</td>
 </tr>
 </tbody>

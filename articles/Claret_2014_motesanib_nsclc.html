@@ -256,7 +256,7 @@ and lambda” and Errata item 1</td>
 </tr>
 <tr class="odd">
 <td>
-<code>llambda</code> (lambda)</td>
+<code>lkdecay_drug_effect</code> (lambda)</td>
 <td>0.0193 /day</td>
 <td>Supplementary Table S1, estimate read off the <em>KDE</em> row (RSE
 3.72% from the lambda row); see “Supplementary Table S1 transposes KDE
@@ -278,7 +278,7 @@ and lambda” and Errata item 1</td>
 <td>Supplementary Table S1, “SD” column</td>
 </tr>
 <tr class="odd">
-<td><code>etallambda</code></td>
+<td><code>etalkdecay_drug_effect</code></td>
 <td>SD 0.797 -&gt; var 0.6352</td>
 <td>Supplementary Table S1, “SD” column</td>
 </tr>
@@ -289,7 +289,7 @@ and lambda” and Errata item 1</td>
 <td>Supplementary Table S1 (RSE 1.18%)</td>
 </tr>
 <tr class="odd">
-<td><code>mu_os_int_logdays</code></td>
+<td><code>mean_log_time_os_int_logdays</code></td>
 <td>1.079</td>
 <td>Table 3, Intercept (SE 0.436)</td>
 </tr>
@@ -314,12 +314,12 @@ and lambda” and Errata item 1</td>
 <td>Table 3, Smoking history (SE 0.063)</td>
 </tr>
 <tr class="even">
-<td><code>sigma_os_log</code></td>
+<td><code>lsd_log_time_os</code></td>
 <td>-0.24</td>
 <td>Table 3, Log(scale) (SE 0.0282)</td>
 </tr>
 <tr class="odd">
-<td>Nonevaluable <code>mu_os_int_logdays</code>
+<td>Nonevaluable <code>mean_log_time_os_int_logdays</code>
 </td>
 <td>0.681</td>
 <td>Supplementary Table S2, Intercept (SE 0.881)</td>
@@ -331,7 +331,7 @@ and lambda” and Errata item 1</td>
 <td>Supplementary Table S2, Baseline albumin (SE 0.0237)</td>
 </tr>
 <tr class="odd">
-<td>Nonevaluable <code>sigma_os_log</code>
+<td>Nonevaluable <code>lsd_log_time_os</code>
 </td>
 <td>0.502</td>
 <td>Supplementary Table S2, Log(scale) (SE 0.0702)</td>
@@ -367,9 +367,9 @@ supplementary table to read them from.</p>
 </h2>
 <p>Tumor size grows exponentially at rate <code>kge</code> (the paper’s
 KL) and is suppressed by a drug term that starts at <code>kdrug</code>
-(KDE) and decays exponentially at rate <code>lambda</code>, representing
-acquired resistance and dose reductions. Net growth is therefore
-negative early and turns positive once
+(KDE) and decays exponentially at rate <code>kdecay_drug_effect</code>,
+representing acquired resistance and dose reductions. Net growth is
+therefore negative early and turns positive once
 <code>kdrug * exp(-lambda*t)</code> falls below <code>kge</code>. The
 instant that happens is the tumor-size nadir, and the time to it is
 <strong>TTG</strong> – the metric this paper proposes as the driver of
@@ -408,7 +408,7 @@ agree to solver tolerance.</p>
 <span><span class="va">sim_typ</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">tso</span><span class="op">)</span>, <span class="va">ev_typ</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkge', 'etalkdrug', 'etallambda'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkge', 'etalkdrug', 'etalkdecay_drug_effect'</span></span>
 <span></span>
 <span><span class="va">max_rel_err</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_typ</span><span class="op">$</span><span class="va">tumor_size</span> <span class="op">-</span> <span class="va">closed_form</span><span class="op">)</span> <span class="op">/</span> <span class="va">closed_form</span><span class="op">)</span></span>
 <span><span class="va">max_rel_err</span></span>
@@ -616,8 +616,8 @@ is undefined for TTG &lt;= -100 days. No guard is added because none is
 published. The exact probability under the Supplementary Table S1 IIV is
 available in closed form – <code>TTG = N / lambda</code> with
 <code>N ~ Normal(log(KDE) - log(KL), sqrt(var_KDE + var_KL))</code> and
-<code>lambda</code> log-normal – so it is integrated rather than
-estimated by Monte Carlo:</p>
+<code>kdecay_drug_effect</code> log-normal – so it is integrated rather
+than estimated by Monte Carlo:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mu_N</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">KDE</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">KL</span><span class="op">)</span>          <span class="co"># KDE/KL with the corrected assignment</span></span>
 <span><span class="va">sd_N</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">0.679</span><span class="op">^</span><span class="fl">2</span> <span class="op">+</span> <span class="fl">1.18</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span>      <span class="co"># SDs stay on their printed Table S1 rows</span></span>
@@ -661,7 +661,7 @@ Table 3 estimate.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">id</span>, .keep_all <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">median_os</span>, <span class="va">mu_os_logdays</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="va">os_grid</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkge', 'etalkdrug', 'etallambda'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkge', 'etalkdrug', 'etalkdecay_drug_effect'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">ref</span>   <span class="op">&lt;-</span> <span class="va">os_sim</span><span class="op">$</span><span class="va">median_os</span><span class="op">[</span><span class="va">os_sim</span><span class="op">$</span><span class="va">RACE_ASIAN</span> <span class="op">==</span> <span class="fl">0</span> <span class="op">&amp;</span> <span class="va">os_sim</span><span class="op">$</span><span class="va">SMOKE_NEVER</span> <span class="op">==</span> <span class="fl">0</span><span class="op">]</span></span>
@@ -1422,11 +1422,11 @@ arm than in the CP-plus-motesanib arm among nonevaluable patients.</p>
 <p>Neither model contains a pharmacokinetic compartment. The simplified
 TGI model is explicitly <em>not</em> exposure-driven – motesanib’s 125
 mg once-daily regimen enters only through the estimated
-<code>kdrug</code> and <code>lambda</code> – and the OS models consume
-covariates, not concentrations. There is therefore no concentration-time
-profile to run through PKNCA. Validation here is by structural identity
-and by comparison against the paper’s published figures and tables,
-following the same pattern as
+<code>kdrug</code> and <code>kdecay_drug_effect</code> – and the OS
+models consume covariates, not concentrations. There is therefore no
+concentration-time profile to run through PKNCA. Validation here is by
+structural identity and by comparison against the paper’s published
+figures and tables, following the same pattern as
 <code>vignette("Struemper_2025_tumorsize_OS_nsclc")</code> and
 <code>vignette("Nagy_2017_obiltoxaximab")</code>.</p>
 </div>
@@ -1534,16 +1534,16 @@ be sourced from this paper.</p></li>
 says days.</strong> The Methods define metric 2 as “Time to tumor growth
 (TTG), the time to nadir TS (in weeks)”. Four other locations contradict
 that word: the Methods themselves state that “the parameters KL, KDE,
-and <code>lambda</code> have inverse of time units (e.g., day^-1)”, so
-<code>(log(KDE) - log(KL)) / lambda</code> is in days; Table 3 heads the
-row <code>Log(TTG*(day))</code>; Table 3 footnote c states that survival
-time was analysed in days; and the Results report the TTG medians as
-“125 (28-399) vs. 93 (-6 to 312) days”. TTG is therefore taken as
-<strong>days</strong> throughout, as is the shift constant in
-<code>log(TTG + 100)</code>. Reading “(in weeks)” literally would
-rescale TTG by a factor of 7 and, through the 0.97695 coefficient on
-<code>log(TTG*)</code>, would move predicted median survival by a factor
-of roughly 6, so the distinction is load-bearing rather than
+and <code>kdecay_drug_effect</code> have inverse of time units (e.g.,
+day^-1)”, so <code>(log(KDE) - log(KL)) / lambda</code> is in days;
+Table 3 heads the row <code>Log(TTG*(day))</code>; Table 3 footnote c
+states that survival time was analysed in days; and the Results report
+the TTG medians as “125 (28-399) vs. 93 (-6 to 312) days”. TTG is
+therefore taken as <strong>days</strong> throughout, as is the shift
+constant in <code>log(TTG + 100)</code>. Reading “(in weeks)” literally
+would rescale TTG by a factor of 7 and, through the 0.97695 coefficient
+on <code>log(TTG*)</code>, would move predicted median survival by a
+factor of roughly 6, so the distinction is load-bearing rather than
 cosmetic.</p></li>
 <li><p><strong>Figure-digitized values are used for narrative only,
 never for parameters.</strong> Two numbers in this vignette were read

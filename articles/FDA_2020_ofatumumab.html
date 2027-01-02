@@ -210,9 +210,9 @@ subcutaneous absorption (<code>ka</code>, bioavailability
 <code>F</code>), linear free-drug clearance (<code>CL</code>),
 intercompartmental exchange (<code>Q</code>, <code>Vp</code>), complex
 elimination (<code>ke(P)</code>), and a monotonically declining target
-synthesis rate <code>ksyn(t)</code> decaying from <code>ksyn0</code>
-toward <code>ksyn_inf</code> at rate <code>kdes</code>
-(<code>1/year</code>).</p>
+synthesis rate <code>ksyn(t)</code> decaying from
+<code>ksyn_target_initial</code> toward <code>ksyn_inf</code> at rate
+<code>kdecay_ksyn_target</code> (<code>1/year</code>).</p>
 <p><strong>Relationship to <code>Yu_2022_ofatumumab</code>:</strong> A
 later peer-reviewed publication by the sponsor (Yu et al., 2022, <em>CNS
 Drugs</em> 36(3):283-300; packaged separately as
@@ -410,7 +410,7 @@ Pharmacometrics Review, BLA 125326 SUPPL-70, PDF pp. 350-363):</p>
 </tr>
 <tr class="even">
 <td>
-<code>ksyn0</code> (target synth. t=0)</td>
+<code>ksyn_target_initial</code> (target synth. t=0)</td>
 <td>0.49 nmol/L/day (2.07%)</td>
 <td>
 <code>log(0.07301)</code> mg/L/day</td>
@@ -438,7 +438,7 @@ Pharmacometrics Review, BLA 125326 SUPPL-70, PDF pp. 350-363):</p>
 </tr>
 <tr class="even">
 <td>
-<code>kdes</code> (synth. decay rate)</td>
+<code>kdecay_ksyn_target</code> (synth. decay rate)</td>
 <td>2.65 /year (6.03%)</td>
 <td><code>log(2.65)</code></td>
 <td>Table 2-1, p. 12 (PDF p. 352)</td>
@@ -459,7 +459,8 @@ Pharmacometrics Review, BLA 125326 SUPPL-70, PDF pp. 350-363):</p>
 <td>Table 2-1, p. 12 (PDF p. 352)</td>
 </tr>
 <tr class="odd">
-<td>IIV SD: <code>ka</code>, <code>CL</code>, <code>kdes</code>
+<td>IIV SD: <code>ka</code>, <code>CL</code>,
+<code>kdecay_ksyn_target</code>
 </td>
 <td>0.829, 0.57, 1.09</td>
 <td>
@@ -468,7 +469,7 @@ Pharmacometrics Review, BLA 125326 SUPPL-70, PDF pp. 350-363):</p>
 <td>Table 2-1, p. 12 (PDF p. 352)</td>
 </tr>
 <tr class="even">
-<td>Correlations <code>(ka, CL, kdes)</code>
+<td>Correlations <code>(ka, CL, kdecay_ksyn_target)</code>
 </td>
 <td>-0.169, 0.802, 0.239</td>
 <td>covariances <code>rho * sd_i * sd_j</code>
@@ -477,7 +478,8 @@ Pharmacometrics Review, BLA 125326 SUPPL-70, PDF pp. 350-363):</p>
 </tr>
 <tr class="odd">
 <td>IIV SD: <code>F</code>, <code>Q</code>, <code>Vc</code>,
-<code>ke(P)</code>, <code>R0</code>, <code>ksyn0</code>
+<code>ke(P)</code>, <code>R0</code>,
+<code>ksyn_target_initial</code>
 </td>
 <td>0.252, 0.425, 0.2, 1.07, 0.434, 0.159</td>
 <td>squared variances <code>SD^2</code>
@@ -496,7 +498,7 @@ Pharmacometrics Review, BLA 125326 SUPPL-70, PDF pp. 350-363):</p>
 <td>Structural model (2-cmt QSS TMDD, <code>ksyn(t)</code>)</td>
 <td>n/a</td>
 <td>4 ODE states (<code>depot</code>, <code>central</code>,
-<code>peripheral1</code>, <code>total_target</code>)</td>
+<code>peripheral1</code>, <code>target_total</code>)</td>
 <td>Appendix 1 Results, p. 11 (PDF p. 351)</td>
 </tr>
 </tbody>
@@ -762,7 +764,7 @@ median-prediction overlay.</p>
 <span>  <span class="va">mod_typical</span>, events <span class="op">=</span> <span class="va">ev_2102</span>, keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"group"</span>, <span class="st">"WT"</span>, <span class="st">"DEVICE_AI"</span><span class="op">)</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalkdes', 'etalogitfdepot', 'etalq', 'etalvc', 'etalkep', 'etalrbase_target', 'etalksyn0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalkdecay_ksyn_target', 'etalogitfdepot', 'etalq', 'etalvc', 'etalkint', 'etalrbase_target', 'etalksyn_target_initial'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span></span>
 <span>  <span class="va">sim_2102</span><span class="op">[</span><span class="va">sim_2102</span><span class="op">$</span><span class="va">Cc</span> <span class="op">&gt;=</span> <span class="fl">0.01</span>, <span class="op">]</span>,</span>
@@ -967,7 +969,7 @@ PKNCA:</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/desc.html" class="external-link">desc</a></span><span class="op">(</span><span class="va">evid</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">res_w8</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/warning.html" class="external-link">suppressWarnings</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, events <span class="op">=</span> <span class="va">ev_w8</span>, keep <span class="op">=</span> <span class="st">"sex"</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalkdes', 'etalogitfdepot', 'etalq', 'etalvc', 'etalkep', 'etalrbase_target', 'etalksyn0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalkdecay_ksyn_target', 'etalogitfdepot', 'etalq', 'etalvc', 'etalkint', 'etalrbase_target', 'etalksyn_target_initial'</span></span>
 <span></span>
 <span><span class="va">nca_w8</span> <span class="op">&lt;-</span> <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/pk.nca.html" class="external-link">pk.nca</a></span><span class="op">(</span><span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAdata.html" class="external-link">PKNCAdata</a></span><span class="op">(</span></span>
 <span>  <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAconc.html" class="external-link">PKNCAconc</a></span><span class="op">(</span><span class="va">res_w8</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span>, <span class="va">Cc</span> <span class="op">~</span> <span class="va">time</span> <span class="op">|</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">id</span>, concu <span class="op">=</span> <span class="st">"mg/L"</span>, timeu <span class="op">=</span> <span class="st">"day"</span><span class="op">)</span>,</span>
@@ -1037,12 +1039,12 @@ label: mean AUCtau = 483 ug*h/mL, mean Cmax = 1.43 mg/L).</caption>
 conversion.</strong> Central drug mass is tracked in <code>mg</code> and
 volumes in <code>L</code>, so <code>Cc = central / Vc</code> is natively
 in <code>mg/L</code>. The QSS-TMDD target parameters (<code>R0</code>,
-<code>ksyn0</code>, <code>ksyn_inf</code>, <code>KD</code>) are
-tabulated in <code>nmol/L</code> (or <code>nmol/L/day</code>) in Table
-2-1 and converted to drug-equivalent <code>mg/L</code> using the
-ofatumumab molecular weight of <code>149 kDa</code>
-(<code>c[mg/L] = c[nmol/L] * 0.149</code>), citing the FDA BLA 125326
-SUPPL-70 nonclinical review (PDF p. 260) and matching
+<code>ksyn_target_initial</code>, <code>ksyn_inf</code>,
+<code>KD</code>) are tabulated in <code>nmol/L</code> (or
+<code>nmol/L/day</code>) in Table 2-1 and converted to drug-equivalent
+<code>mg/L</code> using the ofatumumab molecular weight of
+<code>149 kDa</code> (<code>c[mg/L] = c[nmol/L] * 0.149</code>), citing
+the FDA BLA 125326 SUPPL-70 nonclinical review (PDF p. 260) and matching
 <code>Yu_2022_ofatumumab.R</code>. Section 11 of the prescribing
 information quotes an approximate molecular weight of
 <code>146 kDa</code>; substituting <code>146 kDa</code> changes target

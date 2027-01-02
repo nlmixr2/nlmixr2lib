@@ -285,21 +285,21 @@ The table below collects them in one place.</p>
 </td>
 </tr>
 <tr class="even">
-<td><code>beta1</code></td>
+<td><code>cov_on_treatment_slope_time</code></td>
 <td>-0.30 UPDRS/month</td>
 <td>Lee 2011 Table II TEMPO
 <code>beta_1 (drug effect on slope)</code>
 </td>
 </tr>
 <tr class="odd">
-<td><code>gamma0</code></td>
+<td><code>emax_placebo</code></td>
 <td>1.12 UPDRS</td>
 <td>Lee 2011 Table II TEMPO
 <code>gamma_0 (placebo on symptomatic effect)</code>
 </td>
 </tr>
 <tr class="even">
-<td><code>gamma1</code></td>
+<td><code>cov_on_treatment_emax_placebo</code></td>
 <td>1.61 UPDRS</td>
 <td>Lee 2011 Table II TEMPO
 <code>gamma_1 (drug on symptomatic effect)</code>
@@ -681,13 +681,13 @@ carries the TEMPO Table II defaults. The same
 swap is applied to a derived model via <code>ini(mod) &lt;- ...</code>
 outside the rxode2 call so the derivation is self-contained.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">swap_ini</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">mod</span>, <span class="va">slope_time</span>, <span class="va">beta1</span>, <span class="va">gamma0</span>, <span class="va">gamma1</span>, <span class="va">ke0_val</span>,</span>
+<code class="sourceCode R"><span><span class="va">swap_ini</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">mod</span>, <span class="va">slope_time</span>, <span class="va">cov_on_treatment_slope_time</span>, <span class="va">emax_placebo</span>, <span class="va">cov_on_treatment_emax_placebo</span>, <span class="va">ke0_val</span>,</span>
 <span>                     <span class="va">w1_sq</span>, <span class="va">w2_sq</span>, <span class="va">sigma_sq</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">derived</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">ini</span><span class="op">(</span>slope_time   <span class="op">=</span> <span class="va">slope_time</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">ini</span><span class="op">(</span>beta1   <span class="op">=</span> <span class="va">beta1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">ini</span><span class="op">(</span>gamma0  <span class="op">=</span> <span class="va">gamma0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">ini</span><span class="op">(</span>gamma1  <span class="op">=</span> <span class="va">gamma1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">ini</span><span class="op">(</span>cov_on_treatment_slope_time   <span class="op">=</span> <span class="va">cov_on_treatment_slope_time</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">ini</span><span class="op">(</span>emax_placebo  <span class="op">=</span> <span class="va">emax_placebo</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">ini</span><span class="op">(</span>cov_on_treatment_emax_placebo  <span class="op">=</span> <span class="va">cov_on_treatment_emax_placebo</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">ini</span><span class="op">(</span>lke0    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">ke0_val</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">ini</span><span class="op">(</span><span class="va">etaslope</span>  <span class="op">~</span> <span class="va">w1_sq</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">ini</span><span class="op">(</span><span class="va">etasymeff</span> <span class="op">~</span> <span class="va">w2_sq</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -697,31 +697,31 @@ outside the rxode2 call so the derivation is self-contained.</p>
 <span></span>
 <span><span class="va">mod_tempo_noninf</span>  <span class="op">&lt;-</span> <span class="va">mod0</span>  <span class="co"># already the default</span></span>
 <span><span class="va">mod_elldopa_noninf</span> <span class="op">&lt;-</span> <span class="fu">swap_ini</span><span class="op">(</span><span class="va">mod</span>,</span>
-<span>                               slope_time <span class="op">=</span> <span class="fl">0.99</span>, beta1 <span class="op">=</span> <span class="op">-</span><span class="fl">0.52</span>,</span>
-<span>                               gamma0 <span class="op">=</span> <span class="fl">1.93</span>, gamma1 <span class="op">=</span> <span class="fl">0.36</span>,</span>
+<span>                               slope_time <span class="op">=</span> <span class="fl">0.99</span>, cov_on_treatment_slope_time <span class="op">=</span> <span class="op">-</span><span class="fl">0.52</span>,</span>
+<span>                               emax_placebo <span class="op">=</span> <span class="fl">1.93</span>, cov_on_treatment_emax_placebo <span class="op">=</span> <span class="fl">0.36</span>,</span>
 <span>                               ke0_val <span class="op">=</span> <span class="fl">1.87</span>,</span>
 <span>                               w1_sq <span class="op">=</span> <span class="fl">1.13</span>, w2_sq <span class="op">=</span> <span class="fl">44.0</span>,</span>
 <span>                               sigma_sq <span class="op">=</span> <span class="fl">8.68</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `slope_time` to `0.99`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `beta1` to `-0.52`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `gamma0` to `1.93`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `gamma1` to `0.36`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `cov_on_treatment_slope_time` to `-0.52`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `emax_placebo` to `1.93`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `cov_on_treatment_emax_placebo` to `0.36`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lke0` to `0.625938430866495`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `etaslope` to `1.13`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `etasymeff` to `44`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `addSd` to `2.94618397253125`</span></span>
 <span><span class="va">mod_tempo_pp_05</span>    <span class="op">&lt;-</span> <span class="fu">swap_ini</span><span class="op">(</span><span class="va">mod</span>,</span>
-<span>                               slope_time <span class="op">=</span> <span class="fl">0.82</span>, beta1 <span class="op">=</span> <span class="op">-</span><span class="fl">0.46</span>,</span>
-<span>                               gamma0 <span class="op">=</span> <span class="fl">1.63</span>, gamma1 <span class="op">=</span> <span class="fl">0.76</span>,</span>
+<span>                               slope_time <span class="op">=</span> <span class="fl">0.82</span>, cov_on_treatment_slope_time <span class="op">=</span> <span class="op">-</span><span class="fl">0.46</span>,</span>
+<span>                               emax_placebo <span class="op">=</span> <span class="fl">1.63</span>, cov_on_treatment_emax_placebo <span class="op">=</span> <span class="fl">0.76</span>,</span>
 <span>                               ke0_val <span class="op">=</span> <span class="fl">1.62</span>,</span>
 <span>                               w1_sq <span class="op">=</span> <span class="fl">0.49</span>, w2_sq <span class="op">=</span> <span class="fl">17.7</span>,</span>
 <span>                               sigma_sq <span class="op">=</span> <span class="fl">8.5</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `slope_time` to `0.82`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `beta1` to `-0.46`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `gamma0` to `1.63`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `gamma1` to `0.76`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `cov_on_treatment_slope_time` to `-0.46`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `emax_placebo` to `1.63`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `cov_on_treatment_emax_placebo` to `0.76`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lke0` to `0.482426149244293`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `etaslope` to `0.49`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `etasymeff` to `17.7`</span></span>
@@ -799,8 +799,8 @@ in equation 1. The model file therefore documents the parameters as
 UPDRS/month and UPDRS, and the time axis used throughout this vignette
 is 4-week months. A downstream user wanting to fit the model with
 <code>time</code> in weeks should multiply <code>beta0</code>,
-<code>beta1</code>, and <code>lke0</code> by an appropriate
-weeks-per-month conversion factor.</p></li>
+<code>cov_on_treatment_slope_time</code>, and <code>lke0</code> by an
+appropriate weeks-per-month conversion factor.</p></li>
 <li><p><strong>Sigma matrix sign-of-life check.</strong> The source
 paper’s printed covariance matrix
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math>
@@ -872,9 +872,10 @@ would imply log-transformed primary parameters <code>lslope</code> /
 <code>lsymeff</code>). The source paper, however, places the random
 effects directly on linear-scale <code>slope_i</code> and
 <code>symeff_i</code>, and the primary parameters <code>beta0</code> /
-<code>beta1</code> / <code>gamma0</code> / <code>gamma1</code> are
-signed linear-scale fixed effects rather than log-transformed positive
-parameters. The model file therefore declares
+<code>cov_on_treatment_slope_time</code> / <code>emax_placebo</code> /
+<code>cov_on_treatment_emax_placebo</code> are signed linear-scale fixed
+effects rather than log-transformed positive parameters. The model file
+therefore declares
 <code>paper_specific_etas &lt;- c("etaslope", "etasymeff")</code> so
 <code><a href="../reference/checkModelConventions.html">checkModelConventions()</a></code> accepts the names. The convention
 check passes.</p></li>

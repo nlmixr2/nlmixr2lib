@@ -361,7 +361,8 @@ Table 2 sigma</td>
 </tr>
 <tr class="even">
 <td>
-<code>bld</code> (pre-treatment lung density intercept)</td>
+<code>rbase_lung_density</code> (pre-treatment lung density
+intercept)</td>
 <td align="right">46.8898 g/L</td>
 <td align="right">46.89 g/L</td>
 <td>Rogers 2016 Table 3 theta1 (95% CI 44.5295-49.2501); Tortorici 2017
@@ -594,7 +595,7 @@ Figure 2A.</p>
 <span><span class="va">sim_dose_exp</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">ev_dose_exp</span>,</span>
 <span>                                keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"WT"</span>, <span class="st">"DOSE"</span>, <span class="st">"arm"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalc_pbo', 'etabld', 'etadpr_pbo', 'etacov_cc_dpr', 'etadpr_phase2'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalc_pbo', 'etarbase_lung_density', 'etadpr_pbo', 'etacov_cc_dpr', 'etadpr_phase2'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_dose_exp</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">WT</span>, y <span class="op">=</span> <span class="va">Cc</span>, colour <span class="op">=</span> <span class="va">arm</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -642,7 +643,7 @@ model reproduces Equation 6 to machine precision:</p>
 <span><span class="va">actual_Cc</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">ev_check</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/pull.html" class="external-link">pull</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalc_pbo', 'etabld', 'etadpr_pbo', 'etacov_cc_dpr', 'etadpr_phase2'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalc_pbo', 'etarbase_lung_density', 'etadpr_pbo', 'etacov_cc_dpr', 'etadpr_phase2'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">ref_check</span> <span class="op">|&gt;</span></span>
@@ -753,7 +754,7 @@ error) are shown below.</p>
 <span><span class="va">sim_dr_typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">ev_dr_typ</span>,</span>
 <span>                              keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"DOSE"</span>, <span class="st">"dose_mgkgwk"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalc_pbo', 'etabld', 'etadpr_pbo', 'etacov_cc_dpr', 'etadpr_phase2'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalc_pbo', 'etarbase_lung_density', 'etadpr_pbo', 'etacov_cc_dpr', 'etadpr_phase2'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="co"># Population band across the 200-subject virtual cohort (including IIV + RUV)</span></span>
@@ -964,7 +965,7 @@ on placebo).</p>
 <span>    slope_diff   <span class="op">=</span> <span class="va">decline_rate</span> <span class="op">-</span> <span class="op">(</span><span class="op">-</span><span class="fl">2.1789</span><span class="op">)</span>,</span>
 <span>    .groups      <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalc_pbo', 'etabld', 'etadpr_pbo', 'etacov_cc_dpr', 'etadpr_phase2'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalc_pbo', 'etarbase_lung_density', 'etadpr_pbo', 'etacov_cc_dpr', 'etadpr_phase2'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_er</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">Cc</span>, y <span class="op">=</span> <span class="va">decline_rate</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1193,7 +1194,7 @@ individuals.</p>
 <span><span class="va">sim_traj</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">ev_traj</span>,</span>
 <span>                            keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"DOSE"</span>, <span class="st">"arm"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalc_pbo', 'etabld', 'etadpr_pbo', 'etacov_cc_dpr', 'etadpr_phase2'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalc_pbo', 'etarbase_lung_density', 'etadpr_pbo', 'etacov_cc_dpr', 'etadpr_phase2'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_traj</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">time</span> <span class="op">/</span> <span class="fl">365.25</span>, y <span class="op">=</span> <span class="va">lungDens</span>, colour <span class="op">=</span> <span class="va">arm</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>

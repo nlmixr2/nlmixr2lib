@@ -233,7 +233,7 @@ V_max = CL_int_0 * K_m = 763.84 mg/h</td>
 </tr>
 <tr class="even">
 <td>
-<code>lkpout = log(1/2.0)</code> – k_PRE (1/h)</td>
+<code>lkout_precursor = log(1/2.0)</code> – k_PRE (1/h)</td>
 <td>0.5</td>
 <td>Asimus 2007 Table 2: MIT = 2.0 h (RSE 43%)</td>
 </tr>
@@ -312,7 +312,7 @@ interpreted as NONMEM SIGMA variance</td>
 </tr>
 <tr class="even">
 <td>ODE:
-<code>d/dt(precursor1) = kdeg * (1 + s_ind * C_H_ngmL) - kpout * precursor1</code>
+<code>d/dt(precursor1) = kdeg * (1 + s_ind * C_H_ngmL) - kout_precursor * precursor1</code>
 </td>
 <td>–</td>
 <td>Gordi 2005 Eq. 10 (with the concentration-based interpretation of
@@ -320,7 +320,7 @@ S_IND; see Assumptions and deviations)</td>
 </tr>
 <tr class="odd">
 <td>ODE:
-<code>d/dt(enzyme) = kpout * precursor1 - kdeg * enzyme</code>
+<code>d/dt(enzyme) = kout_precursor * precursor1 - kdeg * enzyme</code>
 </td>
 <td>–</td>
 <td>Gordi 2005 Eq. 11</td>
@@ -353,7 +353,8 @@ sampling compartment to the hepatic compartment was estimated as
 QH/VS’</td>
 </tr>
 <tr class="even">
-<td>Initial condition <code>precursor1(0) = kdeg / kpout</code>
+<td>Initial condition
+<code>precursor1(0) = kdeg / kout_precursor</code>
 </td>
 <td>–</td>
 <td>Gordi 2005: ‘The amount of precursor in the preinduced state was set

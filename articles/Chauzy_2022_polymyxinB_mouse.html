@@ -263,7 +263,8 @@ three mice per time point; bacterial counts in 240 mice sacrificed at 0,
 </tr>
 <tr class="odd">
 <td>
-<code>propSd_Cu</code>, <code>addSd_Cu</code> (unbound)</td>
+<code>propSd_Cc_unbound</code>, <code>addSd_Cc_unbound</code>
+(unbound)</td>
 <td>35%, 0.0457 mg/L</td>
 <td>Table 1</td>
 </tr>
@@ -293,7 +294,7 @@ three mice per time point; bacterial counts in 240 mice sacrificed at 0,
 </tr>
 <tr class="even">
 <td>
-<code>lgamma</code> (gamma)</td>
+<code>lpow_drug_effect</code> (gamma)</td>
 <td>0.162</td>
 <td>Table 2</td>
 </tr>
@@ -663,7 +664,7 @@ values:</p>
 <span><span class="va">conc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="va">ikhl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fl">5</span><span class="op">:</span><span class="fl">7</span>, <span class="kw">function</span><span class="op">(</span><span class="va">inoc</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">kslope</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"slope"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"cov_inoc_slope"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="va">inoc</span> <span class="op">-</span> <span class="fl">6</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">kslope</span> <span class="op">*</span> <span class="va">conc</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lgamma"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="fl">60</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">kslope</span> <span class="op">*</span> <span class="va">conc</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lpow_drug_effect"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="fl">60</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dimnames.html" class="external-link">dimnames</a></span><span class="op">(</span><span class="va">ikhl</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1e5"</span>, <span class="st">"1e6"</span>, <span class="st">"1e7"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">conc</span>, <span class="st">"mg/L"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">table3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">39</span>, <span class="fl">35</span>, <span class="fl">31</span>, <span class="fl">29</span>, <span class="fl">28</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">47</span>, <span class="fl">42</span>, <span class="fl">37</span>, <span class="fl">35</span>, <span class="fl">33</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">58</span>, <span class="fl">52</span>, <span class="fl">46</span>, <span class="fl">43</span>, <span class="fl">41</span><span class="op">)</span><span class="op">)</span></span>
@@ -714,7 +715,7 @@ values:</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"slope"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"cov_inoc_slope"</span><span class="op">]</span><span class="op">]</span>, <span class="fl">2</span><span class="op">)</span> <span class="op">==</span> <span class="fl">0.81</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co"># Discussion: kPMB = 1.25 1/h at 1e6 CFU/thigh and 4 mg/L.</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"slope"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="fl">4</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lgamma"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span> <span class="op">==</span> <span class="fl">1.25</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"slope"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="fl">4</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lpow_drug_effect"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span> <span class="op">==</span> <span class="fl">1.25</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
@@ -892,8 +893,8 @@ Simulations are not censored.</li>
 <li>
 <strong>Non-specific binding correction.</strong> Equations 3-4
 correct the measured ultrafiltrate for binding to the device. That is
-part of the assay, not of the model; the model’s <code>Cu</code> is the
-corrected unbound concentration.</li>
+part of the assay, not of the model; the model’s <code>Cc_unbound</code>
+is the corrected unbound concentration.</li>
 <li>
 <strong>No errata</strong> were found for this article (Europe PMC
 search, 2026-12-07).</li>

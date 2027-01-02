@@ -298,7 +298,7 @@ noted.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>wt50</code> (WT cap for piecewise CL)</td>
+<code>wt_cap_cl</code> (WT cap for piecewise CL)</td>
 <td>100 kg</td>
 <td>Table 3 row “WT50” footnote c</td>
 </tr>
@@ -547,14 +547,14 @@ prediction.</p>
 <span><span class="co"># fixed-effect ini() parameters and the covariates at zeroRe().</span></span>
 <span><span class="va">wt_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">31</span>, <span class="fl">157</span>, by <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">cl_pop_75</span> <span class="op">&lt;-</span> <span class="fl">52.7</span></span>
-<span><span class="va">wt50</span>      <span class="op">&lt;-</span> <span class="fl">100</span></span>
+<span><span class="va">wt_cap_cl</span>      <span class="op">&lt;-</span> <span class="fl">100</span></span>
 <span><span class="va">slope_ni</span>  <span class="op">&lt;-</span> <span class="fl">0.009</span></span>
 <span><span class="va">slope_i</span>   <span class="op">&lt;-</span> <span class="fl">0.013</span></span>
 <span><span class="va">ind_shift</span> <span class="op">&lt;-</span> <span class="fl">0.399</span></span>
 <span></span>
 <span><span class="va">cl_typical</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">WT</span>, <span class="va">IND</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">f_wt</span>    <span class="op">&lt;-</span> <span class="va">WT</span><span class="op">^</span><span class="fl">50</span> <span class="op">/</span> <span class="op">(</span><span class="va">WT</span><span class="op">^</span><span class="fl">50</span> <span class="op">+</span> <span class="va">wt50</span><span class="op">^</span><span class="fl">50</span><span class="op">)</span></span>
-<span>  <span class="va">wt_eff</span>  <span class="op">&lt;-</span> <span class="va">WT</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">f_wt</span><span class="op">)</span> <span class="op">+</span> <span class="va">wt50</span> <span class="op">*</span> <span class="va">f_wt</span></span>
+<span>  <span class="va">f_wt</span>    <span class="op">&lt;-</span> <span class="va">WT</span><span class="op">^</span><span class="fl">50</span> <span class="op">/</span> <span class="op">(</span><span class="va">WT</span><span class="op">^</span><span class="fl">50</span> <span class="op">+</span> <span class="va">wt_cap_cl</span><span class="op">^</span><span class="fl">50</span><span class="op">)</span></span>
+<span>  <span class="va">wt_eff</span>  <span class="op">&lt;-</span> <span class="va">WT</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">f_wt</span><span class="op">)</span> <span class="op">+</span> <span class="va">wt_cap_cl</span> <span class="op">*</span> <span class="va">f_wt</span></span>
 <span>  <span class="va">slope</span>   <span class="op">&lt;-</span> <span class="va">slope_ni</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">IND</span><span class="op">)</span> <span class="op">+</span> <span class="va">slope_i</span> <span class="op">*</span> <span class="va">IND</span></span>
 <span>  <span class="va">cl_pop_75</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">ind_shift</span> <span class="op">*</span> <span class="va">IND</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">slope</span> <span class="op">*</span> <span class="op">(</span><span class="va">wt_eff</span> <span class="op">-</span> <span class="fl">75</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>

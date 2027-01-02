@@ -237,7 +237,23 @@ transcribed from the PDF.</li>
 <span><span class="co">#&gt;     "prb",</span></span>
 <span><span class="co">#&gt;     "topo2a"</span></span>
 <span><span class="co">#&gt;   )</span></span>
-<span><span class="co">#&gt;   paper_specific_parameters &lt;- c("krb")</span></span>
+<span><span class="co">#&gt;   paper_specific_parameters &lt;- c(</span></span>
+<span><span class="co">#&gt;     "k_precursor_prb",</span></span>
+<span><span class="co">#&gt;     "kcsf_abe",</span></span>
+<span><span class="co">#&gt;     "kcsf_m2",</span></span>
+<span><span class="co">#&gt;     "kcsf_m18",</span></span>
+<span><span class="co">#&gt;     "kcsf_m20",</span></span>
+<span><span class="co">#&gt;     "kd4_abe",</span></span>
+<span><span class="co">#&gt;     "kd6_abe",</span></span>
+<span><span class="co">#&gt;     "kd4_m2",</span></span>
+<span><span class="co">#&gt;     "kd6_m2",</span></span>
+<span><span class="co">#&gt;     "kd4_m18",</span></span>
+<span><span class="co">#&gt;     "kd6_m18",</span></span>
+<span><span class="co">#&gt;     "kd4_m20",</span></span>
+<span><span class="co">#&gt;     "kd6_m20",</span></span>
+<span><span class="co">#&gt;     "k_prb_topo2a",</span></span>
+<span><span class="co">#&gt;     "k_topo2a_g2m"</span></span>
+<span><span class="co">#&gt;   )</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   # Issue #482: what each ODE state holds, in what amount units, in what</span></span>
 <span><span class="co">#&gt;   # biological matrix. The occupancy states are molar concentrations of the</span></span>
@@ -467,19 +483,19 @@ transcribed from the PDF.</li>
 <span><span class="co">#&gt;     # albumin 3.1 g/dL, and model() re-scales them to any other albumin with</span></span>
 <span><span class="co">#&gt;     # the same Eq 2 (see the algebra in the model() comment).</span></span>
 <span><span class="co">#&gt;     # ======================================================================</span></span>
-<span><span class="co">#&gt;     fup_abe &lt;- fixed(0.039)</span></span>
+<span><span class="co">#&gt;     fu_plasma_abe &lt;- fixed(0.039)</span></span>
 <span><span class="co">#&gt;     label("Fraction of abemaciclib unbound in plasma at the reference albumin of 3.1 g/dL (unitless)")</span></span>
 <span><span class="co">#&gt;     # Zhang 2025 Table 1, f_up row, ABE column.</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     fup_m2 &lt;- fixed(0.093)</span></span>
+<span><span class="co">#&gt;     fu_plasma_m2 &lt;- fixed(0.093)</span></span>
 <span><span class="co">#&gt;     label("Fraction of M2 unbound in plasma at the reference albumin of 3.1 g/dL (unitless)")</span></span>
 <span><span class="co">#&gt;     # Zhang 2025 Table 1, f_up row, M2 column.</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     fup_m18 &lt;- fixed(0.046)</span></span>
+<span><span class="co">#&gt;     fu_plasma_m18 &lt;- fixed(0.046)</span></span>
 <span><span class="co">#&gt;     label("Fraction of M18 unbound in plasma at the reference albumin of 3.1 g/dL (unitless)")</span></span>
 <span><span class="co">#&gt;     # Zhang 2025 Table 1, f_up row, M18 column.</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     fup_m20 &lt;- fixed(0.030)</span></span>
+<span><span class="co">#&gt;     fu_plasma_m20 &lt;- fixed(0.030)</span></span>
 <span><span class="co">#&gt;     label("Fraction of M20 unbound in plasma at the reference albumin of 3.1 g/dL (unitless)")</span></span>
 <span><span class="co">#&gt;     # Zhang 2025 Table 1, f_up row, M20 column.</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -559,7 +575,7 @@ transcribed from the PDF.</li>
 <span><span class="co">#&gt;     # 0.10 /min * 60 min/h = 6.0 /h. A single koff applies to all four</span></span>
 <span><span class="co">#&gt;     # analytes and to both isoforms.</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     cdk0 &lt;- fixed(100)</span></span>
+<span><span class="co">#&gt;     rbase_cdk &lt;- fixed(100)</span></span>
 <span><span class="co">#&gt;     label("Starting expression of each CDK isoform, CDK4/6_0 (nmol/L)")</span></span>
 <span><span class="co">#&gt;     # Zhang 2025 Methods 2.1: "The starting expression of CDK4/6 (CDK4/60) was</span></span>
 <span><span class="co">#&gt;     # set at default 0.1 uM due to not reported data in human." 0.1 uM = 100</span></span>
@@ -573,15 +589,15 @@ transcribed from the PDF.</li>
 <span><span class="co">#&gt;     # clinical study data, ref16; The remaining rate constants were taken from</span></span>
 <span><span class="co">#&gt;     # the ref37" (Tate 2014).</span></span>
 <span><span class="co">#&gt;     # ======================================================================</span></span>
-<span><span class="co">#&gt;     krb &lt;- fixed(0.16)</span></span>
+<span><span class="co">#&gt;     k_precursor_prb &lt;- fixed(0.16)</span></span>
 <span><span class="co">#&gt;     label("Rate constant from early G1 to late G1, k_pRB (1/h)")</span></span>
 <span><span class="co">#&gt;     # Zhang 2025 Table 1, kRB row.</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     kto &lt;- fixed(0.14)</span></span>
+<span><span class="co">#&gt;     k_prb_topo2a &lt;- fixed(0.14)</span></span>
 <span><span class="co">#&gt;     label("Rate constant from late G1 to S phase, k_TOPO-IIa (1/h)")</span></span>
 <span><span class="co">#&gt;     # Zhang 2025 Table 1, kTO row.</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     khh &lt;- fixed(0.21)</span></span>
+<span><span class="co">#&gt;     k_topo2a_g2m &lt;- fixed(0.21)</span></span>
 <span><span class="co">#&gt;     label("Rate constant from S phase to G2M phase, k_HH (1/h)")</span></span>
 <span><span class="co">#&gt;     # Zhang 2025 Table 1, kHH row.</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -591,7 +607,7 @@ transcribed from the PDF.</li>
 <span><span class="co">#&gt;     # consistency with the other three rate constants in the same block and</span></span>
 <span><span class="co">#&gt;     # with Eq 7, in which kel is summed with k_pRB).</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     prb0 &lt;- fixed(1)</span></span>
+<span><span class="co">#&gt;     rbase_prb &lt;- fixed(1)</span></span>
 <span><span class="co">#&gt;     label("Baseline pRB expression scale factor; fraction of untreated baseline (fraction)")</span></span>
 <span><span class="co">#&gt;     # Zhang 2025 Eq 7 defines k_in = pRB0 * (k_pRB + k_el) and says only that</span></span>
 <span><span class="co">#&gt;     # "pRB0 is the baseline expression in patients" (ref 16); no numeric value</span></span>
@@ -620,20 +636,20 @@ transcribed from the PDF.</li>
 <span><span class="co">#&gt;     #    So the scaling below uses only printed numbers, and reduces exactly</span></span>
 <span><span class="co">#&gt;     #    to the Table 1 fup values when ALB = alb_ref = 31 g/L.</span></span>
 <span><span class="co">#&gt;     # =====================================================================</span></span>
-<span><span class="co">#&gt;     fu_abe &lt;- 1 / (1 + (1 / fup_abe - 1) / alb_ref * ALB)</span></span>
-<span><span class="co">#&gt;     fu_m2  &lt;- 1 / (1 + (1 / fup_m2  - 1) / alb_ref * ALB)</span></span>
-<span><span class="co">#&gt;     fu_m18 &lt;- 1 / (1 + (1 / fup_m18 - 1) / alb_ref * ALB)</span></span>
-<span><span class="co">#&gt;     fu_m20 &lt;- 1 / (1 + (1 / fup_m20 - 1) / alb_ref * ALB)</span></span>
+<span><span class="co">#&gt;     fu_abe &lt;- 1 / (1 + (1 / fu_plasma_abe - 1) / alb_ref * ALB)</span></span>
+<span><span class="co">#&gt;     fu_m2  &lt;- 1 / (1 + (1 / fu_plasma_m2  - 1) / alb_ref * ALB)</span></span>
+<span><span class="co">#&gt;     fu_m18 &lt;- 1 / (1 + (1 / fu_plasma_m18 - 1) / alb_ref * ALB)</span></span>
+<span><span class="co">#&gt;     fu_m20 &lt;- 1 / (1 + (1 / fu_plasma_m20 - 1) / alb_ref * ALB)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # =====================================================================</span></span>
 <span><span class="co">#&gt;     # 2. Free plasma concentrations, converted from the ng/mL covariates to</span></span>
 <span><span class="co">#&gt;     #    the nmol/L scale of Kd and cdk0:</span></span>
 <span><span class="co">#&gt;     #        C[nmol/L] = C[ng/mL] * fu / MW[g/mol] * 1000</span></span>
 <span><span class="co">#&gt;     # =====================================================================</span></span>
-<span><span class="co">#&gt;     cf_abe &lt;- CP_ABE_NGML * fu_abe / mw_abe * 1000</span></span>
-<span><span class="co">#&gt;     cf_m2  &lt;- CP_M2_NGML  * fu_m2  / mw_m2  * 1000</span></span>
-<span><span class="co">#&gt;     cf_m18 &lt;- CP_M18_NGML * fu_m18 / mw_m18 * 1000</span></span>
-<span><span class="co">#&gt;     cf_m20 &lt;- CP_M20_NGML * fu_m20 / mw_m20 * 1000</span></span>
+<span><span class="co">#&gt;     c_abe_unbound &lt;- CP_ABE_NGML * fu_abe / mw_abe * 1000</span></span>
+<span><span class="co">#&gt;     c_m2_unbound  &lt;- CP_M2_NGML  * fu_m2  / mw_m2  * 1000</span></span>
+<span><span class="co">#&gt;     c_m18_unbound &lt;- CP_M18_NGML * fu_m18 / mw_m18 * 1000</span></span>
+<span><span class="co">#&gt;     c_m20_unbound &lt;- CP_M20_NGML * fu_m20 / mw_m20 * 1000</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # =====================================================================</span></span>
 <span><span class="co">#&gt;     # 3. Free CSF concentrations. Zhang 2025 Methods 2.1 equates the unbound</span></span>
@@ -642,10 +658,10 @@ transcribed from the PDF.</li>
 <span><span class="co">#&gt;     #    `description`: this fixed ratio reproduces the paper at 100 mg BID</span></span>
 <span><span class="co">#&gt;     #    but under-predicts CSF occupancy at higher doses.</span></span>
 <span><span class="co">#&gt;     # =====================================================================</span></span>
-<span><span class="co">#&gt;     ccsf_abe &lt;- kcsf_abe * cf_abe</span></span>
-<span><span class="co">#&gt;     ccsf_m2  &lt;- kcsf_m2  * cf_m2</span></span>
-<span><span class="co">#&gt;     ccsf_m18 &lt;- kcsf_m18 * cf_m18</span></span>
-<span><span class="co">#&gt;     ccsf_m20 &lt;- kcsf_m20 * cf_m20</span></span>
+<span><span class="co">#&gt;     ccsf_abe &lt;- kcsf_abe * c_abe_unbound</span></span>
+<span><span class="co">#&gt;     ccsf_m2  &lt;- kcsf_m2  * c_m2_unbound</span></span>
+<span><span class="co">#&gt;     ccsf_m18 &lt;- kcsf_m18 * c_m18_unbound</span></span>
+<span><span class="co">#&gt;     ccsf_m20 &lt;- kcsf_m20 * c_m20_unbound</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # =====================================================================</span></span>
 <span><span class="co">#&gt;     # 4. Free (unoccupied) CDK available in each pool. Zhang 2025 Methods 2.1</span></span>
@@ -658,11 +674,11 @@ transcribed from the PDF.</li>
 <span><span class="co">#&gt;     #    whereas the shared-pool form below is bounded by construction and</span></span>
 <span><span class="co">#&gt;     #    reproduces both of the Section 3.6 prose claims at 150 mg BID.</span></span>
 <span><span class="co">#&gt;     # =====================================================================</span></span>
-<span><span class="co">#&gt;     free_cdk4 &lt;- cdk0 - (complex_cdk4_abe + complex_cdk4_m2 + complex_cdk4_m18 + complex_cdk4_m20)</span></span>
-<span><span class="co">#&gt;     free_cdk6 &lt;- cdk0 - (complex_cdk6_abe + complex_cdk6_m2 + complex_cdk6_m18 + complex_cdk6_m20)</span></span>
+<span><span class="co">#&gt;     cdk4_unbound &lt;- rbase_cdk - (complex_cdk4_abe + complex_cdk4_m2 + complex_cdk4_m18 + complex_cdk4_m20)</span></span>
+<span><span class="co">#&gt;     cdk6_unbound &lt;- rbase_cdk - (complex_cdk6_abe + complex_cdk6_m2 + complex_cdk6_m18 + complex_cdk6_m20)</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     free_cdk4_csf &lt;- cdk0 - (complex_cdk4_abe_csf + complex_cdk4_m2_csf + complex_cdk4_m18_csf + complex_cdk4_m20_csf)</span></span>
-<span><span class="co">#&gt;     free_cdk6_csf &lt;- cdk0 - (complex_cdk6_abe_csf + complex_cdk6_m2_csf + complex_cdk6_m18_csf + complex_cdk6_m20_csf)</span></span>
+<span><span class="co">#&gt;     csf_cdk4_unbound &lt;- rbase_cdk - (complex_cdk4_abe_csf + complex_cdk4_m2_csf + complex_cdk4_m18_csf + complex_cdk4_m20_csf)</span></span>
+<span><span class="co">#&gt;     csf_cdk6_unbound &lt;- rbase_cdk - (complex_cdk6_abe_csf + complex_cdk6_m2_csf + complex_cdk6_m18_csf + complex_cdk6_m20_csf)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # =====================================================================</span></span>
 <span><span class="co">#&gt;     # 5. Target engagement. Zhang 2025 Eq 1, transcribed from the PDF:</span></span>
@@ -670,25 +686,25 @@ transcribed from the PDF.</li>
 <span><span class="co">#&gt;     #    where N is the drug-CDK complex. koff/Kd is the association rate</span></span>
 <span><span class="co">#&gt;     #    constant. Applied per analyte, per isoform, in plasma and in CSF.</span></span>
 <span><span class="co">#&gt;     # =====================================================================</span></span>
-<span><span class="co">#&gt;     d/dt(complex_cdk4_abe) &lt;- koff / kd4_abe * free_cdk4 * cf_abe - koff * complex_cdk4_abe</span></span>
-<span><span class="co">#&gt;     d/dt(complex_cdk4_m2)  &lt;- koff / kd4_m2  * free_cdk4 * cf_m2  - koff * complex_cdk4_m2</span></span>
-<span><span class="co">#&gt;     d/dt(complex_cdk4_m18) &lt;- koff / kd4_m18 * free_cdk4 * cf_m18 - koff * complex_cdk4_m18</span></span>
-<span><span class="co">#&gt;     d/dt(complex_cdk4_m20) &lt;- koff / kd4_m20 * free_cdk4 * cf_m20 - koff * complex_cdk4_m20</span></span>
+<span><span class="co">#&gt;     d/dt(complex_cdk4_abe) &lt;- koff / kd4_abe * cdk4_unbound * c_abe_unbound - koff * complex_cdk4_abe</span></span>
+<span><span class="co">#&gt;     d/dt(complex_cdk4_m2)  &lt;- koff / kd4_m2  * cdk4_unbound * c_m2_unbound  - koff * complex_cdk4_m2</span></span>
+<span><span class="co">#&gt;     d/dt(complex_cdk4_m18) &lt;- koff / kd4_m18 * cdk4_unbound * c_m18_unbound - koff * complex_cdk4_m18</span></span>
+<span><span class="co">#&gt;     d/dt(complex_cdk4_m20) &lt;- koff / kd4_m20 * cdk4_unbound * c_m20_unbound - koff * complex_cdk4_m20</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     d/dt(complex_cdk6_abe) &lt;- koff / kd6_abe * free_cdk6 * cf_abe - koff * complex_cdk6_abe</span></span>
-<span><span class="co">#&gt;     d/dt(complex_cdk6_m2)  &lt;- koff / kd6_m2  * free_cdk6 * cf_m2  - koff * complex_cdk6_m2</span></span>
-<span><span class="co">#&gt;     d/dt(complex_cdk6_m18) &lt;- koff / kd6_m18 * free_cdk6 * cf_m18 - koff * complex_cdk6_m18</span></span>
-<span><span class="co">#&gt;     d/dt(complex_cdk6_m20) &lt;- koff / kd6_m20 * free_cdk6 * cf_m20 - koff * complex_cdk6_m20</span></span>
+<span><span class="co">#&gt;     d/dt(complex_cdk6_abe) &lt;- koff / kd6_abe * cdk6_unbound * c_abe_unbound - koff * complex_cdk6_abe</span></span>
+<span><span class="co">#&gt;     d/dt(complex_cdk6_m2)  &lt;- koff / kd6_m2  * cdk6_unbound * c_m2_unbound  - koff * complex_cdk6_m2</span></span>
+<span><span class="co">#&gt;     d/dt(complex_cdk6_m18) &lt;- koff / kd6_m18 * cdk6_unbound * c_m18_unbound - koff * complex_cdk6_m18</span></span>
+<span><span class="co">#&gt;     d/dt(complex_cdk6_m20) &lt;- koff / kd6_m20 * cdk6_unbound * c_m20_unbound - koff * complex_cdk6_m20</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     d/dt(complex_cdk4_abe_csf) &lt;- koff / kd4_abe * free_cdk4_csf * ccsf_abe - koff * complex_cdk4_abe_csf</span></span>
-<span><span class="co">#&gt;     d/dt(complex_cdk4_m2_csf)  &lt;- koff / kd4_m2  * free_cdk4_csf * ccsf_m2  - koff * complex_cdk4_m2_csf</span></span>
-<span><span class="co">#&gt;     d/dt(complex_cdk4_m18_csf) &lt;- koff / kd4_m18 * free_cdk4_csf * ccsf_m18 - koff * complex_cdk4_m18_csf</span></span>
-<span><span class="co">#&gt;     d/dt(complex_cdk4_m20_csf) &lt;- koff / kd4_m20 * free_cdk4_csf * ccsf_m20 - koff * complex_cdk4_m20_csf</span></span>
+<span><span class="co">#&gt;     d/dt(complex_cdk4_abe_csf) &lt;- koff / kd4_abe * csf_cdk4_unbound * ccsf_abe - koff * complex_cdk4_abe_csf</span></span>
+<span><span class="co">#&gt;     d/dt(complex_cdk4_m2_csf)  &lt;- koff / kd4_m2  * csf_cdk4_unbound * ccsf_m2  - koff * complex_cdk4_m2_csf</span></span>
+<span><span class="co">#&gt;     d/dt(complex_cdk4_m18_csf) &lt;- koff / kd4_m18 * csf_cdk4_unbound * ccsf_m18 - koff * complex_cdk4_m18_csf</span></span>
+<span><span class="co">#&gt;     d/dt(complex_cdk4_m20_csf) &lt;- koff / kd4_m20 * csf_cdk4_unbound * ccsf_m20 - koff * complex_cdk4_m20_csf</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     d/dt(complex_cdk6_abe_csf) &lt;- koff / kd6_abe * free_cdk6_csf * ccsf_abe - koff * complex_cdk6_abe_csf</span></span>
-<span><span class="co">#&gt;     d/dt(complex_cdk6_m2_csf)  &lt;- koff / kd6_m2  * free_cdk6_csf * ccsf_m2  - koff * complex_cdk6_m2_csf</span></span>
-<span><span class="co">#&gt;     d/dt(complex_cdk6_m18_csf) &lt;- koff / kd6_m18 * free_cdk6_csf * ccsf_m18 - koff * complex_cdk6_m18_csf</span></span>
-<span><span class="co">#&gt;     d/dt(complex_cdk6_m20_csf) &lt;- koff / kd6_m20 * free_cdk6_csf * ccsf_m20 - koff * complex_cdk6_m20_csf</span></span>
+<span><span class="co">#&gt;     d/dt(complex_cdk6_abe_csf) &lt;- koff / kd6_abe * csf_cdk6_unbound * ccsf_abe - koff * complex_cdk6_abe_csf</span></span>
+<span><span class="co">#&gt;     d/dt(complex_cdk6_m2_csf)  &lt;- koff / kd6_m2  * csf_cdk6_unbound * ccsf_m2  - koff * complex_cdk6_m2_csf</span></span>
+<span><span class="co">#&gt;     d/dt(complex_cdk6_m18_csf) &lt;- koff / kd6_m18 * csf_cdk6_unbound * ccsf_m18 - koff * complex_cdk6_m18_csf</span></span>
+<span><span class="co">#&gt;     d/dt(complex_cdk6_m20_csf) &lt;- koff / kd6_m20 * csf_cdk6_unbound * ccsf_m20 - koff * complex_cdk6_m20_csf</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # =====================================================================</span></span>
 <span><span class="co">#&gt;     # 6. Total occupancy per isoform per matrix, as a percentage.</span></span>
@@ -699,10 +715,10 @@ transcribed from the PDF.</li>
 <span><span class="co">#&gt;     #    The paper's efficacy threshold is a TROUGH occupancy of at least 90%</span></span>
 <span><span class="co">#&gt;     #    (Methods 2.6).</span></span>
 <span><span class="co">#&gt;     # =====================================================================</span></span>
-<span><span class="co">#&gt;     occCdk4Plasma &lt;- 100 * (cdk0 - free_cdk4)     / cdk0</span></span>
-<span><span class="co">#&gt;     occCdk6Plasma &lt;- 100 * (cdk0 - free_cdk6)     / cdk0</span></span>
-<span><span class="co">#&gt;     occCdk4Csf    &lt;- 100 * (cdk0 - free_cdk4_csf) / cdk0</span></span>
-<span><span class="co">#&gt;     occCdk6Csf    &lt;- 100 * (cdk0 - free_cdk6_csf) / cdk0</span></span>
+<span><span class="co">#&gt;     occCdk4Plasma &lt;- 100 * (rbase_cdk - cdk4_unbound)     / rbase_cdk</span></span>
+<span><span class="co">#&gt;     occCdk6Plasma &lt;- 100 * (rbase_cdk - cdk6_unbound)     / rbase_cdk</span></span>
+<span><span class="co">#&gt;     occCdk4Csf    &lt;- 100 * (rbase_cdk - csf_cdk4_unbound) / rbase_cdk</span></span>
+<span><span class="co">#&gt;     occCdk6Csf    &lt;- 100 * (rbase_cdk - csf_cdk6_unbound) / rbase_cdk</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # =====================================================================</span></span>
 <span><span class="co">#&gt;     # 7. Biomarker (cell-cycle transit) model. Zhang 2025 Eqs 4-6, with the</span></span>
@@ -744,20 +760,20 @@ transcribed from the PDF.</li>
 <span><span class="co">#&gt;     # =====================================================================</span></span>
 <span><span class="co">#&gt;     co &lt;- occCdk6Csf / 100</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     kin &lt;- prb0 * (krb + kel_pc)</span></span>
+<span><span class="co">#&gt;     kin &lt;- rbase_prb * (k_precursor_prb + kel_pc)</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     d/dt(precursor) &lt;- kin - kel_pc * precursor - krb * precursor * (1 - co)</span></span>
-<span><span class="co">#&gt;     d/dt(prb)       &lt;- krb * precursor * (1 - co) - kto * prb</span></span>
-<span><span class="co">#&gt;     d/dt(topo2a)    &lt;- kto * prb - khh * topo2a</span></span>
+<span><span class="co">#&gt;     d/dt(precursor) &lt;- kin - kel_pc * precursor - k_precursor_prb * precursor * (1 - co)</span></span>
+<span><span class="co">#&gt;     d/dt(prb)       &lt;- k_precursor_prb * precursor * (1 - co) - k_prb_topo2a * prb</span></span>
+<span><span class="co">#&gt;     d/dt(topo2a)    &lt;- k_prb_topo2a * prb - k_topo2a_g2m * topo2a</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # Untreated (CO = 0) steady state of Eqs 4-6, so the system starts at the</span></span>
 <span><span class="co">#&gt;     # patient's drug-free baseline:</span></span>
 <span><span class="co">#&gt;     #     PC   = k_in/(k_el + k_pRB) = pRB0</span></span>
 <span><span class="co">#&gt;     #     pRB  = k_pRB*PC/k_TOPO</span></span>
 <span><span class="co">#&gt;     #     TOPO = k_TOPO*pRB/k_HH</span></span>
-<span><span class="co">#&gt;     precursor(0) &lt;- prb0</span></span>
-<span><span class="co">#&gt;     prb(0)       &lt;- krb * prb0 / kto</span></span>
-<span><span class="co">#&gt;     topo2a(0)    &lt;- krb * prb0 / khh</span></span>
+<span><span class="co">#&gt;     precursor(0) &lt;- rbase_prb</span></span>
+<span><span class="co">#&gt;     prb(0)       &lt;- k_precursor_prb * rbase_prb / k_prb_topo2a</span></span>
+<span><span class="co">#&gt;     topo2a(0)    &lt;- k_precursor_prb * rbase_prb / k_topo2a_g2m</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # =====================================================================</span></span>
 <span><span class="co">#&gt;     # 8. Reported outputs: expression as a percentage of the untreated</span></span>
@@ -765,17 +781,17 @@ transcribed from the PDF.</li>
 <span><span class="co">#&gt;     #    mechanism model -- the paper reports no residual error and no IIV for</span></span>
 <span><span class="co">#&gt;     #    this layer, so none is encoded (see `description`).</span></span>
 <span><span class="co">#&gt;     # =====================================================================</span></span>
-<span><span class="co">#&gt;     prbPct  &lt;- 100 * prb    / (krb * prb0 / kto)</span></span>
-<span><span class="co">#&gt;     topoPct &lt;- 100 * topo2a / (krb * prb0 / khh)</span></span>
+<span><span class="co">#&gt;     prbPct  &lt;- 100 * prb    / (k_precursor_prb * rbase_prb / k_prb_topo2a)</span></span>
+<span><span class="co">#&gt;     topoPct &lt;- 100 * topo2a / (k_precursor_prb * rbase_prb / k_topo2a_g2m)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # Mass-balance check quantities: each equals cdk0 at all times.</span></span>
-<span><span class="co">#&gt;     totalCdk4Plasma &lt;- free_cdk4     + complex_cdk4_abe     + complex_cdk4_m2     + complex_cdk4_m18     + complex_cdk4_m20</span></span>
-<span><span class="co">#&gt;     totalCdk6Plasma &lt;- free_cdk6     + complex_cdk6_abe     + complex_cdk6_m2     + complex_cdk6_m18     + complex_cdk6_m20</span></span>
-<span><span class="co">#&gt;     totalCdk4Csf    &lt;- free_cdk4_csf + complex_cdk4_abe_csf + complex_cdk4_m2_csf + complex_cdk4_m18_csf + complex_cdk4_m20_csf</span></span>
-<span><span class="co">#&gt;     totalCdk6Csf    &lt;- free_cdk6_csf + complex_cdk6_abe_csf + complex_cdk6_m2_csf + complex_cdk6_m18_csf + complex_cdk6_m20_csf</span></span>
+<span><span class="co">#&gt;     plasma_cdk4_total &lt;- cdk4_unbound     + complex_cdk4_abe     + complex_cdk4_m2     + complex_cdk4_m18     + complex_cdk4_m20</span></span>
+<span><span class="co">#&gt;     plasma_cdk6_total &lt;- cdk6_unbound     + complex_cdk6_abe     + complex_cdk6_m2     + complex_cdk6_m18     + complex_cdk6_m20</span></span>
+<span><span class="co">#&gt;     csf_cdk4_total    &lt;- csf_cdk4_unbound + complex_cdk4_abe_csf + complex_cdk4_m2_csf + complex_cdk4_m18_csf + complex_cdk4_m20_csf</span></span>
+<span><span class="co">#&gt;     csf_cdk6_total    &lt;- csf_cdk6_unbound + complex_cdk6_abe_csf + complex_cdk6_m2_csf + complex_cdk6_m18_csf + complex_cdk6_m20_csf</span></span>
 <span><span class="co">#&gt;   })</span></span>
 <span><span class="co">#&gt; }</span></span>
-<span><span class="co">#&gt; &lt;environment: 0x5579d06e9048&gt;</span></span></code></pre></div>
+<span><span class="co">#&gt; &lt;environment: 0x555a611f5088&gt;</span></span></code></pre></div>
 <p>Abemaciclib (ABE) is a CDK4/6 inhibitor used in
 hormone-receptor-positive, HER2-negative metastatic breast cancer (MBC).
 Zhang 2025 asks whether the standard 200 mg twice-daily (BID) regimen
@@ -931,8 +947,8 @@ source location. The table below collects them.</p>
 </tr>
 <tr class="even">
 <td>
-<code>fup_abe</code> / <code>fup_m2</code> / <code>fup_m18</code> /
-<code>fup_m20</code>
+<code>fu_plasma_abe</code> / <code>fu_plasma_m2</code> /
+<code>fu_plasma_m18</code> / <code>fu_plasma_m20</code>
 </td>
 <td>0.039 / 0.093 / 0.046 / 0.030</td>
 <td>Table 1, physicochemical block, <code>f_up</code> row</td>
@@ -969,21 +985,21 @@ data)</td>
 <td>Table 1, <code>koff</code> row</td>
 </tr>
 <tr class="even">
-<td><code>cdk0</code></td>
+<td><code>rbase_cdk</code></td>
 <td>100 nmol/L (published 0.1 uM)</td>
 <td>Methods 2.1, “The starting expression of CDK4/6 (CDK4/6_0) was set
 at default 0.1 uM”</td>
 </tr>
 <tr class="odd">
 <td>
-<code>krb</code> / <code>kto</code> / <code>khh</code> /
-<code>kel_pc</code>
+<code>k_precursor_prb</code> / <code>k_prb_topo2a</code> /
+<code>k_topo2a_g2m</code> / <code>kel_pc</code>
 </td>
 <td>0.16 / 0.14 / 0.21 / 0.05 /h</td>
 <td>Table 1, biomarker block</td>
 </tr>
 <tr class="even">
-<td><code>prb0</code></td>
+<td><code>rbase_prb</code></td>
 <td>1 (scale factor)</td>
 <td>Eq 7; no numeric value published – see “Assumptions and
 deviations”</td>
@@ -1036,7 +1052,7 @@ concentration base is nmol/L.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>cdk0</code>, <code>free_cdk*</code>,
+<code>rbase_cdk</code>, <code>free_cdk*</code>,
 <code>complex_*</code>
 </td>
 <td>nmol/L</td>
@@ -1080,8 +1096,8 @@ concentration base is nmol/L.</p>
 </tr>
 <tr class="even">
 <td>
-<code>krb</code>, <code>kto</code>, <code>khh</code>,
-<code>kel_pc</code>
+<code>k_precursor_prb</code>, <code>k_prb_topo2a</code>,
+<code>k_topo2a_g2m</code>, <code>kel_pc</code>
 </td>
 <td>1/h</td>
 <td>Table 1; <code>kel</code> is printed without units but must be 1/h
@@ -1092,7 +1108,7 @@ because Eq 7 adds it to <code>kpRB</code>
 <td><code>kin</code></td>
 <td>1/h</td>
 <td>
-<code>prb0</code> (unitless) x (1/h)</td>
+<code>rbase_prb</code> (unitless) x (1/h)</td>
 </tr>
 <tr class="even">
 <td>
@@ -1106,9 +1122,9 @@ because Eq 7 adds it to <code>kpRB</code>
 </tr>
 </tbody>
 </table>
-<p><code>koff</code> and <code>cdk0</code> are the only two values that
-required a unit conversion from the published form (min to h, and uM to
-nmol/L). Both conversions are recorded in the <code>ini()</code>
+<p><code>koff</code> and <code>rbase_cdk</code> are the only two values
+that required a unit conversion from the published form (min to h, and
+uM to nmol/L). Both conversions are recorded in the <code>ini()</code>
 comments.</p>
 </div>
 <div class="section level3">
@@ -1134,10 +1150,10 @@ comments.</p>
 <caption>All 28 parameters, every one fixed to a published
 value.</caption>
 <colgroup>
-<col width="8%">
+<col width="13%">
 <col width="6%">
-<col width="5%">
-<col width="79%">
+<col width="4%">
+<col width="75%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Parameter</th>
@@ -1171,28 +1187,28 @@ value.</caption>
 <td align="left">Molecular weight of metabolite M20 (g/mol)</td>
 </tr>
 <tr class="odd">
-<td align="left">fup_abe</td>
+<td align="left">fu_plasma_abe</td>
 <td align="right">0.039</td>
 <td align="left">TRUE</td>
 <td align="left">Fraction of abemaciclib unbound in plasma at the
 reference albumin of 3.1 g/dL (unitless)</td>
 </tr>
 <tr class="even">
-<td align="left">fup_m2</td>
+<td align="left">fu_plasma_m2</td>
 <td align="right">0.093</td>
 <td align="left">TRUE</td>
 <td align="left">Fraction of M2 unbound in plasma at the reference
 albumin of 3.1 g/dL (unitless)</td>
 </tr>
 <tr class="odd">
-<td align="left">fup_m18</td>
+<td align="left">fu_plasma_m18</td>
 <td align="right">0.046</td>
 <td align="left">TRUE</td>
 <td align="left">Fraction of M18 unbound in plasma at the reference
 albumin of 3.1 g/dL (unitless)</td>
 </tr>
 <tr class="even">
-<td align="left">fup_m20</td>
+<td align="left">fu_plasma_m20</td>
 <td align="right">0.030</td>
 <td align="left">TRUE</td>
 <td align="left">Fraction of M20 unbound in plasma at the reference
@@ -1297,28 +1313,28 @@ CDK6 (nmol/L)</td>
 complex (1/h)</td>
 </tr>
 <tr class="odd">
-<td align="left">cdk0</td>
+<td align="left">rbase_cdk</td>
 <td align="right">100.000</td>
 <td align="left">TRUE</td>
 <td align="left">Starting expression of each CDK isoform, CDK4/6_0
 (nmol/L)</td>
 </tr>
 <tr class="even">
-<td align="left">krb</td>
+<td align="left">k_precursor_prb</td>
 <td align="right">0.160</td>
 <td align="left">TRUE</td>
 <td align="left">Rate constant from early G1 to late G1, k_pRB
 (1/h)</td>
 </tr>
 <tr class="odd">
-<td align="left">kto</td>
+<td align="left">k_prb_topo2a</td>
 <td align="right">0.140</td>
 <td align="left">TRUE</td>
 <td align="left">Rate constant from late G1 to S phase, k_TOPO-IIa
 (1/h)</td>
 </tr>
 <tr class="even">
-<td align="left">khh</td>
+<td align="left">k_topo2a_g2m</td>
 <td align="right">0.210</td>
 <td align="left">TRUE</td>
 <td align="left">Rate constant from S phase to G2M phase, k_HH
@@ -1332,7 +1348,7 @@ complex (1/h)</td>
 compartment (1/h)</td>
 </tr>
 <tr class="even">
-<td align="left">prb0</td>
+<td align="left">rbase_prb</td>
 <td align="right">1.000</td>
 <td align="left">TRUE</td>
 <td align="left">Baseline pRB expression scale factor; fraction of
@@ -1530,8 +1546,8 @@ drug-free steady state of Eqs 4-6.</p>
 <div class="section level3">
 <h3 id="mass-balance-each-cdk-pool-is-conserved">2. Mass balance: each CDK pool is conserved<a class="anchor" aria-label="anchor" href="#mass-balance-each-cdk-pool-is-conserved"></a>
 </h3>
-<p>Free CDK plus every bound complex must equal <code>cdk0</code> = 100
-nmol/L at all times, in all four pools. This is the check that the
+<p>Free CDK plus every bound complex must equal <code>rbase_cdk</code> =
+100 nmol/L at all times, in all four pools. This is the check that the
 shared-pool competitive structure is wired correctly – if any analyte
 were given its own private pool, or if a <code>free_cdk</code> term were
 omitted from one of the eight association limbs, the sum would
@@ -1540,13 +1556,13 @@ drift.</p>
 <code class="sourceCode R"><span><span class="va">ev_200</span>  <span class="op">&lt;-</span> <span class="fu">make_events</span><span class="op">(</span><span class="fu">conc_at_trough</span><span class="op">(</span><span class="fl">231</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">336</span>, by <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">sim_200</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">ev_200</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">cdk0</span> <span class="op">&lt;-</span> <span class="va">ui</span><span class="op">$</span><span class="va">iniDf</span><span class="op">$</span><span class="va">est</span><span class="op">[</span><span class="va">ui</span><span class="op">$</span><span class="va">iniDf</span><span class="op">$</span><span class="va">name</span> <span class="op">==</span> <span class="st">"cdk0"</span><span class="op">]</span></span>
+<span><span class="va">rbase_cdk</span> <span class="op">&lt;-</span> <span class="va">ui</span><span class="op">$</span><span class="va">iniDf</span><span class="op">$</span><span class="va">est</span><span class="op">[</span><span class="va">ui</span><span class="op">$</span><span class="va">iniDf</span><span class="op">$</span><span class="va">name</span> <span class="op">==</span> <span class="st">"rbase_cdk"</span><span class="op">]</span></span>
 <span></span>
 <span><span class="va">mb</span> <span class="op">&lt;-</span> <span class="va">sim_200</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across</a></span><span class="op">(</span></span>
-<span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">totalCdk4Plasma</span>, <span class="va">totalCdk6Plasma</span>, <span class="va">totalCdk4Csf</span>, <span class="va">totalCdk6Csf</span><span class="op">)</span>,</span>
-<span>      <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">.x</span> <span class="op">-</span> <span class="va">cdk0</span><span class="op">)</span><span class="op">)</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">plasma_cdk4_total</span>, <span class="va">plasma_cdk6_total</span>, <span class="va">csf_cdk4_total</span>, <span class="va">csf_cdk6_total</span><span class="op">)</span>,</span>
+<span>      <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">.x</span> <span class="op">-</span> <span class="va">rbase_cdk</span><span class="op">)</span><span class="op">)</span></span>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">mb</span>, digits <span class="op">=</span> <span class="fl">12</span>,</span>
@@ -1555,10 +1571,10 @@ drift.</p>
 <caption>Maximum absolute deviation of each pool total from 100
 nmol/L.</caption>
 <thead><tr class="header">
-<th align="right">totalCdk4Plasma</th>
-<th align="right">totalCdk6Plasma</th>
-<th align="right">totalCdk4Csf</th>
-<th align="right">totalCdk6Csf</th>
+<th align="right">plasma_cdk4_total</th>
+<th align="right">plasma_cdk6_total</th>
+<th align="right">csf_cdk4_total</th>
+<th align="right">csf_cdk6_total</th>
 </tr></thead>
 <tbody><tr class="odd">
 <td align="right">0</td>
@@ -1593,7 +1609,7 @@ must match it to solver precision.</p>
 <span></span>
 <span><span class="va">analytic_occupancy</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">conc</span>, <span class="va">alb</span> <span class="op">=</span> <span class="va">ALB_PATIENT</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">an</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"abe"</span>, <span class="st">"m2"</span>, <span class="st">"m18"</span>, <span class="st">"m20"</span><span class="op">)</span></span>
-<span>  <span class="va">fu</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">an</span>, <span class="kw">function</span><span class="op">(</span><span class="va">a</span><span class="op">)</span> <span class="fu">fu_at</span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"fup_"</span>, <span class="va">a</span><span class="op">)</span><span class="op">]</span><span class="op">]</span>, <span class="va">alb</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">fu</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">an</span>, <span class="kw">function</span><span class="op">(</span><span class="va">a</span><span class="op">)</span> <span class="fu">fu_at</span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"fu_plasma_"</span>, <span class="va">a</span><span class="op">)</span><span class="op">]</span><span class="op">]</span>, <span class="va">alb</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">mw</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">an</span>, <span class="kw">function</span><span class="op">(</span><span class="va">a</span><span class="op">)</span> <span class="va">th</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"mw_"</span>, <span class="va">a</span><span class="op">)</span><span class="op">]</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">kc</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">an</span>, <span class="kw">function</span><span class="op">(</span><span class="va">a</span><span class="op">)</span> <span class="va">th</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"kcsf_"</span>, <span class="va">a</span><span class="op">)</span><span class="op">]</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">cf</span>  <span class="op">&lt;-</span> <span class="va">conc</span><span class="op">[</span><span class="va">an</span><span class="op">]</span> <span class="op">*</span> <span class="va">fu</span> <span class="op">/</span> <span class="va">mw</span> <span class="op">*</span> <span class="fl">1000</span>          <span class="co"># free plasma, nmol/L</span></span>
@@ -1676,8 +1692,8 @@ and TOPO-IIa plateaus must <strong>coincide</strong>, and each is a
 specific function of <code>CO</code>.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">biomarker_plateau</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">co</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">co</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"kel_pc"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"krb"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span></span>
-<span>    <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"kel_pc"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"krb"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">co</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">co</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"kel_pc"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"k_precursor_prb"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span></span>
+<span>    <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"kel_pc"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"k_precursor_prb"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">co</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">co_200</span>  <span class="op">&lt;-</span> <span class="va">ana</span><span class="op">[[</span><span class="st">"occCdk6Csf"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="fl">100</span>          <span class="co"># the model's CO driver: CSF CDK6</span></span>
@@ -2056,7 +2072,7 @@ sensitivity shown is the binding component alone.</p>
 <span></span>
 <span><span class="co"># The model must reproduce the Table 1 fup values exactly at the patient albumin.</span></span>
 <span><span class="va">fu_check</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"abe"</span>, <span class="st">"m2"</span>, <span class="st">"m18"</span>, <span class="st">"m20"</span><span class="op">)</span>,</span>
-<span>                   <span class="kw">function</span><span class="op">(</span><span class="va">a</span><span class="op">)</span> <span class="fu">fu_at</span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"fup_"</span>, <span class="va">a</span><span class="op">)</span><span class="op">]</span><span class="op">]</span>, <span class="va">ALB_PATIENT</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span>                   <span class="kw">function</span><span class="op">(</span><span class="va">a</span><span class="op">)</span> <span class="fu">fu_at</span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"fu_plasma_"</span>, <span class="va">a</span><span class="op">)</span><span class="op">]</span><span class="op">]</span>, <span class="va">ALB_PATIENT</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">published_fup</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>abe <span class="op">=</span> <span class="fl">0.039</span>, m2 <span class="op">=</span> <span class="fl">0.093</span>, m18 <span class="op">=</span> <span class="fl">0.046</span>, m20 <span class="op">=</span> <span class="fl">0.030</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">fu_check</span> <span class="op">-</span> <span class="va">published_fup</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-12</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"Eq 2 reproduces the Table 1 fup values exactly at ALB = 31 g/L.\n"</span><span class="op">)</span></span>
@@ -2123,7 +2139,7 @@ evidence:</p>
 <span><span class="co"># plateau formula on Zhang 2025 Figure 3's predicted plateaus.</span></span>
 <span><span class="va">co_from_plateau</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">pct</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">y</span> <span class="op">&lt;-</span> <span class="va">pct</span> <span class="op">/</span> <span class="fl">100</span></span>
-<span>  <span class="va">k</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kel_pc"</span><span class="op">]</span><span class="op">]</span>; <span class="va">r</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"krb"</span><span class="op">]</span><span class="op">]</span></span>
+<span>  <span class="va">k</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kel_pc"</span><span class="op">]</span><span class="op">]</span>; <span class="va">r</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"k_precursor_prb"</span><span class="op">]</span><span class="op">]</span></span>
 <span>  <span class="co"># y = (1-co)(k+r) / (k + r(1-co))  -&gt;  solve for co</span></span>
 <span>  <span class="va">u</span> <span class="op">&lt;-</span> <span class="va">y</span> <span class="op">*</span> <span class="va">k</span> <span class="op">/</span> <span class="op">(</span><span class="op">(</span><span class="va">k</span> <span class="op">+</span> <span class="va">r</span><span class="op">)</span> <span class="op">-</span> <span class="va">y</span> <span class="op">*</span> <span class="va">r</span><span class="op">)</span>     <span class="co"># u = 1 - co</span></span>
 <span>  <span class="fl">1</span> <span class="op">-</span> <span class="va">u</span></span>

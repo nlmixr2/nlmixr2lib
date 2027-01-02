@@ -231,7 +231,7 @@ estimates (Kim 2024 Table 2) in one place.</p>
 <td>Table 2, ref 45</td>
 </tr>
 <tr class="odd">
-<td><code>rtot</code></td>
+<td><code>target_total</code></td>
 <td>2483 pM</td>
 <td>fixed</td>
 <td>Table 2, ref 46</td>
@@ -297,7 +297,7 @@ estimates (Kim 2024 Table 2) in one place.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>knp</code> (k)</td>
+<code>kel_np</code> (k)</td>
 <td>0.086 1/h</td>
 <td>fixed</td>
 <td>Table 2</td>
@@ -339,7 +339,7 @@ estimates (Kim 2024 Table 2) in one place.</p>
 <td>Table 2, ref 45</td>
 </tr>
 <tr class="even">
-<td><code>rtot</code></td>
+<td><code>target_total</code></td>
 <td>2483 pM</td>
 <td>fixed</td>
 <td>Table 2, ref 46</td>
@@ -387,7 +387,7 @@ estimates (Kim 2024 Table 2) in one place.</p>
 <p>The fitted NP central volume <code>V1</code> = 7.87 mL (RSE 2.07%)
 does not appear in the ODEs (the states are concentrations); it enters
 only when converting the dose mass to the central concentration below,
-and in deriving <code>rtot</code>.</p>
+and in deriving <code>target_total</code>.</p>
 </div>
 <div class="section level3">
 <h3 id="ode-systems-and-units">ODE systems and units<a class="anchor" aria-label="anchor" href="#ode-systems-and-units"></a>
@@ -404,7 +404,7 @@ and in deriving <code>rtot</code>.</p>
 <span><span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">mrna_peripheral</span><span class="op">)</span> <span class="op">=</span>  <span class="va">k12</span><span class="op">*</span><span class="va">mrna_central</span> <span class="op">-</span> <span class="va">k21</span><span class="op">*</span><span class="va">mrna_peripheral</span></span></code></pre>
 <p>Every term is a concentration rate (pM/h): a rate constant (1/h)
 times a pM state, or <code>kon</code> (1/pM/h) times <code>mrna_*</code>
-(pM) times <code>rtot</code> (pM). The Hill production term is
+(pM) times <code>target_total</code> (pM). The Hill production term is
 dimensionless (pM^n / pM^n) times <code>emax</code>, giving percent/h
 after subtracting <code>kdeg*carexpr</code>.</p>
 </div>
@@ -648,16 +648,16 @@ before transfection): there is no endogenous production term.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">s0</span> <span class="op">&lt;-</span> <span class="fu">rxSolve</span><span class="op">(</span><span class="va">m_mo</span>, <span class="fu">et</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">30</span> <span class="op">*</span> <span class="fl">24</span>, by <span class="op">=</span> <span class="fl">24</span><span class="op">)</span><span class="op">)</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50', 'etalhill', 'etalkdeg'</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">s0</span><span class="op">$</span><span class="va">carexpr</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">s0</span><span class="op">$</span><span class="va">mrna_free</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">s0</span><span class="op">$</span><span class="va">carexpr</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">s0</span><span class="op">$</span><span class="va">mrna_unbound</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>The NP-receptor complex and free intracellular mRNA are strictly
 non-negative and the binding reaction conserves mRNA between the
 media/central pool and the complex (no mRNA is created by binding):</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">s_iv</span><span class="op">$</span><span class="va">rc_complex</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-8</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">s_iv</span><span class="op">$</span><span class="va">mrna_free</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-8</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">s_iv</span><span class="op">$</span><span class="va">mrna_unbound</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-8</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">s_mo</span><span class="op">$</span><span class="va">rc_complex</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-8</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">s_mo</span><span class="op">$</span><span class="va">mrna_free</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-8</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">s_mo</span><span class="op">$</span><span class="va">mrna_unbound</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-8</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -676,9 +676,9 @@ endpoint would be a reason to canonicalise it.</li>
 <li>
 <strong>Free receptor held constant.</strong> Following the paper’s
 parsimonious model, the free CD8 receptor concentration
-<code>rtot</code> is a fixed constant (2483 pM, Table 2) rather than a
-depleting state. Appendix S1 Eq. 1 works a related figure of 497 pM for
-1e9 cells/L; the tabulated 2483 pM used in both the fits and the
+<code>target_total</code> is a fixed constant (2483 pM, Table 2) rather
+than a depleting state. Appendix S1 Eq. 1 works a related figure of 497
+pM for 1e9 cells/L; the tabulated 2483 pM used in both the fits and the
 Appendix S2 simulation code corresponds to a roughly 5-fold higher
 effective receptor density, so the Table 2 value is carried here.</li>
 <li>
@@ -686,13 +686,13 @@ effective receptor density, so the Table 2 value is carried here.</li>
 The paper’s ODEs are dimensionally consistent only with concentration
 states, so <code>V1</code> enters only through the
 dose-mass-to-concentration conversion (shown above) and the
-<code>rtot</code> derivation, not as an ODE term.</li>
+<code>target_total</code> derivation, not as an ODE term.</li>
 <li>
 <strong>Final estimates from Table 2.</strong> Where the Appendix S2
 simulation code and Table 2 differ slightly, the published Table 2
-estimates are used: <code>knp</code> (0.086 in Table 2 vs 0.091 in the
-code) and <code>ec50</code> in vivo (124 vs 124.17). The difference does
-not change the reproduced 10.7% result materially.</li>
+estimates are used: <code>kel_np</code> (0.086 in Table 2 vs 0.091 in
+the code) and <code>ec50</code> in vivo (124 vs 124.17). The difference
+does not change the reproduced 10.7% result materially.</li>
 <li>
 <strong>In vitro IIV on <code>kdeg_trans</code>.</strong> The 30%
 IIV listed for <code>kdeg_trans</code> in the in vitro column was

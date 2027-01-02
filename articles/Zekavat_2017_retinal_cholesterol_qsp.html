@@ -236,11 +236,11 @@ dimensional analysis in one place.</p>
 <caption>Source trace for all ini() parameters of
 Zekavat_2017_retinal_cholesterol_qsp.</caption>
 <colgroup>
+<col width="25%">
 <col width="14%">
 <col width="16%">
-<col width="19%">
-<col width="12%">
-<col width="37%">
+<col width="10%">
+<col width="32%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Model parameter</th>
@@ -286,7 +286,7 @@ Zekavat_2017_retinal_cholesterol_qsp.</caption>
 <td align="left">Table S1</td>
 </tr>
 <tr class="even">
-<td align="left">lsigma_rhod</td>
+<td align="left">lsurface_density_rhodopsin</td>
 <td align="left">log(29800)</td>
 <td align="left">molecules/um^2</td>
 <td align="left">37%</td>
@@ -300,7 +300,7 @@ Zekavat_2017_retinal_cholesterol_qsp.</caption>
 <td align="left">Table S1 (2<em>pi</em>(1.27/2)^2)</td>
 </tr>
 <tr class="even">
-<td align="left">lsigma_ros</td>
+<td align="left">lsurface_density_ros</td>
 <td align="left">log(94000)</td>
 <td align="left">1/mm^2 (ROS/mm^2)</td>
 <td align="left">20%</td>
@@ -314,14 +314,14 @@ Zekavat_2017_retinal_cholesterol_qsp.</caption>
 <td align="left">Table 1, Fig. 5B, S1 Eq. S1.13</td>
 </tr>
 <tr class="even">
-<td align="left">lp_in_ldl</td>
+<td align="left">lperm_ldl_choriocapillaris_influx</td>
 <td align="left">log(1.2e-7)</td>
 <td align="left">cm/s</td>
 <td align="left">7%</td>
 <td align="left">Table 2, S2 p. 6</td>
 </tr>
 <tr class="odd">
-<td align="left">p_out_in_ratio</td>
+<td align="left">ratio_perm_ldl_efflux_influx</td>
 <td align="left">1 (range 0.1-1)</td>
 <td align="left">unitless</td>
 <td align="left">swept</td>
@@ -370,21 +370,21 @@ Zekavat_2017_retinal_cholesterol_qsp.</caption>
 <td align="left">S5 Eq. S5.1, Fig. S5.1 p. 8</td>
 </tr>
 <tr class="even">
-<td align="left">lp_apoa1_cc</td>
+<td align="left">lperm_apoa1_choriocapillaris</td>
 <td align="left">log(1.2e-4)</td>
 <td align="left">cm/s</td>
 <td align="left">41%</td>
 <td align="left">Table 3, S6 Eqs. S6.1-S6.4 p. 10</td>
 </tr>
 <tr class="odd">
-<td align="left">lrho_ch</td>
+<td align="left">ldensity_cholesterol</td>
 <td align="left">log(1.0)</td>
 <td align="left">g/cm^3</td>
 <td align="left">n/a</td>
 <td align="left">S8 Eq. S8.1 p. 12</td>
 </tr>
 <tr class="even">
-<td align="left">lrho_ce</td>
+<td align="left">ldensity_cholesteryl_ester</td>
 <td align="left">log(0.991)</td>
 <td align="left">g/cm^3</td>
 <td align="left">n/a</td>
@@ -457,7 +457,7 @@ conversion constants are derived explicitly from first principles:</p>
 <ul>
 <li>
 <strong>ROS flux conversion (<code>conv_ros_flux</code>):</strong>
-<code>n_discs_cmt (discs/ROS-cmt) * [molecules/(disc*day)] * sigma_ros (ROS/mm^2) * (386.65 g/mol / 6.02e23 molecules/mol) * 1e12 (pg/g) / 1440 (min/day) = pg/(mm^2*min)</code>
+<code>n_discs_cmt (discs/ROS-cmt) * [molecules/(disc*day)] * surface_density_ros (ROS/mm^2) * (386.65 g/mol / 6.02e23 molecules/mol) * 1e12 (pg/g) / 1440 (min/day) = pg/(mm^2*min)</code>
 (Eq. S1.16).</li>
 <li>
 <strong>Permeability-to-flux factor (<code>6e6</code>):</strong>
@@ -473,7 +473,7 @@ therefore <code>(cm/s) * (mg/dL) * 6e6 = pg/(mm^2*min)</code>.</li>
 <li>
 <strong>Ch-to-drusen thickness factor
 (<code>conv_ch_to_um_day</code>):</strong>
-<code>1e-12 (g/pg) * 0.5 * (1/rho_ch + (mw_ce/386.65)/rho_ce) (cm^3/g) * 1e6 (um per cm^3/mm^2) * 1440 (min/day) = 0.0019414 um/day per pg/(mm^2*min)</code>
+<code>1e-12 (g/pg) * 0.5 * (1/density_cholesterol + (mw_ce/386.65)/density_cholesteryl_ester) (cm^3/g) * 1e6 (um per cm^3/mm^2) * 1440 (min/day) = 0.0019414 um/day per pg/(mm^2*min)</code>
 (Eq. S8.1; <code>365 * 0.0019414 = 0.7086 ~= 0.709 um/year</code> per
 <code>pg/(mm^2*min)</code>).</li>
 </ul>
@@ -922,7 +922,7 @@ LDL-Ch<a class="anchor" aria-label="anchor" href="#figure-6-ldlr-mediated-choles
 <span>    <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>      <span class="va">mod</span>,</span>
 <span>      <span class="va">ev_1pt</span>,</span>
-<span>      params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>p_out_in_ratio <span class="op">=</span> <span class="va">rat</span>, c_ldl_cc <span class="op">=</span> <span class="va">cldl</span><span class="op">)</span>,</span>
+<span>      params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>ratio_perm_ldl_efflux_influx <span class="op">=</span> <span class="va">rat</span>, c_ldl_cc <span class="op">=</span> <span class="va">cldl</span><span class="op">)</span>,</span>
 <span>      returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span>    <span class="op">)</span></span>
 <span>    <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>

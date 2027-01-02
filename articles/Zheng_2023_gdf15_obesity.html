@@ -175,17 +175,17 @@ parameters and doses per kg body weight.</li>
 <li>Energy balance (Eq. 4-6), with <code>bw_pctcfb</code> the percent
 change in BW and <code>energyintakecfb</code> the percent change in EI:
 <code>energyintakecfb = effect - kcomp_ei * bw_pctcfb</code>, energy
-expenditure change <code>eecfb = eps_ee * bw_pctcfb</code>, and
-<code>rho_bw * d/dt(bw_pctcfb) = energyintakecfb - eecfb</code>. The
-paper’s rho, epsilon and kcomp are packaged as <code>rho_bw</code>,
-<code>eps_ee</code> and <code>kcomp_ei</code>; the qualifiers keep them
-apart from other models’ uses of a bare <code>rho</code> or
-<code>eps</code>.</li>
+expenditure change <code>eecfb = slope_ee_bw * bw_pctcfb</code>, and
+<code>time_constant_bw * d/dt(bw_pctcfb) = energyintakecfb - eecfb</code>.
+The paper’s rho, epsilon and kcomp are packaged as
+<code>time_constant_bw</code>, <code>slope_ee_bw</code> and
+<code>kcomp_ei</code>; the qualifiers keep them apart from other models’
+uses of a bare <code>rho</code> or <code>eps</code>.</li>
 </ul>
 <p>Weight loss (<code>bw_pctcfb &lt; 0</code>) lowers energy expenditure
 and raises appetite, both of which slow the loss; at steady state
-<code>bw_pctcfb = E / (eps_ee + kcomp_ei)</code> and
-<code>energyintakecfb = eps_ee * bw_pctcfb</code>.</p>
+<code>bw_pctcfb = E / (slope_ee_bw + kcomp_ei)</code> and
+<code>energyintakecfb = slope_ee_bw * bw_pctcfb</code>.</p>
 </div>
 </div>
 <div class="section level2">
@@ -309,14 +309,14 @@ baseline-normalised and vehicle-subtracted.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lrho_bw</code> (rho, day)</td>
+<code>ltime_constant_bw</code> (rho, day)</td>
 <td>log(97)</td>
 <td>log(149)</td>
 <td>Table 1</td>
 </tr>
 <tr class="odd">
 <td>
-<code>leps_ee</code> (epsilon)</td>
+<code>lslope_ee_bw</code> (epsilon)</td>
 <td>log(3.1)</td>
 <td>log(7.2)</td>
 <td>Table 1</td>

@@ -232,25 +232,26 @@ mycobacterial load.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>lmbl0</code> MBL_0 (typical)</td>
+<code>lrbase_mbl</code> MBL_0 (typical)</td>
 <td>2.14e3 n bacteria/inoculum</td>
 <td>Svensson 2017 Table 2</td>
 </tr>
 <tr class="even">
 <td>
-<code>cov_ttp_mbl0</code> baseline-TTP power exponent on MBL_0</td>
+<code>cov_ttp_rbase_mbl</code> baseline-TTP power exponent on
+MBL_0</td>
 <td>-3.69 (95% CI -4.15 to -3.30)</td>
 <td>Svensson 2017 Table 2</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lhl</code> typical half-life of MBL decline</td>
+<code>lthalf_mbl</code> typical half-life of MBL decline</td>
 <td>0.81 weeks (95% CI 0.71-0.93)</td>
 <td>Svensson 2017 Table 2</td>
 </tr>
 <tr class="even">
 <td>
-<code>cov_xdr_hl</code> pre-XDR/XDR effect on HL</td>
+<code>cov_xdr_thalf_mbl</code> pre-XDR/XDR effect on HL</td>
 <td>+28.1% (95% CI 9.1-51.5)</td>
 <td>Svensson 2017 Table 2</td>
 </tr>
@@ -268,13 +269,13 @@ mycobacterial load.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lambda_bc</code> Box-Cox shape</td>
+<code>boxcox_hl</code> Box-Cox shape</td>
 <td>0.66 (95% CI 0.34-1.05)</td>
 <td>Svensson 2017 Table 2</td>
 </tr>
 <tr class="even">
 <td>
-<code>etalhl</code> IIV on log HL (variance)</td>
+<code>etalthalf_mbl</code> IIV on log HL (variance)</td>
 <td>0.33 (95% CI 0.25-0.45)</td>
 <td>Svensson 2017 Table 2</td>
 </tr>
@@ -397,7 +398,7 @@ i.e. <code>CAV ~ 1.5 mg/L</code>).</p>
 <span>  keep   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"scenario"</span>, <span class="st">"CAV"</span>, <span class="st">"DIS_TB_XDR"</span>, <span class="st">"TTP_MGIT_BASE"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhl'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalthalf_mbl'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span></code></pre></div>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Stochastic VPC-style simulation: keep IIV + residual error in place. Used for</span></span>
@@ -575,13 +576,13 @@ scenarios.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mbl0_typ_p</span>     <span class="op">&lt;-</span> <span class="fl">2.14e3</span></span>
 <span><span class="va">ttp_ref_days</span>   <span class="op">&lt;-</span> <span class="fl">6.8</span></span>
-<span><span class="va">cov_ttp_mbl0</span>     <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">3.69</span></span>
+<span><span class="va">cov_ttp_rbase_mbl</span>     <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">3.69</span></span>
 <span></span>
 <span><span class="va">ttp_grid</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  TTP_MGIT_BASE <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.3</span>, <span class="fl">4.0</span>, <span class="fl">6.8</span>, <span class="fl">10.0</span>, <span class="fl">20.0</span>, <span class="fl">42.0</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
-<span>    mbl0       <span class="op">=</span> <span class="va">mbl0_typ_p</span> <span class="op">*</span> <span class="op">(</span><span class="va">TTP_MGIT_BASE</span> <span class="op">/</span> <span class="va">ttp_ref_days</span><span class="op">)</span> <span class="op">^</span> <span class="va">cov_ttp_mbl0</span>,</span>
+<span>    mbl0       <span class="op">=</span> <span class="va">mbl0_typ_p</span> <span class="op">*</span> <span class="op">(</span><span class="va">TTP_MGIT_BASE</span> <span class="op">/</span> <span class="va">ttp_ref_days</span><span class="op">)</span> <span class="op">^</span> <span class="va">cov_ttp_rbase_mbl</span>,</span>
 <span>    rel_to_med <span class="op">=</span> <span class="va">mbl0</span> <span class="op">/</span> <span class="va">mbl0_typ_p</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>

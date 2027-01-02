@@ -391,7 +391,7 @@ present, drug degradation”); rate law from the deposited project’s
 <td>Methods 2.5, “blood flow rate, 80 mL/min”</td>
 </tr>
 <tr class="even">
-<td><code>qdia</code></td>
+<td><code>q_dialysate</code></td>
 <td>0.4 L/h</td>
 <td>Methods 2.5, “dialysate flow rate, 400 mL/min” – unit typo, see
 Errata</td>
@@ -402,12 +402,12 @@ Errata</td>
 <td>Methods 2.5, “pre-blood pump, 300 mL/h”</td>
 </tr>
 <tr class="even">
-<td><code>qrep</code></td>
+<td><code>q_replacement_fluid</code></td>
 <td>0.1 L/h</td>
 <td>Methods 2.5, “replacement fluids, 100 mL/h”</td>
 </tr>
 <tr class="odd">
-<td><code>qpfr</code></td>
+<td><code>q_fluid_removal</code></td>
 <td>0 L/h</td>
 <td>Methods 2.5, “patient fluid removal, 0 mL/h”</td>
 </tr>
@@ -546,10 +546,10 @@ filter geometry Table S3 gives for its filter type.</p>
 <span>    id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/context.html" class="external-link">n</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    <span class="co"># Flows to L/h. Blood flow is printed in mL/min, everything else in mL/h.</span></span>
 <span>    q_blood_circuit <span class="op">=</span> <span class="va">bfr_mlmin</span> <span class="op">*</span> <span class="fl">0.06</span>,</span>
-<span>    qdia <span class="op">=</span> <span class="va">qdia_mlh</span> <span class="op">/</span> <span class="fl">1000</span>,</span>
+<span>    q_dialysate <span class="op">=</span> <span class="va">qdia_mlh</span> <span class="op">/</span> <span class="fl">1000</span>,</span>
 <span>    q_pre_blood_pump <span class="op">=</span> <span class="va">qpbp_mlh</span> <span class="op">/</span> <span class="fl">1000</span>,</span>
-<span>    qrep <span class="op">=</span> <span class="va">qrep_mlh</span> <span class="op">/</span> <span class="fl">1000</span>,</span>
-<span>    qpfr <span class="op">=</span> <span class="va">qpfr_mlh</span> <span class="op">/</span> <span class="fl">1000</span>,</span>
+<span>    q_replacement_fluid <span class="op">=</span> <span class="va">qrep_mlh</span> <span class="op">/</span> <span class="fl">1000</span>,</span>
+<span>    q_fluid_removal <span class="op">=</span> <span class="va">qpfr_mlh</span> <span class="op">/</span> <span class="fl">1000</span>,</span>
 <span>    <span class="co"># Filter geometry. The membrane surface area is printed in m^2 and the</span></span>
 <span>    <span class="co"># model wants dm^2; the blood-side volume is the Table S3 circuit blood</span></span>
 <span>    <span class="co"># volume, matching what Methods 2.5 used for the HF1000.</span></span>
@@ -567,11 +567,11 @@ filter geometry Table S3 gives for its filter type.</p>
 <span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>  <span class="va">arms</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">arm</span>, <span class="va">filter</span>, <span class="va">q_blood_circuit</span>, <span class="va">qdia</span>, <span class="va">q_pre_blood_pump</span>, <span class="va">qrep</span>, <span class="va">qpfr</span>, <span class="va">safilter</span>, <span class="va">v_filter</span>, <span class="va">v_dialysate</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">arm</span>, <span class="va">filter</span>, <span class="va">q_blood_circuit</span>, <span class="va">q_dialysate</span>, <span class="va">q_pre_blood_pump</span>, <span class="va">q_replacement_fluid</span>, <span class="va">q_fluid_removal</span>, <span class="va">safilter</span>, <span class="va">v_filter</span>, <span class="va">v_dialysate</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span></span>
 <span>      <span class="st">"Arm"</span> <span class="op">=</span> <span class="va">arm</span>, <span class="st">"Filter"</span> <span class="op">=</span> <span class="va">filter</span>,</span>
-<span>      <span class="st">"Q_BFR (L/h)"</span> <span class="op">=</span> <span class="va">q_blood_circuit</span>, <span class="st">"Q_DIA (L/h)"</span> <span class="op">=</span> <span class="va">qdia</span>, <span class="st">"Q_PBP (L/h)"</span> <span class="op">=</span> <span class="va">q_pre_blood_pump</span>,</span>
-<span>      <span class="st">"Q_REP (L/h)"</span> <span class="op">=</span> <span class="va">qrep</span>, <span class="st">"Q_PFR (L/h)"</span> <span class="op">=</span> <span class="va">qpfr</span>,</span>
+<span>      <span class="st">"Q_BFR (L/h)"</span> <span class="op">=</span> <span class="va">q_blood_circuit</span>, <span class="st">"Q_DIA (L/h)"</span> <span class="op">=</span> <span class="va">q_dialysate</span>, <span class="st">"Q_PBP (L/h)"</span> <span class="op">=</span> <span class="va">q_pre_blood_pump</span>,</span>
+<span>      <span class="st">"Q_REP (L/h)"</span> <span class="op">=</span> <span class="va">q_replacement_fluid</span>, <span class="st">"Q_PFR (L/h)"</span> <span class="op">=</span> <span class="va">q_fluid_removal</span>,</span>
 <span>      <span class="st">"SA (dm2)"</span> <span class="op">=</span> <span class="va">safilter</span>, <span class="st">"V filter (L)"</span> <span class="op">=</span> <span class="va">v_filter</span>, <span class="st">"V dialysate (L)"</span> <span class="op">=</span> <span class="va">v_dialysate</span></span>
 <span>    <span class="op">)</span>,</span>
 <span>  digits <span class="op">=</span> <span class="fl">4</span>,</span>
@@ -732,8 +732,8 @@ them.</p>
 <span>  <span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html" class="external-link">vector</a></span><span class="op">(</span><span class="st">"list"</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">arm_tbl</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">arm_tbl</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>      q_blood_circuit <span class="op">=</span> <span class="va">arm_tbl</span><span class="op">$</span><span class="va">q_blood_circuit</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, qdia <span class="op">=</span> <span class="va">arm_tbl</span><span class="op">$</span><span class="va">qdia</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, q_pre_blood_pump <span class="op">=</span> <span class="va">arm_tbl</span><span class="op">$</span><span class="va">q_pre_blood_pump</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>,</span>
-<span>      qrep <span class="op">=</span> <span class="va">arm_tbl</span><span class="op">$</span><span class="va">qrep</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, qpfr <span class="op">=</span> <span class="va">arm_tbl</span><span class="op">$</span><span class="va">qpfr</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>,</span>
+<span>      q_blood_circuit <span class="op">=</span> <span class="va">arm_tbl</span><span class="op">$</span><span class="va">q_blood_circuit</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, q_dialysate <span class="op">=</span> <span class="va">arm_tbl</span><span class="op">$</span><span class="va">q_dialysate</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, q_pre_blood_pump <span class="op">=</span> <span class="va">arm_tbl</span><span class="op">$</span><span class="va">q_pre_blood_pump</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>,</span>
+<span>      q_replacement_fluid <span class="op">=</span> <span class="va">arm_tbl</span><span class="op">$</span><span class="va">q_replacement_fluid</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, q_fluid_removal <span class="op">=</span> <span class="va">arm_tbl</span><span class="op">$</span><span class="va">q_fluid_removal</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>,</span>
 <span>      safilter <span class="op">=</span> <span class="va">arm_tbl</span><span class="op">$</span><span class="va">safilter</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, v_filter <span class="op">=</span> <span class="va">arm_tbl</span><span class="op">$</span><span class="va">v_filter</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>,</span>
 <span>      v_dialysate <span class="op">=</span> <span class="va">arm_tbl</span><span class="op">$</span><span class="va">v_dialysate</span><span class="op">[</span><span class="va">i</span><span class="op">]</span></span>
 <span>    <span class="op">)</span></span>
@@ -777,9 +777,9 @@ achieved rather than to a cohort spread.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">flows</span> <span class="op">&lt;-</span> <span class="va">arms</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
-<span>    qfil <span class="op">=</span> <span class="va">q_pre_blood_pump</span> <span class="op">+</span> <span class="va">qrep</span> <span class="op">+</span> <span class="va">qpfr</span>,                 <span class="co"># Eq 1</span></span>
-<span>    qeff <span class="op">=</span> <span class="va">qdia</span> <span class="op">+</span> <span class="va">qfil</span>,                        <span class="co"># Eq 2</span></span>
-<span>    qret <span class="op">=</span> <span class="va">q_blood_circuit</span> <span class="op">-</span> <span class="va">qrep</span> <span class="op">-</span> <span class="va">qpfr</span>,                 <span class="co"># Eq 4</span></span>
+<span>    qfil <span class="op">=</span> <span class="va">q_pre_blood_pump</span> <span class="op">+</span> <span class="va">q_replacement_fluid</span> <span class="op">+</span> <span class="va">q_fluid_removal</span>,                 <span class="co"># Eq 1</span></span>
+<span>    qeff <span class="op">=</span> <span class="va">q_dialysate</span> <span class="op">+</span> <span class="va">qfil</span>,                        <span class="co"># Eq 2</span></span>
+<span>    qret <span class="op">=</span> <span class="va">q_blood_circuit</span> <span class="op">-</span> <span class="va">q_replacement_fluid</span> <span class="op">-</span> <span class="va">q_fluid_removal</span>,                 <span class="co"># Eq 4</span></span>
 <span>    hctin <span class="op">=</span> <span class="va">hct0</span> <span class="op">*</span> <span class="va">q_blood_circuit</span> <span class="op">/</span> <span class="op">(</span><span class="va">q_blood_circuit</span> <span class="op">+</span> <span class="va">q_pre_blood_pump</span><span class="op">)</span>,       <span class="co"># Eq 5</span></span>
 <span>    hctout <span class="op">=</span> <span class="va">hct0</span> <span class="op">*</span> <span class="va">q_blood_circuit</span> <span class="op">/</span> <span class="va">qret</span>                <span class="co"># Eq 6</span></span>
 <span>  <span class="op">)</span></span>
@@ -912,7 +912,7 @@ the assumed per-filter dialysate volumes above cannot matter.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">xv</span> <span class="op">&lt;-</span> <span class="va">arms</span><span class="op">[</span><span class="va">arms</span><span class="op">$</span><span class="va">arm</span> <span class="op">==</span> <span class="st">"Ex vivo"</span>, <span class="op">]</span></span>
 <span><span class="va">hctfil_xv</span> <span class="op">&lt;-</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="op">(</span><span class="va">hct0</span> <span class="op">*</span> <span class="va">xv</span><span class="op">$</span><span class="va">q_blood_circuit</span> <span class="op">/</span> <span class="op">(</span><span class="va">xv</span><span class="op">$</span><span class="va">q_blood_circuit</span> <span class="op">+</span> <span class="va">xv</span><span class="op">$</span><span class="va">q_pre_blood_pump</span><span class="op">)</span> <span class="op">+</span></span>
-<span>                      <span class="va">hct0</span> <span class="op">*</span> <span class="va">xv</span><span class="op">$</span><span class="va">q_blood_circuit</span> <span class="op">/</span> <span class="op">(</span><span class="va">xv</span><span class="op">$</span><span class="va">q_blood_circuit</span> <span class="op">-</span> <span class="va">xv</span><span class="op">$</span><span class="va">qrep</span> <span class="op">-</span> <span class="va">xv</span><span class="op">$</span><span class="va">qpfr</span><span class="op">)</span><span class="op">)</span></span>
+<span>                      <span class="va">hct0</span> <span class="op">*</span> <span class="va">xv</span><span class="op">$</span><span class="va">q_blood_circuit</span> <span class="op">/</span> <span class="op">(</span><span class="va">xv</span><span class="op">$</span><span class="va">q_blood_circuit</span> <span class="op">-</span> <span class="va">xv</span><span class="op">$</span><span class="va">q_replacement_fluid</span> <span class="op">-</span> <span class="va">xv</span><span class="op">$</span><span class="va">q_fluid_removal</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">dia</span> <span class="op">&lt;-</span> <span class="va">sim_exvivo</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">arm</span> <span class="op">==</span> <span class="st">"Ex vivo"</span>, <span class="va">time</span> <span class="op">&gt;</span> <span class="fl">0.1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1506,7 +1506,7 @@ Read as printed, 400 mL/min is 24 L/h, which exceeds the PrisMax
 platform’s maximum dialysate rate and would put dialysate flow at five
 times blood flow; the deposited MoBi project stores the patient
 dialysate flow at mL/h scale (0.003483 L/min = 209 mL/h).
-<code>qdia</code> is therefore set to 400 mL/h.</li>
+<code>q_dialysate</code> is therefore set to 400 mL/h.</li>
 <li>
 <strong>The HF1000 membrane surface area disagrees between the
 Methods and Table S3.</strong> Methods 2.5 says 1.2 m^2 for the ex vivo

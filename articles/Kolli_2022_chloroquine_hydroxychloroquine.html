@@ -311,7 +311,7 @@ models.</p>
 <td>Ion trapping (all)</td>
 <td>
 <code>pka1</code>, <code>pka2</code>, <code>logkow</code>,
-<code>delta_s</code>
+<code>offset_logkow_diffusion</code>
 </td>
 <td>9.4, 8.2, 4.89, 7.4 / 9.67, 8.27, 3.84, 6.8</td>
 <td>Table I, Eqs. 1-10</td>
@@ -329,7 +329,7 @@ models.</p>
 <td>
 <code>d_lys</code>, <code>w_cell</code>, <code>l_cell</code>,
 <code>ion_str</code>, <code>cov_cyt</code>, <code>cov_lys</code>,
-<code>beta_lys</code>
+<code>buffer_capacity_lysosome</code>
 </td>
 <td>0.5e-6 m, 0.95, 0.05, 0.3 mol/L, -70 mV, +100 mV, 46 mM</td>
 <td>Table I, Eq. 11</td>
@@ -891,7 +891,7 @@ aerosol regimens using the paper’s MPPD regional deposition fractions
 <span></span>
 <span><span class="va">plot_multi</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">df</span>, <span class="va">title_txt</span>, <span class="va">ec_vals</span>, <span class="va">caption_txt</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">df_long</span> <span class="op">&lt;-</span> <span class="va">df</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time_d</span>, <span class="va">regimen</span>, Blood <span class="op">=</span> <span class="va">C_blood</span>, Heart <span class="op">=</span> <span class="va">C_heart</span>, Liver <span class="op">=</span> <span class="va">C_liver</span>, Lung_Free <span class="op">=</span> <span class="va">C_lung_free</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time_d</span>, <span class="va">regimen</span>, Blood <span class="op">=</span> <span class="va">C_blood</span>, Heart <span class="op">=</span> <span class="va">C_heart</span>, Liver <span class="op">=</span> <span class="va">C_liver</span>, Lung_Free <span class="op">=</span> <span class="va">C_lung_unbound</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span>cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Blood"</span>, <span class="st">"Heart"</span>, <span class="st">"Liver"</span>, <span class="st">"Lung_Free"</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"Tissue"</span>, values_to <span class="op">=</span> <span class="st">"Conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">Conc</span> <span class="op">&gt;</span> <span class="fl">1e-3</span><span class="op">)</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="va">df_long</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">time_d</span>, y <span class="op">=</span> <span class="va">Conc</span>, colour <span class="op">=</span> <span class="va">Tissue</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -931,8 +931,8 @@ aerosol regimens using the paper’s MPPD regional deposition fractions
 <span>      Regimen <span class="op">=</span> <span class="va">regimen</span>,</span>
 <span>      Sim_Blood <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">C_blood</span>, <span class="fl">2</span><span class="op">)</span>,</span>
 <span>      Sim_Heart <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">C_heart</span>, <span class="fl">1</span><span class="op">)</span>,</span>
-<span>      Sim_LungFree <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">C_lung_free</span>, <span class="fl">1</span><span class="op">)</span>,</span>
-<span>      Sim_LungIntFree <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">C_lung_inter_free</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span>      Sim_LungFree <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">C_lung_unbound</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>      Sim_LungIntFree <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">C_lung_inter_unbound</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span>    <span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
@@ -1350,10 +1350,10 @@ explicit conversions:
 <code>* 100</code>
 </li>
 <li>
-<code>beta_lys</code> (<code>mM</code> -&gt; <code>ng/mL</code>):
-<code>* MW * 1000</code> (with free-base MW 319.87 g/mol for CQ and
-335.87 g/mol for HCQ, matching the uM-to-ng/mL conversions printed in
-Figures 9 and 10).</li>
+<code>buffer_capacity_lysosome</code> (<code>mM</code> -&gt;
+<code>ng/mL</code>): <code>* MW * 1000</code> (with free-base MW 319.87
+g/mol for CQ and 335.87 g/mol for HCQ, matching the uM-to-ng/mL
+conversions printed in Figures 9 and 10).</li>
 <li>All ODE states are formulated as drug amounts (<code>ug</code> in
 HBEC/IPML; <code>mg</code> in human PBPK), mathematically identical to
 Kolli’s concentration ODEs and preserving exact mass conservation

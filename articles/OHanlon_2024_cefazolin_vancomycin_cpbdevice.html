@@ -433,7 +433,7 @@ al. 1992)</td>
 <tr class="odd">
 <td>ODEs &amp; sampling removal (<code>20 s</code>,
 <code>2 mL</code>)</td>
-<td>14 ODE states (<code>central</code>, <code>bound_device</code>, …,
+<td>14 ODE states (<code>central</code>, <code>device_bound</code>, …,
 <code>vol_removed</code>)</td>
 <td>Figure 2; Methods p. 1411; Data S1 <code>$MODEL</code> and
 <code>$DES</code>
@@ -860,7 +860,7 @@ values.</p>
 <span></span>
 <span><span class="va">t4_cmp</span> <span class="op">&lt;-</span> <span class="va">t4_ref</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
-<span>    sim_amt <span class="op">=</span> <span class="va">t4_sim</span><span class="op">$</span><span class="va">bound_device</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">t4_sim</span><span class="op">$</span><span class="va">id</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>    sim_amt <span class="op">=</span> <span class="va">t4_sim</span><span class="op">$</span><span class="va">device_bound</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">t4_sim</span><span class="op">$</span><span class="va">id</span><span class="op">)</span><span class="op">]</span>,</span>
 <span>    sim_pct <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">sim_amt</span> <span class="op">/</span> <span class="va">dose_exact</span>,</span>
 <span>    pct_diff_amt <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">sim_amt</span> <span class="op">-</span> <span class="va">pub_amt</span><span class="op">)</span> <span class="op">/</span> <span class="va">pub_amt</span></span>
 <span>  <span class="op">)</span></span>
@@ -1341,9 +1341,9 @@ cefazolin, as well as the dual rapid plus first-order depot input
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">van_plot_df</span> <span class="op">&lt;-</span> <span class="va">sim_van_typ</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">sample_times_h</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1e-6</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">run_id</span>, <span class="va">time</span>, <span class="va">Cc_van</span>, <span class="va">bound_device_van</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">run_id</span>, <span class="va">time</span>, <span class="va">Cc_van</span>, <span class="va">device_van_bound</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span></span>
-<span>    cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc_van</span>, <span class="va">bound_device_van</span><span class="op">)</span>,</span>
+<span>    cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc_van</span>, <span class="va">device_van_bound</span><span class="op">)</span>,</span>
 <span>    names_to <span class="op">=</span> <span class="st">"metric"</span>,</span>
 <span>    values_to <span class="op">=</span> <span class="st">"value"</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1351,7 +1351,7 @@ cefazolin, as well as the dual rapid plus first-order depot input
 <span>    metric <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/recode.html" class="external-link">recode</a></span><span class="op">(</span></span>
 <span>      <span class="va">metric</span>,</span>
 <span>      Cc_van <span class="op">=</span> <span class="st">"Unbound concentration (mg/L)"</span>,</span>
-<span>      bound_device_van <span class="op">=</span> <span class="st">"Amount bound to device (mg)"</span></span>
+<span>      device_van_bound <span class="op">=</span> <span class="st">"Amount bound to device (mg)"</span></span>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
@@ -1525,8 +1525,8 @@ cefazolin over the 1 h ex vivo recirculation window.</caption>
 <tr class="odd">
 <td align="left">APCV</td>
 <td align="right">804.9</td>
-<td align="right">0.514</td>
-<td align="right">820.6</td>
+<td align="right">0.061</td>
+<td align="right">805.8</td>
 <td align="right">804.9</td>
 </tr>
 <tr class="even">
@@ -1560,8 +1560,8 @@ cefazolin over the 1 h ex vivo recirculation window.</caption>
 <tr class="even">
 <td align="left">IPC</td>
 <td align="right">2095.8</td>
-<td align="right">0.617</td>
-<td align="right">2067.2</td>
+<td align="right">0.600</td>
+<td align="right">2071.3</td>
 <td align="right">2095.8</td>
 </tr>
 <tr class="odd">
@@ -1660,8 +1660,8 @@ vancomycin over the 1 h ex vivo recirculation window.</caption>
 <tr class="odd">
 <td align="left">APCV</td>
 <td align="right">92.5</td>
-<td align="right">0.500</td>
-<td align="right">93.5</td>
+<td align="right">0.333</td>
+<td align="right">92.7</td>
 <td align="right">92.5</td>
 </tr>
 <tr class="even">
@@ -1674,15 +1674,15 @@ vancomycin over the 1 h ex vivo recirculation window.</caption>
 <tr class="odd">
 <td align="left">CWBV</td>
 <td align="right">115.9</td>
-<td align="right">0.094</td>
-<td align="right">99.0</td>
+<td align="right">0.067</td>
+<td align="right">100.0</td>
 <td align="right">91.1</td>
 </tr>
 <tr class="even">
 <td align="left">NPRV</td>
 <td align="right">144.8</td>
-<td align="right">0.064</td>
-<td align="right">118.3</td>
+<td align="right">0.067</td>
+<td align="right">120.1</td>
 <td align="right">108.5</td>
 </tr>
 </tbody>

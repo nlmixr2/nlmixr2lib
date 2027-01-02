@@ -219,7 +219,7 @@ The table below collects them in one place for review.</p>
 <td>Table 1</td>
 </tr>
 <tr class="even">
-<td>Synt (<code>lsynt</code>)</td>
+<td>Synt (<code>lksyn_nicotinic_acid</code>)</td>
 <td>0.0346 umol/min/kg (RSE 4.10%)</td>
 <td>Table 1</td>
 </tr>
@@ -244,17 +244,17 @@ The table below collects them in one place for review.</p>
 <td>Table 2</td>
 </tr>
 <tr class="odd">
-<td>gamma (<code>lgam</code>)</td>
+<td>gamma (<code>lhill</code>)</td>
 <td>1.48 (RSE 3.79%)</td>
 <td>Table 2</td>
 </tr>
 <tr class="even">
-<td>p (<code>lpmod</code>)</td>
+<td>p (<code>lpow_moderator</code>)</td>
 <td>1.21 (RSE 6.64%)</td>
 <td>Table 2</td>
 </tr>
 <tr class="odd">
-<td>kcap (<code>lkcap</code>)</td>
+<td>kcap (<code>lkprod_nefa_capillary</code>)</td>
 <td>0.0318 mmol/L/min (RSE 6.51%)</td>
 <td>Table 2</td>
 </tr>
@@ -390,7 +390,7 @@ clear rebound above baseline after infusion cessation.</li>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ev_30</span> <span class="op">&lt;-</span> <span class="fu">make_events</span><span class="op">(</span>dose_umolkg <span class="op">=</span> <span class="fl">20</span>, dur_min <span class="op">=</span> <span class="fl">30</span>, tmax <span class="op">=</span> <span class="fl">200</span><span class="op">)</span></span>
 <span><span class="va">sim_30</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">ev_30</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax_lo', 'etalq', 'etalsynt', 'etalrbase', 'etalkout', 'etalic50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax_lo', 'etalq', 'etalksyn_nicotinic_acid', 'etalrbase', 'etalkout', 'etalic50'</span></span>
 <span><span class="co">#&gt; Warning: </span></span>
 <span><span class="co">#&gt; with negative times, compartments initialize at first negative observed time</span></span>
 <span><span class="co">#&gt; with positive times, compartments initialize at time zero</span></span>
@@ -423,7 +423,7 @@ clear rebound above baseline after infusion cessation.</li>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ev_300</span> <span class="op">&lt;-</span> <span class="fu">make_events</span><span class="op">(</span>dose_umolkg <span class="op">=</span> <span class="fl">51</span>, dur_min <span class="op">=</span> <span class="fl">300</span>, tmax <span class="op">=</span> <span class="fl">600</span><span class="op">)</span></span>
 <span><span class="va">sim_300</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">ev_300</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax_lo', 'etalq', 'etalsynt', 'etalrbase', 'etalkout', 'etalic50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax_lo', 'etalq', 'etalksyn_nicotinic_acid', 'etalrbase', 'etalkout', 'etalic50'</span></span>
 <span><span class="co"># Simulated columns used below are finite.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">sim_300</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -464,26 +464,26 @@ chain has fully equilibrated).</p>
 <span>  r0     <span class="op">=</span> <span class="fl">0.606</span>,</span>
 <span>  kout   <span class="op">=</span> <span class="fl">0.411</span>,</span>
 <span>  ic50   <span class="op">=</span> <span class="fl">0.0446</span>,</span>
-<span>  gam    <span class="op">=</span> <span class="fl">1.48</span>,</span>
-<span>  pmod   <span class="op">=</span> <span class="fl">1.21</span>,</span>
-<span>  kcap   <span class="op">=</span> <span class="fl">0.0318</span>,</span>
+<span>  hill    <span class="op">=</span> <span class="fl">1.48</span>,</span>
+<span>  pow_moderator   <span class="op">=</span> <span class="fl">1.21</span>,</span>
+<span>  kprod_nefa_capillary   <span class="op">=</span> <span class="fl">0.0318</span>,</span>
 <span>  imax   <span class="op">=</span> <span class="fl">1</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Closed-form tolerant Rss (paper Eq. 15): solves</span></span>
 <span><span class="co">#   0 = kin*(1 - I(Cp)) / Rss^p + kcap - kout * Rss^2</span></span>
 <span><span class="co"># numerically for a grid of Cp.</span></span>
-<span><span class="va">inh</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">Cp</span>, <span class="va">par</span><span class="op">)</span> <span class="va">par</span><span class="op">$</span><span class="va">imax</span> <span class="op">*</span> <span class="va">Cp</span><span class="op">^</span><span class="va">par</span><span class="op">$</span><span class="va">gam</span> <span class="op">/</span> <span class="op">(</span><span class="va">par</span><span class="op">$</span><span class="va">ic50</span><span class="op">^</span><span class="va">par</span><span class="op">$</span><span class="va">gam</span> <span class="op">+</span> <span class="va">Cp</span><span class="op">^</span><span class="va">par</span><span class="op">$</span><span class="va">gam</span><span class="op">)</span></span>
+<span><span class="va">inh</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">Cp</span>, <span class="va">par</span><span class="op">)</span> <span class="va">par</span><span class="op">$</span><span class="va">imax</span> <span class="op">*</span> <span class="va">Cp</span><span class="op">^</span><span class="va">par</span><span class="op">$</span><span class="va">hill</span> <span class="op">/</span> <span class="op">(</span><span class="va">par</span><span class="op">$</span><span class="va">ic50</span><span class="op">^</span><span class="va">par</span><span class="op">$</span><span class="va">hill</span> <span class="op">+</span> <span class="va">Cp</span><span class="op">^</span><span class="va">par</span><span class="op">$</span><span class="va">hill</span><span class="op">)</span></span>
 <span><span class="va">solve_rss_tol</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">Cp</span>, <span class="va">par</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">kin</span> <span class="op">&lt;-</span> <span class="va">par</span><span class="op">$</span><span class="va">r0</span><span class="op">^</span><span class="va">par</span><span class="op">$</span><span class="va">pmod</span> <span class="op">*</span> <span class="op">(</span><span class="va">par</span><span class="op">$</span><span class="va">kout</span> <span class="op">*</span> <span class="va">par</span><span class="op">$</span><span class="va">r0</span><span class="op">^</span><span class="fl">2</span> <span class="op">-</span> <span class="va">par</span><span class="op">$</span><span class="va">kcap</span><span class="op">)</span></span>
-<span>  <span class="va">f</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">R</span><span class="op">)</span> <span class="va">kin</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu">inh</span><span class="op">(</span><span class="va">Cp</span>, <span class="va">par</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="va">R</span><span class="op">^</span><span class="va">par</span><span class="op">$</span><span class="va">pmod</span> <span class="op">+</span> <span class="va">par</span><span class="op">$</span><span class="va">kcap</span> <span class="op">-</span></span>
+<span>  <span class="va">kin</span> <span class="op">&lt;-</span> <span class="va">par</span><span class="op">$</span><span class="va">r0</span><span class="op">^</span><span class="va">par</span><span class="op">$</span><span class="va">pow_moderator</span> <span class="op">*</span> <span class="op">(</span><span class="va">par</span><span class="op">$</span><span class="va">kout</span> <span class="op">*</span> <span class="va">par</span><span class="op">$</span><span class="va">r0</span><span class="op">^</span><span class="fl">2</span> <span class="op">-</span> <span class="va">par</span><span class="op">$</span><span class="va">kprod_nefa_capillary</span><span class="op">)</span></span>
+<span>  <span class="va">f</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">R</span><span class="op">)</span> <span class="va">kin</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu">inh</span><span class="op">(</span><span class="va">Cp</span>, <span class="va">par</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="va">R</span><span class="op">^</span><span class="va">par</span><span class="op">$</span><span class="va">pow_moderator</span> <span class="op">+</span> <span class="va">par</span><span class="op">$</span><span class="va">kprod_nefa_capillary</span> <span class="op">-</span></span>
 <span>                    <span class="va">par</span><span class="op">$</span><span class="va">kout</span> <span class="op">*</span> <span class="va">R</span><span class="op">^</span><span class="fl">2</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/uniroot.html" class="external-link">uniroot</a></span><span class="op">(</span><span class="va">f</span>, lower <span class="op">=</span> <span class="fl">1e-4</span>, upper <span class="op">=</span> <span class="fl">5</span><span class="op">)</span><span class="op">$</span><span class="va">root</span></span>
 <span><span class="op">}</span></span>
 <span><span class="co"># Closed-form non-tolerant Rss (paper Eq. 17): no moderator amplification.</span></span>
 <span><span class="va">solve_rss_notol</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">Cp</span>, <span class="va">par</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">kin</span> <span class="op">&lt;-</span> <span class="va">par</span><span class="op">$</span><span class="va">kout</span> <span class="op">*</span> <span class="va">par</span><span class="op">$</span><span class="va">r0</span><span class="op">^</span><span class="fl">2</span> <span class="op">-</span> <span class="va">par</span><span class="op">$</span><span class="va">kcap</span></span>
-<span>  <span class="va">f</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">R</span><span class="op">)</span> <span class="va">kin</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu">inh</span><span class="op">(</span><span class="va">Cp</span>, <span class="va">par</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> <span class="va">par</span><span class="op">$</span><span class="va">kcap</span> <span class="op">-</span> <span class="va">par</span><span class="op">$</span><span class="va">kout</span> <span class="op">*</span> <span class="va">par</span><span class="op">$</span><span class="va">r0</span> <span class="op">*</span> <span class="va">R</span></span>
+<span>  <span class="va">kin</span> <span class="op">&lt;-</span> <span class="va">par</span><span class="op">$</span><span class="va">kout</span> <span class="op">*</span> <span class="va">par</span><span class="op">$</span><span class="va">r0</span><span class="op">^</span><span class="fl">2</span> <span class="op">-</span> <span class="va">par</span><span class="op">$</span><span class="va">kprod_nefa_capillary</span></span>
+<span>  <span class="va">f</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">R</span><span class="op">)</span> <span class="va">kin</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu">inh</span><span class="op">(</span><span class="va">Cp</span>, <span class="va">par</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> <span class="va">par</span><span class="op">$</span><span class="va">kprod_nefa_capillary</span> <span class="op">-</span> <span class="va">par</span><span class="op">$</span><span class="va">kout</span> <span class="op">*</span> <span class="va">par</span><span class="op">$</span><span class="va">r0</span> <span class="op">*</span> <span class="va">R</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/uniroot.html" class="external-link">uniroot</a></span><span class="op">(</span><span class="va">f</span>, lower <span class="op">=</span> <span class="fl">1e-4</span>, upper <span class="op">=</span> <span class="fl">5</span><span class="op">)</span><span class="op">$</span><span class="va">root</span></span>
 <span><span class="op">}</span></span>
 <span></span>
@@ -527,7 +527,7 @@ self-consistent property of the published model, not a translation error
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ev_baseline</span> <span class="op">&lt;-</span> <span class="fu">make_events</span><span class="op">(</span>dose_umolkg <span class="op">=</span> <span class="fl">0</span>, dur_min <span class="op">=</span> <span class="fl">0</span>, tmax <span class="op">=</span> <span class="fl">120</span>, dt <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="va">sim_b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">ev_baseline</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax_lo', 'etalq', 'etalsynt', 'etalrbase', 'etalkout', 'etalic50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax_lo', 'etalq', 'etalksyn_nicotinic_acid', 'etalrbase', 'etalkout', 'etalic50'</span></span>
 <span><span class="co"># Simulated columns used below are finite.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">sim_b</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -558,7 +558,7 @@ NEFA converges to a stable value within the integration window.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ev_hold</span> <span class="op">&lt;-</span> <span class="fu">make_events</span><span class="op">(</span>dose_umolkg <span class="op">=</span> <span class="fl">0</span>, dur_min <span class="op">=</span> <span class="fl">0</span>, tmax <span class="op">=</span> <span class="fl">1440</span>, dt <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span>
 <span><span class="va">sim_hold</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">ev_hold</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax_lo', 'etalq', 'etalsynt', 'etalrbase', 'etalkout', 'etalic50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax_lo', 'etalq', 'etalksyn_nicotinic_acid', 'etalrbase', 'etalkout', 'etalic50'</span></span>
 <span><span class="co"># Simulated columns used below are finite.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">sim_hold</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -586,10 +586,10 @@ oscillations expected at the chosen <code>p</code> exponent.</p>
 <code class="sourceCode R"><span><span class="va">ev_pert</span> <span class="op">&lt;-</span> <span class="fu">make_events</span><span class="op">(</span>dose_umolkg <span class="op">=</span> <span class="fl">0</span>, dur_min <span class="op">=</span> <span class="fl">0</span>, tmax <span class="op">=</span> <span class="fl">1500</span>, dt <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="va">sim_low</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">ev_pert</span>,</span>
 <span>                                  inits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>nefa <span class="op">=</span> <span class="fl">0.3</span> <span class="op">*</span> <span class="fl">0.606</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax_lo', 'etalq', 'etalsynt', 'etalrbase', 'etalkout', 'etalic50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax_lo', 'etalq', 'etalksyn_nicotinic_acid', 'etalrbase', 'etalkout', 'etalic50'</span></span>
 <span><span class="va">sim_high</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">ev_pert</span>,</span>
 <span>                                  inits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>nefa <span class="op">=</span> <span class="fl">2.0</span> <span class="op">*</span> <span class="fl">0.606</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax_lo', 'etalq', 'etalsynt', 'etalrbase', 'etalkout', 'etalic50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax_lo', 'etalq', 'etalksyn_nicotinic_acid', 'etalrbase', 'etalkout', 'etalic50'</span></span>
 <span><span class="co"># Simulated columns used below are finite.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">sim_low</span><span class="op">$</span><span class="va">NEFA</span><span class="op">)</span><span class="op">)</span>,</span>

@@ -237,25 +237,28 @@ finite, this limb saturates at high peripheral concentrations.</li>
 <span><span class="co">#&gt; ksyn &lt;- exp(lksyn)</span></span>
 <span><span class="co">#&gt; kdeg &lt;- exp(lkdeg)</span></span>
 <span><span class="co">#&gt; kd &lt;- exp(lkd)</span></span>
-<span><span class="co">#&gt; k2 &lt;- exp(lk2)</span></span>
+<span><span class="co">#&gt; koff &lt;- exp(lkoff)</span></span>
 <span><span class="co">#&gt; kint &lt;- exp(lkint)</span></span>
 <span><span class="co">#&gt; kss &lt;- exp(lkss)</span></span>
 <span><span class="co">#&gt; c_fcrn_t &lt;- exp(lc_fcrn_t)</span></span>
-<span><span class="co">#&gt; krec &lt;- exp(lkrec)</span></span>
+<span><span class="co">#&gt; k_recycling_fcrn &lt;- exp(lk_recycling_fcrn)</span></span>
 <span><span class="co">#&gt; kel &lt;- cl/vc</span></span>
-<span><span class="co">#&gt; k1 &lt;- k2/kd</span></span>
+<span><span class="co">#&gt; k1 &lt;- koff/kd</span></span>
 <span><span class="co">#&gt; rbase &lt;- ksyn/kdeg</span></span>
-<span><span class="co">#&gt; ctot_p &lt;- peripheral1/vp</span></span>
-<span><span class="co">#&gt; daa &lt;- ctot_p - c_fcrn_t - kss</span></span>
-<span><span class="co">#&gt; cfree_p &lt;- 0.5 * (daa + sqrt(daa * daa + 4 * kss * ctot_p))</span></span>
-<span><span class="co">#&gt; ccpx_p &lt;- c_fcrn_t * cfree_p/(kss + cfree_p)</span></span>
+<span><span class="co">#&gt; c_peripheral1_total &lt;- peripheral1/vp</span></span>
+<span><span class="co">#&gt; daa &lt;- c_peripheral1_total - c_fcrn_t - kss</span></span>
+<span><span class="co">#&gt; c_peripheral1_unbound &lt;- 0.5 * (daa + sqrt(daa * daa + 4 * kss * </span></span>
+<span><span class="co">#&gt;     c_peripheral1_total))</span></span>
+<span><span class="co">#&gt; ccpx_p &lt;- c_fcrn_t * c_peripheral1_unbound/(kss + c_peripheral1_unbound)</span></span>
 <span><span class="co">#&gt; d/dt(central) &lt;- -kup * central - kel * central - k1 * central * </span></span>
-<span><span class="co">#&gt;     target + k2 * complex * vc + krec * ccpx_p * vp</span></span>
+<span><span class="co">#&gt;     target + koff * complex * vc + k_recycling_fcrn * ccpx_p * </span></span>
+<span><span class="co">#&gt;     vp</span></span>
 <span><span class="co">#&gt; d/dt(target) &lt;- ksyn - kdeg * target - k1 * (central/vc) * target + </span></span>
-<span><span class="co">#&gt;     k2 * complex</span></span>
-<span><span class="co">#&gt; d/dt(complex) &lt;- k1 * (central/vc) * target - k2 * complex - </span></span>
+<span><span class="co">#&gt;     koff * complex</span></span>
+<span><span class="co">#&gt; d/dt(complex) &lt;- k1 * (central/vc) * target - koff * complex - </span></span>
 <span><span class="co">#&gt;     kint * complex/vc</span></span>
-<span><span class="co">#&gt; d/dt(peripheral1) &lt;- kup * central - krec * ccpx_p * vp</span></span>
+<span><span class="co">#&gt; d/dt(peripheral1) &lt;- kup * central - k_recycling_fcrn * ccpx_p * </span></span>
+<span><span class="co">#&gt;     vp</span></span>
 <span><span class="co">#&gt; target(0) &lt;- rbase</span></span>
 <span><span class="co">#&gt; Cc &lt;- central/vc</span></span>
 <span><span class="co">#&gt; Cc ~ lnorm(expSd)</span></span></code></pre></div>
@@ -308,7 +311,7 @@ Supporting Information.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lk2</code> (Koff)</td>
+<code>lkoff</code> (Koff)</td>
 <td>90.4 1/h, fixed</td>
 <td>Table 2 (starred); sec. 3.2, in-house binding; Data S1
 <code>$THETA</code> 5 FIX</td>
@@ -346,7 +349,7 @@ Supporting Information.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lkrec</code> (Krec)</td>
+<code>lk_recycling_fcrn</code> (Krec)</td>
 <td>0.0142 1/h</td>
 <td>Table 2, RSE 11%; Data S1 <code>$THETA</code> 11</td>
 </tr>

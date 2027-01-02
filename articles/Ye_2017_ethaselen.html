@@ -239,7 +239,7 @@ correction factor”</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lgamma</code> (gamma1)</td>
+<code>lslope_kin_growth_rate</code> (gamma1)</td>
 <td><code>log(0.021)</code></td>
 <td>Table 1: gamma1 = 0.021 d/mm (RSE 16.5%)</td>
 </tr>
@@ -262,12 +262,12 @@ correction factor”</td>
 <td>Table 1: gamma2 = 2.29 (RSE 17.3%)</td>
 </tr>
 <tr class="odd">
-<td><code>llambda0</code></td>
+<td><code>lkgrow_exponential</code></td>
 <td><code>log(0.704)</code></td>
 <td>Table 1: lambda0 = 0.704 /d (RSE 31.4%)</td>
 </tr>
 <tr class="even">
-<td><code>llambda1</code></td>
+<td><code>lkgrow_linear</code></td>
 <td><code>log(321)</code></td>
 <td>Table 1: lambda1 = 321 mm^3/d (RSE 11.5%)</td>
 </tr>
@@ -298,7 +298,7 @@ correction factor”</td>
 <td>Table 1: CV = 9.6% on Base</td>
 </tr>
 <tr class="even">
-<td><code>etallambda1</code></td>
+<td><code>etalkgrow_linear</code></td>
 <td><code>0.10159</code></td>
 <td>Table 1: CV = 32.7% on lambda1</td>
 </tr>
@@ -406,7 +406,7 @@ increasing ethaselen doses bend the trajectory downward.</p>
 <span>  keep   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"DOSE"</span>, <span class="st">"dose_label"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkin', 'etalrbase', 'etallambda1', 'etalrbase_tumor', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkin', 'etalrbase', 'etalkgrow_linear', 'etalrbase_tumor', 'etalec50'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">typ_summary</span> <span class="op">&lt;-</span> <span class="va">sim_typ</span> <span class="op">|&gt;</span></span>
@@ -707,7 +707,7 @@ group.</caption>
 <tr class="even">
 <td align="left">36 mg/kg</td>
 <td align="right">188.653</td>
-<td align="right">1648.913</td>
+<td align="right">1648.912</td>
 <td align="right">0.158</td>
 </tr>
 <tr class="odd">
@@ -867,8 +867,8 @@ the Ye 2017 form
 structurally distinct from the Simeoni
 <code>dX/dt = lambda0*X / [1 + (lambda0/lambda1 * X)^psi]^(1/psi)</code>
 and has an exp-phase rate of <code>2*lambda0</code> rather than
-<code>lambda0</code>. The Ye 2017 form is encoded here exactly as
-published (Eq 5) without invoking psi or a piecewise switch.</p></li>
+<code>kgrow_exponential</code>. The Ye 2017 form is encoded here exactly
+as published (Eq 5) without invoking psi or a piecewise switch.</p></li>
 <li><p><strong>Dosing window is supplied via the <code>DOSE</code>
 covariate, not via dosing events.</strong> The published study uses a
 10-day daily-dosing schedule (oral gavage, QD x 10 d) of ethaselen but
@@ -890,11 +890,11 @@ long enough, the tumor volume crosses zero; below zero the Eq 5 growth
 term has a pole at <code>X = -lambda1 / (2 * lambda0)</code> and the ODE
 cannot be integrated further. At the typical parameter values no dose
 group reaches zero within 14 days, but with IIV (lower
-<code>lambda1</code>, smaller <code>W</code>, lower <code>EC50</code>)
-some treated mice do: in the stochastic cohort above, 4 of 33 mice at 72
-mg/kg and 15 of 33 at 108 mg/kg. Those mice are counted and excluded
-from the VPC bands, so the 72 and 108 mg/kg bands describe the mice
-whose tumor was not eradicated.</p></li>
+<code>kgrow_linear</code>, smaller <code>W</code>, lower
+<code>EC50</code>) some treated mice do: in the stochastic cohort above,
+4 of 33 mice at 72 mg/kg and 15 of 33 at 108 mg/kg. Those mice are
+counted and excluded from the VPC bands, so the 72 and 108 mg/kg bands
+describe the mice whose tumor was not eradicated.</p></li>
 <li><p><strong>Non-paper provenance: none.</strong> Every numeric value
 in <code>ini()</code> is sourced directly from the source paper’s Table
 1. No values were taken from author correspondence, figure digitisation,

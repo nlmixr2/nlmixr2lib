@@ -236,7 +236,8 @@ tg)</td>
 </tr>
 <tr class="even">
 <td>
-<code>ltg</code> (gallbladder-emptying time)</td>
+<code>ltdelay_gallbladder_emptying</code> (gallbladder-emptying
+time)</td>
 <td>3.61 h</td>
 <td>Table II, Final Model column, tg row</td>
 </tr>
@@ -662,17 +663,19 @@ mean rather than an estimated parameter, and is marked
 trailing comment.</li>
 <li>
 <strong>Gallbladder-release gating via
-<code>(t &gt;= tg)</code>.</strong> Ide 2009 describes <code>tg</code>
-as the gallbladder-emptying time and parameterises it alongside the K12
-/ K21 rate constants in Table II. The packaged model encodes this as a
-multiplicative gate on the K21 flow:
+<code>(t &gt;= tg)</code>.</strong> Ide 2009 describes
+<code>tdelay_gallbladder_emptying</code> as the gallbladder-emptying
+time and parameterises it alongside the K12 / K21 rate constants in
+Table II. The packaged model encodes this as a multiplicative gate on
+the K21 flow:
 <code>flow_g_to_c &lt;- k21 * gallbladder * (t &gt;= tg)</code>. This is
 faithful for single-dose simulation (the paper’s design) and produces
 the observed second peak around 4-6 h post-dose. For multi-dose
-simulation with inter-dose intervals much larger than <code>tg</code>,
-the gallbladder release becomes continuous after the first dose; the
-model is therefore best suited to single-dose simulation, and downstream
-multi-dose users should consider an explicit per-dose tg reset.</li>
+simulation with inter-dose intervals much larger than
+<code>tdelay_gallbladder_emptying</code>, the gallbladder release
+becomes continuous after the first dose; the model is therefore best
+suited to single-dose simulation, and downstream multi-dose users should
+consider an explicit per-dose tg reset.</li>
 <li>
 <strong>Rate-constant parameterisation preserved.</strong> The
 central &lt;-&gt; gallbladder flow is parameterised as the rate
@@ -684,8 +687,9 @@ canonical <code>lq</code> / <code>lvp</code> form does not apply.
 canonical PK-parameter register; the deviation is paper-faithful and
 consistent with prior EHC popPK extractions in nlmixr2lib (see
 <code>Benkali_2010_tacrolimus</code>, which uses <code>lkcp</code> /
-<code>lkpc</code> for similar reasons). <code>tg</code> is encoded as
-<code>ltg</code>, paper-named.</li>
+<code>lkpc</code> for similar reasons).
+<code>tdelay_gallbladder_emptying</code> is encoded as
+<code>ltdelay_gallbladder_emptying</code>, paper-named.</li>
 <li>
 <strong><code>gallbladder</code> compartment.</strong> Added to the
 canonical compartment register in <code>R/conventions.R</code> alongside

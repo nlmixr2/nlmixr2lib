@@ -233,7 +233,7 @@ sequential first-order absorption</td>
 </tr>
 <tr class="odd">
 <td>
-<code>ld</code> (zero-order duration D)</td>
+<code>ld1</code> (zero-order duration D)</td>
 <td>1.07 h</td>
 <td>Table 3, D row (95% CI 0.758, 1.38)</td>
 </tr>
@@ -485,7 +485,7 @@ are the typical-value trajectories.</p>
 <span>  <span class="va">mod_typical</span>, events <span class="op">=</span> <span class="va">fig3_events</span>,</span>
 <span>  keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"scenario"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalq', 'etalka', 'etald', 'etalfdepot'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalq', 'etalka', 'etald1', 'etalfdepot'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="co">#&gt; Warning: bolus doses into compartments with a modeled 'rate()'/'dur()' ignore</span></span>
 <span><span class="co">#&gt; the model value: 'depot' (dur(), 4 doses); give them 'rate=-1' for the modeled</span></span>

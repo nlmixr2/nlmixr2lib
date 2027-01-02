@@ -244,7 +244,7 @@ structural equations.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lkout</code> (fixed)</td>
+<code>lkdeath_circ</code> (fixed)</td>
 <td>
 <code>log(2.3765)</code> 1/day</td>
 <td>S3 Table: <code>Death rate k_ma = 2.3765 1/day</code>
@@ -263,7 +263,7 @@ structural equations.</p>
 <td>S4 Table, M10 (with I1): <code>k_tr = 0.19383</code> (RSE 4%)</td>
 </tr>
 <tr class="even">
-<td><code>lgamma</code></td>
+<td><code>lpow_feedback</code></td>
 <td>
 <code>log(0.46885)</code> (unitless)</td>
 <td>S4 Table, M10 (with I1): <code>gamma = 0.46885</code> (RSE 5%)</td>
@@ -287,7 +287,7 @@ structural equations.</p>
 16%)</td>
 </tr>
 <tr class="even">
-<td><code>etalgamma</code></td>
+<td><code>etalpow_feedback</code></td>
 <td><code>log(0.366^2 + 1)</code></td>
 <td>S4 Table, M10 (with I1): IIV <code>gamma = 36.6%</code> CV (RSE
 23%)</td>
@@ -460,7 +460,7 @@ block for D123, D135, and d135.</li>
 <span>  <span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">ev_pk_fig2</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalktr', 'etalgamma', 'etalslope'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalktr', 'etalpow_feedback', 'etalslope'</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">sim_pk_fig2</span><span class="op">$</span><span class="va">id</span><span class="op">)</span><span class="op">)</span> <span class="va">sim_pk_fig2</span><span class="op">$</span><span class="va">id</span> <span class="op">&lt;-</span> <span class="fl">1L</span></span>
 <span></span>
 <span><span class="co"># 2. Typical-value PD simulation (S4 Table &amp; Figure 4e-f)</span></span>
@@ -469,7 +469,7 @@ block for D123, D135, and d135.</li>
 <span>  rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalktr', 'etalgamma', 'etalslope'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalktr', 'etalpow_feedback', 'etalslope'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="co"># 3. Stochastic PD simulation (Table 4 &amp; S7 Fig b)</span></span>
@@ -623,7 +623,7 @@ through 12 hours (<code>0.5 day</code>).</p>
 <span>  rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalktr', 'etalgamma', 'etalslope'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalktr', 'etalpow_feedback', 'etalslope'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">sim_pk_nca</span><span class="op">$</span><span class="va">Cc</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_pk_nca</span><span class="op">$</span><span class="va">Cc</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>

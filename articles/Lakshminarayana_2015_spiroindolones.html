@@ -199,8 +199,9 @@ open access)</li>
 <p>The threshold TRE is twice the ex vivo <em>P. berghei</em> IC99 of
 cipargamin: IC99 = 61.6 nM, so TRE = 123 nM = 48 ng/mL (Results, ‘KAE609
 exhibits time-dependent killing’). The Cmax and AUC models carry TRE as
-the fixed parameter <code>tre</code> and take the absolute exposure as a
-covariate; the %T&gt;TRE model takes the already-formed percentage.</p>
+the fixed parameter <code>conc_threshold_pkpd</code> and take the
+absolute exposure as a covariate; the %T&gt;TRE model takes the
+already-formed percentage.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mods</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Lakshminarayana_2015_cipargamin_mouse"</span>,</span>
@@ -398,27 +399,30 @@ elimination</td>
 relationship analysis of KAE609’)</td>
 </tr>
 <tr class="odd">
-<td><code>tre</code></td>
+<td><code>conc_threshold_pkpd</code></td>
 <td>0.048 ug/mL (FIXED)</td>
 <td>Results: IC99 61.6 nM; 2 x IC99 = 123 nM or 48 ng/mL</td>
 </tr>
 <tr class="even">
-<td>Cmax/TRE: <code>lpmin</code>, <code>lpmax</code>,
-<code>lec50</code>, <code>hill</code>
+<td>Cmax/TRE: <code>lparasitemia_min</code>,
+<code>lparasitemia_max</code>, <code>lec50</code>,
+<code>hill</code>
 </td>
 <td>0.12, 34.51, 5.43, -1.87</td>
 <td>Table 5</td>
 </tr>
 <tr class="odd">
-<td>AUC0-48/TRE: <code>lpmin</code>, <code>lpmax</code>,
-<code>lec50</code>, <code>hill</code>
+<td>AUC0-48/TRE: <code>lparasitemia_min</code>,
+<code>lparasitemia_max</code>, <code>lec50</code>,
+<code>hill</code>
 </td>
 <td>0.13, 32.66, 52.72, -1.63</td>
 <td>Table 5</td>
 </tr>
 <tr class="even">
-<td>%T&gt;TRE: <code>lpmin</code>, <code>lpmax</code>,
-<code>lec50</code>, <code>hill</code>
+<td>%T&gt;TRE: <code>lparasitemia_min</code>,
+<code>lparasitemia_max</code>, <code>lec50</code>,
+<code>hill</code>
 </td>
 <td>0.15, 53.09, 32.06, -0.031</td>
 <td>Table 5</td>
@@ -430,8 +434,9 @@ relationship analysis of KAE609’)</td>
 <td>Results: standard error of the estimate Sy.x (log10 units)</td>
 </tr>
 <tr class="even">
-<td>Dose models: <code>lpmin</code>, <code>lpmax</code>,
-<code>led90</code>, <code>hill</code>
+<td>Dose models: <code>lparasitemia_min</code>,
+<code>lparasitemia_max</code>, <code>led90</code>,
+<code>hill</code>
 </td>
 <td>per compound</td>
 <td>Table 3</td>
@@ -588,7 +593,7 @@ the same regimens – all doses given on the first treatment day, then no
 further dosing until the 48 h readout – reproduces every tabulated
 index:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">tre</span> <span class="op">&lt;-</span> <span class="fl">0.048</span></span>
+<code class="sourceCode R"><span><span class="va">conc_threshold_pkpd</span> <span class="op">&lt;-</span> <span class="fl">0.048</span></span>
 <span><span class="va">table1</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">total</span>, <span class="op">~</span><span class="va">n_doses</span>, <span class="op">~</span><span class="va">cmax_tre</span>, <span class="op">~</span><span class="va">auc_tre</span>, <span class="op">~</span><span class="va">ttre</span>, <span class="op">~</span><span class="va">par_mean</span>, <span class="op">~</span><span class="va">par_sd</span>,</span>
 <span>  <span class="fl">8</span>,   <span class="fl">1</span>, <span class="fl">29.95</span>, <span class="fl">513.68</span>, <span class="fl">99.9</span>,  <span class="fl">0.15</span>, <span class="fl">0.03</span>,</span>
@@ -619,19 +624,19 @@ index:</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">idx_grid</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">auc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">time</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Cc</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Cc</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span></span>
 <span>  <span class="fu">tibble</span><span class="op">(</span>CMAX <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>, AUC_CIPARGAMIN <span class="op">=</span> <span class="va">auc</span>,</span>
-<span>         FTTRE_CIPARGAMIN <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Cc</span> <span class="op">&gt;</span> <span class="va">tre</span><span class="op">)</span><span class="op">)</span></span>
+<span>         FTTRE_CIPARGAMIN <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Cc</span> <span class="op">&gt;</span> <span class="va">conc_threshold_pkpd</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">table1</span> <span class="op">&lt;-</span> <span class="fu">bind_cols</span><span class="op">(</span><span class="va">table1</span>, <span class="fu">bind_rows</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/funprog.html" class="external-link">Map</a></span><span class="op">(</span><span class="va">sim_indices</span>, <span class="va">table1</span><span class="op">$</span><span class="va">total</span>, <span class="va">table1</span><span class="op">$</span><span class="va">n_doses</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
-<span>    cmax_pct <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">CMAX</span> <span class="op">/</span> <span class="va">tre</span> <span class="op">/</span> <span class="va">cmax_tre</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>,</span>
-<span>    auc_pct <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">AUC_CIPARGAMIN</span> <span class="op">/</span> <span class="va">tre</span> <span class="op">/</span> <span class="va">auc_tre</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>,</span>
+<span>    cmax_pct <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">CMAX</span> <span class="op">/</span> <span class="va">conc_threshold_pkpd</span> <span class="op">/</span> <span class="va">cmax_tre</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>,</span>
+<span>    auc_pct <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">AUC_CIPARGAMIN</span> <span class="op">/</span> <span class="va">conc_threshold_pkpd</span> <span class="op">/</span> <span class="va">auc_tre</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>,</span>
 <span>    ttre_diff <span class="op">=</span> <span class="va">FTTRE_CIPARGAMIN</span> <span class="op">-</span> <span class="va">ttre</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
 <span><span class="va">table1</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">transmute</span><span class="op">(</span><span class="va">regimen</span>,</span>
-<span>            <span class="st">"Cmax/TRE (paper)"</span> <span class="op">=</span> <span class="va">cmax_tre</span>, <span class="st">"Cmax/TRE (model)"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">CMAX</span> <span class="op">/</span> <span class="va">tre</span>, <span class="fl">2</span><span class="op">)</span>,</span>
-<span>            <span class="st">"AUC0-48/TRE (paper)"</span> <span class="op">=</span> <span class="va">auc_tre</span>, <span class="st">"AUC0-48/TRE (model)"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">AUC_CIPARGAMIN</span> <span class="op">/</span> <span class="va">tre</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>            <span class="st">"Cmax/TRE (paper)"</span> <span class="op">=</span> <span class="va">cmax_tre</span>, <span class="st">"Cmax/TRE (model)"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">CMAX</span> <span class="op">/</span> <span class="va">conc_threshold_pkpd</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>            <span class="st">"AUC0-48/TRE (paper)"</span> <span class="op">=</span> <span class="va">auc_tre</span>, <span class="st">"AUC0-48/TRE (model)"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">AUC_CIPARGAMIN</span> <span class="op">/</span> <span class="va">conc_threshold_pkpd</span>, <span class="fl">2</span><span class="op">)</span>,</span>
 <span>            <span class="st">"%T&gt;TRE (paper)"</span> <span class="op">=</span> <span class="va">ttre</span>, <span class="st">"%T&gt;TRE (model)"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">FTTRE_CIPARGAMIN</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>caption <span class="op">=</span> <span class="st">"Table 1 PK-PD indices: published vs. the packaged PK model."</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -852,9 +857,9 @@ what Figure 3C shows at the left edge (log10 parasitemia about 1.5).</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">curve_df</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span></span>
 <span>  <span class="fu">tibble</span><span class="op">(</span>panel <span class="op">=</span> <span class="st">"A: Cmax/TRE"</span>, x <span class="op">=</span> <span class="fl">10</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="fl">0.3</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="fl">50</span><span class="op">)</span>, length.out <span class="op">=</span> <span class="fl">200</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">mutate</span><span class="op">(</span>y <span class="op">=</span> <span class="fu">solve_index</span><span class="op">(</span><span class="va">mod_cmax</span>, <span class="st">"CMAX"</span>, <span class="va">x</span> <span class="op">*</span> <span class="va">tre</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    <span class="fu">mutate</span><span class="op">(</span>y <span class="op">=</span> <span class="fu">solve_index</span><span class="op">(</span><span class="va">mod_cmax</span>, <span class="st">"CMAX"</span>, <span class="va">x</span> <span class="op">*</span> <span class="va">conc_threshold_pkpd</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="fu">tibble</span><span class="op">(</span>panel <span class="op">=</span> <span class="st">"B: AUC0-48/TRE"</span>, x <span class="op">=</span> <span class="fl">10</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="fl">700</span><span class="op">)</span>, length.out <span class="op">=</span> <span class="fl">200</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">mutate</span><span class="op">(</span>y <span class="op">=</span> <span class="fu">solve_index</span><span class="op">(</span><span class="va">mod_auc</span>, <span class="st">"AUC_CIPARGAMIN"</span>, <span class="va">x</span> <span class="op">*</span> <span class="va">tre</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    <span class="fu">mutate</span><span class="op">(</span>y <span class="op">=</span> <span class="fu">solve_index</span><span class="op">(</span><span class="va">mod_auc</span>, <span class="st">"AUC_CIPARGAMIN"</span>, <span class="va">x</span> <span class="op">*</span> <span class="va">conc_threshold_pkpd</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="fu">tibble</span><span class="op">(</span>panel <span class="op">=</span> <span class="st">"C: %T&gt;TRE"</span>, x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">100</span>, length.out <span class="op">=</span> <span class="fl">200</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">mutate</span><span class="op">(</span>y <span class="op">=</span> <span class="fu">solve_index</span><span class="op">(</span><span class="va">mod_ttre</span>, <span class="st">"FTTRE_CIPARGAMIN"</span>, <span class="va">x</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
@@ -910,7 +915,7 @@ are the packaged models.
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="co"># Discussion: the Cmax producing half the maximal effect in vivo is 260 ng/mL,</span></span>
 <span>  <span class="co"># i.e. EC50 (5.43) x TRE (48 ng/mL).</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fl">1000</span> <span class="op">*</span> <span class="va">ec50_cmax</span> <span class="op">*</span> <span class="va">tre</span> <span class="op">-</span> <span class="fl">260</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">3</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fl">1000</span> <span class="op">*</span> <span class="va">ec50_cmax</span> <span class="op">*</span> <span class="va">conc_threshold_pkpd</span> <span class="op">-</span> <span class="fl">260</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">3</span>,</span>
 <span>  <span class="co"># The fits are ranked by the paper as %T&gt;TRE best and Cmax/TRE worst (R^2</span></span>
 <span>  <span class="co"># 0.97, 0.95, 0.88). Deterministic predictions, so a structural error (a</span></span>
 <span>  <span class="co"># wrong scale on the index, a missing log10) shows up as an error of a</span></span>
@@ -961,7 +966,7 @@ an earlier study; the first reading gives about 43%, 93% and 98.5%
 <span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">ini</span><span class="op">$</span><span class="va">est</span>, <span class="va">ini</span><span class="op">$</span><span class="va">name</span><span class="op">)</span></span>
 <span>  <span class="va">ed90</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"led90"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="va">out</span> <span class="op">&lt;-</span> <span class="fu">solve_dose</span><span class="op">(</span><span class="va">dose_models</span><span class="op">[[</span><span class="va">cmpd</span><span class="op">]</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">ed90</span>, <span class="fl">1e4</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">lo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lpmin"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>; <span class="va">hi</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lpmax"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">lo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lparasitemia_min"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>; <span class="va">hi</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lparasitemia_max"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="fu">tibble</span><span class="op">(</span></span>
 <span>    compound <span class="op">=</span> <span class="va">cmpd</span>, ED90 <span class="op">=</span> <span class="va">ed90</span>, hill <span class="op">=</span> <span class="va">p</span><span class="op">[[</span><span class="st">"hill"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>    EZ50 <span class="op">=</span> <span class="va">ed90</span> <span class="op">/</span> <span class="fl">9</span><span class="op">^</span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="op">-</span><span class="va">p</span><span class="op">[[</span><span class="st">"hill"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>

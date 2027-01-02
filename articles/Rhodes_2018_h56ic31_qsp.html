@@ -267,7 +267,7 @@ dimensional consistency.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>lmu_tem</code> (<code>mu_tem</code>)</td>
+<code>lkdeath_tem</code> (<code>kdeath_tem</code>)</td>
 <td><code>log(0.3)</code></td>
 <td><code>log(0.2)</code></td>
 <td>1/day</td>
@@ -276,7 +276,7 @@ dimensional consistency.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lr_cm</code> (<code>r_cm</code>)</td>
+<code>lkgrow_cm</code> (<code>kgrow_cm</code>)</td>
 <td><code>log(1.8)</code></td>
 <td><code>log(1.8)</code></td>
 <td>1/day</td>
@@ -286,7 +286,7 @@ prints 0.4 from 10 h doubling time)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lbeta_cm</code> (<code>beta_cm</code>)</td>
+<code>lk_cm1_tem2</code> (<code>k_cm1_tem2</code>)</td>
 <td><code>log(10)</code></td>
 <td><code>log(10)</code></td>
 <td>1/day</td>
@@ -313,7 +313,7 @@ humans, Table S4)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lbeta_tem</code> (<code>beta_tem</code>)</td>
+<code>lk_tem_cm</code> (<code>k_tem_cm</code>)</td>
 <td>Low <code>log(0.23)</code>, Mid <code>log(0.15)</code>, High
 <code>log(0.05)</code>
 </td>
@@ -324,7 +324,7 @@ humans, Table S4)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>ltau_cm</code> (<code>tau_cm</code>)</td>
+<code>ltdelay_cm</code> (<code>tdelay_cm</code>)</td>
 <td><code>log(1.15)</code></td>
 <td><code>log(0.5)</code></td>
 <td>day</td>
@@ -359,7 +359,7 @@ humans, Table S4)</td>
 <td>Table 1 (mouse RSE 7%; human RSE 13%)</td>
 </tr>
 <tr class="odd">
-<td>BSV (<code>etalbeta_tem</code>, <code>etaltau_cm</code>,
+<td>BSV (<code>etalk_tem_cm</code>, <code>etaltdelay_cm</code>,
 <code>etala_rec</code>, <code>etalb_rec</code>,
 <code>etalc_rec</code>)</td>
 <td>
@@ -433,28 +433,28 @@ in humans) and <code>[T]</code> denote <code>day</code>.</p>
 </tr>
 <tr class="odd">
 <td><code>d/dt(tem1)</code></td>
-<td><code>delta_prim - beta_tem * tem1 - mu_tem * tem1</code></td>
+<td><code>delta_prim - k_tem_cm * tem1 - kdeath_tem * tem1</code></td>
 <td><code>[C]/[T]</code></td>
 <td><code>[C]/[T] - (1/[T])*[C] - (1/[T])*[C]</code></td>
 <td>Supplement Eq. 1 &amp; p. 34 (<code>ddt_E</code>)</td>
 </tr>
 <tr class="even">
 <td><code>d/dt(cm1)</code></td>
-<td><code>beta_tem * tem1 + r_cm_t * cm1 - beta_cm_t * cm1</code></td>
+<td><code>k_tem_cm * tem1 + r_cm_t * cm1 - beta_cm_t * cm1</code></td>
 <td><code>[C]/[T]</code></td>
 <td><code>(1/[T])*[C] + (1/[T])*[C] - (1/[T])*[C]</code></td>
 <td>Supplement Eq. 2 &amp; p. 34 (<code>ddt_M</code>)</td>
 </tr>
 <tr class="odd">
 <td><code>d/dt(tem2)</code></td>
-<td><code>delta_revacc - beta_tem * tem2 - mu_tem * tem2 + beta_cm_t * cm1</code></td>
+<td><code>delta_revacc - k_tem_cm * tem2 - kdeath_tem * tem2 + beta_cm_t * cm1</code></td>
 <td><code>[C]/[T]</code></td>
 <td><code>[C]/[T] - (1/[T])*[C] - (1/[T])*[C] + (1/[T])*[C]</code></td>
 <td>Supplement Eq. 3 &amp; p. 34 (<code>ddt_E2</code>)</td>
 </tr>
 <tr class="even">
 <td><code>d/dt(cm2)</code></td>
-<td><code>beta_tem * tem2</code></td>
+<td><code>k_tem_cm * tem2</code></td>
 <td><code>[C]/[T]</code></td>
 <td><code>(1/[T])*[C]</code></td>
 <td>Supplement Eq. 4 &amp; p. 34 (<code>ddt_M2</code>)</td>
@@ -484,18 +484,18 @@ implementation directly against analytical properties of the system:</p>
 <strong>Zero-recruitment baseline decay and mass
 conservation</strong>: when antigen recruitment is turned off
 (<code>a_rec -&gt; 0</code>), initial <code>tem1(0) = tem1_0</code>
-decays exponentially at rate <code>beta_tem + mu_tem</code> with
+decays exponentially at rate <code>k_tem_cm + kdeath_tem</code> with
 closed-form solution
-<code>tem1(t) = tem1_0 * exp(-(beta_tem + mu_tem) * t)</code> and
-transfers fraction <code>beta_tem / (beta_tem + mu_tem)</code> into
+<code>tem1(t) = tem1_0 * exp(-(k_tem_cm + kdeath_tem) * t)</code> and
+transfers fraction <code>k_tem_cm / (k_tem_cm + kdeath_tem)</code> into
 <code>cm1</code> prior to revaccination.</li>
 <li>
 <strong>Post-revaccination CM1 proliferation factor</strong>: over
-the replication window <code>[t_revacc, t_revacc + tau_cm]</code> (when
-<code>tem1</code> is negligible), <code>cm1</code> grows exponentially
-by <code>exp(r_cm * tau_cm)</code> and then drains into
-<code>tem2</code> at rate <code>beta_cm = 10 /day</code>, confirming
-exact timing of both piecewise gates.</li>
+the replication window <code>[t_revacc, t_revacc + tdelay_cm]</code>
+(when <code>tem1</code> is negligible), <code>cm1</code> grows
+exponentially by <code>exp(kgrow_cm * tdelay_cm)</code> and then drains
+into <code>tem2</code> at rate <code>k_cm1_tem2 = 10 /day</code>,
+confirming exact timing of both piecewise gates.</li>
 </ol>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod_h_typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">ui_human</span><span class="op">)</span></span>
@@ -516,7 +516,7 @@ exact timing of both piecewise gates.</li>
 <span>  atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
 <span></span>
 <span><span class="va">k_tot</span> <span class="op">&lt;-</span> <span class="fl">0.022</span> <span class="op">+</span> <span class="fl">0.2</span></span>
 <span><span class="va">tem1_analytic</span> <span class="op">&lt;-</span> <span class="fl">40</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">k_tot</span> <span class="op">*</span> <span class="va">sim_zero</span><span class="op">$</span><span class="va">time</span><span class="op">)</span></span>
@@ -540,7 +540,7 @@ exact timing of both piecewise gates.</li>
 <span>  atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
 <span></span>
 <span><span class="va">cm1_ratio_obs</span> <span class="op">&lt;-</span> <span class="va">sim_burst</span><span class="op">$</span><span class="va">cm1</span><span class="op">[</span><span class="va">sim_burst</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">56.5</span><span class="op">]</span> <span class="op">/</span> <span class="va">sim_burst</span><span class="op">$</span><span class="va">cm1</span><span class="op">[</span><span class="va">sim_burst</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">56</span><span class="op">]</span></span>
 <span><span class="va">cm1_ratio_exp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">1.8</span> <span class="op">*</span> <span class="fl">0.5</span><span class="op">)</span></span>
@@ -723,7 +723,7 @@ observation records anchored on ODE state <code>tem1</code>
 <span>  maxsteps <span class="op">=</span> <span class="fl">1e6</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="co"># Human stochastic VPC (n = 150) and typical-value trajectory</span></span>
@@ -740,7 +740,7 @@ observation records anchored on ODE state <code>tem1</code>
 <span>  maxsteps <span class="op">=</span> <span class="fl">1e6</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_mouse</span><span class="op">$</span><span class="va">ifng</span><span class="op">)</span>,</span>
@@ -861,11 +861,11 @@ S2)<a class="anchor" aria-label="anchor" href="#mouse-dose-stratified-ifn-gamma-
 Table S2)<a class="anchor" aria-label="anchor" href="#allometric-human-dose-response-translation-at-day-224-figure-3-and-table-s2"></a>
 </h3>
 <p>In Analysis 2, Rhodes et al. (2018) mapped the mouse dose-dependent
-<code>beta_tem</code> curve (Supplementary Figure S9) onto the human
+<code>k_tem_cm</code> curve (Supplementary Figure S9) onto the human
 IS/ID model across dose allometric scaling factors (SF) of 10, 5, and 1,
 predicting the day-224 IFN-gamma response for human doses of 0.1-500 ug
 (Supplementary Table S2 and Figure 3). Below we feed the published Table
-S2 human <code>beta_tem</code> schedule directly into
+S2 human <code>k_tem_cm</code> schedule directly into
 <code>Rhodes_2018_h56ic31_human_qsp</code> (deterministic typical value)
 and compare every dose against the published day-224 responses.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
@@ -911,36 +911,36 @@ and compare every dose against the published day-224 responses.</p>
 <span>  <span class="va">out</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>    <span class="va">mod_h_typ</span>,</span>
 <span>    events <span class="op">=</span> <span class="va">ev_d224</span>,</span>
-<span>    params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lbeta_tem <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">bt_eff</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lk_tem_cm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">bt_eff</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    rtol <span class="op">=</span> <span class="fl">1e-8</span>,</span>
 <span>    atol <span class="op">=</span> <span class="fl">1e-10</span></span>
 <span>  <span class="op">)</span></span>
 <span>  <span class="va">out</span><span class="op">$</span><span class="va">ifng</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">out</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
 <span></span>
 <span><span class="va">table_s2</span> <span class="op">&lt;-</span> <span class="va">table_s2</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
@@ -1212,7 +1212,7 @@ across the Supplementary Table S2 dose-response schedule (SF =
 <span>    <span class="va">out</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>      <span class="va">mod_h_typ</span>,</span>
 <span>      events <span class="op">=</span> <span class="va">ev_d224</span>,</span>
-<span>      params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lbeta_tem <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">bt</span>, <span class="fl">1e-9</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>      params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lk_tem_cm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">bt</span>, <span class="fl">1e-9</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>      rtol <span class="op">=</span> <span class="fl">1e-8</span>,</span>
 <span>      atol <span class="op">=</span> <span class="fl">1e-10</span></span>
 <span>    <span class="op">)</span></span>
@@ -1225,78 +1225,78 @@ across the Supplementary Table S2 dose-response schedule (SF =
 <span>    peak_dose <span class="op">=</span> <span class="va">table_s2</span><span class="op">$</span><span class="va">mouse_dose_ug</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">y224</span><span class="op">)</span><span class="op">]</span> <span class="op">*</span> <span class="va">sf_i</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta_tem', 'etaltau_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_tem_cm', 'etaltdelay_cm', 'etala_rec', 'etalb_rec', 'etalc_rec'</span></span>
 <span></span>
 <span><span class="va">peak_lines</span> <span class="op">&lt;-</span> <span class="va">fig3_df</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">sf_label</span>, <span class="va">peak_dose</span><span class="op">)</span></span>
@@ -1327,7 +1327,7 @@ across the Supplementary Table S2 dose-response schedule (SF =
 <span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_bw</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p><img src="Rhodes_2018_h56ic31_qsp_files/figure-html/figure-3-table-s2-1.png" class="r-plt" alt="" width="672"></p>
 <p>Every dose in Supplementary Table S2 with non-zero rounded
-<code>beta_tem</code> (<code>&gt;= 0.004</code> 1/day, human doses
+<code>k_tem_cm</code> (<code>&gt;= 0.004</code> 1/day, human doses
 0.7-500 ug) agrees with the published day-224 predictions within 8.5%
 (typical error 2-4%, consistent with rounding the Table 1 human
 parameters to 2 significant figures), and the predicted optimal human
@@ -1349,19 +1349,19 @@ revaccination (<code>tem2</code>, <code>cm2</code>) compartments to
 prevent continuous recycling after revaccination. Both packaged models
 implement the published 4-compartment Monolix ODEs.</li>
 <li>
-<strong>CM replication rate <code>r_cm</code> (<code>1.8 /day</code>
-in Monolix code vs. <code>0.4 /day</code> in Table 1)</strong>:
-Main-text Methods state that CM cells replicate once every 10 h
-(<code>10/24 = 0.417</code> days doubling time), and Table 1 prints
-<code>R_CM = 0.4 (per day)</code>. However, the published Monolix code
-(Supplementary Material p. 33) actually sets <code>Rmem = 1.8</code>
-(<code>/day</code>, matching the exponential growth rate
-<code>ln(2)/0.4 = 1.73 /day</code>). Simulating with
+<strong>CM replication rate <code>kgrow_cm</code>
+(<code>1.8 /day</code> in Monolix code vs. <code>0.4 /day</code> in
+Table 1)</strong>: Main-text Methods state that CM cells replicate once
+every 10 h (<code>10/24 = 0.417</code> days doubling time), and Table 1
+prints <code>R_CM = 0.4 (per day)</code>. However, the published Monolix
+code (Supplementary Material p. 33) actually sets
+<code>Rmem = 1.8</code> (<code>/day</code>, matching the exponential
+growth rate <code>ln(2)/0.4 = 1.73 /day</code>). Simulating with
 <code>0.4 /day</code> under-predicts both the mouse post-revaccination
 peak (~3-fold) and human Table S2 day-224 responses, whereas the Monolix
 code value <code>1.8 /day</code> reproduces Supplementary Figure S5 and
 all 24 doses of Supplementary Table S2 within ~2-4%. Following the
-authors’ fitted code, <code>lr_cm</code> is set to
+authors’ fitted code, <code>lkgrow_cm</code> is set to
 <code>fixed(log(1.8))</code>.</li>
 <li>
 <strong>Mouse revaccination onset time (<code>16</code> days in
@@ -1382,7 +1382,7 @@ reported in Table 1 or the supplement. Both models encode
 explicit without fabricating unstated values.</li>
 <li>
 <strong>Between-subject variability</strong>: All five estimated
-parameters (<code>beta_tem</code>, <code>tau_cm</code>,
+parameters (<code>k_tem_cm</code>, <code>tdelay_cm</code>,
 <code>a_rec</code>, <code>b_rec</code>, <code>c_rec</code>) carry
 log-normal BSV with SD held at 0.5 (<code>omega^2 = 0.25</code>,
 <code>fixed(0.25)</code>) per Table 1 and Supplementary Material p. 34.

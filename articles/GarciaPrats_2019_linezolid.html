@@ -219,8 +219,8 @@ alongside its source location in Garcia-Prats et al. (2019).</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>lka</code> (<code>theta_Ka</code>, additive absorption
-offset)</td>
+<code>lka_minus_kel</code> (<code>theta_Ka</code>, additive
+absorption offset)</td>
 <td>
 <code>log(0.77)</code> (<code>0.77 1/h</code>, RSE 25%)</td>
 <td>Table 2: <code>Ka (h^-1) = theta_Ka + (CL/V)</code>
@@ -304,7 +304,7 @@ BSV)</td>
 <td>One-compartment disposition (Results “Pharmacokinetic model”)</td>
 </tr>
 <tr class="odd">
-<td><code>ka &lt;- exp(lka) + kel</code></td>
+<td><code>ka &lt;- exp(lka_minus_kel) + kel</code></td>
 <td>n/a</td>
 <td>Table 2; Results (constrained <code>Ka &gt; CL/V</code> to prevent
 flip-flop)</td>

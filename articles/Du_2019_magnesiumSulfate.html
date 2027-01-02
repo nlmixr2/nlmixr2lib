@@ -201,7 +201,7 @@ error was estimated on. Every result the paper reports – Figures 2 and
 mmol/L) thresholds – is expressed as <em>total</em> serum magnesium,
 reconstructed by adding a constant baseline of 0.74 mmol/L = 18 mg/L.
 The model exposes that total as the derived variable
-<code>CcTotal</code>. <strong>Compare <code>CcTotal</code>, not
+<code>Cc_total</code>. <strong>Compare <code>Cc_total</code>, not
 <code>Cc</code>, against the paper’s thresholds.</strong></p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">MG_PER_G_SALT</span> <span class="op">&lt;-</span> <span class="fl">24.305</span> <span class="op">/</span> <span class="fl">246.47</span> <span class="op">*</span> <span class="fl">1000</span> <span class="co"># mg elemental Mg per g MgSO4-7H2O</span></span>
@@ -472,7 +472,7 @@ regimens of Table 1 that the paper plots in Figures 2 and 3:</p>
 <span>    iv_rate_g_h <span class="op">=</span> <span class="va">.x</span><span class="op">$</span><span class="va">iv_rate_g_h</span>, iv_rate_h <span class="op">=</span> <span class="va">.x</span><span class="op">$</span><span class="va">iv_rate_h</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>regimen <span class="op">=</span> <span class="va">.x</span><span class="op">$</span><span class="va">regimen</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">bind_rows</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">mutate</span><span class="op">(</span>total_mmol <span class="op">=</span> <span class="fu">mgl_to_mmol</span><span class="op">(</span><span class="va">CcTotal</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>total_mmol <span class="op">=</span> <span class="fu">mgl_to_mmol</span><span class="op">(</span><span class="va">Cc_total</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etaiov_cl_1'</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etaiov_cl_1'</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etaiov_cl_1'</span></span>
@@ -507,7 +507,7 @@ the maintenance dose period, which was below … 3.5 mmol/L.”</p>
 <code class="sourceCode R"><span><span class="va">zuspan</span> <span class="op">&lt;-</span> <span class="fu">solve_regimen</span><span class="op">(</span>iv_load_g <span class="op">=</span> <span class="fl">4</span>, iv_load_min <span class="op">=</span> <span class="fl">20</span>, iv_rate_g_h <span class="op">=</span> <span class="fl">1</span>, iv_rate_h <span class="op">=</span> <span class="fl">24</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etaiov_cl_1'</span></span>
 <span><span class="va">z24</span> <span class="op">&lt;-</span> <span class="va">zuspan</span><span class="op">[</span><span class="va">zuspan</span><span class="op">$</span><span class="va">time</span> <span class="op">&lt;=</span> <span class="fl">24</span>, <span class="op">]</span></span>
-<span><span class="va">z_mmol</span> <span class="op">&lt;-</span> <span class="fu">mgl_to_mmol</span><span class="op">(</span><span class="va">z24</span><span class="op">$</span><span class="va">CcTotal</span><span class="op">)</span></span>
+<span><span class="va">z_mmol</span> <span class="op">&lt;-</span> <span class="fu">mgl_to_mmol</span><span class="op">(</span><span class="va">z24</span><span class="op">$</span><span class="va">Cc_total</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">t_reach</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">z24</span><span class="op">$</span><span class="va">time</span><span class="op">[</span><span class="va">z_mmol</span> <span class="op">&gt;=</span> <span class="fl">1.5</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">frac_in_band</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">z_mmol</span> <span class="op">&gt;=</span> <span class="fl">1.5</span> <span class="op">&amp;</span> <span class="va">z_mmol</span> <span class="op">&lt;=</span> <span class="fl">2.5</span><span class="op">)</span></span>
@@ -546,7 +546,7 @@ magnesium concentrations without approaching the toxic range.”</p>
 <span>    iv_load_g <span class="op">=</span> <span class="va">reg_row</span><span class="op">$</span><span class="va">iv_load_g</span>, iv_load_min <span class="op">=</span> <span class="va">reg_row</span><span class="op">$</span><span class="va">iv_load_min</span>,</span>
 <span>    iv_rate_g_h <span class="op">=</span> <span class="va">reg_row</span><span class="op">$</span><span class="va">iv_rate_g_h</span>, iv_rate_h <span class="op">=</span> <span class="va">reg_row</span><span class="op">$</span><span class="va">iv_rate_h</span>,</span>
 <span>    wt <span class="op">=</span> <span class="va">wt</span>, creat <span class="op">=</span> <span class="va">creat</span></span>
-<span>  <span class="op">)</span><span class="op">$</span><span class="va">CcTotal</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">)</span><span class="op">$</span><span class="va">Cc_total</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">peak_grid</span> <span class="op">&lt;-</span> <span class="va">iv_regimens</span> <span class="op">|&gt;</span></span>
@@ -825,7 +825,7 @@ subgroup. Toxicity threshold 3.5 mmol/L.</caption>
 <span>    im_dose_g <span class="op">=</span> <span class="va">.x</span><span class="op">$</span><span class="va">im_dose_g</span>, im_interval_h <span class="op">=</span> <span class="va">.x</span><span class="op">$</span><span class="va">im_interval_h</span>, im_n <span class="op">=</span> <span class="va">.x</span><span class="op">$</span><span class="va">im_n</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>regimen <span class="op">=</span> <span class="va">.x</span><span class="op">$</span><span class="va">regimen</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">bind_rows</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">mutate</span><span class="op">(</span>total_mmol <span class="op">=</span> <span class="fu">mgl_to_mmol</span><span class="op">(</span><span class="va">CcTotal</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>total_mmol <span class="op">=</span> <span class="fu">mgl_to_mmol</span><span class="op">(</span><span class="va">Cc_total</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etaiov_cl_1'</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etaiov_cl_1'</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etaiov_cl_1'</span></span>
@@ -891,7 +891,7 @@ here and recorded as a deviation below.</p>
 <span>      <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2f - %.2f"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">v</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">v</span><span class="op">)</span><span class="op">)</span></span>
 <span>    <span class="op">}</span>,</span>
 <span>    on_CcTotal <span class="op">=</span> <span class="op">{</span></span>
-<span>      <span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mapply.html" class="external-link">mapply</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">w</span>, <span class="va">c0</span><span class="op">)</span> <span class="fu">ptr</span><span class="op">(</span><span class="va">dose</span>, <span class="va">interval</span>, <span class="va">n</span>, <span class="va">w</span>, <span class="va">c0</span>, <span class="st">"CcTotal"</span><span class="op">)</span>,</span>
+<span>      <span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mapply.html" class="external-link">mapply</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">w</span>, <span class="va">c0</span><span class="op">)</span> <span class="fu">ptr</span><span class="op">(</span><span class="va">dose</span>, <span class="va">interval</span>, <span class="va">n</span>, <span class="va">w</span>, <span class="va">c0</span>, <span class="st">"Cc_total"</span><span class="op">)</span>,</span>
 <span>                  <span class="va">subgroups</span><span class="op">$</span><span class="va">wt</span>, <span class="va">subgroups</span><span class="op">$</span><span class="va">creat</span><span class="op">)</span></span>
 <span>      <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2f - %.2f"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">v</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">v</span><span class="op">)</span><span class="op">)</span></span>
 <span>    <span class="op">}</span></span>
@@ -1054,7 +1054,7 @@ Pritchard.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">avg24_total_mmol</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">o</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">w</span> <span class="op">&lt;-</span> <span class="va">o</span><span class="op">[</span><span class="va">o</span><span class="op">$</span><span class="va">time</span> <span class="op">&lt;=</span> <span class="fl">24</span>, <span class="op">]</span></span>
-<span>  <span class="va">auc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">w</span><span class="op">$</span><span class="va">time</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">w</span><span class="op">$</span><span class="va">CcTotal</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">w</span><span class="op">$</span><span class="va">CcTotal</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span></span>
+<span>  <span class="va">auc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">w</span><span class="op">$</span><span class="va">time</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">w</span><span class="op">$</span><span class="va">Cc_total</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">w</span><span class="op">$</span><span class="va">Cc_total</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span></span>
 <span>  <span class="fu">mgl_to_mmol</span><span class="op">(</span><span class="va">auc</span> <span class="op">/</span> <span class="fl">24</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
@@ -1449,9 +1449,9 @@ treatment window.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">regimen</span>, <span class="va">time</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">summarise</span><span class="op">(</span></span>
-<span>    Q05 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="fu">mgl_to_mmol</span><span class="op">(</span><span class="va">CcTotal</span><span class="op">)</span>, <span class="fl">0.05</span><span class="op">)</span>,</span>
-<span>    Q50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="fu">mgl_to_mmol</span><span class="op">(</span><span class="va">CcTotal</span><span class="op">)</span>, <span class="fl">0.50</span><span class="op">)</span>,</span>
-<span>    Q95 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="fu">mgl_to_mmol</span><span class="op">(</span><span class="va">CcTotal</span><span class="op">)</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
+<span>    Q05 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="fu">mgl_to_mmol</span><span class="op">(</span><span class="va">Cc_total</span><span class="op">)</span>, <span class="fl">0.05</span><span class="op">)</span>,</span>
+<span>    Q50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="fu">mgl_to_mmol</span><span class="op">(</span><span class="va">Cc_total</span><span class="op">)</span>, <span class="fl">0.50</span><span class="op">)</span>,</span>
+<span>    Q95 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="fu">mgl_to_mmol</span><span class="op">(</span><span class="va">Cc_total</span><span class="op">)</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">Q50</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1715,9 +1715,9 @@ mg*h/L).</caption>
 <ul>
 <li><p><strong><code>Cc</code> is the change from baseline, not the
 total.</strong> Du 2019 fitted the change from baseline because
-endogenous magnesium is present before dosing. <code>CcTotal</code> adds
-the paper’s assumed 18 mg/L (0.74 mmol/L) constant baseline and is the
-quantity to compare against the paper’s therapeutic and toxicity
+endogenous magnesium is present before dosing. <code>Cc_total</code>
+adds the paper’s assumed 18 mg/L (0.74 mmol/L) constant baseline and is
+the quantity to compare against the paper’s therapeutic and toxicity
 thresholds. The baseline is supplied as <code>fixed()</code> – it is not
 a parameter of the fitted model, but the paper uses it for every result
 it reports.</p></li>
@@ -1756,7 +1756,7 @@ the medians named in Model Simulations and are used as printed. The
 Discussion’s “32.4 L/85 kg” independently confirms the 85 kg
 anchor.</p></li>
 <li><p><strong>Peak-to-trough is computed on <code>Cc</code>, not
-<code>CcTotal</code>.</strong> Du 2019 does not state which scale it
+<code>Cc_total</code>.</strong> Du 2019 does not state which scale it
 used. On the total concentration none of the three published ranges is
 reproducible (the constant baseline compresses every ratio); on the
 change from baseline all three lower bounds land almost exactly

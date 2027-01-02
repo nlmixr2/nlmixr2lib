@@ -302,7 +302,7 @@ transcribed verbatim and every difference is documented in the
 <code>systemic_arterial_resistance</code>,
 <code>resistance_to_venous_return</code>,
 <code>mean_filling_pressure</code>, <code>cardiac_output</code>,
-<code>total_peripheral_resistance</code>,
+<code>peripheral_resistance_total</code>,
 <code>mean_arterial_pressure_map</code>)</td>
 <td>Main text Eqs. 25-28, 34; Supplement 2 lines 17-46</td>
 </tr>
@@ -408,22 +408,22 @@ simulation grid in Supplement 4.</p>
 <td>
 <code>na_intake_rate</code> (<code>mEq/min</code>)
 <code>- na_excretion_via_urine</code> (<code>mEq/min</code>)
-<code>+ q_na</code> (<code>L/min</code>) <code>* dC_Na</code>
-(<code>mEq/L</code>)</td>
+<code>+ q_sodium_blood_ecf</code> (<code>L/min</code>)
+<code>* dC_Na</code> (<code>mEq/L</code>)</td>
 <td>Consistent (<code>mEq/min</code>)</td>
 </tr>
 <tr class="even">
 <td><code>sodium_ecf</code></td>
 <td><code>mEq</code></td>
 <td>
-<code>q_na</code> (<code>L/min</code>) <code>* (na - ecf_na)</code>
-(<code>mEq/L</code>)</td>
+<code>q_sodium_blood_ecf</code> (<code>L/min</code>)
+<code>* (na - ecf_na)</code> (<code>mEq/L</code>)</td>
 <td>Consistent (<code>mEq/min</code>)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>ang1</code>, <code>ang2</code>, <code>at1_bound_ang2</code>,
-<code>at2_bound_ang2</code>
+<code>ang1</code>, <code>ang2</code>, <code>at1_ang2_bound</code>,
+<code>at2_ang2_bound</code>
 </td>
 <td><code>fmol/mL</code></td>
 <td>Production and first-order clearance rates in <code>1/h</code> (from
@@ -841,16 +841,16 @@ creatinine pools.</p>
 <span><span class="co"># 3. RAAS steady-state flux balance (d/dt = 0)</span></span>
 <span><span class="va">k_deg_ang1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"ang1_half_life"</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">k_deg_ang2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"ang2_half_life"</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">k_deg_at1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"at1_bound_ang2_half_life"</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">k_deg_at2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"at2_bound_ang2_half_life"</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">k_deg_at1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"at1_ang2_bound_half_life"</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">k_deg_at2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"at2_ang2_bound_half_life"</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">k_ace_chy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"nominal_ace_activity"</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"nominal_chymase_activity"</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">k_at1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"nominal_at1_receptor_binding_rate"</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">k_at2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"nominal_at2_receptor_binding_rate"</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">d_ang1</span> <span class="op">&lt;-</span> <span class="va">ss_end</span><span class="op">$</span><span class="va">pra</span> <span class="op">-</span> <span class="va">ss_end</span><span class="op">$</span><span class="va">ang1</span> <span class="op">*</span> <span class="op">(</span><span class="va">k_ace_chy</span> <span class="op">+</span> <span class="va">k_deg_ang1</span><span class="op">)</span></span>
 <span><span class="va">d_ang2</span> <span class="op">&lt;-</span> <span class="va">ss_end</span><span class="op">$</span><span class="va">ang1</span> <span class="op">*</span> <span class="va">k_ace_chy</span> <span class="op">-</span> <span class="va">ss_end</span><span class="op">$</span><span class="va">ang2</span> <span class="op">*</span> <span class="op">(</span><span class="va">k_deg_ang2</span> <span class="op">+</span> <span class="va">k_at1</span> <span class="op">+</span> <span class="va">k_at2</span><span class="op">)</span></span>
-<span><span class="va">d_at1</span> <span class="op">&lt;-</span> <span class="va">ss_end</span><span class="op">$</span><span class="va">ang2</span> <span class="op">*</span> <span class="va">k_at1</span> <span class="op">-</span> <span class="va">k_deg_at1</span> <span class="op">*</span> <span class="va">ss_end</span><span class="op">$</span><span class="va">at1_bound_ang2</span></span>
-<span><span class="va">d_at2</span> <span class="op">&lt;-</span> <span class="va">ss_end</span><span class="op">$</span><span class="va">ang2</span> <span class="op">*</span> <span class="va">k_at2</span> <span class="op">-</span> <span class="va">k_deg_at2</span> <span class="op">*</span> <span class="va">ss_end</span><span class="op">$</span><span class="va">at2_bound_ang2</span></span>
+<span><span class="va">d_at1</span> <span class="op">&lt;-</span> <span class="va">ss_end</span><span class="op">$</span><span class="va">ang2</span> <span class="op">*</span> <span class="va">k_at1</span> <span class="op">-</span> <span class="va">k_deg_at1</span> <span class="op">*</span> <span class="va">ss_end</span><span class="op">$</span><span class="va">at1_ang2_bound</span></span>
+<span><span class="va">d_at2</span> <span class="op">&lt;-</span> <span class="va">ss_end</span><span class="op">$</span><span class="va">ang2</span> <span class="op">*</span> <span class="va">k_at2</span> <span class="op">-</span> <span class="va">k_deg_at2</span> <span class="op">*</span> <span class="va">ss_end</span><span class="op">$</span><span class="va">at2_ang2_bound</span></span>
 <span></span>
 <span><span class="co"># 4. Serum creatinine synthesis vs clearance (mg/min)</span></span>
 <span><span class="va">creat_syn</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"creatinine_synthesis_rate"</span><span class="op">]</span><span class="op">)</span></span>
@@ -876,8 +876,8 @@ creatinine pools.</p>
 <span>    <span class="va">water_out</span>, <span class="va">na_out</span>, <span class="va">ss_end</span><span class="op">$</span><span class="va">sodium_ecf</span> <span class="op">/</span> <span class="va">ss_end</span><span class="op">$</span><span class="va">ecf_volume</span>,</span>
 <span>    <span class="va">ss_end</span><span class="op">$</span><span class="va">ang1</span> <span class="op">*</span> <span class="op">(</span><span class="va">k_ace_chy</span> <span class="op">+</span> <span class="va">k_deg_ang1</span><span class="op">)</span>,</span>
 <span>    <span class="va">ss_end</span><span class="op">$</span><span class="va">ang2</span> <span class="op">*</span> <span class="op">(</span><span class="va">k_deg_ang2</span> <span class="op">+</span> <span class="va">k_at1</span> <span class="op">+</span> <span class="va">k_at2</span><span class="op">)</span>,</span>
-<span>    <span class="va">k_deg_at1</span> <span class="op">*</span> <span class="va">ss_end</span><span class="op">$</span><span class="va">at1_bound_ang2</span>,</span>
-<span>    <span class="va">k_deg_at2</span> <span class="op">*</span> <span class="va">ss_end</span><span class="op">$</span><span class="va">at2_bound_ang2</span>,</span>
+<span>    <span class="va">k_deg_at1</span> <span class="op">*</span> <span class="va">ss_end</span><span class="op">$</span><span class="va">at1_ang2_bound</span>,</span>
+<span>    <span class="va">k_deg_at2</span> <span class="op">*</span> <span class="va">ss_end</span><span class="op">$</span><span class="va">at2_ang2_bound</span>,</span>
 <span>    <span class="va">creat_cl</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  net_residual <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -988,7 +988,7 @@ mmHg), and solve forward for 70 days (<code>100,800 min</code>).</p>
 <code class="sourceCode R"><span><span class="va">inits_ss</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">sim_ss</span><span class="op">[</span><span class="fl">1</span>, <span class="va">state_names</span><span class="op">]</span><span class="op">)</span>, <span class="va">state_names</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">inits_supp4</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  ang1 <span class="op">=</span> <span class="fl">8.164</span>, ang2 <span class="op">=</span> <span class="fl">5.17</span>, at1_bound_ang2 <span class="op">=</span> <span class="fl">16.6</span>, at2_bound_ang2 <span class="op">=</span> <span class="fl">5.5</span>,</span>
+<span>  ang1 <span class="op">=</span> <span class="fl">8.164</span>, ang2 <span class="op">=</span> <span class="fl">5.17</span>, at1_ang2_bound <span class="op">=</span> <span class="fl">16.6</span>, at2_ang2_bound <span class="op">=</span> <span class="fl">5.5</span>,</span>
 <span>  prc <span class="op">=</span> <span class="fl">17.845</span>, blood_volume <span class="op">=</span> <span class="fl">5</span>, ecf_volume <span class="op">=</span> <span class="fl">15</span>,</span>
 <span>  sodium_blood <span class="op">=</span> <span class="fl">5</span> <span class="op">*</span> <span class="fl">140</span>, sodium_ecf <span class="op">=</span> <span class="fl">15</span> <span class="op">*</span> <span class="fl">140</span>,</span>
 <span>  tgf_effect <span class="op">=</span> <span class="fl">1</span>, aldo_delayed <span class="op">=</span> <span class="fl">1</span>, preaff_autoreg_signal <span class="op">=</span> <span class="fl">1</span>, gp_autoreg_signal <span class="op">=</span> <span class="fl">1</span>,</span>
@@ -1268,7 +1268,7 @@ AngII.</p>
 <span>  <span class="op">}</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, params <span class="op">=</span> <span class="va">p</span>, events <span class="op">=</span> <span class="va">ev_20d</span>, maxsteps <span class="op">=</span> <span class="fl">200000</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span>  <span class="va">s</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"map"</span>, <span class="st">"gfr"</span>, <span class="st">"prc"</span>, <span class="st">"ang2"</span>, <span class="st">"at1_bound_ang2"</span>, <span class="st">"aldosterone"</span><span class="op">)</span><span class="op">]</span> <span class="op">|&gt;</span></span>
+<span>  <span class="va">s</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"map"</span>, <span class="st">"gfr"</span>, <span class="st">"prc"</span>, <span class="st">"ang2"</span>, <span class="st">"at1_ang2_bound"</span>, <span class="st">"aldosterone"</span><span class="op">)</span><span class="op">]</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>regimen <span class="op">=</span> <span class="va">lbl</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/relocate.html" class="external-link">relocate</a></span><span class="op">(</span><span class="va">regimen</span><span class="op">)</span></span>
@@ -1280,7 +1280,7 @@ AngII.</p>
 <span>    <span class="st">"GFR (mL/min)"</span> <span class="op">=</span> <span class="va">gfr</span>,</span>
 <span>    <span class="st">"PRC (pg/mL)"</span> <span class="op">=</span> <span class="va">prc</span>,</span>
 <span>    <span class="st">"AngII (fmol/mL)"</span> <span class="op">=</span> <span class="va">ang2</span>,</span>
-<span>    <span class="st">"AT1-bound AngII (fmol/mL)"</span> <span class="op">=</span> <span class="va">at1_bound_ang2</span>,</span>
+<span>    <span class="st">"AT1-bound AngII (fmol/mL)"</span> <span class="op">=</span> <span class="va">at1_ang2_bound</span>,</span>
 <span>    <span class="st">"Aldosterone (pg/mL)"</span> <span class="op">=</span> <span class="va">aldosterone</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">2</span>, caption <span class="op">=</span> <span class="st">"Day-20 hemodynamic and RAAS biomarker responses to 90% ACEi and 90% ARB."</span><span class="op">)</span></span></code></pre></div>

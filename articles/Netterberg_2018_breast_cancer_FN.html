@@ -687,10 +687,11 @@ integrates the <em>population</em>-typical LN_IL-6 time course rather
 than each subject’s own LN_IL-6. The TTE preFN submodel here routes the
 <em>individual</em> LN_IL-6 through the effect compartment so each
 subject is self-contained at simulation time. The point estimates of
-<code>ke0</code>, <code>beta2</code>, and <code>beta3</code> are
-unchanged from the paper; the deviation only affects how between-subject
-variability propagates through the effect compartment (which is
-typically the desired behaviour for forward simulation).</p></li>
+<code>ke0</code>, <code>slope_il6_haz</code>, and
+<code>slope_neut_haz</code> are unchanged from the paper; the deviation
+only affects how between-subject variability propagates through the
+effect compartment (which is typically the desired behaviour for forward
+simulation).</p></li>
 <li><p><strong>CRP regulation by IL-6.</strong> The linear-regulation
 equation
 <code>dCRP/dt = Rin_CRP * (1 + g_CRP(t) + Slope * RCFB_IL6(t)) - kout_CRP * CRP</code>

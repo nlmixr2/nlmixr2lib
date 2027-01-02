@@ -238,7 +238,7 @@ place for review.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lffo</code> (<code>F1</code>)</td>
+<code>lf_first_order</code> (<code>F1</code>)</td>
 <td>
 <code>log(0.762)</code> (0.762, RSE 4.00%)</td>
 <td>Choi 2020 Table 2; Results “Amlodipine PK Model”</td>
@@ -301,7 +301,7 @@ place for review.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>etalffo</code> (<code>omega_F1^2</code>)</td>
+<code>etalf_first_order</code> (<code>omega_F1^2</code>)</td>
 <td>
 <code>0.0178</code> (variance, RSE 36.6%)</td>
 <td>Choi 2020 Table 2; Methods “Population PK Modeling”</td>
@@ -505,7 +505,7 @@ balance and terminal elimination kinetics.</p>
 <span>  maxsteps <span class="op">=</span> <span class="fl">1e6</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalka', 'etaltlag', 'etalffo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalka', 'etaltlag', 'etalf_first_order'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="co"># Deterministic verification of non-negativity, terminal half-life, and mass balance</span></span>

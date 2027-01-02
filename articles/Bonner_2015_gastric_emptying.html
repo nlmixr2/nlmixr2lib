@@ -259,31 +259,33 @@ min)</td>
 </tr>
 <tr class="even">
 <td>
-<code>ltheta_aq</code> (log aqueous meal coefficient)</td>
+<code>lsf_meal_aqueous</code> (log aqueous meal coefficient)</td>
 <td>log(0.697)</td>
 <td>Table 3, “theta Aqueous” row</td>
 </tr>
 <tr class="odd">
 <td>
-<code>ltheta_bm</code> (log breast-milk meal coefficient)</td>
+<code>lsf_meal_breast_milk</code> (log breast-milk meal
+coefficient)</td>
 <td>log(0.959)</td>
 <td>Table 3, “theta Breast milk” row</td>
 </tr>
 <tr class="even">
 <td>
-<code>ltheta_fm</code> (log formula meal coefficient)</td>
+<code>lsf_meal_formula</code> (log formula meal coefficient)</td>
 <td>log(1.15)</td>
 <td>Table 3, “theta Form” row</td>
 </tr>
 <tr class="odd">
 <td>
-<code>ltheta_ss</code> (log semi-solid meal coefficient)</td>
+<code>lsf_meal_semisolid</code> (log semi-solid meal
+coefficient)</td>
 <td>log(1.61)</td>
 <td>Table 3, “theta Semi solid” row</td>
 </tr>
 <tr class="even">
 <td>
-<code>ltheta_sol</code> (log solid meal coefficient)</td>
+<code>lsf_meal_solid</code> (log solid meal coefficient)</td>
 <td>log(1.99)</td>
 <td>Table 3, “theta Solid” row</td>
 </tr>
@@ -354,12 +356,14 @@ is no dosing event, no drug, and no plasma compartment.</p>
 <span><span class="co">#&gt;  ── rxode2-based Pred model ───────────────────────────────────────────────────── </span></span>
 <span><span class="co">#&gt;  ── Initalization: ──  </span></span>
 <span><span class="co">#&gt; Fixed Effects ($theta): </span></span>
-<span><span class="co">#&gt;           llogit_pr lshape_weibull_fast lshape_weibull_slow lscale_weibull_fast </span></span>
-<span><span class="co">#&gt;          -5.9496404          -0.2033409           0.9082586           3.6270041 </span></span>
-<span><span class="co">#&gt; lscale_weibull_slow           ltheta_aq           ltheta_bm           ltheta_fm </span></span>
-<span><span class="co">#&gt;           4.1541846          -0.3609699          -0.0418642           0.1397619 </span></span>
-<span><span class="co">#&gt;           ltheta_ss          ltheta_sol               addSd </span></span>
-<span><span class="co">#&gt;           0.4762342           0.6881346          11.1000000 </span></span>
+<span><span class="co">#&gt;            llogit_pr  lshape_weibull_fast  lshape_weibull_slow </span></span>
+<span><span class="co">#&gt;           -5.9496404           -0.2033409            0.9082586 </span></span>
+<span><span class="co">#&gt;  lscale_weibull_fast  lscale_weibull_slow     lsf_meal_aqueous </span></span>
+<span><span class="co">#&gt;            3.6270041            4.1541846           -0.3609699 </span></span>
+<span><span class="co">#&gt; lsf_meal_breast_milk     lsf_meal_formula   lsf_meal_semisolid </span></span>
+<span><span class="co">#&gt;           -0.0418642            0.1397619            0.4762342 </span></span>
+<span><span class="co">#&gt;       lsf_meal_solid                addSd </span></span>
+<span><span class="co">#&gt;            0.6881346           11.1000000 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Omega ($omega): </span></span>
 <span><span class="co">#&gt;                        etallogit_pr etalshape_weibull_fast</span></span>
@@ -439,6 +443,10 @@ is no dosing event, no drug, and no plasma compartment.</p>
 <span><span class="co">#&gt;             notes = "Same rationale as PNA: screened per Methods, not retained. For preterm neonates gestational age at birth was added to postnatal age when computing postmenstrual age for graphical inspection."))</span></span>
 <span><span class="co">#&gt;     description &lt;- "Population meta-analysis of the postprandial gastric emptying (GE) time course in humans, pooled across 49 published studies of 1457 subjects spanning 28 weeks gestational age (very-low-birth- weight preterm neonates) through adults (Bonner 2015). Structural model is a double Weibull mixture on the fraction of test meal remaining in the stomach vs. time-after-ingestion (Eq. 1: GE = (100 - PR) * exp(-(t/gamma1)^beta1) + PR * exp(-(t/gamma2)^beta2)). The five test meal categories (aqueous, breast milk, formula, semi-solid, solid) are the only significant covariate; postnatal age and gestational age were tested and found NOT significant. The five reported theta_meal coefficients enter as multiplicative scalings on the fast-phase Weibull scale gamma1, with aqueous as the renormalised reference (theta_meal / theta_Aqueous). This attachment point, the natural- percent reading of PR, and the CV-percent reading of the Table 3 omega^2 column are documented best-effort interpretations because the paper's Methods do not specify which parameter the meal-type theta modifies, the PR reporting scale, or the omega^2 unit convention, and neither the main paper nor the two supplementary material files contain the NONMEM control stream. See the validation vignette's Errata for the full ambiguity list and the best-effort choices approved by the maintainers. Not a drug PK model -- no dose, no plasma compartment, no drug PK observation; the single state is the percentage of test meal remaining, initialised to 100 at t = 0 by construction. Reported meal-type mean gastric residence times (MGRT, Eq. 4) from the paper's 1000-individual simulations: 45 min (aqueous), 57 min (breast milk), 64 min (formula), 87 min (semi-solid), 98 min (solid)."</span></span>
 <span><span class="co">#&gt;     paper_specific_compartments &lt;- "gastric_remaining"</span></span>
+<span><span class="co">#&gt;     paper_specific_parameters &lt;- c("llogit_pr", "lshape_weibull_fast", </span></span>
+<span><span class="co">#&gt;         "lshape_weibull_slow", "lscale_weibull_fast", "lscale_weibull_slow", </span></span>
+<span><span class="co">#&gt;         "lsf_meal_aqueous", "lsf_meal_breast_milk", "lsf_meal_formula", </span></span>
+<span><span class="co">#&gt;         "lsf_meal_semisolid", "lsf_meal_solid")</span></span>
 <span><span class="co">#&gt;     population &lt;- list(species = "human", n_subjects = 1457L, </span></span>
 <span><span class="co">#&gt;         n_studies = 49L, age_range = "28 weeks gestational age (VLBW preterm neonates) through adults up to ~84 years (1008 months). Median across paediatric studies is low (many neonatal / preterm cohorts); adult subjects (325 individuals) span ~17-84 years. See supplementary Table 1 for the per-study 'Age in months mean (range)' column.", </span></span>
 <span><span class="co">#&gt;         weight_range = "Not reported per-study in the pooled dataset. Population physically spans preterm neonates (&lt;= ~1 kg) through adults.", </span></span>
@@ -462,15 +470,15 @@ is no dosing event, no drug, and no plasma compartment.</p>
 <span><span class="co">#&gt;         label("Log of the fast-phase Weibull scale gamma1 (min)")</span></span>
 <span><span class="co">#&gt;         lscale_weibull_slow &lt;- 4.15418456257812</span></span>
 <span><span class="co">#&gt;         label("Log of the slow-phase Weibull scale gamma2 (min)")</span></span>
-<span><span class="co">#&gt;         ltheta_aq &lt;- -0.360969868221613</span></span>
+<span><span class="co">#&gt;         lsf_meal_aqueous &lt;- -0.360969868221613</span></span>
 <span><span class="co">#&gt;         label("Log of the aqueous test-meal coefficient theta_Aqueous (unitless)")</span></span>
-<span><span class="co">#&gt;         ltheta_bm &lt;- -0.0418642040986989</span></span>
+<span><span class="co">#&gt;         lsf_meal_breast_milk &lt;- -0.0418642040986989</span></span>
 <span><span class="co">#&gt;         label("Log of the breast-milk test-meal coefficient theta_Breast_milk (unitless)")</span></span>
-<span><span class="co">#&gt;         ltheta_fm &lt;- 0.139761942375159</span></span>
+<span><span class="co">#&gt;         lsf_meal_formula &lt;- 0.139761942375159</span></span>
 <span><span class="co">#&gt;         label("Log of the formula test-meal coefficient theta_Form (unitless)")</span></span>
-<span><span class="co">#&gt;         ltheta_ss &lt;- 0.476234178996372</span></span>
+<span><span class="co">#&gt;         lsf_meal_semisolid &lt;- 0.476234178996372</span></span>
 <span><span class="co">#&gt;         label("Log of the semi-solid test-meal coefficient theta_Semi_solid (unitless)")</span></span>
-<span><span class="co">#&gt;         ltheta_sol &lt;- 0.688134638736401</span></span>
+<span><span class="co">#&gt;         lsf_meal_solid &lt;- 0.688134638736401</span></span>
 <span><span class="co">#&gt;         label("Log of the solid test-meal coefficient theta_Solid (unitless)")</span></span>
 <span><span class="co">#&gt;         addSd &lt;- c(0, 11.1)</span></span>
 <span><span class="co">#&gt;         label("Weighted-additive residual SD theta_w; % remaining; Eq. 3 N * T weighting NOT reproduced (%)")</span></span>
@@ -493,11 +501,11 @@ is no dosing event, no drug, and no plasma compartment.</p>
 <span><span class="co">#&gt;         logit_pr_i &lt;- llogit_pr + etallogit_pr</span></span>
 <span><span class="co">#&gt;         pr_frac_i &lt;- expit(logit_pr_i, 0, 1)</span></span>
 <span><span class="co">#&gt;         pr_pct_i &lt;- 100 * pr_frac_i</span></span>
-<span><span class="co">#&gt;         theta_meal_raw &lt;- exp(ltheta_aq) * MEAL_AQUEOUS + exp(ltheta_bm) * </span></span>
-<span><span class="co">#&gt;             MEAL_BREASTMILK + exp(ltheta_fm) * MEAL_FORMULA + </span></span>
-<span><span class="co">#&gt;             exp(ltheta_ss) * MEAL_SEMISOLID + exp(ltheta_sol) * </span></span>
-<span><span class="co">#&gt;             MEAL_SOLID</span></span>
-<span><span class="co">#&gt;         theta_meal_ratio &lt;- theta_meal_raw/exp(ltheta_aq)</span></span>
+<span><span class="co">#&gt;         theta_meal_raw &lt;- exp(lsf_meal_aqueous) * MEAL_AQUEOUS + </span></span>
+<span><span class="co">#&gt;             exp(lsf_meal_breast_milk) * MEAL_BREASTMILK + exp(lsf_meal_formula) * </span></span>
+<span><span class="co">#&gt;             MEAL_FORMULA + exp(lsf_meal_semisolid) * MEAL_SEMISOLID + </span></span>
+<span><span class="co">#&gt;             exp(lsf_meal_solid) * MEAL_SOLID</span></span>
+<span><span class="co">#&gt;         theta_meal_ratio &lt;- theta_meal_raw/exp(lsf_meal_aqueous)</span></span>
 <span><span class="co">#&gt;         gamma1_eff &lt;- gamma1_i * theta_meal_ratio</span></span>
 <span><span class="co">#&gt;         t_eff &lt;- time + 1e-09</span></span>
 <span><span class="co">#&gt;         gastric_remaining &lt;- (100 - pr_pct_i) * exp(-(t_eff/gamma1_eff)^beta1_i) + </span></span>

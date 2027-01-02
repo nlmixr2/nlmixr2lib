@@ -251,7 +251,7 @@ the maintainers transcribed them from the typeset PDF.</p>
 <td>Table 6: Vmax 832 ug/day</td>
 </tr>
 <tr class="even">
-<td><code>lkdes</code></td>
+<td><code>lvmax_exp_kdes</code></td>
 <td>log(0.00294 1/day)</td>
 <td>Table 6: Kdec 0.00294 /day</td>
 </tr>
@@ -350,13 +350,13 @@ packaged model.</p>
 <span></span>
 <span><span class="va">vmax_ug</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lvmax"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1000</span> <span class="co"># mg/day -&gt; ug/day</span></span>
 <span><span class="va">km</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lkm"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">kdes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lkdes"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">vmax_exp_kdes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lvmax_exp_kdes"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">derived</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">quantity</span>, <span class="op">~</span><span class="va">paper</span>, <span class="op">~</span><span class="va">model</span>,</span>
 <span>  <span class="st">"Maximum nonlinear clearance Vmax/Km (mL/day)"</span>, <span class="fl">141</span>, <span class="va">vmax_ug</span> <span class="op">/</span> <span class="va">km</span>,</span>
-<span>  <span class="st">"Half-life of the Vmax decline (day)"</span>, <span class="fl">236</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="va">kdes</span>,</span>
-<span>  <span class="st">"Vmax remaining at the end of the 28-week RCP, day 196 (%)"</span>, <span class="fl">56</span>, <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">kdes</span> <span class="op">*</span> <span class="fl">196</span><span class="op">)</span>,</span>
+<span>  <span class="st">"Half-life of the Vmax decline (day)"</span>, <span class="fl">236</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="va">vmax_exp_kdes</span>,</span>
+<span>  <span class="st">"Vmax remaining at the end of the 28-week RCP, day 196 (%)"</span>, <span class="fl">56</span>, <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">vmax_exp_kdes</span> <span class="op">*</span> <span class="fl">196</span><span class="op">)</span>,</span>
 <span>  <span class="st">"Vmax ratio, study MI-CP200 vs other studies"</span>, <span class="fl">3.1</span>, <span class="fl">1</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"cov_study_micp200_vmax"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>pct_diff <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">model</span> <span class="op">-</span> <span class="va">paper</span><span class="op">)</span> <span class="op">/</span> <span class="va">paper</span><span class="op">)</span></span>

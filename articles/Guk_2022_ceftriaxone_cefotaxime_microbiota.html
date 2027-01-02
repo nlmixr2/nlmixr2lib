@@ -305,7 +305,7 @@ reference)</td>
 <td>Table S1 (<code>GNB_0 = 7.37</code>, RSE 2.93%)</td>
 </tr>
 <tr class="even">
-<td><code>lgamma_gnb</code></td>
+<td><code>lkkill_gnb</code></td>
 <td><code>log(12.70)</code></td>
 <td><code>1/day</code></td>
 <td>Table S1 (<code>gamma = 12.70</code>, RSE 5.39%)</td>
@@ -319,7 +319,7 @@ reference)</td>
 </tr>
 <tr class="even">
 <td>
-<code>etarbase_gnb</code>, <code>etalgamma_gnb</code>
+<code>etarbase_gnb</code>, <code>etalkkill_gnb</code>
 </td>
 <td><code>fixed(0)</code></td>
 <td>variance</td>
@@ -387,9 +387,9 @@ reference)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lmu_lac</code>, <code>_vei</code>, <code>_bif</code>,
-<code>_tan</code>, <code>_akk</code>, <code>_pep</code>,
-<code>_egg</code>
+<code>lkself_limitation_lac</code>, <code>_vei</code>,
+<code>_bif</code>, <code>_tan</code>, <code>_akk</code>,
+<code>_pep</code>, <code>_egg</code>
 </td>
 <td><code>log(3.55, 0.27, 0.18, 0.06, 5.31, 0.60, 18.4)</code></td>
 <td><code>1e-9 g/(CFU*day)</code></td>
@@ -397,7 +397,7 @@ reference)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lgamma_lac</code>, <code>_vei</code>, <code>_bif</code>,
+<code>lkkill_lac</code>, <code>_vei</code>, <code>_bif</code>,
 <code>_tan</code>, <code>_akk</code>, <code>_pep</code>,
 <code>_egg</code>
 </td>
@@ -407,35 +407,35 @@ reference)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>mu_lac_egg</code> (<code>Lac -&gt; Egg</code>)</td>
+<code>kinteraction_lac_egg</code> (<code>Lac -&gt; Egg</code>)</td>
 <td><code>+0.8</code></td>
 <td><code>1e-9 g/(CFU*day)</code></td>
 <td>Main text Table 1 (RSE 42.1%, p &lt; 0.0001)</td>
 </tr>
 <tr class="even">
 <td>
-<code>mu_bif_egg</code> (<code>Bif -&gt; Egg</code>)</td>
+<code>kinteraction_bif_egg</code> (<code>Bif -&gt; Egg</code>)</td>
 <td><code>-4.3</code></td>
 <td><code>1e-9 g/(CFU*day)</code></td>
 <td>Main text Table 1 (RSE 31.5%, p &lt; 0.0001)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>mu_bif_tan</code> (<code>Bif -&gt; Tan</code>)</td>
+<code>kinteraction_bif_tan</code> (<code>Bif -&gt; Tan</code>)</td>
 <td><code>-0.4</code></td>
 <td><code>1e-9 g/(CFU*day)</code></td>
 <td>Main text Table 1 (RSE 25.6%, p &lt; 0.0001)</td>
 </tr>
 <tr class="even">
 <td>
-<code>mu_pep_egg</code> (<code>Pep -&gt; Egg</code>)</td>
+<code>kinteraction_pep_egg</code> (<code>Pep -&gt; Egg</code>)</td>
 <td><code>+16.3</code></td>
 <td><code>1e-9 g/(CFU*day)</code></td>
 <td>Main text Table 1 (RSE 40.2%, p &lt; 0.0001)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>mu_egg_akk</code> (<code>Egg -&gt; Akk</code>)</td>
+<code>kinteraction_egg_akk</code> (<code>Egg -&gt; Akk</code>)</td>
 <td><code>+9.8</code></td>
 <td><code>1e-9 g/(CFU*day)</code></td>
 <td>Main text Table 1 (RSE 31.5%, p &lt; 0.0001)</td>
@@ -457,7 +457,7 @@ scale)</td>
 </tr>
 <tr class="even">
 <td>
-<code>etalgamma_pep</code>, <code>etalgamma_vei</code> (SD^2)</td>
+<code>etalkkill_pep</code>, <code>etalkkill_vei</code> (SD^2)</td>
 <td>
 <code>0.35^2</code>, <code>0.85^2</code>
 </td>
@@ -604,7 +604,7 @@ tight solver tolerances (<code>rtol = 1e-10</code>,
 <span>  <span class="va">mod_gnb</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">ev_ss1</span>,</span>
 <span>  rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etarbase_gnb', 'etalgamma_gnb'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etarbase_gnb', 'etalkkill_gnb'</span></span>
 <span><span class="va">drift_gnb</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">s1_ss</span><span class="op">$</span><span class="va">log_cfu</span> <span class="op">-</span> <span class="fl">7.37</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">ev_ss2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -615,7 +615,7 @@ tight solver tolerances (<code>rtol = 1e-10</code>,
 <span>  <span class="va">mod_eco</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">ev_ss2</span>,</span>
 <span>  rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etarbase_akk', 'etarbase_bif', 'etarbase_egg', 'etarbase_lac', 'etarbase_pep', 'etarbase_tan', 'etarbase_vei', 'etalmu_akk', 'etalmu_bif', 'etalmu_egg', 'etalmu_lac', 'etalmu_pep', 'etalmu_tan', 'etalmu_vei', 'etalgamma_pep', 'etalgamma_vei'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etarbase_akk', 'etarbase_bif', 'etarbase_egg', 'etarbase_lac', 'etarbase_pep', 'etarbase_tan', 'etarbase_vei', 'etalkself_limitation_akk', 'etalkself_limitation_bif', 'etalkself_limitation_egg', 'etalkself_limitation_lac', 'etalkself_limitation_pep', 'etalkself_limitation_tan', 'etalkself_limitation_vei', 'etalkkill_pep', 'etalkkill_vei'</span></span>
 <span><span class="va">obs_cols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"log10_"</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">bl_eco</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">drift_eco</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">bl_eco</span><span class="op">)</span>,</span>
@@ -730,12 +730,12 @@ return to their reported baselines within 180 days.</p>
 <span>  <span class="va">mod_eco</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">ev_rec</span>, inits <span class="op">=</span> <span class="va">inits_low</span>,</span>
 <span>  rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>perturbation <span class="op">=</span> <span class="st">"Baseline - 1 log10"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etarbase_akk', 'etarbase_bif', 'etarbase_egg', 'etarbase_lac', 'etarbase_pep', 'etarbase_tan', 'etarbase_vei', 'etalmu_akk', 'etalmu_bif', 'etalmu_egg', 'etalmu_lac', 'etalmu_pep', 'etalmu_tan', 'etalmu_vei', 'etalgamma_pep', 'etalgamma_vei'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etarbase_akk', 'etarbase_bif', 'etarbase_egg', 'etarbase_lac', 'etarbase_pep', 'etarbase_tan', 'etarbase_vei', 'etalkself_limitation_akk', 'etalkself_limitation_bif', 'etalkself_limitation_egg', 'etalkself_limitation_lac', 'etalkself_limitation_pep', 'etalkself_limitation_tan', 'etalkself_limitation_vei', 'etalkkill_pep', 'etalkkill_vei'</span></span>
 <span><span class="va">s_hi</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="va">mod_eco</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">ev_rec</span>, inits <span class="op">=</span> <span class="va">inits_hi</span>,</span>
 <span>  rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>perturbation <span class="op">=</span> <span class="st">"Baseline + 1 log10"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etarbase_akk', 'etarbase_bif', 'etarbase_egg', 'etarbase_lac', 'etarbase_pep', 'etarbase_tan', 'etarbase_vei', 'etalmu_akk', 'etalmu_bif', 'etalmu_egg', 'etalmu_lac', 'etalmu_pep', 'etalmu_tan', 'etalmu_vei', 'etalgamma_pep', 'etalgamma_vei'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etarbase_akk', 'etarbase_bif', 'etarbase_egg', 'etarbase_lac', 'etarbase_pep', 'etarbase_tan', 'etarbase_vei', 'etalkself_limitation_akk', 'etalkself_limitation_bif', 'etalkself_limitation_egg', 'etalkself_limitation_lac', 'etalkself_limitation_pep', 'etalkself_limitation_tan', 'etalkself_limitation_vei', 'etalkkill_pep', 'etalkkill_vei'</span></span>
 <span></span>
 <span><span class="va">end_low</span> <span class="op">&lt;-</span> <span class="va">s_low</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">s_low</span><span class="op">)</span>, <span class="va">obs_cols</span><span class="op">]</span></span>
 <span><span class="va">end_hi</span>  <span class="op">&lt;-</span> <span class="va">s_hi</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">s_hi</span><span class="op">)</span>, <span class="va">obs_cols</span><span class="op">]</span></span>
@@ -812,7 +812,7 @@ day).</p>
 <span>  keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"treatment"</span>, <span class="st">"TRT_CEFOTAXIME"</span>, <span class="st">"T_TRT"</span><span class="op">)</span>,</span>
 <span>  rtol <span class="op">=</span> <span class="fl">1e-8</span>, atol <span class="op">=</span> <span class="fl">1e-10</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etarbase_gnb', 'etalgamma_gnb'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etarbase_gnb', 'etalkkill_gnb'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">s1a_metrics</span> <span class="op">&lt;-</span> <span class="va">sim_s1a</span> <span class="op">|&gt;</span></span>
@@ -1078,7 +1078,7 @@ recovery)<a class="anchor" aria-label="anchor" href="#comparison-against-table-2
 <span>  <span class="va">mod_eco</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">ev_typ2</span>, keep <span class="op">=</span> <span class="st">"treatment"</span>,</span>
 <span>  rtol <span class="op">=</span> <span class="fl">1e-8</span>, atol <span class="op">=</span> <span class="fl">1e-10</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etarbase_akk', 'etarbase_bif', 'etarbase_egg', 'etarbase_lac', 'etarbase_pep', 'etarbase_tan', 'etarbase_vei', 'etalmu_akk', 'etalmu_bif', 'etalmu_egg', 'etalmu_lac', 'etalmu_pep', 'etalmu_tan', 'etalmu_vei', 'etalgamma_pep', 'etalgamma_vei'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etarbase_akk', 'etarbase_bif', 'etarbase_egg', 'etarbase_lac', 'etarbase_pep', 'etarbase_tan', 'etarbase_vei', 'etalkself_limitation_akk', 'etalkself_limitation_bif', 'etalkself_limitation_egg', 'etalkself_limitation_lac', 'etalkself_limitation_pep', 'etalkself_limitation_tan', 'etalkself_limitation_vei', 'etalkkill_pep', 'etalkkill_vei'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">calc_t95</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">df</span>, <span class="va">col</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">y</span> <span class="op">&lt;-</span> <span class="va">df</span><span class="op">[[</span><span class="va">col</span><span class="op">]</span><span class="op">]</span>; <span class="va">y0</span> <span class="op">&lt;-</span> <span class="va">y</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>; <span class="va">imin</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span></span>
@@ -1242,10 +1242,10 @@ maximal reduction (log10 CFU/g) and time to return to 95% of baseline
 <h2 id="ecological-interaction-ablation-figure-2-network-effect">Ecological interaction ablation (Figure 2 network effect)<a class="anchor" aria-label="anchor" href="#ecological-interaction-ablation-figure-2-network-effect"></a>
 </h2>
 <p>Setting all five pairwise interaction parameters
-(<code>mu_lac_egg</code>, <code>mu_bif_egg</code>,
-<code>mu_bif_tan</code>, <code>mu_pep_egg</code>,
-<code>mu_egg_akk</code>) to zero isolates the ecological coupling
-identified in Figure 2 of Guk et al. (2022). Because
+(<code>kinteraction_lac_egg</code>, <code>kinteraction_bif_egg</code>,
+<code>kinteraction_bif_tan</code>, <code>kinteraction_pep_egg</code>,
+<code>kinteraction_egg_akk</code>) to zero isolates the ecological
+coupling identified in Figure 2 of Guk et al. (2022). Because
 <em>Bifidobacteriaceae</em> inhibits both <em>Tannerellaceae</em> and
 <em>Eggerthellaceae</em> while <em>Eggerthellaceae</em> stimulates
 <em>Akkermansiaceae</em>, removing those edges alters the
@@ -1255,17 +1255,17 @@ identical direct killing rates.</p>
 <code class="sourceCode R"><span><span class="va">mod_eco_no_int</span> <span class="op">&lt;-</span> <span class="va">mod_eco</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span></span>
-<span>    mu_lac_egg <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>    mu_bif_egg <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>    mu_bif_tan <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>    mu_pep_egg <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>    mu_egg_akk <span class="op">=</span> <span class="fl">0</span></span>
+<span>    kinteraction_lac_egg <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>    kinteraction_bif_egg <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>    kinteraction_bif_tan <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>    kinteraction_pep_egg <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>    kinteraction_egg_akk <span class="op">=</span> <span class="fl">0</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `mu_lac_egg` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `mu_bif_egg` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `mu_bif_tan` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `mu_pep_egg` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `mu_egg_akk` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kinteraction_lac_egg` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kinteraction_bif_egg` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kinteraction_bif_tan` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kinteraction_pep_egg` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kinteraction_egg_akk` to `0`</span></span>
 <span></span>
 <span><span class="va">ev_typ</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="fl">1L</span>, time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">30</span>, by <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span>, evid <span class="op">=</span> <span class="fl">0L</span>, amt <span class="op">=</span> <span class="cn">NA_real_</span>,</span>
@@ -1275,11 +1275,11 @@ identical direct killing rates.</p>
 <span><span class="va">s_with</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_eco</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">ev_typ</span>, rtol <span class="op">=</span> <span class="fl">1e-8</span>, atol <span class="op">=</span> <span class="fl">1e-10</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>scenario <span class="op">=</span> <span class="st">"With 5 interactions (final model)"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etarbase_akk', 'etarbase_bif', 'etarbase_egg', 'etarbase_lac', 'etarbase_pep', 'etarbase_tan', 'etarbase_vei', 'etalmu_akk', 'etalmu_bif', 'etalmu_egg', 'etalmu_lac', 'etalmu_pep', 'etalmu_tan', 'etalmu_vei', 'etalgamma_pep', 'etalgamma_vei'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etarbase_akk', 'etarbase_bif', 'etarbase_egg', 'etarbase_lac', 'etarbase_pep', 'etarbase_tan', 'etarbase_vei', 'etalkself_limitation_akk', 'etalkself_limitation_bif', 'etalkself_limitation_egg', 'etalkself_limitation_lac', 'etalkself_limitation_pep', 'etalkself_limitation_tan', 'etalkself_limitation_vei', 'etalkkill_pep', 'etalkkill_vei'</span></span>
 <span><span class="va">s_without</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_eco_no_int</span>, <span class="va">ev_typ</span>, rtol <span class="op">=</span> <span class="fl">1e-8</span>, atol <span class="op">=</span> <span class="fl">1e-10</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>scenario <span class="op">=</span> <span class="st">"Interactions zeroed (same gamma)"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etarbase_akk', 'etarbase_bif', 'etarbase_egg', 'etarbase_lac', 'etarbase_pep', 'etarbase_tan', 'etarbase_vei', 'etalmu_akk', 'etalmu_bif', 'etalmu_egg', 'etalmu_lac', 'etalmu_pep', 'etalmu_tan', 'etalmu_vei', 'etalgamma_pep', 'etalgamma_vei'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etarbase_akk', 'etarbase_bif', 'etarbase_egg', 'etarbase_lac', 'etarbase_pep', 'etarbase_tan', 'etarbase_vei', 'etalkself_limitation_akk', 'etalkself_limitation_bif', 'etalkself_limitation_egg', 'etalkself_limitation_lac', 'etalkself_limitation_pep', 'etalkself_limitation_tan', 'etalkself_limitation_vei', 'etalkkill_pep', 'etalkkill_vei'</span></span>
 <span></span>
 <span><span class="va">coupled_cols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"log10_akk"</span>, <span class="st">"log10_egg"</span>, <span class="st">"log10_tan"</span><span class="op">)</span></span>
 <span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="va">s_with</span>, <span class="va">s_without</span><span class="op">)</span> <span class="op">|&gt;</span></span>

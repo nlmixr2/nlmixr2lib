@@ -353,7 +353,7 @@ review’s own page numbers are given in parentheses.</p>
 </tr>
 <tr class="even">
 <td>Model 7 <code>logite0</code>, <code>logite_inf</code>,
-<code>lkpbo</code>, <code>cov_auc_logit</code>,
+<code>lkplacebo</code>, <code>cov_auc_logit</code>,
 <code>etalogit</code>
 </td>
 <td>PDF p. 59 (88), Model 7</td>
@@ -361,7 +361,7 @@ review’s own page numbers are given in parentheses.</p>
 </tr>
 <tr class="odd">
 <td>Model 8 <code>logite0</code>, <code>logite_inf</code>,
-<code>lkpbo</code>, <code>cov_dose_logit</code>,
+<code>lkplacebo</code>, <code>cov_dose_logit</code>,
 <code>etalogit</code>
 </td>
 <td>PDF p. 59 (88), Model 8</td>
@@ -1070,10 +1070,10 @@ the sponsor’s analysis.</li>
 <strong>E-R parameter names.</strong> The source intercept theta1
 (logit at week 0 without drug) is <code>logite0</code>; the asymptote
 theta2 is <code>logite_inf</code>; the time-effect rate theta3 is
-<code>lkpbo</code> (log scale, as in other placebo-onset logistic models
-of the library, although this trial had no placebo arm); the drug slopes
-are <code>cov_auc_logit</code> and <code>cov_dose_logit</code>; the
-subject random effect added to the whole logit is
+<code>lkplacebo</code> (log scale, as in other placebo-onset logistic
+models of the library, although this trial had no placebo arm); the drug
+slopes are <code>cov_auc_logit</code> and <code>cov_dose_logit</code>;
+the subject random effect added to the whole logit is
 <code>etalogit</code>.</li>
 <li>
 <strong>Capsule bridging parameter sets not packaged.</strong> The

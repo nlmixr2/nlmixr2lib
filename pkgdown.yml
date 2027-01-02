@@ -11,6 +11,7 @@ articles:
   articles/Abdalla_2026_darunavir: Abdalla_2026_darunavir.html
   articles/Abdallah_2017_tocilizumab: Abdallah_2017_tocilizumab.html
   articles/Abdelgawad_2022_antitubercular_hospitalized: Abdelgawad_2022_antitubercular_hospitalized.html
+  articles/Abdelgawad_2022_linezolid: Abdelgawad_2022_linezolid.html
   articles/Abdelgawad_2024_linezolid: Abdelgawad_2024_linezolid.html
   articles/Abdelgawad_2025_rifampicin: Abdelgawad_2025_rifampicin.html
   articles/AbdelJalil_2013_tacrolimus: AbdelJalil_2013_tacrolimus.html
@@ -25,6 +26,7 @@ articles:
   articles/AbdullahKoolmees_2024_voriconazole_flucloxacillin_ddi: AbdullahKoolmees_2024_voriconazole_flucloxacillin_ddi.html
   articles/Abe_2009_linezolid: Abe_2009_linezolid.html
   articles/Abegesah_2025_durvalumab: Abegesah_2025_durvalumab.html
+  articles/Abegesah_2026_rilvegostomig: Abegesah_2026_rilvegostomig.html
   articles/Aborig_2019_goldNanoparticle: Aborig_2019_goldNanoparticle.html
   articles/AbouAuda_2024_gentamicin: AbouAuda_2024_gentamicin.html
   articles/Abouelhassan_2024_sulbactam_elf_pneumonia: Abouelhassan_2024_sulbactam_elf_pneumonia.html
@@ -49,6 +51,7 @@ articles:
   articles/Adiwijaya_2017_irinotecan_liposomal: Adiwijaya_2017_irinotecan_liposomal.html
   articles/Admiraal_2019_alemtuzumab: Admiraal_2019_alemtuzumab.html
   articles/Admiraal_2023_iminobiotin: Admiraal_2023_iminobiotin.html
+  articles/Adoke_2021_ferroquine_artefenomel: Adoke_2021_ferroquine_artefenomel.html
   articles/Agarwal_2011_sorafenib_transporters: Agarwal_2011_sorafenib_transporters.html
   articles/Agarwal_2025_kt474: Agarwal_2025_kt474.html
   articles/Agbo_2021_apomorphine: Agbo_2021_apomorphine.html
@@ -110,6 +113,7 @@ articles:
   articles/Alihodzic_2022_ciprofloxacin: Alihodzic_2022_ciprofloxacin.html
   articles/Alikhani_2025_gentamicin_tobramycin: Alikhani_2025_gentamicin_tobramycin.html
   articles/AlJalali_2023_vancomycin: AlJalali_2023_vancomycin.html
+  articles/Aljayyoussi_2017_intracellular_tuberculosis: Aljayyoussi_2017_intracellular_tuberculosis.html
   articles/AlKofahi_2021_hydrocortisone: AlKofahi_2021_hydrocortisone.html
   articles/Allard_2020_factorviii: Allard_2020_factorviii.html
   articles/Allegaert_2015_paracetamol: Allegaert_2015_paracetamol.html
@@ -145,6 +149,7 @@ articles:
   articles/AlZubi_2020_doxorubicin_implant: AlZubi_2020_doxorubicin_implant.html
   articles/Amajor_2026_cefepime: Amajor_2026_cefepime.html
   articles/Amann_2022_tigecycline: Amann_2022_tigecycline.html
+  articles/Amara_2013_pcna_ubiquitylation: Amara_2013_pcna_ubiquitylation.html
   articles/Ambery_2015_batefenterol: Ambery_2015_batefenterol.html
   articles/Ambros_2025_enrofloxacin_ciprofloxacin_goat: Ambros_2025_enrofloxacin_ciprofloxacin_goat.html
   articles/Amice_2021_nicotine_pbpk: Amice_2021_nicotine_pbpk.html
@@ -156,6 +161,7 @@ articles:
   articles/Anbari_2024_tebentafusp_qsp: Anbari_2024_tebentafusp_qsp.html
   articles/Ande_2018_paclitaxel_everolimus_dasatinib: Ande_2018_paclitaxel_everolimus_dasatinib.html
   articles/Anderson_1998_paracetamol: Anderson_1998_paracetamol.html
+  articles/Anderson_2023_glioblastoma_qsp: Anderson_2023_glioblastoma_qsp.html
   articles/Andersson_2017_nicotinicAcid_rat: Andersson_2017_nicotinicAcid_rat.html
   articles/Andrean_2025_doxorubicin_invitro: Andrean_2025_doxorubicin_invitro.html
   articles/Andrews_2017_tacrolimus: Andrews_2017_tacrolimus.html
@@ -163,6 +169,8 @@ articles:
   articles/Andrews_2020_tacrolimus: Andrews_2020_tacrolimus.html
   articles/Andrews_2021_artefenomel: Andrews_2021_artefenomel.html
   articles/Angeli_2016_iron_hepcidin: Angeli_2016_iron_hepcidin.html
+  articles/Ankomah_2012_antimycobacterials: Ankomah_2012_antimycobacterials.html
+  articles/Ankomah_2013_antibiotic_timekill: Ankomah_2013_antibiotic_timekill.html
   articles/Ankrom_2016_factor_ixa_anticoagulation: Ankrom_2016_factor_ixa_anticoagulation.html
   articles/AnlikerOrt_2023_ACT10146470: AnlikerOrt_2023_ACT10146470.html
   articles/Antignac_2007_tacrolimus: Antignac_2007_tacrolimus.html
@@ -187,8 +195,10 @@ articles:
   articles/Areberg_2014_vortioxetine: Areberg_2014_vortioxetine.html
   articles/Aregbe_2012_alvespimycin: Aregbe_2012_alvespimycin.html
   articles/Argasinski_2012_metal: Argasinski_2012_metal.html
+  articles/Arievich_2012_glycopyrronium: Arievich_2012_glycopyrronium.html
   articles/Arikci_2025_lysergide: Arikci_2025_lysergide.html
   articles/Armeni_2025_oat_avenanthramides_avenacosides: Armeni_2025_oat_avenanthramides_avenacosides.html
+  articles/Arora_2009_hiv_resistance: Arora_2009_hiv_resistance.html
   articles/Arora_2021_letrozole_rat: Arora_2021_letrozole_rat.html
   articles/Arrieta_2021_isavuconazole: Arrieta_2021_isavuconazole.html
   articles/Arshad_2020_fluorouracil: Arshad_2020_fluorouracil.html
@@ -225,6 +235,7 @@ articles:
   articles/Augustin_2026_mageA4Tcb: Augustin_2026_mageA4Tcb.html
   articles/Aulin_2022_fluoroquinolones_lung_pbpk: Aulin_2022_fluoroquinolones_lung_pbpk.html
   articles/Avachat_2025_vancomycin: Avachat_2025_vancomycin.html
+  articles/Avachat_2026_lamotrigine: Avachat_2026_lamotrigine.html
   articles/Avedissian_2019_cefepime_rat: Avedissian_2019_cefepime_rat.html
   articles/Avedissian_2024_nirmatrelvir_rat: Avedissian_2024_nirmatrelvir_rat.html
   articles/AvilaPoncedeLeon_2026_sarscov2_antivirals: AvilaPoncedeLeon_2026_sarscov2_antivirals.html
@@ -286,6 +297,7 @@ articles:
   articles/Bamgboye_2026_topiramate: Bamgboye_2026_topiramate.html
   articles/Bang_2019_propofol: Bang_2019_propofol.html
   articles/Bansal_2022_complement_qsp: Bansal_2022_complement_qsp.html
+  articles/Baral_2018_hepatitisC_qsp: Baral_2018_hepatitisC_qsp.html
   articles/Baranda_2024_sar439459: Baranda_2024_sar439459.html
   articles/Barau_2012_mycophenolic_acid: Barau_2012_mycophenolic_acid.html
   articles/Barbolosi_2017_radioiodine: Barbolosi_2017_radioiodine.html
@@ -311,6 +323,7 @@ articles:
   articles/Bastida_2018_tocilizumab: Bastida_2018_tocilizumab.html
   articles/Baston_2016_levodopa: Baston_2016_levodopa.html
   articles/Basu_2020_bevacizumab: Basu_2020_bevacizumab.html
+  articles/Bauer_2018_erlotinib: Bauer_2018_erlotinib.html
   articles/Bauer_2021_cgm097: Bauer_2021_cgm097.html
   articles/Bauer_2023_vonWillebrandFactor: Bauer_2023_vonWillebrandFactor.html
   articles/Bauman_2020_infliximab: Bauman_2020_infliximab.html
@@ -319,6 +332,7 @@ articles:
   articles/Baverel_2018_durvalumab: Baverel_2018_durvalumab.html
   articles/Baverel_2019_tremelimumab: Baverel_2019_tremelimumab.html
   articles/Bayoumy_2025_thioguanine: Bayoumy_2025_thioguanine.html
+  articles/Bazzazi_2017_vegfr2Erk_qsp: Bazzazi_2017_vegfr2Erk_qsp.html
   articles/Beal_2001_iv1cmt_bql: Beal_2001_iv1cmt_bql.html
   articles/Beaulieu_2024_tixagevimab_cilgavimab: Beaulieu_2024_tixagevimab_cilgavimab.html
   articles/Beck_2022_elagolix: Beck_2022_elagolix.html
@@ -336,6 +350,7 @@ articles:
   articles/Belldina_2003_cysteamine: Belldina_2003_cysteamine.html
   articles/Bellon_2020_fibrinogen: Bellon_2020_fibrinogen.html
   articles/Belova_2017_gdnf: Belova_2017_gdnf.html
+  articles/Belubbi_2023_basmisanil: Belubbi_2023_basmisanil.html
   articles/Benavent_2025_dalbavancin: Benavent_2025_dalbavancin.html
   articles/Bendell_2015_onatasertib: Bendell_2015_onatasertib.html
   articles/Bender_2009_pregabalin_rat: Bender_2009_pregabalin_rat.html
@@ -427,11 +442,13 @@ articles:
   articles/Bjornsson_2023_buprenorphine: Bjornsson_2023_buprenorphine.html
   articles/Blackman_2026_methotrexate: Blackman_2026_methotrexate.html
   articles/Blair_2004_raltitrexed: Blair_2004_raltitrexed.html
+  articles/Blanc_2018_moxifloxacin: Blanc_2018_moxifloxacin.html
   articles/Blassmann_2016_meropenem: Blassmann_2016_meropenem.html
   articles/Blesch_2003_capecitabine: Blesch_2003_capecitabine.html
   articles/Bloomingdale_2021_mab_brain_mpbpk: Bloomingdale_2021_mab_brain_mpbpk.html
   articles/BlussevanOudAlblas_2019_propofol: BlussevanOudAlblas_2019_propofol.html
   articles/Boak_2014_linezolid: Boak_2014_linezolid.html
+  articles/BodetMilin_2015_pretargeted_radioimmunotherapy: BodetMilin_2015_pretargeted_radioimmunotherapy.html
   articles/Boer_2015_cisplatin: Boer_2015_cisplatin.html
   articles/BoerPerez_2026_piperacillin: BoerPerez_2026_piperacillin.html
   articles/Boerrigter_2022_abiraterone: Boerrigter_2022_abiraterone.html
@@ -486,11 +503,13 @@ articles:
   articles/Brekkan_2016_factorIX: Brekkan_2016_factorIX.html
   articles/Brekkan_2018_omalizumab: Brekkan_2018_omalizumab.html
   articles/Brekkan_2018_pegfilgrastim: Brekkan_2018_pegfilgrastim.html
+  articles/Brekkan_2019_copd_hmm: Brekkan_2019_copd_hmm.html
   articles/Brendel_2021_irinotecan_liposomal: Brendel_2021_irinotecan_liposomal.html
   articles/Brenner_2016_pamrevlumab_rat: Brenner_2016_pamrevlumab_rat.html
   articles/Brenner_2017_glucose_insulin: Brenner_2017_glucose_insulin.html
   articles/Briggs_2021_ozanimod: Briggs_2021_ozanimod.html
   articles/Briggs_2023_dupilumab: Briggs_2023_dupilumab.html
+  articles/Briki_2026_fluorouracil: Briki_2026_fluorouracil.html
   articles/Brill_2014_midazolam: Brill_2014_midazolam.html
   articles/Brill_2015_midazolam: Brill_2015_midazolam.html
   articles/Brill_2016_midazolam: Brill_2016_midazolam.html
@@ -516,6 +535,7 @@ articles:
   articles/Brussee_2019_midazolam_sildenafil: Brussee_2019_midazolam_sildenafil.html
   articles/Bucher_2011_atorvastatin_qsp: Bucher_2011_atorvastatin_qsp.html
   articles/BuchwalderCsajka_1999_angiotensin: BuchwalderCsajka_1999_angiotensin.html
+  articles/Budda_2026_d2_receptor_occupancy: Budda_2026_d2_receptor_occupancy.html
   articles/Budha_2015_rg7652: Budha_2015_rg7652.html
   articles/Budha_2023_tislelizumab: Budha_2023_tislelizumab.html
   articles/Budiansah_2025_dotatate_pbpk: Budiansah_2025_dotatate_pbpk.html
@@ -523,6 +543,7 @@ articles:
   articles/Budithi_2021_folfiri_colon_qsp: Budithi_2021_folfiri_colon_qsp.html
   articles/Buelga_2005_vancomycin: Buelga_2005_vancomycin.html
   articles/Buet_2026_desmopressin: Buet_2026_desmopressin.html
+  articles/BugalloBlanco_2026_pertechnetate: BugalloBlanco_2026_pertechnetate.html
   articles/Buijs_2025_palbociclib: Buijs_2025_palbociclib.html
   articles/BuilBruna_2015_lanreotide: BuilBruna_2015_lanreotide.html
   articles/Bukkems_2021_raltegravir: Bukkems_2021_raltegravir.html
@@ -550,6 +571,7 @@ articles:
   articles/BurmeisterGetz_2025_iptacopan: BurmeisterGetz_2025_iptacopan.html
   articles/Burns_2015_tenofovir: Burns_2015_tenofovir.html
   articles/Bursi_2017_lidocaine: Bursi_2017_lidocaine.html
+  articles/Burton_2025_aducanumab: Burton_2025_aducanumab.html
   articles/Bury_2019_vancomycin: Bury_2019_vancomycin.html
   articles/Busker_2022_temozolomide: Busker_2022_temozolomide.html
   articles/Busse_2021_levofloxacin: Busse_2021_levofloxacin.html
@@ -618,6 +640,7 @@ articles:
   articles/Cao_2017_oseltamivir_influenza: Cao_2017_oseltamivir_influenza.html
   articles/Cao_2021_covid19_ivdm: Cao_2021_covid19_ivdm.html
   articles/Cao_2022_pemetrexed: Cao_2022_pemetrexed.html
+  articles/Cao_2024_vivax_pvldh: Cao_2024_vivax_pvldh.html
   articles/Cao_2025_busulfan: Cao_2025_busulfan.html
   articles/Cao_2025_ferricCarboxymaltose: Cao_2025_ferricCarboxymaltose.html
   articles/Cao_2026_lecanemab: Cao_2026_lecanemab.html
@@ -639,6 +662,7 @@ articles:
   articles/Carreno_2026_belantamab: Carreno_2026_belantamab.html
   articles/Carrie_2024_piperacillin_tazobactam: Carrie_2024_piperacillin_tazobactam.html
   articles/CarrilloBustamante_2017_ribavirin_qsp: CarrilloBustamante_2017_ribavirin_qsp.html
+  articles/Carrot_2021_prostateCancer_psa: Carrot_2021_prostateCancer_psa.html
   articles/Carrot_2025_ovarianCancer: Carrot_2025_ovarianCancer.html
   articles/Carrothers_2020_dalbavancin: Carrothers_2020_dalbavancin.html
   articles/Carrothers_2023_dalbavancin: Carrothers_2023_dalbavancin.html
@@ -664,6 +688,7 @@ articles:
   articles/Chabert_2022_cefoxitin: Chabert_2022_cefoxitin.html
   articles/Chae_2012_metformin: Chae_2012_metformin.html
   articles/Chae_2019_bloodPressure: Chae_2019_bloodPressure.html
+  articles/Chae_2022_phage_pseudomonas: Chae_2022_phage_pseudomonas.html
   articles/Chae_2024_rocuronium: Chae_2024_rocuronium.html
   articles/Chae_2025_beeVenomPLA2: Chae_2025_beeVenomPLA2.html
   articles/Chae_2026_teicoplanin: Chae_2026_teicoplanin.html
@@ -720,8 +745,10 @@ articles:
   articles/Chauzy_2022_polymyxinB_mouse: Chauzy_2022_polymyxinB_mouse.html
   articles/Chawana_2025_VRC07523LS: Chawana_2025_VRC07523LS.html
   articles/Chawla_2023_gefapixant: Chawla_2023_gefapixant.html
+  articles/Chawla_2025_molnupiravir: Chawla_2025_molnupiravir.html
   articles/Cheah_2016_polymyxin_Abaumannii_dynamics: Cheah_2016_polymyxin_Abaumannii_dynamics.html
   articles/Checchio_2017_psoriasis_systemic_agents: Checchio_2017_psoriasis_systemic_agents.html
+  articles/Checkley_2015_ceralasertib: Checkley_2015_ceralasertib.html
   articles/Cheeti_2013_oncology_physiology: Cheeti_2013_oncology_physiology.html
   articles/Chelcea_2022_bisphenols_zebrafish_pbpk: Chelcea_2022_bisphenols_zebrafish_pbpk.html
   articles/Chelle_2019_factorviii_fanhdi: Chelle_2019_factorviii_fanhdi.html
@@ -796,6 +823,7 @@ articles:
   articles/Chen_2025_hemoporfin: Chen_2025_hemoporfin.html
   articles/Chen_2025_iohexol_creatinine: Chen_2025_iohexol_creatinine.html
   articles/Chen_2025_methotrexate_rheumatoid_arthritis: Chen_2025_methotrexate_rheumatoid_arthritis.html
+  articles/Chen_2025_quetiapine: Chen_2025_quetiapine.html
   articles/Chen_2025_remimazolam: Chen_2025_remimazolam.html
   articles/Chen_2025_tarlatamab_exposure_response: Chen_2025_tarlatamab_exposure_response.html
   articles/Chen_2025_vancomycin: Chen_2025_vancomycin.html
@@ -806,6 +834,7 @@ articles:
   articles/Chen_2026_oncolytic_virotherapy_allee: Chen_2026_oncolytic_virotherapy_allee.html
   articles/Chen_2026_vancomycin: Chen_2026_vancomycin.html
   articles/Cheng_2011_btex: Cheng_2011_btex.html
+  articles/Cheng_2017_influenza_pneumococcus_coinfection_qsp: Cheng_2017_influenza_pneumococcus_coinfection_qsp.html
   articles/Cheng_2019_lobaplatin: Cheng_2019_lobaplatin.html
   articles/Cheng_2020_nanoparticle_tumor_delivery: Cheng_2020_nanoparticle_tumor_delivery.html
   articles/Cheng_2020_sirolimus: Cheng_2020_sirolimus.html
@@ -814,6 +843,7 @@ articles:
   articles/Cheng_2022_myeloma_mprotein_pfs: Cheng_2022_myeloma_mprotein_pfs.html
   articles/Cheng_2026_immunoglobulin: Cheng_2026_immunoglobulin.html
   articles/Cheng_2026_levamisole_interspecies: Cheng_2026_levamisole_interspecies.html
+  articles/Cheng_2026_sulfasalazine_invitro: Cheng_2026_sulfasalazine_invitro.html
   articles/CherkaouiRbati_2017_midazolam_qsp: CherkaouiRbati_2017_midazolam_qsp.html
   articles/CherkaouiRbati_2023_dsm265: CherkaouiRbati_2023_dsm265.html
   articles/Chetty_2014_efalizumab_cd11a_pasi: Chetty_2014_efalizumab_cd11a_pasi.html
@@ -838,6 +868,7 @@ articles:
   articles/Chiu_2022_pfas_toxicokinetics: Chiu_2022_pfas_toxicokinetics.html
   articles/Cho_2017_melphalan: Cho_2017_melphalan.html
   articles/Cho_2021_isoniazid: Cho_2021_isoniazid.html
+  articles/Cho_2025_trastuzumab_mouse_qsp: Cho_2025_trastuzumab_mouse_qsp.html
   articles/Cho_2026_alverine_mouse: Cho_2026_alverine_mouse.html
   articles/Choe_2012_busulfan: Choe_2012_busulfan.html
   articles/Choi_2011_remifentanil: Choi_2011_remifentanil.html
@@ -863,6 +894,7 @@ articles:
   articles/Chou_2022_igpbpk: Chou_2022_igpbpk.html
   articles/Choules_2024_vedotin_ddi: Choules_2024_vedotin_ddi.html
   articles/Chow_2023_riliprubart: Chow_2023_riliprubart.html
+  articles/Chow_2024_hemodialysis_toxin_removal: Chow_2024_hemodialysis_toxin_removal.html
   articles/Choy_2016_T2DM_WHIG: Choy_2016_T2DM_WHIG.html
   articles/Christie_2025_thiafentanil: Christie_2025_thiafentanil.html
   articles/Chu_2016_vegf165b: Chu_2016_vegf165b.html
@@ -871,6 +903,7 @@ articles:
   articles/Chu_2024_paromomycin_miltefosine: Chu_2024_paromomycin_miltefosine.html
   articles/Chu_2025_eumycetoma: Chu_2025_eumycetoma.html
   articles/Chu_2026_amphotericinB_liposomal: Chu_2026_amphotericinB_liposomal.html
+  articles/Chu_2026_miltefosine_contraception: Chu_2026_miltefosine_contraception.html
   articles/Chua_2023_mirikizumab: Chua_2023_mirikizumab.html
   articles/Chua_2025_mirikizumab: Chua_2025_mirikizumab.html
   articles/Chudasama_2026_enfortumab_mmae: Chudasama_2026_enfortumab_mmae.html
@@ -881,7 +914,9 @@ articles:
   articles/Chung_2021_GC1118: Chung_2021_GC1118.html
   articles/Chung_2026_vancomycin: Chung_2026_vancomycin.html
   articles/Chuphan_2022_vancomycin: Chuphan_2022_vancomycin.html
+  articles/Chupradit_2022_lopinavir_ritonavir: Chupradit_2022_lopinavir_ritonavir.html
   articles/Chupradit_2023_abacavir: Chupradit_2023_abacavir.html
+  articles/Church_2014_umeclidinium: Church_2014_umeclidinium.html
   articles/Chykharivska_2025_levetiracetam: Chykharivska_2025_levetiracetam.html
   articles/Cindi_2022_dolutegravir: Cindi_2022_dolutegravir.html
   articles/Cirincione_2017_exenatide_er: Cirincione_2017_exenatide_er.html
@@ -891,11 +926,13 @@ articles:
   articles/Cirincione_2018_apixaban: Cirincione_2018_apixaban.html
   articles/CirrincioneDall_2011_tacrolimus: CirrincioneDall_2011_tacrolimus.html
   articles/Clairon_2023_bnt162b2: Clairon_2023_bnt162b2.html
+  articles/Clapham_2014_dengue: Clapham_2014_dengue.html
   articles/Claret_2014_DCR_OS_PFS_nsclc: Claret_2014_DCR_OS_PFS_nsclc.html
   articles/Claret_2014_motesanib_nsclc: Claret_2014_motesanib_nsclc.html
   articles/Clark_2026_avb001: Clark_2026_avb001.html
   articles/Cleary_2023_risdiplam: Cleary_2023_risdiplam.html
   articles/Cleary_2026_methylprednisolone: Cleary_2026_methylprednisolone.html
+  articles/Clegg_2017_vegf_plgf_qsp: Clegg_2017_vegf_plgf_qsp.html
   articles/Clegg_2024_nirsevimab: Clegg_2024_nirsevimab.html
   articles/Clegg_2024_sodiumZirconiumCyclosilicate: Clegg_2024_sodiumZirconiumCyclosilicate.html
   articles/Clegg_2024_tixagevimab_cilgavimab: Clegg_2024_tixagevimab_cilgavimab.html
@@ -952,6 +989,7 @@ articles:
   articles/Cooper_2015_sertraline: Cooper_2015_sertraline.html
   articles/Cooper_2018_droperidol: Cooper_2018_droperidol.html
   articles/Cordes_2016_isoniazid: Cordes_2016_isoniazid.html
+  articles/Correia_2021_anticancer_itraconazole_combinations: Correia_2021_anticancer_itraconazole_combinations.html
   articles/Cortes_2025_bi1607: Cortes_2025_bi1607.html
   articles/CortesRios_2022_antihypertensive: CortesRios_2022_antihypertensive.html
   articles/Cortez_2015_nevirapine: Cortez_2015_nevirapine.html
@@ -960,7 +998,9 @@ articles:
   articles/Cosson_2025_crovalimab: Cosson_2025_crovalimab.html
   articles/Costa_2026_efavirenz_oxidative_stress: Costa_2026_efavirenz_oxidative_stress.html
   articles/Costa_2026_lamivudine: Costa_2026_lamivudine.html
+  articles/Coste_2023_amikacin: Coste_2023_amikacin.html
   articles/Cote_2014_cypermethrin_tk: Cote_2014_cypermethrin_tk.html
+  articles/Cote_2024_lambdacyhalothrin: Cote_2024_lambdacyhalothrin.html
   articles/Couffignal_2014_imipenem: Couffignal_2014_imipenem.html
   articles/Courlet_2020_atorvastatin: Courlet_2020_atorvastatin.html
   articles/Courlet_2021_amlodipine: Courlet_2021_amlodipine.html
@@ -989,6 +1029,7 @@ articles:
   articles/Cuello_2012_bromochloromethane: Cuello_2012_bromochloromethane.html
   articles/Cuffari_2016_mesalamine: Cuffari_2016_mesalamine.html
   articles/Cui_2024_envafolimab: Cui_2024_envafolimab.html
+  articles/Czuppon_2023_antibiotic_resistance_qsp: Czuppon_2023_antibiotic_resistance_qsp.html
   articles/Dabour_2026_doxorubicin: Dabour_2026_doxorubicin.html
   articles/daCosta_2020_magnesiumSulfate: daCosta_2020_magnesiumSulfate.html
   articles/Dadkhah_2022_busulfan: Dadkhah_2022_busulfan.html
@@ -998,6 +1039,7 @@ articles:
   articles/Dahan_2026_naloxone: Dahan_2026_naloxone.html
   articles/Dahmane_2013_tamoxifen: Dahmane_2013_tamoxifen.html
   articles/Dai_2021_covid19_qsp: Dai_2021_covid19_qsp.html
+  articles/Dai_2026_zidovudine_probenecid: Dai_2026_zidovudine_probenecid.html
   articles/Dam_2024_pegasparaginase: Dam_2024_pegasparaginase.html
   articles/Dam_2025_pegasparaginase: Dam_2025_pegasparaginase.html
   articles/DAmbrosio_2024_vedolizumab: DAmbrosio_2024_vedolizumab.html
@@ -1014,12 +1056,14 @@ articles:
   articles/Darlow_2022_flomoxef: Darlow_2022_flomoxef.html
   articles/Darlow_2025_posaconazole_olorofim_aspergillosis: Darlow_2025_posaconazole_olorofim_aspergillosis.html
   articles/Darpo_2014_racSotalol: Darpo_2014_racSotalol.html
+  articles/Darpo_2026_ceftibuten_ledaborbactam_QTc: Darpo_2026_ceftibuten_ledaborbactam_QTc.html
   articles/Darwish_2012_armodafinil_modafinil_shift_work_disorder: Darwish_2012_armodafinil_modafinil_shift_work_disorder.html
   articles/Darwish_2024_trofinetide_exposure_response: Darwish_2024_trofinetide_exposure_response.html
   articles/Darwish_2025a_trofinetide: Darwish_2025a_trofinetide.html
   articles/Darwish_2025b_trofinetide: Darwish_2025b_trofinetide.html
   articles/Darwish_2026_remlifanserin: Darwish_2026_remlifanserin.html
   articles/Daryaee_2016_saFabI: Daryaee_2016_saFabI.html
+  articles/Daryaee_2017_CC292_rat: Daryaee_2017_CC292_rat.html
   articles/Daryani_2016_fluorouracil: Daryani_2016_fluorouracil.html
   articles/Das_2019_ceftaroline: Das_2019_ceftaroline.html
   articles/Daskapan_2019_darunavir: Daskapan_2019_darunavir.html
@@ -1027,8 +1071,10 @@ articles:
   articles/Daud_2011_peginterferon_alfa_2b: Daud_2011_peginterferon_alfa_2b.html
   articles/Dave_2019_venetoclax: Dave_2019_venetoclax.html
   articles/Davis_2008_maraviroc: Davis_2008_maraviroc.html
+  articles/De_2025_radiotherapy_icca_qsp: De_2025_radiotherapy_icca_qsp.html
   articles/deAlwis_1998_ondansetron: deAlwis_1998_ondansetron.html
   articles/Dean_2025_pfas: Dean_2025_pfas.html
+  articles/deBoer_2025_gadoterate: deBoer_2025_gadoterate.html
   articles/DeBonis_2025_il12_qsp: DeBonis_2025_il12_qsp.html
   articles/Debord_2001_cyclosporin: Debord_2001_cyclosporin.html
   articles/deBruijn_2022_bile_acid_cholestasis: deBruijn_2022_bile_acid_cholestasis.html
@@ -1044,6 +1090,7 @@ articles:
   articles/Deferm_2025_lactation_physiology: Deferm_2025_lactation_physiology.html
   articles/DeGaetano_2012_rejection_immunity: DeGaetano_2012_rejection_immunity.html
   articles/deHoogd_2017_morphine: deHoogd_2017_morphine.html
+  articles/Deichmann_2025_tozinameran: Deichmann_2025_tozinameran.html
   articles/deJager_2020_factorviii: deJager_2020_factorviii.html
   articles/deJager_2025_meropenem_rrtb_eba: deJager_2025_meropenem_rrtb_eba.html
   articles/deJong_2023_cisplatin: deJong_2023_cisplatin.html
@@ -1062,6 +1109,7 @@ articles:
   articles/Delobel_2023_temozolomide: Delobel_2023_temozolomide.html
   articles/Delor_2013_alzheimer: Delor_2013_alzheimer.html
   articles/DeLuca_2021_extracellularVesicles: DeLuca_2021_extracellularVesicles.html
+  articles/deMeloOliveira_2026_hif_signaling_qsp: deMeloOliveira_2026_hif_signaling_qsp.html
   articles/Demin_2013_celiacDisease: Demin_2013_celiacDisease.html
   articles/Demin_2014_sglt2_inhibitors: Demin_2014_sglt2_inhibitors.html
   articles/Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp: Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp.html
@@ -1095,6 +1143,7 @@ articles:
   articles/Devasia_2021_lu177dotatate: Devasia_2021_lu177dotatate.html
   articles/deVelde_2020_imipenem: deVelde_2020_imipenem.html
   articles/DeVito_2026_bcat_probiotic_qsp: DeVito_2026_bcat_probiotic_qsp.html
+  articles/DeVos_2025_TB_mbl: DeVos_2025_TB_mbl.html
   articles/deVries_2025_durvalumab: deVries_2025_durvalumab.html
   articles/deVriesSchultink_2018_cardiotoxicity: deVriesSchultink_2018_cardiotoxicity.html
   articles/deVriesSchultink_2018_zenocutuzumab: deVriesSchultink_2018_zenocutuzumab.html
@@ -1124,6 +1173,7 @@ articles:
   articles/Diep_2022_eplontersen: Diep_2022_eplontersen.html
   articles/Diep_2026_donidalorsen: Diep_2026_donidalorsen.html
   articles/Diepstraten_2013_propofol: Diepstraten_2013_propofol.html
+  articles/Diepstraten_2023_nadroparin: Diepstraten_2023_nadroparin.html
   articles/Diez_2024_menbutone: Diez_2024_menbutone.html
   articles/Diezi_2023_ethosuximide: Diezi_2023_ethosuximide.html
   articles/Dimelow_2018_ceftazidime_avibactam_elf: Dimelow_2018_ceftazidime_avibactam_elf.html
@@ -1179,6 +1229,7 @@ articles:
   articles/Dorlo_2008_miltefosine: Dorlo_2008_miltefosine.html
   articles/Dorlo_2017_miltefosine: Dorlo_2017_miltefosine.html
   articles/Dorofaeff_2026_piperacillin_tazobactam: Dorofaeff_2026_piperacillin_tazobactam.html
+  articles/Dosne_2022_daratumumab: Dosne_2022_daratumumab.html
   articles/Dosne_2022_erdafitinib: Dosne_2022_erdafitinib.html
   articles/Dowling_2008_naloxone: Dowling_2008_naloxone.html
   articles/Downes_2020_vancomycin: Downes_2020_vancomycin.html
@@ -1205,6 +1256,7 @@ articles:
   articles/Dudkowski_2017_alogliptin: Dudkowski_2017_alogliptin.html
   articles/Duffull_2025_tmdd_model_instability: Duffull_2025_tmdd_model_instability.html
   articles/Duflot_2022_morphine: Duflot_2022_morphine.html
+  articles/Duke_2021_cmv_dynamics: Duke_2021_cmv_dynamics.html
   articles/Duke_2024_cefazolin: Duke_2024_cefazolin.html
   articles/Dumas_2026_immunoglobulin: Dumas_2026_immunoglobulin.html
   articles/Dumond_2017_tenofovir_emtricitabine: Dumond_2017_tenofovir_emtricitabine.html
@@ -1221,10 +1273,12 @@ articles:
   articles/Durairaj_2018_palbociclib_QTc: Durairaj_2018_palbociclib_QTc.html
   articles/Duthaler_2021_ivermectin_mosquito: Duthaler_2021_ivermectin_mosquito.html
   articles/Duvnjak_2026_vedolizumab: Duvnjak_2026_vedolizumab.html
+  articles/Duwal_2015_hiv_art: Duwal_2015_hiv_art.html
   articles/Duwal_2018_dolutegravir: Duwal_2018_dolutegravir.html
   articles/Duwal_2019_efavirenz: Duwal_2019_efavirenz.html
   articles/Dvorackova_2023_posaconazole: Dvorackova_2023_posaconazole.html
   articles/Dvorackova_2026_valganciclovir: Dvorackova_2026_valganciclovir.html
+  articles/Dvorak_2025_melphalan: Dvorak_2025_melphalan.html
   articles/Eales_2021_meropenem_ceftazidime_ceftriaxone_hfim: Eales_2021_meropenem_ceftazidime_ceftriaxone_hfim.html
   articles/Easterling_2018_magnesium_sulfate: Easterling_2018_magnesium_sulfate.html
   articles/Eaton_2022_dabigatran: Eaton_2022_dabigatran.html
@@ -1246,6 +1300,7 @@ articles:
   articles/Eichler_2023_cannabidiol_horse: Eichler_2023_cannabidiol_horse.html
   articles/Eigenmann_2017_erlotinib_gefitinib_mouse: Eigenmann_2017_erlotinib_gefitinib_mouse.html
   articles/Eigenmann_2021_cibisatamab_ceacam5tcb_mouse_pbpk: Eigenmann_2021_cibisatamab_ceacam5tcb_mouse_pbpk.html
+  articles/Eikenberry_2010_prostate_qsp: Eikenberry_2010_prostate_qsp.html
   articles/Eissing_2021_aflibercept_brolucizumab_ranibizumab: Eissing_2021_aflibercept_brolucizumab_ranibizumab.html
   articles/Eissing_2024_finerenone: Eissing_2024_finerenone.html
   articles/Eissing_2027_finerenone: Eissing_2027_finerenone.html
@@ -1270,6 +1325,7 @@ articles:
   articles/ElHassani_2026_ciprofloxacin: ElHassani_2026_ciprofloxacin.html
   articles/Elhefnawy_2023_recurrent_ischemic_stroke_diabetes: Elhefnawy_2023_recurrent_ischemic_stroke_diabetes.html
   articles/Elhefnawy_2023_recurrent_ischemic_stroke: Elhefnawy_2023_recurrent_ischemic_stroke.html
+  articles/Elhence_2022_isavuconazole: Elhence_2022_isavuconazole.html
   articles/ElHewaity_2014_cefquinome: ElHewaity_2014_cefquinome.html
   articles/Elias_2025_glimepiride_pbpk: Elias_2025_glimepiride_pbpk.html
   articles/Elishmereni_2011_il21: Elishmereni_2011_il21.html
@@ -1284,7 +1340,9 @@ articles:
   articles/Else_2024_tenofovir_dolutegravir: Else_2024_tenofovir_dolutegravir.html
   articles/ElTahtawy_2008_ivermectin: ElTahtawy_2008_ivermectin.html
   articles/Emoto_2016_sirolimus: Emoto_2016_sirolimus.html
+  articles/Encinas_2021_bilastine: Encinas_2021_bilastine.html
   articles/Engbers_2020_ibuprofen: Engbers_2020_ibuprofen.html
+  articles/Engbers_2021_caffeine: Engbers_2021_caffeine.html
   articles/Engel_2026_cabotegravir_medroxyprogesterone_mouse: Engel_2026_cabotegravir_medroxyprogesterone_mouse.html
   articles/Erameh_2026_lassa_fever: Erameh_2026_lassa_fever.html
   articles/Ernest_2022_bamlanivimab_etesevimab: Ernest_2022_bamlanivimab_etesevimab.html
@@ -1302,8 +1360,10 @@ articles:
   articles/Eydelman_2026_cannabidiol: Eydelman_2026_cannabidiol.html
   articles/Eyler_2014_ertapenem: Eyler_2014_ertapenem.html
   articles/Ezuruike_2018_ethinylestradiol: Ezuruike_2018_ethinylestradiol.html
+  articles/Ezzafzafi_2026_ceftriaxone: Ezzafzafi_2026_ceftriaxone.html
   articles/Ezzati_2014_dexmedetomidine_piglet: Ezzati_2014_dexmedetomidine_piglet.html
   articles/Facius_2018_roflumilast: Facius_2018_roflumilast.html
+  articles/Facius_2019_asparagus: Facius_2019_asparagus.html
   articles/Fadini_2026_semaglutide: Fadini_2026_semaglutide.html
   articles/Faelens_2021_infliximab: Faelens_2021_infliximab.html
   articles/Faelens_2022_tacrolimus: Faelens_2022_tacrolimus.html
@@ -1327,6 +1387,7 @@ articles:
   articles/Faraj_2022_marzeptacogAlfa: Faraj_2022_marzeptacogAlfa.html
   articles/Faraj_2023_dalcinonacogAlfa: Faraj_2023_dalcinonacogAlfa.html
   articles/Farinre_2025_siv_viralDecay_monkey: Farinre_2025_siv_viralDecay_monkey.html
+  articles/Farkas_2022_vancomycin: Farkas_2022_vancomycin.html
   articles/Farrell_2012_farletuzumab: Farrell_2012_farletuzumab.html
   articles/Farrell_2013_conestatAlfa: Farrell_2013_conestatAlfa.html
   articles/Farrell_2014_eltrombopag: Farrell_2014_eltrombopag.html
@@ -1346,13 +1407,16 @@ articles:
   articles/FDA_1996_olanzapine: FDA_1996_olanzapine.html
   articles/FDA_1996_remifentanil: FDA_1996_remifentanil.html
   articles/FDA_1996_ropivacaine_bupivacaine: FDA_1996_ropivacaine_bupivacaine.html
+  articles/FDA_1996_zileuton: FDA_1996_zileuton.html
   articles/FDA_2000_sumatriptan: FDA_2000_sumatriptan.html
   articles/FDA_2001_sodiumFerricGluconate: FDA_2001_sodiumFerricGluconate.html
   articles/FDA_2002_estradiol: FDA_2002_estradiol.html
   articles/FDA_2003_fentanyl: FDA_2003_fentanyl.html
+  articles/FDA_2003_omalizumab: FDA_2003_omalizumab.html
   articles/FDA_2004_clofarabine: FDA_2004_clofarabine.html
   articles/FDA_2004_irinotecan: FDA_2004_irinotecan.html
   articles/FDA_2004_leflunomide: FDA_2004_leflunomide.html
+  articles/FDA_2004_tolterodine: FDA_2004_tolterodine.html
   articles/FDA_2005_levetiracetam: FDA_2005_levetiracetam.html
   articles/FDA_2006_celecoxib: FDA_2006_celecoxib.html
   articles/FDA_2006_modafinil: FDA_2006_modafinil.html
@@ -1366,34 +1430,45 @@ articles:
   articles/FDA_2007_valsartan: FDA_2007_valsartan.html
   articles/FDA_2008_anastrozole: FDA_2008_anastrozole.html
   articles/FDA_2008_argatroban: FDA_2008_argatroban.html
+  articles/FDA_2008_ciclesonide: FDA_2008_ciclesonide.html
   articles/FDA_2008_eplerenone: FDA_2008_eplerenone.html
   articles/FDA_2008_levetiracetam: FDA_2008_levetiracetam.html
   articles/FDA_2008_pemetrexed_cisplatin: FDA_2008_pemetrexed_cisplatin.html
   articles/FDA_2008_rocuronium: FDA_2008_rocuronium.html
   articles/FDA_2008_tipranavir: FDA_2008_tipranavir.html
   articles/FDA_2008_triamcinoloneAcetonide: FDA_2008_triamcinoloneAcetonide.html
+  articles/FDA_2009_certolizumabPegol: FDA_2009_certolizumabPegol.html
   articles/FDA_2009_esomeprazole: FDA_2009_esomeprazole.html
   articles/FDA_2009_gadobenate: FDA_2009_gadobenate.html
   articles/FDA_2009_guanfacine: FDA_2009_guanfacine.html
+  articles/FDA_2009_lamotrigine: FDA_2009_lamotrigine.html
   articles/FDA_2009_olanzapine: FDA_2009_olanzapine.html
   articles/FDA_2009_olopatadine: FDA_2009_olopatadine.html
   articles/FDA_2009_zidovudine: FDA_2009_zidovudine.html
   articles/FDA_2009_ziprasidone: FDA_2009_ziprasidone.html
   articles/FDA_2010_alfuzosin: FDA_2010_alfuzosin.html
   articles/FDA_2010_fulvestrant: FDA_2010_fulvestrant.html
+  articles/FDA_2010_olmesartan: FDA_2010_olmesartan.html
   articles/FDA_2011_darunavir: FDA_2011_darunavir.html
+  articles/FDA_2011_denosumab: FDA_2011_denosumab.html
   articles/FDA_2011_eculizumab: FDA_2011_eculizumab.html
+  articles/FDA_2011_esomeprazole: FDA_2011_esomeprazole.html
   articles/FDA_2011_ixabepilone: FDA_2011_ixabepilone.html
+  articles/FDA_2011_ruxolitinib: FDA_2011_ruxolitinib.html
   articles/FDA_2012_bendamustine: FDA_2012_bendamustine.html
+  articles/FDA_2012_duloxetine: FDA_2012_duloxetine.html
   articles/FDA_2012_eszopiclone: FDA_2012_eszopiclone.html
   articles/FDA_2012_etravirine: FDA_2012_etravirine.html
   articles/FDA_2012_fosamprenavir: FDA_2012_fosamprenavir.html
   articles/FDA_2012_perampanel: FDA_2012_perampanel.html
+  articles/FDA_2012_rotigotine: FDA_2012_rotigotine.html
   articles/FDA_2012_saquinavir: FDA_2012_saquinavir.html
   articles/FDA_2012_temsirolimus: FDA_2012_temsirolimus.html
+  articles/FDA_2013_golimumab: FDA_2013_golimumab.html
   articles/FDA_2013_rabeprazole: FDA_2013_rabeprazole.html
   articles/FDA_2013_ustekinumab: FDA_2013_ustekinumab.html
   articles/FDA_2013_vigabatrin: FDA_2013_vigabatrin.html
+  articles/FDA_2014_entecavir: FDA_2014_entecavir.html
   articles/FDA_2014_esomeprazole: FDA_2014_esomeprazole.html
   articles/FDA_2014_gadobutrol: FDA_2014_gadobutrol.html
   articles/FDA_2014_levetiracetam: FDA_2014_levetiracetam.html
@@ -1405,12 +1480,16 @@ articles:
   articles/FDA_2015_insulinDegludec: FDA_2015_insulinDegludec.html
   articles/FDA_2015_mepolizumab: FDA_2015_mepolizumab.html
   articles/FDA_2015_oxycodone: FDA_2015_oxycodone.html
+  articles/FDA_2015_rufinamide: FDA_2015_rufinamide.html
+  articles/FDA_2016_blinatumomab: FDA_2016_blinatumomab.html
   articles/FDA_2016_omeprazole: FDA_2016_omeprazole.html
   articles/FDA_2016_paricalcitol: FDA_2016_paricalcitol.html
+  articles/FDA_2016_reslizumab: FDA_2016_reslizumab.html
   articles/FDA_2016_secukinumab: FDA_2016_secukinumab.html
   articles/FDA_2017_abatacept: FDA_2017_abatacept.html
   articles/FDA_2017_amphetamine: FDA_2017_amphetamine.html
   articles/FDA_2017_buprenorphine: FDA_2017_buprenorphine.html
+  articles/FDA_2017_cinacalcet: FDA_2017_cinacalcet.html
   articles/FDA_2017_daptomycin: FDA_2017_daptomycin.html
   articles/FDA_2017_eslicarbazepine: FDA_2017_eslicarbazepine.html
   articles/FDA_2017_fosphenytoin: FDA_2017_fosphenytoin.html
@@ -1423,14 +1502,20 @@ articles:
   articles/FDA_2018_desvenlafaxine: FDA_2018_desvenlafaxine.html
   articles/FDA_2018_etravirine: FDA_2018_etravirine.html
   articles/FDA_2018_fosaprepitant: FDA_2018_fosaprepitant.html
+  articles/FDA_2018_nilotinib: FDA_2018_nilotinib.html
+  articles/FDA_2018_nivolumab: FDA_2018_nivolumab.html
+  articles/FDA_2018_sarecycline: FDA_2018_sarecycline.html
   articles/FDA_2018_sargramostim: FDA_2018_sargramostim.html
+  articles/FDA_2019_entrectinib: FDA_2019_entrectinib.html
   articles/FDA_2019_glecaprevir_pibrentasvir: FDA_2019_glecaprevir_pibrentasvir.html
+  articles/FDA_2019_ivabradine: FDA_2019_ivabradine.html
   articles/FDA_2019_lamotrigine: FDA_2019_lamotrigine.html
   articles/FDA_2019_liraglutide: FDA_2019_liraglutide.html
   articles/FDA_2019_teduglutide: FDA_2019_teduglutide.html
   articles/FDA_2020_ofatumumab: FDA_2020_ofatumumab.html
   articles/FDA_2020_venetoclax: FDA_2020_venetoclax.html
   articles/FDA_2021_avapritinib: FDA_2021_avapritinib.html
+  articles/FDA_2021_ozanimod: FDA_2021_ozanimod.html
   articles/FDA_2021_rilonacept: FDA_2021_rilonacept.html
   articles/FDA_2022_dupilumab: FDA_2022_dupilumab.html
   articles/FDA_2022_methylphenidate: FDA_2022_methylphenidate.html
@@ -1445,10 +1530,12 @@ articles:
   articles/Fediuk_2021_ertugliflozin: Fediuk_2021_ertugliflozin.html
   articles/Fediuk_2021_varenicline: Fediuk_2021_varenicline.html
   articles/Fediuk_2021b_ertugliflozin_ethnicity: Fediuk_2021b_ertugliflozin_ethnicity.html
+  articles/Feeney_2016_flutriciclamide: Feeney_2016_flutriciclamide.html
   articles/FehlingKaschek_2019_trastuzumab_skbr3: FehlingKaschek_2019_trastuzumab_skbr3.html
   articles/Feillet_2008_sapropterin: Feillet_2008_sapropterin.html
   articles/Feldmuller_2025_zabedosertib: Feldmuller_2025_zabedosertib.html
   articles/FeleParanj_2024_lu177psma_pbpk: FeleParanj_2024_lu177psma_pbpk.html
+  articles/Felices_2025_pyronaridine_piperaquine: Felices_2025_pyronaridine_piperaquine.html
   articles/Felix_2025_enrofloxacin_chicken: Felix_2025_enrofloxacin_chicken.html
   articles/FelixGarza_2017_psoriasis_bluelight_qsp: FelixGarza_2017_psoriasis_bluelight_qsp.html
   articles/Felmlee_2010_ghb_rat: Felmlee_2010_ghb_rat.html
@@ -1472,6 +1559,7 @@ articles:
   articles/Ferro_2025_ceftaroline: Ferro_2025_ceftaroline.html
   articles/Ferron_2013_cabazitaxel: Ferron_2013_cabazitaxel.html
   articles/Fiandaca_2025_mRNABiTE: Fiandaca_2025_mRNABiTE.html
+  articles/Fiandaca_2026_trail_qsp: Fiandaca_2026_trail_qsp.html
   articles/Fidler_2018_olopatadine: Fidler_2018_olopatadine.html
   articles/Fidler_2020_ranibizumab: Fidler_2020_ranibizumab.html
   articles/FiedlerKelly_2019_fremanezumab: FiedlerKelly_2019_fremanezumab.html
@@ -1517,6 +1605,7 @@ articles:
   articles/Franken_2017_midazolam: Franken_2017_midazolam.html
   articles/Franken_2022_tacrolimus: Franken_2022_tacrolimus.html
   articles/Franken_2026_guanabenz: Franken_2026_guanabenz.html
+  articles/Franz_2018_everolimus: Franz_2018_everolimus.html
   articles/Franzese_2022_ceftazidime_avibactam: Franzese_2022_ceftazidime_avibactam.html
   articles/Franzese_2026_pdl1_nsclc_mbma: Franzese_2026_pdl1_nsclc_mbma.html
   articles/Fratoni_2023_funobactam_mouse: Fratoni_2023_funobactam_mouse.html
@@ -1550,6 +1639,7 @@ articles:
   articles/Fuhr_2020_dabigatran: Fuhr_2020_dabigatran.html
   articles/Fuhr_2022_felodipine: Fuhr_2022_felodipine.html
   articles/Fujita_2026_influenza: Fujita_2026_influenza.html
+  articles/Fujiya_2025_tozinameran: Fujiya_2025_tozinameran.html
   articles/Fukae_2024_valemetostat_exposure_response: Fukae_2024_valemetostat_exposure_response.html
   articles/Fukae_2024_valemetostat: Fukae_2024_valemetostat.html
   articles/Fukamatsu_2026_warfarin_diphacinone_qsp: Fukamatsu_2026_warfarin_diphacinone_qsp.html
@@ -1563,7 +1653,9 @@ articles:
   articles/Gadkar_2022_pi3kiColitis_qsp: Gadkar_2022_pi3kiColitis_qsp.html
   articles/Gafar_2026_rifampicin: Gafar_2026_rifampicin.html
   articles/Gaffney_2026_niraparib: Gaffney_2026_niraparib.html
+  articles/Gal_2020_AP30663_QTc: Gal_2020_AP30663_QTc.html
   articles/Gal_2025_cabamiquine_ganaplacide_invitro: Gal_2025_cabamiquine_ganaplacide_invitro.html
+  articles/Gale_2018_virus_infection_doseresponse: Gale_2018_virus_infection_doseresponse.html
   articles/Galeotti_2021_deferasirox: Galeotti_2021_deferasirox.html
   articles/Galileya_2023_pediatric_tb_drugs: Galileya_2023_pediatric_tb_drugs.html
   articles/Galimberti_2024_ponatinib: Galimberti_2024_ponatinib.html
@@ -1588,12 +1680,16 @@ articles:
   articles/Gao_2022_eprinomectin: Gao_2022_eprinomectin.html
   articles/Gao_2023_immunoglobulin_rat: Gao_2023_immunoglobulin_rat.html
   articles/Gao_2025_cefquinome: Gao_2025_cefquinome.html
+  articles/Gao_2025_sepiapterin_QTcF: Gao_2025_sepiapterin_QTcF.html
   articles/Gao_2026_hydromorphone: Gao_2026_hydromorphone.html
   articles/Gao_2026_trastuzumabRezetecan: Gao_2026_trastuzumabRezetecan.html
   articles/Gaohua_2012_pregnancy_pbpk: Gaohua_2012_pregnancy_pbpk.html
   articles/Gaohua_2015_lung_pbpk: Gaohua_2015_lung_pbpk.html
   articles/Gaohua_2023_permeabilityLimited_pbpk: Gaohua_2023_permeabilityLimited_pbpk.html
+  articles/Garcia_2018_benzalkonium: Garcia_2018_benzalkonium.html
   articles/Garcia_2025_garadacimab: Garcia_2025_garadacimab.html
+  articles/GarciaCremades_2022_hiv_infection_risk: GarciaCremades_2022_hiv_infection_risk.html
+  articles/GarciaGarcia_2016_interferons: GarciaGarcia_2016_interferons.html
   articles/GarciaHervalejo_2026_teicoplanin: GarciaHervalejo_2026_teicoplanin.html
   articles/GarciaMartinez_2022_daptomycin: GarciaMartinez_2022_daptomycin.html
   articles/GarciaPrats_2019_linezolid: GarciaPrats_2019_linezolid.html
@@ -1620,8 +1716,10 @@ articles:
   articles/Gastonguay_2005_efaproxiral: Gastonguay_2005_efaproxiral.html
   articles/Gatault_2015_eculizumab: Gatault_2015_eculizumab.html
   articles/Gatti_1996_dapsone: Gatti_1996_dapsone.html
+  articles/Gauderat_2017_bisphenolA: Gauderat_2017_bisphenolA.html
   articles/Gaurav_2026_favezelimab: Gaurav_2026_favezelimab.html
   articles/Gausi_2021_isoniazid_efavirenz: Gausi_2021_isoniazid_efavirenz.html
+  articles/GautierVeyret_2026_voriconazole: GautierVeyret_2026_voriconazole.html
   articles/Gavina_2026_oralContraceptive_qsp: Gavina_2026_oralContraceptive_qsp.html
   articles/GawronskaSzklarz_2012_pantoprazole: GawronskaSzklarz_2012_pantoprazole.html
   articles/Gayrard_2021_environmental_contaminants_rabbit: Gayrard_2021_environmental_contaminants_rabbit.html
@@ -1635,13 +1733,16 @@ articles:
   articles/Geldof_2008_fluvoxamine_sert_occupancy: Geldof_2008_fluvoxamine_sert_occupancy.html
   articles/Gengiah_2012_efavirenz: Gengiah_2012_efavirenz.html
   articles/Georges_2009_ceftazidime: Georges_2009_ceftazidime.html
+  articles/Georgiou_2017_gadoxetate: Georgiou_2017_gadoxetate.html
   articles/Georgiou_2026_cefepime_taniborbactam_mouse: Georgiou_2026_cefepime_taniborbactam_mouse.html
+  articles/Gerhart_2026_nirmatrelvir: Gerhart_2026_nirmatrelvir.html
   articles/Germovsek_2016_gentamicin: Germovsek_2016_gentamicin.html
   articles/Germovsek_2018_meropenem: Germovsek_2018_meropenem.html
   articles/Germovsek_2019_vancomycin: Germovsek_2019_vancomycin.html
   articles/Gevertz_2025_teclistamab: Gevertz_2025_teclistamab.html
   articles/Gevertz_2025_vemurafenib: Gevertz_2025_vemurafenib.html
   articles/Gewitz_2021_tb_ttp: Gewitz_2021_tb_ttp.html
+  articles/Ghaffari_2019_tretinoin_qsp: Ghaffari_2019_tretinoin_qsp.html
   articles/Ghomlaghi_2021_pi3k_mtor_qsp: Ghomlaghi_2021_pi3k_mtor_qsp.html
   articles/Ghoneim_2021_gentamicin: Ghoneim_2021_gentamicin.html
   articles/Ghosh_2021_covid19_qsp: Ghosh_2021_covid19_qsp.html
@@ -1655,6 +1756,7 @@ articles:
   articles/Gibiansky_2010_mab_two_target_tmdd: Gibiansky_2010_mab_two_target_tmdd.html
   articles/Gibiansky_2014_obinutuzumab: Gibiansky_2014_obinutuzumab.html
   articles/Gibiansky_2019_obinutuzumab: Gibiansky_2019_obinutuzumab.html
+  articles/Gibiansky_2021_igg_turnover_qsp: Gibiansky_2021_igg_turnover_qsp.html
   articles/Gibiansky_2021_ocrelizumab: Gibiansky_2021_ocrelizumab.html
   articles/Gibiansky_2021_rituximab: Gibiansky_2021_rituximab.html
   articles/Gibiansky_2022_tisotumab: Gibiansky_2022_tisotumab.html
@@ -1674,7 +1776,9 @@ articles:
   articles/Glauche_2018_imatinib_dasatinib: Glauche_2018_imatinib_dasatinib.html
   articles/Glazar_2025_glioma_tgi: Glazar_2025_glioma_tgi.html
   articles/Glerum_2018_gabapentin: Glerum_2018_gabapentin.html
+  articles/Gnanasekaran_2011_p2x3_mouse_qsp: Gnanasekaran_2011_p2x3_mouse_qsp.html
   articles/Goddard_1985_mitozolomide_mouse: Goddard_1985_mitozolomide_mouse.html
+  articles/Godfrey_2014_hdl: Godfrey_2014_hdl.html
   articles/Goel_2016_Sonidegib: Goel_2016_Sonidegib.html
   articles/Goetz_2024_belvarafenib_cobimetinib_melanoma: Goetz_2024_belvarafenib_cobimetinib_melanoma.html
   articles/Goeyvaerts_2026_canagliflozin: Goeyvaerts_2026_canagliflozin.html
@@ -1697,6 +1801,7 @@ articles:
   articles/GonzalezAlvarez_2024_valsartan: GonzalezAlvarez_2024_valsartan.html
   articles/GonzalezSales_2015_testosterone: GonzalezSales_2015_testosterone.html
   articles/GonzalezSales_2024_imetelstat: GonzalezSales_2024_imetelstat.html
+  articles/Good_2023_dimethyltryptamine: Good_2023_dimethyltryptamine.html
   articles/Gordon_1998_chloroform: Gordon_1998_chloroform.html
   articles/Gordon_2021_zunsemetinib: Gordon_2021_zunsemetinib.html
   articles/Goryanin_2026_semaglutide_aging_qsp: Goryanin_2026_semaglutide_aging_qsp.html
@@ -1720,6 +1825,7 @@ articles:
   articles/Goyal_2022_eCD4Ig_shiv_remission: Goyal_2022_eCD4Ig_shiv_remission.html
   articles/Goyal_2022_remdesivir_monkey_qsp: Goyal_2022_remdesivir_monkey_qsp.html
   articles/Goyal_2022_vancomycin: Goyal_2022_vancomycin.html
+  articles/Grabnar_2022_fentanyl: Grabnar_2022_fentanyl.html
   articles/Gracia_2025_cr51edta_tc99mdtpa: Gracia_2025_cr51edta_tc99mdtpa.html
   articles/Grafeneder_2024_clopidogrel: Grafeneder_2024_clopidogrel.html
   articles/Granda_2024_kidney_pbpk: Granda_2024_kidney_pbpk.html
@@ -1732,12 +1838,14 @@ articles:
   articles/Greenberg_2017_dexmedetomidine: Greenberg_2017_dexmedetomidine.html
   articles/Greene_2019_tumor_resistance_qsp: Greene_2019_tumor_resistance_qsp.html
   articles/Greene_2020_ketoprofen: Greene_2020_ketoprofen.html
+  articles/Gregoire_2026_amikacin: Gregoire_2026_amikacin.html
   articles/Grensemann_2020_meropenem: Grensemann_2020_meropenem.html
   articles/Greppmair_2026_piperacillin: Greppmair_2026_piperacillin.html
   articles/Grevel_2019_sorafenib: Grevel_2019_sorafenib.html
   articles/Grimm_2023: Grimm_2023.html
   articles/Grimsley_1999_vancomycin: Grimsley_1999_vancomycin.html
   articles/Grisic_2020_cetuximab: Grisic_2020_cetuximab.html
+  articles/Grisic_2022_avelumab: Grisic_2022_avelumab.html
   articles/Grit_2022_acyclovir: Grit_2022_acyclovir.html
   articles/Groen_1995_carboplatin: Groen_1995_carboplatin.html
   articles/Groenendaal_2007_morphine_brain_rat: Groenendaal_2007_morphine_brain_rat.html
@@ -1801,8 +1909,10 @@ articles:
   articles/Gwee_2020_ivermectin: Gwee_2020_ivermectin.html
   articles/Hadigol_2026_talazoparib_enzalutamide: Hadigol_2026_talazoparib_enzalutamide.html
   articles/Hadjibabaie_2011_busulfan: Hadjibabaie_2011_busulfan.html
+  articles/Hadjichrysanthou_2016_influenza_tv: Hadjichrysanthou_2016_influenza_tv.html
   articles/Hadjigeorgiou_2026_abscopal_mouse_qsp: Hadjigeorgiou_2026_abscopal_mouse_qsp.html
   articles/Hagemann_2022_leap2: Hagemann_2022_leap2.html
+  articles/Haghnegahdar_2019_xenon_pbpk: Haghnegahdar_2019_xenon_pbpk.html
   articles/Hahn_2016_ringerAcetate: Hahn_2016_ringerAcetate.html
   articles/Hahn_2019_sufentanil: Hahn_2019_sufentanil.html
   articles/Hahn_2020_ringerLactate: Hahn_2020_ringerLactate.html
@@ -1886,6 +1996,7 @@ articles:
   articles/Harwood_2025_tobramycin: Harwood_2025_tobramycin.html
   articles/Hasegawa_2018_denosumab_bone_scale_reduction: Hasegawa_2018_denosumab_bone_scale_reduction.html
   articles/Hashimoto_1994_zonisamide: Hashimoto_1994_zonisamide.html
+  articles/Hass_2017_reelin_signaling_qsp: Hass_2017_reelin_signaling_qsp.html
   articles/Hassan_2011_azithromycin: Hassan_2011_azithromycin.html
   articles/Hassan_2020_meropenem: Hassan_2020_meropenem.html
   articles/Hassouneh_2024_dasatinib: Hassouneh_2024_dasatinib.html
@@ -1916,10 +2027,12 @@ articles:
   articles/Heathman_2024_efavirenz: Heathman_2024_efavirenz.html
   articles/HeermavanVoss_2024_docetaxel: HeermavanVoss_2024_docetaxel.html
   articles/Heida_2024_mycophenolic_acid: Heida_2024_mycophenolic_acid.html
+  articles/Heida_2026_tacrolimus: Heida_2026_tacrolimus.html
   articles/Heitzmann_2022_daptomycin: Heitzmann_2022_daptomycin.html
   articles/Hekman_2021_oxytetracycline_pbpk: Hekman_2021_oxytetracycline_pbpk.html
   articles/Held_2019_compoundA_rat: Held_2019_compoundA_rat.html
   articles/Held_2019_cortisol_horse: Held_2019_cortisol_horse.html
+  articles/Helfer_2021_ceftaroline: Helfer_2021_ceftaroline.html
   articles/Helfer_2026_pentobarbital: Helfer_2026_pentobarbital.html
   articles/Hellinga_2023_tapentadol: Hellinga_2023_tapentadol.html
   articles/Heming_2011_acetazolamide: Heming_2011_acetazolamide.html
@@ -1928,6 +2041,7 @@ articles:
   articles/Hempel_2003_daunorubicin_liposomal: Hempel_2003_daunorubicin_liposomal.html
   articles/Hemperly_2025_infliximab: Hemperly_2025_infliximab.html
   articles/Hendrickx_2024_arsacs_sara: Hendrickx_2024_arsacs_sara.html
+  articles/Hendriks_2010_p38_mapk_qsp: Hendriks_2010_p38_mapk_qsp.html
   articles/Hendriks_2012_doxorubicin_liposomal: Hendriks_2012_doxorubicin_liposomal.html
   articles/Hendriksen_2013_artesunate: Hendriksen_2013_artesunate.html
   articles/Henin_2009_capecitabine: Henin_2009_capecitabine.html
@@ -1983,6 +2097,7 @@ articles:
   articles/Hoa_2024_rifampicin: Hoa_2024_rifampicin.html
   articles/Hoch_2014_etirinotecanPegol: Hoch_2014_etirinotecanPegol.html
   articles/Hodges_2023_green_tea_catechins: Hodges_2023_green_tea_catechins.html
+  articles/Hodgson_2025_covid19Vaccine: Hodgson_2025_covid19Vaccine.html
   articles/Hodiamont_2017_gentamicin: Hodiamont_2017_gentamicin.html
   articles/Hodiamont_2021_vancomycin: Hodiamont_2021_vancomycin.html
   articles/Hodson_2023_radiotherapy_antipdl1_olaparib_azd0156_mouse: Hodson_2023_radiotherapy_antipdl1_olaparib_azd0156_mouse.html
@@ -2039,6 +2154,7 @@ articles:
   articles/Hosseini_2024_flt3lfc: Hosseini_2024_flt3lfc.html
   articles/Hou_2010_mangiferin: Hou_2010_mangiferin.html
   articles/HourcadePotelleret_2014_trastuzumab: HourcadePotelleret_2014_trastuzumab.html
+  articles/Howard_2018_doxorubicin_chemoresistance: Howard_2018_doxorubicin_chemoresistance.html
   articles/Howden_2025_antisecretory_mbma: Howden_2025_antisecretory_mbma.html
   articles/Hsieh_2025_pyrethroids: Hsieh_2025_pyrethroids.html
   articles/Hsin_2020_digoxin: Hsin_2020_digoxin.html
@@ -2059,12 +2175,14 @@ articles:
   articles/Hu_2026_ceftazidime_avibactam: Hu_2026_ceftazidime_avibactam.html
   articles/Hu_2026_clesrovimab: Hu_2026_clesrovimab.html
   articles/Hu_2026_pemetrexed_osimertinib_mouse_qsp: Hu_2026_pemetrexed_osimertinib_mouse_qsp.html
+  articles/Hu_2026_pfaa_fish_pbtk: Hu_2026_pfaa_fish_pbtk.html
   articles/Hu_2026_utreloxastat: Hu_2026_utreloxastat.html
   articles/Hua_2015_anrukinzumab: Hua_2015_anrukinzumab.html
   articles/Huang_2008_butyrylcholinesterase_pig: Huang_2008_butyrylcholinesterase_pig.html
   articles/Huang_2017_egfr_erk_qsp: Huang_2017_egfr_erk_qsp.html
   articles/Huang_2017_vrc01: Huang_2017_vrc01.html
   articles/Huang_2018_tylosin: Huang_2018_tylosin.html
+  articles/Huang_2018_vrc01_pe: Huang_2018_vrc01_pe.html
   articles/Huang_2019_busulfan: Huang_2019_busulfan.html
   articles/Huang_2019_tilmicosin: Huang_2019_tilmicosin.html
   articles/Huang_2020_tilmicosin: Huang_2020_tilmicosin.html
@@ -2119,6 +2237,7 @@ articles:
   articles/Huynh_2026_VRC07523LS: Huynh_2026_VRC07523LS.html
   articles/HuynhDelerme_2012_ethanol: HuynhDelerme_2012_ethanol.html
   articles/Hwang_2017_GSK3532795: Hwang_2017_GSK3532795.html
+  articles/Hwang_2022_eslicarbazepine: Hwang_2022_eslicarbazepine.html
   articles/Hwang_2022_tremelimumab: Hwang_2022_tremelimumab.html
   articles/Hwang_2023_carvedilol: Hwang_2023_carvedilol.html
   articles/Hwang_2023_monalizumab: Hwang_2023_monalizumab.html
@@ -2189,11 +2308,13 @@ articles:
   articles/Jager_2011_gemtuzumab: Jager_2011_gemtuzumab.html
   articles/Jager_2020_flucloxacillin: Jager_2020_flucloxacillin.html
   articles/Jain_2011_sorafenib: Jain_2011_sorafenib.html
+  articles/Jain_2014_carboplatin_abt737: Jain_2014_carboplatin_abt737.html
   articles/Jaiswal_2025_dordaviprone: Jaiswal_2025_dordaviprone.html
   articles/Jakob_2025_GRM01_monkey: Jakob_2025_GRM01_monkey.html
   articles/Jakobsson_2026_velsecorat: Jakobsson_2026_velsecorat.html
   articles/James_2022_dexmedetomidine: James_2022_dexmedetomidine.html
   articles/James_2025_fepixnebart: James_2025_fepixnebart.html
+  articles/Jamieson_2025_legionella: Jamieson_2025_legionella.html
   articles/Jamois_2019_obinutuzumab: Jamois_2019_obinutuzumab.html
   articles/Jamois_2021_rituximab: Jamois_2021_rituximab.html
   articles/Jamois_2022_rituximab: Jamois_2022_rituximab.html
@@ -2240,6 +2361,7 @@ articles:
   articles/Jeon_2012_C3G: Jeon_2012_C3G.html
   articles/Jeon_2013_interferonAlfa2a: Jeon_2013_interferonAlfa2a.html
   articles/Jeon_2014_piperacillin: Jeon_2014_piperacillin.html
+  articles/Jeon_2016_rocuronium_cisatracurium: Jeon_2016_rocuronium_cisatracurium.html
   articles/Jeon_2025_efineptakin_alfa: Jeon_2025_efineptakin_alfa.html
   articles/Jeon_2026_carboplatin: Jeon_2026_carboplatin.html
   articles/Jeong_2020_tiropramide: Jeong_2020_tiropramide.html
@@ -2312,6 +2434,7 @@ articles:
   articles/Johnson_2024_osimertinib_exposure_response: Johnson_2024_osimertinib_exposure_response.html
   articles/Johnson_2025_levetiracetam: Johnson_2025_levetiracetam.html
   articles/Johnson_2025_osimertinib: Johnson_2025_osimertinib.html
+  articles/Johnston_2014_lumefantrine: Johnston_2014_lumefantrine.html
   articles/Johnston_2019_empagliflozin: Johnston_2019_empagliflozin.html
   articles/Johnston_2021_empagliflozin: Johnston_2021_empagliflozin.html
   articles/Jolling_2019_tanimilast_QTc: Jolling_2019_tanimilast_QTc.html
@@ -2323,6 +2446,7 @@ articles:
   articles/Jones_2019_olaratumab_exposure_response: Jones_2019_olaratumab_exposure_response.html
   articles/Jones_2021_buprenorphine: Jones_2021_buprenorphine.html
   articles/Jones_2021_fremanezumab: Jones_2021_fremanezumab.html
+  articles/Jones_2023_deferoxamine_nanochelator: Jones_2023_deferoxamine_nanochelator.html
   articles/Jonsdottir_2025_diclofenac: Jonsdottir_2025_diclofenac.html
   articles/Jonsson_2005_disufenton: Jonsson_2005_disufenton.html
   articles/Jonsson_2011_ethambutol_ddmore: Jonsson_2011_ethambutol_ddmore.html
@@ -2342,6 +2466,7 @@ articles:
   articles/Juma_2026_lumefantrine: Juma_2026_lumefantrine.html
   articles/Jun_2019_propofol: Jun_2019_propofol.html
   articles/Jun_2020_phenytoin: Jun_2020_phenytoin.html
+  articles/Jun_2021_propofol: Jun_2021_propofol.html
   articles/Jung_2022_donepezil: Jung_2022_donepezil.html
   articles/Jung_2023_fractal_kinetics: Jung_2023_fractal_kinetics.html
   articles/Jung_2024_clopidogrel: Jung_2024_clopidogrel.html
@@ -2353,6 +2478,7 @@ articles:
   articles/Juul_2019_somapacitan: Juul_2019_somapacitan.html
   articles/Kado_2020_benzathine_benzylpenicillin_g: Kado_2020_benzathine_benzylpenicillin_g.html
   articles/Kado_2023_benzathine_benzylpenicillin_g: Kado_2023_benzathine_benzylpenicillin_g.html
+  articles/Kahiya_2026_25desacetylrifampicin_qsp: Kahiya_2026_25desacetylrifampicin_qsp.html
   articles/Kaikousidis_2023_donepezil_mouse: Kaikousidis_2023_donepezil_mouse.html
   articles/Kaikousidis_2024_ropinirole: Kaikousidis_2024_ropinirole.html
   articles/Kakara_2014_statins_LDLC: Kakara_2014_statins_LDLC.html
@@ -2371,6 +2497,7 @@ articles:
   articles/Kandala_2022_covid19Vaccine: Kandala_2022_covid19Vaccine.html
   articles/Kandeel_2021_acepromazine_camel: Kandeel_2021_acepromazine_camel.html
   articles/Kane_2021_fosfomycin: Kane_2021_fosfomycin.html
+  articles/Kane_2022_posaconazole: Kane_2022_posaconazole.html
   articles/Kang_2020_adalimumab: Kang_2020_adalimumab.html
   articles/Kang_2020_cefpirome: Kang_2020_cefpirome.html
   articles/Kang_2020_quizartinib: Kang_2020_quizartinib.html
@@ -2397,6 +2524,8 @@ articles:
   articles/Karanam_2025_lamotrigine: Karanam_2025_lamotrigine.html
   articles/Karatza_2022_bevacizumab: Karatza_2022_bevacizumab.html
   articles/Karelina_2016_asthma_eosinophil_qsp: Karelina_2016_asthma_eosinophil_qsp.html
+  articles/Kareva_2024_checkpointInhibitor: Kareva_2024_checkpointInhibitor.html
+  articles/Kareva_2025_tiragolumab: Kareva_2025_tiragolumab.html
   articles/Karlsson_2009_voriconazole: Karlsson_2009_voriconazole.html
   articles/Karlsson_2010_acute_stroke: Karlsson_2010_acute_stroke.html
   articles/Karlsson_2023_gadoxetate: Karlsson_2023_gadoxetate.html
@@ -2409,6 +2538,7 @@ articles:
   articles/Kassem_2021_candesartan: Kassem_2021_candesartan.html
   articles/Kassir_2014_tacrolimus: Kassir_2014_tacrolimus.html
   articles/Kassir_2022_etrolizumab: Kassir_2022_etrolizumab.html
+  articles/Kassir_2023_alectinib_atezolizumab_tgi_os: Kassir_2023_alectinib_atezolizumab_tgi_os.html
   articles/Kastrissios_2006_apricoxib: Kastrissios_2006_apricoxib.html
   articles/Kastrissios_2012_managlinatDialanetil: Kastrissios_2012_managlinatDialanetil.html
   articles/Kata_2025_ganciclovir: Kata_2025_ganciclovir.html
@@ -2416,6 +2546,7 @@ articles:
   articles/Katip_2016_vancomycin: Katip_2016_vancomycin.html
   articles/Kato_2017_amikacin: Kato_2017_amikacin.html
   articles/Kato_2021_amikacin: Kato_2021_amikacin.html
+  articles/Katona_2023_ibuprofen: Katona_2023_ibuprofen.html
   articles/Katsube_2019_lusutrombopag: Katsube_2019_lusutrombopag.html
   articles/Katz_2015_inert_gas_pbpk: Katz_2015_inert_gas_pbpk.html
   articles/Katz_2024_argon: Katz_2024_argon.html
@@ -2440,8 +2571,10 @@ articles:
   articles/Keizer_2011_E7820: Keizer_2011_E7820.html
   articles/Keizer_2015_indisulam: Keizer_2015_indisulam.html
   articles/Keller_2024_BI836880: Keller_2024_BI836880.html
+  articles/Kelly_2019_doxorubicin_redox_qsp: Kelly_2019_doxorubicin_redox_qsp.html
   articles/Kelman_1984_gentamicin: Kelman_1984_gentamicin.html
   articles/Kemal_2026_nemtabrutinib: Kemal_2026_nemtabrutinib.html
+  articles/Kempsford_2014_vilanterol: Kempsford_2014_vilanterol.html
   articles/Kengo_2024_atazanavir_ritonavir_rifampicin: Kengo_2024_atazanavir_ritonavir_rifampicin.html
   articles/Kengo_2024_clofazimine_ddi: Kengo_2024_clofazimine_ddi.html
   articles/Kengo_2025_atazanavir_ritonavir_rifampicin: Kengo_2025_atazanavir_ritonavir_rifampicin.html
@@ -2463,6 +2596,7 @@ articles:
   articles/KhanAsa_2020_voriconazole: KhanAsa_2020_voriconazole.html
   articles/Khaowroongrueng_2024_sufentanil: Khaowroongrueng_2024_sufentanil.html
   articles/Khatri_2019_risankizumab: Khatri_2019_risankizumab.html
+  articles/Kheifetz_2019_thrombopoiesis: Kheifetz_2019_thrombopoiesis.html
   articles/Khera_2024_dyp688: Khera_2024_dyp688.html
   articles/Khoei_2026_dolutegravir: Khoei_2026_dolutegravir.html
   articles/Khosravan_2016_sunitinib: Khosravan_2016_sunitinib.html
@@ -2476,6 +2610,7 @@ articles:
   articles/Kim_2008_aripiprazole: Kim_2008_aripiprazole.html
   articles/Kim_2010_propofol: Kim_2010_propofol.html
   articles/Kim_2012_clevudine: Kim_2012_clevudine.html
+  articles/Kim_2014_baclofen_rat: Kim_2014_baclofen_rat.html
   articles/Kim_2014_fimasartan: Kim_2014_fimasartan.html
   articles/Kim_2015_paroxetine: Kim_2015_paroxetine.html
   articles/Kim_2015_valsartan: Kim_2015_valsartan.html
@@ -2497,12 +2632,14 @@ articles:
   articles/Kim_2021_YH12852: Kim_2021_YH12852.html
   articles/Kim_2022_baloxavir: Kim_2022_baloxavir.html
   articles/Kim_2022_fexuprazan: Kim_2022_fexuprazan.html
+  articles/Kim_2022_formononetin: Kim_2022_formononetin.html
   articles/Kim_2022_piperacillin_tazobactam: Kim_2022_piperacillin_tazobactam.html
   articles/Kim_2022_remimazolam: Kim_2022_remimazolam.html
   articles/Kim_2022_SCR430_rat_pbpk: Kim_2022_SCR430_rat_pbpk.html
   articles/Kim_2023_camostat: Kim_2023_camostat.html
   articles/Kim_2023_DMD_6MWD_FF: Kim_2023_DMD_6MWD_FF.html
   articles/Kim_2023_levonorgestrel_implantRelease: Kim_2023_levonorgestrel_implantRelease.html
+  articles/Kim_2023_propofol: Kim_2023_propofol.html
   articles/Kim_2023_pyrazinamide: Kim_2023_pyrazinamide.html
   articles/Kim_2024_borofalan: Kim_2024_borofalan.html
   articles/Kim_2024_car_mrna_nanoparticle: Kim_2024_car_mrna_nanoparticle.html
@@ -2516,6 +2653,7 @@ articles:
   articles/Kim_2025_infliximab: Kim_2025_infliximab.html
   articles/Kim_2025_lenalidomide: Kim_2025_lenalidomide.html
   articles/Kim_2026_bevacizumab: Kim_2026_bevacizumab.html
+  articles/Kim_2026_cabamiquine_pyronaridine: Kim_2026_cabamiquine_pyronaridine.html
   articles/Kim_2026_lenacapavir: Kim_2026_lenacapavir.html
   articles/Kim_2026_lenalidomide: Kim_2026_lenalidomide.html
   articles/Kim_2026_midazolam: Kim_2026_midazolam.html
@@ -2530,6 +2668,7 @@ articles:
   articles/Kirwan_2021_vancomycin: Kirwan_2021_vancomycin.html
   articles/Kitabi_2018_efavirenz: Kitabi_2018_efavirenz.html
   articles/Kitagawa_2021_camostat: Kitagawa_2021_camostat.html
+  articles/KittsMorgan_2025_tetrahydrocannabinol_dog: KittsMorgan_2025_tetrahydrocannabinol_dog.html
   articles/Klapproth_2020_spion: Klapproth_2020_spion.html
   articles/Kleiber_2017_clonidine: Kleiber_2017_clonidine.html
   articles/Kleideiter_2017_cebranopadol: Kleideiter_2017_cebranopadol.html
@@ -2548,6 +2687,7 @@ articles:
   articles/Kloos_2021_pegasparaginase: Kloos_2021_pegasparaginase.html
   articles/Kloosterboer_2020_pipamperone: Kloosterboer_2020_pipamperone.html
   articles/Kloosterboer_2021_risperidone: Kloosterboer_2021_risperidone.html
+  articles/Kloosterman_2017_radiation_plaque: Kloosterman_2017_radiation_plaque.html
   articles/KloppSchulze_2020_tamoxifen: KloppSchulze_2020_tamoxifen.html
   articles/KloppSchulze_2022_enpatoran: KloppSchulze_2022_enpatoran.html
   articles/Kloprogge_2013_lumefantrine: Kloprogge_2013_lumefantrine.html
@@ -2595,6 +2735,7 @@ articles:
   articles/Komenkul_2026_tacrolimus: Komenkul_2026_tacrolimus.html
   articles/Kong_2020_vonoprazan_pbpk: Kong_2020_vonoprazan_pbpk.html
   articles/Kong_2022_colistin_ibg: Kong_2022_colistin_ibg.html
+  articles/Kong_2022_piperacillin: Kong_2022_piperacillin.html
   articles/Kong_2025_microdose_cocktail_esrd: Kong_2025_microdose_cocktail_esrd.html
   articles/Kong_2025_piperacillin_tazobactam: Kong_2025_piperacillin_tazobactam.html
   articles/Kong_2025_sudapyridine: Kong_2025_sudapyridine.html
@@ -2629,6 +2770,7 @@ articles:
   articles/Kovalenko_2021_dupilumab: Kovalenko_2021_dupilumab.html
   articles/Kovalenko_2025_alirocumab: Kovalenko_2025_alirocumab.html
   articles/Kovanda_2017_isavuconazole: Kovanda_2017_isavuconazole.html
+  articles/Kovanda_2017b_isavuconazole: Kovanda_2017b_isavuconazole.html
   articles/Kovanda_2018_micafungin: Kovanda_2018_micafungin.html
   articles/Kovanda_2019_isavuconazole_rabbit: Kovanda_2019_isavuconazole_rabbit.html
   articles/Kovar_2020_buprenorphine: Kovar_2020_buprenorphine.html
@@ -2652,15 +2794,18 @@ articles:
   articles/Krippendorff_2012_zalutumumab_cyno: Krippendorff_2012_zalutumumab_cyno.html
   articles/Krishna_2011_anacetrapib: Krishna_2011_anacetrapib.html
   articles/Krishna_2018_donepezil_rat: Krishna_2018_donepezil_rat.html
+  articles/Krishnan_2011_ribavirin_anemia: Krishnan_2011_ribavirin_anemia.html
   articles/Krishnan_2021_docetaxel_multistate: Krishnan_2021_docetaxel_multistate.html
   articles/Krishnan_2021_docetaxel: Krishnan_2021_docetaxel.html
   articles/Krishnatry_2021_molibresib: Krishnatry_2021_molibresib.html
   articles/Krishnatry_2022_molibresib_adverse_events: Krishnatry_2022_molibresib_adverse_events.html
   articles/Kristensen_2022_titration_paradox: Kristensen_2022_titration_paradox.html
+  articles/Kroemer_2022_ceftazidime_fosfomycin: Kroemer_2022_ceftazidime_fosfomycin.html
   articles/Kroemer_2024_ceftazidime_avibactam_fosfomycin: Kroemer_2024_ceftazidime_avibactam_fosfomycin.html
   articles/Krohmer_2025_atorvastatin: Krohmer_2025_atorvastatin.html
   articles/Kroustali_2026_fluconazole_gmellonella: Kroustali_2026_fluconazole_gmellonella.html
   articles/Kruizinga_2022_clonazepam: Kruizinga_2022_clonazepam.html
+  articles/Krupinsky_2025_Mtb_lymphnode_qsp: Krupinsky_2025_Mtb_lymphnode_qsp.html
   articles/Krzyzanski_2017_polymyxinB: Krzyzanski_2017_polymyxinB.html
   articles/Krzyzanski_2021_corticosteroids_biomarkers: Krzyzanski_2021_corticosteroids_biomarkers.html
   articles/Krzyzanski_2021_corticosteroids: Krzyzanski_2021_corticosteroids.html
@@ -2681,6 +2826,7 @@ articles:
   articles/Kuiper_2020_fosfomycin: Kuiper_2020_fosfomycin.html
   articles/Kumar_2024_mAb_popPBPK: Kumar_2024_mAb_popPBPK.html
   articles/Kumar_2025_upifitamabRilsodotin: Kumar_2025_upifitamabRilsodotin.html
+  articles/Kumar_2026_bilirubin_qsp: Kumar_2026_bilirubin_qsp.html
   articles/Kumar_2026_csx1004: Kumar_2026_csx1004.html
   articles/Kumpulainen_2010_flurbiprofen: Kumpulainen_2010_flurbiprofen.html
   articles/Kumta_2025_piperacillin_tazobactam: Kumta_2025_piperacillin_tazobactam.html
@@ -2688,6 +2834,7 @@ articles:
   articles/Kunisawa_2014_olprinone: Kunisawa_2014_olprinone.html
   articles/Kunisawa_2015_landiolol: Kunisawa_2015_landiolol.html
   articles/Kunz_2025_NG004: Kunz_2025_NG004.html
+  articles/Kurian_2026_fentanyl: Kurian_2026_fentanyl.html
   articles/Kurita_2022_remimazolam_swine: Kurita_2022_remimazolam_swine.html
   articles/Kuroda_2021_cephalothin_cefazolin_horse: Kuroda_2021_cephalothin_cefazolin_horse.html
   articles/Kuroda_2022_flunixin_horse: Kuroda_2022_flunixin_horse.html
@@ -2700,6 +2847,7 @@ articles:
   articles/Kushwah_2021_rivaroxaban: Kushwah_2021_rivaroxaban.html
   articles/Kuti_2019_tigecycline: Kuti_2019_tigecycline.html
   articles/Kutumova_2024_albuminNanoparticles: Kutumova_2024_albuminNanoparticles.html
+  articles/Kuznetsov_2024_ac225dotadaratumumab_mouse_qsp: Kuznetsov_2024_ac225dotadaratumumab_mouse_qsp.html
   articles/Kvitne_2022_midazolam: Kvitne_2022_midazolam.html
   articles/Kvitne_2023_midazolam: Kvitne_2023_midazolam.html
   articles/Kwak_2024_adamts13_mdtcs: Kwak_2024_adamts13_mdtcs.html
@@ -2709,7 +2857,9 @@ articles:
   articles/Lacroix_2025_polymyxinB_mucin: Lacroix_2025_polymyxinB_mucin.html
   articles/Lacy_2018_cabozantinib_exposure_response: Lacy_2018_cabozantinib_exposure_response.html
   articles/Lacy_2018_cabozantinib: Lacy_2018_cabozantinib.html
+  articles/Lacy_2024_trastuzumab: Lacy_2024_trastuzumab.html
   articles/Laffont_2015_risperidone: Laffont_2015_risperidone.html
+  articles/Laffont_2022_buprenorphine: Laffont_2022_buprenorphine.html
   articles/Laffont_2024_nalmefene: Laffont_2024_nalmefene.html
   articles/Laffont_2024_naloxone: Laffont_2024_naloxone.html
   articles/Laffont_2025_opioid_overdose_reversal_simulation: Laffont_2025_opioid_overdose_reversal_simulation.html
@@ -2767,6 +2917,7 @@ articles:
   articles/Le_2021_methotrexate_doxorubicin_cisplatin_osteosarcoma: Le_2021_methotrexate_doxorubicin_cisplatin_osteosarcoma.html
   articles/Le_2025_meropenem: Le_2025_meropenem.html
   articles/Lebedeva_2012_ErbB23signaling_qsp: Lebedeva_2012_ErbB23signaling_qsp.html
+  articles/Lebedeva_2012_tamoxifen_qsp: Lebedeva_2012_tamoxifen_qsp.html
   articles/Leber_2023_immunosuppressants_hemoperfusion: Leber_2023_immunosuppressants_hemoperfusion.html
   articles/LeBihan_2016_act451840_mouse: LeBihan_2016_act451840_mouse.html
   articles/Lebrec_2025_sbt115301: Lebrec_2025_sbt115301.html
@@ -2807,6 +2958,7 @@ articles:
   articles/Lee_2026_oxacillin: Lee_2026_oxacillin.html
   articles/Lee_2026_triapine: Lee_2026_triapine.html
   articles/Leebeek_2024_vonicogAlfa: Leebeek_2024_vonicogAlfa.html
+  articles/Leedale_2018_lisuride: Leedale_2018_lisuride.html
   articles/Leeds_2013_tecovirimat: Leeds_2013_tecovirimat.html
   articles/Leegwater_2022_remdesivir: Leegwater_2022_remdesivir.html
   articles/Leegwater_2025_cotrimoxazole: Leegwater_2025_cotrimoxazole.html
@@ -2830,6 +2982,7 @@ articles:
   articles/Lennox_2025_imetelstat: Lennox_2025_imetelstat.html
   articles/leNoble_2024_lormetazepam: leNoble_2024_lormetazepam.html
   articles/Lenoir_2022_interleukin6_cyp_pbpk: Lenoir_2022_interleukin6_cyp_pbpk.html
+  articles/Lensker_2026_imatinib: Lensker_2026_imatinib.html
   articles/Lepak_2017_omadacycline: Lepak_2017_omadacycline.html
   articles/Lepak_2026_posaconazole_mouse: Lepak_2026_posaconazole_mouse.html
   articles/Leroux_2016_cefotaxime: Leroux_2016_cefotaxime.html
@@ -2843,6 +2996,7 @@ articles:
   articles/Lestini_2015_tgfbinhibitor: Lestini_2015_tgfbinhibitor.html
   articles/Lestner_2017_amphotericinB_liposomal: Lestner_2017_amphotericinB_liposomal.html
   articles/LeTilly_2021_trastuzumab: LeTilly_2021_trastuzumab.html
+  articles/Leung_2014_telbivudine_tenofovir: Leung_2014_telbivudine_tenofovir.html
   articles/Leung_2023_tenofovir_emtricitabine: Leung_2023_tenofovir_emtricitabine.html
   articles/LeuppiTaegtmeyer_2019_colistin: LeuppiTaegtmeyer_2019_colistin.html
   articles/Leven_2020_roscovitine: Leven_2020_roscovitine.html
@@ -2851,15 +3005,18 @@ articles:
   articles/Levitt_2004_arterial_antecubital_pbpk: Levitt_2004_arterial_antecubital_pbpk.html
   articles/Levitt_2005_propofol_pbpk: Levitt_2005_propofol_pbpk.html
   articles/Levitt_2006_ramipril: Levitt_2006_ramipril.html
+  articles/Levitt_2007_adipose_blood_flow_pbpk: Levitt_2007_adipose_blood_flow_pbpk.html
   articles/Levitt_2019_PKQuest_HLS_ECS: Levitt_2019_PKQuest_HLS_ECS.html
   articles/Levitt_2023_bilirubin: Levitt_2023_bilirubin.html
   articles/Lewis_2018_vancomycin: Lewis_2018_vancomycin.html
+  articles/Lewis_2023_vancomycin_daptomycin: Lewis_2023_vancomycin_daptomycin.html
   articles/LHostis_2023_gefitinib_qsp: LHostis_2023_gefitinib_qsp.html
   articles/Li_2006_meropenem: Li_2006_meropenem.html
   articles/Li_2010_taranabant: Li_2010_taranabant.html
   articles/Li_2012_clozapine: Li_2012_clozapine.html
   articles/Li_2012_dexamethasone_rat: Li_2012_dexamethasone_rat.html
   articles/Li_2012_DPDFT: Li_2012_DPDFT.html
+  articles/Li_2012_tgi_hybrid: Li_2012_tgi_hybrid.html
   articles/Li_2014_clozapine_rat: Li_2014_clozapine_rat.html
   articles/Li_2014_methamphetamine_ethanol_toxicokinetics: Li_2014_methamphetamine_ethanol_toxicokinetics.html
   articles/Li_2014_oseltamivir_amantadine_influenza: Li_2014_oseltamivir_amantadine_influenza.html
@@ -2994,6 +3151,7 @@ articles:
   articles/Lin_2026_icodec: Lin_2026_icodec.html
   articles/Lin_2026_levetiracetam: Lin_2026_levetiracetam.html
   articles/Lin_2026_sc1cmt_coxTte: Lin_2026_sc1cmt_coxTte.html
+  articles/Lin_2027_sc1cmt_competingRisk: Lin_2027_sc1cmt_competingRisk.html
   articles/Lindauer_2017_lacosamide: Lindauer_2017_lacosamide.html
   articles/Lindauer_2017_pembrolizumab: Lindauer_2017_pembrolizumab.html
   articles/Lindauer_2025_risperidone: Lindauer_2025_risperidone.html
@@ -3002,6 +3160,7 @@ articles:
   articles/Ling_2024_tnfi_biosimilars: Ling_2024_tnfi_biosimilars.html
   articles/Ling_2024_voriconazole: Ling_2024_voriconazole.html
   articles/Ling_2025_ropivacaine: Ling_2025_ropivacaine.html
+  articles/Ling_2026_voriconazole_dili: Ling_2026_voriconazole_dili.html
   articles/Lingas_2021_lassa_viraldynamics: Lingas_2021_lassa_viraldynamics.html
   articles/Linninger_2023_aso_monkey: Linninger_2023_aso_monkey.html
   articles/Lioger_2017_rituximab: Lioger_2017_rituximab.html
@@ -3026,6 +3185,7 @@ articles:
   articles/Liu_2022_dabigatran: Liu_2022_dabigatran.html
   articles/Liu_2022_dioxin_mixture_pbpk: Liu_2022_dioxin_mixture_pbpk.html
   articles/Liu_2022_escitalopram: Liu_2022_escitalopram.html
+  articles/Liu_2022_meropenem: Liu_2022_meropenem.html
   articles/Liu_2022_nifedipine: Liu_2022_nifedipine.html
   articles/Liu_2022_rituximab: Liu_2022_rituximab.html
   articles/Liu_2022_tacrolimus: Liu_2022_tacrolimus.html
@@ -3060,11 +3220,14 @@ articles:
   articles/LledoGarcia_2022_rozanolixizumab: LledoGarcia_2022_rozanolixizumab.html
   articles/LlopisSalvia_2006_vancomycin: LlopisSalvia_2006_vancomycin.html
   articles/Lo_2021_revefenacin: Lo_2021_revefenacin.html
+  articles/Lochman_2025_rifampicin_pxr_qsp: Lochman_2025_rifampicin_pxr_qsp.html
+  articles/Lode_2026_dinutuximabBeta: Lode_2026_dinutuximabBeta.html
   articles/Lodise_2018_iclaprim: Lodise_2018_iclaprim.html
   articles/Lohmer_2026_buprenorphine: Lohmer_2026_buprenorphine.html
   articles/LohyDas_2018_artemether_lumefantrine: LohyDas_2018_artemether_lumefantrine.html
   articles/LohyDas_2018_artesunate: LohyDas_2018_artesunate.html
   articles/Lombard_2020_tumorsize_nsclc: Lombard_2020_tumorsize_nsclc.html
+  articles/Lombardi_2025_tbi223: Lombardi_2025_tbi223.html
   articles/Lommerse_2019_raltegravir: Lommerse_2019_raltegravir.html
   articles/Lon_2013_abatacept: Lon_2013_abatacept.html
   articles/Lon_2025_elranatamab: Lon_2025_elranatamab.html
@@ -3075,6 +3238,7 @@ articles:
   articles/LopezPalau_2020_glucose_t2dm_qsp: LopezPalau_2020_glucose_t2dm_qsp.html
   articles/LoPresti_2022_zoledronicAcid_ipp: LoPresti_2022_zoledronicAcid_ipp.html
   articles/Loprete_2016_safinamide: Loprete_2016_safinamide.html
+  articles/Lorenzo_2024_tnbc_musyc: Lorenzo_2024_tnbc_musyc.html
   articles/Lorenzutti_2021_marbofloxacin: Lorenzutti_2021_marbofloxacin.html
   articles/Lowe_2009_omalizumab: Lowe_2009_omalizumab.html
   articles/Lowis_1998_etoposide: Lowis_1998_etoposide.html
@@ -3082,6 +3246,7 @@ articles:
   articles/Lu_2014_sglt_qsp: Lu_2014_sglt_qsp.html
   articles/Lu_2014_trastuzumabemtansine: Lu_2014_trastuzumabemtansine.html
   articles/Lu_2015_dcds5017a_cyno: Lu_2015_dcds5017a_cyno.html
+  articles/Lu_2015_RG7232_qsp: Lu_2015_RG7232_qsp.html
   articles/Lu_2015_tacrolimus: Lu_2015_tacrolimus.html
   articles/Lu_2015_vismodegib: Lu_2015_vismodegib.html
   articles/Lu_2016_meropenem: Lu_2016_meropenem.html
@@ -3095,6 +3260,7 @@ articles:
   articles/Lu_2022_patritumab: Lu_2022_patritumab.html
   articles/Lu_2024_desflurane: Lu_2024_desflurane.html
   articles/Lues_2015_varoglutamstat: Lues_2015_varoglutamstat.html
+  articles/Lundgren_2022_aav_fviii_immunogenicity: Lundgren_2022_aav_fviii_immunogenicity.html
   articles/Luo_2016_efavirenz: Luo_2016_efavirenz.html
   articles/Luo_2017_pertuzumab_glycoengineering: Luo_2017_pertuzumab_glycoengineering.html
   articles/Luo_2021_ceftiofur: Luo_2021_ceftiofur.html
@@ -3140,6 +3306,7 @@ articles:
   articles/Mahadevan_2026_polymyxinB_combination_CRKP: Mahadevan_2026_polymyxinB_combination_CRKP.html
   articles/Mahadevan_2026_polymyxinB: Mahadevan_2026_polymyxinB.html
   articles/Mahar_2025_daprodustat: Mahar_2025_daprodustat.html
+  articles/Maheshwari_2019_uremicToxins_dialysis: Maheshwari_2019_uremicToxins_dialysis.html
   articles/Mahomed_2025_CAP256V2LS: Mahomed_2025_CAP256V2LS.html
   articles/Mahomed_2026_HIV_bnAb_combination: Mahomed_2026_HIV_bnAb_combination.html
   articles/Maiga_2024_cabamiquine_pyronaridine: Maiga_2024_cabamiquine_pyronaridine.html
@@ -3207,11 +3374,13 @@ articles:
   articles/Martson_2022_ganciclovir: Martson_2022_ganciclovir.html
   articles/Mascarenhas_2015_pentadecanoic_triheptadecanoic: Mascarenhas_2015_pentadecanoic_triheptadecanoic.html
   articles/Maseda_2018_micafungin: Maseda_2018_micafungin.html
+  articles/Mashal_2025_ibuprofen: Mashal_2025_ibuprofen.html
   articles/Maskawa_2025_vancomycin_mouse: Maskawa_2025_vancomycin_mouse.html
   articles/Masroor_2019_glucagon_challenge: Masroor_2019_glucagon_challenge.html
   articles/Masters_2021_glasdegib: Masters_2021_glasdegib.html
   articles/Masters_2022_avelumab: Masters_2022_avelumab.html
   articles/Masters_2026_sasanlimab: Masters_2026_sasanlimab.html
+  articles/Masuda_2026_tolvaptanSodiumPhosphate_invitro: Masuda_2026_tolvaptanSodiumPhosphate_invitro.html
   articles/Matar_2013_amikacin: Matar_2013_amikacin.html
   articles/Matcha_2025_amikacin: Matcha_2025_amikacin.html
   articles/Mathad_2022_rifapentine_isoniazid: Mathad_2022_rifapentine_isoniazid.html
@@ -3240,6 +3409,7 @@ articles:
   articles/McCarthy_2020_mmv390048: McCarthy_2020_mmv390048.html
   articles/McCarthy_2026_vancomycin: McCarthy_2026_vancomycin.html
   articles/McClean_2026_btz043: McClean_2026_btz043.html
+  articles/McCormack_2023_mosnodenvir_dengue_viral_kinetics: McCormack_2023_mosnodenvir_dengue_viral_kinetics.html
   articles/McCune_2014_busulfan: McCune_2014_busulfan.html
   articles/McKenna_2017_doxorubicin: McKenna_2017_doxorubicin.html
   articles/McKenna_2019_doxorubicin_equivalent_dose: McKenna_2019_doxorubicin_equivalent_dose.html
@@ -3256,9 +3426,11 @@ articles:
   articles/Mead_2025_florfenicol: Mead_2025_florfenicol.html
   articles/MedellinGaribay_2015_gentamicin: MedellinGaribay_2015_gentamicin.html
   articles/Medhora_2021_lisinopril_rat: Medhora_2021_lisinopril_rat.html
+  articles/MedinaAymerich_2026_rocuronium: MedinaAymerich_2026_rocuronium.html
   articles/Meenks_2023_flucloxacillin: Meenks_2023_flucloxacillin.html
   articles/Megarbane_2007_insulin: Megarbane_2007_insulin.html
   articles/Megarbane_2007_methadone: Megarbane_2007_methadone.html
+  articles/Mehra_2024_vivax_hypnozoite: Mehra_2024_vivax_hypnozoite.html
   articles/Mehrotra_2012_vancomycin: Mehrotra_2012_vancomycin.html
   articles/Mehta_2018_fluticasoneFuroate_umeclidinium_vilanterol: Mehta_2018_fluticasoneFuroate_umeclidinium_vilanterol.html
   articles/Mehta_2020_fluticasoneFuroate_umeclidinium_vilanterol: Mehta_2020_fluticasoneFuroate_umeclidinium_vilanterol.html
@@ -3266,6 +3438,7 @@ articles:
   articles/Mehta_2024_brain_pbpk: Mehta_2024_brain_pbpk.html
   articles/Mehta_2025_burosumab: Mehta_2025_burosumab.html
   articles/Meid_2024_spironolactone_qsp: Meid_2024_spironolactone_qsp.html
+  articles/Meigel_2026_aminoglycoside_gfr_maturation: Meigel_2026_aminoglycoside_gfr_maturation.html
   articles/Meister_2019_tribendimidine: Meister_2019_tribendimidine.html
   articles/Melander_2025_cetirizine: Melander_2025_cetirizine.html
   articles/Melhem_2018_g_csf: Melhem_2018_g_csf.html
@@ -3339,6 +3512,7 @@ articles:
   articles/Mo_2018_olaratumab: Mo_2018_olaratumab.html
   articles/Mo_2024_shikimicAcid: Mo_2024_shikimicAcid.html
   articles/Mo_2025_everolimus: Mo_2025_everolimus.html
+  articles/Mochizuki_2022_cyclosporine_oatp1b_ddi: Mochizuki_2022_cyclosporine_oatp1b_ddi.html
   articles/Mockeliunas_2022_linezolid: Mockeliunas_2022_linezolid.html
   articles/MocWilleford_2024_rlyb212: MocWilleford_2024_rlyb212.html
   articles/model-search: model-search.html
@@ -3380,6 +3554,7 @@ articles:
   articles/Morales_2023_type1Diabetes: Morales_2023_type1Diabetes.html
   articles/Morales_2026_vonoprazan_horse: Morales_2026_vonoprazan_horse.html
   articles/MoralesJunior_2025_cefepime: MoralesJunior_2025_cefepime.html
+  articles/MoralesRamirez_2018_GSK3532795: MoralesRamirez_2018_GSK3532795.html
   articles/Morath_2025_apixaban: Morath_2025_apixaban.html
   articles/Morcos_2018_alectinib: Morcos_2018_alectinib.html
   articles/Morcos_2023_copanlisib: Morcos_2023_copanlisib.html
@@ -3392,6 +3567,7 @@ articles:
   articles/Morita_2026_pemetrexed: Morita_2026_pemetrexed.html
   articles/Morris_2011_artesunate: Morris_2011_artesunate.html
   articles/Morris_2011_telapristone: Morris_2011_telapristone.html
+  articles/Morrison_2021_methotrexate: Morrison_2021_methotrexate.html
   articles/Morrissey_2019_atezolizumab: Morrissey_2019_atezolizumab.html
   articles/Morschhauser_2018_ibritumomabTiuxetan: Morschhauser_2018_ibritumomabTiuxetan.html
   articles/Morse_2012_ghb_rbc_invitro: Morse_2012_ghb_rbc_invitro.html
@@ -3411,6 +3587,7 @@ articles:
   articles/MuellerSchoell_2020_tamoxifen: MuellerSchoell_2020_tamoxifen.html
   articles/MuellerSchoell_2021_axicabtageneCiloleucel_qsp: MuellerSchoell_2021_axicabtageneCiloleucel_qsp.html
   articles/Muensterman_2022_upadacitinib: Muensterman_2022_upadacitinib.html
+  articles/Mugwanya_2025_tenofovir: Mugwanya_2025_tenofovir.html
   articles/Muhamad_2025_cholecalciferol_pbpk: Muhamad_2025_cholecalciferol_pbpk.html
   articles/Muir_2026_lactatedRingers_horse: Muir_2026_lactatedRingers_horse.html
   articles/Mukai_2019_mogamulizumab: Mukai_2019_mogamulizumab.html
@@ -3424,6 +3601,8 @@ articles:
   articles/Mulder_2025_ribavirin: Mulder_2025_ribavirin.html
   articles/Mulders_2026_infliximab: Mulders_2026_infliximab.html
   articles/Mulford_2026_vonoprazan: Mulford_2026_vonoprazan.html
+  articles/Muliaditan_2022_mab_target_engagement: Muliaditan_2022_mab_target_engagement.html
+  articles/Muliaditan_2022_rifampicin_bedaquiline_mouse: Muliaditan_2022_rifampicin_bedaquiline_mouse.html
   articles/Muliaditan_2025_mab_mpbpk: Muliaditan_2025_mab_mpbpk.html
   articles/Mulla_2005_vancomycin: Mulla_2005_vancomycin.html
   articles/Mullauer_2012_verapamil: Mullauer_2012_verapamil.html
@@ -3447,6 +3626,7 @@ articles:
   articles/Muthukrishnan_2025_clazakizumab: Muthukrishnan_2025_clazakizumab.html
   articles/Muto_2015_voriconazole: Muto_2015_voriconazole.html
   articles/Myzithras_2022_antiIL11: Myzithras_2022_antiIL11.html
+  articles/Na_2022_omeprazole: Na_2022_omeprazole.html
   articles/Na_2024_tovecimig: Na_2024_tovecimig.html
   articles/Na_2025_hosu53: Na_2025_hosu53.html
   articles/NA_NA_lidocaine: NA_NA_lidocaine.html
@@ -3459,6 +3639,7 @@ articles:
   articles/NA_NA_tte_lognormal: NA_NA_tte_lognormal.html
   articles/NaBangchang_2007_fosmidomycin_clindamycin: NaBangchang_2007_fosmidomycin_clindamycin.html
   articles/Nader_2017_adalimumab: Nader_2017_adalimumab.html
+  articles/Nagard_2023_adavosertib: Nagard_2023_adavosertib.html
   articles/Nagase_2020_gefitinib_nsclc_tgi: Nagase_2020_gefitinib_nsclc_tgi.html
   articles/Nagy_2017_obiltoxaximab: Nagy_2017_obiltoxaximab.html
   articles/Naidoo_2025_dolutegravir: Naidoo_2025_dolutegravir.html
@@ -3513,6 +3694,7 @@ articles:
   articles/Netterberg_2020_atezolizumab_os: Netterberg_2020_atezolizumab_os.html
   articles/Neupane_2022_midazolam: Neupane_2022_midazolam.html
   articles/Neve_2024_ziritaxestat: Neve_2024_ziritaxestat.html
+  articles/Neves_2027_ceftriaxone: Neves_2027_ceftriaxone.html
   articles/Ng_2018_exendin939: Ng_2018_exendin939.html
   articles/Ngaimisi_2013_efavirenz: Ngaimisi_2013_efavirenz.html
   articles/Ngamprasertwong_2016_propofol_sheep: Ngamprasertwong_2016_propofol_sheep.html
@@ -3550,6 +3732,8 @@ articles:
   articles/Nie_2023_nalbuphine: Nie_2023_nalbuphine.html
   articles/Nie_2025_sufentanil: Nie_2025_sufentanil.html
   articles/Niebecker_2015_edoxaban: Niebecker_2015_edoxaban.html
+  articles/Niebecker_2019_afatinib: Niebecker_2019_afatinib.html
+  articles/Niederalt_2012_kidney_physiology_rat: Niederalt_2012_kidney_physiology_rat.html
   articles/Nielsen_2007_semimechanistic_antibiotic_pd: Nielsen_2007_semimechanistic_antibiotic_pd.html
   articles/Nielsen_2011_antibacterial_efficacy: Nielsen_2011_antibacterial_efficacy.html
   articles/Nielsen_2015_vigabatrin: Nielsen_2015_vigabatrin.html
@@ -3571,6 +3755,7 @@ articles:
   articles/Nixon_2018_flubendazole_mouse: Nixon_2018_flubendazole_mouse.html
   articles/Nixon_2022_nsaid_piglet_castration: Nixon_2022_nsaid_piglet_castration.html
   articles/Noe_1996_factor_viii: Noe_1996_factor_viii.html
+  articles/Noecker_2015_siv_early_dynamics: Noecker_2015_siv_early_dynamics.html
   articles/Noh_2017_succinylMacrolactinA: Noh_2017_succinylMacrolactinA.html
   articles/Noh_2018_indobufen: Noh_2018_indobufen.html
   articles/Nolain_2022_alirocumab: Nolain_2022_alirocumab.html
@@ -3588,6 +3773,7 @@ articles:
   articles/OBrien_2017_ramucirumab: OBrien_2017_ramucirumab.html
   articles/ObrinkHansen_2015_piperacillin: ObrinkHansen_2015_piperacillin.html
   articles/Obura_2025_benzylpenicillin: Obura_2025_benzylpenicillin.html
+  articles/Obura_2026_praziquantel: Obura_2026_praziquantel.html
   articles/Odongo_2015_sulfadoxinePyrimethamine: Odongo_2015_sulfadoxinePyrimethamine.html
   articles/ODonnell_2024_sulbactam_durlobactam_mouse: ODonnell_2024_sulbactam_durlobactam_mouse.html
   articles/ODwyer_1993_etanidazole: ODwyer_1993_etanidazole.html
@@ -3606,9 +3792,10 @@ articles:
   articles/OHanlon_2024_milrinone: OHanlon_2024_milrinone.html
   articles/OHara_2011_ventricularAP_qsp: OHara_2011_ventricularAP_qsp.html
   articles/Ohara_2014_warfarin_s: Ohara_2014_warfarin_s.html
-  articles/Ohashi_2018_insulinCpeptideClearance: Ohashi_2018_insulinCpeptideClearance.html
+  articles/Ohashi_2015_glucoseInsulin: Ohashi_2015_glucoseInsulin.html
   articles/Ohk_2022_sumatriptan: Ohk_2022_sumatriptan.html
   articles/Ohta_2014_tocilizumab: Ohta_2014_tocilizumab.html
+  articles/Ohune_1995_etoposide_carboplatin_myelosuppression: Ohune_1995_etoposide_carboplatin_myelosuppression.html
   articles/Oishi_2014_fesoterodine: Oishi_2014_fesoterodine.html
   articles/Ojara_2023_paclitaxel_nsclc: Ojara_2023_paclitaxel_nsclc.html
   articles/Ojara_2024_lamivudine: Ojara_2024_lamivudine.html
@@ -3639,6 +3826,7 @@ articles:
   articles/oncology_xenograft_simeoni_2004: oncology_xenograft_simeoni_2004.html
   articles/Onichimowski_2020_meropenem: Onichimowski_2020_meropenem.html
   articles/Oniki_2018_BMI_NAFLD: Oniki_2018_BMI_NAFLD.html
+  articles/Onita_2023_ampicillin_sulbactam: Onita_2023_ampicillin_sulbactam.html
   articles/Onita_2025_cefazolin: Onita_2025_cefazolin.html
   articles/Onita_2025_sulbactam: Onita_2025_sulbactam.html
   articles/Onita_2026_flomoxef: Onita_2026_flomoxef.html
@@ -3685,6 +3873,7 @@ articles:
   articles/Padari_2018_penicillin_G: Padari_2018_penicillin_G.html
   articles/Padavia_2024_paracetamol: Padavia_2024_paracetamol.html
   articles/Padilha_2023_zevaquenabant: Padilha_2023_zevaquenabant.html
+  articles/Padmanabhan_2015_hcv_synergy: Padmanabhan_2015_hcv_synergy.html
   articles/Padoin_1998_cephalexin_rat: Padoin_1998_cephalexin_rat.html
   articles/Pai_2023_aminoglycosides: Pai_2023_aminoglycosides.html
   articles/Pai_2024_treosulfan: Pai_2024_treosulfan.html
@@ -3746,6 +3935,7 @@ articles:
   articles/Parkinson_2013_MRK560: Parkinson_2013_MRK560.html
   articles/Parkinson_2019_dapagliflozin: Parkinson_2019_dapagliflozin.html
   articles/Parkinson_2025_balcinrenone: Parkinson_2025_balcinrenone.html
+  articles/Parkinson_2027_AZD1705: Parkinson_2027_AZD1705.html
   articles/Parmar_2023_spectinamides_pbpk: Parmar_2023_spectinamides_pbpk.html
   articles/ParraGonzalez_2022_vancomycin: ParraGonzalez_2022_vancomycin.html
   articles/ParraGuillen_2012_interferon_apolipoprotein: ParraGuillen_2012_interferon_apolipoprotein.html
@@ -3754,6 +3944,7 @@ articles:
   articles/ParraGuillen_2025_v937: ParraGuillen_2025_v937.html
   articles/Parrot_2025_silica_nanoparticles: Parrot_2025_silica_nanoparticles.html
   articles/Parsley_2019_voriconazole_penguin: Parsley_2019_voriconazole_penguin.html
+  articles/Pascoal_2018_florquinitau: Pascoal_2018_florquinitau.html
   articles/Pasquiers_2025_rituximab: Pasquiers_2025_rituximab.html
   articles/Passey_2011_tacrolimus: Passey_2011_tacrolimus.html
   articles/Passey_2023_tisotumabVedotin_exposure_response: Passey_2023_tisotumabVedotin_exposure_response.html
@@ -3797,6 +3988,7 @@ articles:
   articles/Periclou_2020_cariprazine: Periclou_2020_cariprazine.html
   articles/Periclou_2021_cariprazine: Periclou_2021_cariprazine.html
   articles/Perkins_1995_methanol: Perkins_1995_methanol.html
+  articles/Perko_2026_malaria_hb_consumption: Perko_2026_malaria_hb_consumption.html
   articles/Perlstein_2022_risperidone_tv46000: Perlstein_2022_risperidone_tv46000.html
   articles/Perlstein_2025_risperidone_tv46000: Perlstein_2025_risperidone_tv46000.html
   articles/Perlstein_2026_olanzapine: Perlstein_2026_olanzapine.html
@@ -3866,6 +4058,7 @@ articles:
   articles/Potts_2009_dexmedetomidine: Potts_2009_dexmedetomidine.html
   articles/Poulin_2002_vss_pbpk: Poulin_2002_vss_pbpk.html
   articles/Pouliquen_2015_mepolizumab: Pouliquen_2015_mepolizumab.html
+  articles/Pourzanjani_2024_mcrpc_tgi: Pourzanjani_2024_mcrpc_tgi.html
   articles/Pouzin_2022_tusamitamab: Pouzin_2022_tusamitamab.html
   articles/Pouzin_2023_tusamitamab: Pouzin_2023_tusamitamab.html
   articles/Powderly_2021_budigalimab: Powderly_2021_budigalimab.html
@@ -3880,6 +4073,7 @@ articles:
   articles/Pressly_2023_trastuzumab_tmdd_tutorial: Pressly_2023_trastuzumab_tmdd_tutorial.html
   articles/Proctor_2026_durvalumab_cachexia: Proctor_2026_durvalumab_cachexia.html
   articles/Prohn_2021_letermovir: Prohn_2021_letermovir.html
+  articles/Prokopiou_2015_radiation_nsclc: Prokopiou_2015_radiation_nsclc.html
   articles/Protzenko_2025_busulfan: Protzenko_2025_busulfan.html
   articles/Prunella_2026_amikacin_neonatal_qsp: Prunella_2026_amikacin_neonatal_qsp.html
   articles/Prytula_2016_tacrolimus: Prytula_2016_tacrolimus.html
@@ -3892,6 +4086,7 @@ articles:
   articles/Purohit_2026_linezolid: Purohit_2026_linezolid.html
   articles/Purwonugroho_2012_vancomycin: Purwonugroho_2012_vancomycin.html
   articles/Puszkiel_2021_tamoxifen: Puszkiel_2021_tamoxifen.html
+  articles/Puszynski_2014_nutlin: Puszynski_2014_nutlin.html
   articles/Pypendop_2021_butorphanol_cat: Pypendop_2021_butorphanol_cat.html
   articles/Qi_2008_dopamine_qsp: Qi_2008_dopamine_qsp.html
   articles/Qi_2014_sapropterin: Qi_2014_sapropterin.html
@@ -3938,6 +4133,7 @@ articles:
   articles/Rascher_2025_empagliflozin: Rascher_2025_empagliflozin.html
   articles/Rathi_2021_belantamab: Rathi_2021_belantamab.html
   articles/Raths_2023_thiacloprid: Raths_2023_thiacloprid.html
+  articles/Ravix_2022_lacosamide: Ravix_2022_lacosamide.html
   articles/Ravix_2024_trametinib: Ravix_2024_trametinib.html
   articles/Ravix_2025_piperacillin: Ravix_2025_piperacillin.html
   articles/Ravva_2009_varenicline: Ravva_2009_varenicline.html
@@ -3953,6 +4149,7 @@ articles:
   articles/Rees_2018_meropenem_ciprofloxacin: Rees_2018_meropenem_ciprofloxacin.html
   articles/Rees_2019_tobramycin_ciprofloxacin: Rees_2019_tobramycin_ciprofloxacin.html
   articles/Reeves_2016_amisulpride: Reeves_2016_amisulpride.html
+  articles/Reeves_2017_hiv_cure: Reeves_2017_hiv_cure.html
   articles/Reeves_2021_hiv: Reeves_2021_hiv.html
   articles/Reeves_2023_vrc01: Reeves_2023_vrc01.html
   articles/Reif_2013_ethinylestradiol_drospirenone: Reif_2013_ethinylestradiol_drospirenone.html
@@ -3965,6 +4162,7 @@ articles:
   articles/Ren_2026_rivaroxaban: Ren_2026_rivaroxaban.html
   articles/Renard_2011_indacaterol: Renard_2011_indacaterol.html
   articles/Renaud_2020_glenzocimab: Renaud_2020_glenzocimab.html
+  articles/ResendizGalvan_2022_linezolid: ResendizGalvan_2022_linezolid.html
   articles/ResendizGalvan_2025_cycloserine: ResendizGalvan_2025_cycloserine.html
   articles/Retlich_2015_linagliptin: Retlich_2015_linagliptin.html
   articles/Retout_2020_emicizumab: Retout_2020_emicizumab.html
@@ -3982,7 +4180,6 @@ articles:
   articles/Riccobene_2017_ceftaroline: Riccobene_2017_ceftaroline.html
   articles/Rich_2026_momelotinib: Rich_2026_momelotinib.html
   articles/Richardson_2025_automated_popPK: Richardson_2025_automated_popPK.html
-  articles/Rieger_2022_liver_lipid_qsp: Rieger_2022_liver_lipid_qsp.html
   articles/Rietveld_2024_irinotecan: Rietveld_2024_irinotecan.html
   articles/Rietveld_2025_docetaxel: Rietveld_2025_docetaxel.html
   articles/RigbyJones_2010_org25435: RigbyJones_2010_org25435.html
@@ -4009,9 +4206,11 @@ articles:
   articles/Rodallec_2026_docetaxel_anc: Rodallec_2026_docetaxel_anc.html
   articles/Rodallec_2026_paclitaxel_mouse: Rodallec_2026_paclitaxel_mouse.html
   articles/Rode_2018_turoctocogAlfaPegol: Rode_2018_turoctocogAlfaPegol.html
+  articles/Rodier_2021_osimertinib: Rodier_2021_osimertinib.html
   articles/Rodier_2022_egfr_tki_exposure_response: Rodier_2022_egfr_tki_exposure_response.html
   articles/Rodjun_2023_colistin_sitafloxacin: Rodjun_2023_colistin_sitafloxacin.html
   articles/Rodrigues_2017_oxcarbazepine: Rodrigues_2017_oxcarbazepine.html
+  articles/RodriguezFernandez_2022_adalimumab: RodriguezFernandez_2022_adalimumab.html
   articles/RodriguezFernandez_2024_secukinumab: RodriguezFernandez_2024_secukinumab.html
   articles/RodriguezFernandez_2024_warfarin: RodriguezFernandez_2024_warfarin.html
   articles/RodriguezGonzalez_2020_ciprofloxacin_phage_qsp: RodriguezGonzalez_2020_ciprofloxacin_phage_qsp.html
@@ -4020,6 +4219,7 @@ articles:
   articles/Roepcke_2018_tak_079: Roepcke_2018_tak_079.html
   articles/Roepcke_2023_rezafungin: Roepcke_2023_rezafungin.html
   articles/Roganovic_2026_ciclosporin: Roganovic_2026_ciclosporin.html
+  articles/Rogg_2026_VH4524184: Rogg_2026_VH4524184.html
   articles/Rognas_2025_bitopertin: Rognas_2025_bitopertin.html
   articles/Rohatagi_2008_apricoxib: Rohatagi_2008_apricoxib.html
   articles/Rohleff_2025_theophylline_neonatalWeight: Rohleff_2025_theophylline_neonatalWeight.html
@@ -4062,13 +4262,17 @@ articles:
   articles/Rubino_2021_ceftobiprole: Rubino_2021_ceftobiprole.html
   articles/Rubino_2021_rezafungin: Rubino_2021_rezafungin.html
   articles/Rubinson_2017_anthrax_protective_antigen: Rubinson_2017_anthrax_protective_antigen.html
+  articles/Rude_2025_pah_zebrafish_dosimetry: Rude_2025_pah_zebrafish_dosimetry.html
   articles/Ruehs_2021_vericiguat: Ruehs_2021_vericiguat.html
+  articles/Ruehs_2023_vericiguat_qtc: Ruehs_2023_vericiguat_qtc.html
   articles/Ruhs_2012_methotrexate: Ruhs_2012_methotrexate.html
+  articles/Ruijs_2022_levetiracetam: Ruijs_2022_levetiracetam.html
   articles/Ruiz_2025_thrombin_generation: Ruiz_2025_thrombin_generation.html
   articles/RuizGarcia_2021_glasdegib_exposure_safety: RuizGarcia_2021_glasdegib_exposure_safety.html
   articles/RuizMartinez_2022_nivolumab_qsp: RuizMartinez_2022_nivolumab_qsp.html
   articles/Rump_2022_radioiodine_pbpk: Rump_2022_radioiodine_pbpk.html
   articles/Ruppel_2017_insulin: Ruppel_2017_insulin.html
+  articles/Ryapolova_2026_oncolytic_vsv_colorectal: Ryapolova_2026_oncolytic_vsv_colorectal.html
   articles/Rymut_2023_anti_tryptase: Rymut_2023_anti_tryptase.html
   articles/Ryu_2021_hyaluronicAcid_fillers_mouse: Ryu_2021_hyaluronicAcid_fillers_mouse.html
   articles/Ryu_2024_botulinumToxinA: Ryu_2024_botulinumToxinA.html
@@ -4193,6 +4397,7 @@ articles:
   articles/Schlender_2016_aging_physiology: Schlender_2016_aging_physiology.html
   articles/Schmid_2017_nintedanib: Schmid_2017_nintedanib.html
   articles/Schmid_2021_nintedanib_exposure_safety: Schmid_2021_nintedanib_exposure_safety.html
+  articles/Schmidl_2012_zirconium: Schmidl_2012_zirconium.html
   articles/Schmidt_2009_oxazolidinones: Schmidt_2009_oxazolidinones.html
   articles/Schmidt_2020_camptothecin: Schmidt_2020_camptothecin.html
   articles/Schmith_2015_alitretinoin_che: Schmith_2015_alitretinoin_che.html
@@ -4201,6 +4406,7 @@ articles:
   articles/Schmulenson_2020_capecitabine_hfs: Schmulenson_2020_capecitabine_hfs.html
   articles/Schmulenson_2023_fluorouracil: Schmulenson_2023_fluorouracil.html
   articles/Schneider_2019_bevacizumab_pemetrexed_cisplatin: Schneider_2019_bevacizumab_pemetrexed_cisplatin.html
+  articles/Schneider_2023_deutetrabenazine: Schneider_2023_deutetrabenazine.html
   articles/Schneider_2025_bevacizumab_nsclc_tgi: Schneider_2025_bevacizumab_nsclc_tgi.html
   articles/Schoemaker_1996_low_molecular_weight_heparin_modeling: Schoemaker_1996_low_molecular_weight_heparin_modeling.html
   articles/Schoemaker_2017_brivaracetam: Schoemaker_2017_brivaracetam.html
@@ -4215,6 +4421,7 @@ articles:
   articles/Schouwenburg_2026_cefuroxime: Schouwenburg_2026_cefuroxime.html
   articles/Schreib_2024_busulfan: Schreib_2024_busulfan.html
   articles/Schropp_2019_bsab_tmdd: Schropp_2019_bsab_tmdd.html
+  articles/Schuh_2024_covid19_reinfection_qsp: Schuh_2024_covid19_reinfection_qsp.html
   articles/Schulte_2021_methotrexate: Schulte_2021_methotrexate.html
   articles/Schulthess_2017_frequency_domain_response_analysis: Schulthess_2017_frequency_domain_response_analysis.html
   articles/Schulz_2022_voriconazole_invitro: Schulz_2022_voriconazole_invitro.html
@@ -4227,6 +4434,7 @@ articles:
   articles/Seaton_2023_vrc01: Seaton_2023_vrc01.html
   articles/Seay_1994_vancomycin: Seay_1994_vancomycin.html
   articles/Sedaghat_2011_antiretroviral_viralcycle: Sedaghat_2011_antiretroviral_viralcycle.html
+  articles/See_2024_headNeckSarcoma_os: See_2024_headNeckSarcoma_os.html
   articles/Seeger_2021_levofloxacin_ecoli: Seeger_2021_levofloxacin_ecoli.html
   articles/Segal_2025_diazepam: Segal_2025_diazepam.html
   articles/Selig_2022_meropenem: Selig_2022_meropenem.html
@@ -4244,6 +4452,7 @@ articles:
   articles/SerranoRodriguez_2025_cannabigerol_horse: SerranoRodriguez_2025_cannabigerol_horse.html
   articles/Sessler_2025_bupivacaine: Sessler_2025_bupivacaine.html
   articles/Sethi_2024_acetaminophen_diclofenac_mbma: Sethi_2024_acetaminophen_diclofenac_mbma.html
+  articles/Sethi_2024_acetaminophen_liver_mbma: Sethi_2024_acetaminophen_liver_mbma.html
   articles/Sethuramalingam_2026_asparaginase: Sethuramalingam_2026_asparaginase.html
   articles/Setiawan_2022_levofloxacin: Setiawan_2022_levofloxacin.html
   articles/Setiawan_2023_ampicillin_sulbactam: Setiawan_2023_ampicillin_sulbactam.html
@@ -4257,6 +4466,7 @@ articles:
   articles/Shah_2019_factorviii: Shah_2019_factorviii.html
   articles/Shah_2023_benzylpenicillin: Shah_2023_benzylpenicillin.html
   articles/Shah_2025_clarithromycin: Shah_2025_clarithromycin.html
+  articles/Shah_2026_lv2019_cart: Shah_2026_lv2019_cart.html
   articles/Shah_2026_rrmm_mbma: Shah_2026_rrmm_mbma.html
   articles/Shahraz_2024_falbikitug: Shahraz_2024_falbikitug.html
   articles/Shahraz_2026_savolitinib: Shahraz_2026_savolitinib.html
@@ -4300,6 +4510,7 @@ articles:
   articles/Sherwin_2012_mycophenolic_acid: Sherwin_2012_mycophenolic_acid.html
   articles/Sherwin_2012_risperidone: Sherwin_2012_risperidone.html
   articles/Shet_2016_hiv1c_viral_decay: Shet_2016_hiv1c_viral_decay.html
+  articles/Shetty_2026_covid19_favipiravir_macaque: Shetty_2026_covid19_favipiravir_macaque.html
   articles/Shi_2018_ceftazidime: Shi_2018_ceftazidime.html
   articles/Shi_2020_methadone: Shi_2020_methadone.html
   articles/Shi_2022_methadone: Shi_2022_methadone.html
@@ -4311,10 +4522,12 @@ articles:
   articles/Shin_2006_quinidine_QT: Shin_2006_quinidine_QT.html
   articles/Shin_2014_sevoflurane: Shin_2014_sevoflurane.html
   articles/Shin_2017_levetiracetam: Shin_2017_levetiracetam.html
+  articles/Shin_2018_egfr_pyk2_cmet_qsp: Shin_2018_egfr_pyk2_cmet_qsp.html
   articles/Shinha_2020_irinotecan_invitro: Shinha_2020_irinotecan_invitro.html
   articles/Shinohara_2017_nickel_oxide_nanomaterials: Shinohara_2017_nickel_oxide_nanomaterials.html
   articles/Shiran_2011_methadone: Shiran_2011_methadone.html
   articles/Shityakov_2013_nicardipine_cyclodextrin: Shityakov_2013_nicardipine_cyclodextrin.html
+  articles/Shivva_2016_ketoneMonoester_qsp: Shivva_2016_ketoneMonoester_qsp.html
   articles/Shmarov_2022_psoriasis_uvb_qsp: Shmarov_2022_psoriasis_uvb_qsp.html
   articles/Shoji_2011_pregabalin: Shoji_2011_pregabalin.html
   articles/Shoji_2016_cefepime: Shoji_2016_cefepime.html
@@ -4327,6 +4540,7 @@ articles:
   articles/Shuai_2026_chikusetsusaponinIVa_rat: Shuai_2026_chikusetsusaponinIVa_rat.html
   articles/Shukla_2020_busulfan: Shukla_2020_busulfan.html
   articles/Shulgin_2020_ici_adverse_events_mbma: Shulgin_2020_ici_adverse_events_mbma.html
+  articles/Shuryak_2016_dsb_rejoining: Shuryak_2016_dsb_rejoining.html
   articles/Siccardi_2012_efavirenz: Siccardi_2012_efavirenz.html
   articles/Sichova_2025_hexahydrocannabinol_rat: Sichova_2025_hexahydrocannabinol_rat.html
   articles/Sidamo_2022_fluoroquinolones_mdr_tb: Sidamo_2022_fluoroquinolones_mdr_tb.html
@@ -4384,6 +4598,7 @@ articles:
   articles/Sluka_2016_acetaminophen: Sluka_2016_acetaminophen.html
   articles/Smania_2016_topiramate: Smania_2016_topiramate.html
   articles/Smart_2020_emactuzumab: Smart_2020_emactuzumab.html
+  articles/Smeal_2025_nfkb: Smeal_2025_nfkb.html
   articles/Smeets_2022_midazolam: Smeets_2022_midazolam.html
   articles/Smidt_2026_vent02: Smidt_2026_vent02.html
   articles/Smit_2019_gentamicin: Smit_2019_gentamicin.html
@@ -4405,6 +4620,7 @@ articles:
   articles/Snelder_2019_leuprorelin: Snelder_2019_leuprorelin.html
   articles/Snelder_2020_ASP8232: Snelder_2020_ASP8232.html
   articles/Snelder_2020_finerenone: Snelder_2020_finerenone.html
+  articles/Snoussi_2018_ll37: Snoussi_2018_ll37.html
   articles/Snowden_2018_pbpk_chemotaxis_reduction: Snowden_2018_pbpk_chemotaxis_reduction.html
   articles/So_2014_cefazolin: So_2014_cefazolin.html
   articles/Soehoel_2022_tralokinumab: Soehoel_2022_tralokinumab.html
@@ -4412,11 +4628,13 @@ articles:
   articles/Soeorg_2026_meropenem_colistin_polymyxinB: Soeorg_2026_meropenem_colistin_polymyxinB.html
   articles/Soheili_2026_glucosamine: Soheili_2026_glucosamine.html
   articles/Sokolov_2019_antipcsk9_qsp: Sokolov_2019_antipcsk9_qsp.html
+  articles/Sokolov_2019_dapagliflozin: Sokolov_2019_dapagliflozin.html
   articles/Sokolov_2020_sglt_qsp: Sokolov_2020_sglt_qsp.html
   articles/Sokolov_2023_dapagliflozin: Sokolov_2023_dapagliflozin.html
   articles/Solana_2014_omeprazole: Solana_2014_omeprazole.html
   articles/Solans_2023_TB_nixtb: Solans_2023_TB_nixtb.html
   articles/Soliman_2025_omeprazole: Soliman_2025_omeprazole.html
+  articles/Solli_2023_amoxicillin_clindamycin_haemodialysis: Solli_2023_amoxicillin_clindamycin_haemodialysis.html
   articles/Solms_2019_rivaroxaban: Solms_2019_rivaroxaban.html
   articles/Solms_2020_BAY94_9027: Solms_2020_BAY94_9027.html
   articles/Solms_2020_damoctocog_rurioctocog: Solms_2020_damoctocog_rurioctocog.html
@@ -4477,11 +4695,13 @@ articles:
   articles/Steichert_2025_enalapril_enalaprilat_pediatric: Steichert_2025_enalapril_enalaprilat_pediatric.html
   articles/Steichert_2025_enalaprilat_angiotensin: Steichert_2025_enalaprilat_angiotensin.html
   articles/Stein_2012_everolimus: Stein_2012_everolimus.html
+  articles/Stein_2017_afir_tmdd: Stein_2017_afir_tmdd.html
   articles/Stein_2018_mAb_nonlinear_PK: Stein_2018_mAb_nonlinear_PK.html
   articles/Stein_2019_Tisagenlecleucel: Stein_2019_Tisagenlecleucel.html
   articles/Stein_2025_vedolizumab: Stein_2025_vedolizumab.html
   articles/Stemkens_2024_clofazimine: Stemkens_2024_clofazimine.html
   articles/Sten_2023_galnacSirna: Sten_2023_galnacSirna.html
+  articles/Stenfeldt_2026_fmdv_cattle: Stenfeldt_2026_fmdv_cattle.html
   articles/Stephenson_2021_pgt121: Stephenson_2021_pgt121.html
   articles/Stepniewska_2009_artesunate_amodiaquine: Stepniewska_2009_artesunate_amodiaquine.html
   articles/Sterle_2024_olaparib: Sterle_2024_olaparib.html
@@ -4555,6 +4775,7 @@ articles:
   articles/Sullivan_2026_betamethasone_horse: Sullivan_2026_betamethasone_horse.html
   articles/Sun_2005_efalizumab: Sun_2005_efalizumab.html
   articles/Sun_2015_marbofloxacin: Sun_2015_marbofloxacin.html
+  articles/Sun_2016_hiv_haart_qsp: Sun_2016_hiv_haart_qsp.html
   articles/Sun_2020_ceftiofur: Sun_2020_ceftiofur.html
   articles/Sun_2021_olanzapine_samidorphan: Sun_2021_olanzapine_samidorphan.html
   articles/Sun_2023_maribavir: Sun_2023_maribavir.html
@@ -4602,9 +4823,11 @@ articles:
   articles/Swierczek_2020_pde_inhibitors_endotoxemia: Swierczek_2020_pde_inhibitors_endotoxemia.html
   articles/Swierczek_2021_GRMS55_mouse: Swierczek_2021_GRMS55_mouse.html
   articles/Swierczek_2023_dexamethasone: Swierczek_2023_dexamethasone.html
+  articles/Sy_2017_etirinotecanPegol_neutropenia: Sy_2017_etirinotecanPegol_neutropenia.html
   articles/Sy_2018_etirinotecanPegol: Sy_2018_etirinotecanPegol.html
   articles/Syvanen_2011_verapamil_rat: Syvanen_2011_verapamil_rat.html
   articles/Syvanen_2012_quinidine_rat: Syvanen_2012_quinidine_rat.html
+  articles/SzafranskaLeczycka_2025_cart_glioblastoma: SzafranskaLeczycka_2025_cart_glioblastoma.html
   articles/Szederkenyi_2024_transdermal_skinonachip: Szederkenyi_2024_transdermal_skinonachip.html
   articles/Taccone_2010_amikacin: Taccone_2010_amikacin.html
   articles/Tachet_2025_ruxolitinib: Tachet_2025_ruxolitinib.html
@@ -4744,8 +4967,10 @@ articles:
   articles/Thoueille_2024_cabotegravir: Thoueille_2024_cabotegravir.html
   articles/Thoueille_2024_rilpivirine: Thoueille_2024_rilpivirine.html
   articles/Thoueille_2026_salmeterol: Thoueille_2026_salmeterol.html
+  articles/Thrasher_2026_opioid_overdose_pk: Thrasher_2026_opioid_overdose_pk.html
   articles/Thuo_2011_ciprofloxacin: Thuo_2011_ciprofloxacin.html
   articles/Thuresson_2006_bde209: Thuresson_2006_bde209.html
+  articles/Thuy_2026_azithromycin: Thuy_2026_azithromycin.html
   articles/Tian_2022_forsythiaside_rat: Tian_2022_forsythiaside_rat.html
   articles/Tian_2025_linezolid: Tian_2025_linezolid.html
   articles/Tian_2025_pirtobrutinib: Tian_2025_pirtobrutinib.html
@@ -4757,6 +4982,7 @@ articles:
   articles/Tiley_2026_metformin_placentaperfusion: Tiley_2026_metformin_placentaperfusion.html
   articles/Timmermann_2019_brodalumab: Timmermann_2019_brodalumab.html
   articles/Ting_2014_tobramycin_inhaled: Ting_2014_tobramycin_inhaled.html
+  articles/Tiraboschi_2022_olipudaseAlfa: Tiraboschi_2022_olipudaseAlfa.html
   articles/Tiraboschi_2023_avalglucosidaseAlfa: Tiraboschi_2023_avalglucosidaseAlfa.html
   articles/Tiraboschi_2025_amlitelimab: Tiraboschi_2025_amlitelimab.html
   articles/Tiwari_2020_domagrozumab: Tiwari_2020_domagrozumab.html
@@ -4777,6 +5003,7 @@ articles:
   articles/Tong_2026b_vancomycin: Tong_2026b_vancomycin.html
   articles/Tornoe_2006_HPG_axis: Tornoe_2006_HPG_axis.html
   articles/Tortorici_2017_a1pi: Tortorici_2017_a1pi.html
+  articles/Tosca_2021_progesterone: Tosca_2021_progesterone.html
   articles/Tosca_2023_men1611_trastuzumab: Tosca_2023_men1611_trastuzumab.html
   articles/Tosca_2024_givinostat: Tosca_2024_givinostat.html
   articles/Toshimoto_2017_irinotecan_pbpk: Toshimoto_2017_irinotecan_pbpk.html
@@ -4824,6 +5051,7 @@ articles:
   articles/Tsuji_2011_vancomycin: Tsuji_2011_vancomycin.html
   articles/Tsuji_2013_linezolid: Tsuji_2013_linezolid.html
   articles/Tsuji_2017_linezolid: Tsuji_2017_linezolid.html
+  articles/Tsukada_2023_ulotaront_QTc: Tsukada_2023_ulotaront_QTc.html
   articles/Tsyplakova_2025_mycophenolate: Tsyplakova_2025_mycophenolate.html
   articles/Tuey_2024_cholecalciferol: Tuey_2024_cholecalciferol.html
   articles/Tuffal_2023_avalglucosidase_alfa: Tuffal_2023_avalglucosidase_alfa.html
@@ -4853,10 +5081,12 @@ articles:
   articles/Urien_2005_capecitabine: Urien_2005_capecitabine.html
   articles/Urien_2013_anakinra: Urien_2013_anakinra.html
   articles/Usach_2022_nortriptyline: Usach_2022_nortriptyline.html
+  articles/Usansky_2026_brensocatib_exposure_response: Usansky_2026_brensocatib_exposure_response.html
   articles/Usansky_2026_brensocatib: Usansky_2026_brensocatib.html
   articles/Usman_2022_valproic_acid: Usman_2022_valproic_acid.html
   articles/Vaccari_2024_pfas_italy: Vaccari_2024_pfas_italy.html
   articles/Vaddady_2020_doravirine: Vaddady_2020_doravirine.html
+  articles/Vaddady_2024_quizartinib_QTcF: Vaddady_2024_quizartinib_QTcF.html
   articles/Vaddady_2024_quizartinib: Vaddady_2024_quizartinib.html
   articles/Valade_2014_emtricitabine: Valade_2014_emtricitabine.html
   articles/Valade_2015_emtricitabine: Valade_2015_emtricitabine.html
@@ -4874,6 +5104,7 @@ articles:
   articles/Valkenburg_2020_morphine: Valkenburg_2020_morphine.html
   articles/Valle_2005_exemestane: Valle_2005_exemestane.html
   articles/vanBeek_2021_isoniazid: vanBeek_2021_isoniazid.html
+  articles/vanBeek_2021_primaquine: vanBeek_2021_primaquine.html
   articles/vanBeek_2022_bedaquiline_QTcF: vanBeek_2022_bedaquiline_QTcF.html
   articles/vandeKreeke_2026_antibiotic_immune_bacteremia: vandeKreeke_2026_antibiotic_immune_bacteremia.html
   articles/vandenBerg_2021_finerenone: vandenBerg_2021_finerenone.html
@@ -4882,6 +5113,7 @@ articles:
   articles/vandenBerg_2025_natalizumab: vandenBerg_2025_natalizumab.html
   articles/VanDenBerg_2025_rifampicin: VanDenBerg_2025_rifampicin.html
   articles/vandenBerg_2026_polymyxinB: vandenBerg_2026_polymyxinB.html
+  articles/vandenBrink_2018_quinpirole_neuroendocrine: vandenBrink_2018_quinpirole_neuroendocrine.html
   articles/vandenBrink_2019_quinpirole_rat: vandenBrink_2019_quinpirole_rat.html
   articles/VanDenBroek_2023_amoxicillin_ciprofloxacin: VanDenBroek_2023_amoxicillin_ciprofloxacin.html
   articles/vandenHaak_2023_nivolumab: vandenHaak_2023_nivolumab.html
@@ -4894,6 +5126,7 @@ articles:
   articles/vanderHeijden_2023_alectinib: vanderHeijden_2023_alectinib.html
   articles/vanderHeijden_2023_gemcitabine_anastrozole: vanderHeijden_2023_gemcitabine_anastrozole.html
   articles/vanderHoek_2022_telmisartan: vanderHoek_2022_telmisartan.html
+  articles/vanderLaan_2021_aminosalicylicAcid: vanderLaan_2021_aminosalicylicAcid.html
   articles/vanderLaan_2021_lamivudine_abacavir: vanderLaan_2021_lamivudine_abacavir.html
   articles/vanderLaan_2023_levofloxacin: vanderLaan_2023_levofloxacin.html
   articles/vanderMeijden_2023_polymyxinB: vanderMeijden_2023_polymyxinB.html
@@ -4908,6 +5141,7 @@ articles:
   articles/VanDeVyver_2022_cibisatamab_ceacam5tcb: VanDeVyver_2022_cibisatamab_ceacam5tcb.html
   articles/VanDeVyver_2022_mab_brain_uptake_rat_pbpk: VanDeVyver_2022_mab_brain_uptake_rat_pbpk.html
   articles/vanDijkman_2019_dexmedetomidine: vanDijkman_2019_dexmedetomidine.html
+  articles/vanDijkman_2024_asthma_reliever: vanDijkman_2024_asthma_reliever.html
   articles/vanDonge_2021_creatinine_antibiotics: vanDonge_2021_creatinine_antibiotics.html
   articles/vanDoorn_2021_paclitaxel: vanDoorn_2021_paclitaxel.html
   articles/vanDyk_2024_amoxicillin_clavulanicAcid: vanDyk_2024_amoxicillin_clavulanicAcid.html
@@ -4979,6 +5213,7 @@ articles:
   articles/Verner_2008_persistent_organic_pollutants: Verner_2008_persistent_organic_pollutants.html
   articles/Verner_2009_infant_persistent_organic_pollutants: Verner_2009_infant_persistent_organic_pollutants.html
   articles/Verner_2013_pcb153_pregnancy: Verner_2013_pcb153_pregnancy.html
+  articles/Verner_2013_pop_breastfeeding: Verner_2013_pop_breastfeeding.html
   articles/Verner_2015_pfas_birthweight: Verner_2015_pfas_birthweight.html
   articles/Verrest_2021_paromomycin: Verrest_2021_paromomycin.html
   articles/Verrest_2023_miltefosine_paromomycin: Verrest_2023_miltefosine_paromomycin.html
@@ -4993,6 +5228,7 @@ articles:
   articles/Viberg_2006_cefuroxime: Viberg_2006_cefuroxime.html
   articles/Viberg_2012_AZD6088_rat: Viberg_2012_AZD6088_rat.html
   articles/Vicente_2026_infliximab: Vicente_2026_infliximab.html
+  articles/Vigan_2014_imiglucerase: Vigan_2014_imiglucerase.html
   articles/Villesen_2007_morphine_oxycodone: Villesen_2007_morphine_oxycodone.html
   articles/Vinnard_2017_isoniazid: Vinnard_2017_isoniazid.html
   articles/Vinnard_2017_pyrazinamide: Vinnard_2017_pyrazinamide.html
@@ -5105,6 +5341,7 @@ articles:
   articles/Wang_2022_aripiprazole: Wang_2022_aripiprazole.html
   articles/Wang_2022_daidzein_equol: Wang_2022_daidzein_equol.html
   articles/Wang_2022_danofloxacin_chicken: Wang_2022_danofloxacin_chicken.html
+  articles/Wang_2022_dapagliflozin_hba1c_mbma: Wang_2022_dapagliflozin_hba1c_mbma.html
   articles/Wang_2022_doripenem: Wang_2022_doripenem.html
   articles/Wang_2022_latamoxef: Wang_2022_latamoxef.html
   articles/Wang_2022_meropenem_rat: Wang_2022_meropenem_rat.html
@@ -5120,6 +5357,7 @@ articles:
   articles/Wang_2023_dorzagliatin: Wang_2023_dorzagliatin.html
   articles/Wang_2023_methotrexate: Wang_2023_methotrexate.html
   articles/Wang_2023_polymyxinB: Wang_2023_polymyxinB.html
+  articles/Wang_2023_rifaximin: Wang_2023_rifaximin.html
   articles/Wang_2023_teicoplanin: Wang_2023_teicoplanin.html
   articles/Wang_2023_zoledronicAcid: Wang_2023_zoledronicAcid.html
   articles/Wang_2024_amphenmulin: Wang_2024_amphenmulin.html
@@ -5206,6 +5444,8 @@ articles:
   articles/Westerhout_2013_quinidine: Westerhout_2013_quinidine.html
   articles/Westra_2019_vancomycin: Westra_2019_vancomycin.html
   articles/Westra_2025_osimertinib: Westra_2025_osimertinib.html
+  articles/Whaler_2025_anthrax: Whaler_2025_anthrax.html
+  articles/White_2018_malaria_infection_dynamics: White_2018_malaria_infection_dynamics.html
   articles/White_2022_alfaxalone_rat: White_2022_alfaxalone_rat.html
   articles/White_2024_levofloxacin: White_2024_levofloxacin.html
   articles/White_2025_phosphatidylethanol: White_2025_phosphatidylethanol.html
@@ -5245,6 +5485,7 @@ articles:
   articles/Willmann_2021_rivaroxaban: Willmann_2021_rivaroxaban.html
   articles/Willmann_2022_rivaroxaban: Willmann_2022_rivaroxaban.html
   articles/Willmann_2024_elinzanetant: Willmann_2024_elinzanetant.html
+  articles/Willmann_2027_elinzanetant: Willmann_2027_elinzanetant.html
   articles/Willmer_2021_clofazimine_mouse: Willmer_2021_clofazimine_mouse.html
   articles/Wilson_2015_sleep_architecture: Wilson_2015_sleep_architecture.html
   articles/Wilson_2015_sunitinib_irinotecan_mouse: Wilson_2015_sunitinib_irinotecan_mouse.html
@@ -5315,6 +5556,7 @@ articles:
   articles/Wurthwein_2025_pegasparaginase: Wurthwein_2025_pegasparaginase.html
   articles/Wyska_2016_lisofylline_pbpk: Wyska_2016_lisofylline_pbpk.html
   articles/Xia_2024_warfarin: Xia_2024_warfarin.html
+  articles/Xia_2025_atovaquone_radiation_rhabdoid: Xia_2025_atovaquone_radiation_rhabdoid.html
   articles/Xia_2025_pfuroylamphenmulin: Xia_2025_pfuroylamphenmulin.html
   articles/Xia_2025_sertraline: Xia_2025_sertraline.html
   articles/Xiang_2018_baicalein: Xiang_2018_baicalein.html
@@ -5359,10 +5601,12 @@ articles:
   articles/Xu_2021_danofloxacin_pig: Xu_2021_danofloxacin_pig.html
   articles/Xu_2023_busulfan: Xu_2023_busulfan.html
   articles/Xu_2023_MBG453: Xu_2023_MBG453.html
+  articles/Xu_2023_sarscov2_antibody_dynamics: Xu_2023_sarscov2_antibody_dynamics.html
   articles/Xu_2024_linezolid: Xu_2024_linezolid.html
   articles/Xu_2024_polymyxinB: Xu_2024_polymyxinB.html
   articles/Xu_2024_pyrazinamide: Xu_2024_pyrazinamide.html
   articles/Xu_2024_twpd_antiviral_combinations: Xu_2024_twpd_antiviral_combinations.html
+  articles/Xu_2024_vaccineImmunodynamics: Xu_2024_vaccineImmunodynamics.html
   articles/Xu_2025_aficamten: Xu_2025_aficamten.html
   articles/Xu_2025_enrofloxacin_largemouthBass: Xu_2025_enrofloxacin_largemouthBass.html
   articles/Xu_2026_caspofungin: Xu_2026_caspofungin.html
@@ -5384,6 +5628,7 @@ articles:
   articles/Yamaguchi_2026_s531011: Yamaguchi_2026_s531011.html
   articles/Yamamoto_2017_cns_pbpk_rat: Yamamoto_2017_cns_pbpk_rat.html
   articles/Yamamoto_2017b_cns_distribution: Yamamoto_2017b_cns_distribution.html
+  articles/Yamamoto_2018_axitinib: Yamamoto_2018_axitinib.html
   articles/Yamamoto_2023_tominersen: Yamamoto_2023_tominersen.html
   articles/Yamashita_2013_rifampicin_cyp3a4_ddi: Yamashita_2013_rifampicin_cyp3a4_ddi.html
   articles/Yamazaki_2008_crizotinib_mouse: Yamazaki_2008_crizotinib_mouse.html
@@ -5468,12 +5713,13 @@ articles:
   articles/Yau_2023_middle_out_pbpk_translation: Yau_2023_middle_out_pbpk_translation.html
   articles/Ye_2017_ethaselen: Ye_2017_ethaselen.html
   articles/Ye_2021_koumine: Ye_2021_koumine.html
+  articles/Ye_2022_CC90001: Ye_2022_CC90001.html
   articles/Ye_2025_mycophenolic_acid: Ye_2025_mycophenolic_acid.html
   articles/Ye_2026_rosuvastatin: Ye_2026_rosuvastatin.html
   articles/Yellepeddi_2025_sotalol: Yellepeddi_2025_sotalol.html
-  articles/Yeung_2025_indomethacin: Yeung_2025_indomethacin.html
   articles/Yiew_2020_fluidVolumeKinetics_cat: Yiew_2020_fluidVolumeKinetics_cat.html
   articles/Yim_2005_etanercept: Yim_2005_etanercept.html
+  articles/Yin_2017_QX314_bupivacaine: Yin_2017_QX314_bupivacaine.html
   articles/Yin_2020_pexidartinib: Yin_2020_pexidartinib.html
   articles/Yin_2021_mitotane: Yin_2021_mitotane.html
   articles/Yin_2021_pexidartinib: Yin_2021_pexidartinib.html
@@ -5482,6 +5728,7 @@ articles:
   articles/Yin_2023_soticlestat: Yin_2023_soticlestat.html
   articles/Yin_2024_erlotinib: Yin_2024_erlotinib.html
   articles/Yin_2024_soticlestat: Yin_2024_soticlestat.html
+  articles/Yin_2025_soticlestat: Yin_2025_soticlestat.html
   articles/Yin_2026_ceftazidime: Yin_2026_ceftazidime.html
   articles/Ying_2024_dioxin_pbpk: Ying_2024_dioxin_pbpk.html
   articles/Yip_2021_carbamazepine: Yip_2021_carbamazepine.html
@@ -5504,6 +5751,7 @@ articles:
   articles/Yoshida_2024_fazpilodemab: Yoshida_2024_fazpilodemab.html
   articles/Yoshii_2016_acotiamide_rat_pbpk: Yoshii_2016_acotiamide_rat_pbpk.html
   articles/Yoshikado_2025_grazoprevir_pbpk: Yoshikado_2025_grazoprevir_pbpk.html
+  articles/Yoshimura_2023_ceftolozane_tazobactam: Yoshimura_2023_ceftolozane_tazobactam.html
   articles/Yoshioka_2018_FXa_inhibitors_mbma: Yoshioka_2018_FXa_inhibitors_mbma.html
   articles/You_2013_hCG_GTN: You_2013_hCG_GTN.html
   articles/You_2026_moxifloxacin_tb_ttp: You_2026_moxifloxacin_tb_ttp.html
@@ -5560,6 +5808,7 @@ articles:
   articles/Zandvliet_2016_corifollitropin_alfa: Zandvliet_2016_corifollitropin_alfa.html
   articles/Zavrelova_2025_linezolid: Zavrelova_2025_linezolid.html
   articles/Zavrelova_2025_tacrolimus: Zavrelova_2025_tacrolimus.html
+  articles/Zavyalova_2017_RA36: Zavyalova_2017_RA36.html
   articles/Zazo_2022_gentamicin: Zazo_2022_gentamicin.html
   articles/Zazo_2024_ceftazidime_avibactam: Zazo_2024_ceftazidime_avibactam.html
   articles/Zborowsky_2025_phagePAKP1_mouse_qsp: Zborowsky_2025_phagePAKP1_mouse_qsp.html
@@ -5584,6 +5833,7 @@ articles:
   articles/Zhang_2014_sunitinib_vegfr_qsp: Zhang_2014_sunitinib_vegfr_qsp.html
   articles/Zhang_2015_dolutegravir: Zhang_2015_dolutegravir.html
   articles/Zhang_2015_methotrexate: Zhang_2015_methotrexate.html
+  articles/Zhang_2015_zgpdox: Zhang_2015_zgpdox.html
   articles/Zhang_2016_burosumab: Zhang_2016_burosumab.html
   articles/Zhang_2016_doxycycline: Zhang_2016_doxycycline.html
   articles/Zhang_2016_rilotumumab: Zhang_2016_rilotumumab.html
@@ -5675,6 +5925,7 @@ articles:
   articles/Zhao_2024_ciprofloxacin_colistin: Zhao_2024_ciprofloxacin_colistin.html
   articles/Zhao_2024_nivolumab_relatlimab: Zhao_2024_nivolumab_relatlimab.html
   articles/Zhao_2024_tacrolimus: Zhao_2024_tacrolimus.html
+  articles/Zhao_2025_measles_naturalAntibody: Zhao_2025_measles_naturalAntibody.html
   articles/Zhao_2025_methotrexate: Zhao_2025_methotrexate.html
   articles/Zhao_2025_nivolumab: Zhao_2025_nivolumab.html
   articles/Zhao_2025_paracetamol: Zhao_2025_paracetamol.html
@@ -5690,6 +5941,7 @@ articles:
   articles/Zheng_2014_azithromycin: Zheng_2014_azithromycin.html
   articles/Zheng_2016_sifalimumab: Zheng_2016_sifalimumab.html
   articles/Zheng_2018_azithromycin: Zheng_2018_azithromycin.html
+  articles/Zheng_2018_durvalumab: Zheng_2018_durvalumab.html
   articles/Zheng_2020_CNTO5048_mouse_mpbpk: Zheng_2020_CNTO5048_mouse_mpbpk.html
   articles/Zheng_2020_jnj61178104: Zheng_2020_jnj61178104.html
   articles/Zheng_2021_CSL112: Zheng_2021_CSL112.html
@@ -5698,6 +5950,7 @@ articles:
   articles/Zheng_2023_gdf15_obesity: Zheng_2023_gdf15_obesity.html
   articles/Zheng_2024_methylglyoxal: Zheng_2024_methylglyoxal.html
   articles/Zheng_2024_quetiapine: Zheng_2024_quetiapine.html
+  articles/Zheng_2027_golcadomide: Zheng_2027_golcadomide.html
   articles/Zhi_2018_cefathiamidine: Zhi_2018_cefathiamidine.html
   articles/Zhong_2026_abatacept: Zhong_2026_abatacept.html
   articles/Zhou_2010_digoxin: Zhou_2010_digoxin.html
@@ -5742,6 +5995,7 @@ articles:
   articles/Zhu_2017_lebrikizumab: Zhu_2017_lebrikizumab.html
   articles/Zhu_2018_asunaprevir: Zhu_2018_asunaprevir.html
   articles/Zhu_2019_ipatasertib_exposure_response: Zhu_2019_ipatasertib_exposure_response.html
+  articles/Zhu_2019_ticagrelor_platelet: Zhu_2019_ticagrelor_platelet.html
   articles/Zhu_2021_ethanol: Zhu_2021_ethanol.html
   articles/Zhu_2021_ropeginterferon: Zhu_2021_ropeginterferon.html
   articles/Zhu_2022_gexiva12: Zhu_2022_gexiva12.html
@@ -5753,17 +6007,20 @@ articles:
   articles/Zhu_2024_pyrotinib: Zhu_2024_pyrotinib.html
   articles/Zhu_2026_ciprofol: Zhu_2026_ciprofol.html
   articles/Zhu_2026_denosumab: Zhu_2026_denosumab.html
+  articles/Zhu_2026_thrombopoiesis_qsp: Zhu_2026_thrombopoiesis_qsp.html
   articles/Zieck_2023_ceftazidime: Zieck_2023_ceftazidime.html
   articles/Zielhuis_2026_ipilimumab_nivolumab: Zielhuis_2026_ipilimumab_nivolumab.html
   articles/Zierhut_2008_osteoprotegerin: Zierhut_2008_osteoprotegerin.html
   articles/Zierhut_2016_hcc_antiangiogenic_os_mbma: Zierhut_2016_hcc_antiangiogenic_os_mbma.html
   articles/Zingmark_2003_clomethiazole: Zingmark_2003_clomethiazole.html
+  articles/Ziolkowski_2020_tetracyclines_chicken: Ziolkowski_2020_tetracyclines_chicken.html
   articles/Zitzmann_2026_bemnifosbuvir_ruzasvir: Zitzmann_2026_bemnifosbuvir_ruzasvir.html
   articles/Zitzmann_2026_bemnifosbuvir: Zitzmann_2026_bemnifosbuvir.html
   articles/Zoller_2014_linezolid: Zoller_2014_linezolid.html
   articles/Zou_2012_MI_219: Zou_2012_MI_219.html
   articles/Zou_2020_leuprorelin: Zou_2020_leuprorelin.html
   articles/Zou_2022_bedaquiline: Zou_2022_bedaquiline.html
+  articles/Zou_2022_delamanid: Zou_2022_delamanid.html
   articles/Zou_2022_furmonertinib: Zou_2022_furmonertinib.html
   articles/Zou_2022_pretomanid: Zou_2022_pretomanid.html
   articles/Zou_2025_edoxaban: Zou_2025_edoxaban.html
@@ -5784,7 +6041,7 @@ articles:
   articles/Zwart_2021_iohexol: Zwart_2021_iohexol.html
   articles/Zylbersztajn_2021_vancomycin_meropenem: Zylbersztajn_2021_vancomycin_meropenem.html
   articles/Zyryanov_2023_meropenem: Zyryanov_2023_meropenem.html
-last_built: 2026-12-31T18:25Z
+last_built: 2027-01-02T12:35Z
 urls:
   reference: https://nlmixr2.github.io/nlmixr2lib/reference
   article: https://nlmixr2.github.io/nlmixr2lib/articles

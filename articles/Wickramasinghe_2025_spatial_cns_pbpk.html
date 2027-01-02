@@ -247,8 +247,8 @@ transporter-mediated clearances act on unbound drug whether ionized or
 not, so theirs is <code>fu&lt;region&gt; * C&lt;region&gt;</code>. The
 model reports both: the vignette uses the total concentrations
 <code>Cbb</code> … <code>Cscsf</code> (the app’s “Total” output tabs)
-and the model also returns <code>Cbbu</code> … <code>Cccsfu</code> (the
-“Unbound” tabs).</p>
+and the model also returns <code>Cbb_unbound</code> …
+<code>Cccsf_unbound</code> (the “Unbound” tabs).</p>
 </div>
 <div class="section level2">
 <h2 id="population">Population<a class="anchor" aria-label="anchor" href="#population"></a>
@@ -342,14 +342,15 @@ compartment</td>
 <td>Table 2; Table S2 <code>Sim1</code> (both 0 for abemaciclib)</td>
 </tr>
 <tr class="even">
-<td>Unbound fractions <code>fubb</code> … <code>fuccsf</code>
+<td>Unbound fractions <code>fu_brain_blood</code> …
+<code>fu_cranial_subarachnoid_space</code>
 </td>
 <td>Table 2; Table S2 <code>Sim1</code>
 </td>
 </tr>
 <tr class="odd">
-<td>Unionization fractions <code>lambb</code> …
-<code>lamccsf</code>
+<td>Unionization fractions <code>f_unionized_brain_blood</code> …
+<code>f_unionized_cranial_subarachnoid_space</code>
 </td>
 <td>Table 2 and its Henderson-Hasselbalch footnote; Table S2
 <code>Sim1</code>
@@ -700,7 +701,7 @@ subarachnoid space (L/h)</td>
 subarachnoid space (L/h)</td>
 </tr>
 <tr class="odd">
-<td align="left">lpsb1</td>
+<td align="left">lps_bbb_brain_adjacent</td>
 <td align="right">2.5480</td>
 <td align="left">log</td>
 <td align="left">TRUE</td>
@@ -708,7 +709,7 @@ subarachnoid space (L/h)</td>
 to adjacent brain parenchyma (L/h)</td>
 </tr>
 <tr class="even">
-<td align="left">lpsb2</td>
+<td align="left">lps_bbb_brain_deep</td>
 <td align="right">25.4800</td>
 <td align="left">log</td>
 <td align="left">TRUE</td>
@@ -716,7 +717,7 @@ to adjacent brain parenchyma (L/h)</td>
 to deep brain parenchyma (L/h)</td>
 </tr>
 <tr class="odd">
-<td align="left">lpst1</td>
+<td align="left">lps_bbtb_tumor_rim</td>
 <td align="right">2.0384</td>
 <td align="left">log</td>
 <td align="left">TRUE</td>
@@ -724,7 +725,7 @@ to deep brain parenchyma (L/h)</td>
 to tumor rim (L/h)</td>
 </tr>
 <tr class="even">
-<td align="left">lpst2</td>
+<td align="left">lps_bbtb_tumor_bulk</td>
 <td align="right">5.0960</td>
 <td align="left">log</td>
 <td align="left">TRUE</td>
@@ -732,7 +733,7 @@ to tumor rim (L/h)</td>
 to bulk tumor (L/h)</td>
 </tr>
 <tr class="odd">
-<td align="left">lpst3</td>
+<td align="left">lps_bbtb_tumor_core</td>
 <td align="right">0.5096</td>
 <td align="left">log</td>
 <td align="left">TRUE</td>
@@ -740,7 +741,7 @@ to bulk tumor (L/h)</td>
 to tumor core (L/h)</td>
 </tr>
 <tr class="even">
-<td align="left">lpsv</td>
+<td align="left">lps_blood_csf_barrier_ventricle</td>
 <td align="right">0.8408</td>
 <td align="left">log</td>
 <td align="left">TRUE</td>
@@ -748,7 +749,7 @@ to tumor core (L/h)</td>
 barrier, brain blood to ventricular CSF (L/h)</td>
 </tr>
 <tr class="odd">
-<td align="left">lpsc</td>
+<td align="left">lps_blood_csf_barrier</td>
 <td align="right">1.7072</td>
 <td align="left">log</td>
 <td align="left">TRUE</td>
@@ -756,7 +757,7 @@ barrier, brain blood to ventricular CSF (L/h)</td>
 barrier, brain blood to cranial subarachnoid CSF (L/h)</td>
 </tr>
 <tr class="even">
-<td align="left">lpse1</td>
+<td align="left">lps_diffusion_cranial_subarachnoid_space_brain_adjacent</td>
 <td align="right">50.9600</td>
 <td align="left">log</td>
 <td align="left">TRUE</td>
@@ -764,7 +765,7 @@ barrier, brain blood to cranial subarachnoid CSF (L/h)</td>
 and adjacent brain parenchyma (L/h)</td>
 </tr>
 <tr class="odd">
-<td align="left">lpse2</td>
+<td align="left">lps_diffusion_ventricle_brain_adjacent</td>
 <td align="right">25.4800</td>
 <td align="left">log</td>
 <td align="left">TRUE</td>
@@ -932,14 +933,14 @@ parenchyma (L/h)</td>
 (L/h)</td>
 </tr>
 <tr class="even">
-<td align="left">lfubb</td>
+<td align="left">lfu_brain_blood</td>
 <td align="right">0.0260</td>
 <td align="left">log</td>
 <td align="left">TRUE</td>
 <td align="left">Unbound fraction in brain blood (fraction)</td>
 </tr>
 <tr class="odd">
-<td align="left">lfubm1</td>
+<td align="left">lfu_brain_adjacent</td>
 <td align="right">0.0060</td>
 <td align="left">log</td>
 <td align="left">TRUE</td>
@@ -947,7 +948,7 @@ parenchyma (L/h)</td>
 (fraction)</td>
 </tr>
 <tr class="even">
-<td align="left">lfubm2</td>
+<td align="left">lfu_brain_deep</td>
 <td align="right">0.0060</td>
 <td align="left">log</td>
 <td align="left">TRUE</td>
@@ -955,35 +956,35 @@ parenchyma (L/h)</td>
 (fraction)</td>
 </tr>
 <tr class="odd">
-<td align="left">lfu_t1</td>
+<td align="left">lfu_tumor_rim</td>
 <td align="right">0.0090</td>
 <td align="left">log</td>
 <td align="left">TRUE</td>
 <td align="left">Unbound fraction in the tumor rim (fraction)</td>
 </tr>
 <tr class="even">
-<td align="left">lfu_t2</td>
+<td align="left">lfu_tumor_bulk</td>
 <td align="right">0.0160</td>
 <td align="left">log</td>
 <td align="left">TRUE</td>
 <td align="left">Unbound fraction in the bulk tumor (fraction)</td>
 </tr>
 <tr class="odd">
-<td align="left">lfu_t3</td>
+<td align="left">lfu_tumor_core</td>
 <td align="right">0.0160</td>
 <td align="left">log</td>
 <td align="left">TRUE</td>
 <td align="left">Unbound fraction in the tumor core (fraction)</td>
 </tr>
 <tr class="even">
-<td align="left">lfuvcsf</td>
+<td align="left">lfu_ventricle</td>
 <td align="right">0.2890</td>
 <td align="left">log</td>
 <td align="left">TRUE</td>
 <td align="left">Unbound fraction in ventricular CSF (fraction)</td>
 </tr>
 <tr class="odd">
-<td align="left">lfuccsf</td>
+<td align="left">lfu_cranial_subarachnoid_space</td>
 <td align="right">0.2890</td>
 <td align="left">log</td>
 <td align="left">TRUE</td>
@@ -991,7 +992,7 @@ parenchyma (L/h)</td>
 (fraction)</td>
 </tr>
 <tr class="even">
-<td align="left">llambb</td>
+<td align="left">lf_unionized_brain_blood</td>
 <td align="right">0.2238</td>
 <td align="left">log</td>
 <td align="left">TRUE</td>
@@ -999,7 +1000,7 @@ parenchyma (L/h)</td>
 (fraction)</td>
 </tr>
 <tr class="odd">
-<td align="left">llambm1</td>
+<td align="left">lf_unionized_brain_adjacent</td>
 <td align="right">0.1540</td>
 <td align="left">log</td>
 <td align="left">TRUE</td>
@@ -1007,7 +1008,7 @@ parenchyma (L/h)</td>
 (pH 7.2) (fraction)</td>
 </tr>
 <tr class="even">
-<td align="left">llambm2</td>
+<td align="left">lf_unionized_brain_deep</td>
 <td align="right">0.1540</td>
 <td align="left">log</td>
 <td align="left">TRUE</td>
@@ -1015,7 +1016,7 @@ parenchyma (L/h)</td>
 7.2) (fraction)</td>
 </tr>
 <tr class="odd">
-<td align="left">llam_t1</td>
+<td align="left">lf_unionized_tumor_rim</td>
 <td align="right">0.0676</td>
 <td align="left">log</td>
 <td align="left">TRUE</td>
@@ -1023,7 +1024,7 @@ parenchyma (L/h)</td>
 (fraction)</td>
 </tr>
 <tr class="even">
-<td align="left">llam_t2</td>
+<td align="left">lf_unionized_tumor_bulk</td>
 <td align="right">0.0350</td>
 <td align="left">log</td>
 <td align="left">TRUE</td>
@@ -1031,7 +1032,7 @@ parenchyma (L/h)</td>
 (fraction)</td>
 </tr>
 <tr class="odd">
-<td align="left">llam_t3</td>
+<td align="left">lf_unionized_tumor_core</td>
 <td align="right">0.0114</td>
 <td align="left">log</td>
 <td align="left">TRUE</td>
@@ -1039,7 +1040,7 @@ parenchyma (L/h)</td>
 (fraction)</td>
 </tr>
 <tr class="even">
-<td align="left">llamvcsf</td>
+<td align="left">lf_unionized_ventricle</td>
 <td align="right">0.1864</td>
 <td align="left">log</td>
 <td align="left">TRUE</td>
@@ -1047,7 +1048,7 @@ parenchyma (L/h)</td>
 (fraction)</td>
 </tr>
 <tr class="odd">
-<td align="left">llamccsf</td>
+<td align="left">lf_unionized_cranial_subarachnoid_space</td>
 <td align="right">0.1864</td>
 <td align="left">log</td>
 <td align="left">TRUE</td>
@@ -1137,7 +1138,7 @@ is a typical-value prediction, so the random effects are zeroed.</p>
 <span>  <span class="va">mod_typical</span>, <span class="va">events_typical</span>,</span>
 <span>  covsInterpolation <span class="op">=</span> <span class="st">"linear"</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalv_brain_vascular', 'etalv_brain_adjacent', 'etalv_brain_deep', 'etalv_tumor_rim', 'etalv_tumor_bulk', 'etalv_tumor_core', 'etalv_ventricle', 'etalv_cranial_subarachnoid_space', 'etalv_spinal_subarachnoid_space', 'etalq_brain', 'etalqcsink', 'etalqssink', 'etalq_cranial_subarachnoid_space_brain_adjacent', 'etalq_brain_adjacent_cranial_subarachnoid_space', 'etalq_ventricle_brain_adjacent', 'etalq_brain_adjacent_ventricle', 'etalq_brain_deep_brain_adjacent', 'etalq_brain_adjacent_brain_deep', 'etalq_brain_deep_tumor_rim', 'etalq_tumor_rim_brain_deep', 'etalq_cranial_subarachnoid_space_brain_deep', 'etalq_brain_deep_cranial_subarachnoid_space', 'etalq_tumor_bulk_tumor_rim', 'etalq_tumor_rim_tumor_bulk', 'etalq_cranial_subarachnoid_space_tumor_rim', 'etalq_tumor_rim_cranial_subarachnoid_space', 'etalq_tumor_core_tumor_bulk', 'etalq_tumor_bulk_tumor_core', 'etalq_cranial_subarachnoid_space_tumor_bulk', 'etalq_tumor_bulk_cranial_subarachnoid_space', 'etalq_cranial_subarachnoid_space_tumor_core', 'etalq_tumor_core_cranial_subarachnoid_space', 'etalq_cranial_subarachnoid_space_ventricle', 'etalq_ventricle_cranial_subarachnoid_space', 'etalq_spinal_subarachnoid_space_ventricle', 'etalq_ventricle_spinal_subarachnoid_space', 'etalq_spinal_subarachnoid_space_cranial_subarachnoid_space', 'etalpsb1', 'etalpsb2', 'etalpst1', 'etalpst2', 'etalpst3', 'etalpsv', 'etalpsc', 'etalpse1', 'etalpse2', 'etalpsb1b2', 'etalpsb2t1', 'etalpst1t2', 'etalpst2t3', 'etalcleffbbb1', 'etalcleffbbb2', 'etalcl_tumor_rim_efflux', 'etalcl_tumor_bulk_efflux', 'etalfubb', 'etalfubm1', 'etalfubm2', 'etalfu_t1', 'etalfu_t2', 'etalfu_t3', 'etalfuvcsf', 'etalfuccsf', 'etallambb', 'etallambm1', 'etallambm2', 'etallam_t1', 'etallam_t2', 'etallam_t3', 'etallamvcsf', 'etallamccsf', 'etalqglyccsf', 'etalqglyscsf'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalv_brain_vascular', 'etalv_brain_adjacent', 'etalv_brain_deep', 'etalv_tumor_rim', 'etalv_tumor_bulk', 'etalv_tumor_core', 'etalv_ventricle', 'etalv_cranial_subarachnoid_space', 'etalv_spinal_subarachnoid_space', 'etalq_brain', 'etalqcsink', 'etalqssink', 'etalq_cranial_subarachnoid_space_brain_adjacent', 'etalq_brain_adjacent_cranial_subarachnoid_space', 'etalq_ventricle_brain_adjacent', 'etalq_brain_adjacent_ventricle', 'etalq_brain_deep_brain_adjacent', 'etalq_brain_adjacent_brain_deep', 'etalq_brain_deep_tumor_rim', 'etalq_tumor_rim_brain_deep', 'etalq_cranial_subarachnoid_space_brain_deep', 'etalq_brain_deep_cranial_subarachnoid_space', 'etalq_tumor_bulk_tumor_rim', 'etalq_tumor_rim_tumor_bulk', 'etalq_cranial_subarachnoid_space_tumor_rim', 'etalq_tumor_rim_cranial_subarachnoid_space', 'etalq_tumor_core_tumor_bulk', 'etalq_tumor_bulk_tumor_core', 'etalq_cranial_subarachnoid_space_tumor_bulk', 'etalq_tumor_bulk_cranial_subarachnoid_space', 'etalq_cranial_subarachnoid_space_tumor_core', 'etalq_tumor_core_cranial_subarachnoid_space', 'etalq_cranial_subarachnoid_space_ventricle', 'etalq_ventricle_cranial_subarachnoid_space', 'etalq_spinal_subarachnoid_space_ventricle', 'etalq_ventricle_spinal_subarachnoid_space', 'etalq_spinal_subarachnoid_space_cranial_subarachnoid_space', 'etalps_bbb_brain_adjacent', 'etalps_bbb_brain_deep', 'etalps_bbtb_tumor_rim', 'etalps_bbtb_tumor_bulk', 'etalps_bbtb_tumor_core', 'etalps_blood_csf_barrier_ventricle', 'etalps_blood_csf_barrier', 'etalps_diffusion_cranial_subarachnoid_space_brain_adjacent', 'etalps_diffusion_ventricle_brain_adjacent', 'etalpsb1b2', 'etalpsb2t1', 'etalpst1t2', 'etalpst2t3', 'etalcleffbbb1', 'etalcleffbbb2', 'etalcl_tumor_rim_efflux', 'etalcl_tumor_bulk_efflux', 'etalfu_brain_blood', 'etalfu_brain_adjacent', 'etalfu_brain_deep', 'etalfu_tumor_rim', 'etalfu_tumor_bulk', 'etalfu_tumor_core', 'etalfu_ventricle', 'etalfu_cranial_subarachnoid_space', 'etalf_unionized_brain_blood', 'etalf_unionized_brain_adjacent', 'etalf_unionized_brain_deep', 'etalf_unionized_tumor_rim', 'etalf_unionized_tumor_bulk', 'etalf_unionized_tumor_core', 'etalf_unionized_ventricle', 'etalf_unionized_cranial_subarachnoid_space', 'etalqglyccsf', 'etalqglyscsf'</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">sim_typical</span><span class="op">$</span><span class="va">id</span><span class="op">)</span><span class="op">)</span> <span class="va">sim_typical</span><span class="op">$</span><span class="va">id</span> <span class="op">&lt;-</span> <span class="fl">1L</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">sim_typical</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 1010</span></span></code></pre></div>
@@ -1511,7 +1512,7 @@ returns the 20% CV.</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim_par</span> <span class="op">&lt;-</span> <span class="va">sim_cohort</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">id</span>, .keep_all <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">PSB2</span>, <span class="va">CLeffbbb2</span>, <span class="va">fubb</span>, <span class="va">VT2</span>, <span class="va">lamT1</span><span class="op">)</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">PSB2</span>, <span class="va">CLeffbbb2</span>, <span class="va">fu_brain_blood</span>, <span class="va">VT2</span>, <span class="va">lamT1</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">cv</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">sim_par</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
@@ -1540,7 +1541,7 @@ cohort.</caption>
 <td align="right">0.2</td>
 </tr>
 <tr class="odd">
-<td align="left">fubb</td>
+<td align="left">fu_brain_blood</td>
 <td align="right">0.204</td>
 <td align="right">0.2</td>
 </tr>
@@ -1980,16 +1981,18 @@ are each half their corresponding sink:</p>
 <li><p><strong>The unionization fraction of the tumor core does not
 match its stated pH.</strong> The <code>lam</code> values are internally
 consistent with a single monobasic pKa of 7.94 for every compartment:
-<code>lambb</code> = 0.2238 at pH 7.4, <code>lambm1</code> /
-<code>lambm2</code> = 0.154 at pH 7.2, <code>lamT1</code> = 0.0676 at pH
-6.8, <code>lamT2</code> = 0.035 at pH 6.5 and <code>lamvcsf</code> /
-<code>lamccsf</code> = 0.1864 at pH 7.3 all reproduce to four
-significant figures. The exception is <code>lamT3</code> = 0.0114, which
-corresponds to pH 6.00 rather than the tumor-core pH of 6.2 stated in
-the main text (pH 6.2 would give 0.0179). The <strong>published value
-0.0114 is used as-is</strong> - it is the value that generates Figure 2
-- and the discrepancy is recorded here rather than silently
-corrected.</p></li>
+<code>f_unionized_brain_blood</code> = 0.2238 at pH 7.4,
+<code>f_unionized_brain_adjacent</code> /
+<code>f_unionized_brain_deep</code> = 0.154 at pH 7.2,
+<code>lamT1</code> = 0.0676 at pH 6.8, <code>lamT2</code> = 0.035 at pH
+6.5 and <code>f_unionized_ventricle</code> /
+<code>f_unionized_cranial_subarachnoid_space</code> = 0.1864 at pH 7.3
+all reproduce to four significant figures. The exception is
+<code>lamT3</code> = 0.0114, which corresponds to pH 6.00 rather than
+the tumor-core pH of 6.2 stated in the main text (pH 6.2 would give
+0.0179). The <strong>published value 0.0114 is used as-is</strong> - it
+is the value that generates Figure 2 - and the discrepancy is recorded
+here rather than silently corrected.</p></li>
 <li><p><strong><code>CLeffT1</code> is inconsistent between Table S2 and
 Table S3.</strong> Table S2 gives <code>CLeffT1</code> = 0.0584 L/h, but
 the <code>CLeffT1sim</code> column of Table S3 is exactly zero for all
@@ -2003,10 +2006,10 @@ what the published simulation ran on.</p></li>
 <li><p><strong><code>fuscsf</code> is defined but never used.</strong>
 Table 2 lists the unbound fraction in the cranial <em>and</em> spinal
 subarachnoid CSF as a single row, but Table S2 supplies only
-<code>fuccsf</code> and the spinal-CSF differential equation in Data S1
-contains no binding term at all - only flow terms. No
-<code>fuscsf</code> parameter is therefore encoded, and no unbound
-spinal-CSF observable is reported.</p></li>
+<code>fu_cranial_subarachnoid_space</code> and the spinal-CSF
+differential equation in Data S1 contains no binding term at all - only
+flow terms. No <code>fuscsf</code> parameter is therefore encoded, and
+no unbound spinal-CSF observable is reported.</p></li>
 </ul>
 </div>
 <div class="section level3">

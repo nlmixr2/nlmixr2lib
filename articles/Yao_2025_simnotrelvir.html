@@ -832,7 +832,7 @@ interval, i.e. the trough before the next dose.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">s3_pct</span><span class="op">)</span> <span class="op">==</span> <span class="fl">16</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>median_pct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">s3_pct</span><span class="op">$</span><span class="va">pct</span><span class="op">)</span>, q90_abs_pct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">s3_pct</span><span class="op">$</span><span class="va">pct</span><span class="op">)</span>, <span class="fl">0.9</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  median_pct q90_abs_pct </span></span>
-<span><span class="co">#&gt;   0.3533101   6.2515160</span></span>
+<span><span class="co">#&gt;   0.3533101   6.2515250</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="co"># Centre: a mis-transcribed CL, F or ritonavir factor moves every row by</span></span>
 <span>  <span class="co"># tens of percent.</span></span>
@@ -1154,7 +1154,7 @@ simulation (Model 2).</caption>
 <span>  <span class="fu">mutate</span><span class="op">(</span>pct <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">sim</span> <span class="op">/</span> <span class="va">ref</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">s6_pct</span><span class="op">)</span> <span class="op">==</span> <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="va">s6_pct</span><span class="op">$</span><span class="va">pct</span></span>
-<span><span class="co">#&gt; [1]  0.1691817 -2.7695663 -1.9734013 -5.0175044</span></span>
+<span><span class="co">#&gt; [1]  0.1691817 -2.7695663 -1.9734060 -5.0175044</span></span>
 <span><span class="co"># With 200 subjects and IOV of 117% CV on Vc the Monte Carlo error of a</span></span>
 <span><span class="co"># median trough is several percent; a wrong F, CL or CRCL term moves these</span></span>
 <span><span class="co"># by 15% or more (see the codings compared below).</span></span>
@@ -1293,7 +1293,7 @@ attainment: Yao 2025 Supplementary Table S6 vs simulation (Model
 <span>  median_abs_pta_points <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">tr_all</span><span class="op">$</span><span class="va">pta</span> <span class="op">-</span> <span class="va">tr_all</span><span class="op">$</span><span class="va">ref_pta</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; median_abs_pct_percentiles      median_abs_pta_points </span></span>
-<span><span class="co">#&gt;                   7.297989                   1.900000</span></span>
+<span><span class="co">#&gt;                    7.29799                    1.90000</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">tr_all</span><span class="op">)</span> <span class="op">==</span> <span class="fl">10</span>,</span>
 <span>  <span class="co"># Read off the individual predictions instead (no residual error), the</span></span>

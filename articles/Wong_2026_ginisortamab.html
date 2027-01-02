@@ -290,7 +290,7 @@ with the Figure 2 equations.</p>
 <td>Table 1, RUV ginisortamab 10.8%</td>
 </tr>
 <tr class="even">
-<td><code>propSd_Ctotal_target</code></td>
+<td><code>propSd_Ctarget_total</code></td>
 <td>0.356</td>
 <td>Table 1, RUV total gremlin-1 35.6%</td>
 </tr>
@@ -301,7 +301,7 @@ with the Figure 2 equations.</p>
 <td>control stream <code>$PK</code> (<code>MW = 150000</code>)</td>
 </tr>
 <tr class="even">
-<td>Free drug <code>cfree</code> (QSS root)</td>
+<td>Free drug <code>c_central_unbound</code> (QSS root)</td>
 <td>-</td>
 <td>control stream <code>$DES</code> <code>CONC</code>
 </td>
@@ -330,7 +330,7 @@ with the Figure 2 equations.</p>
 </tr>
 <tr class="even">
 <td>
-<code>tfree</code>, <code>target_suppression</code>
+<code>target_unbound</code>, <code>target_suppression</code>
 </td>
 <td>-</td>
 <td>control stream <code>$ERROR</code> (<code>TFREE</code>); Methods,
@@ -493,7 +493,7 @@ cycles).</p>
 <h2 id="simulation">Simulation<a class="anchor" aria-label="anchor" href="#simulation"></a>
 </h2>
 <p>The model has two endpoints (free ginisortamab <code>Cc</code> and
-total gremlin-1 <code>Ctotal_target</code>), so observation rows carry
+total gremlin-1 <code>Ctarget_total</code>), so observation rows carry
 <code>dvid = 1</code> on the <code>central</code> state; rxode2 returns
 every output column on every observation row.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
@@ -537,8 +537,8 @@ every output column on every observation row.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&lt;=</span> <span class="fl">14</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">dose</span>, <span class="va">time</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">summarise</span><span class="op">(</span></span>
-<span>    Q05 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">Ctotal_target</span>, <span class="fl">0.05</span><span class="op">)</span>, Q50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">Ctotal_target</span><span class="op">)</span>,</span>
-<span>    Q95 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">Ctotal_target</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
+<span>    Q05 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">Ctarget_total</span>, <span class="fl">0.05</span><span class="op">)</span>, Q50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">Ctarget_total</span><span class="op">)</span>,</span>
+<span>    Q95 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">Ctarget_total</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">Q50</span>, colour <span class="op">=</span> <span class="va">dose</span>, fill <span class="op">=</span> <span class="va">dose</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>

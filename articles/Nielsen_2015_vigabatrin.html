@@ -290,22 +290,22 @@ Collected here:</p>
 <td>Table 3 “Age on LN lambda” (SE 0.0592); Eq. 10b</td>
 </tr>
 <tr class="odd">
-<td><code>lovdp</code></td>
+<td><code>loverdispersion</code></td>
 <td>0.0924</td>
 <td>Table 3 “LN OVDP - Adults” (SE 0.0195); Eq. 1</td>
 </tr>
 <tr class="even">
-<td><code>cov_study_118_ovdp</code></td>
+<td><code>cov_study_118_overdispersion</code></td>
 <td>-0.6710</td>
 <td>Table 3 “D LN OVDP - Study 118” (SE 0.0412)</td>
 </tr>
 <tr class="odd">
-<td><code>cov_study_192_ovdp</code></td>
+<td><code>cov_study_192_overdispersion</code></td>
 <td>-0.9400</td>
 <td>Table 3 “D LN OVDP - Study 192” (SE 0.0743)</td>
 </tr>
 <tr class="even">
-<td><code>cov_study_221_ovdp</code></td>
+<td><code>cov_study_221_overdispersion</code></td>
 <td>-1.4200</td>
 <td>Table 3 “D LN OVDP - Study 221” (SE 0.0730)</td>
 </tr>
@@ -340,7 +340,7 @@ Collected here:</p>
 <td>Table 3 “LN a” (SE 0.2280); Eq. 10f</td>
 </tr>
 <tr class="odd">
-<td><code>lblin</code></td>
+<td><code>lcoef_drug_effect_linear</code></td>
 <td>-0.1220</td>
 <td>Table 3 “LN b” (SE 0.1180); Eq. 10f</td>
 </tr>
@@ -380,7 +380,7 @@ Collected here:</p>
 <td>Table 3 “LN v - AS” = 0.6940 (SE 0.2130); var = exp(2 x 0.694)</td>
 </tr>
 <tr class="odd">
-<td><code>etalblin</code></td>
+<td><code>etalcoef_drug_effect_linear</code></td>
 <td>var 0.7603</td>
 <td>Table 3 “LN v - b” = -0.1370 (SE 0.0699); var = exp(2 x -0.137)</td>
 </tr>
@@ -459,14 +459,14 @@ model file evaluates the source equations.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">TH</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>lrbase <span class="op">=</span> <span class="op">-</span><span class="fl">1.07</span>, e_age <span class="op">=</span> <span class="op">-</span><span class="fl">0.418</span>, astime <span class="op">=</span> <span class="op">-</span><span class="fl">0.156</span>,</span>
 <span>           d118 <span class="op">=</span> <span class="fl">0.12</span>, d192 <span class="op">=</span> <span class="op">-</span><span class="fl">0.584</span>, d221 <span class="op">=</span> <span class="op">-</span><span class="fl">0.374</span>,</span>
-<span>           lktime <span class="op">=</span> <span class="op">-</span><span class="fl">5</span>, laquad <span class="op">=</span> <span class="op">-</span><span class="fl">1.29</span>, lblin <span class="op">=</span> <span class="op">-</span><span class="fl">0.122</span>, cov_wt <span class="op">=</span> <span class="op">-</span><span class="fl">0.608</span><span class="op">)</span></span>
+<span>           lktime <span class="op">=</span> <span class="op">-</span><span class="fl">5</span>, laquad <span class="op">=</span> <span class="op">-</span><span class="fl">1.29</span>, lcoef_drug_effect_linear <span class="op">=</span> <span class="op">-</span><span class="fl">0.122</span>, cov_wt <span class="op">=</span> <span class="op">-</span><span class="fl">0.608</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">closed_lambda</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">AGE</span>, <span class="va">WT</span>, <span class="va">DOSE</span>, <span class="va">tday</span>, <span class="va">s118</span> <span class="op">=</span> <span class="fl">0</span>, <span class="va">s192</span> <span class="op">=</span> <span class="fl">0</span>, <span class="va">s221</span> <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">rbase</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">TH</span><span class="op">$</span><span class="va">lrbase</span> <span class="op">+</span> <span class="va">TH</span><span class="op">$</span><span class="va">e_age</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">AGE</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">24</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">AS</span> <span class="op">&lt;-</span> <span class="va">TH</span><span class="op">$</span><span class="va">astime</span> <span class="op">+</span> <span class="va">TH</span><span class="op">$</span><span class="va">d118</span> <span class="op">*</span> <span class="va">s118</span> <span class="op">+</span> <span class="va">TH</span><span class="op">$</span><span class="va">d192</span> <span class="op">*</span> <span class="va">s192</span> <span class="op">+</span> <span class="va">TH</span><span class="op">$</span><span class="va">d221</span> <span class="op">*</span> <span class="va">s221</span></span>
 <span>  <span class="va">ftime</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">AS</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">TH</span><span class="op">$</span><span class="va">lktime</span><span class="op">)</span> <span class="op">*</span> <span class="va">tday</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="va">tday</span> <span class="op">&gt;=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">x</span> <span class="op">&lt;-</span> <span class="va">DOSE</span> <span class="op">*</span> <span class="op">(</span><span class="va">WT</span> <span class="op">/</span> <span class="fl">60</span><span class="op">)</span><span class="op">^</span><span class="va">TH</span><span class="op">$</span><span class="va">cov_wt</span> <span class="op">/</span> <span class="fl">3000</span></span>
-<span>  <span class="va">fdrug</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">TH</span><span class="op">$</span><span class="va">laquad</span><span class="op">)</span> <span class="op">*</span> <span class="va">x</span><span class="op">^</span><span class="fl">2</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">TH</span><span class="op">$</span><span class="va">lblin</span><span class="op">)</span> <span class="op">*</span> <span class="va">x</span><span class="op">)</span></span>
+<span>  <span class="va">fdrug</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">TH</span><span class="op">$</span><span class="va">laquad</span><span class="op">)</span> <span class="op">*</span> <span class="va">x</span><span class="op">^</span><span class="fl">2</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">TH</span><span class="op">$</span><span class="va">lcoef_drug_effect_linear</span><span class="op">)</span> <span class="op">*</span> <span class="va">x</span><span class="op">)</span></span>
 <span>  <span class="va">rbase</span> <span class="op">*</span> <span class="va">ftime</span> <span class="op">*</span> <span class="va">fdrug</span></span>
 <span><span class="op">}</span></span>
 <span></span>
@@ -489,7 +489,7 @@ model file evaluates the source equations.</p>
 <span>                   STUDY_118 <span class="op">=</span> <span class="va">s118</span>, STUDY_192 <span class="op">=</span> <span class="va">s192</span>, STUDY_221 <span class="op">=</span> <span class="va">s221</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">ev</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaastime', 'etalblin'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaastime', 'etalcoef_drug_effect_linear'</span></span>
 <span></span>
 <span><span class="va">cmp</span> <span class="op">&lt;-</span> <span class="va">grid</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
@@ -628,7 +628,7 @@ same normalized total daily dosage”. This is the check that pins the
 <span>  STUDY_118 <span class="op">=</span> <span class="fl">0</span>, STUDY_192 <span class="op">=</span> <span class="fl">0</span>, STUDY_221 <span class="op">=</span> <span class="fl">0</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">eq_sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">eq_ev</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaastime', 'etalblin'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaastime', 'etalcoef_drug_effect_linear'</span></span>
 <span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>WT_kg <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">60</span>, <span class="fl">100</span><span class="op">)</span>, dose_mg_per_day <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1540</span>, <span class="fl">3000</span>, <span class="fl">4090</span><span class="op">)</span>,</span>
@@ -684,7 +684,7 @@ so falsified by the paper’s own sentence.</p>
 <span><span class="op">)</span></span>
 <span><span class="va">dr</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">dr_ev</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>pct_reduction <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">fdrug</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaastime', 'etalblin'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaastime', 'etalcoef_drug_effect_linear'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">dr</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">dosenorm</span> <span class="op">/</span> <span class="fl">1000</span>, <span class="va">pct_reduction</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"steelblue"</span>, linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1270,9 +1270,9 @@ maximum decline in seizure rate over the duration of the study”.</p>
 <p>The packaged model declares a Poisson observation likelihood because
 rxode2 exposes no negative-binomial endpoint (see “Assumptions and
 deviations”). The source overdispersion is exposed as the model variable
-<code>ovdp</code>, from which true negative-binomial counts follow with
-<code>size = 1/ovdp</code>. This section demonstrates that, and checks
-the resulting variance against Eq. 1.</p>
+<code>overdispersion</code>, from which true negative-binomial counts
+follow with <code>size = 1/ovdp</code>. This section demonstrates that,
+and checks the resulting variance against Eq. 1.</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">arms</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  arm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Adult placebo"</span>, <span class="st">"Adult 3 g/day"</span>, <span class="st">"Study 118 placebo"</span>,</span>
@@ -1291,11 +1291,11 @@ the resulting variance against Eq. 1.</p>
 <span><span class="va">arm_key</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">arms</span><span class="op">)</span><span class="op">)</span>, arm <span class="op">=</span> <span class="va">arms</span><span class="op">$</span><span class="va">arm</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">typ_ev</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">lambda</span>, <span class="va">ovdp</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">lambda</span>, <span class="va">overdispersion</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="va">arm_key</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaastime', 'etalblin'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaastime', 'etalcoef_drug_effect_linear'</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">typ</span><span class="op">)</span> <span class="op">==</span> <span class="fl">4L</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">typ</span><span class="op">$</span><span class="va">lambda</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">typ</span><span class="op">$</span><span class="va">ovdp</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">typ</span><span class="op">$</span><span class="va">arm</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">typ</span><span class="op">)</span> <span class="op">==</span> <span class="fl">4L</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">typ</span><span class="op">$</span><span class="va">lambda</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">typ</span><span class="op">$</span><span class="va">overdispersion</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">typ</span><span class="op">$</span><span class="va">arm</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="the-size-1ovdp-mapping">The <code>size = 1/ovdp</code> mapping<a class="anchor" aria-label="anchor" href="#the-size-1ovdp-mapping"></a>
 </h3>
@@ -1311,9 +1311,9 @@ exactly what the <code>size = 1/ovdp</code> mapping claims:</p>
 <span><span class="va">vm</span> <span class="op">&lt;-</span> <span class="va">typ</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rowwise.html" class="external-link">rowwise</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
-<span>    theoretical <span class="op">=</span> <span class="fl">1</span> <span class="op">+</span> <span class="va">ovdp</span> <span class="op">*</span> <span class="va">lambda</span>,</span>
+<span>    theoretical <span class="op">=</span> <span class="fl">1</span> <span class="op">+</span> <span class="va">overdispersion</span> <span class="op">*</span> <span class="va">lambda</span>,</span>
 <span>    empirical   <span class="op">=</span> <span class="op">{</span></span>
-<span>      <span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/NegBinomial.html" class="external-link">rnbinom</a></span><span class="op">(</span><span class="va">n_draw</span>, mu <span class="op">=</span> <span class="va">lambda</span>, size <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="va">ovdp</span><span class="op">)</span></span>
+<span>      <span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/NegBinomial.html" class="external-link">rnbinom</a></span><span class="op">(</span><span class="va">n_draw</span>, mu <span class="op">=</span> <span class="va">lambda</span>, size <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="va">overdispersion</span><span class="op">)</span></span>
 <span>      <span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">var</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span></span>
 <span>    <span class="op">}</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1321,8 +1321,8 @@ exactly what the <code>size = 1/ovdp</code> mapping claims:</p>
 <span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>  <span class="va">vm</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span>Arm <span class="op">=</span> <span class="va">arm</span>, lambda <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">lambda</span>, <span class="fl">4</span><span class="op">)</span>,</span>
-<span>                         ovdp <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">ovdp</span>, <span class="fl">4</span><span class="op">)</span>,</span>
-<span>                         `1 + ovdp*lambda` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">theoretical</span>, <span class="fl">4</span><span class="op">)</span>,</span>
+<span>                         overdispersion <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">overdispersion</span>, <span class="fl">4</span><span class="op">)</span>,</span>
+<span>                         `1 + overdispersion*lambda` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">theoretical</span>, <span class="fl">4</span><span class="op">)</span>,</span>
 <span>                         `sampled var/mean` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">empirical</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  caption <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"Variance-to-mean identity at fixed lambda, "</span>,</span>
 <span>                   <span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">n_draw</span>, big.mark <span class="op">=</span> <span class="st">","</span><span class="op">)</span>, <span class="st">" draws per arm."</span><span class="op">)</span></span>
@@ -1331,17 +1331,17 @@ exactly what the <code>size = 1/ovdp</code> mapping claims:</p>
 <caption>Variance-to-mean identity at fixed lambda, 20,000 draws per
 arm.</caption>
 <colgroup>
-<col width="33%">
-<col width="9%">
-<col width="9%">
-<col width="22%">
-<col width="23%">
+<col width="26%">
+<col width="7%">
+<col width="16%">
+<col width="29%">
+<col width="19%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Arm</th>
 <th align="right">lambda</th>
-<th align="right">ovdp</th>
-<th align="right">1 + ovdp*lambda</th>
+<th align="right">overdispersion</th>
+<th align="right">1 + overdispersion*lambda</th>
 <th align="right">sampled var/mean</th>
 </tr></thead>
 <tbody>
@@ -1386,8 +1386,8 @@ arm.</caption>
 <h3 id="structural-facts-about-the-overdispersion">Structural facts about the overdispersion<a class="anchor" aria-label="anchor" href="#structural-facts-about-the-overdispersion"></a>
 </h3>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">adult_ovdp</span> <span class="op">&lt;-</span> <span class="va">vm</span><span class="op">$</span><span class="va">ovdp</span><span class="op">[</span><span class="va">vm</span><span class="op">$</span><span class="va">arm</span> <span class="op">==</span> <span class="st">"Adult placebo"</span><span class="op">]</span></span>
-<span><span class="va">s118_ovdp</span>  <span class="op">&lt;-</span> <span class="va">vm</span><span class="op">$</span><span class="va">ovdp</span><span class="op">[</span><span class="va">vm</span><span class="op">$</span><span class="va">arm</span> <span class="op">==</span> <span class="st">"Study 118 placebo"</span><span class="op">]</span></span>
+<code class="sourceCode R"><span><span class="va">adult_ovdp</span> <span class="op">&lt;-</span> <span class="va">vm</span><span class="op">$</span><span class="va">overdispersion</span><span class="op">[</span><span class="va">vm</span><span class="op">$</span><span class="va">arm</span> <span class="op">==</span> <span class="st">"Adult placebo"</span><span class="op">]</span></span>
+<span><span class="va">s118_ovdp</span>  <span class="op">&lt;-</span> <span class="va">vm</span><span class="op">$</span><span class="va">overdispersion</span><span class="op">[</span><span class="va">vm</span><span class="op">$</span><span class="va">arm</span> <span class="op">==</span> <span class="st">"Study 118 placebo"</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">adult_ovdp</span><span class="op">)</span> <span class="op">==</span> <span class="fl">1L</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">s118_ovdp</span><span class="op">)</span> <span class="op">==</span> <span class="fl">1L</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Adult overdispersion is exp(0.0924); study 118 is exp(0.0924 - 0.671).</span></span>
@@ -1425,7 +1425,7 @@ This is the distribution a VPC would compare against.</p>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">sims</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">arms</span><span class="op">)</span><span class="op">)</span>, <span class="va">sim_arm</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">sims</span><span class="op">$</span><span class="va">count_nb</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/NegBinomial.html" class="external-link">rnbinom</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">sims</span><span class="op">)</span>, mu <span class="op">=</span> <span class="va">sims</span><span class="op">$</span><span class="va">lambda</span>, size <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="va">sims</span><span class="op">$</span><span class="va">ovdp</span><span class="op">)</span></span>
+<span><span class="va">sims</span><span class="op">$</span><span class="va">count_nb</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/NegBinomial.html" class="external-link">rnbinom</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">sims</span><span class="op">)</span>, mu <span class="op">=</span> <span class="va">sims</span><span class="op">$</span><span class="va">lambda</span>, size <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="va">sims</span><span class="op">$</span><span class="va">overdispersion</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>  <span class="va">sims</span> <span class="op">|&gt;</span></span>
@@ -1526,11 +1526,11 @@ all fail to parse. Following the
 <code>ddmore/Schoemaker_2018_levetiracetam.R</code> and
 <code>ddmore/Plan_2012_pain.R</code> precedents, a Poisson likelihood
 with the same mean is declared and the overdispersion is exposed as the
-model variable <code>ovdp</code>. The deterministic mean-rate trajectory
-– everything validated above – is unaffected; only the dispersion of
-draws through the endpoint differs, and the “Negative-binomial sampling”
-section shows how to recover the correct distribution with
-<code>rnbinom(mu = lambda, size = 1/ovdp)</code>.</li>
+model variable <code>overdispersion</code>. The deterministic mean-rate
+trajectory – everything validated above – is unaffected; only the
+dispersion of draws through the endpoint differs, and the
+“Negative-binomial sampling” section shows how to recover the correct
+distribution with <code>rnbinom(mu = lambda, size = 1/ovdp)</code>.</li>
 <li>
 <strong>The paper’s 48.5% figure at 6 g/day is not reproducible;
 48.79% is.</strong> The abstract and Discussion both quote a 48.5%

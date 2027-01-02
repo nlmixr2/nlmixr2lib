@@ -434,19 +434,16 @@ a missed or invented parameter would break one of the three counts.</p>
 <span><span class="va">struct</span> <span class="op">&lt;-</span> <span class="va">iniDf</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">iniDf</span><span class="op">$</span><span class="va">ntheta</span><span class="op">)</span> <span class="op">&amp;</span></span>
 <span>                  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"^(cov_|addSd_|propSd_)"</span>, <span class="va">iniDf</span><span class="op">$</span><span class="va">name</span><span class="op">)</span>, <span class="op">]</span></span>
 <span></span>
-<span><span class="va">etaNames</span> <span class="op">&lt;-</span> <span class="va">iniDf</span><span class="op">$</span><span class="va">name</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">iniDf</span><span class="op">$</span><span class="va">ntheta</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co"># etalpna -&gt; lpNA, so the IIV can be matched back to its theta. Underscores are</span></span>
-<span><span class="co"># cosmetic in these names and the two sides do not always agree on them</span></span>
-<span><span class="co"># (etalt_i01 carries the IIV of lti01), so both are keyed without them.</span></span>
-<span><span class="va">etaTheta</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">gsub</a></span><span class="op">(</span><span class="st">"_"</span>, <span class="st">""</span>, <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">"^eta"</span>, <span class="st">""</span>, <span class="va">etaNames</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">structKey</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">gsub</a></span><span class="op">(</span><span class="st">"_"</span>, <span class="st">""</span>, <span class="va">struct</span><span class="op">$</span><span class="va">name</span><span class="op">)</span></span>
-<span><span class="co"># Two structural names differing only by an underscore would collapse to one</span></span>
-<span><span class="co"># key here and both match the same IIV, inflating nWithIIV.</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/duplicated.html" class="external-link">anyDuplicated</a></span><span class="op">(</span><span class="va">structKey</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co"># Diagonal etas only (the correlated block also has off-diagonal rows). Each eta</span></span>
+<span><span class="co"># is paired with its theta from the model structure rather than from its name.</span></span>
+<span><span class="va">etaNames</span> <span class="op">&lt;-</span> <span class="va">iniDf</span><span class="op">$</span><span class="va">name</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">iniDf</span><span class="op">$</span><span class="va">ntheta</span><span class="op">)</span> <span class="op">&amp;</span> <span class="va">iniDf</span><span class="op">$</span><span class="va">neta1</span> <span class="op">==</span> <span class="va">iniDf</span><span class="op">$</span><span class="va">neta2</span><span class="op">]</span></span>
+<span><span class="va">etaTheta</span> <span class="op">&lt;-</span> <span class="va">ui</span><span class="op">$</span><span class="va">muRefDataFrame</span><span class="op">$</span><span class="va">theta</span><span class="op">[</span><span class="va">ui</span><span class="op">$</span><span class="va">muRefDataFrame</span><span class="op">$</span><span class="va">eta</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">etaNames</span><span class="op">]</span></span>
+<span><span class="co"># Every eta must be paired with its own theta.</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">etaTheta</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">etaNames</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/duplicated.html" class="external-link">anyDuplicated</a></span><span class="op">(</span><span class="va">etaTheta</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">nWithIIV</span>     <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">structKey</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">etaTheta</span><span class="op">)</span></span>
-<span><span class="va">nFixedNoIIV</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">struct</span><span class="op">$</span><span class="va">fix</span> <span class="op">&amp;</span> <span class="op">!</span><span class="op">(</span><span class="va">structKey</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">etaTheta</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">nEstNoIIV</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">!</span><span class="va">struct</span><span class="op">$</span><span class="va">fix</span> <span class="op">&amp;</span> <span class="op">!</span><span class="op">(</span><span class="va">structKey</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">etaTheta</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">nWithIIV</span>     <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">struct</span><span class="op">$</span><span class="va">name</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">etaTheta</span><span class="op">)</span></span>
+<span><span class="va">nFixedNoIIV</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">struct</span><span class="op">$</span><span class="va">fix</span> <span class="op">&amp;</span> <span class="op">!</span><span class="op">(</span><span class="va">struct</span><span class="op">$</span><span class="va">name</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">etaTheta</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">nEstNoIIV</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">!</span><span class="va">struct</span><span class="op">$</span><span class="va">fix</span> <span class="op">&amp;</span> <span class="op">!</span><span class="op">(</span><span class="va">struct</span><span class="op">$</span><span class="va">name</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">etaTheta</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">accounting</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  Quantity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Total structural parameters"</span>,</span>
@@ -565,7 +562,7 @@ than the 35 fixed; the accounting above follows that convention.</p>
 <span><span class="va">atTime</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">d</span>, <span class="va">tt</span><span class="op">)</span> <span class="va">d</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">time</span> <span class="op">-</span> <span class="va">tt</span><span class="op">)</span><span class="op">)</span>, , drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span></span>
 <span></span>
 <span><span class="va">natural</span> <span class="op">&lt;-</span> <span class="fu">adSolve</span><span class="op">(</span><span class="op">)</span>   <span class="co"># no treatment, 45 pathological years</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_agg_ao', 'etalalpha_cdr', 'etalp_na', 'etaldelecap', 'etaldelecaf', 'etalehc_adas', 'etalshape_adas', 'etalalpha_adas', 'etalehc_cdr', 'etalshape_cdr', 'etals_i2taupet', 'etaltausuvr0', 'etalpptaufloor', 'etalp_pi1', 'etalp_pi0', 'etalp_si1', 'etalp_si0', 'etalt_i12', 'etalt_i01', 'etals_tau_p', 'etals_tau_s', 'etalpabfloor', 'etalabsuvr0', 'etalkel_abeta_plaque', 'etalkel_abeta_protofibril', 'etalsp', 'etalsynergy_protofibril_aggregation', 'etalso', 'etalsynergy_monomer_aggregation', 'etalk_deagg_pf', 'etalk_agg_fp', 'etalk_deagg_oa'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_agg_ao', 'etalsf_neurons_cdr', 'etalp_na', 'etaldelecap', 'etaldelecaf', 'etalehc_adas', 'etalshape_adas', 'etalsf_neurons_adas', 'etalehc_cdr', 'etalshape_cdr', 'etals_i2taupet', 'etaltausuvr0', 'etalpptaufloor', 'etalp_pi1', 'etalp_pi0', 'etalp_si1', 'etalp_si0', 'etalt_i12', 'etalt_i01', 'etals_tau_p', 'etals_tau_s', 'etalpabfloor', 'etalabsuvr0', 'etalkel_abeta_plaque', 'etalkel_abeta_protofibril', 'etalsf_plaque_suvr', 'etalsynergy_protofibril_aggregation', 'etalsynergy_oligomer_aggregation', 'etalsynergy_monomer_aggregation', 'etalk_deagg_pf', 'etalk_agg_fp', 'etalk_deagg_oa'</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="structural-check-1-neuron-mass-balance">Structural check 1: neuron mass balance<a class="anchor" aria-label="anchor" href="#structural-check-1-neuron-mass-balance"></a>
@@ -941,7 +938,7 @@ every two weeks or placebo for an 18-month Core phase. The published
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">placebo</span>   <span class="op">&lt;-</span> <span class="va">natural</span></span>
 <span><span class="va">lecanemab</span> <span class="op">&lt;-</span> <span class="fu">adSolve</span><span class="op">(</span>txStart <span class="op">=</span> <span class="va">T_ENTRY</span>, txStop <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_agg_ao', 'etalalpha_cdr', 'etalp_na', 'etaldelecap', 'etaldelecaf', 'etalehc_adas', 'etalshape_adas', 'etalalpha_adas', 'etalehc_cdr', 'etalshape_cdr', 'etals_i2taupet', 'etaltausuvr0', 'etalpptaufloor', 'etalp_pi1', 'etalp_pi0', 'etalp_si1', 'etalp_si0', 'etalt_i12', 'etalt_i01', 'etals_tau_p', 'etals_tau_s', 'etalpabfloor', 'etalabsuvr0', 'etalkel_abeta_plaque', 'etalkel_abeta_protofibril', 'etalsp', 'etalsynergy_protofibril_aggregation', 'etalso', 'etalsynergy_monomer_aggregation', 'etalk_deagg_pf', 'etalk_agg_fp', 'etalk_deagg_oa'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_agg_ao', 'etalsf_neurons_cdr', 'etalp_na', 'etaldelecap', 'etaldelecaf', 'etalehc_adas', 'etalshape_adas', 'etalsf_neurons_adas', 'etalehc_cdr', 'etalshape_cdr', 'etals_i2taupet', 'etaltausuvr0', 'etalpptaufloor', 'etalp_pi1', 'etalp_pi0', 'etalp_si1', 'etalp_si0', 'etalt_i12', 'etalt_i01', 'etals_tau_p', 'etals_tau_s', 'etalpabfloor', 'etalabsuvr0', 'etalkel_abeta_plaque', 'etalkel_abeta_protofibril', 'etalsf_plaque_suvr', 'etalsynergy_protofibril_aggregation', 'etalsynergy_oligomer_aggregation', 'etalsynergy_monomer_aggregation', 'etalk_deagg_pf', 'etalk_agg_fp', 'etalk_deagg_oa'</span></span>
 <span></span>
 <span><span class="va">base</span>   <span class="op">&lt;-</span> <span class="fu">atTime</span><span class="op">(</span><span class="va">placebo</span>, <span class="va">T_ENTRY</span><span class="op">)</span></span>
 <span><span class="va">pl18</span>   <span class="op">&lt;-</span> <span class="fu">atTime</span><span class="op">(</span><span class="va">placebo</span>, <span class="va">T_ENTRY</span> <span class="op">+</span> <span class="fl">1.5</span><span class="op">)</span></span>
@@ -1120,7 +1117,7 @@ the simulated subject was cleared, which for a typical-value run differs
 from the population mean, so it is compared but asserted loosely.</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">stopped</span> <span class="op">&lt;-</span> <span class="fu">adSolve</span><span class="op">(</span>txStart <span class="op">=</span> <span class="va">T_ENTRY</span>, txStop <span class="op">=</span> <span class="va">T_ENTRY</span> <span class="op">+</span> <span class="fl">1.5</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_agg_ao', 'etalalpha_cdr', 'etalp_na', 'etaldelecap', 'etaldelecaf', 'etalehc_adas', 'etalshape_adas', 'etalalpha_adas', 'etalehc_cdr', 'etalshape_cdr', 'etals_i2taupet', 'etaltausuvr0', 'etalpptaufloor', 'etalp_pi1', 'etalp_pi0', 'etalp_si1', 'etalp_si0', 'etalt_i12', 'etalt_i01', 'etals_tau_p', 'etals_tau_s', 'etalpabfloor', 'etalabsuvr0', 'etalkel_abeta_plaque', 'etalkel_abeta_protofibril', 'etalsp', 'etalsynergy_protofibril_aggregation', 'etalso', 'etalsynergy_monomer_aggregation', 'etalk_deagg_pf', 'etalk_agg_fp', 'etalk_deagg_oa'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_agg_ao', 'etalsf_neurons_cdr', 'etalp_na', 'etaldelecap', 'etaldelecaf', 'etalehc_adas', 'etalshape_adas', 'etalsf_neurons_adas', 'etalehc_cdr', 'etalshape_cdr', 'etals_i2taupet', 'etaltausuvr0', 'etalpptaufloor', 'etalp_pi1', 'etalp_pi0', 'etalp_si1', 'etalp_si0', 'etalt_i12', 'etalt_i01', 'etals_tau_p', 'etals_tau_s', 'etalpabfloor', 'etalabsuvr0', 'etalkel_abeta_plaque', 'etalkel_abeta_protofibril', 'etalsf_plaque_suvr', 'etalsynergy_protofibril_aggregation', 'etalsynergy_oligomer_aggregation', 'etalsynergy_monomer_aggregation', 'etalk_deagg_pf', 'etalk_agg_fp', 'etalk_deagg_oa'</span></span>
 <span><span class="va">sStop</span> <span class="op">&lt;-</span> <span class="fu">atTime</span><span class="op">(</span><span class="va">stopped</span>, <span class="va">T_ENTRY</span> <span class="op">+</span> <span class="fl">1.5</span><span class="op">)</span></span>
 <span><span class="va">sTwo</span>  <span class="op">&lt;-</span> <span class="fu">atTime</span><span class="op">(</span><span class="va">stopped</span>, <span class="va">T_ENTRY</span> <span class="op">+</span> <span class="fl">3.5</span><span class="op">)</span></span>
 <span></span>
@@ -1282,17 +1279,17 @@ covariate reconciles them.</p>
 <h2 id="reproducing-the-tau-seeding-effect-size-from-supplementary-note-3">Reproducing the tau-seeding effect size from Supplementary Note
 3<a class="anchor" aria-label="anchor" href="#reproducing-the-tau-seeding-effect-size-from-supplementary-note-3"></a>
 </h2>
-<p>Supplementary Note 3 states that <code>rho01</code> was fixed because
-the model-predicted tau-seed level at baseline was roughly
-<code>8e4</code> pg/mL, giving a seeding effect on the I0 -&gt; I1
-transition of <code>rho01 * TS = 7.26e-6 * 8e4 = 58%</code>. The
-packaged model must produce a tau-seed level of that order at a
-trial-entry baseline.</p>
+<p>Supplementary Note 3 states that
+<code>slope_tau_seed_minimal_oligomer</code> was fixed because the
+model-predicted tau-seed level at baseline was roughly <code>8e4</code>
+pg/mL, giving a seeding effect on the I0 -&gt; I1 transition of
+<code>rho01 * TS = 7.26e-6 * 8e4 = 58%</code>. The packaged model must
+produce a tau-seed level of that order at a trial-entry baseline.</p>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">rho01</span> <span class="op">&lt;-</span> <span class="fl">7.3e-6</span></span>
+<code class="sourceCode R"><span><span class="va">slope_tau_seed_minimal_oligomer</span> <span class="op">&lt;-</span> <span class="fl">7.3e-6</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"TS at Study 301 entry: %.3g pg/mL (Note 3: roughly 8e4)\n"</span>, <span class="va">entry</span><span class="op">$</span><span class="va">TS</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; TS at Study 301 entry: 8.66e+04 pg/mL (Note 3: roughly 8e4)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"rho01 * TS = %.0f%% (Note 3: 58%%)\n"</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">rho01</span> <span class="op">*</span> <span class="va">entry</span><span class="op">$</span><span class="va">TS</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"rho01 * TS = %.0f%% (Note 3: 58%%)\n"</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">slope_tau_seed_minimal_oligomer</span> <span class="op">*</span> <span class="va">entry</span><span class="op">$</span><span class="va">TS</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; rho01 * TS = 63% (Note 3: 58%)</span></span>
 <span></span>
 <span><span class="co"># Same order of magnitude as the paper's stated baseline seed level.</span></span>
@@ -1306,7 +1303,7 @@ lecanemab and under placebo, takes the per-subject difference in each
 endpoint, and reports three Pearson correlations. This is the one check
 that exercises the 32-dimensional IIV structure rather than the
 typical-value trajectory, so it tests the omega block and the correlated
-<code>pNA</code> / <code>kAggAO</code> / <code>alpha_cdr</code>
+<code>pNA</code> / <code>kAggAO</code> / <code>sf_neurons_cdr</code>
 triple.</p>
 <p>The cohort here is 200 subjects (the per-arm cap for library
 vignettes) against the paper’s 5000, and the two arms use common random
@@ -1585,14 +1582,14 @@ coefficients for the levels <code>MCI</code>, <code>Mild_AD</code>,
 which identifies EMCI as the reference level. Two residual ambiguities
 are carried forward. First, the covariate is printed as
 <code>DIAG</code> on <code>kAggAO</code> but as <code>bDIAG</code> on
-<code>alpha_cdr</code> and <code>alpha_adas</code>, which may mean two
-distinct dataset columns rather than one. Second, <code>kAggAO</code>
-carries coefficients for only two of the four non-reference levels. The
-packaged model transcribes exactly what is printed: each parameter
-receives the coefficients reported for it, and any level with no
-reported coefficient takes the reference value. This reproduces Table
-S14 exactly but may not reproduce a covariate structure the table only
-partly reports.</p></li>
+<code>sf_neurons_cdr</code> and <code>sf_neurons_adas</code>, which may
+mean two distinct dataset columns rather than one. Second,
+<code>kAggAO</code> carries coefficients for only two of the four
+non-reference levels. The packaged model transcribes exactly what is
+printed: each parameter receives the coefficients reported for it, and
+any level with no reported coefficient takes the reference value. This
+reproduces Table S14 exactly but may not reproduce a covariate structure
+the table only partly reports.</p></li>
 <li><p><strong>Residual error uses nlmixr2’s <code>add() + prop()</code>
 (Monolix <code>combined2</code>).</strong> Supplementary Table S14
 reports an additive and/or proportional term per endpoint but does not

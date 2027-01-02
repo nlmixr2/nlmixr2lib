@@ -245,31 +245,31 @@ the table below collects them.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>lka1</code> (Ka1)</td>
+<code>lk_depot_abs_site</code> (Ka1)</td>
 <td>1.21 1/h</td>
 <td>Ngo 2020 Table 1</td>
 </tr>
 <tr class="even">
 <td>
-<code>lka2</code> (Ka2)</td>
+<code>lk_abs_site_central</code> (Ka2)</td>
 <td>0.0171 1/h</td>
 <td>Ngo 2020 Table 1</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lkrec</code> (Krec)</td>
+<code>lk_recycling_fcrn</code> (Krec)</td>
 <td>0.0338 1/h</td>
 <td>Ngo 2020 Table 1</td>
 </tr>
 <tr class="even">
 <td>
-<code>lkdeg1</code> (Kdeg1)</td>
+<code>lkdeg_abs_site</code> (Kdeg1)</td>
 <td>0.0264 1/h</td>
 <td>Ngo 2020 Table 1</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lkdeg2</code> (Kdeg2, FIX)</td>
+<code>lkint</code> (Kdeg2, FIX)</td>
 <td>0.206 1/h</td>
 <td>Ngo 2020 Table 1</td>
 </tr>
@@ -317,7 +317,7 @@ the table below collects them.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lkss2</code> (KSS2)</td>
+<code>lkss_il1r</code> (KSS2)</td>
 <td>14.5 nmol/L</td>
 <td>Ngo 2020 Table 1</td>
 </tr>
@@ -334,22 +334,22 @@ the table below collects them.</p>
 <td>Ngo 2020 Table 1</td>
 </tr>
 <tr class="even">
-<td>IIV <code>etalka1</code> (Ka1)</td>
+<td>IIV <code>etalk_depot_abs_site</code> (Ka1)</td>
 <td>97.4% CV → ω² = 0.6672</td>
 <td>Ngo 2020 Table 1</td>
 </tr>
 <tr class="odd">
-<td>IIV <code>etalka2</code> (Ka2)</td>
+<td>IIV <code>etalk_abs_site_central</code> (Ka2)</td>
 <td>72.4% CV → ω² = 0.4215</td>
 <td>Ngo 2020 Table 1</td>
 </tr>
 <tr class="even">
-<td>IIV <code>etalkrec</code> (Krec)</td>
+<td>IIV <code>etalk_recycling_fcrn</code> (Krec)</td>
 <td>33.2% CV → ω² = 0.1046</td>
 <td>Ngo 2020 Table 1</td>
 </tr>
 <tr class="odd">
-<td>IIV <code>etalkdeg1</code> (Kdeg1)</td>
+<td>IIV <code>etalkdeg_abs_site</code> (Kdeg1)</td>
 <td>27.5% CV → ω² = 0.0729</td>
 <td>Ngo 2020 Table 1</td>
 </tr>
@@ -379,12 +379,12 @@ the table below collects them.</p>
 <td>Ngo 2020 Table 1 (residual variability)</td>
 </tr>
 <tr class="odd">
-<td>QSS approximation Eq. 4 (<code>a_dfree1</code>)</td>
+<td>QSS approximation Eq. 4 (<code>a_d1_unbound</code>)</td>
 <td>n/a</td>
 <td>Ngo 2020 Eq. (4)</td>
 </tr>
 <tr class="even">
-<td>QSS approximation Eq. 5 (<code>c_dfree2</code>)</td>
+<td>QSS approximation Eq. 5 (<code>c_d2_unbound</code>)</td>
 <td>n/a</td>
 <td>Ngo 2020 Eq. (5)</td>
 </tr>
@@ -395,7 +395,7 @@ the table below collects them.</p>
 </tr>
 <tr class="even">
 <td>Linear elimination acts on free drug only (Kel = CL/Vc applied to
-<code>a_dfree2</code>)</td>
+<code>a_d2_unbound</code>)</td>
 <td>n/a</td>
 <td>Ngo 2020 Figure 1a legend</td>
 </tr>
@@ -806,11 +806,11 @@ for this compartment. The dosing depot uses the canonical
 <code>dist</code> and <code>central</code> hold <em>total</em> drug
 amounts (free + receptor-bound), in line with the QSS approximation
 introduced in Ngo 2020 Methods. Free drug is derived at every
-integration step via the QSS quadratic (<code>a_dfree1</code>,
-<code>c_dfree2</code>); the linear elimination Kel = (CL/F)/(Vc/F) acts
-on free central drug only, the recycling rate Krec acts on the FcRn-drug
-complex, the IL1R-drug complex degrades at Kdeg2, and Kdeg1 degrades
-free drug at the absorption site. The observation variable
+integration step via the QSS quadratic (<code>a_d1_unbound</code>,
+<code>c_d2_unbound</code>); the linear elimination Kel = (CL/F)/(Vc/F)
+acts on free central drug only, the recycling rate Krec acts on the
+FcRn-drug complex, the IL1R-drug complex degrades at Kdeg2, and Kdeg1
+degrades free drug at the absorption site. The observation variable
 <code>Cc</code> is total HL2351 concentration in the central
 compartment, matching the paper’s serum-concentration assay (the ELISA
 measures total drug rather than free drug).</li>

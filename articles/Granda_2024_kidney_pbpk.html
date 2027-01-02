@@ -365,7 +365,7 @@ mL/min</td>
 </tr>
 <tr class="even">
 <td>
-<code>fu_invitro</code> = 1</td>
+<code>f_unionized_invitro</code> = 1</td>
 <td><code>In_vitro_unionization = 1</code></td>
 <td>Huang &amp; Isoherranen 2020 MATLAB (framework default)</td>
 </tr>
@@ -1213,8 +1213,8 @@ The model-identified quantity is “un-ionized fraction is effectively
 zero”, not a chemical constant, and <code>fixed(2)</code> simply encodes
 that. No pKa was taken from an external database or assumed.</p>
 </li>
-<li><p><strong><code>fu_invitro</code> is the framework default, not a
-Granda value.</strong> The intrinsic permeability is
+<li><p><strong><code>f_unionized_invitro</code> is the framework
+default, not a Granda value.</strong> The intrinsic permeability is
 <code>papp / fu_invitro / 1.5</code>. Granda 2024 does not report the
 un-ionized fraction in the transwell donor chamber, so the framework’s
 own distributed default of 1 is used
@@ -1222,8 +1222,8 @@ own distributed default of 1 is used
 2020 MATLAB code). This is provably immaterial here: because the
 compounds behave as fully ionized acids, the passive terms it scales are
 already negligible, and re-running the Table 3 reproduction at
-<code>fu_invitro</code> = 1, 0.5 and 0.2 gives identical results to four
-decimal places.</p></li>
+<code>f_unionized_invitro</code> = 1, 0.5 and 0.2 gives identical
+results to four decimal places.</p></li>
 <li><p><strong><code>CLint,sec</code> is the total across the three
 proximal-tubule subsegments.</strong> The model divides the tabulated
 value by 3 before applying it to each subsegment, and applies the same

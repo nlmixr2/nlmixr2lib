@@ -170,10 +170,10 @@ Supplementary Figures 1-2</a>
 </li>
 </ul>
 <p>Because this model defines three simultaneously fitted residual-error
-endpoints (<code>Cc</code>, <code>logtot</code>, and
+endpoints (<code>Cc</code>, <code>log_total</code>, and
 <code>logres</code>), observation rows in an <code>rxode2</code> event
 table must specify <code>dvid</code> (<code>1L</code> for
-<code>Cc</code>, <code>2L</code> for <code>logtot</code>,
+<code>Cc</code>, <code>2L</code> for <code>log_total</code>,
 <code>3L</code> for <code>logres</code>) with
 <code>cmt = NA_character_</code>; <code>rxode2</code> returns all three
 outputs as columns on every observation row.</p>
@@ -251,7 +251,7 @@ entries, and ODE equations in one audit table.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lkg_s</code> (<code>Kg-s</code>)</td>
+<code>lkgrow_susceptible</code> (<code>Kg-s</code>)</td>
 <td>
 <code>log(0.68)</code> 1/h (median 0.117, SD 0.591)</td>
 <td>Table 2, row <code>Kg-s (hr-1)</code>
@@ -324,7 +324,7 @@ entries, and ODE equations in one audit table.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lic2</code> (<code>IC2</code>)</td>
+<code>lrbase_bact_susceptible</code> (<code>IC2</code>)</td>
 <td>
 <code>log(8.789e5)</code> CFU/mL (median <code>1.066e5</code>, SD
 <code>9.209e5</code>)</td>
@@ -333,7 +333,7 @@ entries, and ODE equations in one audit table.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lic3</code> (<code>IC3</code>)</td>
+<code>lrbase_bact_resistant</code> (<code>IC3</code>)</td>
 <td>
 <code>log(5.012)</code> CFU/mL (median 3.059, SD 3.769)</td>
 <td>Table 2, row <code>IC3 (CFU/ml)</code>
@@ -352,7 +352,7 @@ entries, and ODE equations in one audit table.</p>
 <td>Table 2, <code>CL</code> SD/mean</td>
 </tr>
 <tr class="even">
-<td><code>etalkg_s</code></td>
+<td><code>etalkgrow_susceptible</code></td>
 <td>
 <code>0.562677</code> (<code>log(1 + (0.591/0.68)^2)</code>)</td>
 <td>Table 2, <code>Kg-s</code> SD/mean</td>
@@ -406,13 +406,13 @@ entries, and ODE equations in one audit table.</p>
 <td>Table 2, <code>POPMAX</code> SD/mean</td>
 </tr>
 <tr class="odd">
-<td><code>etalic2</code></td>
+<td><code>etalrbase_bact_susceptible</code></td>
 <td>
 <code>0.740917</code> (<code>log(1 + (9.209/8.789)^2)</code>)</td>
 <td>Table 2, <code>IC2</code> SD/mean</td>
 </tr>
 <tr class="even">
-<td><code>etalic3</code></td>
+<td><code>etalrbase_bact_resistant</code></td>
 <td>
 <code>0.448203</code> (<code>log(1 + (3.769/5.012)^2)</code>)</td>
 <td>Table 2, <code>IC3</code> SD/mean</td>
@@ -425,7 +425,7 @@ entries, and ODE equations in one audit table.</p>
 (<code>Zoliflodacin Concentration Determination</code>)</td>
 </tr>
 <tr class="even">
-<td><code>addSd_logtot</code></td>
+<td><code>addSd_log_total</code></td>
 <td><code>fixed(0)</code></td>
 <td>Not published in Jacobsson 2022</td>
 </tr>
@@ -443,7 +443,7 @@ entries, and ODE equations in one audit table.</p>
 </tr>
 <tr class="odd">
 <td><code>d/dt(bact_susceptible)</code></td>
-<td><code>kg_s * ns * (1 - (ns + nr)/popmax) - kkill_s * ms * ns</code></td>
+<td><code>kgrow_susceptible * ns * (1 - (ns + nr)/popmax) - kkill_s * ms * ns</code></td>
 <td>Methods (<code>Population PK/PD Mathematical Modeling</code>); Brown
 2015</td>
 </tr>
@@ -455,7 +455,7 @@ entries, and ODE equations in one audit table.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>Cc</code>, <code>logtot</code>, <code>logres</code>
+<code>Cc</code>, <code>log_total</code>, <code>logres</code>
 </td>
 <td>
 <code>central / vc</code>, <code>log10(ns + nr + 1e-30)</code>,
@@ -578,7 +578,7 @@ independent log-normal marginal approximation.</li>
 <span>  atol <span class="op">=</span> <span class="fl">1e-12</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl', 'etalkg_s', 'etalkgrow_resistant', 'etalkkill_s', 'etalkkill_r', 'etalc50_s', 'etalc50_r', 'etahill_s', 'etahill_r', 'etalpopmax', 'etalic2', 'etalic3'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl', 'etalkgrow_susceptible', 'etalkgrow_resistant', 'etalkkill_s', 'etalkkill_r', 'etalc50_s', 'etalc50_r', 'etahill_s', 'etahill_r', 'etalpopmax', 'etalrbase_bact_susceptible', 'etalrbase_bact_resistant'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">sim_sto</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
@@ -591,10 +591,10 @@ independent log-normal marginal approximation.</li>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_det</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>,</span>
-<span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_det</span><span class="op">$</span><span class="va">logtot</span><span class="op">)</span>,</span>
+<span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_det</span><span class="op">$</span><span class="va">log_total</span><span class="op">)</span>,</span>
 <span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_det</span><span class="op">$</span><span class="va">logres</span><span class="op">)</span>,</span>
 <span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_sto</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>,</span>
-<span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_sto</span><span class="op">$</span><span class="va">logtot</span><span class="op">)</span>,</span>
+<span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_sto</span><span class="op">$</span><span class="va">log_total</span><span class="op">)</span>,</span>
 <span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_sto</span><span class="op">$</span><span class="va">logres</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -621,7 +621,7 @@ threshold <code>&lt; 1 CFU/cartridge</code> =
 <span><span class="co"># using the Table 2 mean parameter vector (typical values).</span></span>
 <span><span class="va">ctrl_curve</span> <span class="op">&lt;-</span> <span class="va">sim_det</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">treatment</span> <span class="op">==</span> <span class="st">"Control"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, ctrl_logtot <span class="op">=</span> <span class="va">logtot</span><span class="op">)</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, ctrl_logtot <span class="op">=</span> <span class="va">log_total</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">panel_map</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">treatment</span>, <span class="op">~</span><span class="va">panel</span>,</span>
@@ -637,7 +637,7 @@ threshold <code>&lt; 1 CFU/cartridge</code> =
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="va">ctrl_curve</span>, by <span class="op">=</span> <span class="st">"time"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    panel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">panel</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">panel_map</span><span class="op">$</span><span class="va">panel</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    logtot_plot <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">logtot</span>, <span class="fl">0</span><span class="op">)</span>,</span>
+<span>    logtot_plot <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">log_total</span>, <span class="fl">0</span><span class="op">)</span>,</span>
 <span>    logres_plot <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">logres</span>, <span class="fl">0</span><span class="op">)</span>,</span>
 <span>    ctrl_plot <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">ctrl_logtot</span>, <span class="fl">0</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
@@ -680,7 +680,7 @@ keeping the Table 2 mean PK (<code>Vc = 1073 L</code>,
 <span>    cmax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span>,</span>
 <span>    min_logs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">bact_susceptible</span>, <span class="fl">0</span><span class="op">)</span> <span class="op">+</span> <span class="fl">1e-30</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    min_logr <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">logres</span><span class="op">)</span>,</span>
-<span>    logtot_168 <span class="op">=</span> <span class="va">logtot</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">time</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>    logtot_168 <span class="op">=</span> <span class="va">log_total</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">time</span><span class="op">)</span><span class="op">]</span>,</span>
 <span>    logres_168 <span class="op">=</span> <span class="va">logres</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">time</span><span class="op">)</span><span class="op">]</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span></span>
@@ -692,7 +692,7 @@ keeping the Table 2 mean PK (<code>Vc = 1073 L</code>,
 <span>  <span class="va">ui_typ</span>,</span>
 <span>  events <span class="op">=</span> <span class="va">events_det</span>,</span>
 <span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    lkg_s <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.117</span><span class="op">)</span>,</span>
+<span>    lkgrow_susceptible <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.117</span><span class="op">)</span>,</span>
 <span>    lkgrow_resistant <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.066</span><span class="op">)</span>,</span>
 <span>    lkkill_s <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">5.218</span><span class="op">)</span>,</span>
 <span>    lkkill_r <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.520</span><span class="op">)</span>,</span>
@@ -701,15 +701,15 @@ keeping the Table 2 mean PK (<code>Vc = 1073 L</code>,
 <span>    hill_s <span class="op">=</span> <span class="fl">3.191</span>,</span>
 <span>    hill_r <span class="op">=</span> <span class="fl">5.663</span>,</span>
 <span>    lpopmax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.109e11</span><span class="op">)</span>,</span>
-<span>    lic2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.066e5</span><span class="op">)</span>,</span>
-<span>    lic3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">3.059</span><span class="op">)</span></span>
+<span>    lrbase_bact_susceptible <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.066e5</span><span class="op">)</span>,</span>
+<span>    lrbase_bact_resistant <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">3.059</span><span class="op">)</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"treatment"</span>, <span class="st">"dose_g"</span><span class="op">)</span>,</span>
 <span>  rtol <span class="op">=</span> <span class="fl">1e-10</span>,</span>
 <span>  atol <span class="op">=</span> <span class="fl">1e-12</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl', 'etalkg_s', 'etalkgrow_resistant', 'etalkkill_s', 'etalkkill_r', 'etalc50_s', 'etalc50_r', 'etahill_s', 'etahill_r', 'etalpopmax', 'etalic2', 'etalic3'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl', 'etalkgrow_susceptible', 'etalkgrow_resistant', 'etalkkill_s', 'etalkkill_r', 'etalc50_s', 'etalc50_r', 'etahill_s', 'etahill_r', 'etalpopmax', 'etalrbase_bact_susceptible', 'etalrbase_bact_resistant'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">nadir_med</span> <span class="op">&lt;-</span> <span class="va">sim_med_pd</span> <span class="op">|&gt;</span></span>
@@ -1353,8 +1353,8 @@ zoliflodacin <code>Cc</code>, <code>propSd</code> is set to
 <code>fixed(0.028)</code> using the LC-MS/MS assay imprecision (CV 2.8%
 at 0.5 mg/L) published in Jacobsson et al. (2021), which Jacobsson et
 al. (2022) explicitly cites for the bioanalytical assay. Additive
-residual SDs for <code>logtot</code> and <code>logres</code> are set to
-<code>fixed(0)</code>.</li>
+residual SDs for <code>log_total</code> and <code>logres</code> are set
+to <code>fixed(0)</code>.</li>
 <li>
 <strong>Continuous ODE regrowth versus finite-volume
 sterilization.</strong> The published differential equations contain no

@@ -445,7 +445,7 @@ are wrapped in <code>fixed()</code> in the model file.</p>
 <span><span class="co">#&gt;     lvc   &lt;- log(3.35);   label("Central compartment volume V1 (L)")                                 # Table 2: V1 = 3.35 L (RSE 0.07%, 95% CI 3.35-3.36; bootstrap median 3.44)</span></span>
 <span><span class="co">#&gt;     lvmax &lt;- log(9.82);   label("Michaelis-Menten maximum elimination rate Vmax (mg/h)")             # Table 2: Vmax = 9.82 mg/h (RSE 0.19%, 95% CI 9.79-9.86; bootstrap median 10.6)</span></span>
 <span><span class="co">#&gt;     lkm   &lt;- log(0.451);  label("Michaelis-Menten half-saturation constant Km (ug/mL)")              # Table 2: Km = 0.451 ug/mL (RSE 0.12%, 95% CI 0.450-0.452; bootstrap median 0.493)</span></span>
-<span><span class="co">#&gt;     lqpc  &lt;- log(0.0206); label("Back-redistribution clearance peripheral2 -&gt; central Qpc (L/h)")    # Table 2: Qpc = 0.0206 L/h (RSE 0.330%, 95% CI 0.0204-0.0207; bootstrap median 0.0183)</span></span>
+<span><span class="co">#&gt;     lq_peripheral2_central  &lt;- log(0.0206); label("Back-redistribution clearance peripheral2 -&gt; central Qpc (L/h)")    # Table 2: Qpc = 0.0206 L/h (RSE 0.330%, 95% CI 0.0204-0.0207; bootstrap median 0.0183)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # Fixed parameters. Results, "Population Pharmacokinetic Model": "To avoid</span></span>
 <span><span class="co">#&gt;     # identifiability issues in the model, Q2, Q3, V2, and V3 values were fixed</span></span>
@@ -471,7 +471,7 @@ are wrapped in <code>fixed()</code> in the model file.</p>
 <span><span class="co">#&gt;     etalvc   ~ 0.0160   # Table 2: omega^2 V1   = 0.0160 (CV 12.7%), RSE 32.1%</span></span>
 <span><span class="co">#&gt;     etalvmax ~ 0.125    # Table 2: omega^2 Vmax = 0.125  (CV 36.6%), RSE 34.8%</span></span>
 <span><span class="co">#&gt;     etalkm   ~ 0.171    # Table 2: omega^2 Km   = 0.171  (CV 43.1%), RSE 10.1%</span></span>
-<span><span class="co">#&gt;     etalqpc  ~ 1.87     # Table 2: omega^2 Qpc  = 1.87   (CV 234%),  RSE 1.21%</span></span>
+<span><span class="co">#&gt;     etalq_peripheral2_central  ~ 1.87     # Table 2: omega^2 Qpc  = 1.87   (CV 234%),  RSE 1.21%</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # Residual error. Results: "the residual variability was best described</span></span>
 <span><span class="co">#&gt;     # using a proportional error model". Table 2 reports sigma^2 = 0.125</span></span>
@@ -488,7 +488,7 @@ are wrapped in <code>fixed()</code> in the model file.</p>
 <span><span class="co">#&gt;     vc   &lt;- exp(lvc + etalvc)</span></span>
 <span><span class="co">#&gt;     vmax &lt;- exp(lvmax + etalvmax)</span></span>
 <span><span class="co">#&gt;     km   &lt;- exp(lkm + etalkm)</span></span>
-<span><span class="co">#&gt;     qpc  &lt;- exp(lqpc + etalqpc)</span></span>
+<span><span class="co">#&gt;     q_peripheral2_central  &lt;- exp(lq_peripheral2_central + etalq_peripheral2_central)</span></span>
 <span><span class="co">#&gt;     q    &lt;- exp(lq)</span></span>
 <span><span class="co">#&gt;     vp   &lt;- exp(lvp)</span></span>
 <span><span class="co">#&gt;     q2   &lt;- exp(lq2)</span></span>
@@ -522,14 +522,14 @@ are wrapped in <code>fixed()</code> in the model file.</p>
 <span><span class="co">#&gt;     d/dt(central) &lt;- -cl * Cc -</span></span>
 <span><span class="co">#&gt;                       vmax * Cc / (km + Cc) -</span></span>
 <span><span class="co">#&gt;                       q * Cc + q * Cp1 +</span></span>
-<span><span class="co">#&gt;                       qpc * Cp2</span></span>
+<span><span class="co">#&gt;                       q_peripheral2_central * Cp2</span></span>
 <span><span class="co">#&gt;     d/dt(peripheral1) &lt;- q * Cc - q * Cp1 - q2 * Cp1</span></span>
-<span><span class="co">#&gt;     d/dt(peripheral2) &lt;- q2 * Cp1 - qpc * Cp2</span></span>
+<span><span class="co">#&gt;     d/dt(peripheral2) &lt;- q2 * Cp1 - q_peripheral2_central * Cp2</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     Cc ~ prop(propSd)</span></span>
 <span><span class="co">#&gt;   })</span></span>
 <span><span class="co">#&gt; }</span></span>
-<span><span class="co">#&gt; &lt;environment: 0x559359569178&gt;</span></span></code></pre></div>
+<span><span class="co">#&gt; &lt;environment: 0x5624e9ba3b80&gt;</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="population">Population<a class="anchor" aria-label="anchor" href="#population"></a>
@@ -618,7 +618,7 @@ from Table 2 of the main paper.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lqpc</code> (Qpc)</td>
+<code>lq_peripheral2_central</code> (Qpc)</td>
 <td>0.0206 L/h</td>
 <td>Table 2, Qpc row (RSE 0.330%, 95% CI 0.0204-0.0207)</td>
 </tr>
@@ -671,7 +671,7 @@ from Table 2 of the main paper.</p>
 <td>Table 2, IIV block (CV 43.1%, RSE 10.1%)</td>
 </tr>
 <tr class="even">
-<td><code>etalqpc</code></td>
+<td><code>etalq_peripheral2_central</code></td>
 <td>omega^2 = 1.87</td>
 <td>Table 2, IIV block (CV 234%, RSE 1.21%)</td>
 </tr>
@@ -2062,7 +2062,8 @@ provenance of the covariate search survives, without declaring
 covariates that <code><a href="https://nlmixr2.github.io/rxode2/reference/model.html" class="external-link">model()</a></code> never references.</li>
 <li>
 <strong><code>Qpc</code> required a new canonical parameter
-name.</strong> <code>lqpc</code> / <code>qpc</code> is registered in
+name.</strong> <code>lq_peripheral2_central</code> /
+<code>q_peripheral2_central</code> is registered in
 <code>data-raw/registers/parameters/</code> for a one-way
 back-redistribution clearance from the terminal peripheral compartment
 of a series chain into <code>central</code>. It is not an alias of

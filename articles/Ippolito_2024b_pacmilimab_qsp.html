@@ -298,10 +298,10 @@ never dosed in the paper</td>
 or cells) and the declared-unit value is derived as
 <code>x_&lt;compartment&gt;_&lt;species&gt;</code>, as SimBiology does
 internally. Cell counts are molecule counts dimensionally (the platform
-declares the unit <code>cell</code> as <code>molecule</code>), which is
-what makes the per-cell secretion constants consistent; the Avogadro
-constant <code>NAVG_nmol</code> bridges nanomole-denominated binding
-constants and molecule-denominated surface densities.</p>
+declares the unit <code>unit_cell</code> as <code>molecule</code>),
+which is what makes the per-cell secretion constants consistent; the
+Avogadro constant <code>NAVG_nmol</code> bridges nanomole-denominated
+binding constants and molecule-denominated surface densities.</p>
 <p>The free antibody states are named for the two sites, <code>c</code>
 closed (masked), <code>o</code> open, and a cleaved site dropping its
 letter:</p>
@@ -419,7 +419,7 @@ macrophage-cancer cell)</td>
 <td>Species sheet</td>
 </tr>
 <tr class="odd">
-<td>Units <code>cell</code> = molecule and <code>mU</code> =
+<td>Units <code>unit_cell</code> = molecule and <code>mU</code> =
 mole/litre</td>
 <td>the platform’s MATLAB code
 (<code>immune_oncology_model_NSCLC.m</code>, popellab QSPIO), which the
@@ -978,7 +978,7 @@ it is what produced the published simulations. The differences are
 listed below.</li>
 <li>
 <strong>Units the export does not state.</strong> The platform’s
-MATLAB code defines <code>cell</code> as <code>molecule</code> and
+MATLAB code defines <code>unit_cell</code> as <code>molecule</code> and
 <code>mU</code> as <code>mole/litre</code>. Without the first, every
 per-cell rate is off by Avogadro’s number (<code>k_ifng_thsec</code> =
 80.3 “1/day” is 4e-13/3 nmol per cell per day expressed in molecules per

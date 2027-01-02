@@ -228,13 +228,13 @@ model:</p>
 competitive binding of dopamine (<code>DA</code>) and an antagonist
 (<code>L</code>) to a conserved D2 receptor pool
 (<code>R = Rtot - RL - RDA</code>) with dopamine-complex recycling
-(<code>RR</code>), antagonist inverse agonism (<code>k0max</code>,
-<code>LFR50</code>), dopamine inhibition of cAMP synthesis
-(<code>DAFR50</code>), and negative feedback via cAMP-stimulated active
-phosphodiesterase (<code>PDE</code>) turnover (Supporting Information
-Data S3, Eqs. 1-7). All 17 antagonists were fitted simultaneously in
-NONMEM v7.3 (ADVAN9) with room-temperature kPCA <code>koff</code> values
-fixed as inputs.</p>
+(<code>RR</code>), antagonist inverse agonism
+(<code>ksyn_cyclic_amp_antagonist_max</code>, <code>LFR50</code>),
+dopamine inhibition of cAMP synthesis (<code>DAFR50</code>), and
+negative feedback via cAMP-stimulated active phosphodiesterase
+(<code>PDE</code>) turnover (Supporting Information Data S3, Eqs. 1-7).
+All 17 antagonists were fitted simultaneously in NONMEM v7.3 (ADVAN9)
+with room-temperature kPCA <code>koff</code> values fixed as inputs.</p>
 <div class="section level3">
 <h3 id="system-specific-parameters-and-model-equations">System-specific parameters and model equations<a class="anchor" aria-label="anchor" href="#system-specific-parameters-and-model-equations"></a>
 </h3>
@@ -281,7 +281,7 @@ fixed as inputs.</p>
 </tr>
 <tr class="even">
 <td>
-<code>rtot</code> (<code>Rtot</code>)</td>
+<code>target_total</code> (<code>Rtot</code>)</td>
 <td><code>1.74</code></td>
 <td>Estimated (1.3% / 1.30%)</td>
 <td><code>nM</code></td>
@@ -296,28 +296,28 @@ fixed as inputs.</p>
 <td>Table 3; Table S3</td>
 </tr>
 <tr class="even">
-<td><code>k0max</code></td>
+<td><code>ksyn_cyclic_amp_antagonist_max</code></td>
 <td><code>20.5</code></td>
 <td>Estimated (0.50%)</td>
 <td><code>AU/min</code></td>
 <td>Table 3; Table S3</td>
 </tr>
 <tr class="odd">
-<td><code>k1</code></td>
+<td><code>ksyn_cyclic_amp_basal</code></td>
 <td><code>4.12</code></td>
 <td>Estimated (0.80%)</td>
 <td><code>AU/min</code></td>
 <td>Table 3; Table S3</td>
 </tr>
 <tr class="even">
-<td><code>k2</code></td>
+<td><code>kdeg_cyclic_amp_basal</code></td>
 <td><code>0.0334</code></td>
 <td>Estimated (11% / 10.80%)</td>
 <td><code>1/min</code></td>
 <td>Table 3; Table S3</td>
 </tr>
 <tr class="odd">
-<td><code>k3</code></td>
+<td><code>kdeg_cyclic_amp_pde</code></td>
 <td><code>0.00882</code></td>
 <td>Estimated (0.20%)</td>
 <td><code>1/(nM*min)</code></td>
@@ -325,16 +325,16 @@ fixed as inputs.</p>
 <code>nM*min^-1</code>)</td>
 </tr>
 <tr class="even">
-<td><code>k4</code></td>
+<td><code>ksyn_pde</code></td>
 <td>
 <code>= k3</code> (<code>0.00882</code>)</td>
-<td>Constrained equal to <code>k3</code>
+<td>Constrained equal to <code>kdeg_cyclic_amp_pde</code>
 </td>
 <td><code>1/min</code></td>
 <td>Table 3; Table S3 footnote a</td>
 </tr>
 <tr class="odd">
-<td><code>k5</code></td>
+<td><code>kdeg_pde</code></td>
 <td><code>0.0005</code></td>
 <td>Fixed input</td>
 <td><code>1/min</code></td>
@@ -409,7 +409,7 @@ fixed as inputs.</p>
 <td>Supplement S3 Eq. 4</td>
 </tr>
 <tr class="odd">
-<td><code>r_free</code></td>
+<td><code>target_unbound</code></td>
 <td><code>rtot - rl - rda</code></td>
 <td>Algebraic</td>
 <td><code>nM</code></td>
@@ -734,21 +734,23 @@ room-temperature kPCA.</caption>
 </tr>
 </tbody>
 </table>
-<p><strong>Dimensional scaling note on <code>k3</code>, <code>k4</code>,
-and <code>pde</code>:</strong> Because intracellular cAMP is measured in
-arbitrary biosensor luminescence units (<code>AU</code>) and active PDE
-is an unobserved latent state, only the product <code>k3 * k4</code> is
-structurally identifiable from cAMP data alone (as the authors verify in
-Supporting Information Figure S9). The authors constrained
-<code>k4 = k3 = 0.00882</code> numerically. Table S3 prints
-<code>k3</code> in <code>nM^-1 min^-1</code> (and Table 3 misprints
-<code>nM*min^-1</code>) while <code>k4</code> is in <code>min^-1</code>;
-with <code>cyclic_amp</code> in <code>AU</code>,
+<p><strong>Dimensional scaling note on <code>kdeg_cyclic_amp_pde</code>,
+<code>ksyn_pde</code>, and <code>pde</code>:</strong> Because
+intracellular cAMP is measured in arbitrary biosensor luminescence units
+(<code>AU</code>) and active PDE is an unobserved latent state, only the
+product <code>k3 * k4</code> is structurally identifiable from cAMP data
+alone (as the authors verify in Supporting Information Figure S9). The
+authors constrained <code>k4 = k3 = 0.00882</code> numerically. Table S3
+prints <code>kdeg_cyclic_amp_pde</code> in <code>nM^-1 min^-1</code>
+(and Table 3 misprints <code>nM*min^-1</code>) while
+<code>ksyn_pde</code> is in <code>min^-1</code>; with
+<code>cyclic_amp</code> in <code>AU</code>,
 <code>d/dt(pde) = k4 * cyclic_amp - k5 * pde</code> places
 <code>pde</code> on the same arbitrary <code>AU</code> scale as
-<code>cyclic_amp</code>, making the effective unit of <code>k3</code>
-<code>AU^-1 min^-1</code>. No numerical rescaling is applied so the
-packaged model reproduces the published ODEs and estimates verbatim.</p>
+<code>cyclic_amp</code>, making the effective unit of
+<code>kdeg_cyclic_amp_pde</code> <code>AU^-1 min^-1</code>. No numerical
+rescaling is applied so the packaged model reproduces the published ODEs
+and estimates verbatim.</p>
 </div>
 </div>
 <div class="section level2">
@@ -771,34 +773,34 @@ published figures.</p>
 <span>  <span class="va">kon_ant</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"koff_ant"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">p</span><span class="op">[[</span><span class="st">"kd_ant"</span><span class="op">]</span><span class="op">]</span></span>
 <span>  <span class="va">kd_da_eff</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"koff_da"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"krecycle_d2"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="va">kon_da</span></span>
 <span>  <span class="va">kd_ant</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"kd_ant"</span><span class="op">]</span><span class="op">]</span></span>
-<span>  <span class="va">rtot</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"rtot"</span><span class="op">]</span><span class="op">]</span></span>
+<span>  <span class="va">target_total</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"target_total"</span><span class="op">]</span><span class="op">]</span></span>
 <span></span>
 <span>  <span class="co"># Exact nonlinear fixed point for R_free via 1D root finding on</span></span>
 <span>  <span class="co"># R_free + RL(R_free) + RDA(R_free) = Rtot, where</span></span>
 <span>  <span class="co"># RL = L_tot * R_free / (kd_ant + R_free) and</span></span>
 <span>  <span class="co"># RDA = DA_tot * R_free / (kd_da_eff + R_free).</span></span>
 <span>  <span class="va">f_r</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">r</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="va">r</span> <span class="op">+</span> <span class="va">L_tot</span> <span class="op">*</span> <span class="va">r</span> <span class="op">/</span> <span class="op">(</span><span class="va">kd_ant</span> <span class="op">+</span> <span class="va">r</span><span class="op">)</span> <span class="op">+</span> <span class="va">DA_tot</span> <span class="op">*</span> <span class="va">r</span> <span class="op">/</span> <span class="op">(</span><span class="va">kd_da_eff</span> <span class="op">+</span> <span class="va">r</span><span class="op">)</span> <span class="op">-</span> <span class="va">rtot</span></span>
+<span>    <span class="va">r</span> <span class="op">+</span> <span class="va">L_tot</span> <span class="op">*</span> <span class="va">r</span> <span class="op">/</span> <span class="op">(</span><span class="va">kd_ant</span> <span class="op">+</span> <span class="va">r</span><span class="op">)</span> <span class="op">+</span> <span class="va">DA_tot</span> <span class="op">*</span> <span class="va">r</span> <span class="op">/</span> <span class="op">(</span><span class="va">kd_da_eff</span> <span class="op">+</span> <span class="va">r</span><span class="op">)</span> <span class="op">-</span> <span class="va">target_total</span></span>
 <span>  <span class="op">}</span></span>
-<span>  <span class="va">r_ss</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/uniroot.html" class="external-link">uniroot</a></span><span class="op">(</span><span class="va">f_r</span>, interval <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">rtot</span><span class="op">)</span>, tol <span class="op">=</span> <span class="fl">1e-14</span><span class="op">)</span><span class="op">$</span><span class="va">root</span></span>
+<span>  <span class="va">r_ss</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/uniroot.html" class="external-link">uniroot</a></span><span class="op">(</span><span class="va">f_r</span>, interval <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">target_total</span><span class="op">)</span>, tol <span class="op">=</span> <span class="fl">1e-14</span><span class="op">)</span><span class="op">$</span><span class="va">root</span></span>
 <span>  <span class="va">rl_ss</span> <span class="op">&lt;-</span> <span class="va">L_tot</span> <span class="op">*</span> <span class="va">r_ss</span> <span class="op">/</span> <span class="op">(</span><span class="va">kd_ant</span> <span class="op">+</span> <span class="va">r_ss</span><span class="op">)</span></span>
 <span>  <span class="va">rda_ss</span> <span class="op">&lt;-</span> <span class="va">DA_tot</span> <span class="op">*</span> <span class="va">r_ss</span> <span class="op">/</span> <span class="op">(</span><span class="va">kd_da_eff</span> <span class="op">+</span> <span class="va">r_ss</span><span class="op">)</span></span>
 <span>  <span class="va">l_ss</span> <span class="op">&lt;-</span> <span class="va">L_tot</span> <span class="op">-</span> <span class="va">rl_ss</span></span>
 <span>  <span class="va">da_ss</span> <span class="op">&lt;-</span> <span class="va">DA_tot</span> <span class="op">-</span> <span class="va">rda_ss</span></span>
 <span></span>
-<span>  <span class="va">ec50_rl</span> <span class="op">&lt;-</span> <span class="va">rtot</span> <span class="op">/</span> <span class="va">p</span><span class="op">[[</span><span class="st">"lfr50_ant"</span><span class="op">]</span><span class="op">]</span></span>
-<span>  <span class="va">ic50_rda</span> <span class="op">&lt;-</span> <span class="va">rtot</span> <span class="op">/</span> <span class="va">p</span><span class="op">[[</span><span class="st">"dafr50"</span><span class="op">]</span><span class="op">]</span></span>
+<span>  <span class="va">ec50_rl</span> <span class="op">&lt;-</span> <span class="va">target_total</span> <span class="op">/</span> <span class="va">p</span><span class="op">[[</span><span class="st">"lfr50_ant"</span><span class="op">]</span><span class="op">]</span></span>
+<span>  <span class="va">ic50_rda</span> <span class="op">&lt;-</span> <span class="va">target_total</span> <span class="op">/</span> <span class="va">p</span><span class="op">[[</span><span class="st">"dafr50"</span><span class="op">]</span><span class="op">]</span></span>
 <span>  <span class="va">h</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"hill"</span><span class="op">]</span><span class="op">]</span></span>
-<span>  <span class="va">syn_ss</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"k1"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"k0max"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">rl_ss</span><span class="op">^</span><span class="va">h</span> <span class="op">/</span> <span class="op">(</span><span class="va">ec50_rl</span><span class="op">^</span><span class="va">h</span> <span class="op">+</span> <span class="va">rl_ss</span><span class="op">^</span><span class="va">h</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span></span>
+<span>  <span class="va">syn_ss</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"ksyn_cyclic_amp_basal"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"ksyn_cyclic_amp_antagonist_max"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">rl_ss</span><span class="op">^</span><span class="va">h</span> <span class="op">/</span> <span class="op">(</span><span class="va">ec50_rl</span><span class="op">^</span><span class="va">h</span> <span class="op">+</span> <span class="va">rl_ss</span><span class="op">^</span><span class="va">h</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span></span>
 <span>    <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">rda_ss</span><span class="op">^</span><span class="va">h</span> <span class="op">/</span> <span class="op">(</span><span class="va">ic50_rda</span><span class="op">^</span><span class="va">h</span> <span class="op">+</span> <span class="va">rda_ss</span><span class="op">^</span><span class="va">h</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span>  <span class="co"># At steady state: pde_ss = (k4 / k5) * camp_ss, with k4 = k3, so</span></span>
 <span>  <span class="co"># (k3^2 / k5) * camp_ss^2 + k2 * camp_ss - syn_ss = 0.</span></span>
-<span>  <span class="va">a_q</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"k3"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">p</span><span class="op">[[</span><span class="st">"k3"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">p</span><span class="op">[[</span><span class="st">"k5"</span><span class="op">]</span><span class="op">]</span></span>
-<span>  <span class="va">b_q</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"k2"</span><span class="op">]</span><span class="op">]</span></span>
+<span>  <span class="va">a_q</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"kdeg_cyclic_amp_pde"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">p</span><span class="op">[[</span><span class="st">"kdeg_cyclic_amp_pde"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">p</span><span class="op">[[</span><span class="st">"kdeg_pde"</span><span class="op">]</span><span class="op">]</span></span>
+<span>  <span class="va">b_q</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"kdeg_cyclic_amp_basal"</span><span class="op">]</span><span class="op">]</span></span>
 <span>  <span class="va">c_q</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="va">syn_ss</span></span>
 <span>  <span class="va">camp_ss</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="op">-</span><span class="va">b_q</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">b_q</span><span class="op">^</span><span class="fl">2</span> <span class="op">-</span> <span class="fl">4</span> <span class="op">*</span> <span class="va">a_q</span> <span class="op">*</span> <span class="va">c_q</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">a_q</span><span class="op">)</span></span>
-<span>  <span class="va">pde_ss</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"k3"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">p</span><span class="op">[[</span><span class="st">"k5"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">camp_ss</span></span>
+<span>  <span class="va">pde_ss</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"kdeg_cyclic_amp_pde"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">p</span><span class="op">[[</span><span class="st">"kdeg_pde"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">camp_ss</span></span>
 <span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    antagonist <span class="op">=</span> <span class="va">l_ss</span>,</span>
@@ -816,11 +818,11 @@ published figures.</p>
 <span><span class="co"># Verify symbolic / numerical flux cancellation at ss (all 6 derivatives == 0)</span></span>
 <span><span class="va">kon_da</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"koff_da"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kd_da"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">kon_ant</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"koff_ant"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kd_ant"</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="va">r_free_ss</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"rtot"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">ss</span><span class="op">[[</span><span class="st">"rl"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">ss</span><span class="op">[[</span><span class="st">"rda"</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="va">ec50_rl</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"rtot"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lfr50_ant"</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="va">ic50_rda</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"rtot"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"dafr50"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">r_free_ss</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"target_total"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">ss</span><span class="op">[[</span><span class="st">"rl"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">ss</span><span class="op">[[</span><span class="st">"rda"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">ec50_rl</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"target_total"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lfr50_ant"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">ic50_rda</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"target_total"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"dafr50"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">h</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"hill"</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="va">syn_ss</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"k1"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"k0max"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">ss</span><span class="op">[[</span><span class="st">"rl"</span><span class="op">]</span><span class="op">]</span><span class="op">^</span><span class="va">h</span> <span class="op">/</span> <span class="op">(</span><span class="va">ec50_rl</span><span class="op">^</span><span class="va">h</span> <span class="op">+</span> <span class="va">ss</span><span class="op">[[</span><span class="st">"rl"</span><span class="op">]</span><span class="op">]</span><span class="op">^</span><span class="va">h</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span></span>
+<span><span class="va">syn_ss</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"ksyn_cyclic_amp_basal"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"ksyn_cyclic_amp_antagonist_max"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">ss</span><span class="op">[[</span><span class="st">"rl"</span><span class="op">]</span><span class="op">]</span><span class="op">^</span><span class="va">h</span> <span class="op">/</span> <span class="op">(</span><span class="va">ec50_rl</span><span class="op">^</span><span class="va">h</span> <span class="op">+</span> <span class="va">ss</span><span class="op">[[</span><span class="st">"rl"</span><span class="op">]</span><span class="op">]</span><span class="op">^</span><span class="va">h</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span></span>
 <span>  <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">ss</span><span class="op">[[</span><span class="st">"rda"</span><span class="op">]</span><span class="op">]</span><span class="op">^</span><span class="va">h</span> <span class="op">/</span> <span class="op">(</span><span class="va">ic50_rda</span><span class="op">^</span><span class="va">h</span> <span class="op">+</span> <span class="va">ss</span><span class="op">[[</span><span class="st">"rda"</span><span class="op">]</span><span class="op">]</span><span class="op">^</span><span class="va">h</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">fluxes_ss</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -828,8 +830,8 @@ published figures.</p>
 <span>  d_dopamine <span class="op">=</span> <span class="op">-</span><span class="va">kon_da</span> <span class="op">*</span> <span class="va">r_free_ss</span> <span class="op">*</span> <span class="va">ss</span><span class="op">[[</span><span class="st">"dopamine"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"koff_da"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"krecycle_d2"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">ss</span><span class="op">[[</span><span class="st">"rda"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>  d_rl <span class="op">=</span> <span class="va">kon_ant</span> <span class="op">*</span> <span class="va">r_free_ss</span> <span class="op">*</span> <span class="va">ss</span><span class="op">[[</span><span class="st">"antagonist"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"koff_ant"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">ss</span><span class="op">[[</span><span class="st">"rl"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>  d_rda <span class="op">=</span> <span class="va">kon_da</span> <span class="op">*</span> <span class="va">r_free_ss</span> <span class="op">*</span> <span class="va">ss</span><span class="op">[[</span><span class="st">"dopamine"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"koff_da"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"krecycle_d2"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">ss</span><span class="op">[[</span><span class="st">"rda"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>  d_cyclic_amp <span class="op">=</span> <span class="va">syn_ss</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"k2"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">ss</span><span class="op">[[</span><span class="st">"cyclic_amp"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"k3"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">ss</span><span class="op">[[</span><span class="st">"cyclic_amp"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">ss</span><span class="op">[[</span><span class="st">"pde"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>  d_pde <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"k3"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">ss</span><span class="op">[[</span><span class="st">"cyclic_amp"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"k5"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">ss</span><span class="op">[[</span><span class="st">"pde"</span><span class="op">]</span><span class="op">]</span></span>
+<span>  d_cyclic_amp <span class="op">=</span> <span class="va">syn_ss</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kdeg_cyclic_amp_basal"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">ss</span><span class="op">[[</span><span class="st">"cyclic_amp"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kdeg_cyclic_amp_pde"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">ss</span><span class="op">[[</span><span class="st">"cyclic_amp"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">ss</span><span class="op">[[</span><span class="st">"pde"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>  d_pde <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kdeg_cyclic_amp_pde"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">ss</span><span class="op">[[</span><span class="st">"cyclic_amp"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kdeg_pde"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">ss</span><span class="op">[[</span><span class="st">"pde"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">fluxes_ss</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-12</span><span class="op">)</span></span>
 <span></span>
@@ -1352,25 +1354,25 @@ initial <code>dopamine(0) = 20</code>.</p>
 <span>  <span class="va">kon_da</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"koff_da"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">p</span><span class="op">[[</span><span class="st">"kd_da"</span><span class="op">]</span><span class="op">]</span></span>
 <span>  <span class="va">kd_da_eff</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"koff_da"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"krecycle_d2"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="va">kon_da</span></span>
 <span>  <span class="va">kd_ant</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"kd_ant"</span><span class="op">]</span><span class="op">]</span></span>
-<span>  <span class="va">rtot</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"rtot"</span><span class="op">]</span><span class="op">]</span></span>
+<span>  <span class="va">target_total</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"target_total"</span><span class="op">]</span><span class="op">]</span></span>
 <span>  <span class="co"># Solve R + L_tot * R / (kd_ant + R) + R * DA_free / kd_da_eff = rtot</span></span>
-<span>  <span class="va">f_r</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">r</span><span class="op">)</span> <span class="va">r</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">DA_free</span> <span class="op">/</span> <span class="va">kd_da_eff</span><span class="op">)</span> <span class="op">+</span> <span class="va">L_tot</span> <span class="op">*</span> <span class="va">r</span> <span class="op">/</span> <span class="op">(</span><span class="va">kd_ant</span> <span class="op">+</span> <span class="va">r</span><span class="op">)</span> <span class="op">-</span> <span class="va">rtot</span></span>
-<span>  <span class="va">r_ss</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/uniroot.html" class="external-link">uniroot</a></span><span class="op">(</span><span class="va">f_r</span>, interval <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">rtot</span><span class="op">)</span>, tol <span class="op">=</span> <span class="fl">1e-14</span><span class="op">)</span><span class="op">$</span><span class="va">root</span></span>
+<span>  <span class="va">f_r</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">r</span><span class="op">)</span> <span class="va">r</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">DA_free</span> <span class="op">/</span> <span class="va">kd_da_eff</span><span class="op">)</span> <span class="op">+</span> <span class="va">L_tot</span> <span class="op">*</span> <span class="va">r</span> <span class="op">/</span> <span class="op">(</span><span class="va">kd_ant</span> <span class="op">+</span> <span class="va">r</span><span class="op">)</span> <span class="op">-</span> <span class="va">target_total</span></span>
+<span>  <span class="va">r_ss</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/uniroot.html" class="external-link">uniroot</a></span><span class="op">(</span><span class="va">f_r</span>, interval <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">target_total</span><span class="op">)</span>, tol <span class="op">=</span> <span class="fl">1e-14</span><span class="op">)</span><span class="op">$</span><span class="va">root</span></span>
 <span>  <span class="va">rl_ss</span> <span class="op">&lt;-</span> <span class="va">L_tot</span> <span class="op">*</span> <span class="va">r_ss</span> <span class="op">/</span> <span class="op">(</span><span class="va">kd_ant</span> <span class="op">+</span> <span class="va">r_ss</span><span class="op">)</span></span>
 <span>  <span class="va">rda_ss</span> <span class="op">&lt;-</span> <span class="va">r_ss</span> <span class="op">*</span> <span class="va">DA_free</span> <span class="op">/</span> <span class="va">kd_da_eff</span></span>
 <span>  <span class="va">l_ss</span> <span class="op">&lt;-</span> <span class="va">L_tot</span> <span class="op">-</span> <span class="va">rl_ss</span></span>
 <span></span>
-<span>  <span class="va">ec50_rl</span> <span class="op">&lt;-</span> <span class="va">rtot</span> <span class="op">/</span> <span class="va">p</span><span class="op">[[</span><span class="st">"lfr50_ant"</span><span class="op">]</span><span class="op">]</span></span>
-<span>  <span class="va">ic50_rda</span> <span class="op">&lt;-</span> <span class="va">rtot</span> <span class="op">/</span> <span class="va">p</span><span class="op">[[</span><span class="st">"dafr50"</span><span class="op">]</span><span class="op">]</span></span>
+<span>  <span class="va">ec50_rl</span> <span class="op">&lt;-</span> <span class="va">target_total</span> <span class="op">/</span> <span class="va">p</span><span class="op">[[</span><span class="st">"lfr50_ant"</span><span class="op">]</span><span class="op">]</span></span>
+<span>  <span class="va">ic50_rda</span> <span class="op">&lt;-</span> <span class="va">target_total</span> <span class="op">/</span> <span class="va">p</span><span class="op">[[</span><span class="st">"dafr50"</span><span class="op">]</span><span class="op">]</span></span>
 <span>  <span class="va">h</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"hill"</span><span class="op">]</span><span class="op">]</span></span>
-<span>  <span class="va">syn_ss</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"k1"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"k0max"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">rl_ss</span><span class="op">^</span><span class="va">h</span> <span class="op">/</span> <span class="op">(</span><span class="va">ec50_rl</span><span class="op">^</span><span class="va">h</span> <span class="op">+</span> <span class="va">rl_ss</span><span class="op">^</span><span class="va">h</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span></span>
+<span>  <span class="va">syn_ss</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"ksyn_cyclic_amp_basal"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"ksyn_cyclic_amp_antagonist_max"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">rl_ss</span><span class="op">^</span><span class="va">h</span> <span class="op">/</span> <span class="op">(</span><span class="va">ec50_rl</span><span class="op">^</span><span class="va">h</span> <span class="op">+</span> <span class="va">rl_ss</span><span class="op">^</span><span class="va">h</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span></span>
 <span>    <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">rda_ss</span><span class="op">^</span><span class="va">h</span> <span class="op">/</span> <span class="op">(</span><span class="va">ic50_rda</span><span class="op">^</span><span class="va">h</span> <span class="op">+</span> <span class="va">rda_ss</span><span class="op">^</span><span class="va">h</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span>  <span class="va">a_q</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"k3"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">p</span><span class="op">[[</span><span class="st">"k3"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">p</span><span class="op">[[</span><span class="st">"k5"</span><span class="op">]</span><span class="op">]</span></span>
-<span>  <span class="va">b_q</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"k2"</span><span class="op">]</span><span class="op">]</span></span>
+<span>  <span class="va">a_q</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"kdeg_cyclic_amp_pde"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">p</span><span class="op">[[</span><span class="st">"kdeg_cyclic_amp_pde"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">p</span><span class="op">[[</span><span class="st">"kdeg_pde"</span><span class="op">]</span><span class="op">]</span></span>
+<span>  <span class="va">b_q</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"kdeg_cyclic_amp_basal"</span><span class="op">]</span><span class="op">]</span></span>
 <span>  <span class="va">c_q</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="va">syn_ss</span></span>
 <span>  <span class="va">camp_ss</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="op">-</span><span class="va">b_q</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">b_q</span><span class="op">^</span><span class="fl">2</span> <span class="op">-</span> <span class="fl">4</span> <span class="op">*</span> <span class="va">a_q</span> <span class="op">*</span> <span class="va">c_q</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">a_q</span><span class="op">)</span></span>
-<span>  <span class="va">pde_ss</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"k3"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">p</span><span class="op">[[</span><span class="st">"k5"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">camp_ss</span></span>
+<span>  <span class="va">pde_ss</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"kdeg_cyclic_amp_pde"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">p</span><span class="op">[[</span><span class="st">"kdeg_pde"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">camp_ss</span></span>
 <span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    antagonist <span class="op">=</span> <span class="va">l_ss</span>,</span>
@@ -1392,7 +1394,7 @@ initial <code>dopamine(0) = 20</code>.</p>
 <span>  <span class="va">per</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="va">freq</span></span>
 <span>  <span class="co"># Run long enough for both the slowest relaxation (1/k5 = 2000 min, where</span></span>
 <span>  <span class="co"># needed) and &gt;= 25 periods to reach periodic steady state.</span></span>
-<span>  <span class="va">n_warmup_per</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fl">15</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">ceiling</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="fl">6000</span>, <span class="fl">6</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"k5"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="va">per</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">n_warmup_per</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fl">15</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">ceiling</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="fl">6000</span>, <span class="fl">6</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kdeg_pde"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="va">per</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="co"># For high frequencies (per &lt;= 10 min), starting at the exact DA = 20 nM</span></span>
 <span>  <span class="co"># steady state reaches the periodic limit cycle within 25 periods because</span></span>
 <span>  <span class="co"># PDE responds only to mean cAMP (which barely shifts at high frequency).</span></span>
@@ -1614,31 +1616,33 @@ in Figure 4 and by the reported Model 1 objective function value
 <li>
 <strong>Supplement S3 Eq. 6 vs. Supplement S5 steady-state formula
 <code>c</code>:</strong> In Supplement S3 Eq. 6 and Figure 1,
-dopamine-receptor occupancy inhibits both baseline (<code>k1</code>) and
-antagonist-induced (<code>k0</code>) cAMP synthesis via
+dopamine-receptor occupancy inhibits both baseline
+(<code>ksyn_cyclic_amp_basal</code>) and antagonist-induced
+(<code>k0</code>) cAMP synthesis via
 <code>(k1 + k0max * RL^h / (EC50^h + RL^h)) * (1 - RDA^h / (IC50^h + RDA^h))</code>,
 where <code>EC50 = Rtot / LFR50</code> and
 <code>IC50 = Rtot / DAFR50</code> per the Table 3 and Table S3
 definitions. The auxiliary formula printed for <code>c</code> on page 1
 of Supplement S5 omits the <code>(1 - ...)</code> factor on
-<code>k0max</code> and writes <code>LFR50 * Rtot</code> /
-<code>DAFR50 * Rtot</code> without inversion or exponent <code>h</code>.
-Numerical verification against Figures 4, 5, 6, 7, and S9 confirms that
-Supplement S3 Eq. 6 with <code>EC50 = Rtot / LFR50</code> and
-<code>IC50 = Rtot / DAFR50</code> is the exact implemented equation
-(reproducing both reported cAMP gains <code>0.36</code> and
-<code>0.0080</code> and the direction of all Figure S9 sensitivity
-shifts).</li>
+<code>ksyn_cyclic_amp_antagonist_max</code> and writes
+<code>LFR50 * Rtot</code> / <code>DAFR50 * Rtot</code> without inversion
+or exponent <code>h</code>. Numerical verification against Figures 4, 5,
+6, 7, and S9 confirms that Supplement S3 Eq. 6 with
+<code>EC50 = Rtot / LFR50</code> and <code>IC50 = Rtot / DAFR50</code>
+is the exact implemented equation (reproducing both reported cAMP gains
+<code>0.36</code> and <code>0.0080</code> and the direction of all
+Figure S9 sensitivity shifts).</li>
 <li>
-<strong>Unit typographical discrepancy for <code>k3</code> and
-identifiability constraint on <code>k4</code>:</strong> Table 3 prints
+<strong>Unit typographical discrepancy for
+<code>kdeg_cyclic_amp_pde</code> and identifiability constraint on
+<code>ksyn_pde</code>:</strong> Table 3 prints
 <code>k3 = 0.00882 (nM*min^-1)</code>, whereas Table S3 prints
 <code>0.00882 (nM^-1 min^-1)</code> (second-order rate constant);
-<code>k4</code> is constrained identical to <code>k3</code> inside
-<code>model()</code> per Table 3 and Table S3 footnote a. Because
-<code>cyclic_amp</code> is in arbitrary luminescence units
-(<code>AU</code>), <code>pde</code> sits on the same arbitrary scale
-(see Dimensional analysis above).</li>
+<code>ksyn_pde</code> is constrained identical to
+<code>kdeg_cyclic_amp_pde</code> inside <code>model()</code> per Table 3
+and Table S3 footnote a. Because <code>cyclic_amp</code> is in arbitrary
+luminescence units (<code>AU</code>), <code>pde</code> sits on the same
+arbitrary scale (see Dimensional analysis above).</li>
 <li>
 <strong>Non-negative guard for Hill exponentiation:</strong> Inside
 <code>model()</code>, <code>rl</code> and <code>rda</code> are floored

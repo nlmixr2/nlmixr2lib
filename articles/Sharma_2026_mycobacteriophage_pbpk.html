@@ -170,8 +170,9 @@ parenchymal cellular (<code>cell_</code>) subcompartments, plus a single
 plasma pool and a lymph node. Lung, spleen and liver additionally carry
 a saturable host-response (macrophage / mononuclear-phagocyte) pool
 (<code>int_</code>). Phage crosses the vascular endothelium by
-convection (two-pore, reflection coefficients <code>sigma_vas</code> =
-0.99 and <code>sigma_lym</code> = 0.2) and by transcytosis (endocytosis
+convection (two-pore, reflection coefficients
+<code>reflection_vascular</code> = 0.99 and
+<code>reflection_lymph</code> = 0.2) and by transcytosis (endocytosis
 <code>Clup</code>, exocytosis <code>Clex</code>), is taken up saturably
 by tissue macrophages (lung from the interstitial space; liver and
 spleen from the vascular space), is degraded intracellularly
@@ -396,10 +397,10 @@ validates the spleen interstitial sign correction (the system conserves
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod_closed</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span></span>
 <span>  <span class="va">mod</span>,</span>
-<span>  clp <span class="op">=</span> <span class="fl">0</span>, kdegr <span class="op">=</span> <span class="fl">0</span>, kdegr_lung <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  cl_plasma <span class="op">=</span> <span class="fl">0</span>, kdegr <span class="op">=</span> <span class="fl">0</span>, kdegr_lung <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  q_lung <span class="op">=</span> <span class="fl">8.18</span> <span class="op">+</span> <span class="fl">10.3</span> <span class="op">+</span> <span class="fl">353</span> <span class="co"># impose exact cardiac-output closure</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `clp` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `cl_plasma` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `kdegr` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `kdegr_lung` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `q_lung` to `371.48`</span></span>
@@ -413,9 +414,9 @@ validates the spleen interstitial sign correction (the system conserves
 reaches about a third of the dose by 96 h; this is a property of the
 rounded Table 2 flows, not of the extraction.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">mb2</span> <span class="op">&lt;-</span> <span class="fu">simPhage</span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mod</span>, clp <span class="op">=</span> <span class="fl">0</span>, kdegr <span class="op">=</span> <span class="fl">0</span>, kdegr_lung <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
+<code class="sourceCode R"><span><span class="va">mb2</span> <span class="op">&lt;-</span> <span class="fu">simPhage</span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mod</span>, cl_plasma <span class="op">=</span> <span class="fl">0</span>, kdegr <span class="op">=</span> <span class="fl">0</span>, kdegr_lung <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
 <span>  <span class="fl">4e12</span> <span class="op">*</span> <span class="va">wt</span>, <span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">96</span>, by <span class="op">=</span> <span class="fl">24</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `clp` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `cl_plasma` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `kdegr` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `kdegr_lung` to `0`</span></span>
 <span><span class="co">#&gt; Warning: No omega parameters in the model</span></span>

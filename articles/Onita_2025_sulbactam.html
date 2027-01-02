@@ -830,7 +830,7 @@ target is 60% <em>fT</em> &gt; MIC computed on the
 <strong>unbound</strong> concentration (free fraction 0.712), and the
 PK/PD breakpoint is defined in the Table 2 footnote as “the largest MIC
 attaining more than 90% probabilities” of reaching that target.</p>
-<p>The model returns <code>Cu</code> directly as the unbound
+<p>The model returns <code>Cc_unbound</code> directly as the unbound
 concentration. Following the paper’s own method – “The time point at
 which the drug concentrations coincided with a specific MIC value was
 determined, and T &gt; MIC was calculated as the cumulative percentage
@@ -845,7 +845,7 @@ dense steady-state profile, not by an ODE accumulator.</p>
 <span>    <span class="co"># concentration above the MIC. Then: fraction of subjects reaching 60%.</span></span>
 <span>    <span class="va">sim_df</span> <span class="op">|&gt;</span></span>
 <span>      <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">.data</span><span class="op">$</span><span class="va">stratum</span>, <span class="va">.data</span><span class="op">$</span><span class="va">id</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>      <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>ft_gt_mic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">.data</span><span class="op">$</span><span class="va">Cu</span> <span class="op">&gt;</span> <span class="va">m</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>      <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>ft_gt_mic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">.data</span><span class="op">$</span><span class="va">Cc_unbound</span> <span class="op">&gt;</span> <span class="va">m</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>      <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">.data</span><span class="op">$</span><span class="va">stratum</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>      <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
 <span>        mic <span class="op">=</span> <span class="va">m</span>,</span>
@@ -1205,11 +1205,11 @@ package’s cohort cap. The MIC ladder is two-fold, so the Monte Carlo
 error at n = 200 is far smaller than one dilution.</li>
 <li>
 <strong>No residual error is applied to the PD analysis.</strong>
-<code>Cu</code> is derived from the individual-prediction concentration,
-matching the paper’s statement that “Fixed-effects parameters were used
-to simulate the unbound drug concentrations”. Residual error is used
-only for the VPC-style percentile figure, via the <code>sim</code>
-column.</li>
+<code>Cc_unbound</code> is derived from the individual-prediction
+concentration, matching the paper’s statement that “Fixed-effects
+parameters were used to simulate the unbound drug concentrations”.
+Residual error is used only for the VPC-style percentile figure, via the
+<code>sim</code> column.</li>
 <li>
 <strong>Observed data are not reproduced.</strong> The pooled
 concentration-time observations come from 23 separate publications and

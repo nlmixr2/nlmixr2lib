@@ -393,8 +393,8 @@ variance is the square of the tabulated value.</p>
 <p>The model observables are <code>Cc</code> (pre-filter; unbound for
 meropenem, total for piperacillin and tazobactam),
 <code>Cpostfilter</code>, <code>Ceffluent</code>, and for piperacillin
-and tazobactam <code>Cu</code> and <code>Cupostfilter</code> (unbound
-pre- and post-filter).</p>
+and tazobactam <code>Cc_unbound</code> and
+<code>Cpostfilter_unbound</code> (unbound pre- and post-filter).</p>
 </div>
 <div class="section level2">
 <h2 id="virtual-cohort-and-event-tables">Virtual cohort and event tables<a class="anchor" aria-label="anchor" href="#virtual-cohort-and-event-tables"></a>
@@ -572,7 +572,7 @@ mg/L (Table O).</p>
 <span>  <span class="va">a</span> <span class="op">&lt;-</span> <span class="va">pip_arms</span><span class="op">[</span><span class="va">i</span>, <span class="op">]</span></span>
 <span>  <span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">run_arm</span><span class="op">(</span><span class="va">mod_pip</span>, <span class="va">a</span><span class="op">$</span><span class="va">dose_mg</span>, <span class="va">a</span><span class="op">$</span><span class="va">tau</span>, <span class="va">a</span><span class="op">$</span><span class="va">dur</span>,</span>
 <span>    intensity <span class="op">=</span> <span class="fl">1500</span>, urine <span class="op">=</span> <span class="va">a</span><span class="op">$</span><span class="va">urine</span>,</span>
-<span>    var <span class="op">=</span> <span class="st">"Cu"</span>, targets <span class="op">=</span> <span class="va">tg_pip</span>, tox <span class="op">=</span> <span class="fl">160</span></span>
+<span>    var <span class="op">=</span> <span class="st">"Cc_unbound"</span>, targets <span class="op">=</span> <span class="va">tg_pip</span>, tox <span class="op">=</span> <span class="fl">160</span></span>
 <span>  <span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>drug <span class="op">=</span> <span class="st">"piperacillin"</span>, regimen <span class="op">=</span> <span class="va">a</span><span class="op">$</span><span class="va">regimen</span>, target <span class="op">=</span> <span class="va">tg_pip</span>, simulated <span class="op">=</span> <span class="va">sim</span>, published <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">a</span><span class="op">$</span><span class="va">published</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
@@ -588,7 +588,7 @@ mg/L (Table O).</p>
 <span>  <span class="va">a</span> <span class="op">&lt;-</span> <span class="va">tazo_arms</span><span class="op">[</span><span class="va">i</span>, <span class="op">]</span></span>
 <span>  <span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">run_arm</span><span class="op">(</span><span class="va">mod_tazo</span>, <span class="va">a</span><span class="op">$</span><span class="va">dose_mg</span>, <span class="fl">24</span>, <span class="fl">24</span>,</span>
 <span>    intensity <span class="op">=</span> <span class="fl">1500</span>, urine <span class="op">=</span> <span class="va">a</span><span class="op">$</span><span class="va">urine</span>,</span>
-<span>    var <span class="op">=</span> <span class="st">"Cu"</span>, targets <span class="op">=</span> <span class="fl">2</span>, tox <span class="op">=</span> <span class="fl">160</span>, mode <span class="op">=</span> <span class="st">"ft85"</span></span>
+<span>    var <span class="op">=</span> <span class="st">"Cc_unbound"</span>, targets <span class="op">=</span> <span class="fl">2</span>, tox <span class="op">=</span> <span class="fl">160</span>, mode <span class="op">=</span> <span class="st">"ft85"</span></span>
 <span>  <span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>drug <span class="op">=</span> <span class="st">"tazobactam"</span>, regimen <span class="op">=</span> <span class="va">a</span><span class="op">$</span><span class="va">regimen</span>, target <span class="op">=</span> <span class="fl">2</span>, simulated <span class="op">=</span> <span class="va">sim</span>, published <span class="op">=</span> <span class="va">a</span><span class="op">$</span><span class="va">published</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>

@@ -253,7 +253,7 @@ load”)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lka</code> (first-order; <code>k1</code>)</td>
+<code>lkrel</code> (first-order; <code>k1</code>)</td>
 <td>log(0.0009) /day</td>
 <td>Table 2</td>
 </tr>
@@ -265,13 +265,13 @@ load”)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lka_fast</code> (biexponential; <code>k1b</code>)</td>
+<code>lkrel_fast</code> (biexponential; <code>k1b</code>)</td>
 <td>log(0.00127) /day</td>
 <td>Table 2</td>
 </tr>
 <tr class="even">
 <td>
-<code>lka_slow</code> (biexponential; <code>k2b</code>)</td>
+<code>lkrel_slow</code> (biexponential; <code>k2b</code>)</td>
 <td>log(8.985e-5) /day</td>
 <td>Table 2</td>
 </tr>
@@ -496,15 +496,15 @@ the biexponential model. They are not packaged as separate models, but
 they can be applied to the packaged models through
 <code>ini()</code>:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">mod_fo_sino</span> <span class="op">&lt;-</span> <span class="va">mod_fo</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>lfdepot <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">75.6</span> <span class="op">/</span> <span class="fl">150</span><span class="op">)</span>, lka <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0008</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">mod_fo_sino</span> <span class="op">&lt;-</span> <span class="va">mod_fo</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>lfdepot <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">75.6</span> <span class="op">/</span> <span class="fl">150</span><span class="op">)</span>, lkrel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0008</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lfdepot` to `-0.685179010910768`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lka` to `-7.13089883029635`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkrel` to `-7.13089883029635`</span></span>
 <span><span class="va">mod_be_sino</span> <span class="op">&lt;-</span> <span class="va">mod_be</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>logitfrel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="op">(</span><span class="fl">14.95</span> <span class="op">/</span> <span class="fl">150</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">14.95</span> <span class="op">/</span> <span class="fl">150</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>              lka_fast <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0062</span><span class="op">)</span>, lka_slow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0002</span><span class="op">)</span><span class="op">)</span></span>
+<span>              lkrel_fast <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0062</span><span class="op">)</span>, lkrel_slow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0002</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `logitfrel` to `-2.20093378040193`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lka_fast` to `-5.08320598693109`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lka_slow` to `-8.51719319141624`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkrel_fast` to `-5.08320598693109`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkrel_slow` to `-8.51719319141624`</span></span>
 <span></span>
 <span><span class="va">sim_sino</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="fu">solve_release</span><span class="op">(</span><span class="va">mod_fo_sino</span>, <span class="st">"depot"</span>, <span class="st">"First-order"</span><span class="op">)</span>,</span>
@@ -529,7 +529,7 @@ reproduces that split:</p>
 <code class="sourceCode R"><span><span class="va">sino_theta</span> <span class="op">&lt;-</span> <span class="va">mod_be_sino</span><span class="op">$</span><span class="va">theta</span></span>
 <span><span class="va">sino_split</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  fast_pool_pct <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/logit.html" class="external-link">expit</a></span><span class="op">(</span><span class="va">sino_theta</span><span class="op">[[</span><span class="st">"logitfrel"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>  fast_pool_mean_days <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">sino_theta</span><span class="op">[[</span><span class="st">"lka_fast"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span>  fast_pool_mean_days <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">sino_theta</span><span class="op">[[</span><span class="st">"lkrel_fast"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">sino_split</span></span>
 <span><span class="co">#&gt;       fast_pool_pct fast_pool_mean_days </span></span>

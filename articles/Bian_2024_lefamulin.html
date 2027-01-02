@@ -262,7 +262,7 @@ numbers are from the main text.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lka2</code> (1/h)</td>
+<code>lktr_depot2</code> (1/h)</td>
 <td>2.12</td>
 <td>1.34</td>
 <td>theta8, S1 / S2</td>
@@ -310,7 +310,7 @@ numbers are from the main text.</p>
 <td>theta14, S1 / S2; Equations 16, 19</td>
 </tr>
 <tr class="odd">
-<td><code>cov_fed_ka2</code></td>
+<td><code>cov_fed_ktr_depot2</code></td>
 <td>0.445</td>
 <td>0.513</td>
 <td>theta17, S1 / S2; Equation 8</td>
@@ -555,7 +555,7 @@ the block below solves the typical Chinese CABP patient (weight 69.38
 kg, albumin 3.88 g/dL, Phase 3) with every eta set to zero and
 integrates the Day 3 (48-72 h) window on a fine grid.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">etas</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"etalcl"</span>, <span class="st">"etalvc"</span>, <span class="st">"etalq"</span>, <span class="st">"etalvp"</span>, <span class="st">"etalka"</span>, <span class="st">"etalka2"</span>,</span>
+<code class="sourceCode R"><span><span class="va">etas</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"etalcl"</span>, <span class="st">"etalvc"</span>, <span class="st">"etalq"</span>, <span class="st">"etalvp"</span>, <span class="st">"etalka"</span>, <span class="st">"etalktr_depot2"</span>,</span>
 <span>          <span class="st">"etalogitfdepot"</span>, <span class="st">"etalogitfrac"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">typical_events</span> <span class="op">&lt;-</span> <span class="va">events</span> <span class="op">|&gt;</span></span>
@@ -574,7 +574,7 @@ integrates the Day 3 (48-72 h) window on a fine grid.</p>
 <span>    <span class="fu">group_by</span><span class="op">(</span><span class="va">arm</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">summarise</span><span class="op">(</span></span>
 <span>      ppb        <span class="op">=</span> <span class="va">label</span>,</span>
-<span>      fAUC_24    <span class="op">=</span> <span class="fu">trapz</span><span class="op">(</span><span class="va">time</span>, <span class="va">Cu</span><span class="op">)</span>,</span>
+<span>      fAUC_24    <span class="op">=</span> <span class="fu">trapz</span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc_unbound</span><span class="op">)</span>,</span>
 <span>      AUC_ELF_24 <span class="op">=</span> <span class="fu">trapz</span><span class="op">(</span><span class="va">time</span>, <span class="va">Celf</span><span class="op">)</span>,</span>
 <span>      .groups    <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>    <span class="op">)</span></span>
@@ -816,7 +816,7 @@ lefamulin total-drug ELF AUC(0-24):free-drug plasma AUC(0-24) ratio was
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">48</span>, <span class="va">time</span> <span class="op">&lt;=</span> <span class="fl">72</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">ppb</span>, <span class="va">arm</span>, <span class="va">id</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">summarise</span><span class="op">(</span></span>
-<span>    `fAUC0-24h,plasma` <span class="op">=</span> <span class="fu">trapz</span><span class="op">(</span><span class="va">time</span>, <span class="va">Cu</span><span class="op">)</span>,</span>
+<span>    `fAUC0-24h,plasma` <span class="op">=</span> <span class="fu">trapz</span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc_unbound</span><span class="op">)</span>,</span>
 <span>    `AUC0-24h,ELF`     <span class="op">=</span> <span class="fu">trapz</span><span class="op">(</span><span class="va">time</span>, <span class="va">Celf</span><span class="op">)</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -838,10 +838,11 @@ lefamulin total-drug ELF AUC(0-24):free-drug plasma AUC(0-24) ratio was
 <h2 id="pknca-validation">PKNCA validation<a class="anchor" aria-label="anchor" href="#pknca-validation"></a>
 </h2>
 <p>The model has three outputs of interest – total plasma
-(<code>Cc</code>, the measured quantity), free plasma (<code>Cu</code>,
-the PK/PD driver in plasma) and ELF (<code>Celf</code>) – so PKNCA is
-run once per output. Day 1 is the 0-24 h interval and Day 3 the 48-72 h
-interval, matching Supplementary Table S6.</p>
+(<code>Cc</code>, the measured quantity), free plasma
+(<code>Cc_unbound</code>, the PK/PD driver in plasma) and ELF
+(<code>Celf</code>) – so PKNCA is run once per output. Day 1 is the 0-24
+h interval and Day 3 the 48-72 h interval, matching Supplementary Table
+S6.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#' Run PKNCA over the Day 1 and Day 3 windows for one concentration column.</span></span>
 <span><span class="va">nca_for</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">sim_df</span>, <span class="va">conc_col</span>, <span class="va">dose_df</span><span class="op">)</span> <span class="op">{</span></span>
@@ -881,10 +882,10 @@ interval, matching Supplementary Table S6.</p>
 <span></span>
 <span><span class="va">nca</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  orig_Cc     <span class="op">=</span> <span class="fu">nca_for</span><span class="op">(</span><span class="va">sim_orig</span>,   <span class="st">"Cc"</span>,   <span class="va">dose_df</span><span class="op">)</span>,</span>
-<span>  orig_Cu     <span class="op">=</span> <span class="fu">nca_for</span><span class="op">(</span><span class="va">sim_orig</span>,   <span class="st">"Cu"</span>,   <span class="va">dose_df</span><span class="op">)</span>,</span>
+<span>  orig_Cu     <span class="op">=</span> <span class="fu">nca_for</span><span class="op">(</span><span class="va">sim_orig</span>,   <span class="st">"Cc_unbound"</span>,   <span class="va">dose_df</span><span class="op">)</span>,</span>
 <span>  orig_Celf   <span class="op">=</span> <span class="fu">nca_for</span><span class="op">(</span><span class="va">sim_orig</span>,   <span class="st">"Celf"</span>, <span class="va">dose_df</span><span class="op">)</span>,</span>
 <span>  higher_Cc   <span class="op">=</span> <span class="fu">nca_for</span><span class="op">(</span><span class="va">sim_higher</span>, <span class="st">"Cc"</span>,   <span class="va">dose_df</span><span class="op">)</span>,</span>
-<span>  higher_Cu   <span class="op">=</span> <span class="fu">nca_for</span><span class="op">(</span><span class="va">sim_higher</span>, <span class="st">"Cu"</span>,   <span class="va">dose_df</span><span class="op">)</span>,</span>
+<span>  higher_Cu   <span class="op">=</span> <span class="fu">nca_for</span><span class="op">(</span><span class="va">sim_higher</span>, <span class="st">"Cc_unbound"</span>,   <span class="va">dose_df</span><span class="op">)</span>,</span>
 <span>  higher_Celf <span class="op">=</span> <span class="fu">nca_for</span><span class="op">(</span><span class="va">sim_higher</span>, <span class="st">"Celf"</span>, <span class="va">dose_df</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
@@ -2299,9 +2300,9 @@ would make them absolute fed absorption rate constants, but Equations
 i.e. a multiplier on the fasted value. The equation form is used. For
 <code>ka</code> the two readings are numerically almost
 indistinguishable (<code>1.2 * 0.0541 = 0.065</code> vs
-<code>0.0541</code>), but for <code>ka2</code> they differ two-fold;
-steady-state AUC is unaffected either way because food enters exposure
-only through <code>theta18</code>.</li>
+<code>0.0541</code>), but for <code>ktr_depot2</code> they differ
+two-fold; steady-state AUC is unaffected either way because food enters
+exposure only through <code>theta18</code>.</li>
 <li>
 <strong><code>kin_elf</code> / <code>kout_elf</code> are not wrapped
 in <code>fixed()</code>.</strong> Bian 2024’s Methods say the two ELF

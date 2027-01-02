@@ -173,13 +173,13 @@ chemical-independent physiology; they differ in molecular weight,
 tissue:blood partition coefficients, glucuronidation kinetics
 (Michaelis-Menten for BPA / BPF / BPS, substrate inhibition for BPAF /
 BPB / BPE / BPM) and the enterohepatic-circulation rate
-<code>ehcr</code>. All are <strong>deterministic typical-value
-simulators</strong>: the paper reports no between-subject variance and
-no residual-error model, so none of the files carries <code>eta*</code>
-or residual-error terms. The paper’s uncertainty bands come from
-Monte-Carlo resampling of the physiological and kinetic parameters,
-demonstrated below; inventing <code>eta</code>/<code>sigma</code>
-variances would be fabrication.</p>
+<code>f_enterohepatic</code>. All are <strong>deterministic
+typical-value simulators</strong>: the paper reports no between-subject
+variance and no residual-error model, so none of the files carries
+<code>eta*</code> or residual-error terms. The paper’s uncertainty bands
+come from Monte-Carlo resampling of the physiological and kinetic
+parameters, demonstrated below; inventing
+<code>eta</code>/<code>sigma</code> variances would be fabrication.</p>
 </div>
 <div class="section level2">
 <h2 id="population-and-physiology">Population and physiology<a class="anchor" aria-label="anchor" href="#population-and-physiology"></a>
@@ -200,12 +200,12 @@ scalars at solve time.</p>
 <span>  <span class="st">"SEXF"</span>,      <span class="fl">0</span>,             <span class="fl">1</span>,              <span class="fl">0</span>,             <span class="fl">0</span>,</span>
 <span>  <span class="st">"height_m"</span>,  <span class="fl">1.76</span>,          <span class="fl">1.63</span>,           <span class="fl">1.09</span>,          <span class="fl">0.76</span>,</span>
 <span>  <span class="st">"qc"</span>,        <span class="fl">6.5</span>,           <span class="fl">5.9</span>,            <span class="fl">3.4</span>,           <span class="fl">1.2</span>,</span>
-<span>  <span class="st">"sasi"</span>,      <span class="fl">2917.5</span>,        <span class="fl">2709.1</span>,         <span class="fl">1771.3</span>,        <span class="fl">1250.3</span>,</span>
-<span>  <span class="st">"sali"</span>,      <span class="fl">107.8</span>,         <span class="fl">107.8</span>,          <span class="fl">73.5</span>,          <span class="fl">58.8</span>,</span>
+<span>  <span class="st">"sa_small_intestine"</span>,      <span class="fl">2917.5</span>,        <span class="fl">2709.1</span>,         <span class="fl">1771.3</span>,        <span class="fl">1250.3</span>,</span>
+<span>  <span class="st">"sa_large_intestine"</span>,      <span class="fl">107.8</span>,         <span class="fl">107.8</span>,          <span class="fl">73.5</span>,          <span class="fl">58.8</span>,</span>
 <span>  <span class="st">"ttransi"</span>,   <span class="fl">40</span>,            <span class="fl">52</span>,             <span class="fl">38</span>,            <span class="fl">36</span>,</span>
-<span>  <span class="st">"gest"</span>,      <span class="fl">11.8</span>,          <span class="fl">11.8</span>,           <span class="fl">11.8</span>,          <span class="fl">11.8</span>,</span>
-<span>  <span class="st">"gfrc"</span>,      <span class="fl">125</span>,           <span class="fl">125</span>,            <span class="fl">125</span>,           <span class="fl">125</span>,</span>
-<span>  <span class="st">"sfg"</span>,       <span class="fl">1</span>,             <span class="fl">1</span>,              <span class="fl">0.64</span>,          <span class="fl">0.64</span>,</span>
+<span>  <span class="st">"thalf_gastric_emptying"</span>,      <span class="fl">11.8</span>,          <span class="fl">11.8</span>,           <span class="fl">11.8</span>,          <span class="fl">11.8</span>,</span>
+<span>  <span class="st">"gfr_bsa_normalized"</span>,      <span class="fl">125</span>,           <span class="fl">125</span>,            <span class="fl">125</span>,           <span class="fl">125</span>,</span>
+<span>  <span class="st">"sf_ontogeny_ugt2b15"</span>,       <span class="fl">1</span>,             <span class="fl">1</span>,              <span class="fl">0.64</span>,          <span class="fl">0.64</span>,</span>
 <span>  <span class="st">"fvol_liver"</span>,  <span class="fl">0.032</span>,         <span class="fl">0.02983</span>,        <span class="fl">0.037</span>,         <span class="fl">0.038</span>,</span>
 <span>  <span class="st">"fvol_rapidly_perfused"</span>, <span class="fl">0.027</span>, <span class="fl">0.025825</span>,     <span class="fl">0.028</span>,         <span class="fl">0.028</span>,</span>
 <span>  <span class="st">"fvol_slowly_perfused"</span>,  <span class="fl">0.556</span>, <span class="fl">0.433041667</span>,  <span class="fl">0.438</span>,         <span class="fl">0.316</span>,</span>
@@ -247,10 +247,10 @@ scalars at solve time.</p>
 <caption>Table S2 physiology for the four standards (man = reference ini
 defaults).</caption>
 <colgroup>
-<col width="31%">
-<col width="17%">
+<col width="32%">
+<col width="16%">
 <col width="18%">
-<col width="17%">
+<col width="16%">
 <col width="15%">
 </colgroup>
 <thead><tr class="header">
@@ -290,14 +290,14 @@ defaults).</caption>
 <td align="right">1.2000e+00</td>
 </tr>
 <tr class="odd">
-<td align="left">sasi</td>
+<td align="left">sa_small_intestine</td>
 <td align="right">2.91750e+03</td>
 <td align="right">2709.1000000</td>
 <td align="right">1.77130e+03</td>
 <td align="right">1.2503e+03</td>
 </tr>
 <tr class="even">
-<td align="left">sali</td>
+<td align="left">sa_large_intestine</td>
 <td align="right">1.07800e+02</td>
 <td align="right">107.8000000</td>
 <td align="right">7.35000e+01</td>
@@ -311,21 +311,21 @@ defaults).</caption>
 <td align="right">3.6000e+01</td>
 </tr>
 <tr class="even">
-<td align="left">gest</td>
+<td align="left">thalf_gastric_emptying</td>
 <td align="right">1.18000e+01</td>
 <td align="right">11.8000000</td>
 <td align="right">1.18000e+01</td>
 <td align="right">1.1800e+01</td>
 </tr>
 <tr class="odd">
-<td align="left">gfrc</td>
+<td align="left">gfr_bsa_normalized</td>
 <td align="right">1.25000e+02</td>
 <td align="right">125.0000000</td>
 <td align="right">1.25000e+02</td>
 <td align="right">1.2500e+02</td>
 </tr>
 <tr class="even">
-<td align="left">sfg</td>
+<td align="left">sf_ontogeny_ugt2b15</td>
 <td align="right">1.00000e+00</td>
 <td align="right">1.0000000</td>
 <td align="right">6.40000e-01</td>
@@ -756,7 +756,7 @@ and distributions.</p>
 <span>  fq_liver <span class="op">=</span> <span class="fu">rNn</span><span class="op">(</span><span class="va">n_mc</span>, <span class="fl">0.065</span>, <span class="fl">0.32</span><span class="op">)</span>,</span>
 <span>  vmax_liver_gluc <span class="op">=</span> <span class="fu">rlN</span><span class="op">(</span><span class="va">n_mc</span>, <span class="fl">4.058</span>, <span class="fl">0.50</span><span class="op">)</span>,</span>
 <span>  km_liver_gluc <span class="op">=</span> <span class="fu">rlN</span><span class="op">(</span><span class="va">n_mc</span>, <span class="fl">13100</span>, <span class="fl">0.20</span><span class="op">)</span>,</span>
-<span>  ehcr <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="fu">rlN</span><span class="op">(</span><span class="va">n_mc</span>, <span class="fl">0.67</span>, <span class="fl">0.59</span><span class="op">)</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span> <span class="co"># EHCr constrained to [0,1] (paper)</span></span>
+<span>  f_enterohepatic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="fu">rlN</span><span class="op">(</span><span class="va">n_mc</span>, <span class="fl">0.67</span>, <span class="fl">0.59</span><span class="op">)</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span> <span class="co"># EHCr constrained to [0,1] (paper)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co"># carry the remaining man physiology unchanged (constant across subjects)</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">nm</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">pman</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">mc</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="va">mc</span><span class="op">[[</span><span class="va">nm</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">pman</span><span class="op">[[</span><span class="va">nm</span><span class="op">]</span><span class="op">]</span></span>
@@ -1030,9 +1030,10 @@ above rather than encoded as IIV.</li>
 <code>ini()</code> defaults are the adult man. The woman, child and
 toddler standards are applied by overriding the <code>fv_*</code>,
 <code>fq_*</code> and whole-body scalars from Table S2 (reproduced in
-the physiology table). <code>gfrc</code> and <code>gest</code> are
-conserved across all human models, and the male blood-flow fractions are
-conserved for child and toddler (Table S2 footnotes).</li>
+the physiology table). <code>gfr_bsa_normalized</code> and
+<code>thalf_gastric_emptying</code> are conserved across all human
+models, and the male blood-flow fractions are conserved for child and
+toddler (Table S2 footnotes).</li>
 <li>
 <strong>Sex-specific organs.</strong> The testes (males) and breast
 (females) share the structure; <code>SEXF</code> gates which is perfused
@@ -1081,8 +1082,8 @@ printed value (2.15 h).</li>
 <code>ini()</code> defaults; the woman values are slightly higher (BPA
 0.68, BPAF/BPM 0.89, etc.) and child/toddler reuse the man value. The
 woman EHCr is noted per file but not overridden in the figures above for
-simplicity; override <code>ehcr</code> alongside the physiology to match
-the paper’s woman predictions exactly.</li>
+simplicity; override <code>f_enterohepatic</code> alongside the
+physiology to match the paper’s woman predictions exactly.</li>
 <li>
 <strong>Dose.</strong> External ng/kg (or ug/kg) intakes are
 converted to the nmol dosed into the stomach via

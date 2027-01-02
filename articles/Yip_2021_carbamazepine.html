@@ -242,7 +242,7 @@ are from Yip 2021 Table 5.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lfm1</code> (FM1, fraction to hydroxy metabolites)</td>
+<code>lfm_hydroxy</code> (FM1, fraction to hydroxy metabolites)</td>
 <td>0.64 (FIXED)</td>
 <td>Table 5 + Methods 2.8</td>
 </tr>
@@ -495,18 +495,18 @@ pure numerical-integration error.</p>
 <span></span>
 <span><span class="co"># Reference (non-induced, no PHT, wild-type, 400 mg/day) --------------------</span></span>
 <span><span class="va">ref</span> <span class="op">&lt;-</span> <span class="fu">solve_typ</span><span class="op">(</span>autoind <span class="op">=</span> <span class="fl">0</span>, pht <span class="op">=</span> <span class="fl">0</span>, ephx_hom <span class="op">=</span> <span class="fl">0</span>, dose_mgd <span class="op">=</span> <span class="fl">400</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalfm1', 'etalcl_cbze', 'etalcl_2oh', 'etalcl_3oh', 'etalkastar', 'etalvc', 'etalvc_met'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalfm_hydroxy', 'etalcl_cbze', 'etalcl_2oh', 'etalcl_3oh', 'etalkastar', 'etalvc', 'etalvc_met'</span></span>
 <span></span>
-<span><span class="va">fm1</span> <span class="op">&lt;-</span> <span class="fl">0.64</span></span>
+<span><span class="va">fm_hydroxy</span> <span class="op">&lt;-</span> <span class="fl">0.64</span></span>
 <span><span class="va">auc_parent_obs</span> <span class="op">&lt;-</span> <span class="fu">aucinf_of</span><span class="op">(</span><span class="va">ref</span>, <span class="st">"Cc"</span><span class="op">)</span></span>
 <span><span class="va">auc_cbze_obs</span> <span class="op">&lt;-</span> <span class="fu">aucinf_of</span><span class="op">(</span><span class="va">ref</span>, <span class="st">"Cc_cbze"</span><span class="op">)</span></span>
 <span><span class="va">auc_2oh_obs</span> <span class="op">&lt;-</span> <span class="fu">aucinf_of</span><span class="op">(</span><span class="va">ref</span>, <span class="st">"Cc_2oh"</span><span class="op">)</span></span>
 <span><span class="va">auc_3oh_obs</span> <span class="op">&lt;-</span> <span class="fu">aucinf_of</span><span class="op">(</span><span class="va">ref</span>, <span class="st">"Cc_3oh"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">auc_parent_cf</span> <span class="op">&lt;-</span> <span class="va">dose_mmol</span> <span class="op">/</span> <span class="fl">1.96</span></span>
-<span><span class="va">auc_cbze_cf</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">fm1</span><span class="op">)</span> <span class="op">*</span> <span class="va">dose_mmol</span> <span class="op">/</span> <span class="fl">9.71</span></span>
-<span><span class="va">auc_2oh_cf</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">fm1</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span> <span class="op">*</span> <span class="va">dose_mmol</span> <span class="op">/</span> <span class="fl">726</span></span>
-<span><span class="va">auc_3oh_cf</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">fm1</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span> <span class="op">*</span> <span class="va">dose_mmol</span> <span class="op">/</span> <span class="fl">543</span></span>
+<span><span class="va">auc_cbze_cf</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">fm_hydroxy</span><span class="op">)</span> <span class="op">*</span> <span class="va">dose_mmol</span> <span class="op">/</span> <span class="fl">9.71</span></span>
+<span><span class="va">auc_2oh_cf</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">fm_hydroxy</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span> <span class="op">*</span> <span class="va">dose_mmol</span> <span class="op">/</span> <span class="fl">726</span></span>
+<span><span class="va">auc_3oh_cf</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">fm_hydroxy</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span> <span class="op">*</span> <span class="va">dose_mmol</span> <span class="op">/</span> <span class="fl">543</span></span>
 <span></span>
 <span><span class="va">closed_form</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="op">(</span></span>
 <span>  Analyte <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CBZ (parent)"</span>, <span class="st">"CBZE"</span>, <span class="st">"2OH-CBZ"</span>, <span class="st">"3OH-CBZ"</span><span class="op">)</span>,</span>
@@ -570,18 +570,18 @@ balance vs simulated NCA.</caption>
 <span></span>
 <span><span class="co"># Autoinduction raises CLTOT 1.73x, so parent AUC falls to 1/1.73 (ratio 1.73).</span></span>
 <span><span class="va">induced</span> <span class="op">&lt;-</span> <span class="fu">solve_typ</span><span class="op">(</span>autoind <span class="op">=</span> <span class="fl">1</span>, pht <span class="op">=</span> <span class="fl">0</span>, ephx_hom <span class="op">=</span> <span class="fl">0</span>, dose_mgd <span class="op">=</span> <span class="fl">400</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalfm1', 'etalcl_cbze', 'etalcl_2oh', 'etalcl_3oh', 'etalkastar', 'etalvc', 'etalvc_met'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalfm_hydroxy', 'etalcl_cbze', 'etalcl_2oh', 'etalcl_3oh', 'etalkastar', 'etalvc', 'etalvc_met'</span></span>
 <span><span class="va">ratio_autoind</span> <span class="op">&lt;-</span> <span class="fu">auc_parent</span><span class="op">(</span><span class="va">ref</span><span class="op">)</span> <span class="op">/</span> <span class="fu">auc_parent</span><span class="op">(</span><span class="va">induced</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Phenytoin raises CLTOT 1.93x.</span></span>
 <span><span class="va">pht</span> <span class="op">&lt;-</span> <span class="fu">solve_typ</span><span class="op">(</span>autoind <span class="op">=</span> <span class="fl">0</span>, pht <span class="op">=</span> <span class="fl">1</span>, ephx_hom <span class="op">=</span> <span class="fl">0</span>, dose_mgd <span class="op">=</span> <span class="fl">400</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalfm1', 'etalcl_cbze', 'etalcl_2oh', 'etalcl_3oh', 'etalkastar', 'etalvc', 'etalvc_met'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalfm_hydroxy', 'etalcl_cbze', 'etalcl_2oh', 'etalcl_3oh', 'etalkastar', 'etalvc', 'etalvc_met'</span></span>
 <span><span class="va">ratio_pht</span> <span class="op">&lt;-</span> <span class="fu">auc_parent</span><span class="op">(</span><span class="va">ref</span><span class="op">)</span> <span class="op">/</span> <span class="fu">auc_parent</span><span class="op">(</span><span class="va">pht</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Total daily dose enters CLTOT additively as ln((DOSE/400)^1.36). At</span></span>
 <span><span class="co"># DOSE = 800, CLTOT = 1.96 + ln((800/400)^1.36) = 1.96 + 1.36*ln(2).</span></span>
 <span><span class="va">dose800</span> <span class="op">&lt;-</span> <span class="fu">solve_typ</span><span class="op">(</span>autoind <span class="op">=</span> <span class="fl">0</span>, pht <span class="op">=</span> <span class="fl">0</span>, ephx_hom <span class="op">=</span> <span class="fl">0</span>, dose_mgd <span class="op">=</span> <span class="fl">800</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalfm1', 'etalcl_cbze', 'etalcl_2oh', 'etalcl_3oh', 'etalkastar', 'etalvc', 'etalvc_met'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalfm_hydroxy', 'etalcl_cbze', 'etalcl_2oh', 'etalcl_3oh', 'etalkastar', 'etalvc', 'etalvc_met'</span></span>
 <span><span class="va">cltot_800</span> <span class="op">&lt;-</span> <span class="fl">1.96</span> <span class="op">+</span> <span class="fl">1.36</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">ratio_dose_cf</span> <span class="op">&lt;-</span> <span class="va">cltot_800</span> <span class="op">/</span> <span class="fl">1.96</span></span>
 <span><span class="va">ratio_dose_obs</span> <span class="op">&lt;-</span> <span class="fu">auc_parent</span><span class="op">(</span><span class="va">ref</span><span class="op">)</span> <span class="op">/</span> <span class="fu">auc_parent</span><span class="op">(</span><span class="va">dose800</span><span class="op">)</span></span>
@@ -589,7 +589,7 @@ balance vs simulated NCA.</caption>
 <span><span class="co"># EPHX1 416G/G lowers CBZE elimination clearance to 0.502x, so CBZE AUC rises</span></span>
 <span><span class="co"># to 1/0.502 = 1.992.</span></span>
 <span><span class="va">ephx</span> <span class="op">&lt;-</span> <span class="fu">solve_typ</span><span class="op">(</span>autoind <span class="op">=</span> <span class="fl">0</span>, pht <span class="op">=</span> <span class="fl">0</span>, ephx_hom <span class="op">=</span> <span class="fl">1</span>, dose_mgd <span class="op">=</span> <span class="fl">400</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalfm1', 'etalcl_cbze', 'etalcl_2oh', 'etalcl_3oh', 'etalkastar', 'etalvc', 'etalvc_met'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalfm_hydroxy', 'etalcl_cbze', 'etalcl_2oh', 'etalcl_3oh', 'etalkastar', 'etalvc', 'etalvc_met'</span></span>
 <span><span class="va">ratio_ephx_cbze</span> <span class="op">&lt;-</span> <span class="fu">auc_cbze</span><span class="op">(</span><span class="va">ephx</span><span class="op">)</span> <span class="op">/</span> <span class="fu">auc_cbze</span><span class="op">(</span><span class="va">ref</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">ratios</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="op">(</span></span>

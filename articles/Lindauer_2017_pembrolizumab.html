@@ -317,7 +317,7 @@ for review.</p>
 </tr>
 <tr class="even">
 <td>Tumor PBPK</td>
-<td><code>fr_recycle</code></td>
+<td><code>f_recycling_vascular</code></td>
 <td>0.715</td>
 <td>Lindauer 2017 Table 1, “Value in mouse” row FR</td>
 </tr>
@@ -366,7 +366,7 @@ species per Table 1 source row)</td>
 <tr class="even">
 <td>Tumor growth</td>
 <td>
-<code>ll0</code> (L0)</td>
+<code>lkgrow_exponential</code> (L0)</td>
 <td>0.0036 /day</td>
 <td>Lindauer 2017 Table S3 “Medium growth” scenario</td>
 </tr>
@@ -381,25 +381,25 @@ Chiu/Ouellet)</td>
 <tr class="even">
 <td>Tumor growth</td>
 <td>
-<code>lsltg</code> (SLtg)</td>
+<code>lslope_drug_effect</code> (SLtg)</td>
 <td>2.575E-6 /day</td>
 <td>Lindauer 2017 Table S3 medium/allometric SLtg</td>
 </tr>
 <tr class="odd">
 <td>Tumor growth</td>
-<td><code>lgamma</code></td>
+<td><code>lpow_drug_effect</code></td>
 <td>2.28</td>
 <td>Lindauer 2017 Table S2 mouse PK/PD gamma (kept for human)</td>
 </tr>
 <tr class="even">
 <td>Tumor growth</td>
-<td><code>psi</code></td>
+<td><code>pow_growth_switch</code></td>
 <td>20</td>
 <td>Simeoni 2004 standard PSI = 20 (cited by Lindauer 2017)</td>
 </tr>
 <tr class="odd">
 <td>IIV</td>
-<td><code>etall0</code></td>
+<td><code>etalkgrow_exponential</code></td>
 <td>omega^2 = 0.30220</td>
 <td>Lindauer 2017 Table S2 IIV L0 = 59.4% CV (mouse fit)</td>
 </tr>
@@ -493,7 +493,7 @@ and elimination”</td>
 <span><span class="co">#&gt;            7.000000e-02            3.048000e+02            2.000000e-03 </span></span>
 <span><span class="co">#&gt;               clup_norm               kdeg_endo                   v_ref </span></span>
 <span><span class="co">#&gt;            8.784000e-01            1.029600e+03            8.420000e-01 </span></span>
-<span><span class="co">#&gt;                v_ref_is               fcrn_init              fr_recycle </span></span>
+<span><span class="co">#&gt;                v_ref_is               fcrn_init    f_recycling_vascular </span></span>
 <span><span class="co">#&gt;            2.000000e-01            4.980000e+04            7.150000e-01 </span></span>
 <span><span class="co">#&gt;                kon_fcrn               koff_fcrn                 kon_pd1 </span></span>
 <span><span class="co">#&gt;            1.900800e+01            5.736000e+02            6.912000e+01 </span></span>
@@ -501,34 +501,34 @@ and elimination”</td>
 <span><span class="co">#&gt;            3.456000e+00            7.920000e+02            1.000000e+04 </span></span>
 <span><span class="co">#&gt;                  tmulti                 emax_tp                 ec50_tp </span></span>
 <span><span class="co">#&gt;            4.320000e+00            9.470000e+01            1.460000e+00 </span></span>
-<span><span class="co">#&gt;                kdeg_pd1                     ll0                     ll1 </span></span>
+<span><span class="co">#&gt;                kdeg_pd1      lkgrow_exponential           lkgrow_linear </span></span>
 <span><span class="co">#&gt;            5.900000e-02           -5.626821e+00            1.381551e+01 </span></span>
-<span><span class="co">#&gt;                  lrbase                   lsltg                  lgamma </span></span>
+<span><span class="co">#&gt;                  lrbase      lslope_drug_effect        lpow_drug_effect </span></span>
 <span><span class="co">#&gt;            3.725693e+00           -1.286966e+01            8.241754e-01 </span></span>
-<span><span class="co">#&gt;                     psi                  propSd                   addSd </span></span>
+<span><span class="co">#&gt;       pow_growth_switch                  propSd                   addSd </span></span>
 <span><span class="co">#&gt;            2.000000e+01            1.970000e-01            6.580000e-02 </span></span>
 <span><span class="co">#&gt;        propSd_tumor_vol          expSd_R0_blood          expSd_R0_tumor </span></span>
 <span><span class="co">#&gt;            2.000000e-01            6.270000e-01            5.080000e-01 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Omega ($omega): </span></span>
-<span><span class="co">#&gt;              etall0 etalrbase</span></span>
-<span><span class="co">#&gt; etall0    0.3022031 0.0000000</span></span>
-<span><span class="co">#&gt; etalrbase 0.0000000 0.1315764</span></span>
+<span><span class="co">#&gt;                       etalkgrow_exponential etalrbase</span></span>
+<span><span class="co">#&gt; etalkgrow_exponential             0.3022031 0.0000000</span></span>
+<span><span class="co">#&gt; etalrbase                         0.0000000 0.1315764</span></span>
 <span><span class="co">#&gt; attr(,"lotriLabels")</span></span>
 <span><span class="co">#&gt; [1] "Lindauer 2017 Table S2 IIV L0 = 59.4% CV"</span></span>
 <span><span class="co">#&gt; [2] "Lindauer 2017 Table S2 IIV W0 = 37.5% CV"</span></span>
 <span><span class="co">#&gt; attr(,"lotriFix")</span></span>
-<span><span class="co">#&gt;           etall0 etalrbase</span></span>
-<span><span class="co">#&gt; etall0     FALSE     FALSE</span></span>
-<span><span class="co">#&gt; etalrbase  FALSE     FALSE</span></span>
+<span><span class="co">#&gt;                       etalkgrow_exponential etalrbase</span></span>
+<span><span class="co">#&gt; etalkgrow_exponential                 FALSE     FALSE</span></span>
+<span><span class="co">#&gt; etalrbase                             FALSE     FALSE</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; States ($state or $stateDf): </span></span>
 <span><span class="co">#&gt;    Compartment Number Compartment Name</span></span>
 <span><span class="co">#&gt; 1                   1          central</span></span>
 <span><span class="co">#&gt; 2                   2      peripheral1</span></span>
 <span><span class="co">#&gt; 3                   3         tumor_vs</span></span>
-<span><span class="co">#&gt; 4                   4      tumor_es_ub</span></span>
-<span><span class="co">#&gt; 5                   5       tumor_es_b</span></span>
+<span><span class="co">#&gt; 4                   4 tumor_es_unbound</span></span>
+<span><span class="co">#&gt; 5                   5   tumor_es_bound</span></span>
 <span><span class="co">#&gt; 6                   6         tumor_is</span></span>
 <span><span class="co">#&gt; 7                   7    complex_blood</span></span>
 <span><span class="co">#&gt; 8                   8    complex_tumor</span></span>
@@ -543,9 +543,9 @@ and elimination”</td>
 <span><span class="co">#&gt;   * If dvids are outside this range, all dvids are re-numered sequentially, ie 1,7, 10 becomes 1,2,3 etc</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  ── μ-referencing ($muRefTable): ──  </span></span>
-<span><span class="co">#&gt;    theta       eta level covariates</span></span>
-<span><span class="co">#&gt; 1    ll0    etall0    id           </span></span>
-<span><span class="co">#&gt; 2 lrbase etalrbase    id           </span></span>
+<span><span class="co">#&gt;                theta                   eta level covariates</span></span>
+<span><span class="co">#&gt; 1 lkgrow_exponential etalkgrow_exponential    id           </span></span>
+<span><span class="co">#&gt; 2             lrbase             etalrbase    id           </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  ── Model (Normalized Syntax): ── </span></span>
 <span><span class="co">#&gt; function() {</span></span>
@@ -554,8 +554,8 @@ and elimination”</td>
 <span><span class="co">#&gt;         peripheral1 = list(analyte = "pembrolizumab", units = "mg", </span></span>
 <span><span class="co">#&gt;             specimen = "plasma", verified = FALSE), tumor_vs = list(analyte = "pembrolizumab", </span></span>
 <span><span class="co">#&gt;             units = "mg", specimen = "tumor", verified = FALSE), </span></span>
-<span><span class="co">#&gt;         tumor_es_ub = list(analyte = "pembrolizumab", units = "mg", </span></span>
-<span><span class="co">#&gt;             specimen = "tumor", verified = FALSE), tumor_es_b = list(analyte = "pembrolizumab", </span></span>
+<span><span class="co">#&gt;         tumor_es_unbound = list(analyte = "pembrolizumab", units = "mg", </span></span>
+<span><span class="co">#&gt;             specimen = "tumor", verified = FALSE), tumor_es_bound = list(analyte = "pembrolizumab", </span></span>
 <span><span class="co">#&gt;             units = "mg", specimen = "tumor", verified = FALSE), </span></span>
 <span><span class="co">#&gt;         tumor_is = list(analyte = "pembrolizumab", units = "mg", </span></span>
 <span><span class="co">#&gt;             specimen = "tumor", verified = FALSE), complex_blood = list(analyte = "pembrolizumab-PD-1 complex", </span></span>
@@ -568,9 +568,9 @@ and elimination”</td>
 <span><span class="co">#&gt;     covariateData &lt;- list()</span></span>
 <span><span class="co">#&gt;     description &lt;- "QSP / mini-PBPK. Translational semi-mechanistic PK/PD/TGI model for the anti-PD-1 monoclonal antibody pembrolizumab in advanced melanoma. Couples a two-compartment plasma PK (parallel linear + Michaelis-Menten clearance, human PK substituted from Elassaiss-Schaap 2017 KEYNOTE-001) to a Shah-Betts (2012) physiologic tumor tissue compartment (vascular, endosomal, interstitial sub-spaces with FcRn recycling), mechanistic pembrolizumab-PD-1 binding in both blood and tumor, an indirect-response positive feedback that upregulates tumor PD-1 expression when the complex forms, and a Simeoni-type tumor-growth model in which the antitumor effect is a power function of the tumor receptor occupancy. Mouse-derived parameter estimates plus three human melanoma growth-rate scenarios (slow/medium/fast) and two kill-rate scaling options (allometric / growth-proportional) are tabulated in Lindauer 2017 Table 1 and Table S3; the default human parameterisation here is medium growth with allometric kill-rate scaling (the central reference scenario)."</span></span>
 <span><span class="co">#&gt;     paper_specific_compartments &lt;- c("tumor_vs", "tumor_is", </span></span>
-<span><span class="co">#&gt;         "tumor_es_ub", "tumor_es_b", "complex_blood", "complex_tumor", </span></span>
-<span><span class="co">#&gt;         "target_tumor", "tumor_vol")</span></span>
-<span><span class="co">#&gt;     paper_specific_parameters &lt;- "koff_pd1"</span></span>
+<span><span class="co">#&gt;         "tumor_es_unbound", "tumor_es_bound", "complex_blood", </span></span>
+<span><span class="co">#&gt;         "complex_tumor", "target_tumor", "tumor_vol")</span></span>
+<span><span class="co">#&gt;     paper_specific_parameters &lt;- c("n_pd1_tc", "f_recycling_vascular")</span></span>
 <span><span class="co">#&gt;     population &lt;- list(species = "human (translational projection from preclinical C57BL/6 mouse MC38 colon-adenocarcinoma allograft)", </span></span>
 <span><span class="co">#&gt;         n_subjects = NA_integer_, n_studies = 0L, age_range = "not applicable (simulated typical adult, 70 kg reference)", </span></span>
 <span><span class="co">#&gt;         age_median = "not applicable", weight_range = "70 kg reference body weight; allometric scaling assumes a single typical adult", </span></span>
@@ -617,7 +617,7 @@ and elimination”</td>
 <span><span class="co">#&gt;         label("Lymph / interstitial reflection coefficient (unitless)")</span></span>
 <span><span class="co">#&gt;         fcrn_init &lt;- fix(49800)</span></span>
 <span><span class="co">#&gt;         label("Initial endosomal FcRn concentration; = 49.8 uM (nM)")</span></span>
-<span><span class="co">#&gt;         fr_recycle &lt;- fix(0.715)</span></span>
+<span><span class="co">#&gt;         f_recycling_vascular &lt;- fix(0.715)</span></span>
 <span><span class="co">#&gt;         label("Fraction of endosomal FcRn-bound antibody recycled to vascular space (unitless)")</span></span>
 <span><span class="co">#&gt;         kon_fcrn &lt;- fix(19.008)</span></span>
 <span><span class="co">#&gt;         label("FcRn-antibody association rate constant; = 792 (1E6/M/h) * 24 / 1e9 (1/(nM*day))")</span></span>
@@ -639,17 +639,17 @@ and elimination”</td>
 <span><span class="co">#&gt;         label("Pembrolizumab-PD-1 complex concentration at half-maximal feedback (nM)")</span></span>
 <span><span class="co">#&gt;         kdeg_pd1 &lt;- fix(0.059)</span></span>
 <span><span class="co">#&gt;         label("Pembrolizumab-PD-1 complex degradation rate; = 0.00246 1/h * 24 (1/day)")</span></span>
-<span><span class="co">#&gt;         ll0 &lt;- -5.62682143352007</span></span>
+<span><span class="co">#&gt;         lkgrow_exponential &lt;- -5.62682143352007</span></span>
 <span><span class="co">#&gt;         label("Tumor exponential growth-rate constant L0; medium-growth scenario (1/day)")</span></span>
-<span><span class="co">#&gt;         ll1 &lt;- fix(13.8155105579643)</span></span>
+<span><span class="co">#&gt;         lkgrow_linear &lt;- fix(13.8155105579643)</span></span>
 <span><span class="co">#&gt;         label("Tumor linear growth-rate constant L1; effectively disabled for human melanoma (exponential growth only) (mL/day)")</span></span>
 <span><span class="co">#&gt;         lrbase &lt;- 3.72569342723665</span></span>
 <span><span class="co">#&gt;         label("Initial tumor volume W0 at start of treatment (mL)")</span></span>
-<span><span class="co">#&gt;         lsltg &lt;- fix(-12.8696610238486)</span></span>
+<span><span class="co">#&gt;         lslope_drug_effect &lt;- fix(-12.8696610238486)</span></span>
 <span><span class="co">#&gt;         label("Drug-effect slope SLtg on tumor; allometric scaling (1/day)")</span></span>
-<span><span class="co">#&gt;         lgamma &lt;- fix(0.824175442966349)</span></span>
+<span><span class="co">#&gt;         lpow_drug_effect &lt;- fix(0.824175442966349)</span></span>
 <span><span class="co">#&gt;         label("Exponent of the drug-effect power function (unitless)")</span></span>
-<span><span class="co">#&gt;         psi &lt;- fix(20)</span></span>
+<span><span class="co">#&gt;         pow_growth_switch &lt;- fix(20)</span></span>
 <span><span class="co">#&gt;         label("Simeoni shape parameter; standard PSI = 20 (unitless)")</span></span>
 <span><span class="co">#&gt;         propSd &lt;- fix(0, 0.197)</span></span>
 <span><span class="co">#&gt;         label("Proportional residual error on plasma pembrolizumab concentration; mouse-fit placeholder (fraction)")</span></span>
@@ -661,7 +661,7 @@ and elimination”</td>
 <span><span class="co">#&gt;         label("Exponential residual error on blood receptor occupancy; CV; mouse-fit placeholder (unitless)")</span></span>
 <span><span class="co">#&gt;         expSd_R0_tumor &lt;- fix(0, 0.508)</span></span>
 <span><span class="co">#&gt;         label("Exponential residual error on tumor receptor occupancy; CV; mouse-fit placeholder (unitless)")</span></span>
-<span><span class="co">#&gt;         etall0 ~ 0.302203129720656</span></span>
+<span><span class="co">#&gt;         etalkgrow_exponential ~ 0.302203129720656</span></span>
 <span><span class="co">#&gt;         label("Lindauer 2017 Table S2 IIV L0 = 59.4% CV")</span></span>
 <span><span class="co">#&gt;         etalrbase ~ 0.131576357788719</span></span>
 <span><span class="co">#&gt;         label("Lindauer 2017 Table S2 IIV W0 = 37.5% CV")</span></span>
@@ -673,11 +673,11 @@ and elimination”</td>
 <span><span class="co">#&gt;         vp &lt;- exp(lvp)</span></span>
 <span><span class="co">#&gt;         vmax &lt;- exp(lvmax)</span></span>
 <span><span class="co">#&gt;         km &lt;- exp(lkm)</span></span>
-<span><span class="co">#&gt;         l0 &lt;- exp(ll0 + etall0)</span></span>
-<span><span class="co">#&gt;         l1 &lt;- exp(ll1)</span></span>
+<span><span class="co">#&gt;         kgrow_exponential &lt;- exp(lkgrow_exponential + etalkgrow_exponential)</span></span>
+<span><span class="co">#&gt;         kgrow_linear &lt;- exp(lkgrow_linear)</span></span>
 <span><span class="co">#&gt;         rbase &lt;- exp(lrbase + etalrbase)</span></span>
-<span><span class="co">#&gt;         sltg &lt;- exp(lsltg)</span></span>
-<span><span class="co">#&gt;         gamma &lt;- exp(lgamma)</span></span>
+<span><span class="co">#&gt;         slope_drug_effect &lt;- exp(lslope_drug_effect)</span></span>
+<span><span class="co">#&gt;         pow_drug_effect &lt;- exp(lpow_drug_effect)</span></span>
 <span><span class="co">#&gt;         mg_to_nmol &lt;- 1e+06/mw_mab</span></span>
 <span><span class="co">#&gt;         ugmL_to_nM &lt;- 1e+06/mw_mab</span></span>
 <span><span class="co">#&gt;         f(central) &lt;- mg_to_nmol</span></span>
@@ -692,9 +692,9 @@ and elimination”</td>
 <span><span class="co">#&gt;         C2 &lt;- peripheral1/vp</span></span>
 <span><span class="co">#&gt;         Cvs &lt;- tumor_vs/v_vs</span></span>
 <span><span class="co">#&gt;         Cis &lt;- tumor_is/v_is</span></span>
-<span><span class="co">#&gt;         Ceub &lt;- tumor_es_ub/v_es</span></span>
-<span><span class="co">#&gt;         Ceb &lt;- tumor_es_b/v_es</span></span>
-<span><span class="co">#&gt;         fcrn_free &lt;- fcrn_init - Ceb</span></span>
+<span><span class="co">#&gt;         c_es_unbound &lt;- tumor_es_unbound/v_es</span></span>
+<span><span class="co">#&gt;         c_es_bound &lt;- tumor_es_bound/v_es</span></span>
+<span><span class="co">#&gt;         fcrn_unbound &lt;- fcrn_init - c_es_bound</span></span>
 <span><span class="co">#&gt;         PD1b &lt;- complex_blood/vc</span></span>
 <span><span class="co">#&gt;         PD1t &lt;- complex_tumor/v_is</span></span>
 <span><span class="co">#&gt;         C_PD1_b &lt;- n_tcell * n_pd1_tc * 1.6605e-09</span></span>
@@ -702,7 +702,7 @@ and elimination”</td>
 <span><span class="co">#&gt;         R0_blood &lt;- 100 * PD1b/C_PD1_b</span></span>
 <span><span class="co">#&gt;         R0_tumor &lt;- 100 * PD1t/C_PD1_t</span></span>
 <span><span class="co">#&gt;         R0_tumor_pos &lt;- max(R0_tumor, 0)</span></span>
-<span><span class="co">#&gt;         DE &lt;- sltg * R0_tumor_pos^gamma</span></span>
+<span><span class="co">#&gt;         DE &lt;- slope_drug_effect * R0_tumor_pos^pow_drug_effect</span></span>
 <span><span class="co">#&gt;         d/dt(central) &lt;- -cl * C1 - vmax * mg_to_nmol * C1/(km * </span></span>
 <span><span class="co">#&gt;             ugmL_to_nM + C1) - q * C1 + q * C2 - plq_total * </span></span>
 <span><span class="co">#&gt;             C1 + plq_total * Cvs - vc * kon_pd1 * C1 * (C_PD1_b - </span></span>
@@ -710,16 +710,18 @@ and elimination”</td>
 <span><span class="co">#&gt;         d/dt(peripheral1) &lt;- q * C1 - q * C2</span></span>
 <span><span class="co">#&gt;         d/dt(tumor_vs) &lt;- plq_total * C1 - (plq_total - l_total) * </span></span>
 <span><span class="co">#&gt;             Cvs - (1 - v_ref) * l_total * Cvs - clup_total * </span></span>
-<span><span class="co">#&gt;             Cvs + clup_total * fr_recycle * Ceb</span></span>
-<span><span class="co">#&gt;         d/dt(tumor_es_ub) &lt;- clup_total * (Cvs + Cis) - v_es * </span></span>
-<span><span class="co">#&gt;             kon_fcrn * Ceub * fcrn_free + v_es * koff_fcrn * </span></span>
-<span><span class="co">#&gt;             Ceb - v_es * kdeg_endo * Ceub</span></span>
-<span><span class="co">#&gt;         d/dt(tumor_es_b) &lt;- v_es * kon_fcrn * Ceub * fcrn_free - </span></span>
-<span><span class="co">#&gt;             v_es * koff_fcrn * Ceb - clup_total * Ceb</span></span>
+<span><span class="co">#&gt;             Cvs + clup_total * f_recycling_vascular * c_es_bound</span></span>
+<span><span class="co">#&gt;         d/dt(tumor_es_unbound) &lt;- clup_total * (Cvs + Cis) - </span></span>
+<span><span class="co">#&gt;             v_es * kon_fcrn * c_es_unbound * fcrn_unbound + v_es * </span></span>
+<span><span class="co">#&gt;             koff_fcrn * c_es_bound - v_es * kdeg_endo * c_es_unbound</span></span>
+<span><span class="co">#&gt;         d/dt(tumor_es_bound) &lt;- v_es * kon_fcrn * c_es_unbound * </span></span>
+<span><span class="co">#&gt;             fcrn_unbound - v_es * koff_fcrn * c_es_bound - clup_total * </span></span>
+<span><span class="co">#&gt;             c_es_bound</span></span>
 <span><span class="co">#&gt;         d/dt(tumor_is) &lt;- (1 - v_ref) * l_total * Cvs - (1 - </span></span>
 <span><span class="co">#&gt;             v_ref_is) * l_total * Cis - clup_total * Cis + clup_total * </span></span>
-<span><span class="co">#&gt;             (1 - fr_recycle) * Ceb - v_is * kon_pd1 * Cis * (C_PD1_t - </span></span>
-<span><span class="co">#&gt;             PD1t) + v_is * koff_pd1 * PD1t</span></span>
+<span><span class="co">#&gt;             (1 - f_recycling_vascular) * c_es_bound - v_is * </span></span>
+<span><span class="co">#&gt;             kon_pd1 * Cis * (C_PD1_t - PD1t) + v_is * koff_pd1 * </span></span>
+<span><span class="co">#&gt;             PD1t</span></span>
 <span><span class="co">#&gt;         d/dt(complex_blood) &lt;- vc * kon_pd1 * C1 * (C_PD1_b - </span></span>
 <span><span class="co">#&gt;             PD1b) - vc * koff_pd1 * PD1b - kdeg_pd1 * complex_blood</span></span>
 <span><span class="co">#&gt;         d/dt(complex_tumor) &lt;- v_is * kon_pd1 * Cis * (C_PD1_t - </span></span>
@@ -728,14 +730,15 @@ and elimination”</td>
 <span><span class="co">#&gt;             fvol_tumor_interstitial)</span></span>
 <span><span class="co">#&gt;         d/dt(target_tumor) &lt;- kin_tumor * (1 + emax_tp * PD1t/(ec50_tp + </span></span>
 <span><span class="co">#&gt;             PD1t)) - kdeg_pd1 * target_tumor</span></span>
-<span><span class="co">#&gt;         d/dt(tumor_vol) &lt;- l0 * tumor_vol/(1 + (l0/l1 * tumor_vol)^psi)^(1/psi) - </span></span>
+<span><span class="co">#&gt;         d/dt(tumor_vol) &lt;- kgrow_exponential * tumor_vol/(1 + </span></span>
+<span><span class="co">#&gt;             (kgrow_exponential/kgrow_linear * tumor_vol)^pow_growth_switch)^(1/pow_growth_switch) - </span></span>
 <span><span class="co">#&gt;             DE * tumor_vol</span></span>
 <span><span class="co">#&gt;         central(0) &lt;- 0</span></span>
 <span><span class="co">#&gt;         peripheral1(0) &lt;- 0</span></span>
 <span><span class="co">#&gt;         tumor_vs(0) &lt;- 0</span></span>
 <span><span class="co">#&gt;         tumor_is(0) &lt;- 0</span></span>
-<span><span class="co">#&gt;         tumor_es_ub(0) &lt;- 0</span></span>
-<span><span class="co">#&gt;         tumor_es_b(0) &lt;- 0</span></span>
+<span><span class="co">#&gt;         tumor_es_unbound(0) &lt;- 0</span></span>
+<span><span class="co">#&gt;         tumor_es_bound(0) &lt;- 0</span></span>
 <span><span class="co">#&gt;         complex_blood(0) &lt;- 0</span></span>
 <span><span class="co">#&gt;         complex_tumor(0) &lt;- 0</span></span>
 <span><span class="co">#&gt;         target_tumor(0) &lt;- tmulti * C_PD1_b * (rbase * 0.001 * </span></span>
@@ -785,7 +788,7 @@ simulation.</p>
 <span><span class="va">sim_typ</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, <span class="va">ev</span>, atol <span class="op">=</span> <span class="fl">1e-8</span>, rtol <span class="op">=</span> <span class="fl">1e-6</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etall0', 'etalrbase'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow_exponential', 'etalrbase'</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="pembrolizumab-plasma-pk">Pembrolizumab plasma PK<a class="anchor" aria-label="anchor" href="#pembrolizumab-plasma-pk"></a>
 </h3>
@@ -898,12 +901,12 @@ scenario across the published dose range (0.1 to 10 mg/kg Q3W).</p>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">sweep_df</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">doses_mgkg</span>, <span class="va">sim_dose</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etall0', 'etalrbase'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etall0', 'etalrbase'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etall0', 'etalrbase'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etall0', 'etalrbase'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etall0', 'etalrbase'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etall0', 'etalrbase'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow_exponential', 'etalrbase'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow_exponential', 'etalrbase'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow_exponential', 'etalrbase'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow_exponential', 'etalrbase'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow_exponential', 'etalrbase'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow_exponential', 'etalrbase'</span></span>
 <span><span class="va">sweep_df</span> <span class="op">&lt;-</span> <span class="va">sweep_df</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    diameter_mm     <span class="op">=</span> <span class="op">(</span><span class="fl">6</span> <span class="op">*</span> <span class="va">tumor_vol</span> <span class="op">*</span> <span class="fl">1000</span> <span class="op">/</span> <span class="va">pi</span><span class="op">)</span><span class="op">^</span><span class="op">(</span><span class="fl">1</span><span class="op">/</span><span class="fl">3</span><span class="op">)</span>,</span>
@@ -934,13 +937,13 @@ compared against the slow- and fast-growth allometric scenarios at the
 central 2 mg/kg Q3W dose.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">scenarios</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">name</span>,                <span class="op">~</span><span class="va">l0</span>,     <span class="op">~</span><span class="va">sltg</span>,</span>
+<span>  <span class="op">~</span><span class="va">name</span>,                <span class="op">~</span><span class="va">kgrow_exponential</span>,     <span class="op">~</span><span class="va">slope_drug_effect</span>,</span>
 <span>  <span class="st">"slow / allometric"</span>,  <span class="fl">0.0017</span>,  <span class="fl">2.575e-6</span>,</span>
 <span>  <span class="st">"medium / allometric (default)"</span>, <span class="fl">0.0036</span>, <span class="fl">2.575e-6</span>,</span>
 <span>  <span class="st">"fast / allometric"</span>,  <span class="fl">0.0088</span>,  <span class="fl">2.575e-6</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">sim_scenario</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">name</span>, <span class="va">l0</span>, <span class="va">sltg</span><span class="op">)</span> <span class="op">{</span></span>
+<span><span class="va">sim_scenario</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">name</span>, <span class="va">kgrow_exponential</span>, <span class="va">slope_drug_effect</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    id <span class="op">=</span> <span class="fl">1L</span>,</span>
 <span>    time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">7</span> <span class="op">*</span> <span class="fl">21</span>, by <span class="op">=</span> <span class="fl">21</span><span class="op">)</span>,</span>
@@ -959,7 +962,7 @@ central 2 mg/kg Q3W dose.</p>
 <span>  <span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span></span>
 <span>    <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>      <span class="va">mod_typ</span>, <span class="va">e</span>, atol <span class="op">=</span> <span class="fl">1e-8</span>, rtol <span class="op">=</span> <span class="fl">1e-6</span>,</span>
-<span>      params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>ll0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">l0</span><span class="op">)</span>, lsltg <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">sltg</span><span class="op">)</span><span class="op">)</span></span>
+<span>      params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lkgrow_exponential <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">kgrow_exponential</span><span class="op">)</span>, lslope_drug_effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">slope_drug_effect</span><span class="op">)</span><span class="op">)</span></span>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span>  <span class="va">out</span><span class="op">$</span><span class="va">scenario</span> <span class="op">&lt;-</span> <span class="va">name</span></span>
@@ -967,11 +970,11 @@ central 2 mg/kg Q3W dose.</p>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">scen_df</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/funprog.html" class="external-link">Map</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">...</span><span class="op">)</span> <span class="fu">sim_scenario</span><span class="op">(</span><span class="va">...</span><span class="op">)</span>, <span class="va">scenarios</span><span class="op">$</span><span class="va">name</span>, <span class="va">scenarios</span><span class="op">$</span><span class="va">l0</span>, <span class="va">scenarios</span><span class="op">$</span><span class="va">sltg</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/funprog.html" class="external-link">Map</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">...</span><span class="op">)</span> <span class="fu">sim_scenario</span><span class="op">(</span><span class="va">...</span><span class="op">)</span>, <span class="va">scenarios</span><span class="op">$</span><span class="va">name</span>, <span class="va">scenarios</span><span class="op">$</span><span class="va">kgrow_exponential</span>, <span class="va">scenarios</span><span class="op">$</span><span class="va">slope_drug_effect</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etall0', 'etalrbase'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etall0', 'etalrbase'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etall0', 'etalrbase'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow_exponential', 'etalrbase'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow_exponential', 'etalrbase'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow_exponential', 'etalrbase'</span></span>
 <span><span class="va">scen_df</span> <span class="op">&lt;-</span> <span class="va">scen_df</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    diameter_mm     <span class="op">=</span> <span class="op">(</span><span class="fl">6</span> <span class="op">*</span> <span class="va">tumor_vol</span> <span class="op">*</span> <span class="fl">1000</span> <span class="op">/</span> <span class="va">pi</span><span class="op">)</span><span class="op">^</span><span class="op">(</span><span class="fl">1</span><span class="op">/</span><span class="fl">3</span><span class="op">)</span>,</span>
@@ -1062,8 +1065,8 @@ tabulated in Table S3 crossing three growth rates with two kill-rate
 scaling methods. This file encodes the central reference (medium growth
 + allometric kill scaling) as the default; the dose-response and
 scenario-sensitivity sections of this vignette evaluate the other five
-scenarios by overriding <code>ll0</code> and <code>lsltg</code> at
-simulate time.</p></li>
+scenarios by overriding <code>lkgrow_exponential</code> and
+<code>lslope_drug_effect</code> at simulate time.</p></li>
 <li><p><strong>Residual error placeholders.</strong> The paper fits
 residual errors on mouse data only and does not refit them for the human
 translation. The mouse-fit residual error magnitudes (PK 19.7%

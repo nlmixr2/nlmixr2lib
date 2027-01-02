@@ -340,7 +340,7 @@ is not tabulated</td>
 <td>Table 2</td>
 </tr>
 <tr class="even">
-<td><code>lgamma</code></td>
+<td><code>lpow_glucose_hba1c</code></td>
 <td>Gamma (printed as lambda in Eq. 4)</td>
 <td>0.71</td>
 <td>Table 2</td>
@@ -512,12 +512,13 @@ amounts, which is the standard indirect-response parameterisation.</p>
 </tbody>
 </table>
 <p>Both ODE right-hand sides reduce to <code>[state]/day</code>, and the
-<code>mmol/L</code> raised to the fractional power <code>gamma</code>
-cancels exactly between <code>KinH</code> and the <code>FPG^gamma</code>
-driver, so the fractional-power term introduces no residual unit. The
-one non-obvious conversion is the <code>* 24</code> that turns the Table
-1 clearances (L/h) into L/day; without it, <code>AUC</code> would be
-24-fold too large and every drug effect would saturate.</p>
+<code>mmol/L</code> raised to the fractional power
+<code>pow_glucose_hba1c</code> cancels exactly between <code>KinH</code>
+and the <code>FPG^gamma</code> driver, so the fractional-power term
+introduces no residual unit. The one non-obvious conversion is the
+<code>* 24</code> that turns the Table 1 clearances (L/h) into L/day;
+without it, <code>AUC</code> would be 24-fold too large and every drug
+effect would saturate.</p>
 </div>
 </div>
 <div class="section level2">
@@ -914,9 +915,9 @@ Results (p. 457) and Discussion (p. 460).</caption>
 is a strong joint test: it simultaneously pins the <code>Emax</code>
 percent-to-fraction rescaling, the L/h to L/day clearance conversion,
 the total-daily-dose basis of <code>AUC</code>, the value of
-<code>gamma</code>, the LEHB reading of Equation (2), and the absence of
-a lifestyle effect on the rosiglitazone arm. Getting any one of those
-wrong moves at least one row well outside the bound.</p>
+<code>pow_glucose_hba1c</code>, the LEHB reading of Equation (2), and
+the absence of a lifestyle effect on the rosiglitazone arm. Getting any
+one of those wrong moves at least one row well outside the bound.</p>
 </div>
 <div class="section level3">
 <h3 id="figure-2-simulated-fpg-and-hba1c-over-one-year">Figure 2: simulated FPG and HbA1c over one year<a class="anchor" aria-label="anchor" href="#figure-2-simulated-fpg-and-hba1c-over-one-year"></a>
@@ -1546,8 +1547,9 @@ the sign of an individual <code>LEFPG</code> readable directly: positive
 means raised glucose production, i.e. loss of glycemic control.</p></li>
 <li><p><strong>Equation (4) writes the FPG exponent as
 <code>lambda</code> while the Methods text and Table 2 call it
-<code>gamma</code>.</strong> These are the same parameter (0.71); the
-file uses <code>lgamma</code> / <code>gamma</code>.</p></li>
+<code>pow_glucose_hba1c</code>.</strong> These are the same parameter
+(0.71); the file uses <code>lpow_glucose_hba1c</code> /
+<code>pow_glucose_hba1c</code>.</p></li>
 </ul>
 </div>
 <div class="section level2">

@@ -612,12 +612,12 @@ the strongest structural check available.</p>
 <code class="sourceCode R"><span><span class="va">mann</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Mann_2022_respiratory_physiology"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">adult_overrides</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  q_brain <span class="op">=</span> <span class="fl">0.750</span>, qt0_lmin <span class="op">=</span> <span class="fl">4.250</span>, v_a <span class="op">=</span> <span class="fl">3.280</span>, v_brain <span class="op">=</span> <span class="fl">1.320</span>, v_t <span class="op">=</span> <span class="fl">38.680</span>,</span>
+<span>  q_brain <span class="op">=</span> <span class="fl">0.750</span>, qt0_lmin <span class="op">=</span> <span class="fl">4.250</span>, v_alveolar <span class="op">=</span> <span class="fl">3.280</span>, v_brain <span class="op">=</span> <span class="fl">1.320</span>, v_tissue <span class="op">=</span> <span class="fl">38.680</span>,</span>
 <span>  brain_weight_g <span class="op">=</span> <span class="fl">1500</span>, m_b_co2_lmin <span class="op">=</span> <span class="fl">0.040</span>, m_b_o2_0_lmin <span class="op">=</span> <span class="op">-</span><span class="fl">0.050</span>,</span>
 <span>  m_t_co2_lmin <span class="op">=</span> <span class="fl">0.160</span>, m_t_o2_0_lmin <span class="op">=</span> <span class="op">-</span><span class="fl">0.200</span>, wmax_drive <span class="op">=</span> <span class="fl">6.620</span>,</span>
-<span>  w_baseline <span class="op">=</span> <span class="fl">6.620</span>, p_b_co2_0 <span class="op">=</span> <span class="fl">45.27</span>, f_pc_0 <span class="op">=</span> <span class="fl">3.670</span>,</span>
-<span>  aco2_drive <span class="op">=</span> <span class="op">-</span><span class="fl">30.0</span>, bco2_drive <span class="op">=</span> <span class="fl">60.0</span>, tau_co2_min <span class="op">=</span> <span class="fl">20</span> <span class="op">/</span> <span class="fl">60</span>,</span>
-<span>  c1o2_child <span class="op">=</span> <span class="fl">17.0</span>, tau_child_o2_min <span class="op">=</span> <span class="fl">10</span> <span class="op">/</span> <span class="fl">60</span></span>
+<span>  rbase_wakefulness_drive <span class="op">=</span> <span class="fl">6.620</span>, rbase_pco2_brain <span class="op">=</span> <span class="fl">45.27</span>, f_pc_0 <span class="op">=</span> <span class="fl">3.670</span>,</span>
+<span>  aco2_drive <span class="op">=</span> <span class="op">-</span><span class="fl">30.0</span>, bco2_drive <span class="op">=</span> <span class="fl">60.0</span>, time_constant_cbf_co2_min <span class="op">=</span> <span class="fl">20</span> <span class="op">/</span> <span class="fl">60</span>,</span>
+<span>  c1o2_child <span class="op">=</span> <span class="fl">17.0</span>, time_constant_cbf_o2_child_min <span class="op">=</span> <span class="fl">10</span> <span class="op">/</span> <span class="fl">60</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">ev_phys</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">60</span>, by <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, evid <span class="op">=</span> <span class="fl">0L</span>, amt <span class="op">=</span> <span class="fl">0</span>,</span>
@@ -871,7 +871,7 @@ reach significance, p = 0.098). The <strong>rate</strong> difference
 allometric rules only for clearance (body weight) and central volume
 (fat-free mass). The peripheral volumes V2, V3 and inter-compartmental
 clearances Q2, Q3 retain the adult Mann body-weight allometry; the
-biophase rate <code>k1</code> and the inherited IIV are carried
+biophase rate <code>ke0</code> and the inherited IIV are carried
 unchanged from Algera 2021 / Mann 2022.</li>
 <li>
 <strong>2.7-year-old PK peak.</strong> The typical-value child peak

@@ -243,14 +243,14 @@ Zecchin 2016 SLD model (Eq. 1-3 of the paper / DDMODEL00000217)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lam_haz</code> (Weibull scale, 1/day)</td>
+<code>haz_rate</code> (Weibull scale, 1/day)</td>
 <td>exp-1 = 0.001183 (1/d)</td>
 <td>Output_real_OS.lst FINAL TH1 = 1.18E-03; Zecchin 2016 Table 2 λ_OS =
 0.036 (1/month) = 0.001183 (1/day)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>alfa_haz</code> (Weibull shape)</td>
+<code>haz_shape</code> (Weibull shape)</td>
 <td>exp-1 = 2.004</td>
 <td>Output_real_OS.lst FINAL TH2 = 2.00E+00; Table 2 α_OS = 1.99</td>
 </tr>
@@ -512,10 +512,10 @@ subject with one covariate toggled at a time.</p>
 <span>  <span class="fu">select</span><span class="op">(</span><span class="va">arm</span>, <span class="va">sur</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">final_sur</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                             arm        sur</span></span>
-<span><span class="co">#&gt; 1                      baseline 0.23440250</span></span>
-<span><span class="co">#&gt; 2              TUM_SLD = 140 mm 0.16748610</span></span>
-<span><span class="co">#&gt; 3                  ECOG_GE1 = 1 0.08795882</span></span>
-<span><span class="co">#&gt; 4 NEW_LESION turns 1 at day 200 0.00790526</span></span>
+<span><span class="co">#&gt; 1                      baseline 0.23440259</span></span>
+<span><span class="co">#&gt; 2              TUM_SLD = 140 mm 0.16748624</span></span>
+<span><span class="co">#&gt; 3                  ECOG_GE1 = 1 0.08795873</span></span>
+<span><span class="co">#&gt; 4 NEW_LESION turns 1 at day 200 0.00790527</span></span>
 <span></span>
 <span><span class="va">baseline_sur</span> <span class="op">&lt;-</span> <span class="va">final_sur</span><span class="op">$</span><span class="va">sur</span><span class="op">[</span><span class="va">final_sur</span><span class="op">$</span><span class="va">arm</span> <span class="op">==</span> <span class="st">"baseline"</span><span class="op">]</span></span>
 <span><span class="va">non_baseline</span> <span class="op">&lt;-</span> <span class="va">final_sur</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">arm</span> <span class="op">!=</span> <span class="st">"baseline"</span><span class="op">)</span></span>

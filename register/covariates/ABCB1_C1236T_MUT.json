@@ -1,1 +1,0 @@
-{"names":["ABCB1_C1236T_MUT"],"notes":"Companion to `ABCB1_C1236T_HET`, following the `ABCB1_C3435T_HET` / `ABCB1_C3435T_MUT` pattern; always use the two together so all three genotypes are distinguishable. Distinct from `ABCB1_HAP_TTT`, the phased rs1128503 / rs2032582 / rs1045642 haplotype.","models":[{"n":"Yang_2026_linezolid","v":"Yang_2026_linezolid"}]}

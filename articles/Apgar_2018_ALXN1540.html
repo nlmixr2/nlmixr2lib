@@ -246,7 +246,7 @@ source location. The table below collects them.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>kw</code> first-order LNP elimination</td>
+<code>kel_lnp</code> first-order LNP elimination</td>
 <td>2.41E-05 1/s</td>
 <td>2.41E-05 1/s</td>
 <td>Table 1 (Estimated)</td>
@@ -267,28 +267,28 @@ source location. The table below collects them.</p>
 </tr>
 <tr class="even">
 <td>
-<code>ka</code> hepatocyte attachment</td>
+<code>kattachment_hepatocyte</code> hepatocyte attachment</td>
 <td>1.17E-05 1/s</td>
 <td>1.17E-05 1/s</td>
 <td>Table 1 (Estimated)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>ke</code> endocytosis</td>
+<code>k_lnp_attached_lnp_endosome</code> endocytosis</td>
 <td>7.70E-05 1/s</td>
 <td>7.70E-05 1/s</td>
 <td>Table 1 (Estimated)</td>
 </tr>
 <tr class="even">
 <td>
-<code>de</code> endosomal degradation</td>
+<code>kdeg_lnp_endosome</code> endosomal degradation</td>
 <td>9.32E-05 1/s</td>
 <td>9.32E-05 1/s</td>
 <td>Table 1 (Estimated)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>kl</code> endosomal escape</td>
+<code>k_lnp_endosome_mrna_cyto</code> endosomal escape</td>
 <td>1.93E-05 1/s</td>
 <td>1.93E-05 1/s</td>
 <td>Table 1 (Estimated)</td>
@@ -302,7 +302,7 @@ source location. The table below collects them.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>kt</code> translation</td>
+<code>ksyn_ugt1a1</code> translation</td>
 <td>17.73 1/s</td>
 <td>17.73 1/s</td>
 <td>Table 1 (Estimated)</td>
@@ -359,7 +359,7 @@ source location. The table below collects them.</p>
 </tr>
 <tr class="even">
 <td>
-<code>ktbg</code> background translation</td>
+<code>ksyn_ugt1a1_endogenous</code> background translation</td>
 <td>not reported</td>
 <td>not reported</td>
 <td>Supplementary model files, reaction (8); fixed to 0</td>
@@ -424,8 +424,8 @@ refers the reader to the supplement.</p>
 <code>lnp_central</code> -&gt; 0; <code>lnp_central</code> &lt;-&gt;
 <code>lnp_peripheral</code>; <code>lnp_peripheral</code> -&gt; 0</td>
 <td>
-<code>kw</code>, <code>k12</code>/<code>k21</code>,
-<code>kw</code>
+<code>kel_lnp</code>, <code>k12</code>/<code>k21</code>,
+<code>kel_lnp</code>
 </td>
 </tr>
 <tr class="even">
@@ -433,27 +433,27 @@ refers the reader to the supplement.</p>
 <td>
 <code>lnp_central</code> -&gt; <code>lnp_attached</code>
 </td>
-<td><code>ka</code></td>
+<td><code>kattachment_hepatocyte</code></td>
 </tr>
 <tr class="odd">
 <td>3</td>
 <td>
 <code>lnp_attached</code> -&gt; <code>lnp_endosome</code>
 </td>
-<td><code>ke</code></td>
+<td><code>k_lnp_attached_lnp_endosome</code></td>
 </tr>
 <tr class="even">
 <td>4</td>
 <td>
 <code>lnp_endosome</code> -&gt; 0</td>
-<td><code>de</code></td>
+<td><code>kdeg_lnp_endosome</code></td>
 </tr>
 <tr class="odd">
 <td>5</td>
 <td>
 <code>lnp_endosome</code> -&gt; <code>mrna_cyto</code>
 </td>
-<td><code>kl</code></td>
+<td><code>k_lnp_endosome_mrna_cyto</code></td>
 </tr>
 <tr class="even">
 <td>7</td>
@@ -466,7 +466,7 @@ refers the reader to the supplement.</p>
 <td>0 -&gt; <code>ugt_cyto</code>
 </td>
 <td>
-<code>ktbg</code> (fixed to 0)</td>
+<code>ksyn_ugt1a1_endogenous</code> (fixed to 0)</td>
 </tr>
 <tr class="even">
 <td>9</td>
@@ -474,7 +474,7 @@ refers the reader to the supplement.</p>
 <code>mrna_cyto</code> -&gt; <code>mrna_cyto</code> +
 <code>ugt_cyto</code>
 </td>
-<td><code>kt</code></td>
+<td><code>ksyn_ugt1a1</code></td>
 </tr>
 <tr class="odd">
 <td>10</td>
@@ -627,10 +627,10 @@ steady-state bilirubin levels in the modeled individual or group”. Both
 model files therefore take the <strong>pre-dose steady-state total
 bilirubin</strong> as the input parameter (<code>bl_bilirubin</code>, in
 nmol) and derive <code>kprod</code> inside <code>model()</code>.</p>
-<p>Before dosing there is no UGT1A1 (<code>ktbg</code> is fixed to 0,
-because both CN1 and the Gunn rat are defined by the absence of UGT1A1
-activity), so the only bilirubin species present is the unconjugated
-form and</p>
+<p>Before dosing there is no UGT1A1 (<code>ksyn_ugt1a1_endogenous</code>
+is fixed to 0, because both CN1 and the Gunn rat are defined by the
+absence of UGT1A1 activity), so the only bilirubin species present is
+the unconjugated form and</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">l</mi></mrow></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><msub><mi>k</mi><mrow><mi>p</mi><mi>r</mi><mi>o</mi><mi>d</mi></mrow></msub><mo>−</mo><msub><mi>k</mi><mrow><mi>c</mi><mi>l</mi><mi>e</mi><mi>a</mi><mi>r</mi><mi>B</mi><mi>i</mi><mi>l</mi></mrow></msub><mo>⋅</mo><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">l</mi></mrow><mo>=</mo><mn>0</mn><mspace width="0.278em"></mspace><mspace width="0.278em"></mspace><mo>⇒</mo><mspace width="0.278em"></mspace><mspace width="0.278em"></mspace><msub><mi>k</mi><mrow><mi>p</mi><mi>r</mi><mi>o</mi><mi>d</mi></mrow></msub><mo>=</mo><msub><mi>k</mi><mrow><mi>c</mi><mi>l</mi><mi>e</mi><mi>a</mi><mi>r</mi><mi>B</mi><mi>i</mi><mi>l</mi></mrow></msub><mo>⋅</mo><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">_</mi><mi mathvariant="normal">b</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">b</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{d\,\mathrm{bil}}{dt} = k_{prod} - k_{clearBil}\cdot \mathrm{bil} = 0
 \;\;\Longrightarrow\;\; k_{prod} = k_{clearBil}\cdot \mathrm{bl\_bilirubin}.</annotation></semantics></math></p>
 <p>The two published elimination constants are a direct check on the
@@ -886,15 +886,15 @@ a single 0.3 mg/kg i.v. dose in adult and juvenile Gunn rats.
 <p>The initial log-linear slope of the plasma-mRNA curve is an
 independent check on three separately-reported rate constants at once:
 everything leaving the central LNP compartment is
-<code>kw + k12 + ka</code>.</p>
+<code>kw + k12 + kattachment_hepatocyte</code>.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">early</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">fig2_adult</span>, <span class="va">day</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="va">day</span> <span class="op">&lt;=</span> <span class="fl">0.5</span><span class="op">)</span></span>
 <span><span class="va">slope_per_day</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">plasma_mrna</span><span class="op">)</span> <span class="op">~</span> <span class="va">day</span>, data <span class="op">=</span> <span class="va">early</span><span class="op">)</span><span class="op">)</span><span class="op">[[</span><span class="st">"day"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">expected</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="op">(</span><span class="fl">2.41e-05</span> <span class="op">+</span> <span class="fl">4.79e-05</span> <span class="op">+</span> <span class="fl">1.17e-05</span><span class="op">)</span> <span class="op">*</span> <span class="fl">86400</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>model <span class="op">=</span> <span class="va">slope_per_day</span>, `kw + k12 + ka` <span class="op">=</span> <span class="va">expected</span><span class="op">)</span></span>
-<span><span class="co">#&gt;         model kw + k12 + ka </span></span>
-<span><span class="co">#&gt;      -7.17053      -7.23168</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>model <span class="op">=</span> <span class="va">slope_per_day</span>, `kw + k12 + kattachment_hepatocyte` <span class="op">=</span> <span class="va">expected</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                             model kw + k12 + kattachment_hepatocyte </span></span>
+<span><span class="co">#&gt;                          -7.17053                          -7.23168</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">slope_per_day</span> <span class="op">/</span> <span class="va">expected</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.02</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
@@ -1303,13 +1303,13 @@ documented convention for an unreported parameter, and each is
 overridable:</p>
 <ul>
 <li>
-<strong><code>ktbg</code>, endogenous background UGT1A1
-translation</strong> (reaction 8). Fixed to 0. This is a derivation
-rather than a guess: both CN1 and the Gunn rat are defined by the
-absence of UGT1A1 activity, and any non-zero <code>ktbg</code> would
-conjugate bilirubin before dosing, contradicting Table 1’s own rule that
-<code>kprod</code> reproduces a steady state governed by
-<code>kclearBil</code> alone.</li>
+<strong><code>ksyn_ugt1a1_endogenous</code>, endogenous background
+UGT1A1 translation</strong> (reaction 8). Fixed to 0. This is a
+derivation rather than a guess: both CN1 and the Gunn rat are defined by
+the absence of UGT1A1 activity, and any non-zero
+<code>ksyn_ugt1a1_endogenous</code> would conjugate bilirubin before
+dosing, contradicting Table 1’s own rule that <code>kprod</code>
+reproduces a steady state governed by <code>kclearBil</code> alone.</li>
 <li>
 <strong><code>ksynhigh</code> and <code>kelSbil</code>, the
 time-varying bilirubin-production surge</strong> (reactions 15-16).
@@ -1342,9 +1342,10 @@ fitted plasma-mRNA curve on a calibrated log axis; at <code>t = 0</code>
 for the 0.3 mg/kg dose it reads 9.3E-02 nmol, i.e. <strong>0.31 nmol per
 mg/kg</strong>. This digitization is cross-validated two ways: the
 initial log-linear slope of the same curve recovers
-<code>kw + k12 + ka</code> to within 1% (gated above), and the implied
-molar mass (0.075 mg into 0.093 nmol for a 250 g rat) is ~800 kDa, which
-is the right size for a ~2400-nucleotide modRNA.</li>
+<code>kw + k12 + kattachment_hepatocyte</code> to within 1% (gated
+above), and the implied molar mass (0.075 mg into 0.093 nmol for a 250 g
+rat) is ~800 kDa, which is the right size for a ~2400-nucleotide
+modRNA.</li>
 <li>
 <strong>CN1 human (poorly determined).</strong> The deposited
 KroneckerBio files initialise every state as

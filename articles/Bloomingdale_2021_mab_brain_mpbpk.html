@@ -424,7 +424,8 @@ published MATLAB code (MOESM1 <code>mPBPKv2.m</code> and
 </tr>
 <tr class="odd">
 <td>
-<code>fr_tissue</code>, <code>fr_brain</code>
+<code>f_recycled_vascular_tissue</code>,
+<code>f_recycled_vascular_brain</code>
 </td>
 <td>fraction</td>
 <td><code>0.715</code></td>
@@ -489,7 +490,7 @@ see Errata)</td>
 <code>0.909</code>)</td>
 </tr>
 <tr class="odd">
-<td><code>sigma_bbb</code></td>
+<td><code>reflection_vascular_bbb</code></td>
 <td>unitless</td>
 <td><code>1</code></td>
 <td><code>1</code></td>
@@ -499,7 +500,7 @@ see Errata)</td>
 </td>
 </tr>
 <tr class="even">
-<td><code>sigma_bcsfb</code></td>
+<td><code>reflection_vascular_bcsfb</code></td>
 <td>unitless</td>
 <td><code>0.9974</code></td>
 <td><code>0.9974</code></td>
@@ -509,7 +510,7 @@ see Errata)</td>
 <code>0.9973</code>)</td>
 </tr>
 <tr class="odd">
-<td><code>sigma_tv</code></td>
+<td><code>reflection_vascular_tissue</code></td>
 <td>unitless</td>
 <td><code>0.9171632954</code></td>
 <td><code>0.9211720935</code></td>
@@ -519,8 +520,9 @@ see Errata)</td>
 </tr>
 <tr class="even">
 <td>
-<code>sigma_tl</code>, <code>sigma_isf</code>,
-<code>sigma_csf</code>
+<code>reflection_lymph_tissue</code>,
+<code>reflection_glymphatic_brain_isf</code>,
+<code>reflection_glymphatic_csf</code>
 </td>
 <td>unitless</td>
 <td><code>0.2</code></td>
@@ -798,9 +800,9 @@ doses.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fcrn_check</span> <span class="op">&lt;-</span> <span class="va">sim_all</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
-<span>    tot_tissue <span class="op">=</span> <span class="va">tissue_fcrn</span> <span class="op">+</span> <span class="va">tissue_endo_b</span>,</span>
-<span>    tot_bbb    <span class="op">=</span> <span class="va">bbb_fcrn</span> <span class="op">+</span> <span class="va">bbb_endo_b</span>,</span>
-<span>    tot_bcsfb  <span class="op">=</span> <span class="va">bcsfb_fcrn</span> <span class="op">+</span> <span class="va">bcsfb_endo_b</span></span>
+<span>    tot_tissue <span class="op">=</span> <span class="va">tissue_fcrn</span> <span class="op">+</span> <span class="va">tissue_endosome_bound</span>,</span>
+<span>    tot_bbb    <span class="op">=</span> <span class="va">bbb_fcrn</span> <span class="op">+</span> <span class="va">bbb_endosome_bound</span>,</span>
+<span>    tot_bcsfb  <span class="op">=</span> <span class="va">bcsfb_fcrn</span> <span class="op">+</span> <span class="va">bcsfb_endosome_bound</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">species</span>, <span class="va">dose_label</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
@@ -971,19 +973,19 @@ and CSF exposures.</p>
 <span><span class="va">sa_params</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">param</span>,       <span class="op">~</span><span class="va">label</span>,          <span class="op">~</span><span class="va">is_log</span>, <span class="op">~</span><span class="va">cap1</span>,</span>
 <span>  <span class="st">"v_tissue_e"</span>, <span class="st">"VTe"</span>,           <span class="cn">FALSE</span>,   <span class="cn">FALSE</span>,</span>
-<span>  <span class="st">"sigma_tv"</span>,   <span class="st">"sigma_Tv"</span>,      <span class="cn">FALSE</span>,   <span class="cn">TRUE</span>,</span>
-<span>  <span class="st">"fr_tissue"</span>,  <span class="st">"FR"</span>,            <span class="cn">FALSE</span>,   <span class="cn">TRUE</span>,</span>
+<span>  <span class="st">"reflection_vascular_tissue"</span>,   <span class="st">"sigma_Tv"</span>,      <span class="cn">FALSE</span>,   <span class="cn">TRUE</span>,</span>
+<span>  <span class="st">"f_recycled_vascular_tissue"</span>,  <span class="st">"FR"</span>,            <span class="cn">FALSE</span>,   <span class="cn">TRUE</span>,</span>
 <span>  <span class="st">"lkon_fcrn"</span>,  <span class="st">"kon_FcRn"</span>,      <span class="cn">TRUE</span>,    <span class="cn">FALSE</span>,</span>
 <span>  <span class="st">"lkdeg"</span>,      <span class="st">"kdeg"</span>,          <span class="cn">TRUE</span>,    <span class="cn">FALSE</span>,</span>
 <span>  <span class="st">"lkoff_fcrn"</span>, <span class="st">"koff_FcRn"</span>,     <span class="cn">TRUE</span>,    <span class="cn">FALSE</span>,</span>
 <span>  <span class="st">"v_plasma"</span>,   <span class="st">"VP"</span>,            <span class="cn">FALSE</span>,   <span class="cn">FALSE</span>,</span>
 <span>  <span class="st">"lkclup_t"</span>,   <span class="st">"kCLUPT"</span>,        <span class="cn">TRUE</span>,    <span class="cn">FALSE</span>,</span>
-<span>  <span class="st">"fr_brain"</span>,   <span class="st">"FRB"</span>,           <span class="cn">FALSE</span>,   <span class="cn">TRUE</span>,</span>
+<span>  <span class="st">"f_recycled_vascular_brain"</span>,   <span class="st">"FRB"</span>,           <span class="cn">FALSE</span>,   <span class="cn">TRUE</span>,</span>
 <span>  <span class="st">"lkclup_b"</span>,   <span class="st">"kCLUPB"</span>,        <span class="cn">TRUE</span>,    <span class="cn">FALSE</span>,</span>
 <span>  <span class="st">"q_brain_extracellular"</span>,     <span class="st">"QB_ECF"</span>,        <span class="cn">FALSE</span>,   <span class="cn">FALSE</span>,</span>
 <span>  <span class="st">"q_brain_csf"</span>,     <span class="st">"QB_CSF"</span>,        <span class="cn">FALSE</span>,   <span class="cn">FALSE</span>,</span>
-<span>  <span class="st">"sigma_bcsfb"</span>,<span class="st">"sigma_BCSFB"</span>,   <span class="cn">FALSE</span>,   <span class="cn">TRUE</span>,</span>
-<span>  <span class="st">"sigma_bbb"</span>,  <span class="st">"sigma_BBB"</span>,     <span class="cn">FALSE</span>,   <span class="cn">TRUE</span></span>
+<span>  <span class="st">"reflection_vascular_bcsfb"</span>,<span class="st">"sigma_BCSFB"</span>,   <span class="cn">FALSE</span>,   <span class="cn">TRUE</span>,</span>
+<span>  <span class="st">"reflection_vascular_bbb"</span>,  <span class="st">"sigma_BBB"</span>,     <span class="cn">FALSE</span>,   <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sa_rows</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html" class="external-link">vector</a></span><span class="op">(</span><span class="st">"list"</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">sa_params</span><span class="op">)</span><span class="op">)</span></span>
@@ -1013,10 +1015,10 @@ and CSF exposures.</p>
 <span><span class="op">}</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `v_tissue_e` to `0.261088075549775`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `v_tissue_e` to `0.430461463685076`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sigma_tv` to `0.719095963522149`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sigma_tv` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `fr_tissue` to `0.556842559896054`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `fr_tissue` to `0.918078172931735`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `reflection_vascular_tissue` to `0.719095963522149`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `reflection_vascular_tissue` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `f_recycled_vascular_tissue` to `0.556842559896054`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `f_recycled_vascular_tissue` to `0.918078172931735`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lkon_fcrn` to `19.8916600311194`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lkon_fcrn` to `20.3916600311194`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lkdeg` to `3.03091121578765`</span></span>
@@ -1027,18 +1029,18 @@ and CSF exposures.</p>
 <span><span class="co">#&gt; ℹ change initial estimate of `v_plasma` to `4.01367534284234`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lkclup_t` to `-0.84783700075562`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lkclup_t` to `-0.34783700075562`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `fr_brain` to `0.556842559896054`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `fr_brain` to `0.918078172931735`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `f_recycled_vascular_brain` to `0.556842559896054`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `f_recycled_vascular_brain` to `0.918078172931735`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lkclup_b` to `-3.74101268598452`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lkclup_b` to `-3.24101268598452`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `q_brain_extracellular` to `0.00817740822224975`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `q_brain_extracellular` to `0.0134822668752213`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `q_brain_csf` to `0.0186912187937137`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `q_brain_csf` to `0.0308166100005058`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sigma_bcsfb` to `0.776775901035419`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sigma_bcsfb` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sigma_bbb` to `0.778800783071405`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sigma_bbb` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `reflection_vascular_bcsfb` to `0.776775901035419`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `reflection_vascular_bcsfb` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `reflection_vascular_bbb` to `0.778800783071405`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `reflection_vascular_bbb` to `1`</span></span>
 <span></span>
 <span><span class="va">sa_df</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="va">sa_rows</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>

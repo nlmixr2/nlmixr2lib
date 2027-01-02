@@ -384,7 +384,7 @@ the typical 71-year-old wildtype subject.</p>
 <span>  stringsAsFactors   <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">sim_pk</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_s</span>, events <span class="op">=</span> <span class="va">ev_pk</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span></code></pre></div>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim_pk</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -674,60 +674,60 @@ steady-state INR off the last observation.</p>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">ungroup</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>deviation_pct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">sim_inr</span> <span class="op">-</span> <span class="fl">2.5</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2.5</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span></code></pre></div>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">summary_stats</span> <span class="op">&lt;-</span> <span class="va">table5_results</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
@@ -1325,18 +1325,18 @@ mg/day racemic dose (= 2.5 mg/day S-warfarin input).</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">sim_one</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>time_d <span class="op">=</span> <span class="va">time_h</span> <span class="op">/</span> <span class="fl">24</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcls', 'etalvc', 'etalvp', 'etalmtt1', 'etalmtt2', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalmtt_long', 'etalmtt_short', 'etalec50'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">fig3</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time_d</span>, <span class="va">INR</span>, colour <span class="op">=</span> <span class="va">label</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>

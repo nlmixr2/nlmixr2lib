@@ -262,7 +262,7 @@ order they appear in
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>lmu</code></td>
+<td><code>lkdeath</code></td>
 <td><code>log(0.0223)</code></td>
 <td>
 <code>$THETA(1)</code> <code>mu_POP</code>
@@ -270,7 +270,7 @@ order they appear in
 <td>Body-weight reduction rate from tumor (1/day)</td>
 </tr>
 <tr class="even">
-<td><code>lmu_u</code></td>
+<td><code>lcoef_tumor_cachexia</code></td>
 <td><code>log(13.3)</code></td>
 <td>
 <code>$THETA(2)</code> <code>mu_u_POP</code>
@@ -278,7 +278,7 @@ order they appear in
 <td>Cachexia coupling parameter</td>
 </tr>
 <tr class="odd">
-<td><code>lgu</code></td>
+<td><code>lenergy_investment_ratio_tumor</code></td>
 <td><code>log(11.7)</code></td>
 <td>
 <code>$THETA(3)</code> <code>gu_POP</code>
@@ -286,7 +286,7 @@ order they appear in
 <td>Tumor energy-budget threshold</td>
 </tr>
 <tr class="even">
-<td><code>ldelta_vmax</code></td>
+<td><code>lmax_rate_loss_body_weight</code></td>
 <td><code>log(0.185)</code></td>
 <td>
 <code>$THETA(4)</code> <code>delta_Vmax_POP</code>
@@ -302,7 +302,7 @@ order they appear in
 <td>Initial mouse body weight (g)</td>
 </tr>
 <tr class="even">
-<td><code>lvu1_initial</code></td>
+<td><code>lv_tumor1_initial</code></td>
 <td><code>log(0.0023)</code></td>
 <td>
 <code>$THETA(6)</code> <code>Vu1_initial_POP</code>
@@ -318,7 +318,7 @@ order they appear in
 <td>Paclitaxel inhibition IC50</td>
 </tr>
 <tr class="even">
-<td><code>lk1</code></td>
+<td><code>lktr</code></td>
 <td><code>log(0.462)</code></td>
 <td>
 <code>$THETA(8)</code> <code>k1_POP</code>
@@ -326,7 +326,7 @@ order they appear in
 <td>Damaged-tumor transit rate (1/day)</td>
 </tr>
 <tr class="odd">
-<td><code>lk2</code></td>
+<td><code>ldrug_slope</code></td>
 <td><code>log(6.53e-4)</code></td>
 <td>
 <code>$THETA(9)</code> <code>k2_POP</code>
@@ -350,7 +350,7 @@ order they appear in
 <td>See “Residual error” deviation note below</td>
 </tr>
 <tr class="even">
-<td><code>lk10</code></td>
+<td><code>lkel</code></td>
 <td><code>fixed(log(20.832))</code></td>
 <td>
 <code>$THETA(12)</code> <code>K10_POP</code> FIX</td>
@@ -385,21 +385,21 @@ order they appear in
 <td>Initial enzyme density</td>
 </tr>
 <tr class="odd">
-<td><code>lxi</code></td>
+<td><code>lcoef_body_composition</code></td>
 <td><code>fixed(log(0.184))</code></td>
 <td>
 <code>$THETA(17)</code> <code>xi_POP</code> FIX</td>
 <td>DEB body-composition coupling</td>
 </tr>
 <tr class="even">
-<td><code>lni</code></td>
+<td><code>lenergy_conductance</code></td>
 <td><code>fixed(log(1.2242))</code></td>
 <td>
 <code>$THETA(18)</code> <code>ni_POP</code> FIX</td>
 <td>Tumor proliferation rate scale</td>
 </tr>
 <tr class="odd">
-<td><code>lgr</code></td>
+<td><code>lenergy_investment_ratio_host</code></td>
 <td><code>fixed(log(12.2))</code></td>
 <td>
 <code>$THETA(19)</code> <code>gr_POP</code> FIX</td>
@@ -413,7 +413,7 @@ order they appear in
 <td>Asymptotic tumor-volume scale (g)</td>
 </tr>
 <tr class="odd">
-<td><code>lrho_b</code></td>
+<td><code>lsf_proliferation_basal</code></td>
 <td><code>fixed(log(1.0))</code></td>
 <td>
 <code>$THETA(21)</code> <code>rho_b_POP</code> FIX</td>
@@ -1350,9 +1350,9 @@ is a typical-value mechanistic simulator. The packaged model has no
 <code>eta*</code> parameters and no entries in
 <code>covariateData</code>. Users wanting between-subject variability
 for a virtual cohort must add IIV by hand on top of the typical-value
-structure (e.g. lognormal scatter on <code>lvu1_initial</code>,
-<code>lic50</code>, <code>lk2</code>).</p></li>
-<li><p><strong><code>density_V</code>, <code>density_Vu</code>,
+structure (e.g. lognormal scatter on <code>lv_tumor1_initial</code>,
+<code>lic50</code>, <code>ldrug_slope</code>).</p></li>
+<li><p><strong><code>density_V</code>, <code>density_tumor</code>,
 <code>omeg</code> hard-coded.</strong> The <code>.ctl</code> fixes
 <code>DENSITY_V = DENSITY_VU = 1</code> and <code>OMEG = 0.75</code> as
 literal constants in <code>$PK</code> rather than via

@@ -318,7 +318,7 @@ sibling.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lmclh</code> (MCLH)</td>
+<code>lcl_hepatic_repeated_dose</code> (MCLH)</td>
 <td>0.222, fixed</td>
 <td>Muhamad 2025 Table S4</td>
 </tr>
@@ -342,7 +342,7 @@ sibling.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lc50</code> (C50)</td>
+<code>lec50_cl</code> (C50)</td>
 <td>86.3 nmol/L, fixed</td>
 <td>Muhamad 2025 Table S4</td>
 </tr>
@@ -453,13 +453,13 @@ sibling.</p>
 </tr>
 <tr class="even">
 <td>
-<code>mclh</code>, <code>clmax</code>
+<code>cl_hepatic_repeated_dose</code>, <code>clmax</code>
 </td>
 <td>hepatic clearances</td>
 <td>L/h (see Errata)</td>
 </tr>
 <tr class="odd">
-<td><code>c50</code></td>
+<td><code>ec50_cl</code></td>
 <td>half-maximal 25(OH)D3 concentration</td>
 <td>nmol/L</td>
 </tr>
@@ -733,8 +733,8 @@ numerically from the packaged parameters.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">flux_check</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">bl_conc</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">clmax</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">th</span><span class="op">(</span><span class="st">"lclmax"</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">c50</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">th</span><span class="op">(</span><span class="st">"lc50"</span><span class="op">)</span><span class="op">)</span>; <span class="va">hill</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">th</span><span class="op">(</span><span class="st">"lhill"</span><span class="op">)</span><span class="op">)</span>; <span class="va">fm</span> <span class="op">&lt;-</span> <span class="fu">th</span><span class="op">(</span><span class="st">"fm_25d3"</span><span class="op">)</span></span>
-<span>  <span class="va">sig</span> <span class="op">&lt;-</span> <span class="va">bl_conc</span><span class="op">^</span><span class="va">hill</span> <span class="op">/</span> <span class="op">(</span><span class="va">c50</span><span class="op">^</span><span class="va">hill</span> <span class="op">+</span> <span class="va">bl_conc</span><span class="op">^</span><span class="va">hill</span><span class="op">)</span></span>
+<span>  <span class="va">ec50_cl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">th</span><span class="op">(</span><span class="st">"lec50_cl"</span><span class="op">)</span><span class="op">)</span>; <span class="va">hill</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">th</span><span class="op">(</span><span class="st">"lhill"</span><span class="op">)</span><span class="op">)</span>; <span class="va">fm</span> <span class="op">&lt;-</span> <span class="fu">th</span><span class="op">(</span><span class="st">"fm_25d3"</span><span class="op">)</span></span>
+<span>  <span class="va">sig</span> <span class="op">&lt;-</span> <span class="va">bl_conc</span><span class="op">^</span><span class="va">hill</span> <span class="op">/</span> <span class="op">(</span><span class="va">ec50_cl</span><span class="op">^</span><span class="va">hill</span> <span class="op">+</span> <span class="va">bl_conc</span><span class="op">^</span><span class="va">hill</span><span class="op">)</span></span>
 <span>  <span class="va">endog</span> <span class="op">&lt;-</span> <span class="va">clmax</span> <span class="op">*</span> <span class="va">sig</span> <span class="op">*</span> <span class="va">bl_conc</span> <span class="op">/</span> <span class="va">fm</span>            <span class="co"># nmol/h, vitamin D3 input</span></span>
 <span>  <span class="va">formation</span> <span class="op">&lt;-</span> <span class="va">endog</span> <span class="op">*</span> <span class="va">fm</span>                        <span class="co"># nmol/h into 25(OH)D3</span></span>
 <span>  <span class="va">elimination</span> <span class="op">&lt;-</span> <span class="va">clmax</span> <span class="op">*</span> <span class="va">sig</span> <span class="op">*</span> <span class="va">bl_conc</span>           <span class="co"># nmol/h out of 25(OH)D3</span></span>
@@ -1112,12 +1112,12 @@ typical 30 kg child is simulated to one-year steady state across the
 EFSA-relevant daily doses to show the sub-proportional increase.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">conc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">250</span>, length.out <span class="op">=</span> <span class="fl">400</span><span class="op">)</span></span>
-<span><span class="va">clmax</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">th</span><span class="op">(</span><span class="st">"lclmax"</span><span class="op">)</span><span class="op">)</span>; <span class="va">c50</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">th</span><span class="op">(</span><span class="st">"lc50"</span><span class="op">)</span><span class="op">)</span>; <span class="va">hill</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">th</span><span class="op">(</span><span class="st">"lhill"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">clmax</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">th</span><span class="op">(</span><span class="st">"lclmax"</span><span class="op">)</span><span class="op">)</span>; <span class="va">ec50_cl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">th</span><span class="op">(</span><span class="st">"lec50_cl"</span><span class="op">)</span><span class="op">)</span>; <span class="va">hill</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">th</span><span class="op">(</span><span class="st">"lhill"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>conc <span class="op">=</span> <span class="va">conc</span>,</span>
-<span>               rate <span class="op">=</span> <span class="va">clmax</span> <span class="op">*</span> <span class="va">conc</span><span class="op">^</span><span class="va">hill</span> <span class="op">/</span> <span class="op">(</span><span class="va">c50</span><span class="op">^</span><span class="va">hill</span> <span class="op">+</span> <span class="va">conc</span><span class="op">^</span><span class="va">hill</span><span class="op">)</span> <span class="op">*</span> <span class="va">conc</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>               rate <span class="op">=</span> <span class="va">clmax</span> <span class="op">*</span> <span class="va">conc</span><span class="op">^</span><span class="va">hill</span> <span class="op">/</span> <span class="op">(</span><span class="va">ec50_cl</span><span class="op">^</span><span class="va">hill</span> <span class="op">+</span> <span class="va">conc</span><span class="op">^</span><span class="va">hill</span><span class="op">)</span> <span class="op">*</span> <span class="va">conc</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">conc</span>, <span class="va">rate</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_vline</span><span class="op">(</span>xintercept <span class="op">=</span> <span class="va">c50</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_vline</span><span class="op">(</span>xintercept <span class="op">=</span> <span class="va">ec50_cl</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_x_log10</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu">scale_y_log10</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Serum 25(OH)D (nmol/L)"</span>, y <span class="op">=</span> <span class="st">"25(OH)D clearance rate (nmol/h)"</span>,</span>
 <span>       title <span class="op">=</span> <span class="st">"Sigmoidal 25(OH)D clearance (Model 3)"</span>,</span>

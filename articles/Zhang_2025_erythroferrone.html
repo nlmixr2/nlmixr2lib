@@ -396,7 +396,8 @@ mass</td>
 <tr class="odd">
 <td><code>AMPN = AMPC = 2^5</code></td>
 <td>
-<code>ampn</code>, <code>ampc</code> <code>fixed(32)</code>
+<code>amplification_bfue_cfue</code>,
+<code>amplification_cfue_erythroblast</code> <code>fixed(32)</code>
 </td>
 <td>Methods, text after Eq 11</td>
 </tr>
@@ -438,17 +439,17 @@ mass</td>
 <span>    <span class="st">"The per-parameter source table is in the in-file comment next to each entry:"</span>,</span>
 <span>    <span class="st">"Table 1 (CKD PD), Table 2 (CIA PD), Table S1 (both PK sets, all fixed)."</span></span>
 <span>  <span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
+<table style="width:100%;" class="table">
 <caption>All ini() entries of both models. Log-transformed entries hold
 log(value). The per-parameter source table is in the in-file comment
 next to each entry: Table 1 (CKD PD), Table 2 (CIA PD), Table S1 (both
 PK sets, all fixed).</caption>
 <colgroup>
 <col width="4%">
-<col width="16%">
-<col width="9%">
+<col width="22%">
+<col width="8%">
 <col width="7%">
-<col width="61%">
+<col width="57%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Model</th>
@@ -534,7 +535,7 @@ PK sets, all fixed).</caption>
 </tr>
 <tr class="odd">
 <td align="left">CKD</td>
-<td align="left">lgamma</td>
+<td align="left">lpow_feedback</td>
 <td align="right">1.360980</td>
 <td align="left">estimated</td>
 <td align="left">RBC feedback exponent gamma on (RBC0 / RBC)
@@ -550,7 +551,7 @@ PK sets, all fixed).</caption>
 </tr>
 <tr class="odd">
 <td align="left">CKD</td>
-<td align="left">ampn</td>
+<td align="left">amplification_bfue_cfue</td>
 <td align="right">32.000000</td>
 <td align="left">fixed</td>
 <td align="left">BFU-E to CFU-E amplification factor AMPN
@@ -558,7 +559,7 @@ PK sets, all fixed).</caption>
 </tr>
 <tr class="even">
 <td align="left">CKD</td>
-<td align="left">ampc</td>
+<td align="left">amplification_cfue_erythroblast</td>
 <td align="right">32.000000</td>
 <td align="left">fixed</td>
 <td align="left">CFU-E to erythroblast amplification factor AMPC
@@ -574,7 +575,7 @@ Kout (1/h)</td>
 </tr>
 <tr class="even">
 <td align="left">CKD</td>
-<td align="left">lrm</td>
+<td align="left">lrbase_erfe</td>
 <td align="right">1.981000</td>
 <td align="left">estimated</td>
 <td align="left">Mesor (mean baseline) of the ERFE circadian rhythm RM
@@ -582,7 +583,7 @@ Kout (1/h)</td>
 </tr>
 <tr class="odd">
 <td align="left">CKD</td>
-<td align="left">lra</td>
+<td align="left">lamp_erfe</td>
 <td align="right">0.920283</td>
 <td align="left">estimated</td>
 <td align="left">Amplitude of the ERFE circadian rhythm RA (ng/mL)</td>
@@ -760,7 +761,7 @@ k31 (1/h)</td>
 </tr>
 <tr class="even">
 <td align="left">CIA</td>
-<td align="left">lgamma</td>
+<td align="left">lpow_feedback</td>
 <td align="right">-1.666010</td>
 <td align="left">estimated</td>
 <td align="left">RBC feedback exponent gamma on (RBC0 / RBC)
@@ -784,7 +785,7 @@ Kout (1/h)</td>
 </tr>
 <tr class="odd">
 <td align="left">CIA</td>
-<td align="left">lrm</td>
+<td align="left">lrbase_erfe</td>
 <td align="right">2.200550</td>
 <td align="left">estimated</td>
 <td align="left">Mesor (mean baseline) of the ERFE circadian rhythm RM
@@ -792,7 +793,7 @@ Kout (1/h)</td>
 </tr>
 <tr class="even">
 <td align="left">CIA</td>
-<td align="left">lra</td>
+<td align="left">lamp_erfe</td>
 <td align="right">1.305630</td>
 <td align="left">estimated</td>
 <td align="left">Amplitude of the ERFE circadian rhythm RA (ng/mL)</td>
@@ -949,7 +950,7 @@ be right</td>
 <td>lifespans / mean transit time</td>
 </tr>
 <tr class="odd">
-<td><code>gamma</code></td>
+<td><code>pow_feedback</code></td>
 <td>unitless</td>
 <td>exponent on <code>(rbc0 / erythrocytes)</code>
 </td>
@@ -1216,19 +1217,19 @@ informative check on the ERFE arm, because it pins <code>kout</code>,
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cosinor_check</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">mod</span>, <span class="va">label</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">th</span> <span class="op">&lt;-</span> <span class="va">mod</span><span class="op">$</span><span class="va">theta</span></span>
-<span>  <span class="va">rm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lrm"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>; <span class="va">ra</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lra"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="va">rbase_erfe</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lrbase_erfe"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>; <span class="va">amp_erfe</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lamp_erfe"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="va">tac</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"ltacro"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>; <span class="va">kout</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkout"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>; <span class="va">ktr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lktr"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="co"># third circadian cycle, well past the initial-condition transient</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">solve_det</span><span class="op">(</span><span class="va">mod</span>, <span class="fu">obs_at</span><span class="op">(</span><span class="va">no_dose</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">48</span>, <span class="fl">96</span>, by <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    model <span class="op">=</span> <span class="va">label</span>,</span>
 <span>    base_mesor_num <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">erfe_base</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">erfe_base</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span>, <span class="fl">5</span><span class="op">)</span>,</span>
-<span>    base_mesor_ana <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">rm</span>, <span class="fl">5</span><span class="op">)</span>,</span>
+<span>    base_mesor_ana <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">rbase_erfe</span>, <span class="fl">5</span><span class="op">)</span>,</span>
 <span>    base_amp_num <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">erfe_base</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">erfe_base</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span>, <span class="fl">5</span><span class="op">)</span>,</span>
-<span>    base_amp_ana <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">ra</span>, <span class="fl">5</span><span class="op">)</span>,</span>
+<span>    base_amp_ana <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">amp_erfe</span>, <span class="fl">5</span><span class="op">)</span>,</span>
 <span>    gain <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">kout</span> <span class="op">/</span> <span class="va">ktr</span>, <span class="fl">4</span><span class="op">)</span>,</span>
 <span>    erfe_mesor_num <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">erfe</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">erfe</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span>, <span class="fl">5</span><span class="op">)</span>,</span>
-<span>    erfe_mesor_ana <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">rm</span> <span class="op">*</span> <span class="va">kout</span> <span class="op">/</span> <span class="va">ktr</span>, <span class="fl">5</span><span class="op">)</span>,</span>
+<span>    erfe_mesor_ana <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">rbase_erfe</span> <span class="op">*</span> <span class="va">kout</span> <span class="op">/</span> <span class="va">ktr</span>, <span class="fl">5</span><span class="op">)</span>,</span>
 <span>    erfe_peak_h <span class="op">=</span> <span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">time</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">erfe</span><span class="op">)</span><span class="op">]</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%%</a></span> <span class="fl">24</span>,</span>
 <span>    tacro_h <span class="op">=</span> <span class="va">tac</span></span>
 <span>  <span class="op">)</span></span>
@@ -1332,19 +1333,19 @@ amplification factors make the balance non-trivial.</p>
 <span><span class="va">t_precursor_lifespan</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lt_precursor_lifespan"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">mtt_rbc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lmtt_rbc"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">rbc0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lrbase_rbc"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">ampn</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"ampn"</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="va">ampc</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"ampc"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">amplification_bfue_cfue</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"amplification_bfue_cfue"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">amplification_cfue_erythroblast</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"amplification_cfue_erythroblast"</span><span class="op">]</span><span class="op">]</span></span>
 <span></span>
-<span><span class="va">kin0</span> <span class="op">&lt;-</span> <span class="va">rbc0</span> <span class="op">/</span> <span class="op">(</span><span class="op">(</span><span class="va">mtt_rbc</span> <span class="op">+</span> <span class="va">t_precursor_lifespan</span><span class="op">)</span> <span class="op">*</span> <span class="va">ampn</span> <span class="op">*</span> <span class="va">ampc</span><span class="op">)</span></span>
-<span><span class="va">p1</span>   <span class="op">&lt;-</span> <span class="va">rbc0</span> <span class="op">*</span> <span class="va">t_precursor_lifespan</span> <span class="op">/</span> <span class="op">(</span><span class="op">(</span><span class="va">mtt_rbc</span> <span class="op">+</span> <span class="va">t_precursor_lifespan</span><span class="op">)</span> <span class="op">*</span> <span class="va">ampc</span> <span class="op">*</span> <span class="va">ampn</span><span class="op">)</span></span>
-<span><span class="va">p2</span>   <span class="op">&lt;-</span> <span class="va">rbc0</span> <span class="op">*</span> <span class="va">t_precursor_lifespan</span> <span class="op">/</span> <span class="op">(</span><span class="op">(</span><span class="va">mtt_rbc</span> <span class="op">+</span> <span class="va">t_precursor_lifespan</span><span class="op">)</span> <span class="op">*</span> <span class="va">ampc</span><span class="op">)</span></span>
+<span><span class="va">kin0</span> <span class="op">&lt;-</span> <span class="va">rbc0</span> <span class="op">/</span> <span class="op">(</span><span class="op">(</span><span class="va">mtt_rbc</span> <span class="op">+</span> <span class="va">t_precursor_lifespan</span><span class="op">)</span> <span class="op">*</span> <span class="va">amplification_bfue_cfue</span> <span class="op">*</span> <span class="va">amplification_cfue_erythroblast</span><span class="op">)</span></span>
+<span><span class="va">p1</span>   <span class="op">&lt;-</span> <span class="va">rbc0</span> <span class="op">*</span> <span class="va">t_precursor_lifespan</span> <span class="op">/</span> <span class="op">(</span><span class="op">(</span><span class="va">mtt_rbc</span> <span class="op">+</span> <span class="va">t_precursor_lifespan</span><span class="op">)</span> <span class="op">*</span> <span class="va">amplification_cfue_erythroblast</span> <span class="op">*</span> <span class="va">amplification_bfue_cfue</span><span class="op">)</span></span>
+<span><span class="va">p2</span>   <span class="op">&lt;-</span> <span class="va">rbc0</span> <span class="op">*</span> <span class="va">t_precursor_lifespan</span> <span class="op">/</span> <span class="op">(</span><span class="op">(</span><span class="va">mtt_rbc</span> <span class="op">+</span> <span class="va">t_precursor_lifespan</span><span class="op">)</span> <span class="op">*</span> <span class="va">amplification_cfue_erythroblast</span><span class="op">)</span></span>
 <span><span class="va">p3</span>   <span class="op">&lt;-</span> <span class="va">rbc0</span> <span class="op">*</span> <span class="va">t_precursor_lifespan</span> <span class="op">/</span> <span class="op">(</span><span class="va">mtt_rbc</span> <span class="op">+</span> <span class="va">t_precursor_lifespan</span><span class="op">)</span></span>
 <span><span class="va">p4</span>   <span class="op">&lt;-</span> <span class="va">p3</span></span>
 <span><span class="va">rbc</span>  <span class="op">&lt;-</span> <span class="va">rbc0</span> <span class="op">-</span> <span class="va">p3</span></span>
 <span></span>
 <span><span class="va">flux</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  pool <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"precursor1"</span>, <span class="st">"precursor2"</span>, <span class="st">"precursor3"</span>, <span class="st">"precursor4"</span>, <span class="st">"erythrocytes"</span><span class="op">)</span>,</span>
-<span>  flux_in  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">kin0</span>,          <span class="va">ampn</span> <span class="op">*</span> <span class="va">p1</span> <span class="op">/</span> <span class="va">t_precursor_lifespan</span>, <span class="va">ampc</span> <span class="op">*</span> <span class="va">p2</span> <span class="op">/</span> <span class="va">t_precursor_lifespan</span>, <span class="va">p3</span> <span class="op">/</span> <span class="va">t_precursor_lifespan</span>, <span class="va">p4</span> <span class="op">/</span> <span class="va">t_precursor_lifespan</span><span class="op">)</span>,</span>
+<span>  flux_in  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">kin0</span>,          <span class="va">amplification_bfue_cfue</span> <span class="op">*</span> <span class="va">p1</span> <span class="op">/</span> <span class="va">t_precursor_lifespan</span>, <span class="va">amplification_cfue_erythroblast</span> <span class="op">*</span> <span class="va">p2</span> <span class="op">/</span> <span class="va">t_precursor_lifespan</span>, <span class="va">p3</span> <span class="op">/</span> <span class="va">t_precursor_lifespan</span>, <span class="va">p4</span> <span class="op">/</span> <span class="va">t_precursor_lifespan</span><span class="op">)</span>,</span>
 <span>  flux_out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">p1</span> <span class="op">/</span> <span class="va">t_precursor_lifespan</span>,       <span class="va">p2</span> <span class="op">/</span> <span class="va">t_precursor_lifespan</span>,        <span class="va">p3</span> <span class="op">/</span> <span class="va">t_precursor_lifespan</span>,        <span class="va">p4</span> <span class="op">/</span> <span class="va">t_precursor_lifespan</span>, <span class="va">rbc</span> <span class="op">/</span> <span class="va">mtt_rbc</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">flux</span><span class="op">$</span><span class="va">imbalance</span> <span class="op">&lt;-</span> <span class="va">flux</span><span class="op">$</span><span class="va">flux_in</span> <span class="op">-</span> <span class="va">flux</span><span class="op">$</span><span class="va">flux_out</span></span>
@@ -2149,11 +2150,11 @@ entry).</li>
 parameter canonicals <code>lvmax</code> / <code>lkm</code> /
 <code>lvc</code> / <code>lkel</code> / <code>lk12</code> /
 <code>lk21</code> / <code>lmtt</code> /
-<code>lt_precursor_lifespan</code> / <code>lgamma</code> /
+<code>lt_precursor_lifespan</code> / <code>lpow_feedback</code> /
 <code>lrbase_rbc</code> / <code>lslope</code> / <code>lkin</code>-family
 <code>lkout</code> / <code>lktr</code> / <code>lemax</code> /
-<code>lec50</code> and the circadian trio <code>lrm</code> /
-<code>lra</code> / <code>ltacro</code>.</p>
+<code>lec50</code> and the circadian trio <code>lrbase_erfe</code> /
+<code>lamp_erfe</code> / <code>ltacro</code>.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

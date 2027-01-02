@@ -255,7 +255,7 @@ collects them in one place for review.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lkbm</code> (k2G/F)</td>
+<code>lk_central_gallbladder</code> (k2G/F)</td>
 <td>0.023 1/h, FIXED</td>
 <td>Table 1, “k2G/F (1/h)” = 0.023 (FIX)</td>
 </tr>
@@ -267,14 +267,14 @@ collects them in one place for review.</p>
 </tr>
 <tr class="even">
 <td>
-<code>ltgb</code> (FLAG onset)</td>
+<code>lt_ehc</code> (FLAG onset)</td>
 <td>8 h post-dose, FIXED</td>
 <td>Results: “the starting and ending time of hepato-enteral circulation
 was set as 8-10 h”</td>
 </tr>
 <tr class="odd">
 <td>
-<code>ldgb</code> (FLAG duration)</td>
+<code>ldur_ehc</code> (FLAG duration)</td>
 <td>2 h, FIXED</td>
 <td>Results, same sentence (10 h - 8 h)</td>
 </tr>
@@ -707,7 +707,7 @@ trajectory, both respond.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d_ehc</span>  <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="fl">1200</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">48</span>, by <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">d_none</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="fl">1200</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">48</span>, by <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span>,</span>
-<span>                        pars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lkbm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>                        pars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lk_central_gallbladder <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">gb_peak</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">d_ehc</span><span class="op">$</span><span class="va">gallbladder</span><span class="op">[</span><span class="va">d_ehc</span><span class="op">$</span><span class="va">time</span> <span class="op">&lt;=</span> <span class="fl">8</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">gb_after</span> <span class="op">&lt;-</span> <span class="va">d_ehc</span><span class="op">$</span><span class="va">gallbladder</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">d_ehc</span><span class="op">$</span><span class="va">time</span> <span class="op">-</span> <span class="fl">10</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span>
@@ -1188,11 +1188,12 @@ restored exactly, which the steady-state gate above confirms to within
 tail is slightly under-predicted for this reason.</li>
 <li>
 <strong><code>FLAG</code> window bounds encoded as onset plus
-duration.</strong> <code>ltgb</code> = 8 h and <code>ldgb</code> = 2 h
-reproduce the stated 8-10 h window; the 2 h duration is the arithmetic
-difference, not a separately published value. Both are wrapped in
-<code>fixed()</code> because the authors set rather than estimated them
-(Table 1 gives them no estimate, RSE, or bootstrap interval).</li>
+duration.</strong> <code>lt_ehc</code> = 8 h and <code>ldur_ehc</code> =
+2 h reproduce the stated 8-10 h window; the 2 h duration is the
+arithmetic difference, not a separately published value. Both are
+wrapped in <code>fixed()</code> because the authors set rather than
+estimated them (Table 1 gives them no estimate, RSE, or bootstrap
+interval).</li>
 <li>
 <strong>IIV percentages read as CVs of a log-normal.</strong>
 Methods Equation 1 is an exponential IIV model, so the Table 1

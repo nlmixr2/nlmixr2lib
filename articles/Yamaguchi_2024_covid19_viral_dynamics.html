@@ -153,8 +153,8 @@ SARS-CoV-2 <strong>viral load</strong> (viral RNA, log10 copies/mL) and
 <strong>viral titer</strong> (infectious virus, log10 TCID50/mL) at the
 same time. The distinguishing feature is that productively infected
 cells produce only infectious virus <code>virus_inf</code> (Vi), which
-then loses infectivity at rate <code>kia</code> to become non-infectious
-virus <code>virus_noninf</code> (Vni); viral load is
+then loses infectivity at rate <code>kinactivate_virus</code> to become
+non-infectious virus <code>virus_noninf</code> (Vni); viral load is
 <code>log10(Vi + Vni)</code> and viral titer is <code>log10(Vi)</code>.
 The immune effector <code>immune</code> (F), produced by productively
 infected cells, promotes their loss through the power function
@@ -162,12 +162,13 @@ infected cells, promotes their loss through the power function
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Yamaguchi_2024_covid19_viral_dynamics"</span><span class="op">)</span></span></code></pre></div>
 <p>The model is expressed in <strong>days since infection</strong>. Each
-patient’s time from infection to symptom onset <code>tinf</code> (3.04
-days unvaccinated, 3.58 days vaccinated) is estimated and exposed as a
-model variable so simulations can place a symptom-onset reference on the
-trajectory. There is no drug: the data are the placebo arms of the
-ensitrelvir programme, and <code>SARS_VACCINATED</code> is the only
-retained covariate, acting on <code>tinf</code> and on the immune power
+patient’s time from infection to symptom onset
+<code>time_infection_to_symptom_onset</code> (3.04 days unvaccinated,
+3.58 days vaccinated) is estimated and exposed as a model variable so
+simulations can place a symptom-onset reference on the trajectory. There
+is no drug: the data are the placebo arms of the ensitrelvir programme,
+and <code>SARS_VACCINATED</code> is the only retained covariate, acting
+on <code>time_infection_to_symptom_onset</code> and on the immune power
 exponent <code>immpow</code>.</p>
 </div>
 <div class="section level2">
@@ -251,25 +252,26 @@ viral load, 85.8% of viral titer) were excluded from the fit.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>tinf</code> unvaccinated / vaccinated</td>
+<code>time_infection_to_symptom_onset</code> unvaccinated /
+vaccinated</td>
 <td>73 h / 86 h</td>
 <td>Table 2</td>
 </tr>
 <tr class="even">
 <td>
-<code>beta</code> (mL/virion/day)</td>
+<code>kinfect</code> (mL/virion/day)</td>
 <td>1.78e-3</td>
 <td>Table 2</td>
 </tr>
 <tr class="odd">
 <td>
-<code>p</code> (virions/cell/day)</td>
+<code>prod_virus</code> (virions/cell/day)</td>
 <td>2.89e3</td>
 <td>Table 2</td>
 </tr>
 <tr class="even">
 <td>
-<code>delta</code> (1/day)</td>
+<code>kdeath_infected</code> (1/day)</td>
 <td>0.0266</td>
 <td>Table 2</td>
 </tr>
@@ -281,7 +283,7 @@ viral load, 85.8% of viral titer) were excluded from the fit.</p>
 </tr>
 <tr class="even">
 <td>
-<code>kia</code> (1/day)</td>
+<code>kinactivate_virus</code> (1/day)</td>
 <td>9.32e4</td>
 <td>Table 2 (0.0932) x 10^6 per Data S1 MU_7 (see deviations)</td>
 </tr>
@@ -310,8 +312,8 @@ viral load, 85.8% of viral titer) were excluded from the fit.</p>
 <td>Methods</td>
 </tr>
 <tr class="odd">
-<td>IIV CV% on <code>tinf</code>, <code>p</code>,
-<code>immpow</code>
+<td>IIV CV% on <code>time_infection_to_symptom_onset</code>,
+<code>prod_virus</code>, <code>immpow</code>
 </td>
 <td>19.3, 15.9, 9.5</td>
 <td>Table 2</td>
@@ -331,8 +333,8 @@ viral load, 85.8% of viral titer) were excluded from the fit.</p>
 from infection, for a vaccinated and an unvaccinated patient. The
 two-endpoint model is observed on the <code>viral_load</code> endpoint;
 <code>rxSolve()</code> returns every model variable, including
-<code>viral_titer</code>, the six states and <code>tinf</code>, as
-columns.</p>
+<code>viral_titer</code>, the six states and
+<code>time_infection_to_symptom_onset</code>, as columns.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">25</span>, by <span class="op">=</span> <span class="fl">0.02</span><span class="op">)</span>, evid <span class="op">=</span> <span class="fl">0L</span>, dvid <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
 <span><span class="va">solve_typ</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">vac</span><span class="op">)</span> <span class="op">{</span></span>
@@ -342,13 +344,13 @@ columns.</p>
 <span><span class="op">}</span></span>
 <span><span class="va">typ</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="fu">solve_typ</span><span class="op">(</span><span class="fl">0L</span><span class="op">)</span>, <span class="fu">solve_typ</span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>promotion <span class="op">=</span> <span class="fl">1</span> <span class="op">+</span> <span class="va">immune</span><span class="op">^</span><span class="va">immpow</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltinf', 'etalp', 'etalimmpow'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltinf', 'etalp', 'etalimmpow'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltime_infection_to_symptom_onset', 'etalprod_virus', 'etalimmpow'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltime_infection_to_symptom_onset', 'etalprod_virus', 'etalimmpow'</span></span>
 <span></span>
 <span><span class="va">summary_typ</span> <span class="op">&lt;-</span> <span class="va">typ</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">vaccinated</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">summarise</span><span class="op">(</span></span>
-<span>    tinf_days <span class="op">=</span> <span class="va">tinf</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
+<span>    tinf_days <span class="op">=</span> <span class="va">time_infection_to_symptom_onset</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
 <span>    load_peak <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">viral_load</span><span class="op">)</span>,</span>
 <span>    titer_peak <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">viral_titer</span><span class="op">)</span>,</span>
 <span>    Vi_max <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">virus_inf</span><span class="op">)</span>,</span>
@@ -415,7 +417,7 @@ are appropriate.</p>
 <span></span>
 <span><span class="co"># Discussion: the observed and simulated median Vi/Vni ratios were about</span></span>
 <span><span class="co"># 0.000021 and 0.000043; at quasi-steady state the ratio is c/kia.</span></span>
-<span><span class="va">ck</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">mod</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkel_virus"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">mod</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkia"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">ck</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">mod</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkel_virus"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">mod</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkinactivate_virus"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="co"># Vi/Vni ratio matches the paper's simulated ~4.3e-5 and the c/kia identity;</span></span>
 <span>  <span class="co"># had kia been the Table's 0.0932 rather than 0.0932e6 the ratio would be ~42.</span></span>
@@ -518,8 +520,9 @@ about 1.3x).</p>
 </h2>
 <p>Simulate 150 patients per vaccination stratum (the paper used 1000
 per covariate; 150 is ample for the mean and 90% interval and keeps the
-vignette within its time budget). The IIV acts on <code>tinf</code>,
-<code>p</code> and <code>immpow</code>.</p>
+vignette within its time budget). The IIV acts on
+<code>time_infection_to_symptom_onset</code>, <code>prod_virus</code>
+and <code>immpow</code>.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSetSeed.html" class="external-link">rxSetSeed</a></span><span class="op">(</span><span class="fl">20240524</span><span class="op">)</span></span>
 <span><span class="va">n_arm</span> <span class="op">&lt;-</span> <span class="fl">150L</span></span>
@@ -569,14 +572,14 @@ vignette within its time budget). The IIV acts on <code>tinf</code>,
 </h2>
 <ul>
 <li>
-<strong><code>kia</code> is <code>0.0932 x 10^6 = 9.32e4</code>
-/day, not the <code>0.0932</code> printed in Table 2.</strong> The
-NONMEM control stream (Data S1, <code>MU_7 = LOG(THETA(7)*10**6)</code>)
-applies a <code>x 10^6</code> scaling that Table 2 omits for this
-parameter (it keeps the scalings for <code>beta</code>,
-<code>x 10^-3</code>, and <code>p</code>, <code>x 10^4</code>). The
-paper’s own quasi-steady-state identity fixes it: the simulated Vi/Vni
-ratio of about <code>4.3e-5</code> equals
+<strong><code>kinactivate_virus</code> is
+<code>0.0932 x 10^6 = 9.32e4</code> /day, not the <code>0.0932</code>
+printed in Table 2.</strong> The NONMEM control stream (Data S1,
+<code>MU_7 = LOG(THETA(7)*10**6)</code>) applies a <code>x 10^6</code>
+scaling that Table 2 omits for this parameter (it keeps the scalings for
+<code>kinfect</code>, <code>x 10^-3</code>, and <code>prod_virus</code>,
+<code>x 10^4</code>). The paper’s own quasi-steady-state identity fixes
+it: the simulated Vi/Vni ratio of about <code>4.3e-5</code> equals
 <code>c / kia = 3.92 / 9.32e4</code>, whereas the printed
 <code>0.0932</code> would give a ratio of about 42 (Vi larger than Vni),
 contradicting both the figures and the Discussion. The authors’ as-run
@@ -596,19 +599,22 @@ published figures come from it.</li>
 <li>
 <strong>IIV reported as CV% was converted to log-normal
 variance</strong> by <code>omega^2 = log(1 + CV^2)</code>:
-<code>tinf</code> 19.3% -&gt; 0.0366, <code>p</code> 15.9% -&gt; 0.0250,
-<code>immpow</code> 9.5% -&gt; 0.0090 (Table 2 footnote: CV%). The
-control stream’s <code>$OMEGA</code> carries only the 0.1 initial
-variances, not the final estimates.</li>
+<code>time_infection_to_symptom_onset</code> 19.3% -&gt; 0.0366,
+<code>prod_virus</code> 15.9% -&gt; 0.0250, <code>immpow</code> 9.5%
+-&gt; 0.0090 (Table 2 footnote: CV%). The control stream’s
+<code>$OMEGA</code> carries only the 0.1 initial variances, not the
+final estimates.</li>
 <li>
 <strong>Time from infection to symptom onset.</strong> The control
-stream estimates <code>tinf</code> as a model-event time anchored to a
-fixed data clock (<code>tinf = 240 h - MTIME</code>) so that each
-patient’s dynamics start at their own infection time; here the dynamics
-simply start at infection (model time 0) and <code>tinf</code> is
-exposed as a model variable (73 h unvaccinated, 86 h vaccinated) for
-aligning a symptom-onset reference. The reported IIV CV is applied to
-<code>tinf</code> directly.</li>
+stream estimates <code>time_infection_to_symptom_onset</code> as a
+model-event time anchored to a fixed data clock
+(<code>tinf = 240 h - MTIME</code>) so that each patient’s dynamics
+start at their own infection time; here the dynamics simply start at
+infection (model time 0) and
+<code>time_infection_to_symptom_onset</code> is exposed as a model
+variable (73 h unvaccinated, 86 h vaccinated) for aligning a
+symptom-onset reference. The reported IIV CV is applied to
+<code>time_infection_to_symptom_onset</code> directly.</li>
 <li>
 <strong>No dosing / no PKNCA.</strong> The data are the placebo
 cohort; the model has no drug and no concentration-time PK, so NCA is
@@ -621,7 +627,8 @@ model and are omitted.</li>
 <strong>Covariate screen.</strong> Age, body weight, sex, race,
 number of vaccinations, variant and enrolled country were tested and not
 retained (Discussion); only vaccination status was significant, on
-<code>tinf</code> and <code>immpow</code>.</li>
+<code>time_infection_to_symptom_onset</code> and
+<code>immpow</code>.</li>
 <li>
 <strong><code>k = 3</code> /day and <code>dF = 0.4</code> /day are
 fixed</strong> to literature values and <code>T0 = 1.33e5</code>

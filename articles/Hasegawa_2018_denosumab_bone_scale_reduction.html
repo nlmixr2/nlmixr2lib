@@ -264,7 +264,7 @@ same values, and one “month” in this article is 720 h.</p>
 </td>
 </tr>
 <tr class="odd">
-<td><code>ld_oc</code></td>
+<td><code>lkdeath_oc</code></td>
 <td>0.0898 /h</td>
 <td>Table 1, after estimation (5.4% RSE)</td>
 </tr>
@@ -286,7 +286,7 @@ same values, and one “month” in this article is 720 h.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>gam_ob_bmd</code>, <code>gam_oc_bmd</code>
+<code>pow_ob_bmd</code>, <code>pow_oc_bmd</code>
 </td>
 <td>0.0739, 0.0779</td>
 <td>Stream <code>$THETA</code> 19-20 (FIX); not printed in the
@@ -352,15 +352,15 @@ those derivations reproduces the rounded Table 1 entries.</p>
 <code class="sourceCode R"><span><span class="va">ini_val</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">ui</span>, <span class="va">nm</span><span class="op">)</span> <span class="va">ui</span><span class="op">$</span><span class="va">iniDf</span><span class="op">$</span><span class="va">est</span><span class="op">[</span><span class="va">ui</span><span class="op">$</span><span class="va">iniDf</span><span class="op">$</span><span class="va">name</span> <span class="op">==</span> <span class="va">nm</span><span class="op">]</span></span>
 <span><span class="va">q</span> <span class="op">&lt;-</span> <span class="va">uis</span><span class="op">$</span><span class="va">qsp</span></span>
 <span><span class="va">tgf0</span> <span class="op">&lt;-</span> <span class="fu">ini_val</span><span class="op">(</span><span class="va">q</span>, <span class="st">"tgfb_act0"</span><span class="op">)</span></span>
-<span><span class="va">oc0</span> <span class="op">&lt;-</span> <span class="fu">ini_val</span><span class="op">(</span><span class="va">q</span>, <span class="st">"oc0"</span><span class="op">)</span></span>
+<span><span class="va">rbase_oc</span> <span class="op">&lt;-</span> <span class="fu">ini_val</span><span class="op">(</span><span class="va">q</span>, <span class="st">"rbase_oc"</span><span class="op">)</span></span>
 <span><span class="va">pil0</span> <span class="op">&lt;-</span> <span class="fu">ini_val</span><span class="op">(</span><span class="va">q</span>, <span class="st">"rank_rankl0"</span><span class="op">)</span> <span class="op">/</span> <span class="fl">10</span></span>
 <span><span class="va">rho3</span> <span class="op">&lt;-</span> <span class="fu">ini_val</span><span class="op">(</span><span class="va">q</span>, <span class="st">"frho_tgf_rob"</span><span class="op">)</span> <span class="op">*</span> <span class="va">tgf0</span></span>
 <span><span class="va">emax3</span> <span class="op">&lt;-</span> <span class="fu">ini_val</span><span class="op">(</span><span class="va">q</span>, <span class="st">"emax_tgf_rob"</span><span class="op">)</span></span>
 <span><span class="va">rho1</span> <span class="op">&lt;-</span> <span class="fu">ini_val</span><span class="op">(</span><span class="va">q</span>, <span class="st">"frho_tgf_oc"</span><span class="op">)</span> <span class="op">*</span> <span class="va">tgf0</span></span>
 <span><span class="va">emax1</span> <span class="op">&lt;-</span> <span class="fu">ini_val</span><span class="op">(</span><span class="va">q</span>, <span class="st">"emax_tgf_oc"</span><span class="op">)</span></span>
 <span><span class="va">a2</span> <span class="op">&lt;-</span> <span class="fu">ini_val</span><span class="op">(</span><span class="va">q</span>, <span class="st">"a_cmx_oc"</span><span class="op">)</span></span>
-<span><span class="va">rho2</span> <span class="op">&lt;-</span> <span class="fu">ini_val</span><span class="op">(</span><span class="va">q</span>, <span class="st">"rho_cmx_oc"</span><span class="op">)</span></span>
-<span><span class="va">g2</span> <span class="op">&lt;-</span> <span class="fu">ini_val</span><span class="op">(</span><span class="va">q</span>, <span class="st">"gam_cmx_oc"</span><span class="op">)</span></span>
+<span><span class="va">rho2</span> <span class="op">&lt;-</span> <span class="fu">ini_val</span><span class="op">(</span><span class="va">q</span>, <span class="st">"emin_cmx_oc"</span><span class="op">)</span></span>
+<span><span class="va">g2</span> <span class="op">&lt;-</span> <span class="fu">ini_val</span><span class="op">(</span><span class="va">q</span>, <span class="st">"hill_cmx_oc"</span><span class="op">)</span></span>
 <span><span class="va">derived</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  quantity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rho3"</span>, <span class="st">"a3"</span>, <span class="st">"delta3"</span>, <span class="st">"rho1"</span>, <span class="st">"a1"</span>, <span class="st">"delta1"</span>, <span class="st">"delta2"</span>, <span class="st">"k_OC-&gt;TGF"</span><span class="op">)</span>,</span>
 <span>  table1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.202</span>, <span class="fl">4.18</span>, <span class="fl">34.0</span>, <span class="fl">0.200</span>, <span class="fl">2.18</span>, <span class="fl">16.2</span>, <span class="fl">0.000013</span>, <span class="fl">5.66</span><span class="op">)</span>,</span>
@@ -368,7 +368,7 @@ those derivations reproduces the rounded Table 1 entries.</p>
 <span>    <span class="va">rho3</span>, <span class="va">rho3</span> <span class="op">+</span> <span class="va">emax3</span>, <span class="va">emax3</span> <span class="op">*</span> <span class="va">tgf0</span> <span class="op">/</span> <span class="op">(</span><span class="va">tgf0</span> <span class="op">-</span> <span class="va">rho3</span><span class="op">)</span> <span class="op">-</span> <span class="va">tgf0</span>,</span>
 <span>    <span class="va">rho1</span>, <span class="va">rho1</span> <span class="op">+</span> <span class="va">emax1</span>, <span class="va">emax1</span> <span class="op">*</span> <span class="va">tgf0</span> <span class="op">/</span> <span class="op">(</span><span class="va">tgf0</span> <span class="op">-</span> <span class="va">rho1</span><span class="op">)</span> <span class="op">-</span> <span class="va">tgf0</span>,</span>
 <span>    <span class="op">(</span><span class="op">(</span><span class="va">a2</span> <span class="op">-</span> <span class="va">rho2</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="va">pil0</span><span class="op">^</span><span class="va">g2</span> <span class="op">/</span> <span class="op">(</span><span class="va">a2</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">-</span> <span class="va">pil0</span><span class="op">^</span><span class="va">g2</span><span class="op">)</span><span class="op">^</span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">g2</span><span class="op">)</span>,</span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">ini_val</span><span class="op">(</span><span class="va">q</span>, <span class="st">"ld_tgf"</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="va">tgf0</span> <span class="op">/</span> <span class="va">oc0</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">ini_val</span><span class="op">(</span><span class="va">q</span>, <span class="st">"ld_tgf"</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="va">tgf0</span> <span class="op">/</span> <span class="va">rbase_oc</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">derived</span><span class="op">$</span><span class="va">rel_diff_pct</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">derived</span><span class="op">$</span><span class="va">packaged</span> <span class="op">/</span> <span class="va">derived</span><span class="op">$</span><span class="va">table1</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>

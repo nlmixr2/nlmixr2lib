@@ -212,7 +212,7 @@ FRn”</td>
 </tr>
 <tr class="even">
 <td>
-<code>ka_n</code> (1/h)</td>
+<code>ka_nasal</code> (1/h)</td>
 <td align="right">2.93</td>
 <td>Table 3</td>
 </tr>
@@ -346,7 +346,7 @@ FRn”</td>
 </tr>
 <tr class="odd">
 <td>
-<code>omega(ka_n)</code> (CV%)</td>
+<code>omega(ka_nasal)</code> (CV%)</td>
 <td align="right">61.5</td>
 <td>Table 3</td>
 </tr>
@@ -590,8 +590,8 @@ cohort.</p>
 </h2>
 <p>Each (stratum, dose) combination is simulated as a separate
 <code>rxSolve</code> call so the dose-specific effective
-<code>logitfrn</code> can be passed. Results are stacked into a single
-data frame for downstream plotting and NCA.</p>
+<code>logitf_nasal_absorption</code> can be passed. Results are stacked
+into a single data frame for downstream plotting and NCA.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Extract the model's typical-value THETA vector and override only the</span></span>
 <span><span class="co"># logitfrn entry per cohort. Passing a full named numeric vector via</span></span>
@@ -605,7 +605,7 @@ data frame for downstream plotting and NCA.</p>
 <span>  <span class="va">dose_mg</span> <span class="op">&lt;-</span> <span class="va">ev</span><span class="op">$</span><span class="va">dose_mg</span><span class="op">[</span><span class="fl">1L</span><span class="op">]</span></span>
 <span>  <span class="va">FRn_eff</span> <span class="op">&lt;-</span> <span class="fu">effective_FRn</span><span class="op">(</span><span class="va">dose_mg</span><span class="op">)</span></span>
 <span>  <span class="va">params</span>  <span class="op">&lt;-</span> <span class="va">theta_default</span></span>
-<span>  <span class="va">params</span><span class="op">[[</span><span class="st">"logitfrn"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/logit.html" class="external-link">logit</a></span><span class="op">(</span><span class="va">FRn_eff</span><span class="op">)</span></span>
+<span>  <span class="va">params</span><span class="op">[[</span><span class="st">"logitf_nasal_absorption"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/logit.html" class="external-link">logit</a></span><span class="op">(</span><span class="va">FRn_eff</span><span class="op">)</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>    <span class="va">mod</span>, events <span class="op">=</span> <span class="va">ev</span>, params <span class="op">=</span> <span class="va">params</span>,</span>
 <span>    keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"stratum"</span>, <span class="st">"dose_mg"</span>, <span class="st">"RACE_ASIAN"</span>, <span class="st">"RACE_JAPANESE"</span>, <span class="st">"AGE"</span>,</span>
@@ -619,92 +619,92 @@ data frame for downstream plotting and NCA.</p>
 <span>  <span class="va">s_df</span><span class="op">$</span><span class="va">id</span> <span class="op">&lt;-</span> <span class="va">s_df</span><span class="op">$</span><span class="va">cohort_id</span></span>
 <span>  <span class="va">sim_list</span><span class="op">[[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">s_df</span></span>
 <span><span class="op">}</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitfrn', 'etalka_n', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvcn', 'etalcln'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitf_nasal_absorption', 'etalka_nasal', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvc_noresketamine', 'etalcl_noresketamine'</span></span>
 <span><span class="co">#&gt; Warning: bolus doses into compartments with a modeled 'rate()'/'dur()' ignore</span></span>
 <span><span class="co">#&gt; the model value: 'depot2' (dur(), 1 dose); give them 'rate=-1' for the modeled</span></span>
 <span><span class="co">#&gt; rate or 'rate=-2' for the modeled duration, or use 'checkModeledRateDur=FALSE'</span></span>
 <span><span class="co">#&gt; to silence this</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitfrn', 'etalka_n', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvcn', 'etalcln'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitf_nasal_absorption', 'etalka_nasal', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvc_noresketamine', 'etalcl_noresketamine'</span></span>
 <span><span class="co">#&gt; Warning: bolus doses into compartments with a modeled 'rate()'/'dur()' ignore</span></span>
 <span><span class="co">#&gt; the model value: 'depot2' (dur(), 1 dose); give them 'rate=-1' for the modeled</span></span>
 <span><span class="co">#&gt; rate or 'rate=-2' for the modeled duration, or use 'checkModeledRateDur=FALSE'</span></span>
 <span><span class="co">#&gt; to silence this</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitfrn', 'etalka_n', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvcn', 'etalcln'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitf_nasal_absorption', 'etalka_nasal', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvc_noresketamine', 'etalcl_noresketamine'</span></span>
 <span><span class="co">#&gt; Warning: bolus doses into compartments with a modeled 'rate()'/'dur()' ignore</span></span>
 <span><span class="co">#&gt; the model value: 'depot2' (dur(), 1 dose); give them 'rate=-1' for the modeled</span></span>
 <span><span class="co">#&gt; rate or 'rate=-2' for the modeled duration, or use 'checkModeledRateDur=FALSE'</span></span>
 <span><span class="co">#&gt; to silence this</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitfrn', 'etalka_n', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvcn', 'etalcln'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitf_nasal_absorption', 'etalka_nasal', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvc_noresketamine', 'etalcl_noresketamine'</span></span>
 <span><span class="co">#&gt; Warning: bolus doses into compartments with a modeled 'rate()'/'dur()' ignore</span></span>
 <span><span class="co">#&gt; the model value: 'depot2' (dur(), 1 dose); give them 'rate=-1' for the modeled</span></span>
 <span><span class="co">#&gt; rate or 'rate=-2' for the modeled duration, or use 'checkModeledRateDur=FALSE'</span></span>
 <span><span class="co">#&gt; to silence this</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitfrn', 'etalka_n', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvcn', 'etalcln'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitf_nasal_absorption', 'etalka_nasal', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvc_noresketamine', 'etalcl_noresketamine'</span></span>
 <span><span class="co">#&gt; Warning: bolus doses into compartments with a modeled 'rate()'/'dur()' ignore</span></span>
 <span><span class="co">#&gt; the model value: 'depot2' (dur(), 1 dose); give them 'rate=-1' for the modeled</span></span>
 <span><span class="co">#&gt; rate or 'rate=-2' for the modeled duration, or use 'checkModeledRateDur=FALSE'</span></span>
 <span><span class="co">#&gt; to silence this</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitfrn', 'etalka_n', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvcn', 'etalcln'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitf_nasal_absorption', 'etalka_nasal', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvc_noresketamine', 'etalcl_noresketamine'</span></span>
 <span><span class="co">#&gt; Warning: bolus doses into compartments with a modeled 'rate()'/'dur()' ignore</span></span>
 <span><span class="co">#&gt; the model value: 'depot2' (dur(), 1 dose); give them 'rate=-1' for the modeled</span></span>
 <span><span class="co">#&gt; rate or 'rate=-2' for the modeled duration, or use 'checkModeledRateDur=FALSE'</span></span>
 <span><span class="co">#&gt; to silence this</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitfrn', 'etalka_n', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvcn', 'etalcln'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitf_nasal_absorption', 'etalka_nasal', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvc_noresketamine', 'etalcl_noresketamine'</span></span>
 <span><span class="co">#&gt; Warning: bolus doses into compartments with a modeled 'rate()'/'dur()' ignore</span></span>
 <span><span class="co">#&gt; the model value: 'depot2' (dur(), 1 dose); give them 'rate=-1' for the modeled</span></span>
 <span><span class="co">#&gt; rate or 'rate=-2' for the modeled duration, or use 'checkModeledRateDur=FALSE'</span></span>
 <span><span class="co">#&gt; to silence this</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitfrn', 'etalka_n', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvcn', 'etalcln'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitf_nasal_absorption', 'etalka_nasal', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvc_noresketamine', 'etalcl_noresketamine'</span></span>
 <span><span class="co">#&gt; Warning: bolus doses into compartments with a modeled 'rate()'/'dur()' ignore</span></span>
 <span><span class="co">#&gt; the model value: 'depot2' (dur(), 1 dose); give them 'rate=-1' for the modeled</span></span>
 <span><span class="co">#&gt; rate or 'rate=-2' for the modeled duration, or use 'checkModeledRateDur=FALSE'</span></span>
 <span><span class="co">#&gt; to silence this</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitfrn', 'etalka_n', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvcn', 'etalcln'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitf_nasal_absorption', 'etalka_nasal', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvc_noresketamine', 'etalcl_noresketamine'</span></span>
 <span><span class="co">#&gt; Warning: bolus doses into compartments with a modeled 'rate()'/'dur()' ignore</span></span>
 <span><span class="co">#&gt; the model value: 'depot2' (dur(), 1 dose); give them 'rate=-1' for the modeled</span></span>
 <span><span class="co">#&gt; rate or 'rate=-2' for the modeled duration, or use 'checkModeledRateDur=FALSE'</span></span>
 <span><span class="co">#&gt; to silence this</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitfrn', 'etalka_n', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvcn', 'etalcln'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitf_nasal_absorption', 'etalka_nasal', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvc_noresketamine', 'etalcl_noresketamine'</span></span>
 <span><span class="co">#&gt; Warning: bolus doses into compartments with a modeled 'rate()'/'dur()' ignore</span></span>
 <span><span class="co">#&gt; the model value: 'depot2' (dur(), 1 dose); give them 'rate=-1' for the modeled</span></span>
 <span><span class="co">#&gt; rate or 'rate=-2' for the modeled duration, or use 'checkModeledRateDur=FALSE'</span></span>
 <span><span class="co">#&gt; to silence this</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitfrn', 'etalka_n', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvcn', 'etalcln'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitf_nasal_absorption', 'etalka_nasal', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvc_noresketamine', 'etalcl_noresketamine'</span></span>
 <span><span class="co">#&gt; Warning: bolus doses into compartments with a modeled 'rate()'/'dur()' ignore</span></span>
 <span><span class="co">#&gt; the model value: 'depot2' (dur(), 1 dose); give them 'rate=-1' for the modeled</span></span>
 <span><span class="co">#&gt; rate or 'rate=-2' for the modeled duration, or use 'checkModeledRateDur=FALSE'</span></span>
 <span><span class="co">#&gt; to silence this</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitfrn', 'etalka_n', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvcn', 'etalcln'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitf_nasal_absorption', 'etalka_nasal', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvc_noresketamine', 'etalcl_noresketamine'</span></span>
 <span><span class="co">#&gt; Warning: bolus doses into compartments with a modeled 'rate()'/'dur()' ignore</span></span>
 <span><span class="co">#&gt; the model value: 'depot2' (dur(), 1 dose); give them 'rate=-1' for the modeled</span></span>
 <span><span class="co">#&gt; rate or 'rate=-2' for the modeled duration, or use 'checkModeledRateDur=FALSE'</span></span>
 <span><span class="co">#&gt; to silence this</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitfrn', 'etalka_n', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvcn', 'etalcln'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitf_nasal_absorption', 'etalka_nasal', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvc_noresketamine', 'etalcl_noresketamine'</span></span>
 <span><span class="co">#&gt; Warning: bolus doses into compartments with a modeled 'rate()'/'dur()' ignore</span></span>
 <span><span class="co">#&gt; the model value: 'depot2' (dur(), 1 dose); give them 'rate=-1' for the modeled</span></span>
 <span><span class="co">#&gt; rate or 'rate=-2' for the modeled duration, or use 'checkModeledRateDur=FALSE'</span></span>
 <span><span class="co">#&gt; to silence this</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitfrn', 'etalka_n', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvcn', 'etalcln'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitf_nasal_absorption', 'etalka_nasal', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvc_noresketamine', 'etalcl_noresketamine'</span></span>
 <span><span class="co">#&gt; Warning: bolus doses into compartments with a modeled 'rate()'/'dur()' ignore</span></span>
 <span><span class="co">#&gt; the model value: 'depot2' (dur(), 1 dose); give them 'rate=-1' for the modeled</span></span>
 <span><span class="co">#&gt; rate or 'rate=-2' for the modeled duration, or use 'checkModeledRateDur=FALSE'</span></span>
 <span><span class="co">#&gt; to silence this</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitfrn', 'etalka_n', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvcn', 'etalcln'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitf_nasal_absorption', 'etalka_nasal', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvc_noresketamine', 'etalcl_noresketamine'</span></span>
 <span><span class="co">#&gt; Warning: bolus doses into compartments with a modeled 'rate()'/'dur()' ignore</span></span>
 <span><span class="co">#&gt; the model value: 'depot2' (dur(), 1 dose); give them 'rate=-1' for the modeled</span></span>
 <span><span class="co">#&gt; rate or 'rate=-2' for the modeled duration, or use 'checkModeledRateDur=FALSE'</span></span>
 <span><span class="co">#&gt; to silence this</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitfrn', 'etalka_n', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvcn', 'etalcln'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitf_nasal_absorption', 'etalka_nasal', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvc_noresketamine', 'etalcl_noresketamine'</span></span>
 <span><span class="co">#&gt; Warning: bolus doses into compartments with a modeled 'rate()'/'dur()' ignore</span></span>
 <span><span class="co">#&gt; the model value: 'depot2' (dur(), 1 dose); give them 'rate=-1' for the modeled</span></span>
 <span><span class="co">#&gt; rate or 'rate=-2' for the modeled duration, or use 'checkModeledRateDur=FALSE'</span></span>
 <span><span class="co">#&gt; to silence this</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitfrn', 'etalka_n', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvcn', 'etalcln'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitf_nasal_absorption', 'etalka_nasal', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvc_noresketamine', 'etalcl_noresketamine'</span></span>
 <span><span class="co">#&gt; Warning: bolus doses into compartments with a modeled 'rate()'/'dur()' ignore</span></span>
 <span><span class="co">#&gt; the model value: 'depot2' (dur(), 1 dose); give them 'rate=-1' for the modeled</span></span>
 <span><span class="co">#&gt; rate or 'rate=-2' for the modeled duration, or use 'checkModeledRateDur=FALSE'</span></span>
 <span><span class="co">#&gt; to silence this</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitfrn', 'etalka_n', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvcn', 'etalcln'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitf_nasal_absorption', 'etalka_nasal', 'etalka_sw', 'etalka_oral', 'etalvc', 'etalvp', 'etalq_liver', 'etalv_hepatoportal', 'etalkel', 'etalkmet', 'etalvc_noresketamine', 'etalcl_noresketamine'</span></span>
 <span><span class="co">#&gt; Warning: bolus doses into compartments with a modeled 'rate()'/'dur()' ignore</span></span>
 <span><span class="co">#&gt; the model value: 'depot2' (dur(), 1 dose); give them 'rate=-1' for the modeled</span></span>
 <span><span class="co">#&gt; rate or 'rate=-2' for the modeled duration, or use 'checkModeledRateDur=FALSE'</span></span>
@@ -1609,7 +1609,8 @@ schematic. The three depots are:</p>
 <ul>
 <li>
 <code>depot</code> – nasal cavity (intranasal dose;
-<code>F = FRn</code>; first-order <code>ka_n</code> into central).</li>
+<code>F = FRn</code>; first-order <code>ka_nasal</code> into
+central).</li>
 <li>
 <code>depot2</code> – oral depot loaded by the swallowed portion of
 an intranasal dose (<code>F = (1-FRn)*Fgut</code>; zero-order over

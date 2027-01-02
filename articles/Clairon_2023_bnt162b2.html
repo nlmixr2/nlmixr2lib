@@ -166,44 +166,54 @@ changes with the number of injections received.</p>
 <span><span class="co">#&gt;  ── rxode2-based free-form 3-cmt ODE model ────────────────────────────────────── </span></span>
 <span><span class="co">#&gt;  ── Initalization: ──  </span></span>
 <span><span class="co">#&gt; Fixed Effects ($theta): </span></span>
-<span><span class="co">#&gt;                   k_ag                   ke_s                 lkab_s </span></span>
-<span><span class="co">#&gt;             2.71828183             0.01356856             3.08355100 </span></span>
-<span><span class="co">#&gt;                 lke_ab               lfc_mem2               lfc_mem3 </span></span>
-<span><span class="co">#&gt;            -2.50104168             1.92443601             2.91137494 </span></span>
-<span><span class="co">#&gt;                  lneut           lfneut_alpha            lfneut_beta </span></span>
-<span><span class="co">#&gt;            -1.22614877             0.27502287            -2.05241417 </span></span>
-<span><span class="co">#&gt;           lfneut_delta             lfneut_ba1             lfneut_ba2 </span></span>
-<span><span class="co">#&gt;            -1.09249133            -4.97606161            -4.27095558 </span></span>
-<span><span class="co">#&gt;             lfneut_ba5           lfneut_dose2           lfneut_dose3 </span></span>
-<span><span class="co">#&gt;            -4.11139582             2.08895863             2.90011766 </span></span>
-<span><span class="co">#&gt;           lgneut_alpha            lgneut_beta           lgneut_delta </span></span>
-<span><span class="co">#&gt;             1.75452431             0.83184591            -0.02048050 </span></span>
-<span><span class="co">#&gt;             lgneut_ba1             lgneut_ba2             lgneut_ba5 </span></span>
-<span><span class="co">#&gt;             2.52439983             1.63498767             0.51294144 </span></span>
-<span><span class="co">#&gt;         addSd_log10_ab addSd_log10_ed50_d614g addSd_log10_ed50_alpha </span></span>
-<span><span class="co">#&gt;             0.24028871             0.46862011             0.58322645 </span></span>
-<span><span class="co">#&gt;  addSd_log10_ed50_beta addSd_log10_ed50_delta   addSd_log10_ed50_ba1 </span></span>
-<span><span class="co">#&gt;             0.45904763             0.42085534             0.41993425 </span></span>
-<span><span class="co">#&gt;   addSd_log10_ed50_ba2   addSd_log10_ed50_ba5 </span></span>
-<span><span class="co">#&gt;             0.43622895             0.32299237 </span></span>
+<span><span class="co">#&gt;              kdeg_antigen        kdeath_plasma_cell                    lkab_s </span></span>
+<span><span class="co">#&gt;                2.71828183                0.01356856                3.08355100 </span></span>
+<span><span class="co">#&gt;                    lke_ab                  lfc_mem2                  lfc_mem3 </span></span>
+<span><span class="co">#&gt;               -2.50104168                1.92443601                2.91137494 </span></span>
+<span><span class="co">#&gt; lratio_neutralization_igg              lfneut_alpha               lfneut_beta </span></span>
+<span><span class="co">#&gt;               -1.22614877                0.27502287               -2.05241417 </span></span>
+<span><span class="co">#&gt;              lfneut_delta                lfneut_ba1                lfneut_ba2 </span></span>
+<span><span class="co">#&gt;               -1.09249133               -4.97606161               -4.27095558 </span></span>
+<span><span class="co">#&gt;                lfneut_ba5              lfneut_dose2              lfneut_dose3 </span></span>
+<span><span class="co">#&gt;               -4.11139582                2.08895863                2.90011766 </span></span>
+<span><span class="co">#&gt;              lgneut_alpha               lgneut_beta              lgneut_delta </span></span>
+<span><span class="co">#&gt;                1.75452431                0.83184591               -0.02048050 </span></span>
+<span><span class="co">#&gt;                lgneut_ba1                lgneut_ba2                lgneut_ba5 </span></span>
+<span><span class="co">#&gt;                2.52439983                1.63498767                0.51294144 </span></span>
+<span><span class="co">#&gt;            addSd_log10_ab    addSd_log10_ed50_d614g    addSd_log10_ed50_alpha </span></span>
+<span><span class="co">#&gt;                0.24028871                0.46862011                0.58322645 </span></span>
+<span><span class="co">#&gt;     addSd_log10_ed50_beta    addSd_log10_ed50_delta      addSd_log10_ed50_ba1 </span></span>
+<span><span class="co">#&gt;                0.45904763                0.42085534                0.41993425 </span></span>
+<span><span class="co">#&gt;      addSd_log10_ed50_ba2      addSd_log10_ed50_ba5 </span></span>
+<span><span class="co">#&gt;                0.43622895                0.32299237 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Omega ($omega): </span></span>
-<span><span class="co">#&gt;             etalkab_s etalfc_mem2 etalneut etalke_ab</span></span>
-<span><span class="co">#&gt; etalkab_s    0.217917    0.000000 0.000000     0e+00</span></span>
-<span><span class="co">#&gt; etalfc_mem2  0.000000    0.769167 0.000000     0e+00</span></span>
-<span><span class="co">#&gt; etalneut     0.000000    0.000000 0.556245     0e+00</span></span>
-<span><span class="co">#&gt; etalke_ab    0.000000    0.000000 0.000000     4e-04</span></span>
+<span><span class="co">#&gt;                              etalkab_s etalfc_mem2 etalratio_neutralization_igg</span></span>
+<span><span class="co">#&gt; etalkab_s                     0.217917    0.000000                     0.000000</span></span>
+<span><span class="co">#&gt; etalfc_mem2                   0.000000    0.769167                     0.000000</span></span>
+<span><span class="co">#&gt; etalratio_neutralization_igg  0.000000    0.000000                     0.556245</span></span>
+<span><span class="co">#&gt; etalke_ab                     0.000000    0.000000                     0.000000</span></span>
+<span><span class="co">#&gt;                              etalke_ab</span></span>
+<span><span class="co">#&gt; etalkab_s                        0e+00</span></span>
+<span><span class="co">#&gt; etalfc_mem2                      0e+00</span></span>
+<span><span class="co">#&gt; etalratio_neutralization_igg     0e+00</span></span>
+<span><span class="co">#&gt; etalke_ab                        4e-04</span></span>
 <span><span class="co">#&gt; attr(,"lotriLabels")</span></span>
 <span><span class="co">#&gt; [1] "populationParameters.txt omega_log_theta_muS_M = 0.4668 (SD); Table 2 random effect 'vartheta' = 0.5 [0.3; 0.7]"</span></span>
 <span><span class="co">#&gt; [2] "populationParameters.txt omega_log_fc_muS_M2 = 0.8770 (SD); Table 2 random effect 'fM2' = 0.9 [0.8; 1.0]"       </span></span>
 <span><span class="co">#&gt; [3] "populationParameters.txt omega_log_gamma_D614G = 0.7458 (SD); Table 2 random effect 'gamma' = 0.7 [0.5; 0.9]"   </span></span>
 <span><span class="co">#&gt; [4] "populationParameters.txt omega_log_delta_Ab = 0.02 (SD), not estimated; not listed in Table 2"                  </span></span>
 <span><span class="co">#&gt; attr(,"lotriFix")</span></span>
-<span><span class="co">#&gt;             etalkab_s etalfc_mem2 etalneut etalke_ab</span></span>
-<span><span class="co">#&gt; etalkab_s       FALSE       FALSE    FALSE     FALSE</span></span>
-<span><span class="co">#&gt; etalfc_mem2     FALSE       FALSE    FALSE     FALSE</span></span>
-<span><span class="co">#&gt; etalneut        FALSE       FALSE    FALSE     FALSE</span></span>
-<span><span class="co">#&gt; etalke_ab       FALSE       FALSE    FALSE      TRUE</span></span>
+<span><span class="co">#&gt;                              etalkab_s etalfc_mem2 etalratio_neutralization_igg</span></span>
+<span><span class="co">#&gt; etalkab_s                        FALSE       FALSE                        FALSE</span></span>
+<span><span class="co">#&gt; etalfc_mem2                      FALSE       FALSE                        FALSE</span></span>
+<span><span class="co">#&gt; etalratio_neutralization_igg     FALSE       FALSE                        FALSE</span></span>
+<span><span class="co">#&gt; etalke_ab                        FALSE       FALSE                        FALSE</span></span>
+<span><span class="co">#&gt;                              etalke_ab</span></span>
+<span><span class="co">#&gt; etalkab_s                        FALSE</span></span>
+<span><span class="co">#&gt; etalfc_mem2                      FALSE</span></span>
+<span><span class="co">#&gt; etalratio_neutralization_igg     FALSE</span></span>
+<span><span class="co">#&gt; etalke_ab                         TRUE</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; States ($state or $stateDf): </span></span>
 <span><span class="co">#&gt;   Compartment Number Compartment Name</span></span>
@@ -232,11 +242,11 @@ changes with the number of injections received.</p>
 <span><span class="co">#&gt;   * If dvids are outside this range, all dvids are re-numered sequentially, ie 1,7, 10 becomes 1,2,3 etc</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  ── μ-referencing ($muRefTable): ──  </span></span>
-<span><span class="co">#&gt;      theta         eta level</span></span>
-<span><span class="co">#&gt; 1   lkab_s   etalkab_s    id</span></span>
-<span><span class="co">#&gt; 2   lke_ab   etalke_ab    id</span></span>
-<span><span class="co">#&gt; 3 lfc_mem2 etalfc_mem2    id</span></span>
-<span><span class="co">#&gt; 4    lneut    etalneut    id</span></span>
+<span><span class="co">#&gt;                       theta                          eta level</span></span>
+<span><span class="co">#&gt; 1                    lkab_s                    etalkab_s    id</span></span>
+<span><span class="co">#&gt; 2                    lke_ab                    etalke_ab    id</span></span>
+<span><span class="co">#&gt; 3                  lfc_mem2                  etalfc_mem2    id</span></span>
+<span><span class="co">#&gt; 4 lratio_neutralization_igg etalratio_neutralization_igg    id</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  ── Model (Normalized Syntax): ── </span></span>
 <span><span class="co">#&gt; function() {</span></span>
@@ -251,12 +261,11 @@ changes with the number of injections received.</p>
 <span><span class="co">#&gt;     dosing &lt;- "antigen"</span></span>
 <span><span class="co">#&gt;     paper_specific_compartments &lt;- c("antigen", "plasma_cell", </span></span>
 <span><span class="co">#&gt;         "antibody")</span></span>
-<span><span class="co">#&gt;     paper_specific_parameters &lt;- c("k_ag", "ke_s", "lfc_mem2", </span></span>
-<span><span class="co">#&gt;         "lfc_mem3", "lfneut_alpha", "lfneut_ba1", "lfneut_ba2", </span></span>
-<span><span class="co">#&gt;         "lfneut_ba5", "lfneut_beta", "lfneut_delta", "lfneut_dose2", </span></span>
-<span><span class="co">#&gt;         "lfneut_dose3", "lgneut_alpha", "lgneut_ba1", "lgneut_ba2", </span></span>
-<span><span class="co">#&gt;         "lgneut_ba5", "lgneut_beta", "lgneut_delta", "lkab_s", </span></span>
-<span><span class="co">#&gt;         "lke_ab", "lneut")</span></span>
+<span><span class="co">#&gt;     paper_specific_parameters &lt;- c("lfc_mem2", "lfc_mem3", "lfneut_alpha", </span></span>
+<span><span class="co">#&gt;         "lfneut_ba1", "lfneut_ba2", "lfneut_ba5", "lfneut_beta", </span></span>
+<span><span class="co">#&gt;         "lfneut_delta", "lfneut_dose2", "lfneut_dose3", "lgneut_alpha", </span></span>
+<span><span class="co">#&gt;         "lgneut_ba1", "lgneut_ba2", "lgneut_ba5", "lgneut_beta", </span></span>
+<span><span class="co">#&gt;         "lgneut_delta", "lkab_s", "lke_ab", "lratio_neutralization_igg")</span></span>
 <span><span class="co">#&gt;     population &lt;- list(species = "human", n_subjects = 26L, n_studies = 1L, </span></span>
 <span><span class="co">#&gt;         age_range = "33-95 years", age_median = "59 years", sex_female_pct = 46, </span></span>
 <span><span class="co">#&gt;         disease_state = "SARS-CoV-2-naive adults vaccinated with Bnt162b2 (immunocompromised subjects excluded); data after a positive PCR were discarded", </span></span>
@@ -268,9 +277,9 @@ changes with the number of injections received.</p>
 <span><span class="co">#&gt;         concentration = "BAU/mL (anti-S IgG); ED50 neutralization titer (dilution) for the variant outputs")</span></span>
 <span><span class="co">#&gt;     vignette &lt;- "Clairon_2023_bnt162b2"</span></span>
 <span><span class="co">#&gt;     ini({</span></span>
-<span><span class="co">#&gt;         k_ag &lt;- fix(2.71828182845905)</span></span>
+<span><span class="co">#&gt;         kdeg_antigen &lt;- fix(2.71828182845905)</span></span>
 <span><span class="co">#&gt;         label("Decline rate of the vaccine-induced antigen, deltaV (1/day)")</span></span>
-<span><span class="co">#&gt;         ke_s &lt;- fix(0.0135685590122009)</span></span>
+<span><span class="co">#&gt;         kdeath_plasma_cell &lt;- fix(0.0135685590122009)</span></span>
 <span><span class="co">#&gt;         label("Death rate of antibody-secreting cells, deltaS (1/day)")</span></span>
 <span><span class="co">#&gt;         lkab_s &lt;- 3.08355099666466</span></span>
 <span><span class="co">#&gt;         label("Initial acceleration of anti-S IgG production, vartheta; BAU/mL per day^2, BAU being an arbitrary assay unit (1/day^2)")</span></span>
@@ -280,7 +289,7 @@ changes with the number of injections received.</p>
 <span><span class="co">#&gt;         label("Fold change of the memory-compartment equilibrium after the second injection, fM2 (unitless)")</span></span>
 <span><span class="co">#&gt;         lfc_mem3 &lt;- 2.91137493975486</span></span>
 <span><span class="co">#&gt;         label("Fold change of the memory-compartment equilibrium after the third injection, fM3 (unitless)")</span></span>
-<span><span class="co">#&gt;         lneut &lt;- -1.22614877467533</span></span>
+<span><span class="co">#&gt;         lratio_neutralization_igg &lt;- -1.22614877467533</span></span>
 <span><span class="co">#&gt;         label("Neutralization per unit IgG after the first injection against D614G, gamma; ED50 titer per BAU/mL (unitless)")</span></span>
 <span><span class="co">#&gt;         lfneut_alpha &lt;- 0.27502286926339</span></span>
 <span><span class="co">#&gt;         label("Neutralization fold change for Alpha vs D614G, f_Alpha (unitless)")</span></span>
@@ -330,7 +339,7 @@ changes with the number of injections received.</p>
 <span><span class="co">#&gt;         label("populationParameters.txt omega_log_theta_muS_M = 0.4668 (SD); Table 2 random effect 'vartheta' = 0.5 [0.3; 0.7]")</span></span>
 <span><span class="co">#&gt;         etalfc_mem2 ~ 0.769167</span></span>
 <span><span class="co">#&gt;         label("populationParameters.txt omega_log_fc_muS_M2 = 0.8770 (SD); Table 2 random effect 'fM2' = 0.9 [0.8; 1.0]")</span></span>
-<span><span class="co">#&gt;         etalneut ~ 0.556245</span></span>
+<span><span class="co">#&gt;         etalratio_neutralization_igg ~ 0.556245</span></span>
 <span><span class="co">#&gt;         label("populationParameters.txt omega_log_gamma_D614G = 0.7458 (SD); Table 2 random effect 'gamma' = 0.7 [0.5; 0.9]")</span></span>
 <span><span class="co">#&gt;         etalke_ab ~ fix(4e-04)</span></span>
 <span><span class="co">#&gt;         label("populationParameters.txt omega_log_delta_Ab = 0.02 (SD), not estimated; not listed in Table 2")</span></span>
@@ -340,34 +349,40 @@ changes with the number of injections received.</p>
 <span><span class="co">#&gt;         ke_ab &lt;- exp(lke_ab + etalke_ab)</span></span>
 <span><span class="co">#&gt;         fc_mem2 &lt;- exp(lfc_mem2 + etalfc_mem2)</span></span>
 <span><span class="co">#&gt;         fc_mem3 &lt;- exp(lfc_mem3)</span></span>
-<span><span class="co">#&gt;         neut &lt;- exp(lneut + etalneut)</span></span>
+<span><span class="co">#&gt;         ratio_neutralization_igg &lt;- exp(lratio_neutralization_igg + </span></span>
+<span><span class="co">#&gt;             etalratio_neutralization_igg)</span></span>
 <span><span class="co">#&gt;         ninj &lt;- dosenum()</span></span>
 <span><span class="co">#&gt;         inj2 &lt;- (ninj == 2)</span></span>
 <span><span class="co">#&gt;         inj3 &lt;- (ninj &gt;= 3)</span></span>
 <span><span class="co">#&gt;         inj1 &lt;- 1 - inj2 - inj3</span></span>
 <span><span class="co">#&gt;         fc_mem &lt;- inj1 + fc_mem2 * inj2 + fc_mem3 * inj3</span></span>
-<span><span class="co">#&gt;         d/dt(antigen) &lt;- -k_ag * antigen</span></span>
-<span><span class="co">#&gt;         d/dt(plasma_cell) &lt;- fc_mem * antigen - ke_s * plasma_cell</span></span>
+<span><span class="co">#&gt;         d/dt(antigen) &lt;- -kdeg_antigen * antigen</span></span>
+<span><span class="co">#&gt;         d/dt(plasma_cell) &lt;- fc_mem * antigen - kdeath_plasma_cell * </span></span>
+<span><span class="co">#&gt;             plasma_cell</span></span>
 <span><span class="co">#&gt;         d/dt(antibody) &lt;- kab_s * plasma_cell - ke_ab * antibody</span></span>
 <span><span class="co">#&gt;         antibody(0) &lt;- 0.1</span></span>
 <span><span class="co">#&gt;         fneut_dose2 &lt;- exp(lfneut_dose2)</span></span>
 <span><span class="co">#&gt;         fneut_dose3 &lt;- exp(lfneut_dose3)</span></span>
-<span><span class="co">#&gt;         ed50_d614g &lt;- neut * (inj1 + fneut_dose2 * inj2 + fneut_dose3 * </span></span>
-<span><span class="co">#&gt;             inj3) * antibody</span></span>
-<span><span class="co">#&gt;         ed50_alpha &lt;- neut * exp(lfneut_alpha) * (inj1 + fneut_dose2 * </span></span>
-<span><span class="co">#&gt;             inj2 + fneut_dose3 * exp(lgneut_alpha) * inj3) * </span></span>
-<span><span class="co">#&gt;             antibody</span></span>
-<span><span class="co">#&gt;         ed50_beta &lt;- neut * exp(lfneut_beta) * (inj1 + fneut_dose2 * </span></span>
-<span><span class="co">#&gt;             inj2 + fneut_dose3 * exp(lgneut_beta) * inj3) * antibody</span></span>
-<span><span class="co">#&gt;         ed50_delta &lt;- neut * exp(lfneut_delta) * (inj1 + fneut_dose2 * </span></span>
-<span><span class="co">#&gt;             inj2 + fneut_dose3 * exp(lgneut_delta) * inj3) * </span></span>
-<span><span class="co">#&gt;             antibody</span></span>
-<span><span class="co">#&gt;         ed50_ba1 &lt;- neut * exp(lfneut_ba1) * (inj1 + fneut_dose2 * </span></span>
-<span><span class="co">#&gt;             inj2 + fneut_dose3 * exp(lgneut_ba1) * inj3) * antibody</span></span>
-<span><span class="co">#&gt;         ed50_ba2 &lt;- neut * exp(lfneut_ba2) * (inj1 + fneut_dose2 * </span></span>
-<span><span class="co">#&gt;             inj2 + fneut_dose3 * exp(lgneut_ba2) * inj3) * antibody</span></span>
-<span><span class="co">#&gt;         ed50_ba5 &lt;- neut * exp(lfneut_ba5) * (inj1 + fneut_dose2 * </span></span>
-<span><span class="co">#&gt;             inj2 + fneut_dose3 * exp(lgneut_ba5) * inj3) * antibody</span></span>
+<span><span class="co">#&gt;         ed50_d614g &lt;- ratio_neutralization_igg * (inj1 + fneut_dose2 * </span></span>
+<span><span class="co">#&gt;             inj2 + fneut_dose3 * inj3) * antibody</span></span>
+<span><span class="co">#&gt;         ed50_alpha &lt;- ratio_neutralization_igg * exp(lfneut_alpha) * </span></span>
+<span><span class="co">#&gt;             (inj1 + fneut_dose2 * inj2 + fneut_dose3 * exp(lgneut_alpha) * </span></span>
+<span><span class="co">#&gt;                 inj3) * antibody</span></span>
+<span><span class="co">#&gt;         ed50_beta &lt;- ratio_neutralization_igg * exp(lfneut_beta) * </span></span>
+<span><span class="co">#&gt;             (inj1 + fneut_dose2 * inj2 + fneut_dose3 * exp(lgneut_beta) * </span></span>
+<span><span class="co">#&gt;                 inj3) * antibody</span></span>
+<span><span class="co">#&gt;         ed50_delta &lt;- ratio_neutralization_igg * exp(lfneut_delta) * </span></span>
+<span><span class="co">#&gt;             (inj1 + fneut_dose2 * inj2 + fneut_dose3 * exp(lgneut_delta) * </span></span>
+<span><span class="co">#&gt;                 inj3) * antibody</span></span>
+<span><span class="co">#&gt;         ed50_ba1 &lt;- ratio_neutralization_igg * exp(lfneut_ba1) * </span></span>
+<span><span class="co">#&gt;             (inj1 + fneut_dose2 * inj2 + fneut_dose3 * exp(lgneut_ba1) * </span></span>
+<span><span class="co">#&gt;                 inj3) * antibody</span></span>
+<span><span class="co">#&gt;         ed50_ba2 &lt;- ratio_neutralization_igg * exp(lfneut_ba2) * </span></span>
+<span><span class="co">#&gt;             (inj1 + fneut_dose2 * inj2 + fneut_dose3 * exp(lgneut_ba2) * </span></span>
+<span><span class="co">#&gt;                 inj3) * antibody</span></span>
+<span><span class="co">#&gt;         ed50_ba5 &lt;- ratio_neutralization_igg * exp(lfneut_ba5) * </span></span>
+<span><span class="co">#&gt;             (inj1 + fneut_dose2 * inj2 + fneut_dose3 * exp(lgneut_ba5) * </span></span>
+<span><span class="co">#&gt;                 inj3) * antibody</span></span>
 <span><span class="co">#&gt;         log10_ab &lt;- log10(antibody)</span></span>
 <span><span class="co">#&gt;         log10_ed50_d614g &lt;- log10(ed50_d614g)</span></span>
 <span><span class="co">#&gt;         log10_ed50_alpha &lt;- log10(ed50_alpha)</span></span>
@@ -403,8 +418,8 @@ covariates.</p>
 <h2 id="model-structure">Model structure<a class="anchor" aria-label="anchor" href="#model-structure"></a>
 </h2>
 <p>After each injection the vaccine-induced antigen <code>antigen</code>
-(rescaled so one injection gives 1) decays at <code>k_ag</code> and
-drives the rescaled antibody-secreting cell compartment
+(rescaled so one injection gives 1) decays at <code>kdeg_antigen</code>
+and drives the rescaled antibody-secreting cell compartment
 <code>plasma_cell</code> with a memory fold change of 1,
 <code>fM2</code> or <code>fM3</code> for the first, second and third
 injection. Secreting cells produce anti-S IgG (<code>antibody</code>,
@@ -461,14 +476,14 @@ event table needs only one <code>amt = 1</code> dose into
 </tr>
 <tr class="odd">
 <td>
-<code>k_ag</code> (deltaV)</td>
+<code>kdeg_antigen</code> (deltaV)</td>
 <td>Monolix <code>log_delta_Vac_pop = 1</code> FIXED; Table 2 2.7
 (fixed)</td>
 <td>e = 2.718 /day</td>
 </tr>
 <tr class="even">
 <td>
-<code>ke_s</code> (deltaS)</td>
+<code>kdeath_plasma_cell</code> (deltaS)</td>
 <td>Monolix <code>log_delta_S_pop = -4.3</code> FIXED; text half-life 51
 days</td>
 <td>0.01357 /day</td>
@@ -494,7 +509,7 @@ days</td>
 </tr>
 <tr class="even">
 <td>
-<code>lneut</code> (gamma)</td>
+<code>lratio_neutralization_igg</code> (gamma)</td>
 <td>populationParameters.txt; Table 2 0.3</td>
 <td>0.293</td>
 </tr>
@@ -589,7 +604,7 @@ the paper reports for the mean parameter values.</p>
 <code class="sourceCode R"><span><span class="va">table2_mod</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span></span>
 <span>    lkab_s <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">24.5</span><span class="op">)</span>, lke_ab <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.08</span><span class="op">)</span>, lfc_mem2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">7.1</span><span class="op">)</span>,</span>
-<span>    lfc_mem3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">18.5</span><span class="op">)</span>, lneut <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.3</span><span class="op">)</span>, lfneut_alpha <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.3</span><span class="op">)</span>,</span>
+<span>    lfc_mem3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">18.5</span><span class="op">)</span>, lratio_neutralization_igg <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.3</span><span class="op">)</span>, lfneut_alpha <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.3</span><span class="op">)</span>,</span>
 <span>    lfneut_beta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.2</span><span class="op">)</span>, lfneut_delta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.3</span><span class="op">)</span>, lfneut_ba1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.005</span><span class="op">)</span>,</span>
 <span>    lfneut_ba2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.013</span><span class="op">)</span>, lfneut_ba5 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.016</span><span class="op">)</span>, lfneut_dose2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">8.2</span><span class="op">)</span>,</span>
 <span>    lfneut_dose3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">18.8</span><span class="op">)</span>, lgneut_alpha <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">5.8</span><span class="op">)</span>, lgneut_beta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2.3</span><span class="op">)</span>,</span>
@@ -600,7 +615,7 @@ the paper reports for the mean parameter values.</p>
 <span><span class="co">#&gt; ℹ change initial estimate of `lke_ab` to `-2.52572864430826`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lfc_mem2` to `1.96009478404727`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lfc_mem3` to `2.91777073208428`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lneut` to `-1.20397280432594`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lratio_neutralization_igg` to `-1.20397280432594`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lfneut_alpha` to `0.262364264467491`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lfneut_beta` to `-1.6094379124341`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lfneut_delta` to `-1.20397280432594`</span></span>
@@ -620,9 +635,9 @@ the paper reports for the mean parameter values.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span>, <span class="fu">make_events</span><span class="op">(</span><span class="fl">1L</span>, <span class="va">doses</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">typ_dep</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">mod</span>, <span class="va">dose_times</span><span class="op">$</span><span class="va">three</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkab_s', 'etalfc_mem2', 'etalneut', 'etalke_ab'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkab_s', 'etalfc_mem2', 'etalratio_neutralization_igg', 'etalke_ab'</span></span>
 <span><span class="va">typ_t2</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">table2_mod</span>, <span class="va">dose_times</span><span class="op">$</span><span class="va">three</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkab_s', 'etalfc_mem2', 'etalneut', 'etalke_ab'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkab_s', 'etalfc_mem2', 'etalratio_neutralization_igg', 'etalke_ab'</span></span>
 <span></span>
 <span><span class="co"># Durations reported for the mean parameters (Abstract; Results 'Long-term</span></span>
 <span><span class="co"># predictions'): ED50 undetectable is ED50 &lt; 30 (the plotting scripts' LOD).</span></span>
@@ -1000,9 +1015,9 @@ weighted mean 88 days).</p>
 <span><span class="va">t2_w</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">81</span> <span class="op">*</span> <span class="fl">97</span> <span class="op">+</span> <span class="fl">56</span> <span class="op">*</span> <span class="fl">76</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">81</span> <span class="op">+</span> <span class="fl">56</span><span class="op">)</span></span>
 <span><span class="va">t3_w</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">81</span> <span class="op">*</span> <span class="fl">210</span> <span class="op">+</span> <span class="fl">56</span> <span class="op">*</span> <span class="fl">169</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">81</span> <span class="op">+</span> <span class="fl">56</span><span class="op">)</span></span>
 <span><span class="va">pre</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">mod</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">t2_hcw</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkab_s', 'etalfc_mem2', 'etalneut', 'etalke_ab'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkab_s', 'etalfc_mem2', 'etalratio_neutralization_igg', 'etalke_ab'</span></span>
 <span><span class="va">post</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">mod</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">t2_w</span>, <span class="va">t3_w</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkab_s', 'etalfc_mem2', 'etalneut', 'etalke_ab'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkab_s', 'etalfc_mem2', 'etalratio_neutralization_igg', 'etalke_ab'</span></span>
 <span><span class="va">at</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">d</span>, <span class="va">t</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/approxfun.html" class="external-link">approx</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">time</span>, <span class="va">d</span><span class="op">$</span><span class="va">antibody</span>, xout <span class="op">=</span> <span class="va">t</span><span class="op">)</span><span class="op">$</span><span class="va">y</span><span class="op">)</span></span>
 <span><span class="va">appd</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  timepoint <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>

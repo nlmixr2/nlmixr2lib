@@ -295,23 +295,23 @@ with dose in mg and concentrations in ng/mL</td>
 </td>
 </tr>
 <tr class="even">
-<td><code>lra_&lt;form&gt;</code></td>
+<td><code>lrate_weibull_&lt;form&gt;</code></td>
 <td>ra = 1/td: slow 1/0.186, medium 1/0.159, fast 1/0.17 1/h</td>
 <td>Control stream <code>TD</code>; Table S2 td 0.19 / 0.16 / 0.17
 h</td>
 </tr>
 <tr class="odd">
-<td><code>lgam1_&lt;form&gt;</code></td>
+<td><code>lshape_weibull_&lt;form&gt;</code></td>
 <td>ss: 1.7 / 6.55 / 1.79</td>
 <td>Control stream <code>SS</code>; Table S2</td>
 </tr>
 <tr class="even">
-<td><code>lra2_&lt;form&gt;</code></td>
+<td><code>lrate_weibull_extended_&lt;form&gt;</code></td>
 <td>ra2 = 1/td1: 1/9.91, 1/7.55, 1/5.42 1/h</td>
 <td>Control stream <code>TD1</code>; Table S2</td>
 </tr>
 <tr class="odd">
-<td><code>lgam2_&lt;form&gt;</code></td>
+<td><code>lshape_weibull_extended_&lt;form&gt;</code></td>
 <td>ss1: 3.59 / 2.63 / 1.75</td>
 <td>Control stream <code>SS1</code>; Table S2</td>
 </tr>
@@ -483,10 +483,10 @@ h.</p>
 <span><span class="va">weibull_set</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">form</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">sfx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/chartr.html" class="external-link">tolower</a></span><span class="op">(</span><span class="va">form</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>    ra <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ini_ivivc</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"lra_"</span>, <span class="va">sfx</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>    gam1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ini_ivivc</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"lgam1_"</span>, <span class="va">sfx</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>    ra2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ini_ivivc</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"lra2_"</span>, <span class="va">sfx</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>    gam2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ini_ivivc</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"lgam2_"</span>, <span class="va">sfx</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>    ra <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ini_ivivc</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"lrate_weibull_"</span>, <span class="va">sfx</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>    gam1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ini_ivivc</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"lshape_weibull_"</span>, <span class="va">sfx</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>    ra2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ini_ivivc</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"lrate_weibull_extended_"</span>, <span class="va">sfx</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>    gam2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ini_ivivc</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"lshape_weibull_extended_"</span>, <span class="va">sfx</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>    frel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="va">ini_ivivc</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"logitfrel_"</span>, <span class="va">sfx</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span>

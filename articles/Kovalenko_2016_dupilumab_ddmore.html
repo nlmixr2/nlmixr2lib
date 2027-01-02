@@ -272,7 +272,7 @@ in <code>.ctl</code> re-stored on log scale)</td>
 </tr>
 <tr class="even">
 <td>
-<code>k23</code> (central-&gt;peripheral, linear scale per
+<code>k12</code> (central-&gt;peripheral, linear scale per
 <code>.ctl</code>)</td>
 <td>
 <code>0.0475</code> 1/d</td>
@@ -280,7 +280,7 @@ in <code>.ctl</code> re-stored on log scale)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>k32</code> (peripheral-&gt;central, linear scale per
+<code>k21</code> (peripheral-&gt;central, linear scale per
 <code>.ctl</code>)</td>
 <td>
 <code>0.105</code> 1/d</td>
@@ -670,7 +670,7 @@ zero.</strong> The <code>.ctl</code> writes
 <code>K32 = MU_7 + ETA(7)</code> on the linear scale. ETA(5)-ETA(7) are
 FIXED at 0 in the bundle, so the linear-MU form has no IIV behaviour. We
 store <code>lfdepot</code> on the log scale (nlmixr2lib convention) and
-<code>k23</code>, <code>k32</code> on the linear scale (the
+<code>k12</code>, <code>k21</code> on the linear scale (the
 per-rate-constant values are small and the convention checker does not
 flag them). The typical-value predictions are identical.</li>
 <li>

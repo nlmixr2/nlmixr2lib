@@ -339,9 +339,10 @@ y-axes (cumulative mass per cm^2)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lkin</code>, <code>lkdiff</code>, <code>lkconv</code>,
-<code>lkout</code> (paper <code>kin</code>, <code>kd</code>,
-<code>kc</code>, <code>kout</code>)</td>
+<code>lkin</code>, <code>lkdiff_skin</code>,
+<code>lk_convection_skin</code>, <code>lkout</code> (paper
+<code>kin</code>, <code>kd</code>, <code>kc</code>,
+<code>kout</code>)</td>
 <td>S1 Table, one row per model</td>
 </tr>
 <tr class="even">
@@ -365,8 +366,8 @@ initial-condition estimates</td>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>    model <span class="op">=</span> <span class="va">nm</span>,</span>
 <span>    kin <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkin"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>    kd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkdiff"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>    kc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkconv"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>    kd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkdiff_skin"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>    kc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lk_convection_skin"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>    kout <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkout"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
@@ -1053,9 +1054,9 @@ numerical choice, so no convergence check applies.</li>
 <li>
 <strong>Parameter names.</strong> The paper’s <code>kd</code>
 (diffusion) and <code>kc</code> (convection) are stored as
-<code>kdiff</code> and <code>kconv</code>, because <code>kd</code> is
-the library’s name for a dissociation rate constant. <code>kin</code>
-and <code>kout</code> keep their names.</li>
+<code>kdiff_skin</code> and <code>k_convection_skin</code>, because
+<code>kd</code> is the library’s name for a dissociation rate constant.
+<code>kin</code> and <code>kout</code> keep their names.</li>
 <li>
 <strong>No variability or residual error.</strong> The authors
 fitted each mean curve by minimising a relative 2-norm (Eq 7) and report

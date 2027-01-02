@@ -208,13 +208,13 @@ the ITT treatment-group model).</p>
 <td>Table 4 footnote equation</td>
 </tr>
 <tr class="odd">
-<td>Liver: <code>llam_haz</code>
+<td>Liver: <code>lhaz_rate</code>
 </td>
 <td>log(0.000994) 1/day</td>
 <td>Table 4, final model</td>
 </tr>
 <tr class="even">
-<td>Liver: <code>lgam_haz</code>
+<td>Liver: <code>lhaz_shape</code>
 </td>
 <td>log(0.371)</td>
 <td>Table 4, final model</td>
@@ -242,31 +242,31 @@ group</td>
 <td>Additional file 1 Table S7 equation</td>
 </tr>
 <tr class="odd">
-<td>Diarrhea: <code>llam_haz_placebo</code>
+<td>Diarrhea: <code>lhaz_rate_placebo</code>
 </td>
 <td>log(0.0125) 1/day</td>
 <td>Table S7, ITT model</td>
 </tr>
 <tr class="even">
-<td>Diarrhea: <code>llam_haz_dose50</code>
+<td>Diarrhea: <code>lhaz_rate_dose50</code>
 </td>
 <td>log(0.0136) 1/day</td>
 <td>Table S7, ITT model</td>
 </tr>
 <tr class="odd">
-<td>Diarrhea: <code>llam_haz_dose100</code>
+<td>Diarrhea: <code>lhaz_rate_dose100</code>
 </td>
 <td>log(0.0288) 1/day</td>
 <td>Table S7, ITT model</td>
 </tr>
 <tr class="even">
-<td>Diarrhea: <code>llam_haz_dose150</code>
+<td>Diarrhea: <code>lhaz_rate_dose150</code>
 </td>
 <td>log(0.0609) 1/day</td>
 <td>Table S7, ITT model</td>
 </tr>
 <tr class="odd">
-<td>Diarrhea: <code>lgam_haz</code>
+<td>Diarrhea: <code>lhaz_shape</code>
 </td>
 <td>log(0.478)</td>
 <td>Table S7, ITT model</td>
@@ -349,14 +349,14 @@ estimates with the sensitivity-analysis estimates.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod_liver_sens</span> <span class="op">&lt;-</span> <span class="va">mod_liver</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span></span>
-<span>    llam_haz <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.000733</span><span class="op">)</span>,</span>
-<span>    lgam_haz <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.382</span><span class="op">)</span>,</span>
+<span>    lhaz_rate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.000733</span><span class="op">)</span>,</span>
+<span>    lhaz_shape <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.382</span><span class="op">)</span>,</span>
 <span>    slope <span class="op">=</span> <span class="fl">0.640</span>,</span>
 <span>    cov_sexf_slope <span class="op">=</span> <span class="fl">0.741</span>,</span>
 <span>    cov_study_inbuild_slope <span class="op">=</span> <span class="fl">0</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `llam_haz` to `-7.21836485607762`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lgam_haz` to `-0.962334670375562`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lhaz_rate` to `-7.21836485607762`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lhaz_shape` to `-0.962334670375562`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `slope` to `0.64`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `cov_sexf_slope` to `0.741`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `cov_study_inbuild_slope` to `0`</span></span>
@@ -678,17 +678,17 @@ the packaged file through <code>ini()</code>:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod_diarrhea_actual</span> <span class="op">&lt;-</span> <span class="va">mod_diarrhea</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span></span>
-<span>    llam_haz_placebo <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0117</span><span class="op">)</span>,</span>
-<span>    llam_haz_dose50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0125</span><span class="op">)</span>,</span>
-<span>    llam_haz_dose100 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0282</span><span class="op">)</span>,</span>
-<span>    llam_haz_dose150 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0603</span><span class="op">)</span>,</span>
-<span>    lgam_haz <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.490</span><span class="op">)</span></span>
+<span>    lhaz_rate_placebo <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0117</span><span class="op">)</span>,</span>
+<span>    lhaz_rate_dose50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0125</span><span class="op">)</span>,</span>
+<span>    lhaz_rate_dose100 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0282</span><span class="op">)</span>,</span>
+<span>    lhaz_rate_dose150 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0603</span><span class="op">)</span>,</span>
+<span>    lhaz_shape <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.490</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `llam_haz_placebo` to `-4.44816643717843`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `llam_haz_dose50` to `-4.38202663467388`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `llam_haz_dose100` to `-3.56843330103807`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `llam_haz_dose150` to `-2.808423175249`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lgam_haz` to `-0.713349887877465`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lhaz_rate_placebo` to `-4.44816643717843`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lhaz_rate_dose50` to `-4.38202663467388`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lhaz_rate_dose100` to `-3.56843330103807`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lhaz_rate_dose150` to `-2.808423175249`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lhaz_shape` to `-0.713349887877465`</span></span>
 <span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_diarrhea_actual</span>, <span class="va">dgrid</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="fl">365</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">transmute</span><span class="op">(</span>DOSE_NINTEDANIB_MG <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">50</span>, <span class="fl">100</span>, <span class="fl">150</span><span class="op">)</span>,</span>

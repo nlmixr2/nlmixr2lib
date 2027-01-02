@@ -220,13 +220,15 @@ studies:</p>
 <strong>Metformin 1,500 mg single oral dose</strong> – plasma and
 whole-blood concentrations and urinary excretion, Tucker et al. 1981 (Br
 J Clin Pharmacol 12:235-246). This is the data set that determined
-<code>ka</code>, <code>ktrans</code> and <code>RMATE/dif</code>.</li>
+<code>ka</code>, <code>k_transit1_intestine1</code> and
+<code>RMATE/dif</code>.</li>
 <li>
 <strong>Metformin 250 mg single oral dose, with and without 400 mg
 cimetidine</strong> – the six-subject crossover of Somogyi et al. 1987
 (Br J Clin Pharmacol 23:545-551), which supplies both the control arm
-used to re-fit <code>ktrans</code> and <code>RMATE/dif</code> at 250 mg
-and the observed interaction ratios.</li>
+used to re-fit <code>k_transit1_intestine1</code> and
+<code>RMATE/dif</code> at 250 mg and the observed interaction
+ratios.</li>
 <li>
 <strong>Cimetidine 400 mg single oral dose</strong> – Grahnen et
 al. 1979 (Eur J Clin Pharmacol 16:335-340).</li>
@@ -285,7 +287,7 @@ physiology.</p>
 <td>Methods eq. 6</td>
 </tr>
 <tr class="odd">
-<td><code>CL_int,sec = PS_r,inf * beta_kidney</code></td>
+<td><code>CL_int,sec = PS_r,inf * f_elimination_kidney</code></td>
 <td>–</td>
 <td>Methods eqs. 7-14</td>
 </tr>
@@ -298,13 +300,13 @@ physiology.</p>
 </tr>
 <tr class="odd">
 <td>Hepatic hybrid-to-elementary conversion</td>
-<td><code>PS_h,act = CL_int,all / (beta_liver (1 + R_dif))</code></td>
+<td><code>PS_h,act = CL_int,all / (f_elimination_liver (1 + R_dif))</code></td>
 <td>Supplemental Text eqs. 1-5; Suppl. S2 “Other equations”</td>
 </tr>
 <tr class="even">
 <td>Hepatic <code>CL_int,met</code>
 </td>
-<td><code>CL_int,all / ((1 - beta_liver)(1 + R_dif)) * R_dif / gamma_h</code></td>
+<td><code>CL_int,all / ((1 - f_elimination_liver)(1 + R_dif)) * R_dif / gamma_h</code></td>
 <td>Erratum eq. 1 – the form the authors ran; see Published erratum</td>
 </tr>
 <tr class="odd">
@@ -320,7 +322,7 @@ physiology.</p>
 <td>Table 1 (both dose panels)</td>
 </tr>
 <tr class="odd">
-<td>Metformin <code>ktrans</code>
+<td>Metformin <code>k_transit1_intestine1</code>
 </td>
 <td>2.4 /h (1,500 mg); 0.61 /h (250 mg)</td>
 <td>Table 1</td>
@@ -340,7 +342,7 @@ mg)</td>
 </tr>
 <tr class="even">
 <td>Metformin <code>CL_int,all</code>, <code>R_dif</code>,
-<code>beta_liver</code>
+<code>f_elimination_liver</code>
 </td>
 <td>10.7 L/h, 0.186, 0.5</td>
 <td>Table S1</td>
@@ -384,7 +386,7 @@ mg)</td>
 <td>Fitted in vivo <code>Ki</code> for MATEs</td>
 <td>1.71 / 1.34 / 0.64 / 0.23 umol/L</td>
 <td>Table 3 (pre-erratum; the erratum’s recalculated range is 0.25-1.2
-umol/L, not printed per <code>beta_kidney</code>)</td>
+umol/L, not printed per <code>f_elimination_kidney</code>)</td>
 </tr>
 </tbody>
 </table>
@@ -448,8 +450,9 @@ but shows up here immediately.</p>
 <h2 id="derived-parameter-check">Derived-parameter check<a class="anchor" aria-label="anchor" href="#derived-parameter-check"></a>
 </h2>
 <p>The paper’s Discussion prints the elementary renal parameters it
-back-solves from <code>beta_kidney</code> and <code>RMATE/dif</code> for
-the 1,500 mg fit at <code>beta_kidney</code> = 0.1. Those are a direct,
+back-solves from <code>f_elimination_kidney</code> and
+<code>RMATE/dif</code> for the 1,500 mg fit at
+<code>f_elimination_kidney</code> = 0.1. Those are a direct,
 deterministic check on the hybrid-to-elementary conversion before any
 ODE is integrated: they involve no data, no integration and no fitting,
 so they either reproduce or the transcription is wrong.</p>
@@ -584,12 +587,12 @@ parameter.</p>
 <div class="section level3">
 <h3 id="figure-2e-h-250-mg-single-oral-dose">Figure 2e-h: 250 mg single oral dose<a class="anchor" aria-label="anchor" href="#figure-2e-h-250-mg-single-oral-dose"></a>
 </h3>
-<p>The 250 mg absorption parameters differ (<code>ktrans</code> 0.61 /h,
-<code>FaFg</code> 0.84), and <code>RMATE/dif</code> was re-fitted at
-183. Overriding them on the shipped model is how a user switches dose
-level.</p>
+<p>The 250 mg absorption parameters differ
+(<code>k_transit1_intestine1</code> 0.61 /h, <code>FaFg</code> 0.84),
+and <code>RMATE/dif</code> was re-fitted at 183. Overriding them on the
+shipped model is how a user switches dose level.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">pars250</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lktrans <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.61</span><span class="op">)</span>, fafg <span class="op">=</span> <span class="fl">0.84</span>, lr_mate_dif <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">183</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">pars250</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lk_transit1_intestine1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.61</span><span class="op">)</span>, fafg <span class="op">=</span> <span class="fl">0.84</span>, lr_mate_dif <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">183</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">s250</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="va">met</span>,</span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span>amt <span class="op">=</span> <span class="fl">250</span> <span class="op">*</span> <span class="fl">1000</span>, cmt <span class="op">=</span> <span class="st">"transit1"</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">12</span>, by <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -946,13 +949,13 @@ state.</p>
 <h3 id="figure-3-metformin-with-and-without-cimetidine">Figure 3: metformin with and without cimetidine<a class="anchor" aria-label="anchor" href="#figure-3-metformin-with-and-without-cimetidine"></a>
 </h3>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ddi_solve</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">cim_dose</span>, <span class="va">beta_kidney</span>, <span class="va">r_mate_dif</span>, <span class="va">ki_mate_um</span><span class="op">)</span> <span class="op">{</span></span>
+<code class="sourceCode R"><span><span class="va">ddi_solve</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">cim_dose</span>, <span class="va">f_elimination_kidney</span>, <span class="va">r_mate_dif</span>, <span class="va">ki_mate_um</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span>amt <span class="op">=</span> <span class="fl">250</span> <span class="op">*</span> <span class="fl">1000</span>, cmt <span class="op">=</span> <span class="st">"transit1_met"</span><span class="op">)</span></span>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="va">cim_dose</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="va">ev</span>, amt <span class="op">=</span> <span class="va">cim_dose</span> <span class="op">*</span> <span class="fl">1000</span>, cmt <span class="op">=</span> <span class="st">"intestine_cim"</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>    <span class="va">ddi</span>, <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="va">ev</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">12</span>, by <span class="op">=</span> <span class="fl">0.02</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>      beta_kidney_met <span class="op">=</span> <span class="va">beta_kidney</span>,</span>
+<span>      f_elimination_kidney_met <span class="op">=</span> <span class="va">f_elimination_kidney</span>,</span>
 <span>      lr_mate_dif_met <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">r_mate_dif</span><span class="op">)</span>,</span>
 <span>      ki_mate_um <span class="op">=</span> <span class="va">ki_mate_um</span></span>
 <span>    <span class="op">)</span>,</span>
@@ -995,14 +998,14 @@ property that makes the ratios below meaningful.</p>
 <div class="section level3">
 <h3 id="table-2-in-vitro-ki-values-across-beta_kidney">Table 2: in vitro Ki values across beta_kidney<a class="anchor" aria-label="anchor" href="#table-2-in-vitro-ki-values-across-beta_kidney"></a>
 </h3>
-<p><code>beta_kidney</code> is the fraction of drug entering the
-proximal tubule cell that leaves to the urine rather than refluxing to
-blood; it could not be estimated from the metformin data, so the authors
-carried four fixed values and refitted <code>RMATE/dif</code> at
+<p><code>f_elimination_kidney</code> is the fraction of drug entering
+the proximal tubule cell that leaves to the urine rather than refluxing
+to blood; it could not be estimated from the metformin data, so the
+authors carried four fixed values and refitted <code>RMATE/dif</code> at
 each.</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">beta_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  beta_kidney <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.3</span>, <span class="fl">0.5</span>, <span class="fl">0.8</span><span class="op">)</span>,</span>
+<span>  f_elimination_kidney <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.3</span>, <span class="fl">0.5</span>, <span class="fl">0.8</span><span class="op">)</span>,</span>
 <span>  r_mate_dif <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">183</span>, <span class="fl">261</span>, <span class="fl">402</span>, <span class="fl">1143</span><span class="op">)</span>,</span>
 <span>  ki_invivo <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.71</span>, <span class="fl">1.34</span>, <span class="fl">0.64</span>, <span class="fl">0.23</span><span class="op">)</span>,</span>
 <span>  paper_auc_invitro <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.23</span>, <span class="fl">1.19</span>, <span class="fl">1.14</span>, <span class="fl">1.07</span><span class="op">)</span>,</span>
@@ -1021,11 +1024,11 @@ each.</p>
 <span>    clr <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">b</span><span class="op">[</span><span class="st">"clr"</span><span class="op">]</span> <span class="op">/</span> <span class="va">a</span><span class="op">[</span><span class="st">"clr"</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
-<span><span class="va">invitro</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mapply.html" class="external-link">mapply</a></span><span class="op">(</span><span class="va">ratios</span>, <span class="va">beta_grid</span><span class="op">$</span><span class="va">beta_kidney</span>, <span class="va">beta_grid</span><span class="op">$</span><span class="va">r_mate_dif</span>, <span class="fl">3.93</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">invivo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mapply.html" class="external-link">mapply</a></span><span class="op">(</span><span class="va">ratios</span>, <span class="va">beta_grid</span><span class="op">$</span><span class="va">beta_kidney</span>, <span class="va">beta_grid</span><span class="op">$</span><span class="va">r_mate_dif</span>, <span class="va">beta_grid</span><span class="op">$</span><span class="va">ki_invivo</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">invitro</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mapply.html" class="external-link">mapply</a></span><span class="op">(</span><span class="va">ratios</span>, <span class="va">beta_grid</span><span class="op">$</span><span class="va">f_elimination_kidney</span>, <span class="va">beta_grid</span><span class="op">$</span><span class="va">r_mate_dif</span>, <span class="fl">3.93</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">invivo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mapply.html" class="external-link">mapply</a></span><span class="op">(</span><span class="va">ratios</span>, <span class="va">beta_grid</span><span class="op">$</span><span class="va">f_elimination_kidney</span>, <span class="va">beta_grid</span><span class="op">$</span><span class="va">r_mate_dif</span>, <span class="va">beta_grid</span><span class="op">$</span><span class="va">ki_invivo</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">tab2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  beta_kidney <span class="op">=</span> <span class="va">beta_grid</span><span class="op">$</span><span class="va">beta_kidney</span>,</span>
+<span>  f_elimination_kidney <span class="op">=</span> <span class="va">beta_grid</span><span class="op">$</span><span class="va">f_elimination_kidney</span>,</span>
 <span>  AUC_paper <span class="op">=</span> <span class="va">beta_grid</span><span class="op">$</span><span class="va">paper_auc_invitro</span>, AUC_model <span class="op">=</span> <span class="va">invitro</span><span class="op">[</span>, <span class="st">"auc"</span><span class="op">]</span>,</span>
 <span>  Cmax_paper <span class="op">=</span> <span class="va">beta_grid</span><span class="op">$</span><span class="va">paper_cmax_invitro</span>, Cmax_model <span class="op">=</span> <span class="va">invitro</span><span class="op">[</span>, <span class="st">"cmax"</span><span class="op">]</span>,</span>
 <span>  CLr_paper <span class="op">=</span> <span class="va">beta_grid</span><span class="op">$</span><span class="va">paper_clr_invitro</span>, CLr_model <span class="op">=</span> <span class="va">invitro</span><span class="op">[</span>, <span class="st">"clr"</span><span class="op">]</span></span>
@@ -1038,16 +1041,16 @@ each.</p>
 <caption>Table 2: fold changes using the in vitro Ki (MATEs 3.93
 umol/L). Observed: AUC 1.47, Cmax 1.72, CLr 0.72.</caption>
 <colgroup>
-<col width="16%">
+<col width="25%">
+<col width="12%">
+<col width="12%">
 <col width="13%">
 <col width="13%">
-<col width="14%">
-<col width="14%">
-<col width="13%">
-<col width="13%">
+<col width="12%">
+<col width="12%">
 </colgroup>
 <thead><tr class="header">
-<th align="right">beta_kidney</th>
+<th align="right">f_elimination_kidney</th>
 <th align="right">AUC_paper</th>
 <th align="right">AUC_model</th>
 <th align="right">Cmax_paper</th>
@@ -1096,7 +1099,7 @@ umol/L). Observed: AUC 1.47, Cmax 1.72, CLr 0.72.</caption>
 </table>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tab3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  beta_kidney <span class="op">=</span> <span class="va">beta_grid</span><span class="op">$</span><span class="va">beta_kidney</span>,</span>
+<span>  f_elimination_kidney <span class="op">=</span> <span class="va">beta_grid</span><span class="op">$</span><span class="va">f_elimination_kidney</span>,</span>
 <span>  Ki_MATE <span class="op">=</span> <span class="va">beta_grid</span><span class="op">$</span><span class="va">ki_invivo</span>,</span>
 <span>  AUC_paper <span class="op">=</span> <span class="va">beta_grid</span><span class="op">$</span><span class="va">paper_auc_invivo</span>, AUC_model <span class="op">=</span> <span class="va">invivo</span><span class="op">[</span>, <span class="st">"auc"</span><span class="op">]</span>,</span>
 <span>  Cmax_paper <span class="op">=</span> <span class="va">beta_grid</span><span class="op">$</span><span class="va">paper_cmax_invivo</span>, Cmax_model <span class="op">=</span> <span class="va">invivo</span><span class="op">[</span>, <span class="st">"cmax"</span><span class="op">]</span>,</span>
@@ -1106,21 +1109,21 @@ umol/L). Observed: AUC 1.47, Cmax 1.72, CLr 0.72.</caption>
 <span>  <span class="va">tab3</span>, digits <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>  caption <span class="op">=</span> <span class="st">"Table 3: fold changes using the fitted in vivo Ki for MATEs. Observed: AUC 1.47, Cmax 1.72, CLr 0.72."</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<table class="table">
+<table style="width:100%;" class="table">
 <caption>Table 3: fold changes using the fitted in vivo Ki for MATEs.
 Observed: AUC 1.47, Cmax 1.72, CLr 0.72.</caption>
 <colgroup>
-<col width="14%">
-<col width="9%">
+<col width="23%">
+<col width="8%">
+<col width="10%">
+<col width="10%">
 <col width="12%">
 <col width="12%">
-<col width="13%">
-<col width="13%">
-<col width="12%">
-<col width="12%">
+<col width="10%">
+<col width="10%">
 </colgroup>
 <thead><tr class="header">
-<th align="right">beta_kidney</th>
+<th align="right">f_elimination_kidney</th>
 <th align="right">Ki_MATE</th>
 <th align="right">AUC_paper</th>
 <th align="right">AUC_model</th>
@@ -1174,12 +1177,13 @@ Observed: AUC 1.47, Cmax 1.72, CLr 0.72.</caption>
 </table>
 <p>Both tables reproduce the paper’s qualitative structure exactly. With
 the in vitro Ki the predicted interaction weakens monotonically as
-<code>beta_kidney</code> rises, because a larger
-<code>beta_kidney</code> means the luminal MATE step is less
+<code>f_elimination_kidney</code> rises, because a larger
+<code>f_elimination_kidney</code> means the luminal MATE step is less
 rate-determining and inhibiting it matters less. With the
-per-<code>beta_kidney</code> fitted in vivo Ki the ratios become almost
-<code>beta_kidney</code>-invariant, which is the paper’s point that the
-clinical data cannot distinguish the four values.</p>
+per-<code>f_elimination_kidney</code> fitted in vivo Ki the ratios
+become almost <code>f_elimination_kidney</code>-invariant, which is the
+paper’s point that the clinical data cannot distinguish the four
+values.</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Deterministic model: no cohort, no sampling. The bounds are transcription</span></span>
 <span><span class="co"># tolerance, not sampling noise. They are set just above the largest deviation</span></span>
@@ -1335,33 +1339,34 @@ equations in Supplementary Material S2.</li>
 </blockquote>
 <p><strong>The liver equation.</strong> The software computed the
 hepatic intrinsic metabolic clearance with erratum eq. 1,</p>
-<p><code>CL_int,met = CL_h,int,all / ((1 - beta_liver) (1 + R_dif)) * R_dif / gamma</code>,</p>
+<p><code>CL_int,met = CL_h,int,all / ((1 - f_elimination_liver) (1 + R_dif)) * R_dif / gamma</code>,</p>
 <p>where the correct form, erratum eq. 2, is</p>
-<p><code>CL_int,met = CL_h,int,all / ((1 - beta_liver) (1 + R_dif)) * (R_dif / gamma + exp(N) / R_OCT1,inf/eff)</code>.</p>
+<p><code>CL_int,met = CL_h,int,all / ((1 - f_elimination_liver) (1 + R_dif)) * (R_dif / gamma + exp(N) / R_OCT1,inf/eff)</code>.</p>
 <p>Eq. 1 leaves out the OCT1-mediated efflux from the hepatocyte. The
 erratum states that correcting it raised the hepatic share of total
 metformin clearance from 15% to 23%, changed the fitted <code>ka</code>,
-<code>ktrans</code> and <code>RMATE/dif</code>, and moved the fitted in
-vivo MATE <code>Ki</code> range from 0.23-1.7 to 0.25-1.2 umol/L. The
-recalculated <code>ka</code>, <code>ktrans</code> and
-<code>RMATE/dif</code> are <strong>not printed</strong> in the erratum,
-and the open-access article still carries the original Table 1 and Table
-3. The erratum says the DDI conclusion is unchanged: the interaction is
-mediated by MATEs, not OCT2.</p>
+<code>k_transit1_intestine1</code> and <code>RMATE/dif</code>, and moved
+the fitted in vivo MATE <code>Ki</code> range from 0.23-1.7 to 0.25-1.2
+umol/L. The recalculated <code>ka</code>,
+<code>k_transit1_intestine1</code> and <code>RMATE/dif</code> are
+<strong>not printed</strong> in the erratum, and the open-access article
+still carries the original Table 1 and Table 3. The erratum says the DDI
+conclusion is unchanged: the interaction is mediated by MATEs, not
+OCT2.</p>
 <p><strong>What these models ship.</strong> Both metformin-containing
 models keep eq. 1. It is the form the authors actually ran for every
 published number, and so the only form consistent with the Table 1
 parameters, which are the only fitted values available. The chunk below
 shows why swapping in eq. 2 alone would be wrong. Eq. 1 reproduces the
 erratum’s pre-correction 15% hepatic share. Eq. 2 is the form that
-satisfies Table S1’s <code>beta_liver = 0.5</code> exactly, but without
-the refitted absorption and MATE parameters it overshoots the corrected
-23% and no longer reproduces the paper’s simulated 1,500 mg AUC0-24 of
-20.1 mg*h/L.</p>
+satisfies Table S1’s <code>f_elimination_liver = 0.5</code> exactly, but
+without the refitted absorption and MATE parameters it overshoots the
+corrected 23% and no longer reproduces the paper’s simulated 1,500 mg
+AUC0-24 of 20.1 mg*h/L.</p>
 <div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">met_eq2</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/model.html" class="external-link">model</a></span><span class="op">(</span></span>
 <span>  <span class="va">met</span>,</span>
-<span>  <span class="va">cl_met</span> <span class="op">&lt;-</span> <span class="va">clint_all</span> <span class="op">/</span> <span class="op">(</span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">beta_liver</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">rdif</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="va">rdif</span> <span class="op">/</span> <span class="va">gamma_h</span> <span class="op">+</span> <span class="va">enh</span> <span class="op">/</span> <span class="va">r_oct1</span><span class="op">)</span></span>
+<span>  <span class="va">cl_met</span> <span class="op">&lt;-</span> <span class="va">clint_all</span> <span class="op">/</span> <span class="op">(</span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">f_elimination_liver</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">ratio_ps_dif_active</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="va">ratio_ps_dif_active</span> <span class="op">/</span> <span class="va">gamma_h</span> <span class="op">+</span> <span class="va">enh</span> <span class="op">/</span> <span class="va">r_oct1</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">erratum_run</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">mod</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="co"># beta_liver = CLint,met / (total hepatocyte efflux + CLint,met), counting</span></span>
@@ -1442,7 +1447,7 @@ the refitted absorption and MATE parameters it overshoots the corrected
 <span>  <span class="va">erratum_cmp</span><span class="op">[</span><span class="fl">2</span>, <span class="st">"auc0_24"</span><span class="op">]</span> <span class="op">/</span> <span class="fl">20.1</span> <span class="op">-</span> <span class="fl">1</span> <span class="op">&lt;</span> <span class="op">-</span><span class="fl">0.15</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p>Users who want the corrected liver should take eq. 2 together with
-refitted <code>ka</code>, <code>ktrans</code> and
+refitted <code>ka</code>, <code>k_transit1_intestine1</code> and
 <code>RMATE/dif</code>, which would have to come from the authors or
 from a refit to the clinical data in the original references. Neither is
 reproduced here.</p>
@@ -1476,23 +1481,23 @@ verifies them collectively.</p>
 <li>
 <strong>Hepatic metabolic clearance parenthesisation.</strong> The
 supplement prints
-<code>CLmet = CLintall/(1- beta_liver *Rdif/(1+ Rdif)/ gamma_h</code>
+<code>CLmet = CLintall/(1- f_elimination_liver *Rdif/(1+ Rdif)/ gamma_h</code>
 with unbalanced parentheses. Two readings are possible. The one used
 here,
-<code>CL_met = CL_int,all / (1 - beta_liver) * R_dif / ((1 + R_dif) * gamma_h)</code>,
+<code>CL_met = CL_int,all / (1 - f_elimination_liver) * R_dif / ((1 + R_dif) * gamma_h)</code>,
 returns <code>CL_met = 0.751 L/h</code>. The other reading gives
 <code>CL_met = 10.9 L/h</code> and a simulated 1,500 mg AUC0-24 of 13.7
 mg*h/L against the paper’s 20.1, so the paper’s own number excludes it.
 The 2020 erratum settles the reading: it is erratum eq. 1, the equation
 the authors’ software used. This item originally also described that
-reading as exactly self-consistent with <code>beta_liver = 0.5</code>.
-That claim is <strong>withdrawn</strong>. It holds only if the
-hepatocyte’s OCT1-mediated efflux is left out of the efflux clearance.
-With that efflux counted, as the model’s <code>jo1_*</code> terms do,
-eq. 1 implies <code>beta_liver</code> of about 0.17, and the erratum’s
-corrected eq. 2 is the form that gives 0.5. The shipped model keeps eq.
-1 for the reason given in <a href="#published-erratum">Published
-erratum</a>.</li>
+reading as exactly self-consistent with
+<code>f_elimination_liver = 0.5</code>. That claim is
+<strong>withdrawn</strong>. It holds only if the hepatocyte’s
+OCT1-mediated efflux is left out of the efflux clearance. With that
+efflux counted, as the model’s <code>jo1_*</code> terms do, eq. 1
+implies <code>f_elimination_liver</code> of about 0.17, and the
+erratum’s corrected eq. 2 is the form that gives 0.5. The shipped model
+keeps eq. 1 for the reason given in <a href="#published-erratum">Published erratum</a>.</li>
 <li>
 <strong>Central erythrocyte compartment.</strong> The printed
 equation uses <code>Cplasma</code> where the skin and adipose
@@ -1526,7 +1531,7 @@ full <code>CL_int,met</code> to each of the five hepatocyte units while
 every other term in that equation carries a <code>/5</code>. Applying it
 undivided would multiply total hepatic metabolism fivefold, so
 <code>cl_met / 5</code> is used; this is also what makes
-<code>beta_liver</code> come out at the stated 0.5.</li>
+<code>f_elimination_liver</code> come out at the stated 0.5.</li>
 <li>
 <strong>Intermediate tubular flows.</strong> <code>Qu,2</code>
 through <code>Qu,5</code> are not tabulated for metformin. The

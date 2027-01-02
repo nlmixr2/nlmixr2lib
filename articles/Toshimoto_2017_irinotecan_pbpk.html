@@ -600,7 +600,7 @@ is pure integration error and a tight bound is correct.</p>
 <span><span class="co"># flux has to be integrated from the hepatocyte profile. fh is a fixed effect</span></span>
 <span><span class="co"># rather than a computed quantity, so it is read from the model rather than</span></span>
 <span><span class="co"># from the solve output.</span></span>
-<span><span class="va">fhIri</span> <span class="op">&lt;-</span> <span class="va">ui</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"fh"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">fhIri</span> <span class="op">&lt;-</span> <span class="va">ui</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"fu_hepatocyte"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">othersFlux</span> <span class="op">&lt;-</span> <span class="va">fhIri</span> <span class="op">*</span> <span class="fl">0.2</span> <span class="op">*</span> <span class="va">mb</span><span class="op">$</span><span class="va">cl_others_h</span> <span class="op">*</span> <span class="va">WT70</span> <span class="op">*</span></span>
 <span>  <span class="op">(</span><span class="va">mb</span><span class="op">$</span><span class="va">int_liver1</span> <span class="op">+</span> <span class="va">mb</span><span class="op">$</span><span class="va">int_liver2</span> <span class="op">+</span> <span class="va">mb</span><span class="op">$</span><span class="va">int_liver3</span> <span class="op">+</span> <span class="va">mb</span><span class="op">$</span><span class="va">int_liver4</span> <span class="op">+</span> <span class="va">mb</span><span class="op">$</span><span class="va">int_liver5</span><span class="op">)</span></span>
 <span><span class="va">trapz</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">y</span>, <span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">y</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">y</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span></span>
@@ -956,8 +956,8 @@ in genotype, so they are deterministic and admit exact assertions.</p>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>    Genotype <span class="op">=</span> <span class="va">label</span>,</span>
 <span>    `SN-38 C(90 min) (nmol/L)` <span class="op">=</span> <span class="fl">1000</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">Cc_sn38</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">-</span> <span class="fl">1.5</span><span class="op">)</span><span class="op">)</span><span class="op">]</span>,</span>
-<span>    `Unbound plasma SN-38 AUC (nmol*h/L)` <span class="op">=</span> <span class="fl">1000</span> <span class="op">*</span> <span class="va">e</span><span class="op">$</span><span class="va">auc_u_sn38</span>,</span>
-<span>    `Unbound enterocyte SN-38 AUC (nmol*h/L)` <span class="op">=</span> <span class="fl">1000</span> <span class="op">*</span> <span class="va">e</span><span class="op">$</span><span class="va">auc_u_ent_sn38</span></span>
+<span>    `Unbound plasma SN-38 AUC (nmol*h/L)` <span class="op">=</span> <span class="fl">1000</span> <span class="op">*</span> <span class="va">e</span><span class="op">$</span><span class="va">auc_sn38_unbound</span>,</span>
+<span>    `Unbound enterocyte SN-38 AUC (nmol*h/L)` <span class="op">=</span> <span class="fl">1000</span> <span class="op">*</span> <span class="va">e</span><span class="op">$</span><span class="va">auc_ent_sn38_unbound</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
@@ -1138,8 +1138,8 @@ the two loci are drawn together rather than independently.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">id</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
 <span>    c90 <span class="op">=</span> <span class="fl">1000</span> <span class="op">*</span> <span class="va">Cc_sn38</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">time</span> <span class="op">-</span> <span class="fl">1.5</span><span class="op">)</span><span class="op">)</span><span class="op">]</span>,</span>
-<span>    aucPlasma <span class="op">=</span> <span class="fl">1000</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">auc_u_sn38</span><span class="op">)</span>,</span>
-<span>    aucEnt <span class="op">=</span> <span class="fl">1000</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">auc_u_ent_sn38</span><span class="op">)</span>,</span>
+<span>    aucPlasma <span class="op">=</span> <span class="fl">1000</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">auc_sn38_unbound</span><span class="op">)</span>,</span>
+<span>    aucEnt <span class="op">=</span> <span class="fl">1000</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">auc_ent_sn38_unbound</span><span class="op">)</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="va">vpop</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1347,7 +1347,7 @@ Errata.</p>
 <span></span>
 <span><span class="co"># The enterocyte gap is a pure fb/fgut factor, not a shape difference; assert</span></span>
 <span><span class="co"># that reading explicitly so it cannot drift unnoticed.</span></span>
-<span><span class="va">fbOverFgut</span> <span class="op">&lt;-</span> <span class="va">ui</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"fb_sn38"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">ui</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"fgut_sn38"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">fbOverFgut</span> <span class="op">&lt;-</span> <span class="va">ui</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"fu_blood_sn38"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">ui</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"fu_enterocyte_sn38"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">typicalEntRescaled</span> <span class="op">&lt;-</span> <span class="va">geno</span><span class="op">$</span><span class="va">`Unbound enterocyte SN-38 AUC (nmol*h/L)`</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">*</span> <span class="va">fbOverFgut</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">typicalEntRescaled</span> <span class="op">/</span> <span class="fl">53.60</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.10</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -1370,12 +1370,13 @@ and diverges. The sign is negative here.</li>
 <strong>Missing unbound fractions and dispersion weight in the
 formation terms.</strong> The metabolite formation terms
 <code>Xi(t)</code> and <code>Z(t)</code> are printed without the unbound
-fraction (<code>fh</code> in the liver, <code>fgut</code> in the
-enterocyte) and, in the liver, without the one-fifth dispersion weight,
-even though the matching loss term in the parent’s own equation carries
-both. They are restored here, so what leaves the parent is exactly what
-arrives in the metabolite. Without this the formation flux would be too
-large by a factor of 5/fh, roughly 140 for irinotecan.</li>
+fraction (<code>fu_hepatocyte</code> in the liver,
+<code>fu_enterocyte</code> in the enterocyte) and, in the liver, without
+the one-fifth dispersion weight, even though the matching loss term in
+the parent’s own equation carries both. They are restored here, so what
+leaves the parent is exactly what arrives in the metabolite. Without
+this the formation flux would be too large by a factor of 5/fh, roughly
+140 for irinotecan.</li>
 <li>
 <strong>CLmet,h for NPC.</strong> The Supplementary Text lists
 <code>CLmet,h = 0</code> for “SN-38G, NPC, and APC”, yet the same
@@ -1430,7 +1431,7 @@ nM*h - the same few percent by which the plasma threshold agrees.</p>
 <p>The most economical reading is that the authors applied the
 <strong>blood</strong> unbound fraction when post-processing the
 enterocyte AUC. This model does not follow that:
-<code>auc_u_ent_sn38</code> integrates
+<code>auc_ent_sn38_unbound</code> integrates
 <code>fgut_sn38 * intestine_ent_sn38</code>, which is what “unbound
 concentration in the enterocyte” means and what every efflux and
 metabolism term in the published enterocyte ODE uses. Users comparing
@@ -1457,12 +1458,13 @@ carries no random effect.</li>
 <strong>Per-subject protein binding, tissue partitioning and renal
 clearance.</strong> The virtual-population generator redraws
 <code>n[Pt]/Kd</code> (Equation 8), recomputes <code>fp</code>,
-<code>fb</code> and <code>fr</code> (Equations 8 to 10), and then
-recomputes every <code>Kp</code>, <code>fh</code> and <code>fgut</code>
-by the in-silico Rodgers and Rowland method. That method needs tissue
-composition tables that Toshimoto 2017 cites but does not reproduce, so
-those quantities are held at their published typical values. This is the
-main reason the cohort spread here is narrower than the paper’s.</li>
+<code>fu_blood</code> and <code>fr</code> (Equations 8 to 10), and then
+recomputes every <code>Kp</code>, <code>fu_hepatocyte</code> and
+<code>fu_enterocyte</code> by the in-silico Rodgers and Rowland method.
+That method needs tissue composition tables that Toshimoto 2017 cites
+but does not reproduce, so those quantities are held at their published
+typical values. This is the main reason the cohort spread here is
+narrower than the paper’s.</li>
 <li>
 <strong><code>CL others,ent</code> for irinotecan.</strong> The
 pathway appears in the published enterocyte equation, but Table I lists

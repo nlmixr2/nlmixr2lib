@@ -243,17 +243,17 @@ Table 3 footnote *** defines Ka1 = dosing depot to depot 1, Ka2 = depot
 *** (chain topology)</td>
 </tr>
 <tr class="odd">
-<td><code>lka1</code></td>
+<td><code>lk_depot_transit1</code></td>
 <td>1.91 1/h</td>
 <td>Table 5, tvKa1 (SE 0.40, CV 21.17%; bootstrap 1.89 [1.37-3.11])</td>
 </tr>
 <tr class="even">
-<td><code>lka2</code></td>
+<td><code>lk_transit1_transit2</code></td>
 <td>2.43 1/h</td>
 <td>Table 5, tvKa2 (SE 0.93, CV 38.40%; bootstrap 2.03 [1.66-4.59])</td>
 </tr>
 <tr class="odd">
-<td><code>lka3</code></td>
+<td><code>lk_transit2_central</code></td>
 <td>3.34 1/h</td>
 <td>Table 5, tvKa3 (SE 0.82, CV 24.44%; bootstrap 3.26 [1.97-5.16])</td>
 </tr>
@@ -298,7 +298,7 @@ Table 3 footnote *** defines Ka1 = dosing depot to depot 1, Ka2 = depot
 </tr>
 <tr class="even">
 <td>
-<code>cov_bsa_ka3</code>, applied as
+<code>cov_bsa_k_transit2_central</code>, applied as
 <code>Ka3 = tvKa3 * (BSA / 1.75)^(-1.11)</code>
 </td>
 <td>-1.11</td>
@@ -317,19 +317,19 @@ Table 3 footnote *** defines Ka1 = dosing depot to depot 1, Ka2 = depot
 <td>Table 5, omega^2 CLc/F (SE 0.04; bootstrap 0.14 [0.07-0.20])</td>
 </tr>
 <tr class="odd">
-<td><code>etalka1</code></td>
+<td><code>etalk_depot_transit1</code></td>
 <td>fixed(0)</td>
 <td>Table 5, omega^2 Ka1 reported as 0.00 (bootstrap 0.00 [0.00-0.00]);
 retained per Table 3 model 02-03-02-05</td>
 </tr>
 <tr class="even">
-<td><code>etalka2</code></td>
+<td><code>etalk_transit1_transit2</code></td>
 <td>fixed(0)</td>
 <td>Table 5, omega^2 Ka2 reported as 0.00 (bootstrap 0.00 [0.00-0.00]);
 retained per Table 3 model 02-03-02-06</td>
 </tr>
 <tr class="odd">
-<td><code>etalka3</code></td>
+<td><code>etalk_transit2_central</code></td>
 <td>1.74</td>
 <td>Table 5, omega^2 Ka3 (SE 0.78; bootstrap 1.82 [0.30-3.34])</td>
 </tr>
@@ -481,7 +481,7 @@ mapping for multi-output models of this shape.</p>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka1', 'etalka2'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_depot_transit1', 'etalk_transit1_transit2'</span></span></code></pre></div>
 <p>A typical-value solve on a fine grid, for the deterministic
 structural checks and the PD figures. The two covariate settings are the
 male and female median BSA the paper used for its own simulations
@@ -510,8 +510,8 @@ male and female median BSA the paper used for its own simulations
 <span>  <span class="fu">typical_solve</span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1.87</span>, <span class="st">"Male"</span><span class="op">)</span>,</span>
 <span>  <span class="fu">typical_solve</span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1.58</span>, <span class="st">"Female"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl', 'etalka1', 'etalka2', 'etalka3', 'etaltlag'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl', 'etalka1', 'etalka2', 'etalka3', 'etaltlag'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl', 'etalk_depot_transit1', 'etalk_transit1_transit2', 'etalk_transit2_central', 'etaltlag'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl', 'etalk_depot_transit1', 'etalk_transit1_transit2', 'etalk_transit2_central', 'etaltlag'</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="replicate-published-figures">Replicate published figures<a class="anchor" aria-label="anchor" href="#replicate-published-figures"></a>

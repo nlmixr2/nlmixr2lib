@@ -354,8 +354,8 @@ fractions, flows (CO = 5.6184 L/min, TBW = 41.84 L, ECFW = 17.46 L)</td>
 <tr class="even">
 <td>Shared arm sub-model</td>
 <td>
-<code>fr_muscle</code>, <code>fr_skin</code>,
-<code>fr_adipose</code>, <code>fr_other</code>,
+<code>f_antecubital_muscle</code>, <code>f_antecubital_skin</code>,
+<code>f_antecubital_adipose</code>, <code>f_antecubital_other</code>,
 <code>fr_shunt</code>
 </td>
 <td>
@@ -416,7 +416,7 @@ ODE</td>
 <tr class="odd">
 <td>Thiopental</td>
 <td>
-<code>dn_liver</code>, <code>fup</code>, <code>bpr</code>
+<code>dn_liver</code>, <code>fu_plasma</code>, <code>bpr</code>
 (fixed)</td>
 <td>
 <code>0.3</code>, <code>0.15</code>, <code>0.94</code>
@@ -455,7 +455,7 @@ ODE</td>
 <tr class="odd">
 <td>R-ketamine</td>
 <td>
-<code>dn_liver</code>, <code>fup</code>, <code>bpr</code>
+<code>dn_liver</code>, <code>fu_plasma</code>, <code>bpr</code>
 (fixed)</td>
 <td>
 <code>0.3</code>, <code>0.40</code>, <code>0.83</code>
@@ -762,7 +762,7 @@ Stanski et al. (1984).</p>
 <span>  <span class="fu">labs</span><span class="op">(</span></span>
 <span>    x <span class="op">=</span> <span class="st">"Time (min)"</span>,</span>
 <span>    y <span class="op">=</span> <span class="st">"Antecubital / Arterial ratio"</span>,</span>
-<span>    title <span class="op">=</span> <span class="st">"Figure 3 (bottom) -- Ethanol antecubital/arterial ratio (fr_muscle = 0.05)"</span>,</span>
+<span>    title <span class="op">=</span> <span class="st">"Figure 3 (bottom) -- Ethanol antecubital/arterial ratio (f_antecubital_muscle = 0.05)"</span>,</span>
 <span>    caption <span class="op">=</span> <span class="st">"Replicates Figure 3 (bottom) of Levitt (2004)."</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
@@ -835,7 +835,7 @@ Stanski et al. (1984).</p>
 <span>  <span class="fu">labs</span><span class="op">(</span></span>
 <span>    x <span class="op">=</span> <span class="st">"Time (min)"</span>,</span>
 <span>    y <span class="op">=</span> <span class="st">"Antecubital / Arterial ratio"</span>,</span>
-<span>    title <span class="op">=</span> <span class="st">"Figure 4 (bottom) -- Thiopental antecubital/arterial ratio (fr_muscle = 0.05)"</span>,</span>
+<span>    title <span class="op">=</span> <span class="st">"Figure 4 (bottom) -- Thiopental antecubital/arterial ratio (f_antecubital_muscle = 0.05)"</span>,</span>
 <span>    caption <span class="op">=</span> <span class="st">"Replicates Figure 4 (bottom) of Levitt (2004)."</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
@@ -890,7 +890,7 @@ Stanski et al. (1984).</p>
 <span>  <span class="fu">labs</span><span class="op">(</span></span>
 <span>    x <span class="op">=</span> <span class="st">"Time (min)"</span>,</span>
 <span>    y <span class="op">=</span> <span class="st">"Antecubital / Arterial ratio"</span>,</span>
-<span>    title <span class="op">=</span> <span class="st">"Figure 5 (bottom) -- 99mTc-DTPA antecubital/arterial ratio (fr_muscle = 0.05)"</span>,</span>
+<span>    title <span class="op">=</span> <span class="st">"Figure 5 (bottom) -- 99mTc-DTPA antecubital/arterial ratio (f_antecubital_muscle = 0.05)"</span>,</span>
 <span>    caption <span class="op">=</span> <span class="st">"Replicates Figure 5 (bottom) of Levitt (2004)."</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
@@ -939,7 +939,7 @@ Stanski et al. (1984).</p>
 <span>  <span class="fu">labs</span><span class="op">(</span></span>
 <span>    x <span class="op">=</span> <span class="st">"Time (min)"</span>,</span>
 <span>    y <span class="op">=</span> <span class="st">"Antecubital / Arterial ratio"</span>,</span>
-<span>    title <span class="op">=</span> <span class="st">"Figure 6 (bottom) -- R-ketamine antecubital/arterial ratio (fr_muscle = 0.05)"</span>,</span>
+<span>    title <span class="op">=</span> <span class="st">"Figure 6 (bottom) -- R-ketamine antecubital/arterial ratio (f_antecubital_muscle = 0.05)"</span>,</span>
 <span>    caption <span class="op">=</span> <span class="st">"Replicates Figure 6 (bottom) of Levitt (2004)."</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
@@ -950,27 +950,28 @@ Stanski et al. (1984).</p>
 <p><img src="Levitt_2004_arterial_antecubital_pbpk_files/figure-html/figure-6-2.png" class="r-plt" alt="" width="672"></p>
 </div>
 <div class="section level3">
-<h3 id="figure-7-sensitivity-of-the-antecubitalarterial-ratio-to-muscle-flow-fraction-fr_muscle">Figure 7 – Sensitivity of the antecubital/arterial ratio to muscle
-flow fraction (<code>fr_muscle</code>)<a class="anchor" aria-label="anchor" href="#figure-7-sensitivity-of-the-antecubitalarterial-ratio-to-muscle-flow-fraction-fr_muscle"></a>
+<h3 id="figure-7-sensitivity-of-the-antecubitalarterial-ratio-to-muscle-flow-fraction-f_antecubital_muscle">Figure 7 – Sensitivity of the antecubital/arterial ratio to muscle
+flow fraction (<code>f_antecubital_muscle</code>)<a class="anchor" aria-label="anchor" href="#figure-7-sensitivity-of-the-antecubitalarterial-ratio-to-muscle-flow-fraction-f_antecubital_muscle"></a>
 </h3>
-<p>Levitt (2004) Figure 7 evaluates <code>fr_muscle = 0.05</code>
-(standard, black), <code>0.15</code> (green), and <code>0.25</code>
-(blue) for ethanol, thiopental (Barratt 1984), and R-ketamine, with
+<p>Levitt (2004) Figure 7 evaluates
+<code>f_antecubital_muscle = 0.05</code> (standard, black),
+<code>0.15</code> (green), and <code>0.25</code> (blue) for ethanol,
+thiopental (Barratt 1984), and R-ketamine, with
 <code>fr_shunt = 1 - fr_muscle - fr_skin - fr_adipose - fr_other</code>
 automatically absorbing the change inside each model.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fr_vals</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.05</span>, <span class="fl">0.15</span>, <span class="fl">0.25</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim_fig7</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">fr_vals</span>, <span class="kw">function</span><span class="op">(</span><span class="va">frm</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">lbl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"fr_muscle = %.2f"</span>, <span class="va">frm</span><span class="op">)</span></span>
+<span>  <span class="va">lbl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"f_antecubital_muscle = %.2f"</span>, <span class="va">frm</span><span class="op">)</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
-<span>    <span class="fu">solve_det</span><span class="op">(</span><span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Levitt_2004_ethanol_pbpk"</span><span class="op">)</span>, <span class="va">ev_eth</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>fr_muscle <span class="op">=</span> <span class="va">frm</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">solve_det</span><span class="op">(</span><span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Levitt_2004_ethanol_pbpk"</span><span class="op">)</span>, <span class="va">ev_eth</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>f_antecubital_muscle <span class="op">=</span> <span class="va">frm</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>      <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">5</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>      <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span>solute <span class="op">=</span> <span class="st">"Ethanol"</span>, fr_label <span class="op">=</span> <span class="va">lbl</span>, <span class="va">time</span>, ratio <span class="op">=</span> <span class="va">Carm</span> <span class="op">/</span> <span class="va">Cc</span><span class="op">)</span>,</span>
-<span>    <span class="fu">solve_det</span><span class="op">(</span><span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Levitt_2004_thiopental_pbpk"</span><span class="op">)</span>, <span class="va">ev_tb</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>fr_muscle <span class="op">=</span> <span class="va">frm</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">solve_det</span><span class="op">(</span><span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Levitt_2004_thiopental_pbpk"</span><span class="op">)</span>, <span class="va">ev_tb</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>f_antecubital_muscle <span class="op">=</span> <span class="va">frm</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>      <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>      <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span>solute <span class="op">=</span> <span class="st">"Thiopental (Barratt)"</span>, fr_label <span class="op">=</span> <span class="va">lbl</span>, <span class="va">time</span>, ratio <span class="op">=</span> <span class="va">Carm</span> <span class="op">/</span> <span class="va">Cc</span><span class="op">)</span>,</span>
-<span>    <span class="fu">solve_det</span><span class="op">(</span><span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Levitt_2004_ketamine_pbpk"</span><span class="op">)</span>, <span class="va">ev_ket</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>fr_muscle <span class="op">=</span> <span class="va">frm</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">solve_det</span><span class="op">(</span><span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Levitt_2004_ketamine_pbpk"</span><span class="op">)</span>, <span class="va">ev_ket</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>f_antecubital_muscle <span class="op">=</span> <span class="va">frm</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>      <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">5</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>      <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span>solute <span class="op">=</span> <span class="st">"R-ketamine"</span>, fr_label <span class="op">=</span> <span class="va">lbl</span>, <span class="va">time</span>, ratio <span class="op">=</span> <span class="va">Carm</span> <span class="op">/</span> <span class="va">Cc</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
@@ -989,9 +990,9 @@ automatically absorbing the change inside each model.</p>
 <span>  <span class="fu">geom_point</span><span class="op">(</span>data <span class="op">=</span> <span class="va">obs_fig7</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">ratio</span><span class="op">)</span>, inherit.aes <span class="op">=</span> <span class="cn">FALSE</span>, shape <span class="op">=</span> <span class="fl">0</span>, size <span class="op">=</span> <span class="fl">1.8</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span><span class="va">solute</span>, ncol <span class="op">=</span> <span class="fl">1</span>, scales <span class="op">=</span> <span class="st">"free"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_colour_manual</span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    <span class="st">"fr_muscle = 0.05"</span> <span class="op">=</span> <span class="st">"black"</span>,</span>
-<span>    <span class="st">"fr_muscle = 0.15"</span> <span class="op">=</span> <span class="st">"forestgreen"</span>,</span>
-<span>    <span class="st">"fr_muscle = 0.25"</span> <span class="op">=</span> <span class="st">"royalblue3"</span></span>
+<span>    <span class="st">"f_antecubital_muscle = 0.05"</span> <span class="op">=</span> <span class="st">"black"</span>,</span>
+<span>    <span class="st">"f_antecubital_muscle = 0.15"</span> <span class="op">=</span> <span class="st">"forestgreen"</span>,</span>
+<span>    <span class="st">"f_antecubital_muscle = 0.25"</span> <span class="op">=</span> <span class="st">"royalblue3"</span></span>
 <span>  <span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span></span>
 <span>    x <span class="op">=</span> <span class="st">"Time (min)"</span>,</span>
@@ -1425,13 +1426,13 @@ inter-individual variability or residual-error variance. No
 placeholders.</li>
 <li>
 <strong>Scope exclusions.</strong> The non-standard
-high-<code>fr_muscle</code> (0.4-0.5) arm state used for D2O and the
-three inhaled volatile solutes (acetone, methylene chloride, toluene) is
-not packaged as separate models, although users can explore higher
-<code>fr_muscle</code> directly by overriding <code>fr_muscle</code> in
-<code>rxSolve()</code>. The Verotta cubic-spline deconvolution algorithm
-(Equations 5-7) is a post-processing inversion method and is not
-packaged.</li>
+high-<code>f_antecubital_muscle</code> (0.4-0.5) arm state used for D2O
+and the three inhaled volatile solutes (acetone, methylene chloride,
+toluene) is not packaged as separate models, although users can explore
+higher <code>f_antecubital_muscle</code> directly by overriding
+<code>f_antecubital_muscle</code> in <code>rxSolve()</code>. The Verotta
+cubic-spline deconvolution algorithm (Equations 5-7) is a
+post-processing inversion method and is not packaged.</li>
 <li>
 <strong>Erratum check.</strong> CrossRef
 (<code>10.1186/1472-6904-4-2</code>) and PubMed

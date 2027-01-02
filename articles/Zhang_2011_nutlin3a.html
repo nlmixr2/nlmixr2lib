@@ -837,11 +837,11 @@ names; they are intentional, not errors.</p></li>
 <li><p><strong>Plasma protein binding is decoupled from the elimination
 ODEs.</strong> The Langmuir binding (B_max, K_A) is used to compute the
 unbound plasma concentration (<code>Cc_unbound</code>) and unbound
-fraction (<code>fub</code>) reported alongside <code>Cc</code>, but the
-elimination ODEs operate on the total arterial / liver concentrations.
-This matches the paper’s formulation, where the unbound calculation is
-used downstream for tissue exposure / IC50 comparisons rather than fed
-back into the saturable / linear elimination.</p></li>
+fraction (<code>fu_plasma</code>) reported alongside <code>Cc</code>,
+but the elimination ODEs operate on the total arterial / liver
+concentrations. This matches the paper’s formulation, where the unbound
+calculation is used downstream for tissue exposure / IC50 comparisons
+rather than fed back into the saturable / linear elimination.</p></li>
 <li><p><strong>Body weight = 25 g default.</strong> The mouse studies
 report adult C57BL/6 mice; the packaged model defaults to
 <code>WT = 0.025</code> kg, the typical adult body weight. Users can

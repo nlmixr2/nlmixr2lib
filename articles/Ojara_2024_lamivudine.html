@@ -170,11 +170,11 @@ PMC11578128)</li>
 maternal plasma disposition is a one-compartment model with first-order
 absorption; breast-milk transfer is a <em>partitioned effect
 compartment</em> whose concentration state equilibrates at first-order
-rate <code>ke0</code> towards <code>ppc</code> times the plasma
-concentration (Ojara 2024 Equation 3):</p>
+rate <code>ke0</code> towards <code>ratio_milk_plasma</code> times the
+plasma concentration (Ojara 2024 Equation 3):</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi mathvariant="normal">d</mi><msub><mi>A</mi><mn>3</mn></msub></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><msub><mi>K</mi><mrow><mi>c</mi><mi>b</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>R</mi><mrow><mi>c</mi><mi>b</mi></mrow></msub><mfrac><msub><mi>A</mi><mn>2</mn></msub><msub><mi>V</mi><mi>C</mi></msub></mfrac><mo>−</mo><msub><mi>A</mi><mn>3</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\frac{\mathrm{d}A_3}{\mathrm{d}t} = K_{cb}\left(R_{cb}\frac{A_2}{V_C} - A_3\right)</annotation></semantics></math></p>
-<p><code>ppc</code> (the paper’s <code>Rcb</code>) is therefore the
-milk-to-plasma <strong>concentration</strong> ratio, and
+<p><code>ratio_milk_plasma</code> (the paper’s <code>Rcb</code>) is
+therefore the milk-to-plasma <strong>concentration</strong> ratio, and
 <code>ke0</code> (the paper’s <code>Kcb</code>) sets how fast that ratio
 is approached, which is what produces the observed lag between the
 plasma and the breast-milk concentration peaks.</p>
@@ -280,7 +280,7 @@ for review.</p>
 <td>Table 2, <code>Kcb (h-1)</code> 0.245 (12.0% RSE)</td>
 </tr>
 <tr class="even">
-<td><code>lppc</code></td>
+<td><code>lratio_milk_plasma</code></td>
 <td><code>log(1.77)</code></td>
 <td>Table 2, <code>Rcb</code> 1.77 (6.00% RSE)</td>
 </tr>
@@ -307,7 +307,7 @@ for review.</p>
 </tr>
 <tr class="even">
 <td>
-<code>etalppc</code> variance</td>
+<code>etalratio_milk_plasma</code> variance</td>
 <td>0.025281</td>
 <td>Table 2, <code>IIV Rcb, %CV</code> 15.9; same footnote</td>
 </tr>
@@ -395,7 +395,7 @@ the fix.</p>
 <span></span>
 <span><span class="va">solve_typical</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">rcb</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">th</span> <span class="op">&lt;-</span> <span class="va">theta_vec</span></span>
-<span>  <span class="va">th</span><span class="op">[[</span><span class="st">"lppc"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">rcb</span><span class="op">)</span></span>
+<span>  <span class="va">th</span><span class="op">[[</span><span class="st">"lratio_milk_plasma"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">rcb</span><span class="op">)</span></span>
 <span>  <span class="va">out</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, events <span class="op">=</span> <span class="va">ev_typ</span>, params <span class="op">=</span> <span class="va">th</span>, omega <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>                         keep <span class="op">=</span> <span class="st">"treatment"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -510,12 +510,12 @@ CL.</caption>
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">gate_auc</span><span class="op">$</span><span class="va">pct_diff</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><strong>Gate 2 – Equation 4 identity.</strong> Integrating Equation 3
 over a complete steady-state dosing interval makes the left-hand side
-zero, so the average milk concentration must equal <code>ppc</code>
-times the average plasma concentration. That is exactly the paper’s
-Equation 4 (<code>ConcMilk = Rcb * ConcAve</code>), which is what the
-daily infant dose is built from – so this gate confirms that the
-packaged ODE and the paper’s infant-exposure arithmetic are the same
-model.</p>
+zero, so the average milk concentration must equal
+<code>ratio_milk_plasma</code> times the average plasma concentration.
+That is exactly the paper’s Equation 4
+(<code>ConcMilk = Rcb * ConcAve</code>), which is what the daily infant
+dose is built from – so this gate confirms that the packaged ODE and the
+paper’s infant-exposure arithmetic are the same model.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gate_eq4</span> <span class="op">&lt;-</span> <span class="va">sim_typ</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">treatment</span>, <span class="va">rcb</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -982,8 +982,8 @@ arm.</caption>
 as 1.77 with an interquartile range of 1.64 to 1.87 over a 24-hour
 dosing interval. In this model structure the individual AUC ratio over a
 complete steady-state interval is exactly that individual’s
-<code>ppc</code>, so this is a direct check on both the point estimate
-and its interindividual variability.</p>
+<code>ratio_milk_plasma</code>, so this is a direct check on both the
+point estimate and its interindividual variability.</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mp</span> <span class="op">&lt;-</span> <span class="va">nca_all</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">PPTESTCD</span> <span class="op">==</span> <span class="st">"auclast"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1033,11 +1033,12 @@ interval.</caption>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">mp</span><span class="op">$</span><span class="va">ratio</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1.77</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1.77</span> <span class="op">&lt;</span> <span class="fl">0.05</span><span class="op">)</span></span></code></pre></div>
 <p>The simulated interquartile range is wider than the published 1.64 to
 1.87. That is expected rather than a discrepancy: the packaged
-<code>etalppc</code> variance draws individuals from the full estimated
-IIV distribution (<code>1.77 * exp(+/-0.6745 * 0.159)</code> = 1.59 to
-1.97 at the quartiles), whereas the paper’s interquartile range is
-computed over empirical-Bayes estimates, which are shrunk toward the
-typical value.</p>
+<code>etalratio_milk_plasma</code> variance draws individuals from the
+full estimated IIV distribution
+(<code>1.77 * exp(+/-0.6745 * 0.159)</code> = 1.59 to 1.97 at the
+quartiles), whereas the paper’s interquartile range is computed over
+empirical-Bayes estimates, which are shrunk toward the typical
+value.</p>
 </div>
 <div class="section level3">
 <h3 id="comparison-against-published-nca">Comparison against published NCA<a class="anchor" aria-label="anchor" href="#comparison-against-published-nca"></a>
@@ -1147,7 +1148,7 @@ the Methods of this paper, so no external source is needed.</p>
 <span></span>
 <span><span class="co"># Individual Rcb: rxSolve returns the individual parameter, so read it back</span></span>
 <span><span class="co"># rather than re-deriving it.</span></span>
-<span><span class="va">rcb_indiv</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">ppc</span><span class="op">)</span></span>
+<span><span class="va">rcb_indiv</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">ratio_milk_plasma</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">infant</span> <span class="op">&lt;-</span> <span class="va">nca_all</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">matrix</span> <span class="op">==</span> <span class="st">"Maternal plasma"</span>, <span class="va">PPTESTCD</span> <span class="op">==</span> <span class="st">"cav"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1155,7 +1156,7 @@ the Methods of this paper, so no external source is needed.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="va">rcb_indiv</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="va">subjects</span>, by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"treatment"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
-<span>    conc_milk <span class="op">=</span> <span class="va">ppc</span> <span class="op">*</span> <span class="va">conc_ave</span>,                                  <span class="co"># Eq 4, mg/L</span></span>
+<span>    conc_milk <span class="op">=</span> <span class="va">ratio_milk_plasma</span> <span class="op">*</span> <span class="va">conc_ave</span>,                                  <span class="co"># Eq 4, mg/L</span></span>
 <span>    dose_infant <span class="op">=</span> <span class="va">conc_milk</span> <span class="op">*</span> <span class="va">milk_intake</span>,                       <span class="co"># Eq 5, mg/kg/day</span></span>
 <span>    dose_infant_ug <span class="op">=</span> <span class="va">dose_infant</span> <span class="op">*</span> <span class="fl">1000</span>,                         <span class="co"># ug/kg/day</span></span>
 <span>    maternal_dose_per_kg <span class="op">=</span> <span class="fl">300</span> <span class="op">/</span> <span class="va">WT</span>,                             <span class="co"># mg/kg/day</span></span>
@@ -1180,7 +1181,7 @@ the Methods of this paper, so no external source is needed.</p>
 <span><span class="co"># Typical-value (deterministic) versions, evaluated at the Table 1 medians. These</span></span>
 <span><span class="co"># are exactly reproducible -- no cohort draw enters them -- so they carry the</span></span>
 <span><span class="co"># tight regression assertions below.</span></span>
-<span><span class="va">dose_infant_typ</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta_vec</span><span class="op">[[</span><span class="st">"lppc"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span></span>
+<span><span class="va">dose_infant_typ</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta_vec</span><span class="op">[[</span><span class="st">"lratio_milk_plasma"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span></span>
 <span>  <span class="op">(</span><span class="fl">300</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta_vec</span><span class="op">[[</span><span class="st">"lcl"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fl">24</span><span class="op">)</span> <span class="op">*</span> <span class="va">milk_intake</span>   <span class="co"># mg/kg/day</span></span>
 <span><span class="va">css_v1_typ</span> <span class="op">&lt;-</span> <span class="fu">infant_css</span><span class="op">(</span><span class="va">dose_infant_typ</span>, <span class="fl">3.60</span>, <span class="fl">13.0</span><span class="op">)</span></span>
 <span><span class="va">css_v2_typ</span> <span class="op">&lt;-</span> <span class="fu">infant_css</span><span class="op">(</span><span class="va">dose_infant_typ</span>, <span class="fl">5.17</span>, <span class="fl">73.5</span><span class="op">)</span></span>

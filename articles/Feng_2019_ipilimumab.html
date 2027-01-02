@@ -490,13 +490,13 @@ units.</p>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etalts_nogrow, etaltg_inter, etalts_inter</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="va">tp1</span> <span class="op">&lt;-</span> <span class="va">mod</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"tp1"</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="va">tp2</span> <span class="op">&lt;-</span> <span class="va">mod</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"tp2"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">ratio_fast_growth_no_growth</span> <span class="op">&lt;-</span> <span class="va">mod</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"ratio_fast_growth_no_growth"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">ratio_intermediate_growth_no_growth</span> <span class="op">&lt;-</span> <span class="va">mod</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"ratio_intermediate_growth_no_growth"</span><span class="op">]</span><span class="op">]</span></span>
 <span></span>
 <span><span class="va">probs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  `Fast TG`               <span class="op">=</span> <span class="va">tp1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">tp1</span> <span class="op">+</span> <span class="va">tp2</span><span class="op">)</span>,</span>
-<span>  `No growth`             <span class="op">=</span> <span class="fl">1</span>   <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">tp1</span> <span class="op">+</span> <span class="va">tp2</span><span class="op">)</span>,</span>
-<span>  `Intermediate TG &amp; TS`  <span class="op">=</span> <span class="va">tp2</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">tp1</span> <span class="op">+</span> <span class="va">tp2</span><span class="op">)</span></span>
+<span>  `Fast TG`               <span class="op">=</span> <span class="va">ratio_fast_growth_no_growth</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">ratio_fast_growth_no_growth</span> <span class="op">+</span> <span class="va">ratio_intermediate_growth_no_growth</span><span class="op">)</span>,</span>
+<span>  `No growth`             <span class="op">=</span> <span class="fl">1</span>   <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">ratio_fast_growth_no_growth</span> <span class="op">+</span> <span class="va">ratio_intermediate_growth_no_growth</span><span class="op">)</span>,</span>
+<span>  `Intermediate TG &amp; TS`  <span class="op">=</span> <span class="va">ratio_intermediate_growth_no_growth</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">ratio_fast_growth_no_growth</span> <span class="op">+</span> <span class="va">ratio_intermediate_growth_no_growth</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="va">probs</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="co">#&gt;              Fast TG            No growth Intermediate TG &amp; TS </span></span>
@@ -1372,11 +1372,12 @@ patient’s observed data) rather than the prior mixture weights. Table
 S2’s footnote describes its percentages as “calculated based on the
 parameter estimation of P1 and P2”, which reads as though the two should
 coincide; they do not, and the prior probabilities are what the packaged
-<code>tp1</code>/<code>tp2</code> reproduce. Table S2 also resolves the
-per-arm split that the single pair <code>TP1</code>/<code>TP2</code>
-cannot express: the published model has one set of mixture weights for
-both dose arms, so the packaged model cannot by itself reproduce the
-arm-specific membership shift that is the paper’s main dose finding.</p>
+<code>ratio_fast_growth_no_growth</code>/<code>ratio_intermediate_growth_no_growth</code>
+reproduce. Table S2 also resolves the per-arm split that the single pair
+<code>TP1</code>/<code>TP2</code> cannot express: the published model
+has one set of mixture weights for both dose arms, so the packaged model
+cannot by itself reproduce the arm-specific membership shift that is the
+paper’s main dose finding.</p>
 <p><strong>Baseline in the no-growth class is <code>TB0 + TBss</code>,
 not <code>TB0</code>.</strong> This follows directly from the published
 equation <code>TB(t) = TB0*exp(-TS*t) + TBss</code> evaluated at

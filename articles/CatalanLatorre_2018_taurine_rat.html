@@ -188,7 +188,7 @@ The table below collects them in one place for review.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td>Q0 (<code>lq0</code>)</td>
+<td>Q0 (<code>lkin</code>)</td>
 <td>13.7 (CV 36.0%)</td>
 <td>Table 3</td>
 </tr>
@@ -208,22 +208,22 @@ The table below collects them in one place for review.</p>
 <td>Table 3</td>
 </tr>
 <tr class="odd">
-<td>Vms (<code>lvms</code>)</td>
+<td>Vms (<code>lvmax_secretion</code>)</td>
 <td>192.0 (CV 56.3%)</td>
 <td>Table 3</td>
 </tr>
 <tr class="even">
-<td>Kms (<code>lkms</code>)</td>
+<td>Kms (<code>lkm_secretion</code>)</td>
 <td>399 mg/L (CV 110%)</td>
 <td>Table 3</td>
 </tr>
 <tr class="odd">
-<td>Vmr (<code>lvmr</code>)</td>
+<td>Vmr (<code>lvmax_reabsorption</code>)</td>
 <td>16.9 (CV 457%)</td>
 <td>Table 3</td>
 </tr>
 <tr class="even">
-<td>Kmr (<code>lkmr</code>)</td>
+<td>Kmr (<code>lkm_reabsorption</code>)</td>
 <td>96.1 mg/L (CV 190%)</td>
 <td>Table 3</td>
 </tr>
@@ -354,9 +354,9 @@ SD of the cohort means reported in Results (WN 50.97 +/- 14.54, UN 48.86
 <code class="sourceCode R"><span><span class="va">ev_wn</span> <span class="op">&lt;-</span> <span class="fu">make_events</span><span class="op">(</span>dose_mg <span class="op">=</span> <span class="fl">0</span>, nut <span class="op">=</span> <span class="fl">0</span>, tmax <span class="op">=</span> <span class="fl">48</span>, dt <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
 <span><span class="va">ev_un</span> <span class="op">&lt;-</span> <span class="fu">make_events</span><span class="op">(</span>dose_mg <span class="op">=</span> <span class="fl">0</span>, nut <span class="op">=</span> <span class="fl">1</span>, tmax <span class="op">=</span> <span class="fl">48</span>, dt <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
 <span><span class="va">sim_wn0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">ev_wn</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalq0', 'etalvc', 'etalk12', 'etalk21', 'etalvms', 'etalka'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkin', 'etalvc', 'etalk12', 'etalk21', 'etalvmax_secretion', 'etalka'</span></span>
 <span><span class="va">sim_un0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">ev_un</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalq0', 'etalvc', 'etalk12', 'etalk21', 'etalvms', 'etalka'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkin', 'etalvc', 'etalk12', 'etalk21', 'etalvmax_secretion', 'etalka'</span></span>
 <span></span>
 <span><span class="va">baseline_table</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  group        <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"WN"</span>, <span class="st">"UN"</span><span class="op">)</span>,</span>
@@ -417,12 +417,12 @@ x nutrition group across the three doses.</p>
 <span>  <span class="va">s</span><span class="op">$</span><span class="va">group</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">grid_iv</span><span class="op">$</span><span class="va">nut</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">==</span> <span class="fl">0</span>, <span class="st">"WN"</span>, <span class="st">"UN"</span><span class="op">)</span></span>
 <span>  <span class="va">s</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalq0', 'etalvc', 'etalk12', 'etalk21', 'etalvms', 'etalka'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalq0', 'etalvc', 'etalk12', 'etalk21', 'etalvms', 'etalka'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalq0', 'etalvc', 'etalk12', 'etalk21', 'etalvms', 'etalka'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalq0', 'etalvc', 'etalk12', 'etalk21', 'etalvms', 'etalka'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalq0', 'etalvc', 'etalk12', 'etalk21', 'etalvms', 'etalka'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalq0', 'etalvc', 'etalk12', 'etalk21', 'etalvms', 'etalka'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkin', 'etalvc', 'etalk12', 'etalk21', 'etalvmax_secretion', 'etalka'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkin', 'etalvc', 'etalk12', 'etalk21', 'etalvmax_secretion', 'etalka'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkin', 'etalvc', 'etalk12', 'etalk21', 'etalvmax_secretion', 'etalka'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkin', 'etalvc', 'etalk12', 'etalk21', 'etalvmax_secretion', 'etalka'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkin', 'etalvc', 'etalk12', 'etalk21', 'etalvmax_secretion', 'etalka'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkin', 'etalvc', 'etalk12', 'etalk21', 'etalvmax_secretion', 'etalka'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_iv</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc</span>, colour <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">dose</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
@@ -443,12 +443,12 @@ x nutrition group across the three doses.</p>
 <span>  <span class="va">s</span><span class="op">$</span><span class="va">group</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">grid_po</span><span class="op">$</span><span class="va">nut</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">==</span> <span class="fl">0</span>, <span class="st">"WN"</span>, <span class="st">"UN"</span><span class="op">)</span></span>
 <span>  <span class="va">s</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalq0', 'etalvc', 'etalk12', 'etalk21', 'etalvms', 'etalka'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalq0', 'etalvc', 'etalk12', 'etalk21', 'etalvms', 'etalka'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalq0', 'etalvc', 'etalk12', 'etalk21', 'etalvms', 'etalka'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalq0', 'etalvc', 'etalk12', 'etalk21', 'etalvms', 'etalka'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalq0', 'etalvc', 'etalk12', 'etalk21', 'etalvms', 'etalka'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalq0', 'etalvc', 'etalk12', 'etalk21', 'etalvms', 'etalka'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkin', 'etalvc', 'etalk12', 'etalk21', 'etalvmax_secretion', 'etalka'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkin', 'etalvc', 'etalk12', 'etalk21', 'etalvmax_secretion', 'etalka'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkin', 'etalvc', 'etalk12', 'etalk21', 'etalvmax_secretion', 'etalka'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkin', 'etalvc', 'etalk12', 'etalk21', 'etalvmax_secretion', 'etalka'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkin', 'etalvc', 'etalk12', 'etalk21', 'etalvmax_secretion', 'etalka'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkin', 'etalvc', 'etalk12', 'etalk21', 'etalvmax_secretion', 'etalka'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_po</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc</span>, colour <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">dose</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
@@ -590,7 +590,7 @@ taurine retained);</li>
 <span><span class="va">sim_100</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">events_100</span>,</span>
 <span>                                 keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"MAL_NOURISH"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">MAL_NOURISH</span> <span class="op">==</span> <span class="fl">0</span>, <span class="st">"WN"</span>, <span class="st">"UN"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalq0', 'etalvc', 'etalk12', 'etalk21', 'etalvms', 'etalka'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkin', 'etalvc', 'etalk12', 'etalk21', 'etalvmax_secretion', 'etalka'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_100</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc</span>, colour <span class="op">=</span> <span class="va">group</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>

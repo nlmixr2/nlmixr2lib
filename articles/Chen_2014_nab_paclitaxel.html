@@ -251,12 +251,12 @@ table below collects the full source trace in one place.</p>
 <td>Table 2: Q2 = 41.6 L/h (95% CI 35.1-50.0; RSE 8.5%)</td>
 </tr>
 <tr class="odd">
-<td><code>lvmtr</code></td>
+<td><code>lvmax_peripheral1</code></td>
 <td>log(325000)</td>
 <td>Table 2: VMTR = 325000 ug/h (95% CI 190694-540445; RSE 25.8%)</td>
 </tr>
 <tr class="even">
-<td><code>lkmtr</code></td>
+<td><code>lkm_peripheral1</code></td>
 <td>log(4260)</td>
 <td>Table 2: KMTR = 4260 ug/L (95% CI 2210-7910; RSE 33.1%)</td>
 </tr>
@@ -266,7 +266,7 @@ table below collects the full source trace in one place.</p>
 <td>Table 2: VMEL = 8070 ug/h (95% CI 6500-9836; RSE 10.1%)</td>
 </tr>
 <tr class="even">
-<td><code>lkmel</code></td>
+<td><code>lkm_elimination</code></td>
 <td>log(40.2)</td>
 <td>Table 2: KMEL = 40.2 ug/L (95% CI 24.9-58.9; RSE 20.0%)</td>
 </tr>
@@ -286,7 +286,7 @@ table below collects the full source trace in one place.</p>
 <td>Table 2: V2 IIV = 25.5% CV; log(1 + 0.255^2)</td>
 </tr>
 <tr class="even">
-<td><code>etalvmtr</code></td>
+<td><code>etalvmax_peripheral1</code></td>
 <td>0.0689</td>
 <td>Table 2: VMTR IIV = 26.7% CV; log(1 + 0.267^2)</td>
 </tr>
@@ -320,7 +320,7 @@ deviations</td>
 4.09%)</td>
 </tr>
 <tr class="even">
-<td><code>lgamma</code></td>
+<td><code>lpow_feedback</code></td>
 <td>log(0.187)</td>
 <td>Table 2: Feedback parameter = 0.187 (95% CI 0.171-0.203; RSE
 4.44%)</td>
@@ -572,7 +572,7 @@ converted to ug per subject as
 <span><span class="va">sim_typical</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span>, events <span class="op">=</span> <span class="va">events</span>,</span>
 <span>                               keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ALB"</span>, <span class="st">"AGE"</span>, <span class="st">"regimen"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalvp', 'etalvmtr', 'etalvmax', 'etalmtt', 'etalslope', 'etalrbase'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalvp', 'etalvmax_peripheral1', 'etalvmax', 'etalmtt', 'etalslope', 'etalrbase'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">sim_typical</span><span class="op">$</span><span class="va">regimen</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">sim_typical</span><span class="op">$</span><span class="va">regimen</span><span class="op">)</span></span>
 <span></span>

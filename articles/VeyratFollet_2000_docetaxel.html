@@ -273,7 +273,7 @@ out before the cut-off date.</p>
 time to progression</td>
 </tr>
 <tr class="odd">
-<td>TTP <code>llam_haz</code>
+<td>TTP <code>lhaz_rate</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\theta_1</annotation></semantics></math>)</td>
 <td>-3.44</td>
 <td>Table II, time to progression (95% CI -4.19; -2.69)</td>
@@ -305,7 +305,7 @@ time to progression</td>
 1.07)</td>
 </tr>
 <tr class="even">
-<td>OS <code>llam_haz</code>
+<td>OS <code>lhaz_rate</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\theta_1</annotation></semantics></math>)</td>
 <td>-4.94</td>
 <td>Table II, time to death (95% CI -5.71; -4.18)</td>
@@ -337,7 +337,7 @@ time to progression</td>
 1.41)</td>
 </tr>
 <tr class="odd">
-<td>Drop-out <code>llam_haz</code>
+<td>Drop-out <code>lhaz_rate</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\theta_1</annotation></semantics></math>)</td>
 <td>-5.76</td>
 <td>Table II, time to drop-out (95% CI -7.07; -4.45)</td>
@@ -370,7 +370,7 @@ The packaged ODE must agree with it to integrator precision.</p>
 <span><span class="va">tgrid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">24</span>, by <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
 <span><span class="va">closed_form</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">mod</span>, <span class="va">cov</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">th</span> <span class="op">&lt;-</span> <span class="va">mod</span><span class="op">$</span><span class="va">theta</span></span>
-<span>  <span class="va">lp</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"llam_haz"</span><span class="op">]</span><span class="op">]</span></span>
+<span>  <span class="va">lp</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lhaz_rate"</span><span class="op">]</span><span class="op">]</span></span>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">cov</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">lp</span> <span class="op">&lt;-</span> <span class="va">lp</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"cov_auc_docetaxel_cum_haz"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">cov</span><span class="op">$</span><span class="va">AUC_DOCETAXEL_CUM</span> <span class="op">+</span></span>
 <span>      <span class="va">th</span><span class="op">[[</span><span class="st">"cov_aag_haz"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">cov</span><span class="op">$</span><span class="va">AAG</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"cov_metge2_haz"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">cov</span><span class="op">$</span><span class="va">MET_GE2</span></span>
@@ -428,7 +428,7 @@ depends on the unit alone. The paper reports that 21% of the patients
 dropped out before the cut-off date.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">th_do</span> <span class="op">&lt;-</span> <span class="va">mod_do</span><span class="op">$</span><span class="va">theta</span></span>
-<span><span class="va">s_do</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">t</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th_do</span><span class="op">[[</span><span class="st">"llam_haz"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">t</span><span class="op">^</span><span class="op">(</span><span class="va">th_do</span><span class="op">[[</span><span class="st">"pow_haz"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">th_do</span><span class="op">[[</span><span class="st">"pow_haz"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">s_do</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">t</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th_do</span><span class="op">[[</span><span class="st">"lhaz_rate"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">t</span><span class="op">^</span><span class="op">(</span><span class="va">th_do</span><span class="op">[[</span><span class="st">"pow_haz"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">th_do</span><span class="op">[[</span><span class="st">"pow_haz"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co"># 12 months written in each candidate unit</span></span>
 <span><span class="va">unit_tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  unit <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"day"</span>, <span class="st">"week"</span>, <span class="st">"month"</span>, <span class="st">"year"</span><span class="op">)</span>,</span>

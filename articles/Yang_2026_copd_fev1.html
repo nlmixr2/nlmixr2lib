@@ -166,7 +166,7 @@ streams): <a href="https://europepmc.org/article/PMC/PMC12896389" class="externa
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="va">ui_adipd</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode</a></span><span class="op">(</span><span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Yang_2026_copd_fev1_adipd_mbma"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: eta_study_isv_cv_bd, eta_study_isv_cv_ai, eta_arm_base, etadps, etaeffref_vil</span></span>
+<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: eta_study_isv_cv_bronchodilator, eta_study_isv_cv_ai, eta_arm_base, etaslope_decline_fev1, etaeffref_vil</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span></code></pre></div>
 <p>Both models are <strong>purely algebraic</strong> – FEV1 is a
 closed-form function of time and covariates, with no ODE states and no
@@ -449,7 +449,7 @@ tight bound is the correct assertion.</p>
 <span>  times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">4</span>, <span class="fl">12</span>, <span class="fl">24</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">sim_ipd</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">ui_ipd</span>, <span class="va">ev_ipd</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etarbase', 'etadps', 'etaeffref_vi', 'etapowSd_fev1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etarbase', 'etaslope_decline_fev1', 'etaeffref_vi', 'etapowSd_fev1'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">expected_ipd</span> <span class="op">&lt;-</span> <span class="fu">closed_form_ipd</span><span class="op">(</span></span>
@@ -483,7 +483,7 @@ effect.</p>
 <span>  <span class="fu">ipd_covs</span><span class="op">(</span>ff <span class="op">=</span> <span class="fl">100</span><span class="op">)</span>              <span class="co"># fluticasone furoate at its 100 ug/day reference</span></span>
 <span><span class="op">)</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">24</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">sim_ref</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">ui_ipd</span>, <span class="va">ev_ref</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etarbase', 'etadps', 'etaeffref_vi', 'etapowSd_fev1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etarbase', 'etaslope_decline_fev1', 'etaeffref_vi', 'etapowSd_fev1'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">wk24</span> <span class="op">&lt;-</span> <span class="va">sim_ref</span><span class="op">[</span><span class="va">sim_ref</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">24</span>, <span class="op">]</span></span>
 <span></span>
@@ -523,8 +523,8 @@ effect.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ipd_ref_tab</span><span class="op">[[</span><span class="fl">3</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">ipd_ref_tab</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span><span class="op">)</span></span></code></pre></div>
 <p>The combined model applies one further multiplier before the effect
 reaches the prediction: the predicted baseline scales the bronchodilator
-and anti-inflammatory effects through <code>rel_bd</code> and
-<code>rel_ai</code>. At the reference covariate values the arm-mean
+and anti-inflammatory effects through <code>rel_bronchodilator</code>
+and <code>rel_ai</code>. At the reference covariate values the arm-mean
 baseline is below the 1.2 L centring point, so every drug’s effect is
 attenuated by the same factor – which makes the identity below an exact
 test of all 13 dose-response drugs at once.</p>
@@ -559,15 +559,15 @@ ED50, its reference dose and its onset rate.</p>
 <span><span class="op">)</span></span>
 <span><span class="va">sim_adipd_ref</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">ui_adipd</span>, <span class="va">ev_adipd_ref</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: eta_study_isv_cv_bd, eta_study_isv_cv_ai, eta_arm_base, etadps, etaeffref_vil</span></span>
+<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: eta_study_isv_cv_bronchodilator, eta_study_isv_cv_ai, eta_arm_base, etaslope_decline_fev1, etaeffref_vil</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_base', 'eta_study_dps', 'eta_study_pmx', 'eta_study_isv_cv_bd', 'eta_study_isv_cv_ai', 'eta_study_age', 'eta_study_smoke', 'eta_study_bgics', 'eta_study_bglaba', 'eta_study_bglaac', 'eta_arm_base', 'etarbase', 'etadps', 'etaeffref_vil', 'etapowSd_fev1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_base', 'eta_study_dps', 'eta_study_pmx', 'eta_study_isv_cv_bronchodilator', 'eta_study_isv_cv_ai', 'eta_study_age', 'eta_study_smoke', 'eta_study_bgics', 'eta_study_bglaba', 'eta_study_bglaac', 'eta_arm_base', 'etarbase', 'etaslope_decline_fev1', 'etaeffref_vil', 'etapowSd_fev1'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">w24</span> <span class="op">&lt;-</span> <span class="va">sim_adipd_ref</span><span class="op">[</span><span class="va">sim_adipd_ref</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">24</span>, <span class="op">]</span></span>
 <span></span>
 <span><span class="co"># rel_bd / rel_ai are model outputs, so the expected value is read from the</span></span>
 <span><span class="co"># solve rather than hand-recomputed.</span></span>
-<span><span class="va">rel_bd</span> <span class="op">&lt;-</span> <span class="va">w24</span><span class="op">$</span><span class="va">rel_bd</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>; <span class="va">rel_ai</span> <span class="op">&lt;-</span> <span class="va">w24</span><span class="op">$</span><span class="va">rel_ai</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
+<span><span class="va">rel_bronchodilator</span> <span class="op">&lt;-</span> <span class="va">w24</span><span class="op">$</span><span class="va">rel_bronchodilator</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>; <span class="va">rel_ai</span> <span class="op">&lt;-</span> <span class="va">w24</span><span class="op">$</span><span class="va">rel_ai</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
 <span><span class="va">tc_at_24</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">nm</span><span class="op">)</span> <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">nm</span><span class="op">)</span><span class="op">)</span> <span class="fl">1</span> <span class="kw">else</span> <span class="va">w24</span><span class="op">[[</span><span class="va">nm</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
 <span></span>
 <span><span class="va">adipd_ref_tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -576,7 +576,7 @@ ED50, its reference dose and its onset rate.</p>
 <span>  `Published reference efficacy (L)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">ref_doses</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="va">x</span><span class="op">$</span><span class="va">effref</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  `Onset fraction at week 24` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">ref_doses</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu">tc_at_24</span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">tc</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  `Expected effect (L)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">ref_doses</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
-<span>    <span class="va">x</span><span class="op">$</span><span class="va">effref</span> <span class="op">*</span> <span class="fu">tc_at_24</span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">tc</span><span class="op">)</span> <span class="op">*</span> <span class="kw">if</span> <span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">cls</span> <span class="op">==</span> <span class="st">"bd"</span><span class="op">)</span> <span class="va">rel_bd</span> <span class="kw">else</span> <span class="va">rel_ai</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    <span class="va">x</span><span class="op">$</span><span class="va">effref</span> <span class="op">*</span> <span class="fu">tc_at_24</span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">tc</span><span class="op">)</span> <span class="op">*</span> <span class="kw">if</span> <span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">cls</span> <span class="op">==</span> <span class="st">"bd"</span><span class="op">)</span> <span class="va">rel_bronchodilator</span> <span class="kw">else</span> <span class="va">rel_ai</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  `Simulated effect vs placebo (L)` <span class="op">=</span> <span class="va">w24</span><span class="op">$</span><span class="va">FEV1</span><span class="op">[</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="va">w24</span><span class="op">$</span><span class="va">FEV1</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
 <span>  check.names <span class="op">=</span> <span class="cn">FALSE</span>, row.names <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
@@ -700,7 +700,7 @@ ED50, its reference dose and its onset rate.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"Baseline scaling at the reference arm: rel_bd = %.6f, rel_ai = %.6f\n"</span>,</span>
-<span>            <span class="va">rel_bd</span>, <span class="va">rel_ai</span><span class="op">)</span><span class="op">)</span></span>
+<span>            <span class="va">rel_bronchodilator</span>, <span class="va">rel_ai</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Baseline scaling at the reference arm: rel_bd = 0.958589, rel_ai = 0.936323</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">adipd_ref_tab</span><span class="op">)</span> <span class="op">==</span> <span class="fl">12L</span>,</span>
@@ -718,9 +718,9 @@ it is checked separately at its own 5 ug/day reference dose.</p>
 <span><span class="op">)</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">24</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">s_smi</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">ui_adipd</span>, <span class="va">ev_smi</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: eta_study_isv_cv_bd, eta_study_isv_cv_ai, eta_arm_base, etadps, etaeffref_vil</span></span>
+<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: eta_study_isv_cv_bronchodilator, eta_study_isv_cv_ai, eta_arm_base, etaslope_decline_fev1, etaeffref_vil</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_base', 'eta_study_dps', 'eta_study_pmx', 'eta_study_isv_cv_bd', 'eta_study_isv_cv_ai', 'eta_study_age', 'eta_study_smoke', 'eta_study_bgics', 'eta_study_bglaba', 'eta_study_bglaac', 'eta_arm_base', 'etarbase', 'etadps', 'etaeffref_vil', 'etapowSd_fev1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_base', 'eta_study_dps', 'eta_study_pmx', 'eta_study_isv_cv_bronchodilator', 'eta_study_isv_cv_ai', 'eta_study_age', 'eta_study_smoke', 'eta_study_bgics', 'eta_study_bglaba', 'eta_study_bglaac', 'eta_arm_base', 'etarbase', 'etaslope_decline_fev1', 'etaeffref_vil', 'etapowSd_fev1'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">w_smi</span> <span class="op">&lt;-</span> <span class="va">s_smi</span><span class="op">[</span><span class="va">s_smi</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">24</span>, <span class="op">]</span></span>
 <span><span class="va">eff_smi</span> <span class="op">&lt;-</span> <span class="va">w_smi</span><span class="op">$</span><span class="va">FEV1</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">-</span> <span class="va">w_smi</span><span class="op">$</span><span class="va">FEV1</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
@@ -728,14 +728,14 @@ it is checked separately at its own 5 ug/day reference dose.</p>
 <span><span class="va">tc_laac_24</span> <span class="op">&lt;-</span> <span class="va">w_smi</span><span class="op">$</span><span class="va">tc_laac</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"Respimat 5 ug/day:    simulated %.6f L, expected %.6f L\n"</span>,</span>
-<span>            <span class="va">eff_smi</span>, <span class="fl">0.120457</span> <span class="op">*</span> <span class="va">tc_laac_24</span> <span class="op">*</span> <span class="va">rel_bd</span><span class="op">)</span><span class="op">)</span></span>
+<span>            <span class="va">eff_smi</span>, <span class="fl">0.120457</span> <span class="op">*</span> <span class="va">tc_laac_24</span> <span class="op">*</span> <span class="va">rel_bronchodilator</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Respimat 5 ug/day:    simulated 0.115469 L, expected 0.115469 L</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"Open-label 18 ug/day: simulated %.6f L, expected %.6f L (0.918377 x blinded)\n"</span>,</span>
-<span>            <span class="va">eff_ol</span>, <span class="fl">0.918377</span> <span class="op">*</span> <span class="fl">0.122236</span> <span class="op">*</span> <span class="va">tc_laac_24</span> <span class="op">*</span> <span class="va">rel_bd</span><span class="op">)</span><span class="op">)</span></span>
+<span>            <span class="va">eff_ol</span>, <span class="fl">0.918377</span> <span class="op">*</span> <span class="fl">0.122236</span> <span class="op">*</span> <span class="va">tc_laac_24</span> <span class="op">*</span> <span class="va">rel_bronchodilator</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Open-label 18 ug/day: simulated 0.107610 L, expected 0.107610 L (0.918377 x blinded)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">eff_smi</span> <span class="op">-</span> <span class="fl">0.120457</span> <span class="op">*</span> <span class="va">tc_laac_24</span> <span class="op">*</span> <span class="va">rel_bd</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">eff_ol</span> <span class="op">-</span> <span class="fl">0.918377</span> <span class="op">*</span> <span class="fl">0.122236</span> <span class="op">*</span> <span class="va">tc_laac_24</span> <span class="op">*</span> <span class="va">rel_bd</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">eff_smi</span> <span class="op">-</span> <span class="fl">0.120457</span> <span class="op">*</span> <span class="va">tc_laac_24</span> <span class="op">*</span> <span class="va">rel_bronchodilator</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">eff_ol</span> <span class="op">-</span> <span class="fl">0.918377</span> <span class="op">*</span> <span class="fl">0.122236</span> <span class="op">*</span> <span class="va">tc_laac_24</span> <span class="op">*</span> <span class="va">rel_bronchodilator</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -765,13 +765,13 @@ time from the reference arm.</p>
 <span>  `Table S4 direction` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"negative on baseline"</span>, <span class="fl">4</span><span class="op">)</span>,</span>
 <span>  check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etarbase', 'etadps', 'etaeffref_vi', 'etapowSd_fev1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etarbase', 'etaslope_decline_fev1', 'etaeffref_vi', 'etapowSd_fev1'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etarbase', 'etadps', 'etaeffref_vi', 'etapowSd_fev1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etarbase', 'etaslope_decline_fev1', 'etaeffref_vi', 'etapowSd_fev1'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etarbase', 'etadps', 'etaeffref_vi', 'etapowSd_fev1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etarbase', 'etaslope_decline_fev1', 'etaeffref_vi', 'etapowSd_fev1'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etarbase', 'etadps', 'etaeffref_vi', 'etapowSd_fev1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etarbase', 'etaslope_decline_fev1', 'etaeffref_vi', 'etapowSd_fev1'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">sign_tab</span>, digits <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -826,15 +826,15 @@ therefore give a <em>larger</em> drug effect.</p>
 <span><span class="op">}</span></span>
 <span><span class="va">milder</span>  <span class="op">&lt;-</span> <span class="fu">eff_at_gold</span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span>   <span class="co"># mean stage 2</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: eta_study_isv_cv_bd, eta_study_isv_cv_ai, eta_arm_base, etadps, etaeffref_vil</span></span>
+<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: eta_study_isv_cv_bronchodilator, eta_study_isv_cv_ai, eta_arm_base, etaslope_decline_fev1, etaeffref_vil</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_base', 'eta_study_dps', 'eta_study_pmx', 'eta_study_isv_cv_bd', 'eta_study_isv_cv_ai', 'eta_study_age', 'eta_study_smoke', 'eta_study_bgics', 'eta_study_bglaba', 'eta_study_bglaac', 'eta_arm_base', 'etarbase', 'etadps', 'etaeffref_vil', 'etapowSd_fev1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_base', 'eta_study_dps', 'eta_study_pmx', 'eta_study_isv_cv_bronchodilator', 'eta_study_isv_cv_ai', 'eta_study_age', 'eta_study_smoke', 'eta_study_bgics', 'eta_study_bglaba', 'eta_study_bglaac', 'eta_arm_base', 'etarbase', 'etaslope_decline_fev1', 'etaeffref_vil', 'etapowSd_fev1'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">severer</span> <span class="op">&lt;-</span> <span class="fu">eff_at_gold</span><span class="op">(</span><span class="fl">3</span>, <span class="fl">4</span><span class="op">)</span>   <span class="co"># mean stage 3.5</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; some etas defaulted to non-mu referenced, possible parsing error: eta_study_isv_cv_bd, eta_study_isv_cv_ai, eta_arm_base, etadps, etaeffref_vil</span></span>
+<span><span class="co">#&gt; some etas defaulted to non-mu referenced, possible parsing error: eta_study_isv_cv_bronchodilator, eta_study_isv_cv_ai, eta_arm_base, etaslope_decline_fev1, etaeffref_vil</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_base', 'eta_study_dps', 'eta_study_pmx', 'eta_study_isv_cv_bd', 'eta_study_isv_cv_ai', 'eta_study_age', 'eta_study_smoke', 'eta_study_bgics', 'eta_study_bglaba', 'eta_study_bglaac', 'eta_arm_base', 'etarbase', 'etadps', 'etaeffref_vil', 'etapowSd_fev1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_base', 'eta_study_dps', 'eta_study_pmx', 'eta_study_isv_cv_bronchodilator', 'eta_study_isv_cv_ai', 'eta_study_age', 'eta_study_smoke', 'eta_study_bgics', 'eta_study_bglaba', 'eta_study_bglaac', 'eta_arm_base', 'etarbase', 'etaslope_decline_fev1', 'etaeffref_vil', 'etapowSd_fev1'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -902,9 +902,9 @@ against a brute-force Monte Carlo of the actual arm mean.</p>
 <span>  <span class="va">ui_adipd</span>, <span class="fu">make_events</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu">adipd_covs</span><span class="op">(</span>N_ARM <span class="op">=</span> <span class="fl">200</span><span class="op">)</span><span class="op">)</span>, times <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="op">)</span><span class="op">$</span><span class="va">FEV1</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: eta_study_isv_cv_bd, eta_study_isv_cv_ai, eta_arm_base, etadps, etaeffref_vil</span></span>
+<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: eta_study_isv_cv_bronchodilator, eta_study_isv_cv_ai, eta_arm_base, etaslope_decline_fev1, etaeffref_vil</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_base', 'eta_study_dps', 'eta_study_pmx', 'eta_study_isv_cv_bd', 'eta_study_isv_cv_ai', 'eta_study_age', 'eta_study_smoke', 'eta_study_bgics', 'eta_study_bglaba', 'eta_study_bglaac', 'eta_arm_base', 'etarbase', 'etadps', 'etaeffref_vil', 'etapowSd_fev1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_base', 'eta_study_dps', 'eta_study_pmx', 'eta_study_isv_cv_bronchodilator', 'eta_study_isv_cv_ai', 'eta_study_age', 'eta_study_smoke', 'eta_study_bgics', 'eta_study_bglaba', 'eta_study_bglaac', 'eta_arm_base', 'etarbase', 'etaslope_decline_fev1', 'etaeffref_vil', 'etapowSd_fev1'</span></span>
 <span></span>
 <span><span class="co"># Brute force: draw 200 individual log-normal baselines per arm, 20000 arms.</span></span>
 <span><span class="va">n_arm</span> <span class="op">&lt;-</span> <span class="fl">200L</span>; <span class="va">n_rep</span> <span class="op">&lt;-</span> <span class="fl">20000L</span></span>
@@ -993,9 +993,9 @@ discrepancy over a whole data set rather than at a single arm.</p>
 <span>                       times <span class="op">=</span> <span class="fl">24</span><span class="op">)</span></span>
 <span><span class="va">s_narm</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">ui_adipd</span>, <span class="va">ev_narm</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: eta_study_isv_cv_bd, eta_study_isv_cv_ai, eta_arm_base, etadps, etaeffref_vil</span></span>
+<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: eta_study_isv_cv_bronchodilator, eta_study_isv_cv_ai, eta_arm_base, etaslope_decline_fev1, etaeffref_vil</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_base', 'eta_study_dps', 'eta_study_pmx', 'eta_study_isv_cv_bd', 'eta_study_isv_cv_ai', 'eta_study_age', 'eta_study_smoke', 'eta_study_bgics', 'eta_study_bglaba', 'eta_study_bglaac', 'eta_arm_base', 'etarbase', 'etadps', 'etaeffref_vil', 'etapowSd_fev1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_base', 'eta_study_dps', 'eta_study_pmx', 'eta_study_isv_cv_bronchodilator', 'eta_study_isv_cv_ai', 'eta_study_age', 'eta_study_smoke', 'eta_study_bgics', 'eta_study_bglaba', 'eta_study_bglaac', 'eta_arm_base', 'etarbase', 'etaslope_decline_fev1', 'etaeffref_vil', 'etapowSd_fev1'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">resid_tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -1048,9 +1048,9 @@ whose SD rises with the prediction.</p>
 <span>                     times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">24</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">s_dt</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">ui_adipd</span>, <span class="va">ev_dt</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: eta_study_isv_cv_bd, eta_study_isv_cv_ai, eta_arm_base, etadps, etaeffref_vil</span></span>
+<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: eta_study_isv_cv_bronchodilator, eta_study_isv_cv_ai, eta_arm_base, etaslope_decline_fev1, etaeffref_vil</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_base', 'eta_study_dps', 'eta_study_pmx', 'eta_study_isv_cv_bd', 'eta_study_isv_cv_ai', 'eta_study_age', 'eta_study_smoke', 'eta_study_bgics', 'eta_study_bglaba', 'eta_study_bglaac', 'eta_arm_base', 'etarbase', 'etadps', 'etaeffref_vil', 'etapowSd_fev1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_base', 'eta_study_dps', 'eta_study_pmx', 'eta_study_isv_cv_bronchodilator', 'eta_study_isv_cv_ai', 'eta_study_age', 'eta_study_smoke', 'eta_study_bgics', 'eta_study_bglaba', 'eta_study_bglaac', 'eta_arm_base', 'etarbase', 'etaslope_decline_fev1', 'etaeffref_vil', 'etapowSd_fev1'</span></span>
 <span><span class="va">expected_sd</span> <span class="op">&lt;-</span> <span class="va">ui_adipd</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"powSd_fev1"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span></span>
 <span>  <span class="va">s_dt</span><span class="op">$</span><span class="va">FEV1</span><span class="op">^</span><span class="va">ui_adipd</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"powExp_FEV1"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"Individual-record residual SD at FEV1 = %.3f L: %.5f L\n"</span>,</span>
@@ -1077,9 +1077,9 @@ source estimated from the dual- and triple-therapy arms.</p>
 <span><span class="op">)</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">24</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">s_int</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">ui_adipd</span>, <span class="va">ev_int</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: eta_study_isv_cv_bd, eta_study_isv_cv_ai, eta_arm_base, etadps, etaeffref_vil</span></span>
+<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: eta_study_isv_cv_bronchodilator, eta_study_isv_cv_ai, eta_arm_base, etaslope_decline_fev1, etaeffref_vil</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_base', 'eta_study_dps', 'eta_study_pmx', 'eta_study_isv_cv_bd', 'eta_study_isv_cv_ai', 'eta_study_age', 'eta_study_smoke', 'eta_study_bgics', 'eta_study_bglaba', 'eta_study_bglaac', 'eta_arm_base', 'etarbase', 'etadps', 'etaeffref_vil', 'etapowSd_fev1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_base', 'eta_study_dps', 'eta_study_pmx', 'eta_study_isv_cv_bronchodilator', 'eta_study_isv_cv_ai', 'eta_study_age', 'eta_study_smoke', 'eta_study_bgics', 'eta_study_bglaba', 'eta_study_bglaac', 'eta_arm_base', 'etarbase', 'etaslope_decline_fev1', 'etaeffref_vil', 'etapowSd_fev1'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">w_int</span> <span class="op">&lt;-</span> <span class="va">s_int</span><span class="op">[</span><span class="va">s_int</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">24</span>, <span class="op">]</span></span>
 <span><span class="va">e</span> <span class="op">&lt;-</span> <span class="va">w_int</span><span class="op">$</span><span class="va">FEV1</span> <span class="op">-</span> <span class="va">w_int</span><span class="op">$</span><span class="va">FEV1</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
@@ -1146,9 +1146,9 @@ anti-inflammatory arms show a visible onset over a 24-week trial.</p>
 <span><span class="op">)</span>, times <span class="op">=</span> <span class="va">times</span><span class="op">)</span></span>
 <span><span class="va">s_on</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">ui_adipd</span>, <span class="va">ev_onset</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: eta_study_isv_cv_bd, eta_study_isv_cv_ai, eta_arm_base, etadps, etaeffref_vil</span></span>
+<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: eta_study_isv_cv_bronchodilator, eta_study_isv_cv_ai, eta_arm_base, etaslope_decline_fev1, etaeffref_vil</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_base', 'eta_study_dps', 'eta_study_pmx', 'eta_study_isv_cv_bd', 'eta_study_isv_cv_ai', 'eta_study_age', 'eta_study_smoke', 'eta_study_bgics', 'eta_study_bglaba', 'eta_study_bglaac', 'eta_arm_base', 'etarbase', 'etadps', 'etaeffref_vil', 'etapowSd_fev1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_base', 'eta_study_dps', 'eta_study_pmx', 'eta_study_isv_cv_bronchodilator', 'eta_study_isv_cv_ai', 'eta_study_age', 'eta_study_smoke', 'eta_study_bgics', 'eta_study_bglaba', 'eta_study_bglaac', 'eta_arm_base', 'etarbase', 'etaslope_decline_fev1', 'etaeffref_vil', 'etapowSd_fev1'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">s_on</span><span class="op">$</span><span class="va">Arm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">s_on</span><span class="op">$</span><span class="va">id</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Placebo"</span>, <span class="st">"Budesonide 320 (ICS)"</span>,</span>
 <span>                                       <span class="st">"Roflumilast 500 (PDE4)"</span>,</span>
@@ -1197,9 +1197,9 @@ background therapy.</p>
 <span><span class="op">)</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">24</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">s_bg</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">ui_adipd</span>, <span class="va">ev_bg</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: eta_study_isv_cv_bd, eta_study_isv_cv_ai, eta_arm_base, etadps, etaeffref_vil</span></span>
+<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: eta_study_isv_cv_bronchodilator, eta_study_isv_cv_ai, eta_arm_base, etaslope_decline_fev1, etaeffref_vil</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_base', 'eta_study_dps', 'eta_study_pmx', 'eta_study_isv_cv_bd', 'eta_study_isv_cv_ai', 'eta_study_age', 'eta_study_smoke', 'eta_study_bgics', 'eta_study_bglaba', 'eta_study_bglaac', 'eta_arm_base', 'etarbase', 'etadps', 'etaeffref_vil', 'etapowSd_fev1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_base', 'eta_study_dps', 'eta_study_pmx', 'eta_study_isv_cv_bronchodilator', 'eta_study_isv_cv_ai', 'eta_study_age', 'eta_study_smoke', 'eta_study_bgics', 'eta_study_bglaba', 'eta_study_bglaac', 'eta_arm_base', 'etarbase', 'etaslope_decline_fev1', 'etaeffref_vil', 'etapowSd_fev1'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">w_bg</span> <span class="op">&lt;-</span> <span class="va">s_bg</span><span class="op">[</span><span class="va">s_bg</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">24</span>, <span class="op">]</span></span>
 <span></span>
@@ -1249,9 +1249,9 @@ effect.</p>
 <span><span class="op">)</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">24</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">s_pbd</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">ui_adipd</span>, <span class="va">ev_pbd</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: eta_study_isv_cv_bd, eta_study_isv_cv_ai, eta_arm_base, etadps, etaeffref_vil</span></span>
+<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: eta_study_isv_cv_bronchodilator, eta_study_isv_cv_ai, eta_arm_base, etaslope_decline_fev1, etaeffref_vil</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_base', 'eta_study_dps', 'eta_study_pmx', 'eta_study_isv_cv_bd', 'eta_study_isv_cv_ai', 'eta_study_age', 'eta_study_smoke', 'eta_study_bgics', 'eta_study_bglaba', 'eta_study_bglaac', 'eta_arm_base', 'etarbase', 'etadps', 'etaeffref_vil', 'etapowSd_fev1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_base', 'eta_study_dps', 'eta_study_pmx', 'eta_study_isv_cv_bronchodilator', 'eta_study_isv_cv_ai', 'eta_study_age', 'eta_study_smoke', 'eta_study_bgics', 'eta_study_bglaba', 'eta_study_bglaac', 'eta_arm_base', 'etarbase', 'etaslope_decline_fev1', 'etaeffref_vil', 'etapowSd_fev1'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">w_pbd</span> <span class="op">&lt;-</span> <span class="va">s_pbd</span><span class="op">[</span><span class="va">s_pbd</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">24</span>, <span class="op">]</span></span>
 <span></span>
@@ -1463,8 +1463,9 @@ Section 2.3.1 removed, and <code>THETA(31)</code> itself likewise has no
 surviving equation. None appears in any prediction, so none is encoded;
 the three severity-covariate thetas that the source <em>does</em> keep
 as live-but-fixed-to-zero structure (<code>cov_gold_lo_rbase</code>,
-<code>cov_gold_hi_rbase</code>, <code>cov_gold_dps</code>) are retained
-so a user can un-fix them.</p>
+<code>cov_gold_hi_rbase</code>,
+<code>cov_gold_slope_decline_fev1</code>) are retained so a user can
+un-fix them.</p>
 <p><strong>Missing-value sentinels.</strong> The imputation branches are
 reached through the source’s in-band sentinels, preserved here:
 <code>-99</code> for a missing age, smoking fraction or GOLD stage, and

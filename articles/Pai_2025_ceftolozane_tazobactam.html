@@ -209,7 +209,7 @@ tazobactam.</p>
 <tbody>
 <tr class="odd">
 <td>Dosing compartment A1, outflow <code>-F*A1 - (1-F)*A1</code>
-(<code>lka</code>)</td>
+(<code>lk_depot_outflow</code>)</td>
 <td>1 /h, fixed</td>
 <td>Supplement Figure S1 ODEs</td>
 </tr>
@@ -1103,8 +1103,8 @@ analyte, with the eGFR group as the grouping variable.</p>
 <strong>Dosing compartment.</strong> Supplement Figure S1 writes
 <code>ddt_A1 = -F*A1 - (1-F)*A1</code>, so the dosing compartment
 empties with an implicit rate constant of 1/h. It is encoded as
-<code>lka = log(1)</code>, fixed. This adds a short delay after the
-loading dose and has no effect at steady state.</li>
+<code>lk_depot_outflow = log(1)</code>, fixed. This adds a short delay
+after the loading dose and has no effect at steady state.</li>
 <li>
 <strong>Dose units.</strong> Doses are combined ceftolozane +
 tazobactam amounts in mg into <code>depot</code>; a “3 g/1.5 g daily”

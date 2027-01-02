@@ -277,17 +277,17 @@ table below collects them in one place for review.</p>
 <td>Denti 2010, Table 5 (theta_VOL_FEMALE = 1.65 dL/kg)</td>
 </tr>
 <tr class="even">
-<td><code>lsg</code></td>
+<td><code>lglucose_effectiveness</code></td>
 <td>log(0.0192 1/min)</td>
 <td>Denti 2010, Table 5 (theta_SG)</td>
 </tr>
 <tr class="odd">
-<td><code>lsi</code></td>
+<td><code>linsulin_sensitivity</code></td>
 <td>log(5.83e-5 L/(min*pmol))</td>
 <td>Denti 2010, Table 5 (theta_SI)</td>
 </tr>
 <tr class="even">
-<td><code>lp2</code></td>
+<td><code>lkdecay_insulin_action</code></td>
 <td>log(0.0254 1/min)</td>
 <td>Denti 2010, Table 5 (theta_P2)</td>
 </tr>
@@ -308,27 +308,27 @@ table below collects them in one place for review.</p>
 -0.00484 to -0.00153)</td>
 </tr>
 <tr class="even">
-<td><code>cov_age_si</code></td>
+<td><code>cov_age_insulin_sensitivity</code></td>
 <td>-0.00810</td>
 <td>Denti 2010, Table 5 (theta_SI~AGE)</td>
 </tr>
 <tr class="odd">
-<td><code>cov_vaf_si</code></td>
+<td><code>cov_vaf_insulin_sensitivity</code></td>
 <td>-0.00208</td>
 <td>Denti 2010, Table 5 (theta_SI~VAF)</td>
 </tr>
 <tr class="even">
-<td><code>cov_insbl_si</code></td>
+<td><code>cov_insbl_insulin_sensitivity</code></td>
 <td>-0.0282</td>
 <td>Denti 2010, Table 5 (theta_SI~IBSL)</td>
 </tr>
 <tr class="odd">
-<td><code>cov_age_p2</code></td>
+<td><code>cov_age_kdecay_insulin_action</code></td>
 <td>-0.0110</td>
 <td>Denti 2010, Table 5 (theta_P2~AGE)</td>
 </tr>
 <tr class="even">
-<td><code>cov_insbl_p2</code></td>
+<td><code>cov_insbl_kdecay_insulin_action</code></td>
 <td>-0.0150</td>
 <td>Denti 2010, Table 5 (theta_P2~IBSL)</td>
 </tr>
@@ -508,7 +508,7 @@ the ODE (<code>sg * FPG * vd</code> production exactly balancing
 <span>  FPG <span class="op">=</span> <span class="fl">91.34</span>, INS_BL <span class="op">=</span> <span class="fl">26.98</span>, INS <span class="op">=</span> <span class="fl">26.98</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">ss_sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, <span class="va">ss_events</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsg', 'etalvd', 'etalsi', 'etalp2'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalglucose_effectiveness', 'etalvd', 'etalinsulin_sensitivity', 'etalkdecay_insulin_action'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"min Cc = %.4f mg/dL\nmax Cc = %.4f mg/dL\nFPG    = 91.34 mg/dL (target)\n"</span>,</span>
 <span>            <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">ss_sim</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">ss_sim</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; min Cc = 91.3400 mg/dL</span></span>
@@ -536,7 +536,7 @@ reference identity is
 <span>  FPG <span class="op">=</span> <span class="fl">91.34</span>, INS_BL <span class="op">=</span> <span class="fl">26.98</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">sim_typ</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, <span class="va">events_typ</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsg', 'etalvd', 'etalsi', 'etalp2'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalglucose_effectiveness', 'etalvd', 'etalinsulin_sensitivity', 'etalkdecay_insulin_action'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"Cc(0+) simulated = %.2f mg/dL\nCc(0+) target    = %.2f mg/dL (= FPG + dose / VOL)\n"</span>,</span>
 <span>            <span class="va">sim_typ</span><span class="op">$</span><span class="va">Cc</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="fl">91.34</span> <span class="op">+</span> <span class="fl">300</span> <span class="op">/</span> <span class="fl">1.70</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Cc(0+) simulated = 267.81 mg/dL</span></span>
@@ -585,7 +585,7 @@ modest).</p>
 <span>                              VISCERAL_ABDOMINAL_FAT <span class="op">=</span> <span class="fl">141.8</span>, BODYFAT_PCT <span class="op">=</span> <span class="fl">32.39</span>,</span>
 <span>                              FPG <span class="op">=</span> <span class="fl">91.34</span>, INS_BL <span class="op">=</span> <span class="fl">26.98</span><span class="op">)</span></span>
 <span><span class="va">sim_mf</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">events_m</span>, <span class="va">events_f</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsg', 'etalvd', 'etalsi', 'etalp2'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalglucose_effectiveness', 'etalvd', 'etalinsulin_sensitivity', 'etalkdecay_insulin_action'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">sim_mf</span><span class="op">$</span><span class="va">Sex</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">sim_mf</span><span class="op">$</span><span class="va">id</span> <span class="op">==</span> <span class="fl">1</span>, <span class="st">"Male reference"</span>, <span class="st">"Female reference"</span><span class="op">)</span></span>
 <span></span>
@@ -613,7 +613,7 @@ a slower, less complete glucose recovery.</p>
 <span>                                  VISCERAL_ABDOMINAL_FAT <span class="op">=</span> <span class="fl">141.8</span>, BODYFAT_PCT <span class="op">=</span> <span class="fl">32.39</span>,</span>
 <span>                                  FPG <span class="op">=</span> <span class="fl">91.34</span>, INS_BL <span class="op">=</span> <span class="fl">26.98</span><span class="op">)</span></span>
 <span><span class="va">sim_age</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">events_young</span>, <span class="va">events_old</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsg', 'etalvd', 'etalsi', 'etalp2'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalglucose_effectiveness', 'etalvd', 'etalinsulin_sensitivity', 'etalkdecay_insulin_action'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">sim_age</span><span class="op">$</span><span class="va">Age</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">sim_age</span><span class="op">$</span><span class="va">id</span> <span class="op">==</span> <span class="fl">1</span>, <span class="st">"AGE = 30 yr"</span>, <span class="st">"AGE = 85 yr"</span><span class="op">)</span></span>
 <span></span>
@@ -650,11 +650,11 @@ variances, whose SDs are 0.949 and 0.966 times the printed values.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">omega</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span><span class="op">$</span><span class="va">omega</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="va">printed_omega</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>etalsg <span class="op">=</span> <span class="fl">0.210</span>, etalvd <span class="op">=</span> <span class="fl">0.104</span>, etalsi <span class="op">=</span> <span class="fl">0.475</span>, etalp2 <span class="op">=</span> <span class="fl">0.379</span><span class="op">)</span></span>
+<span><span class="va">printed_omega</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>etalglucose_effectiveness <span class="op">=</span> <span class="fl">0.210</span>, etalvd <span class="op">=</span> <span class="fl">0.104</span>, etalinsulin_sensitivity <span class="op">=</span> <span class="fl">0.475</span>, etalkdecay_insulin_action <span class="op">=</span> <span class="fl">0.379</span><span class="op">)</span></span>
 <span><span class="va">expected</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="va">printed_omega</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dimnames.html" class="external-link">dimnames</a></span><span class="op">(</span><span class="va">expected</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">printed_omega</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">printed_omega</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">expected</span><span class="op">[</span><span class="st">"etalsg"</span>, <span class="st">"etalvd"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">expected</span><span class="op">[</span><span class="st">"etalvd"</span>, <span class="st">"etalsg"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">0.779</span> <span class="op">*</span> <span class="fl">0.210</span> <span class="op">*</span> <span class="fl">0.104</span></span>
-<span><span class="va">expected</span><span class="op">[</span><span class="st">"etalsi"</span>, <span class="st">"etalp2"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">expected</span><span class="op">[</span><span class="st">"etalp2"</span>, <span class="st">"etalsi"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0.876</span> <span class="op">*</span> <span class="fl">0.475</span> <span class="op">*</span> <span class="fl">0.379</span></span>
+<span><span class="va">expected</span><span class="op">[</span><span class="st">"etalglucose_effectiveness"</span>, <span class="st">"etalvd"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">expected</span><span class="op">[</span><span class="st">"etalvd"</span>, <span class="st">"etalglucose_effectiveness"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">0.779</span> <span class="op">*</span> <span class="fl">0.210</span> <span class="op">*</span> <span class="fl">0.104</span></span>
+<span><span class="va">expected</span><span class="op">[</span><span class="st">"etalinsulin_sensitivity"</span>, <span class="st">"etalkdecay_insulin_action"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">expected</span><span class="op">[</span><span class="st">"etalkdecay_insulin_action"</span>, <span class="st">"etalinsulin_sensitivity"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0.876</span> <span class="op">*</span> <span class="fl">0.475</span> <span class="op">*</span> <span class="fl">0.379</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">omega</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">printed_omega</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">printed_omega</span><span class="op">)</span><span class="op">]</span>,</span>
 <span>                           <span class="va">expected</span>, tolerance <span class="op">=</span> <span class="fl">1e-5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -667,21 +667,21 @@ variances, whose SDs are 0.949 and 0.966 times the printed values.</p>
 <span><span class="co"># Fixed seed: the draws below feed reported results.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">20100126</span><span class="op">)</span></span>
 <span><span class="va">per_subject</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">ev_spread</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">sg</span>, <span class="va">vd</span>, <span class="va">si</span>, <span class="va">p2</span><span class="op">)</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">glucose_effectiveness</span>, <span class="va">vd</span>, <span class="va">insulin_sensitivity</span>, <span class="va">kdecay_insulin_action</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; [====|====|====|====|====|====|====|====|====|====] 0:00:00</span></span>
 <span><span class="va">spread</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  quantity      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"log(SG)"</span>, <span class="st">"log(VOL)"</span>, <span class="st">"log(SI)"</span>, <span class="st">"log(P2)"</span><span class="op">)</span>,</span>
 <span>  printed_omega <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">printed_omega</span><span class="op">)</span>,</span>
-<span>  simulated_sd  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">per_subject</span><span class="op">$</span><span class="va">sg</span><span class="op">)</span><span class="op">)</span>, <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">per_subject</span><span class="op">$</span><span class="va">vd</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>                    <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">per_subject</span><span class="op">$</span><span class="va">si</span><span class="op">)</span><span class="op">)</span>, <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">per_subject</span><span class="op">$</span><span class="va">p2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  simulated_sd  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">per_subject</span><span class="op">$</span><span class="va">glucose_effectiveness</span><span class="op">)</span><span class="op">)</span>, <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">per_subject</span><span class="op">$</span><span class="va">vd</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                    <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">per_subject</span><span class="op">$</span><span class="va">insulin_sensitivity</span><span class="op">)</span><span class="op">)</span>, <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">per_subject</span><span class="op">$</span><span class="va">kdecay_insulin_action</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">spread</span><span class="op">$</span><span class="va">ratio</span> <span class="op">&lt;-</span> <span class="va">spread</span><span class="op">$</span><span class="va">simulated_sd</span> <span class="op">/</span> <span class="va">spread</span><span class="op">$</span><span class="va">printed_omega</span></span>
 <span><span class="va">cors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  pair      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"SG-VOL"</span>, <span class="st">"SI-P2"</span><span class="op">)</span>,</span>
 <span>  printed   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.779</span>, <span class="fl">0.876</span><span class="op">)</span>,</span>
-<span>  simulated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">per_subject</span><span class="op">$</span><span class="va">sg</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">per_subject</span><span class="op">$</span><span class="va">vd</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>                <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">per_subject</span><span class="op">$</span><span class="va">si</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">per_subject</span><span class="op">$</span><span class="va">p2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  simulated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">per_subject</span><span class="op">$</span><span class="va">glucose_effectiveness</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">per_subject</span><span class="op">$</span><span class="va">vd</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">per_subject</span><span class="op">$</span><span class="va">insulin_sensitivity</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">per_subject</span><span class="op">$</span><span class="va">kdecay_insulin_action</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">spread</span>, digits <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>             caption <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"Per-subject spread vs. printed omega (N = "</span>, <span class="va">n_spread</span>,</span>
@@ -822,13 +822,13 @@ listed in Denti 2010 Table 5.</p>
 <span>  FPG <span class="op">=</span> <span class="fl">91.34</span>, INS_BL <span class="op">=</span> <span class="fl">26.98</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">sim_check</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, <span class="va">ev_check</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsg', 'etalvd', 'etalsi', 'etalp2'</span></span>
-<span><span class="va">typ_check</span> <span class="op">&lt;-</span> <span class="va">sim_check</span><span class="op">[</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"vd"</span>, <span class="st">"sg"</span>, <span class="st">"si"</span>, <span class="st">"p2"</span><span class="op">)</span>, drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalglucose_effectiveness', 'etalvd', 'etalinsulin_sensitivity', 'etalkdecay_insulin_action'</span></span>
+<span><span class="va">typ_check</span> <span class="op">&lt;-</span> <span class="va">sim_check</span><span class="op">[</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"vd"</span>, <span class="st">"glucose_effectiveness"</span>, <span class="st">"insulin_sensitivity"</span>, <span class="st">"kdecay_insulin_action"</span><span class="op">)</span>, drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span></span>
 <span></span>
 <span><span class="va">published</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  parameter <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"VOL_male (dL/kg)"</span>, <span class="st">"SG (1/min)"</span>, <span class="st">"SI (L/(min*pmol))"</span>, <span class="st">"P2 (1/min)"</span><span class="op">)</span>,</span>
 <span>  published <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.70</span>, <span class="fl">0.0192</span>, <span class="fl">5.83e-5</span>, <span class="fl">0.0254</span><span class="op">)</span>,</span>
-<span>  simulated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">typ_check</span><span class="op">$</span><span class="va">vd</span>, <span class="va">typ_check</span><span class="op">$</span><span class="va">sg</span>, <span class="va">typ_check</span><span class="op">$</span><span class="va">si</span>, <span class="va">typ_check</span><span class="op">$</span><span class="va">p2</span><span class="op">)</span></span>
+<span>  simulated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">typ_check</span><span class="op">$</span><span class="va">vd</span>, <span class="va">typ_check</span><span class="op">$</span><span class="va">glucose_effectiveness</span>, <span class="va">typ_check</span><span class="op">$</span><span class="va">insulin_sensitivity</span>, <span class="va">typ_check</span><span class="op">$</span><span class="va">kdecay_insulin_action</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">published</span><span class="op">$</span><span class="va">pct_diff</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">published</span><span class="op">$</span><span class="va">simulated</span> <span class="op">-</span> <span class="va">published</span><span class="op">$</span><span class="va">published</span><span class="op">)</span> <span class="op">/</span> <span class="va">published</span><span class="op">$</span><span class="va">published</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">published</span>, digits <span class="op">=</span> <span class="fl">7</span>, caption <span class="op">=</span> <span class="st">"Typical-value reproducibility (covariate-model column of Denti 2010 Table 5)."</span><span class="op">)</span></span></code></pre></div>
@@ -952,6 +952,12 @@ percentage is therefore omega x 100, the standard deviation of the eta
 on the log scale, and omega^2 = (P/100)^2. The covariances follow from
 the printed correlations as rho x omega_1 x omega_2.</p>
 <table class="table">
+<colgroup>
+<col width="25%">
+<col width="25%">
+<col width="25%">
+<col width="25%">
+</colgroup>
 <thead><tr class="header">
 <th>Term</th>
 <th>Shipped before 2026-10</th>
@@ -960,13 +966,14 @@ the printed correlations as rho x omega_1 x omega_2.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td>var(<code>etalsg</code>)</td>
+<td>var(<code>etalglucose_effectiveness</code>)</td>
 <td>0.04313</td>
 <td>0.0441</td>
 <td>1.022</td>
 </tr>
 <tr class="even">
-<td>cov(<code>etalsg</code>, <code>etalvd</code>)</td>
+<td>cov(<code>etalglucose_effectiveness</code>,
+<code>etalvd</code>)</td>
 <td>-0.01666</td>
 <td>-0.017013</td>
 <td>1.021</td>
@@ -978,19 +985,20 @@ the printed correlations as rho x omega_1 x omega_2.</p>
 <td>1.006</td>
 </tr>
 <tr class="even">
-<td>var(<code>etalsi</code>)</td>
+<td>var(<code>etalinsulin_sensitivity</code>)</td>
 <td>0.20337</td>
 <td>0.225625</td>
 <td>1.109</td>
 </tr>
 <tr class="odd">
-<td>cov(<code>etalsi</code>, <code>etalp2</code>)</td>
+<td>cov(<code>etalinsulin_sensitivity</code>,
+<code>etalkdecay_insulin_action</code>)</td>
 <td>0.14458</td>
 <td>0.157702</td>
 <td>1.091</td>
 </tr>
 <tr class="even">
-<td>var(<code>etalp2</code>)</td>
+<td>var(<code>etalkdecay_insulin_action</code>)</td>
 <td>0.13399</td>
 <td>0.143641</td>
 <td>1.072</td>

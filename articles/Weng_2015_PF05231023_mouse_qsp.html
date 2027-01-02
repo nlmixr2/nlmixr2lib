@@ -273,17 +273,17 @@ source. They are collected here.</p>
 <td>Not printed; Fig 5a (see Assumptions)</td>
 </tr>
 <tr class="even">
-<td><code>ki</code></td>
+<td><code>ec50_intact</code></td>
 <td>0.5 nM</td>
 <td>Methods, “KI was set to 0.5 nM” (in vitro pERK EC50)</td>
 </tr>
 <tr class="odd">
-<td><code>kn</code></td>
+<td><code>ec50_nonly</code></td>
 <td>22 nM</td>
 <td>Results, “KN was optimized at 22 nM”</td>
 </tr>
 <tr class="even">
-<td><code>gamma</code></td>
+<td><code>time_constant_ogtt_memory</code></td>
 <td>3 days</td>
 <td>Results, “gamma was optimized at 3 days”</td>
 </tr>
@@ -376,7 +376,7 @@ Assumptions)</td>
 <td>Not printed; Fig 5a</td>
 </tr>
 <tr class="even">
-<td><code>rtot</code></td>
+<td><code>target_total</code></td>
 <td>4.15 nM</td>
 <td>Methods, receptor complex concentration</td>
 </tr>
@@ -387,14 +387,15 @@ Assumptions)</td>
 </tr>
 <tr class="even">
 <td>
-<code>kd_nonly</code>, <code>beta</code>, <code>delta</code>,
-<code>rho</code>, <code>energy_expenditure_per_fat</code>
+<code>kd_nonly</code>, <code>pow_overfeeding</code>,
+<code>ec50_receptor_occupancy</code>, <code>hill_ro</code>,
+<code>energy_expenditure_per_fat</code>
 </td>
 <td>94 nM, 1.3, 0.48, 3, 2.3</td>
 <td>Fig 7a table</td>
 </tr>
 <tr class="odd">
-<td><code>rmr</code></td>
+<td><code>energy_expenditure_resting_per_ffm</code></td>
 <td>0.86 kJ/(day g FFM)</td>
 <td>Methods, reference 23</td>
 </tr>
@@ -414,7 +415,8 @@ Assumptions)</td>
 </tr>
 <tr class="even">
 <td>
-<code>bwc_0</code>, <code>bwc_inf</code>, <code>kbwc</code>
+<code>bwc_0</code>, <code>bwc_inf</code>,
+<code>kgrow_body_weight_vehicle</code>
 </td>
 <td>43.25 g, 56.83 g, 0.01226 1/day</td>
 <td>Not printed; vehicle curve of Fig 7b, digitised</td>
@@ -856,13 +858,13 @@ adipose:central concentration ratio
 <span></span>
 <span><span class="co"># Vehicle curves: IV study (Fig 7b; the model default) and SC study (Fig 7c),</span></span>
 <span><span class="co"># both digitised and fitted to bwc_inf - (bwc_inf - bwc_0) * exp(-kbwc * day).</span></span>
-<span><span class="va">sc_vehicle</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>bwc_0 <span class="op">=</span> <span class="fl">41.667</span>, bwc_inf <span class="op">=</span> <span class="fl">68.585</span>, kbwc <span class="op">=</span> <span class="fl">0.006027</span><span class="op">)</span></span>
+<span><span class="va">sc_vehicle</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>bwc_0 <span class="op">=</span> <span class="fl">41.667</span>, bwc_inf <span class="op">=</span> <span class="fl">68.585</span>, kgrow_body_weight_vehicle <span class="op">=</span> <span class="fl">0.006027</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Doses are per 45 g mouse, the body weight the PK volumes are built for.</span></span>
 <span><span class="va">dio_run</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">mod</span>, <span class="va">dose</span>, <span class="va">route</span>, <span class="va">wt_base</span>, <span class="va">times</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">56</span> <span class="op">*</span> <span class="fl">24</span>, by <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>, <span class="va">n_doses</span> <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="va">route</span> <span class="op">==</span> <span class="st">"SC"</span><span class="op">)</span> <span class="va">mod</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>bwc_0 <span class="op">=</span> <span class="va">sc_vehicle</span><span class="op">[[</span><span class="st">"bwc_0"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>                                             bwc_inf <span class="op">=</span> <span class="va">sc_vehicle</span><span class="op">[[</span><span class="st">"bwc_inf"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>                                             kbwc <span class="op">=</span> <span class="va">sc_vehicle</span><span class="op">[[</span><span class="st">"kbwc"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span>                                             kgrow_body_weight_vehicle <span class="op">=</span> <span class="va">sc_vehicle</span><span class="op">[[</span><span class="st">"kgrow_body_weight_vehicle"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span>amt <span class="op">=</span> <span class="va">dose</span> <span class="op">*</span> <span class="fl">0.045</span>, cmt <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="va">route</span> <span class="op">==</span> <span class="st">"IV"</span><span class="op">)</span> <span class="st">"central"</span> <span class="kw">else</span> <span class="st">"depot"</span>,</span>
 <span>                   ii <span class="op">=</span> <span class="fl">168</span>, addl <span class="op">=</span> <span class="va">n_doses</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="va">times</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -883,16 +885,16 @@ adipose:central concentration ratio
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `bwc_0` to `41.667`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `bwc_inf` to `68.585`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kbwc` to `0.006027`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kgrow_body_weight_vehicle` to `0.006027`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `bwc_0` to `41.667`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `bwc_inf` to `68.585`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kbwc` to `0.006027`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kgrow_body_weight_vehicle` to `0.006027`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `bwc_0` to `41.667`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `bwc_inf` to `68.585`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kbwc` to `0.006027`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kgrow_body_weight_vehicle` to `0.006027`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `bwc_0` to `41.667`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `bwc_inf` to `68.585`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kbwc` to `0.006027`</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ change initial estimate of `kgrow_body_weight_vehicle` to `0.006027`</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="pk-and-receptor-occupancy-in-adipose-fig-5b-5d">PK and receptor occupancy in adipose (Fig 5b, 5d)<a class="anchor" aria-label="anchor" href="#pk-and-receptor-occupancy-in-adipose-fig-5b-5d"></a>
@@ -1013,7 +1015,7 @@ Replicates Figure 5d of Weng 2015: receptor occupancy in adipose after
 <h3 id="transfer-function-pro-fig-7d">Transfer function P(RO) (Fig 7d)<a class="anchor" aria-label="anchor" href="#transfer-function-pro-fig-7d"></a>
 </h3>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">p_ro</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">ro</span>, <span class="va">delta</span> <span class="op">=</span> <span class="fl">0.48</span>, <span class="va">rho</span> <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">(</span><span class="va">delta</span><span class="op">^</span><span class="va">rho</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="va">ro</span><span class="op">^</span><span class="va">rho</span> <span class="op">/</span> <span class="op">(</span><span class="va">delta</span><span class="op">^</span><span class="va">rho</span> <span class="op">+</span> <span class="va">ro</span><span class="op">^</span><span class="va">rho</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">p_ro</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">ro</span>, <span class="va">ec50_receptor_occupancy</span> <span class="op">=</span> <span class="fl">0.48</span>, <span class="va">hill_ro</span> <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">(</span><span class="va">ec50_receptor_occupancy</span><span class="op">^</span><span class="va">hill_ro</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="va">ro</span><span class="op">^</span><span class="va">hill_ro</span> <span class="op">/</span> <span class="op">(</span><span class="va">ec50_receptor_occupancy</span><span class="op">^</span><span class="va">hill_ro</span> <span class="op">+</span> <span class="va">ro</span><span class="op">^</span><span class="va">hill_ro</span><span class="op">)</span></span>
 <span><span class="va">ro_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, by <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>ro <span class="op">=</span> <span class="va">ro_grid</span>, p <span class="op">=</span> <span class="fu">p_ro</span><span class="op">(</span><span class="va">ro_grid</span><span class="op">)</span><span class="op">)</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">ro</span>, <span class="va">p</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"blue"</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1037,12 +1039,12 @@ branch) at every output time of every arm.</p>
 <code class="sourceCode R"><span><span class="va">kdi</span> <span class="op">&lt;-</span> <span class="fl">0.5</span>; <span class="va">kdn</span> <span class="op">&lt;-</span> <span class="fl">94</span>; <span class="va">rt</span> <span class="op">&lt;-</span> <span class="fl">4.15</span></span>
 <span><span class="va">bind_chk</span> <span class="op">&lt;-</span> <span class="va">dio_sims</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
-<span>    resid <span class="op">=</span> <span class="va">rfree</span> <span class="op">+</span> <span class="va">Cadipose</span> <span class="op">*</span> <span class="va">rfree</span> <span class="op">/</span> <span class="op">(</span><span class="va">kdi</span> <span class="op">+</span> <span class="va">rfree</span><span class="op">)</span> <span class="op">+</span></span>
-<span>      <span class="va">Cadipose_nonly</span> <span class="op">*</span> <span class="va">rfree</span> <span class="op">/</span> <span class="op">(</span><span class="va">kdn</span> <span class="op">+</span> <span class="va">rfree</span><span class="op">)</span> <span class="op">-</span> <span class="va">rt</span></span>
+<span>    resid <span class="op">=</span> <span class="va">target_unbound</span> <span class="op">+</span> <span class="va">Cadipose</span> <span class="op">*</span> <span class="va">target_unbound</span> <span class="op">/</span> <span class="op">(</span><span class="va">kdi</span> <span class="op">+</span> <span class="va">target_unbound</span><span class="op">)</span> <span class="op">+</span></span>
+<span>      <span class="va">Cadipose_nonly</span> <span class="op">*</span> <span class="va">target_unbound</span> <span class="op">/</span> <span class="op">(</span><span class="va">kdn</span> <span class="op">+</span> <span class="va">target_unbound</span><span class="op">)</span> <span class="op">-</span> <span class="va">rt</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">bind_chk</span><span class="op">$</span><span class="va">resid</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 1.420792e-10</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">bind_chk</span><span class="op">$</span><span class="va">resid</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">bind_chk</span><span class="op">$</span><span class="va">rfree</span> <span class="op">&gt;</span> <span class="fl">0</span> <span class="op">&amp;</span> <span class="va">bind_chk</span><span class="op">$</span><span class="va">rfree</span> <span class="op">&lt;=</span> <span class="va">rt</span> <span class="op">+</span> <span class="fl">1e-12</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">bind_chk</span><span class="op">$</span><span class="va">resid</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">bind_chk</span><span class="op">$</span><span class="va">target_unbound</span> <span class="op">&gt;</span> <span class="fl">0</span> <span class="op">&amp;</span> <span class="va">bind_chk</span><span class="op">$</span><span class="va">target_unbound</span> <span class="op">&lt;=</span> <span class="va">rt</span> <span class="op">+</span> <span class="fl">1e-12</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="body-weight-fig-7b-7c">Body weight (Fig 7b, 7c)<a class="anchor" aria-label="anchor" href="#body-weight-fig-7b-7c"></a>
@@ -1258,7 +1260,7 @@ Single 10 mg/kg doses (per 45 g) with the packaged model:</p>
 <span><span class="co">#&gt; dosing ('ii': 168.000000, 'ss': 0; 'addl': 0), reset 'ii' to zero</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `bwc_0` to `41.667`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `bwc_inf` to `68.585`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kbwc` to `0.006027`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kgrow_body_weight_vehicle` to `0.006027`</span></span>
 <span><span class="co">#&gt; Warning: 'ii' requires non zero additional doses ('addl') or steady state</span></span>
 <span><span class="co">#&gt; dosing ('ii': 168.000000, 'ss': 0; 'addl': 0), reset 'ii' to zero</span></span>
 <span><span class="va">dio_nca_in</span> <span class="op">&lt;-</span> <span class="va">dio_pk</span> <span class="op">|&gt;</span></span>

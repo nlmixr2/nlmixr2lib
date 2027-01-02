@@ -308,7 +308,7 @@ beef <code>0.018</code>; 6-mo dairy <code>0.050</code>)</td>
 caption and Results)</td>
 </tr>
 <tr class="odd">
-<td><code>alpha_fit</code></td>
+<td><code>fitcost</code></td>
 <td>
 <code>alpha</code> (<code>a</code>)</td>
 <td><code>fixed(0.05)</code></td>
@@ -331,7 +331,7 @@ caption and Results)</td>
 <td>Table 1, Biliary ceftiofur metabolites (<code>0.37</code>)</td>
 </tr>
 <tr class="even">
-<td><code>ltlag</code></td>
+<td><code>ltlag_gut_lumen</code></td>
 <td><code>T_delta</code></td>
 <td><code>fixed(log(6))</code></td>
 <td><code>h</code></td>
@@ -566,7 +566,7 @@ every ODE is dimensionally consistent:</p>
 </tr>
 <tr class="even">
 <td><code>d/dt(bact_resistant)</code></td>
-<td>sum of terms above with <code>(1 - alpha_fit)</code> and
+<td>sum of terms above with <code>(1 - fitcost)</code> and
 <code>er</code>
 </td>
 <td><code>(CFU/g)/h</code></td>
@@ -1051,7 +1051,7 @@ intestine at <code>T_j + 7..12 h</code> via
 <span>      scenario <span class="op">=</span> <span class="va">sc</span><span class="op">$</span><span class="va">scenario</span>,</span>
 <span>      label <span class="op">=</span> <span class="va">sc</span><span class="op">$</span><span class="va">label</span>,</span>
 <span>      day <span class="op">=</span> <span class="va">time</span> <span class="op">/</span> <span class="fl">24</span>,</span>
-<span>      ntot <span class="op">=</span> <span class="va">bact_susceptible</span> <span class="op">+</span> <span class="va">bact_resistant</span></span>
+<span>      n_total <span class="op">=</span> <span class="va">bact_susceptible</span> <span class="op">+</span> <span class="va">bact_resistant</span></span>
 <span>    <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
@@ -1071,7 +1071,7 @@ intestine at <code>T_j + 7..12 h</code> via
 <span>  <span class="fu">theme</span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="Volkova_2012_ceftiofur_cattle_qsp_files/figure-html/figure-3a-1.png" class="r-plt" alt="" width="672"></p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_fig3</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">day</span> <span class="op">&lt;=</span> <span class="fl">7</span><span class="op">)</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">day</span>, <span class="va">ntot</span>, linetype <span class="op">=</span> <span class="va">label</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<code class="sourceCode R"><span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_fig3</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">day</span> <span class="op">&lt;=</span> <span class="fl">7</span><span class="op">)</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">day</span>, <span class="va">n_total</span>, linetype <span class="op">=</span> <span class="va">label</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.85</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_y_log10</span><span class="op">(</span>limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1e3</span>, <span class="fl">1e7</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_x_continuous</span><span class="op">(</span>breaks <span class="op">=</span> <span class="fl">0</span><span class="op">:</span><span class="fl">7</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1113,12 +1113,12 @@ intestine at <code>T_j + 7..12 h</code> via
 <code class="sourceCode R"><span><span class="va">fig3_metrics</span> <span class="op">&lt;-</span> <span class="va">sim_fig3</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">scenario</span>, <span class="va">label</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
-<span>    n0 <span class="op">=</span> <span class="va">ntot</span><span class="op">[</span><span class="va">time</span> <span class="op">==</span> <span class="fl">0</span><span class="op">]</span>,</span>
+<span>    n0 <span class="op">=</span> <span class="va">n_total</span><span class="op">[</span><span class="va">time</span> <span class="op">==</span> <span class="fl">0</span><span class="op">]</span>,</span>
 <span>    ns0 <span class="op">=</span> <span class="va">bact_susceptible</span><span class="op">[</span><span class="va">time</span> <span class="op">==</span> <span class="fl">0</span><span class="op">]</span>,</span>
-<span>    min_ntot <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">ntot</span><span class="op">)</span>,</span>
+<span>    min_ntot <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">n_total</span><span class="op">)</span>,</span>
 <span>    tot_drop_log <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="va">n0</span> <span class="op">/</span> <span class="va">min_ntot</span><span class="op">)</span>,</span>
 <span>    tot_drop_pct <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">min_ntot</span> <span class="op">/</span> <span class="va">n0</span><span class="op">)</span>,</span>
-<span>    day_min_ntot <span class="op">=</span> <span class="va">day</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="va">ntot</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>    day_min_ntot <span class="op">=</span> <span class="va">day</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="va">n_total</span><span class="op">)</span><span class="op">]</span>,</span>
 <span>    min_ns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">bact_susceptible</span><span class="op">)</span>,</span>
 <span>    s_drop_log <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="va">ns0</span> <span class="op">/</span> <span class="va">min_ns</span><span class="op">)</span>,</span>
 <span>    s_drop_pct <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">min_ns</span> <span class="op">/</span> <span class="va">ns0</span><span class="op">)</span>,</span>
@@ -1309,7 +1309,7 @@ treated adult dairy scenario R2 over 90 days (Figures 6A and 8A).</p>
 <span></span>
 <span><span class="va">theta_mat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  lkgrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">lhs_pars</span><span class="op">$</span><span class="va">r</span><span class="op">)</span>,</span>
-<span>  alpha_fit <span class="op">=</span> <span class="va">lhs_pars</span><span class="op">$</span><span class="va">alpha</span>,</span>
+<span>  fitcost <span class="op">=</span> <span class="va">lhs_pars</span><span class="op">$</span><span class="va">alpha</span>,</span>
 <span>  k_plasmid <span class="op">=</span> <span class="va">lhs_pars</span><span class="op">$</span><span class="va">beta</span>,</span>
 <span>  k_flow <span class="op">=</span> <span class="va">lhs_pars</span><span class="op">$</span><span class="va">gamma</span>,</span>
 <span>  f_res_inflow <span class="op">=</span> <span class="va">lhs_pars</span><span class="op">$</span><span class="va">upsilon</span>,</span>
@@ -1536,8 +1536,8 @@ is sampled alongside <code>r</code>, <code>alpha</code>,
 <code>Cgut_lumen</code> is floored at 0 via
 <code>max(Cgut_lumen, 0)</code> before raising to the non-integer Hill
 exponent <code>1.5</code> so post-washout integration noise cannot yield
-<code>NaN</code>, and <code>ntot</code> is floored at <code>1e-30</code>
-inside division and <code><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10()</a></code>.</li>
+<code>NaN</code>, and <code>n_total</code> is floored at
+<code>1e-30</code> inside division and <code><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10()</a></code>.</li>
 <li>
 <strong>LHS draw count.</strong> Figures 5, 6A, and 8A use 150 Latin
 Hypercube draws rather than the paper’s 500 draws to keep article build

@@ -434,17 +434,17 @@ combined SD</td>
 <tbody>
 <tr class="odd">
 <td>
-<code>logitprog</code> (intercept)</td>
+<code>logitprob_progression</code> (intercept)</td>
 <td>-4.169</td>
 <td>Table 3, “Intercept / Overall response (logit)”</td>
 </tr>
 <tr class="even">
-<td><code>cov_nrisk_gt1_logitprog</code></td>
+<td><code>cov_nrisk_gt1_logitprob_progression</code></td>
 <td>1.887</td>
 <td>Table 3, “Additive shift in INT for RISKCATN = 1”</td>
 </tr>
 <tr class="odd">
-<td><code>cov_conc_sotro_168h_logitprog</code></td>
+<td><code>cov_conc_sotro_168h_logitprob_progression</code></td>
 <td>-0.02037</td>
 <td>Table 3, “Slope for concentration at 168h (1/[ug/mL])”</td>
 </tr>
@@ -1538,9 +1538,9 @@ replicate-the-authors’ -structure policy only the final C(168h) model is
 shipped.</p></li>
 <li><p><strong>Convention-checker warnings on the exposure-response
 model.</strong> <code><a href="../reference/checkModelConventions.html">checkModelConventions()</a></code> flags
-<code>prog</code> as a non-canonical observation variable and
-<code>rx.prog.binom</code> as a non-canonical residual-error parameter.
-Both are artefacts of encoding a Bernoulli endpoint with
+<code>prob_progression</code> as a non-canonical observation variable
+and <code>rx.prog.binom</code> as a non-canonical residual-error
+parameter. Both are artefacts of encoding a Bernoulli endpoint with
 <code>~ dbinom(1, p)</code>; the already-registered
 <code>Kemal_2026_nemtabrutinib_ae</code>,
 <code>Kemal_2026_nemtabrutinib_bor</code> and
@@ -1556,8 +1556,8 @@ had no placebo arm, contributed only 20 progressors, and enrolled during
 a delta-predominant period (88.2% of sequenced participants). Sager 2023
 states explicitly that these limitations may prevent the
 exposure-response relationship from generalizing across SARS-CoV-2
-variants. The <code>logitprog</code> intercept is described as a
-“model-estimated placebo response” but is an extrapolation to zero
+variants. The <code>logitprob_progression</code> intercept is described
+as a “model-estimated placebo response” but is an extrapolation to zero
 exposure, not an observed placebo rate; the authors note that real-world
 evidence suggests roughly 9.1% progression in unvaccinated individuals
 in Florida during the delta period, against the model’s 1.5% at zero

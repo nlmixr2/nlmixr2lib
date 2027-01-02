@@ -389,14 +389,14 @@ with SIGMA = 1)</td>
 <td>Table 1 (unit-converted)</td>
 </tr>
 <tr class="even">
-<td><code>propSd_TotalSerumTryptase</code></td>
+<td><code>propSd_SerumTryptase_total</code></td>
 <td>0.245</td>
 <td>0.245</td>
 <td>Table 1</td>
 </tr>
 <tr class="odd">
 <td>
-<code>kp_free</code> / <code>kp_bound</code> (biodistribution
+<code>kp_unbound</code> / <code>kp_bound</code> (biodistribution
 coefficient to airway ISF)</td>
 <td>3% (visual best fit)</td>
 <td>fixed(0.03)</td>
@@ -1009,10 +1009,10 @@ half-life on the order of weeks at supra-saturation doses).</p>
 chose Kp = 3% as the visual best fit across SAD + MAD cohorts (Figure
 S2) and the observed nasal-lining-fluid:serum concentration ratio
 (Figure 4). The same Kp is used for free mAb and for the mAb-tryptase
-complex per Methods. The packaged model exposes <code>kp_free</code> and
-<code>kp_bound</code> as overrideable fixed parameters; users may rerun
-simulations at 1% or 10% (Figure S2) by passing alternate values via
-<code>rxSolve</code>’s
+complex per Methods. The packaged model exposes <code>kp_unbound</code>
+and <code>kp_bound</code> as overrideable fixed parameters; users may
+rerun simulations at 1% or 10% (Figure S2) by passing alternate values
+via <code>rxSolve</code>’s
 <code>params = list(kp_free = 0.01, kp_bound = 0.01)</code>
 argument.</p></li>
 <li>
@@ -1064,7 +1064,7 @@ target in two distinct oligomeric forms (active tetramer + inactive
 monomer) each with its own bound- complex state.</p></li>
 <li><p><strong>Convention deviations (parameter names).</strong> The
 mechanistic parameters (<code>kss</code>, <code>kdeg</code>,
-<code>clint</code>, <code>rbase</code>, <code>kp_free</code>,
+<code>clint</code>, <code>rbase</code>, <code>kp_unbound</code>,
 <code>kp_bound</code>, <code>refl_lymph</code>, <code>klf_tissue</code>,
 <code>bl_tryptase_isf</code>, <code>kel_tryp_isf</code>,
 <code>kdiss_tet_isf</code>, <code>sum_kel_isf</code>,

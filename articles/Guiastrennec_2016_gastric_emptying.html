@@ -252,13 +252,14 @@ review.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lkg0</code> (baseline GE rate KG0)</td>
+<code>lkst</code> (baseline GE rate KG0)</td>
 <td>log(1.06)</td>
 <td>Table 3, Gastric-emptying column</td>
 </tr>
 <tr class="even">
 <td>
-<code>lkul</code> (upper- to lower-SI calorie rate KUL)</td>
+<code>lk_upper_si_lower_si</code> (upper- to lower-SI calorie rate
+KUL)</td>
 <td>log(0.0266)</td>
 <td>Table 3, Gastric-emptying column</td>
 </tr>
@@ -282,7 +283,7 @@ review.</p>
 </tr>
 <tr class="even">
 <td>
-<code>sig</code> (GE-onset Hill sigmoidicity)</td>
+<code>hill_gastric_emptying</code> (GE-onset Hill sigmoidicity)</td>
 <td>0.285</td>
 <td>Table 3, Gastric-emptying column (Eq. 3)</td>
 </tr>
@@ -351,13 +352,14 @@ review.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lkdj</code> (FIXED from Hens 2008)</td>
+<code>lk_duodenum_jejunum</code> (FIXED from Hens 2008)</td>
 <td>log(0.0833)</td>
 <td>Table 3 fixed value</td>
 </tr>
 <tr class="even">
 <td>
-<code>lkji</code> (FIXED from Hens 2008)</td>
+<code>lk_upper_jejunum_lower_jejunum</code> (FIXED from Hens
+2008)</td>
 <td>log(0.0111)</td>
 <td>Table 3 fixed value</td>
 </tr>
@@ -390,7 +392,7 @@ review.</p>
 <td>Table 3, GBE column</td>
 </tr>
 <tr class="even">
-<td><code>lkrb</code></td>
+<td><code>lkrelease_gallbladder</code></td>
 <td>log(0.0618)</td>
 <td>Table 3, GBE column</td>
 </tr>
@@ -533,7 +535,7 @@ reproduces the median responses for each test drink.</p>
 <span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">events</span>,</span>
 <span>                       keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cohort"</span><span class="op">)</span>,</span>
 <span>                       returnType <span class="op">=</span> <span class="st">"tibble"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalfdepot', 'etalkg0', 'etalkul', 'etalslpcal_mag', 'etalrbase_cckf', 'etalpool_cckl', 'etalkoutf', 'etalrbase_bile', 'etalkrb', 'etals50_bile'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalfdepot', 'etalkst', 'etalk_upper_si_lower_si', 'etalslpcal_mag', 'etalrbase_cckf', 'etalpool_cckl', 'etalkoutf', 'etalrbase_bile', 'etalkrelease_gallbladder', 'etals50_bile'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">sim</span><span class="op">$</span><span class="va">cohort</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">cohort</span>,</span>
 <span>                     levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Water (Study A)"</span>,</span>
@@ -814,7 +816,7 @@ individual pharmacokinetic-parameters-with-standard-errors (IPPSE)
 approach in which the per-subject KG estimates from the GE submodel fit
 were carried into the CCK and GBE submodel fits. In simulation from the
 packaged model, KG is sampled from the population distribution (BSV 155%
-CV via <code>etalkg0</code>) and is therefore not perfectly
+CV via <code>etalkst</code>) and is therefore not perfectly
 individualised to the simulated subject’s nutrient amounts. This is a
 standard simplification when a single joint model is simulated forward;
 the typical-value predictions are unaffected.</li>

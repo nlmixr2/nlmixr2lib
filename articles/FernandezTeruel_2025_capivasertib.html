@@ -540,7 +540,7 @@ of the transcription rather than restatements of it.</p>
 <span><span class="co"># 3. Fraction absorbed by the first-order route at the 67 kg normalisation</span></span>
 <span><span class="co">#    weight. The paper does not state this directly, but expit(1.6) is a</span></span>
 <span><span class="co">#    one-line consequence of Table 2 and confirms the logit encoding.</span></span>
-<span><span class="va">ffo_ref</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">p</span><span class="op">[[</span><span class="st">"logitffo"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">ffo_ref</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">p</span><span class="op">[[</span><span class="st">"logitf_first_order"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">claim</span><span class="op">(</span><span class="st">"Fraction of the dose absorbed by the first-order route at 67 kg"</span>,</span>
 <span>      <span class="fl">0.832</span>, <span class="va">ffo_ref</span>, <span class="fl">0.001</span>, <span class="st">"fraction"</span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
@@ -652,7 +652,7 @@ closed form and the solved ODE tests the solver, the dual-input routing
 and the bioavailability split simultaneously.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ref</span> <span class="op">&lt;-</span> <span class="fu">tv_profile</span><span class="op">(</span>dose <span class="op">=</span> <span class="fl">400</span>, WT <span class="op">=</span> <span class="fl">65</span>, AGE <span class="op">=</span> <span class="fl">57</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitffo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitf_first_order'</span></span>
 <span></span>
 <span><span class="va">cl_ss_closed</span>  <span class="op">&lt;-</span> <span class="fu">clf_at</span><span class="op">(</span><span class="fl">1e7</span>, dose <span class="op">=</span> <span class="fl">400</span>, WT <span class="op">=</span> <span class="fl">65</span>, AGE <span class="op">=</span> <span class="fl">57</span><span class="op">)</span></span>
 <span><span class="va">auc_closed</span>    <span class="op">&lt;-</span> <span class="fl">400</span> <span class="op">/</span> <span class="va">cl_ss_closed</span> <span class="op">*</span> <span class="fl">1000</span>   <span class="co"># mg/(L/h) -&gt; ug*h/L</span></span>
@@ -899,8 +899,8 @@ Figure 2a.</caption>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu">tv_profile</span><span class="op">(</span>WT <span class="op">=</span> <span class="fl">46</span><span class="op">)</span><span class="op">$</span><span class="va">auc12_ss</span> <span class="op">/</span> <span class="va">ref</span><span class="op">$</span><span class="va">auc12_ss</span> <span class="op">-</span> <span class="fu">auc_ratio</span><span class="op">(</span>WT <span class="op">=</span> <span class="fl">46</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.03</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu">tv_profile</span><span class="op">(</span>dose <span class="op">=</span> <span class="fl">640</span><span class="op">)</span><span class="op">$</span><span class="va">auc12_ss</span> <span class="op">/</span> <span class="va">ref</span><span class="op">$</span><span class="va">auc12_ss</span> <span class="op">-</span> <span class="fu">auc_ratio</span><span class="op">(</span>dose <span class="op">=</span> <span class="fl">640</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.05</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitffo'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitf_first_order'</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="how-large-is-less-than-20">How large is “less than 20%”?<a class="anchor" aria-label="anchor" href="#how-large-is-less-than-20"></a>
 </h3>

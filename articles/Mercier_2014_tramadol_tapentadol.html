@@ -313,7 +313,7 @@ R)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lkel</code> (log onset rate, 1/week)</td>
+<code>lkonset</code> (log onset rate, 1/week)</td>
 <td align="right">log(0.571)</td>
 <td>Table 3 k = 0.571 /week (SE 0.015); t_half = ln(2)/k = 1.21
 weeks</td>
@@ -806,8 +806,8 @@ common <code>k = 0.571 /week</code> because the Results paragraph 2
 (page 38) reports “the onset of effect was found to be as fast in the
 active groups (tapentadol and tramadol) as in placebo.” This file
 therefore uses a single <code>k</code> (encoded as canonical
-<code>lkel</code>) applied to all treatment groups; the model does not
-carry drug-specific <code>k_D_drug</code> shifts.</p></li>
+<code>lkonset</code>) applied to all treatment groups; the model does
+not carry drug-specific <code>k_D_drug</code> shifts.</p></li>
 <li><p><strong>Oxycodone active-control arms omitted.</strong> Six
 tapentadol trials were active-controlled against oxycodone. The paper’s
 R equation includes a <code>theta_Oxy</code> term but Table 3 does not

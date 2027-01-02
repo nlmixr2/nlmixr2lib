@@ -233,12 +233,12 @@ days (IQR 1-3).</p>
 </td>
 </tr>
 <tr class="even">
-<td><code>logit_crs</code></td>
+<td><code>logitprob_crs</code></td>
 <td>-8.82</td>
 <td>Table 2, PROB</td>
 </tr>
 <tr class="odd">
-<td><code>cov_cmax_logit_crs</code></td>
+<td><code>cov_cmax_logitprob_crs</code></td>
 <td>1.82</td>
 <td>Table 2, Cmax,event on PROB</td>
 </tr>
@@ -285,72 +285,72 @@ days (IQR 1-3).</p>
 </td>
 </tr>
 <tr class="odd">
-<td><code>b01</code></td>
+<td><code>logit_tr_nocrs_crs</code></td>
 <td>-5.58</td>
 <td>Table 2 LGT01; M2</td>
 </tr>
 <tr class="even">
-<td><code>b10</code></td>
+<td><code>logit_tr_crs_nocrs</code></td>
 <td>-1.58</td>
 <td>Table 2 LGT10; M2</td>
 </tr>
 <tr class="odd">
-<td><code>lmet01</code></td>
+<td><code>lmet_nocrs_crs</code></td>
 <td>log(4.17) day</td>
 <td>Table 2 MET01; M2</td>
 </tr>
 <tr class="even">
-<td><code>lmet10</code></td>
+<td><code>lmet_crs_nocrs</code></td>
 <td>log(0.55) day</td>
 <td>Table 2 MET10; M2</td>
 </tr>
 <tr class="odd">
-<td><code>ldos01</code></td>
+<td><code>ldos_nocrs_crs</code></td>
 <td>log(7.4)</td>
 <td>Table 2 theta01; M2</td>
 </tr>
 <tr class="even">
-<td><code>dos10</code></td>
+<td><code>dos_crs_nocrs</code></td>
 <td>10, fixed</td>
 <td>Table 2 theta10; M1 <code>10 FIX</code>; M2</td>
 </tr>
 <tr class="odd">
-<td><code>lmat01</code></td>
+<td><code>lmat_nocrs_crs</code></td>
 <td>log(0.721) day</td>
 <td>Table 2 MAT01 (0.72); M2 0.721</td>
 </tr>
 <tr class="even">
-<td><code>cov_cmax_d1_dos01</code></td>
+<td><code>cov_cmax_d1_dos_nocrs_crs</code></td>
 <td>0.161</td>
 <td>Table 2 (0.16); M2</td>
 </tr>
 <tr class="odd">
-<td><code>cov_cmax_d1_b10</code></td>
+<td><code>cov_cmax_d1_logit_tr_crs_nocrs</code></td>
 <td>0.327</td>
 <td>Table 2 (0.33); M2</td>
 </tr>
 <tr class="even">
-<td><code>cov_cmax_d1_met10</code></td>
+<td><code>cov_cmax_d1_met_crs_nocrs</code></td>
 <td>0.3</td>
 <td>Table 2 (0.30); M2</td>
 </tr>
 <tr class="odd">
-<td><code>cov_il6ri_b10</code></td>
+<td><code>cov_il6ri_logit_tr_crs_nocrs</code></td>
 <td>0.753</td>
 <td>Table 2 (0.75); M2</td>
 </tr>
 <tr class="even">
-<td><code>cov_il6ri_mat01</code></td>
+<td><code>cov_il6ri_mat_nocrs_crs</code></td>
 <td>5.01</td>
 <td>Table 2; M2</td>
 </tr>
 <tr class="odd">
-<td><code>cov_dexamethasone_met10</code></td>
+<td><code>cov_dexamethasone_met_crs_nocrs</code></td>
 <td>0.699</td>
 <td>Table 2 (0.70); M2</td>
 </tr>
 <tr class="even">
-<td><code>cov_dexamethasone_dos01</code></td>
+<td><code>cov_dexamethasone_dos_nocrs_crs</code></td>
 <td>0.695</td>
 <td>Table 2 (0.69); M2</td>
 </tr>
@@ -380,12 +380,12 @@ days (IQR 1-3).</p>
 deterministic evaluations of the packaged values.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="va">ui</span><span class="op">$</span><span class="va">theta</span></span>
-<span><span class="va">or_cmax</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"cov_cmax_logit_crs"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">theta01_extremes</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">488</span> <span class="op">/</span> <span class="fl">36</span><span class="op">)</span><span class="op">^</span><span class="va">p</span><span class="op">[[</span><span class="st">"cov_cmax_d1_dos01"</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="va">met10_extremes</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">488</span> <span class="op">/</span> <span class="fl">36</span><span class="op">)</span><span class="op">^</span><span class="va">p</span><span class="op">[[</span><span class="st">"cov_cmax_d1_met10"</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="va">or_lgt10_extremes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">(</span><span class="fl">488</span> <span class="op">/</span> <span class="fl">108.78</span><span class="op">)</span><span class="op">^</span><span class="va">p</span><span class="op">[[</span><span class="st">"cov_cmax_d1_b10"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span></span>
-<span>  <span class="op">(</span><span class="fl">36</span> <span class="op">/</span> <span class="fl">108.78</span><span class="op">)</span><span class="op">^</span><span class="va">p</span><span class="op">[[</span><span class="st">"cov_cmax_d1_b10"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">or_toci</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"cov_il6ri_b10"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">or_cmax</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"cov_cmax_logitprob_crs"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">theta01_extremes</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">488</span> <span class="op">/</span> <span class="fl">36</span><span class="op">)</span><span class="op">^</span><span class="va">p</span><span class="op">[[</span><span class="st">"cov_cmax_d1_dos_nocrs_crs"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">met10_extremes</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">488</span> <span class="op">/</span> <span class="fl">36</span><span class="op">)</span><span class="op">^</span><span class="va">p</span><span class="op">[[</span><span class="st">"cov_cmax_d1_met_crs_nocrs"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">or_lgt10_extremes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">(</span><span class="fl">488</span> <span class="op">/</span> <span class="fl">108.78</span><span class="op">)</span><span class="op">^</span><span class="va">p</span><span class="op">[[</span><span class="st">"cov_cmax_d1_logit_tr_crs_nocrs"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span></span>
+<span>  <span class="op">(</span><span class="fl">36</span> <span class="op">/</span> <span class="fl">108.78</span><span class="op">)</span><span class="op">^</span><span class="va">p</span><span class="op">[[</span><span class="st">"cov_cmax_d1_logit_tr_crs_nocrs"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">or_toci</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"cov_il6ri_logit_tr_crs_nocrs"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  Statement <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    <span class="st">"OR per unit log(Cmax,event)"</span>, <span class="st">"Cmax,D1 90th vs 10th percentile: theta01"</span>,</span>
@@ -399,9 +399,9 @@ deterministic evaluations of the packaged values.</p>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2f"</span>, <span class="va">or_cmax</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%+.0f%%"</span>, <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">theta01_extremes</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%+.0f%%"</span>, <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">met10_extremes</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2f"</span>, <span class="va">or_lgt10_extremes</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2f"</span>, <span class="va">or_toci</span><span class="op">)</span>,</span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%+.0f%%"</span>, <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">p</span><span class="op">[[</span><span class="st">"cov_il6ri_mat01"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%+.0f%%"</span>, <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"cov_dexamethasone_dos01"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%+.0f%%"</span>, <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">p</span><span class="op">[[</span><span class="st">"cov_dexamethasone_met10"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%+.0f%%"</span>, <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">p</span><span class="op">[[</span><span class="st">"cov_il6ri_mat_nocrs_crs"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%+.0f%%"</span>, <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"cov_dexamethasone_dos_nocrs_crs"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%+.0f%%"</span>, <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">p</span><span class="op">[[</span><span class="st">"cov_dexamethasone_met_crs_nocrs"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -460,8 +460,8 @@ deterministic evaluations of the packaged values.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">met10_extremes</span> <span class="op">-</span> <span class="fl">2.19</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.01</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">or_lgt10_extremes</span> <span class="op">-</span> <span class="fl">2.6</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.06</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">or_toci</span> <span class="op">-</span> <span class="fl">2.1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.05</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">p</span><span class="op">[[</span><span class="st">"cov_il6ri_mat01"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="fl">0.2</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.005</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">p</span><span class="op">[[</span><span class="st">"cov_dexamethasone_met10"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="fl">1.43</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.005</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">p</span><span class="op">[[</span><span class="st">"cov_il6ri_mat_nocrs_crs"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="fl">0.2</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.005</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">p</span><span class="op">[[</span><span class="st">"cov_dexamethasone_met_crs_nocrs"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="fl">1.43</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.005</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">

@@ -269,13 +269,13 @@ references in one place for review against the source PDF.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>gamma</code> (feedback exponent)</td>
+<code>pow_feedback</code> (feedback exponent)</td>
 <td>0.135</td>
 <td>Table II</td>
 </tr>
 <tr class="even">
 <td>
-<code>alpha</code> (linear drug-effect slope)</td>
+<code>slope</code> (linear drug-effect slope)</td>
 <td>0.182 L/mg</td>
 <td>Table II, Drug block; Eq 9</td>
 </tr>
@@ -419,7 +419,7 @@ random effects) is also useful for replicating the paper’s figures.</p>
 <span><span class="va">events_typ</span> <span class="op">&lt;-</span> <span class="va">events</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">id</span> <span class="op">==</span> <span class="fl">1L</span><span class="op">)</span></span>
 <span><span class="va">sim_typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">events_typ</span>, keep <span class="op">=</span> <span class="st">"BSA"</span>,</span>
 <span>                           returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalvd', 'etalcl', 'etalvc', 'etalvp', 'etalcirc0', 'etalmtt', 'etalalpha'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalvd', 'etalcl', 'etalvc', 'etalvp', 'etalcirc0', 'etalmtt', 'etalslope'</span></span>
 <span><span class="va">sim_typ</span><span class="op">$</span><span class="va">day</span> <span class="op">&lt;-</span> <span class="va">sim_typ</span><span class="op">$</span><span class="va">time</span> <span class="op">/</span> <span class="fl">24</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -474,7 +474,7 @@ public; only the simulation envelope can be shown here.</p>
 <span>  <span class="op">)</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">pk_long</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">hours</span>, <span class="va">Q50</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">Q05</span>, ymax <span class="op">=</span> <span class="va">Q95</span><span class="op">)</span>, alpha <span class="op">=</span> <span class="fl">0.25</span>, fill <span class="op">=</span> <span class="st">"steelblue"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">Q05</span>, ymax <span class="op">=</span> <span class="va">Q95</span><span class="op">)</span>, slope <span class="op">=</span> <span class="fl">0.25</span>, fill <span class="op">=</span> <span class="st">"steelblue"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"steelblue"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span><span class="va">compartment</span>, scales <span class="op">=</span> <span class="st">"free_y"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_y_log10</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -483,6 +483,8 @@ public; only the simulation envelope can be shown here.</p>
 <span>       title <span class="op">=</span> <span class="st">"Replicates Figure 3 upper / mid panels of Valenzuela 2011"</span>,</span>
 <span>       caption <span class="op">=</span> <span class="st">"5th / 50th / 95th simulated percentiles, n = 200 virtual subjects."</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">theme_minimal</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning in geom_ribbon(aes(ymin = Q05, ymax = Q95), slope = 0.25, fill =</span></span>
+<span><span class="co">#&gt; "steelblue"): Ignoring unknown parameters: `slope`</span></span>
 <span><span class="co">#&gt; Warning in transformation$transform(x): NaNs produced</span></span>
 <span><span class="co">#&gt; Warning in scale_y_log10(): log-10 transformation introduced infinite values.</span></span>
 <span><span class="co">#&gt; Warning in transformation$transform(x): NaNs produced</span></span>
@@ -507,14 +509,18 @@ public; only the simulation envelope can be shown here.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>day <span class="op">=</span> <span class="va">time</span> <span class="op">/</span> <span class="fl">24</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">anc_vpc</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">day</span>, <span class="va">ANC_Q50</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">ANC_Q05</span>, ymax <span class="op">=</span> <span class="va">ANC_Q95</span><span class="op">)</span>, alpha <span class="op">=</span> <span class="fl">0.25</span>, fill <span class="op">=</span> <span class="st">"firebrick"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">ANC_Q05</span>, ymax <span class="op">=</span> <span class="va">ANC_Q95</span><span class="op">)</span>, slope <span class="op">=</span> <span class="fl">0.25</span>, fill <span class="op">=</span> <span class="st">"firebrick"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"firebrick"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_hline</span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1.0</span><span class="op">)</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, alpha <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_hline</span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1.0</span><span class="op">)</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, slope <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Time (days)"</span>, y <span class="op">=</span> <span class="st">"ANC (10^9 cells/L)"</span>,</span>
 <span>       title <span class="op">=</span> <span class="st">"Replicates Figure 3 lower panel of Valenzuela 2011"</span>,</span>
 <span>       caption <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Dashed lines at ANC = 0.5 (grade 4) and 1.0 (grade 3)."</span>,</span>
 <span>                       <span class="st">"n = 200 virtual subjects."</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme_minimal</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu">theme_minimal</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning in geom_ribbon(aes(ymin = ANC_Q05, ymax = ANC_Q95), slope = 0.25, :</span></span>
+<span><span class="co">#&gt; Ignoring unknown parameters: `slope`</span></span>
+<span><span class="co">#&gt; Warning in geom_hline(yintercept = c(0.5, 1), linetype = "dashed", slope =</span></span>
+<span><span class="co">#&gt; 0.4): Ignoring unknown parameters: `slope`</span></span></code></pre></div>
 <p><img src="Valenzuela_2011_oxaliplatin_files/figure-html/figure-3-anc-1.png" class="r-plt" alt="" width="768"></p>
 </div>
 <div class="section level2">
@@ -552,19 +558,21 @@ under the assumed first-order absorption).</p>
 <span><span class="va">sim_f4</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">f4_events</span>,</span>
 <span>                          keep <span class="op">=</span> <span class="st">"Cperi_init"</span>,</span>
 <span>                          returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalvd', 'etalcl', 'etalvc', 'etalvp', 'etalcirc0', 'etalmtt', 'etalalpha'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalvd', 'etalcl', 'etalvc', 'etalvp', 'etalcirc0', 'etalmtt', 'etalslope'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">sim_f4</span><span class="op">$</span><span class="va">day</span> <span class="op">&lt;-</span> <span class="va">sim_f4</span><span class="op">$</span><span class="va">time</span> <span class="op">/</span> <span class="fl">24</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_f4</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span>,</span>
 <span>       <span class="fu">aes</span><span class="op">(</span><span class="va">day</span>, <span class="va">ANC</span>, colour <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">Cperi_init</span><span class="op">)</span>, group <span class="op">=</span> <span class="va">id</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_hline</span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1.0</span><span class="op">)</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, alpha <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_hline</span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1.0</span><span class="op">)</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, slope <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_colour_viridis_d</span><span class="op">(</span>name <span class="op">=</span> <span class="st">"Initial Cperi (mg/L)"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Time (days)"</span>, y <span class="op">=</span> <span class="st">"ANC (10^9 cells/L)"</span>,</span>
 <span>       title <span class="op">=</span> <span class="st">"Replicates Figure 4 upper-left panel of Valenzuela 2011"</span>,</span>
 <span>       caption <span class="op">=</span> <span class="st">"Typical-value ANC for six initial peritoneal concentrations."</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme_minimal</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu">theme_minimal</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning in geom_hline(yintercept = c(0.5, 1), linetype = "dashed", slope =</span></span>
+<span><span class="co">#&gt; 0.4): Ignoring unknown parameters: `slope`</span></span></code></pre></div>
 <p><img src="Valenzuela_2011_oxaliplatin_files/figure-html/figure-4-typical-1.png" class="r-plt" alt="" width="768"></p>
 </div>
 <div class="section level2">

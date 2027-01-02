@@ -372,8 +372,9 @@ kgrowth)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>linoc_neu</code> / <code>linoc_int</code> /
-<code>linoc_com</code>
+<code>linoculum_neutropenic</code> /
+<code>linoculum_intermediate</code> /
+<code>linoculum_immunocompetent</code>
 </td>
 <td>7.56 / 7.80 / 7.52 log10 CFU/lung</td>
 <td>Results, “Mouse PD experiments and PKPD modeling”;
@@ -876,7 +877,7 @@ overridden here to match, which is exactly the paper’s simulation
 setting.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">INOC_SIM</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  linoc_neu <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">^</span><span class="fl">7.5</span><span class="op">)</span>, linoc_int <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">^</span><span class="fl">7.5</span><span class="op">)</span>, linoc_com <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">^</span><span class="fl">7.5</span><span class="op">)</span></span>
+<span>  linoculum_neutropenic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">^</span><span class="fl">7.5</span><span class="op">)</span>, linoculum_intermediate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">^</span><span class="fl">7.5</span><span class="op">)</span>, linoculum_immunocompetent <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">^</span><span class="fl">7.5</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">solve_arms_sim</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">events</span><span class="op">)</span> <span class="op">{</span></span>
@@ -1736,10 +1737,11 @@ other figure and every assertion uses model time.</li>
 <li>
 <strong>Simulation inoculum.</strong> Figures 5 and 6 use the
 paper’s uniform simulation inoculum of 7.5 log10 CFU/lung across all
-three immune states, applied by overriding <code>linoc_neu</code> /
-<code>linoc_int</code> / <code>linoc_com</code> at solve time. Figures 3
-and 4 use the model’s built-in state-specific medians (7.56 / 7.80 /
-7.52), which is the setting the model was estimated under.</li>
+three immune states, applied by overriding
+<code>linoculum_neutropenic</code> / <code>linoculum_intermediate</code>
+/ <code>linoculum_immunocompetent</code> at solve time. Figures 3 and 4
+use the model’s built-in state-specific medians (7.56 / 7.80 / 7.52),
+which is the setting the model was estimated under.</li>
 <li>
 <strong>Figure 6’s design is recovered from the figure legend, not
 from the Methods.</strong> The Methods cite only “a literature design

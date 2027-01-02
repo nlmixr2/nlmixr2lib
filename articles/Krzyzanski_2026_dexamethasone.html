@@ -362,7 +362,7 @@ each <code>ini()</code> entry in the two model files.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>omega_cohort_lcl</code> (between-cohort SD of log CL/F)</td>
+<code>sd_cohort_lcl</code> (between-cohort SD of log CL/F)</td>
 <td>–</td>
 <td>0.30</td>
 <td>Table 3; THETA(5) = OM1</td>
@@ -1014,14 +1014,14 @@ still match Table 3.</li>
 <li>
 <strong>Mixture encoding.</strong> The 3-cohort model uses rxode2’s
 native <code>mix()</code> with the fixed Gauss-Hermite weights as mixing
-probabilities and the between-cohort SD <code>omega_cohort_lcl</code> as
-a fixed effect, exactly as in the <code>$MIX</code> control stream. A
+probabilities and the between-cohort SD <code>sd_cohort_lcl</code> as a
+fixed effect, exactly as in the <code>$MIX</code> control stream. A
 zero-variance <code>etalcl ~ fixed(0)</code> mirrors the stream’s
 <code>$OMEGA 0.0 FIX</code> and is kept because <code>mix()</code>
 requires an eta; it makes rxode2 print a “simulation without ‘omega’”
 message, which is harmless. The maintainers ratified the names
 <code>p_cohort1</code>, <code>p_cohort2</code> and
-<code>omega_cohort_lcl</code> for this first library use of
+<code>sd_cohort_lcl</code> for this first library use of
 <code>mix()</code>.</li>
 <li>
 <strong>1-cohort model has no eta.</strong> The paper fixes the

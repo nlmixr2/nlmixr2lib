@@ -303,7 +303,7 @@ control stream (<code>FinalModel.mod</code>).</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lkcbg</code>, <code>nsalb</code>, <code>lbs_cbg</code>
+<code>lkd_cbg</code>, <code>nsalb</code>, <code>lbs_cbg</code>
 </td>
 <td>
 <code>fixed(log(9.71))</code>, <code>fixed(4.15)</code>,
@@ -323,7 +323,8 @@ control stream (<code>FinalModel.mod</code>).</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lsa1</code>, <code>cov_wt_sa1</code>
+<code>lsurge_amp_morning</code>,
+<code>cov_wt_surge_amp_morning</code>
 </td>
 <td>
 <code>log(1300)</code> (pmol/(L*h)), <code>6.53</code>
@@ -335,7 +336,7 @@ control stream (<code>FinalModel.mod</code>).</p>
 </tr>
 <tr class="even">
 <td>
-<code>lsw1</code>, <code>pt1</code>
+<code>lsurge_width_morning</code>, <code>tacro_morning</code>
 </td>
 <td>
 <code>log(0.606)</code> (h), <code>6.3</code> (06:18)</td>
@@ -345,7 +346,8 @@ control stream (<code>FinalModel.mod</code>).</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lsa2</code>, <code>lsw2</code>, <code>pt2</code>
+<code>lsurge_amp_midday</code>, <code>lsurge_width_midday</code>,
+<code>tacro_midday</code>
 </td>
 <td>
 <code>log(50)</code>, <code>log(2.33)</code> (h), <code>11.8</code>
@@ -365,7 +367,8 @@ control stream (<code>FinalModel.mod</code>).</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lkout</code>, <code>lrbase</code>, <code>idex</code>
+<code>lkout</code>, <code>lrbase</code>,
+<code>imax_dexamethasone</code>
 </td>
 <td>
 <code>log(0.613)</code> (1/h), <code>log(1.29)</code> (pmol/L),
@@ -528,7 +531,7 @@ Every ODE term is dimensionally verified below:</p>
 <td><code>Cc_u = central_u / vc</code></td>
 <td><code>nmol/L</code></td>
 <td>
-<code>central_u</code> [<code>nmol</code>] <code>/ vc</code>
+<code>central_unbound</code> [<code>nmol</code>] <code>/ vc</code>
 [<code>L</code>]</td>
 <td><code>nmol/L</code></td>
 </tr>
@@ -598,7 +601,7 @@ repeating 24-hour cycle by Day 2, reproducing the paper’s key benchmarks
 <span>  WT <span class="op">=</span> <span class="fl">70</span>, TRANSCORTIN <span class="op">=</span> <span class="fl">22.4</span>, CONMED_DEXAMETHASONE <span class="op">=</span> <span class="fl">1</span>, DOSE <span class="op">=</span> <span class="fl">0</span>, OCC <span class="op">=</span> <span class="fl">0</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">s_dex</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">ui_typ</span>, <span class="va">ev_dex</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsa1', 'etalkout', 'etalrbase', 'etalec50', 'etalntr', 'etalogitfdepot', 'etalcl', 'etalvp', 'etalbs_cbg', 'etalrbase_cortisol', 'etaiov_mtt_1', 'etaiov_mtt_2', 'etaiov_mtt_3', 'etaiov_mtt_4', 'etaiov_mtt_5'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsurge_amp_morning', 'etalkout', 'etalrbase', 'etalec50', 'etalntr', 'etalogitfdepot', 'etalcl', 'etalvp', 'etalbs_cbg', 'etalrbase_cortisol', 'etaiov_mtt_1', 'etaiov_mtt_2', 'etaiov_mtt_3', 'etaiov_mtt_4', 'etaiov_mtt_5'</span></span>
 <span></span>
 <span><span class="va">eacth_ss</span> <span class="op">&lt;-</span> <span class="fl">5400</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1.29</span><span class="op">^</span><span class="fl">2.94</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">6.63</span><span class="op">^</span><span class="fl">2.94</span> <span class="op">+</span> <span class="fl">1.29</span><span class="op">^</span><span class="fl">2.94</span><span class="op">)</span></span>
 <span><span class="va">ccu_ss</span> <span class="op">&lt;-</span> <span class="va">eacth_ss</span> <span class="op">/</span> <span class="fl">106</span></span>
@@ -606,7 +609,7 @@ repeating 24-hour cycle by Day 2, reproducing the paper’s key benchmarks
 <span><span class="va">cc_ss</span> <span class="op">&lt;-</span> <span class="va">ccu_ss</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fl">4.15</span><span class="op">)</span> <span class="op">+</span> <span class="va">bmax_224</span> <span class="op">*</span> <span class="va">ccu_ss</span> <span class="op">/</span> <span class="op">(</span><span class="fl">9.71</span> <span class="op">+</span> <span class="va">ccu_ss</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">acth_dex_drift</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">s_dex</span><span class="op">$</span><span class="va">acth</span> <span class="op">-</span> <span class="fl">1.29</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">ccu_ss_err</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">s_dex</span><span class="op">$</span><span class="va">Cc_u</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">-</span> <span class="va">ccu_ss</span><span class="op">)</span> <span class="op">/</span> <span class="va">ccu_ss</span></span>
+<span><span class="va">ccu_ss_err</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">s_dex</span><span class="op">$</span><span class="va">Cc_unbound</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">-</span> <span class="va">ccu_ss</span><span class="op">)</span> <span class="op">/</span> <span class="va">ccu_ss</span></span>
 <span><span class="va">cc_ss_err</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">s_dex</span><span class="op">$</span><span class="va">Cc</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">-</span> <span class="va">cc_ss</span><span class="op">)</span> <span class="op">/</span> <span class="va">cc_ss</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">acth_dex_drift</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span></span>
@@ -617,11 +620,11 @@ repeating 24-hour cycle by Day 2, reproducing the paper’s key benchmarks
 <span><span class="va">s_low</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="va">ui_typ</span>, <span class="va">ev_dex</span>, inits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="fl">1.29</span><span class="op">)</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsa1', 'etalkout', 'etalrbase', 'etalec50', 'etalntr', 'etalogitfdepot', 'etalcl', 'etalvp', 'etalbs_cbg', 'etalrbase_cortisol', 'etaiov_mtt_1', 'etaiov_mtt_2', 'etaiov_mtt_3', 'etaiov_mtt_4', 'etaiov_mtt_5'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsurge_amp_morning', 'etalkout', 'etalrbase', 'etalec50', 'etalntr', 'etalogitfdepot', 'etalcl', 'etalvp', 'etalbs_cbg', 'etalrbase_cortisol', 'etaiov_mtt_1', 'etaiov_mtt_2', 'etaiov_mtt_3', 'etaiov_mtt_4', 'etaiov_mtt_5'</span></span>
 <span><span class="va">s_high</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="va">ui_typ</span>, <span class="va">ev_dex</span>, inits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fl">2.0</span> <span class="op">*</span> <span class="fl">1.29</span><span class="op">)</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsa1', 'etalkout', 'etalrbase', 'etalec50', 'etalntr', 'etalogitfdepot', 'etalcl', 'etalvp', 'etalbs_cbg', 'etalrbase_cortisol', 'etaiov_mtt_1', 'etaiov_mtt_2', 'etaiov_mtt_3', 'etaiov_mtt_4', 'etaiov_mtt_5'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsurge_amp_morning', 'etalkout', 'etalrbase', 'etalec50', 'etalntr', 'etalogitfdepot', 'etalcl', 'etalvp', 'etalbs_cbg', 'etalrbase_cortisol', 'etaiov_mtt_1', 'etaiov_mtt_2', 'etaiov_mtt_3', 'etaiov_mtt_4', 'etaiov_mtt_5'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">s_low</span><span class="op">$</span><span class="va">acth</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1.29</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">s_high</span><span class="op">$</span><span class="va">acth</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1.29</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span><span class="op">)</span></span>
 <span></span>
@@ -631,7 +634,7 @@ repeating 24-hour cycle by Day 2, reproducing the paper’s key benchmarks
 <span>  WT <span class="op">=</span> <span class="fl">70</span>, TRANSCORTIN <span class="op">=</span> <span class="fl">22.4</span>, CONMED_DEXAMETHASONE <span class="op">=</span> <span class="fl">0</span>, DOSE <span class="op">=</span> <span class="fl">0</span>, OCC <span class="op">=</span> <span class="fl">0</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">s_circ</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">ui_typ</span>, <span class="va">ev_circ</span>, rtol <span class="op">=</span> <span class="fl">1e-9</span>, atol <span class="op">=</span> <span class="fl">1e-11</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsa1', 'etalkout', 'etalrbase', 'etalec50', 'etalntr', 'etalogitfdepot', 'etalcl', 'etalvp', 'etalbs_cbg', 'etalrbase_cortisol', 'etaiov_mtt_1', 'etaiov_mtt_2', 'etaiov_mtt_3', 'etaiov_mtt_4', 'etaiov_mtt_5'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsurge_amp_morning', 'etalkout', 'etalrbase', 'etalec50', 'etalntr', 'etalogitfdepot', 'etalcl', 'etalvp', 'etalbs_cbg', 'etalrbase_cortisol', 'etaiov_mtt_1', 'etaiov_mtt_2', 'etaiov_mtt_3', 'etaiov_mtt_4', 'etaiov_mtt_5'</span></span>
 <span><span class="va">day2</span> <span class="op">&lt;-</span> <span class="va">s_circ</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">24</span> <span class="op">&amp;</span> <span class="va">time</span> <span class="op">&lt;</span> <span class="fl">48</span><span class="op">)</span></span>
 <span><span class="va">day3</span> <span class="op">&lt;-</span> <span class="va">s_circ</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">48</span> <span class="op">&amp;</span> <span class="va">time</span> <span class="op">&lt;</span> <span class="fl">72</span><span class="op">)</span></span>
 <span><span class="va">cyc_diff_cc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">day2</span><span class="op">$</span><span class="va">Cc</span> <span class="op">-</span> <span class="va">day3</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span></span>
@@ -662,9 +665,9 @@ repeating 24-hour cycle by Day 2, reproducing the paper’s key benchmarks
 <span><span class="va">s_mb</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="va">ui_cah_typ</span>, <span class="va">ev_mb</span>, inits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>central <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, rtol <span class="op">=</span> <span class="fl">1e-9</span>, atol <span class="op">=</span> <span class="fl">1e-11</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsa1', 'etalkout', 'etalrbase', 'etalec50', 'etalntr', 'etalogitfdepot', 'etalcl', 'etalvp', 'etalbs_cbg', 'etalrbase_cortisol', 'etaiov_mtt_1', 'etaiov_mtt_2', 'etaiov_mtt_3', 'etaiov_mtt_4', 'etaiov_mtt_5'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsurge_amp_morning', 'etalkout', 'etalrbase', 'etalec50', 'etalntr', 'etalogitfdepot', 'etalcl', 'etalvp', 'etalbs_cbg', 'etalrbase_cortisol', 'etaiov_mtt_1', 'etaiov_mtt_2', 'etaiov_mtt_3', 'etaiov_mtt_4', 'etaiov_mtt_5'</span></span>
 <span><span class="va">dt_mb</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">s_mb</span><span class="op">$</span><span class="va">time</span><span class="op">)</span></span>
-<span><span class="va">elim_nmol</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fl">0.5</span> <span class="op">*</span> <span class="op">(</span><span class="va">s_mb</span><span class="op">$</span><span class="va">Cc_u</span><span class="op">[</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="va">s_mb</span><span class="op">$</span><span class="va">Cc_u</span><span class="op">[</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">s_mb</span><span class="op">)</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="fl">106</span> <span class="op">*</span> <span class="va">dt_mb</span><span class="op">)</span></span>
+<span><span class="va">elim_nmol</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fl">0.5</span> <span class="op">*</span> <span class="op">(</span><span class="va">s_mb</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">[</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="va">s_mb</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">[</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">s_mb</span><span class="op">)</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="fl">106</span> <span class="op">*</span> <span class="va">dt_mb</span><span class="op">)</span></span>
 <span><span class="va">expected_nmol</span> <span class="op">&lt;-</span> <span class="fu">mg_to_nmol</span><span class="op">(</span><span class="fl">10</span><span class="op">)</span> <span class="op">*</span> <span class="fl">0.344</span></span>
 <span><span class="va">mb_pct_err</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">elim_nmol</span> <span class="op">-</span> <span class="va">expected_nmol</span><span class="op">)</span> <span class="op">/</span> <span class="va">expected_nmol</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">mb_pct_err</span> <span class="op">&lt;</span> <span class="fl">0.5</span><span class="op">)</span></span>
@@ -1274,7 +1277,7 @@ cortisol amount <code>IBASE = 15.7 nmol</code>
 <em>Unbound cortisol observations:</em> <code>FinalModel.mod</code>
 excludes unbound cortisol records (<code>IGNORE(DVID.EQ.2)</code>), and
 Table 2 reports residual error only for total cortisol and ACTH. Unbound
-cortisol concentration <code>Cc_u</code> is exposed as a derived
+cortisol concentration <code>Cc_unbound</code> is exposed as a derived
 variable in <code>model()</code> without an error block.</li>
 </ol>
 </li>

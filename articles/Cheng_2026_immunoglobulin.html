@@ -214,7 +214,8 @@ the model is loaded.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lcbas</code> (baseline IgG, PID, IMMUNOGLOBULIN_M = 0.21)</td>
+<code>lrbase_igg</code> (baseline IgG, PID, IMMUNOGLOBULIN_M =
+0.21)</td>
 <td align="right">5.67 g/L</td>
 <td>Cheng 2026 Table 4</td>
 </tr>
@@ -239,15 +240,15 @@ fixed)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>cov_sad_cbas</code> (SAD/PID multiplicative ratio on
+<code>cov_sad_rbase_igg</code> (SAD/PID multiplicative ratio on
 CBAS)</td>
 <td align="right">0.541</td>
 <td>Cheng 2026 Table 4</td>
 </tr>
 <tr class="even">
 <td>
-<code>cov_immunoglobulin_m_cbas</code> (power exponent for IgM on
-CBAS)</td>
+<code>cov_immunoglobulin_m_rbase_igg</code> (power exponent for IgM
+on CBAS)</td>
 <td align="right">0.11</td>
 <td>Cheng 2026 Table 4</td>
 </tr>
@@ -820,7 +821,7 @@ this.</li>
 <li>
 <strong>Endogenous IgG handling</strong>: Total observed plasma IgG
 = exogenous drug-derived contribution (<code>central / vc</code>) +
-endogenous baseline (<code>cbas</code>). The CBAS value depends on
+endogenous baseline (<code>rbase_igg</code>). The CBAS value depends on
 disease type and IgM level; for PID at IgM median (0.21 g/L), CBAS =
 5.67 g/L. This means the modelled <code>Cc</code> is the <em>total</em>
 assayed IgG, not just the drug component, and NCA values will include

@@ -213,7 +213,7 @@ review.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>lc0</code> (Intercept, <code>Int</code> /
+<code>lconc_intercept_terminal</code> (Intercept, <code>Int</code> /
 <code>C0</code>)</td>
 <td>
 <code>log(0.0207)</code> (<code>0.0207 mg/L</code>, RSE 8.7%)</td>
@@ -238,7 +238,8 @@ yields <code>T1/2 = 370 h</code>)</td>
 </tr>
 <tr class="even">
 <td>
-<code>etalc0</code> (IIV variance on <code>Int</code>)</td>
+<code>etalconc_intercept_terminal</code> (IIV variance on
+<code>Int</code>)</td>
 <td>
 <code>0.0582925</code> (<code>24.5% CV</code>, RSE 14.5%;
 <code>log(1 + 0.245^2)</code>)</td>
@@ -337,7 +338,7 @@ stochastic 200-horse-per-arm population simulation carrying
 <span>  rtol <span class="op">=</span> <span class="fl">1e-10</span>,</span>
 <span>  atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalc0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalconc_intercept_terminal'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">sim_typ</span> <span class="op">&lt;-</span> <span class="va">sim_typ</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>

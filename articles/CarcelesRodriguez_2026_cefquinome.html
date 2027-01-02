@@ -136,7 +136,7 @@
 <h2 id="model-and-source">Model and source<a class="anchor" aria-label="anchor" href="#model-and-source"></a>
 </h2>
 <pre><code><span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_fdepot_1, etaiov_fdepot_2, etaiov_fdepot_3, etaiov_ra_1, etaiov_ra_2, etaiov_ra_3, etaiov_gam1_1, etaiov_gam1_2, etaiov_gam1_3</span></span>
+<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_fdepot_1, etaiov_fdepot_2, etaiov_fdepot_3, etaiov_rate_weibull_1, etaiov_rate_weibull_2, etaiov_rate_weibull_3, etaiov_shape_weibull_1, etaiov_shape_weibull_2, etaiov_shape_weibull_3</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span></code></pre>
 <ul>
 <li><p>Citation: Carceles-Rodriguez CM, Fernandez-Varon E, Bernal
@@ -176,8 +176,8 @@ supplement):</p>
 <span><span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">peripheral1</span><span class="op">)</span> <span class="op">=</span> <span class="va">Q</span> <span class="op">*</span> <span class="va">Cc</span> <span class="op">-</span> <span class="va">Q</span> <span class="op">*</span> <span class="va">peripheral1</span> <span class="op">/</span> <span class="va">V2</span></span>
 <span><span class="va">Cc</span>             <span class="op">=</span> <span class="va">fu</span> <span class="op">*</span> <span class="va">central</span> <span class="op">/</span> <span class="va">V1</span>                       <span class="co"># unbound concentration (fitted DV)</span></span></code></pre>
 <p>The paper calls the Weibull rate <code>ka</code> and the shape
-<code>gamma</code>; here they are the registered <code>ra</code> and
-<code>gam1</code>.</p>
+<code>gamma</code>; here they are the registered
+<code>rate_weibull</code> and <code>shape_weibull</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="population">Population<a class="anchor" aria-label="anchor" href="#population"></a>
@@ -220,26 +220,26 @@ and its goat sibling.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lra</code> (Weibull rate, conventional SC)</td>
+<code>lrate_weibull</code> (Weibull rate, conventional SC)</td>
 <td>log(0.25) 1/h</td>
 <td>log(0.53) 1/h</td>
 <td>Table 1 ka; Tables S1/S2 ka_pop</td>
 </tr>
 <tr class="odd">
-<td><code>cov_form_la_ra</code></td>
+<td><code>cov_form_la_rate_weibull</code></td>
 <td>-1.26</td>
 <td>-1.93</td>
 <td>Table 1 beta_ka; Tables S1/S2 beta_ka_tFORMULATION_G_C</td>
 </tr>
 <tr class="even">
 <td>
-<code>lgam1</code> (Weibull shape)</td>
+<code>lshape_weibull</code> (Weibull shape)</td>
 <td>log(1.53)</td>
 <td>log(1.05)</td>
 <td>Table 1 gamma; Tables S1/S2 gamma_pop</td>
 </tr>
 <tr class="odd">
-<td><code>cov_form_la_gam1</code></td>
+<td><code>cov_form_la_shape_weibull</code></td>
 <td>-0.28</td>
 <td>(none)</td>
 <td>Table 1 beta_gamma (Table S1 prints -0.29)</td>
@@ -333,10 +333,10 @@ and its goat sibling.</p>
 <span>  goat  <span class="op">=</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode</a></span><span class="op">(</span><span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"CarcelesRodriguez_2026_cefquinome_goat"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_fdepot_1, etaiov_fdepot_2, etaiov_fdepot_3, etaiov_ra_1, etaiov_ra_2, etaiov_ra_3, etaiov_gam1_1, etaiov_gam1_2, etaiov_gam1_3</span></span>
+<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_fdepot_1, etaiov_fdepot_2, etaiov_fdepot_3, etaiov_rate_weibull_1, etaiov_rate_weibull_2, etaiov_rate_weibull_3, etaiov_shape_weibull_1, etaiov_shape_weibull_2, etaiov_shape_weibull_3</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_fdepot_1, etaiov_fdepot_2, etaiov_fdepot_3, etaiov_ra_1, etaiov_ra_2, etaiov_ra_3, etaiov_gam1_1, etaiov_gam1_2, etaiov_gam1_3</span></span>
+<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_fdepot_1, etaiov_fdepot_2, etaiov_fdepot_3, etaiov_rate_weibull_1, etaiov_rate_weibull_2, etaiov_rate_weibull_3, etaiov_shape_weibull_1, etaiov_shape_weibull_2, etaiov_shape_weibull_3</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
 <span><span class="va">arms</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">route</span>,  <span class="op">~</span><span class="va">cmt</span>,      <span class="op">~</span><span class="va">amt</span>, <span class="op">~</span><span class="va">la</span>,</span>
@@ -362,13 +362,13 @@ and its goat sibling.</p>
 <span>                       atol <span class="op">=</span> <span class="fl">1e-10</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span><span class="op">)</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span><span class="va">s</span>, species <span class="op">=</span> <span class="va">sp</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_fdepot_1, etaiov_fdepot_2, etaiov_fdepot_3, etaiov_ra_1, etaiov_ra_2, etaiov_ra_3, etaiov_gam1_1, etaiov_gam1_2, etaiov_gam1_3</span></span>
+<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_fdepot_1, etaiov_fdepot_2, etaiov_fdepot_3, etaiov_rate_weibull_1, etaiov_rate_weibull_2, etaiov_rate_weibull_3, etaiov_shape_weibull_1, etaiov_shape_weibull_2, etaiov_shape_weibull_3</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitfdepot', 'etalra', 'etalgam1', 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etaiov_fdepot_1', 'etaiov_fdepot_2', 'etaiov_fdepot_3', 'etaiov_ra_1', 'etaiov_ra_2', 'etaiov_ra_3', 'etaiov_gam1_1', 'etaiov_gam1_2', 'etaiov_gam1_3'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitfdepot', 'etalrate_weibull', 'etalshape_weibull', 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etaiov_fdepot_1', 'etaiov_fdepot_2', 'etaiov_fdepot_3', 'etaiov_rate_weibull_1', 'etaiov_rate_weibull_2', 'etaiov_rate_weibull_3', 'etaiov_shape_weibull_1', 'etaiov_shape_weibull_2', 'etaiov_shape_weibull_3'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_fdepot_1, etaiov_fdepot_2, etaiov_fdepot_3, etaiov_ra_1, etaiov_ra_2, etaiov_ra_3, etaiov_gam1_1, etaiov_gam1_2, etaiov_gam1_3</span></span>
+<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_fdepot_1, etaiov_fdepot_2, etaiov_fdepot_3, etaiov_rate_weibull_1, etaiov_rate_weibull_2, etaiov_rate_weibull_3, etaiov_shape_weibull_1, etaiov_shape_weibull_2, etaiov_shape_weibull_3</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitfdepot', 'etalra', 'etalgam1', 'etalcl', 'etalvc', 'etaiov_fdepot_1', 'etaiov_fdepot_2', 'etaiov_fdepot_3', 'etaiov_ra_1', 'etaiov_ra_2', 'etaiov_ra_3', 'etaiov_gam1_1', 'etaiov_gam1_2', 'etaiov_gam1_3'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitfdepot', 'etalrate_weibull', 'etalshape_weibull', 'etalcl', 'etalvc', 'etaiov_fdepot_1', 'etaiov_fdepot_2', 'etaiov_fdepot_3', 'etaiov_rate_weibull_1', 'etaiov_rate_weibull_2', 'etaiov_rate_weibull_3', 'etaiov_shape_weibull_1', 'etaiov_shape_weibull_2', 'etaiov_shape_weibull_3'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">trap</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">y</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">y</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span></span>
@@ -460,9 +460,9 @@ Weibull mean absorption time is
 <span>  <span class="va">q</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lq"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>; <span class="va">vp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lvp"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="va">k10</span> <span class="op">&lt;-</span> <span class="va">fu</span> <span class="op">*</span> <span class="va">cl</span> <span class="op">/</span> <span class="va">vc</span>; <span class="va">k12</span> <span class="op">&lt;-</span> <span class="va">fu</span> <span class="op">*</span> <span class="va">q</span> <span class="op">/</span> <span class="va">vc</span>; <span class="va">k21</span> <span class="op">&lt;-</span> <span class="va">q</span> <span class="op">/</span> <span class="va">vp</span></span>
 <span>  <span class="va">beta</span> <span class="op">&lt;-</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="op">(</span><span class="va">k10</span> <span class="op">+</span> <span class="va">k12</span> <span class="op">+</span> <span class="va">k21</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="op">(</span><span class="va">k10</span> <span class="op">+</span> <span class="va">k12</span> <span class="op">+</span> <span class="va">k21</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span> <span class="op">-</span> <span class="fl">4</span> <span class="op">*</span> <span class="va">k21</span> <span class="op">*</span> <span class="va">k10</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">e_gam</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="st">"cov_form_la_gam1"</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span><span class="op">)</span> <span class="va">p</span><span class="op">[[</span><span class="st">"cov_form_la_gam1"</span><span class="op">]</span><span class="op">]</span> <span class="kw">else</span> <span class="fl">0</span></span>
-<span>  <span class="va">ra_sc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lra"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>; <span class="va">ra_la</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lra"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"cov_form_la_ra"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span>  <span class="va">g_sc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lgam1"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>; <span class="va">g_la</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lgam1"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">e_gam</span><span class="op">)</span></span>
+<span>  <span class="va">e_gam</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="st">"cov_form_la_shape_weibull"</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span><span class="op">)</span> <span class="va">p</span><span class="op">[[</span><span class="st">"cov_form_la_shape_weibull"</span><span class="op">]</span><span class="op">]</span> <span class="kw">else</span> <span class="fl">0</span></span>
+<span>  <span class="va">ra_sc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lrate_weibull"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>; <span class="va">ra_la</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lrate_weibull"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"cov_form_la_rate_weibull"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="va">g_sc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lshape_weibull"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>; <span class="va">g_la</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lshape_weibull"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">e_gam</span><span class="op">)</span></span>
 <span>  <span class="va">vss</span> <span class="op">&lt;-</span> <span class="va">vc</span> <span class="op">/</span> <span class="va">fu</span> <span class="op">+</span> <span class="va">vp</span></span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>    species <span class="op">=</span> <span class="va">sp</span>,</span>
@@ -567,8 +567,8 @@ and the Table 1 by-formulation rows (ra, gam1 for SC-LA).</caption>
 <p>The Table 2 values are the means of the six animals’ individual
 estimates, so the half-life, MRT and MAT agree with the typical values
 to within the 5-15% expected from that averaging. The SC-LA
-by-formulation <code>ra</code> and <code>gam1</code> rebuilt from
-<code>lra + cov_form_la_ra</code> and
+by-formulation <code>rate_weibull</code> and <code>shape_weibull</code>
+rebuilt from <code>lra + cov_form_la_ra</code> and
 <code>lgam1 + cov_form_la_gam1</code> reproduce the printed 0.072/0.077
 1/h and 1.15 (sheep).</p>
 <div class="section level3">

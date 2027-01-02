@@ -1,1 +1,0 @@
-{"names":["CNSREG_SC"],"notes":"See `CNSREG_PFC` for the family's naming rationale, the distinction from the `brain_<region>` compartment namespace, and the mutual-exclusivity requirement.","models":[{"n":"AlfoseaCuadrado_2024_reserpine_rat","v":"AlfoseaCuadrado_2024_reserpine_rat"}]}

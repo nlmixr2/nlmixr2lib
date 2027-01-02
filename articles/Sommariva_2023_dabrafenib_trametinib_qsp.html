@@ -244,9 +244,13 @@ and bimolecular fluxes combine
 <tr class="even">
 <td>
 <code>kras_gof_scale</code> (scales 19 K-Ras deactivation rates:
-<code>c28</code>, <code>c60f</code>, <code>c61</code>,
-<code>c86f</code>, <code>c87</code>, <code>c88f</code>, <code>c89</code>
-and ERBP/ERB3P paralogs)</td>
+<code>k_Ras_GTP_Ras_GDP</code>, <code>kon_Ras_GTP_RP_GAP</code>,
+<code>kcat_RP_GAP_Ras_GTP</code>,
+<code>kon_RP_G_GABP_GAP_Ras_GTP</code>,
+<code>kcat_RP_G_GABP_GAP_Ras_GTP</code>,
+<code>kon_RP_ShP_G_GABP_GAP_Ras_GTP</code>,
+<code>kcat_RP_ShP_G_GABP_GAP_Ras_GTP</code> and ERBP/ERB3P
+paralogs)</td>
 <td>
 <code>1</code> (phys), <code>0.6</code>, <code>0.3</code>,
 <code>0</code> (complete GoF)</td>
@@ -268,7 +272,7 @@ and ERBP/ERB3P paralogs)</td>
 </tr>
 <tr class="even">
 <td>
-<code>kdf</code> (<code>DBF + Raf -&gt; DBF_Raf</code>)</td>
+<code>kon_braf</code> (<code>DBF + Raf -&gt; DBF_Raf</code>)</td>
 <td><code>0.000106</code></td>
 <td><code>1/(nM*s)</code></td>
 <td>Supplement Appendix S1 (<code>0.106e-3 nM^-1 s^-1</code>, Hamis et
@@ -277,7 +281,7 @@ al. 2021); <code>main_NLPC_DBF_effects.m</code>
 </tr>
 <tr class="odd">
 <td>
-<code>kdr</code> (<code>DBF_Raf -&gt; DBF + Raf</code>)</td>
+<code>koff_braf</code> (<code>DBF_Raf -&gt; DBF + Raf</code>)</td>
 <td><code>5.93e-05</code></td>
 <td><code>1/s</code></td>
 <td>Supplement Appendix S1 (<code>0.593e-4 s^-1</code>, Hamis et
@@ -296,7 +300,7 @@ Anderson et al. 2019); <code>main_dyn_DBF_effects.m</code>
 </tr>
 <tr class="odd">
 <td>
-<code>kf_tmt_mekpp</code>
+<code>kon_tmt_mekpp</code>
 (<code>MEKPP + TMT -&gt; TMT_MEKPP</code>)</td>
 <td><code>0.000106</code></td>
 <td><code>1/(nM*s)</code></td>
@@ -314,7 +318,7 @@ Anderson et al. 2019); <code>main_dyn_DBF_effects.m</code>
 </tr>
 <tr class="odd">
 <td>
-<code>kf_tmt_erk_mekpp</code>
+<code>kon_tmt_erk_mekpp</code>
 (<code>ERK_MEKPP + TMT -&gt; TMT_ERK_MEKPP</code>)</td>
 <td>
 <code>0.0012296</code> (code; App. S1 prints
@@ -334,7 +338,7 @@ Anderson et al. 2019); <code>main_dyn_DBF_effects.m</code>
 </tr>
 <tr class="odd">
 <td>
-<code>kf_erk_tmt_mekpp</code>
+<code>kon_erk_tmt_mekpp</code>
 (<code>TMT_MEKPP + ERK -&gt; TMT_ERK_MEKPP</code>)</td>
 <td>
 <code>0.000106</code> (code; App. S1 prints <code>0.01</code>)</td>
@@ -1419,8 +1423,8 @@ Supplement Appendix S1 parameterization:</p>
 <span>  <span class="va">ui</span>, <span class="va">ev_cmp</span>,</span>
 <span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    kras_gof_scale <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>    kf_tmt_erk_mekpp <span class="op">=</span> <span class="fl">0.000106</span>,</span>
-<span>    kf_erk_tmt_mekpp <span class="op">=</span> <span class="fl">0.01</span>,</span>
+<span>    kon_tmt_erk_mekpp <span class="op">=</span> <span class="fl">0.000106</span>,</span>
+<span>    kon_erk_tmt_mekpp <span class="op">=</span> <span class="fl">0.01</span>,</span>
 <span>    kb_erk_tmt_mekpp <span class="op">=</span> <span class="fl">0.0033</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  atol <span class="op">=</span> <span class="fl">1e-8</span>, rtol <span class="op">=</span> <span class="fl">1e-6</span>, maxsteps <span class="op">=</span> <span class="fl">1e6</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>

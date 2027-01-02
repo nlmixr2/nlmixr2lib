@@ -267,7 +267,8 @@ mesor</td>
 </tr>
 <tr class="even">
 <td>
-<code>lamp24_sbp</code>, <code>lamp24_dbp</code> (dippers)</td>
+<code>le0_circ_famp1_sbp</code>, <code>le0_circ_famp1_dbp</code>
+(dippers)</td>
 <td>log(0.0294), log(0.0214)</td>
 <td>Table 2, Amp24 (%)</td>
 </tr>
@@ -279,7 +280,8 @@ mesor</td>
 </tr>
 <tr class="even">
 <td>
-<code>lamp12_sbp</code>, <code>lamp12_dbp</code> (dippers)</td>
+<code>le0_circ_famp2_sbp</code>, <code>le0_circ_famp2_dbp</code>
+(dippers)</td>
 <td>log(0.0298), log(0.0593)</td>
 <td>Table 2, Amp12 (%)</td>
 </tr>
@@ -291,7 +293,8 @@ mesor</td>
 </tr>
 <tr class="even">
 <td>
-<code>lamp24_sbp_nondip</code>, <code>lamp24_dbp_nondip</code>
+<code>le0_circ_famp1_sbp_nondip</code>,
+<code>le0_circ_famp1_dbp_nondip</code>
 </td>
 <td>log(0.0272), log(0.0731)</td>
 <td>Table 2, Amp24 (%) non-dippers</td>
@@ -306,7 +309,8 @@ mesor</td>
 </tr>
 <tr class="even">
 <td>
-<code>lamp12_sbp_nondip</code>, <code>lamp12_dbp_nondip</code>
+<code>le0_circ_famp2_sbp_nondip</code>,
+<code>le0_circ_famp2_dbp_nondip</code>
 </td>
 <td>log(0.0205), log(0.0148)</td>
 <td>Table 2, Amp12 (%) non-dippers</td>
@@ -333,8 +337,8 @@ mesor</td>
 </tr>
 <tr class="even">
 <td>
-<code>etalamp24_sbp</code>, <code>etalamp24_dbp</code> (dippers
-only)</td>
+<code>etale0_circ_famp1_sbp</code>,
+<code>etale0_circ_famp1_dbp</code> (dippers only)</td>
 <td>CV 70.3%, 103.7%</td>
 <td>Table 2 image, omega2 AMP24; non-dippers ‘0 FIX’</td>
 </tr>
@@ -382,7 +386,7 @@ only)</td>
 <span>  <span class="fu">arrange</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span><span class="op">)</span></span>
 <span><span class="va">sim_typ</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">ev_typ</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">MIX_NONDIPPER</span> <span class="op">==</span> <span class="fl">1</span>, <span class="st">"Non-dippers"</span>, <span class="st">"Dippers"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etale0_sbp', 'etale0_dbp', 'etalamp24_sbp', 'etalamp24_dbp'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etale0_sbp', 'etale0_dbp', 'etale0_circ_famp1_sbp', 'etale0_circ_famp1_dbp'</span></span></code></pre></div>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim_typ</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">WT</span> <span class="op">==</span> <span class="fl">67.4</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -543,7 +547,7 @@ the amplitudes and phases.</p>
 <span>    expected_sbp <span class="op">=</span> <span class="fl">119</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">0.0067</span> <span class="op">*</span> <span class="op">(</span><span class="va">WT</span> <span class="op">-</span> <span class="fl">70</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    expected_dbp <span class="op">=</span> <span class="fl">69.5</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etale0_sbp', 'etale0_dbp', 'etalamp24_sbp', 'etalamp24_dbp'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etale0_sbp', 'etale0_dbp', 'etale0_circ_famp1_sbp', 'etale0_circ_famp1_dbp'</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">mesor_chk</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">

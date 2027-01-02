@@ -201,14 +201,14 @@ the assignments in one place.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>kfviii</code> (rate constant of elimination of free
+<code>k_viii_unbound</code> (rate constant of elimination of free
 fVIII)</td>
 <td><code>1.12 /h</code></td>
 <td>Discussion p. 300</td>
 </tr>
 <tr class="even">
 <td>
-<code>kbviii</code> (rate constant of elimination of vWF-bound
+<code>k_viii_bound</code> (rate constant of elimination of vWF-bound
 fVIII; equal to <code>kvWF</code>)</td>
 <td><code>0.028 /h</code></td>
 <td>Discussion p. 300</td>
@@ -293,10 +293,11 @@ t</td>
 to the average concentration of factor VIII in pooled normal human
 plasma; the vWF <code>U/mL</code> is calibrated on the same scale via
 its factor-VIII binding capacity (Simulations p. 292). Time is in hours.
-Rate constants (<code>kfviii</code>, <code>kbviii</code>) are in
-<code>1/h</code>. The stoichiometry <code>N</code> is dimensionless when
-the two <code>U/mL</code> scales are used, but the paper reports it as
-<code>U factor VIII / U vWF</code> to make its role explicit.</p>
+Rate constants (<code>k_viii_unbound</code>, <code>k_viii_bound</code>)
+are in <code>1/h</code>. The stoichiometry <code>N</code> is
+dimensionless when the two <code>U/mL</code> scales are used, but the
+paper reports it as <code>U factor VIII / U vWF</code> to make its role
+explicit.</p>
 <p>The right-hand-sides of the two ODEs have units of
 <code>U/mL/h</code>:</p>
 <ul>
@@ -360,10 +361,10 @@ and compare against the paper’s stated free/bound distribution.</p>
 <span><span class="va">ss_summary</span> <span class="op">&lt;-</span> <span class="va">ss</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice_tail</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">5</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
-<span>    total_viii  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">total_viii</span><span class="op">)</span>,</span>
-<span>    free_viii   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">free_viii</span><span class="op">)</span>,</span>
-<span>    bound_viii  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">bound_viii</span><span class="op">)</span>,</span>
-<span>    total_vwf   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">total_vwf</span><span class="op">)</span></span>
+<span>    viii_total  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">viii_total</span><span class="op">)</span>,</span>
+<span>    viii_unbound   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">viii_unbound</span><span class="op">)</span>,</span>
+<span>    viii_bound  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">viii_bound</span><span class="op">)</span>,</span>
+<span>    vwf_total   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">vwf_total</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">ss_summary</span>, digits <span class="op">=</span> <span class="fl">4</span>,</span>
 <span>             caption <span class="op">=</span> <span class="st">"Simulated steady-state factor VIII and vWF (normal adult)."</span><span class="op">)</span></span></code></pre></div>
@@ -371,10 +372,10 @@ and compare against the paper’s stated free/bound distribution.</p>
 <caption>Simulated steady-state factor VIII and vWF (normal
 adult).</caption>
 <thead><tr class="header">
-<th align="right">total_viii</th>
-<th align="right">free_viii</th>
-<th align="right">bound_viii</th>
-<th align="right">total_vwf</th>
+<th align="right">viii_total</th>
+<th align="right">viii_unbound</th>
+<th align="right">viii_bound</th>
+<th align="right">vwf_total</th>
 </tr></thead>
 <tbody><tr class="odd">
 <td align="right">1.0031</td>
@@ -387,7 +388,7 @@ adult).</caption>
 <code>total = 1.000 U/mL</code> (Discussion p. 300). Match.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ss</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">total_viii</span>, <span class="va">total_vwf</span>, <span class="va">free_viii</span>, <span class="va">bound_viii</span><span class="op">)</span>,</span>
+<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">viii_total</span>, <span class="va">vwf_total</span>, <span class="va">viii_unbound</span>, <span class="va">viii_bound</span><span class="op">)</span>,</span>
 <span>                      names_to <span class="op">=</span> <span class="st">"species"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">conc</span>, colour <span class="op">=</span> <span class="va">species</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -419,7 +420,7 @@ timescale set by the factor VIII elimination rates.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>scenario <span class="op">=</span> <span class="st">"ss   (viii(0) = 1.0)"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="va">sim_low</span>, <span class="va">sim_high</span>, <span class="va">sim_ss</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">total_viii</span>, colour <span class="op">=</span> <span class="va">scenario</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">viii_total</span>, colour <span class="op">=</span> <span class="va">scenario</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_hline</span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">1.0</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, colour <span class="op">=</span> <span class="st">"grey40"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Time (h)"</span>, y <span class="op">=</span> <span class="st">"Total factor VIII (U/mL)"</span>, colour <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -442,12 +443,12 @@ elimination across both forms:</p>
 (<code>fviii_ss = 0.051</code>, <code>bviii_ss = 0.949</code>) and the
 rate constants:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">kfviii</span> <span class="op">&lt;-</span> <span class="fl">1.12</span></span>
-<span><span class="va">kbviii</span> <span class="op">&lt;-</span> <span class="fl">0.028</span></span>
-<span><span class="va">svmkfviii</span> <span class="op">&lt;-</span> <span class="fl">0.075</span></span>
+<code class="sourceCode R"><span><span class="va">k_viii_unbound</span> <span class="op">&lt;-</span> <span class="fl">1.12</span></span>
+<span><span class="va">k_viii_bound</span> <span class="op">&lt;-</span> <span class="fl">0.028</span></span>
+<span><span class="va">svmk_viii_unbound</span> <span class="op">&lt;-</span> <span class="fl">0.075</span></span>
 <span></span>
-<span><span class="va">svm_derived</span> <span class="op">&lt;-</span> <span class="va">svmkfviii</span> <span class="op">*</span> <span class="va">kfviii</span></span>
-<span><span class="va">elim_ss</span>     <span class="op">&lt;-</span> <span class="va">kfviii</span> <span class="op">*</span> <span class="fl">0.051</span> <span class="op">+</span> <span class="va">kbviii</span> <span class="op">*</span> <span class="fl">0.949</span></span>
+<span><span class="va">svm_derived</span> <span class="op">&lt;-</span> <span class="va">svmk_viii_unbound</span> <span class="op">*</span> <span class="va">k_viii_unbound</span></span>
+<span><span class="va">elim_ss</span>     <span class="op">&lt;-</span> <span class="va">k_viii_unbound</span> <span class="op">*</span> <span class="fl">0.051</span> <span class="op">+</span> <span class="va">k_viii_bound</span> <span class="op">*</span> <span class="fl">0.949</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  quantity  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"svm (endogenous synthesis rate)"</span>,</span>
@@ -562,10 +563,10 @@ U/mL of vWF (per the 1.25-fold enrichment of vWF vs factor VIII in
 cryoprecipitate, Simulations p. 297, Cattaneo et al. reference) is given
 at <code>t = 0</code>.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">mod_hemo</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>bl_vwf <span class="op">=</span> <span class="fl">1</span>, bl_viii <span class="op">=</span> <span class="fl">0</span>, lsvmkfviii <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.001</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">mod_hemo</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>bl_vwf <span class="op">=</span> <span class="fl">1</span>, bl_viii <span class="op">=</span> <span class="fl">0</span>, lsvmk_viii_unbound <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.001</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `bl_vwf` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `bl_viii` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lsvmkfviii` to `-6.90775527898214`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsvmk_viii_unbound` to `-6.90775527898214`</span></span>
 <span></span>
 <span><span class="va">ev_hemo</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span>amt <span class="op">=</span> <span class="fl">0.5</span>,   cmt <span class="op">=</span> <span class="st">"viii"</span>, time <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span>amt <span class="op">=</span> <span class="fl">0.625</span>, cmt <span class="op">=</span> <span class="st">"vwf"</span>,  time <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -574,7 +575,7 @@ at <code>t = 0</code>.</p>
 <span><span class="va">sim_hemo</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_hemo</span>, <span class="va">ev_hemo</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim_hemo</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">total_viii</span>, <span class="va">total_vwf</span><span class="op">)</span>,</span>
+<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">viii_total</span>, <span class="va">vwf_total</span><span class="op">)</span>,</span>
 <span>                      names_to <span class="op">=</span> <span class="st">"species"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">conc</span>, colour <span class="op">=</span> <span class="va">species</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -594,10 +595,10 @@ Numerically:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">row_at</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">df</span>, <span class="va">t_target</span><span class="op">)</span> <span class="va">df</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">df</span><span class="op">$</span><span class="va">time</span> <span class="op">-</span> <span class="va">t_target</span><span class="op">)</span><span class="op">)</span>, , drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span></span>
 <span><span class="va">hl_viii</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span></span>
-<span>  <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">row_at</span><span class="op">(</span><span class="va">sim_hemo</span>, <span class="fl">12</span><span class="op">)</span><span class="op">$</span><span class="va">total_viii</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">row_at</span><span class="op">(</span><span class="va">sim_hemo</span>, <span class="fl">60</span><span class="op">)</span><span class="op">$</span><span class="va">total_viii</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">48</span></span>
+<span>  <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">row_at</span><span class="op">(</span><span class="va">sim_hemo</span>, <span class="fl">12</span><span class="op">)</span><span class="op">$</span><span class="va">viii_total</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">row_at</span><span class="op">(</span><span class="va">sim_hemo</span>, <span class="fl">60</span><span class="op">)</span><span class="op">$</span><span class="va">viii_total</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">48</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">hl_vwf</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span></span>
-<span>  <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">row_at</span><span class="op">(</span><span class="va">sim_hemo</span>, <span class="fl">12</span><span class="op">)</span><span class="op">$</span><span class="va">total_vwf</span> <span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">row_at</span><span class="op">(</span><span class="va">sim_hemo</span>, <span class="fl">60</span><span class="op">)</span><span class="op">$</span><span class="va">total_vwf</span> <span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">48</span></span>
+<span>  <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">row_at</span><span class="op">(</span><span class="va">sim_hemo</span>, <span class="fl">12</span><span class="op">)</span><span class="op">$</span><span class="va">vwf_total</span> <span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">row_at</span><span class="op">(</span><span class="va">sim_hemo</span>, <span class="fl">60</span><span class="op">)</span><span class="op">$</span><span class="va">vwf_total</span> <span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">48</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  species  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"factor VIII"</span>, <span class="st">"vWF"</span><span class="op">)</span>,</span>
@@ -635,10 +636,10 @@ newly-infused vWF stabilises subsequently-synthesised endogenous factor
 VIII, total factor VIII should <em>rise</em> over the first ~10 h before
 slowly declining with vWF.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">mod_vwd</span>  <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>bl_vwf <span class="op">=</span> <span class="fl">0</span>, bl_viii <span class="op">=</span> <span class="fl">0.075</span>, lsvmkfviii <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.075</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">mod_vwd</span>  <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>bl_vwf <span class="op">=</span> <span class="fl">0</span>, bl_viii <span class="op">=</span> <span class="fl">0.075</span>, lsvmk_viii_unbound <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.075</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `bl_vwf` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `bl_viii` to `0.075`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lsvmkfviii` to `-2.59026716544583`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsvmk_viii_unbound` to `-2.59026716544583`</span></span>
 <span></span>
 <span><span class="va">ev_vwd_cryo</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span>amt <span class="op">=</span> <span class="fl">0.5</span>,   cmt <span class="op">=</span> <span class="st">"viii"</span>, time <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span>amt <span class="op">=</span> <span class="fl">0.625</span>, cmt <span class="op">=</span> <span class="st">"vwf"</span>,  time <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -647,7 +648,7 @@ slowly declining with vWF.</p>
 <span><span class="va">sim_vwd_cryo</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_vwd</span>, <span class="va">ev_vwd_cryo</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim_vwd_cryo</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">total_viii</span>, <span class="va">total_vwf</span><span class="op">)</span>,</span>
+<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">viii_total</span>, <span class="va">vwf_total</span><span class="op">)</span>,</span>
 <span>                      names_to <span class="op">=</span> <span class="st">"species"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">conc</span>, colour <span class="op">=</span> <span class="va">species</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -661,10 +662,10 @@ half-life as vWF (Figure 7A).
 </p>
 </div>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">peak_idx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">sim_vwd_cryo</span><span class="op">$</span><span class="va">total_viii</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">peak_idx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">sim_vwd_cryo</span><span class="op">$</span><span class="va">viii_total</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  quantity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Peak total factor VIII (U/mL)"</span>, <span class="st">"Time to peak (h)"</span><span class="op">)</span>,</span>
-<span>  value    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">sim_vwd_cryo</span><span class="op">$</span><span class="va">total_viii</span><span class="op">[</span><span class="va">peak_idx</span><span class="op">]</span>, <span class="va">sim_vwd_cryo</span><span class="op">$</span><span class="va">time</span><span class="op">[</span><span class="va">peak_idx</span><span class="op">]</span><span class="op">)</span></span>
+<span>  value    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">sim_vwd_cryo</span><span class="op">$</span><span class="va">viii_total</span><span class="op">[</span><span class="va">peak_idx</span><span class="op">]</span>, <span class="va">sim_vwd_cryo</span><span class="op">$</span><span class="va">time</span><span class="op">[</span><span class="va">peak_idx</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">2</span>, caption <span class="op">=</span> <span class="st">"Simulated peak factor VIII after cryoprecipitate in type 3 vWD."</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -703,7 +704,7 @@ to, the factor VIII disappears at the free-form rate
 <span><span class="va">sim_vwd_rec</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_vwd</span>, <span class="va">ev_vwd_rec</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim_vwd_rec</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">total_viii</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">viii_total</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_y_log10</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Time (h)"</span>, y <span class="op">=</span> <span class="st">"Total factor VIII (U/mL, log scale)"</span>,</span>
@@ -716,7 +717,7 @@ short half-life close to that of free factor VIII (Figure 8B).
 </div>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">hl_early</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span></span>
-<span>  <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">row_at</span><span class="op">(</span><span class="va">sim_vwd_rec</span>, <span class="fl">0.2</span><span class="op">)</span><span class="op">$</span><span class="va">total_viii</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">row_at</span><span class="op">(</span><span class="va">sim_vwd_rec</span>, <span class="fl">1.0</span><span class="op">)</span><span class="op">$</span><span class="va">total_viii</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">0.8</span></span>
+<span>  <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">row_at</span><span class="op">(</span><span class="va">sim_vwd_rec</span>, <span class="fl">0.2</span><span class="op">)</span><span class="op">$</span><span class="va">viii_total</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">row_at</span><span class="op">(</span><span class="va">sim_vwd_rec</span>, <span class="fl">1.0</span><span class="op">)</span><span class="op">$</span><span class="va">viii_total</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">0.8</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  quantity <span class="op">=</span> <span class="st">"Simulated half-life of factor VIII (0.2 to 1.0 h) (h)"</span>,</span>
@@ -764,7 +765,7 @@ evolving the model to convergence:</p>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span>amt <span class="op">=</span> <span class="fl">0</span>, cmt <span class="op">=</span> <span class="st">"viii"</span>, time <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">480</span>, by <span class="op">=</span> <span class="fl">24</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mv</span>, <span class="va">ev</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>vwf_ss <span class="op">=</span> <span class="va">v</span>, viii_ss <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">total_viii</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>vwf_ss <span class="op">=</span> <span class="va">v</span>, viii_ss <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">viii_total</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `bl_vwf` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `bl_viii` to `1`</span></span>
@@ -930,8 +931,8 @@ lossless reduction under the paper’s stated assumption.</li>
 healthy adult. For alternative populations, override via
 <code>rxode2::ini(bl_vwf = ..., bl_viii = ...)</code> and, where the
 population implies a different endogenous synthesis rate, also override
-<code>lsvmkfviii</code> (severe hemophilia: near 0; hemophilia carrier:
-about half normal; acute-phase / pregnancy: unchanged but
+<code>lsvmk_viii_unbound</code> (severe hemophilia: near 0; hemophilia
+carrier: about half normal; acute-phase / pregnancy: unchanged but
 <code>bl_vwf</code> elevated). See the scenario sections above.</li>
 <li>
 <strong>Slight steady-state drift (~0.3 %).</strong> The paper’s
@@ -942,9 +943,10 @@ precision.</li>
 <li>
 <strong>Compartment / parameter names.</strong> <code>viii</code>
 and <code>vwf</code> (paper-specific compartments), <code>bl_vwf</code>
-/ <code>bl_viii</code> (baseline anchors), and <code>lsvmkfviii</code>
-(Svm/kfviii) follow the endogenous-model naming guidance (paper-native
-lower-case snake-case for mechanistic parameters).</li>
+/ <code>bl_viii</code> (baseline anchors), and
+<code>lsvmk_viii_unbound</code> (Svm/kfviii) follow the endogenous-model
+naming guidance (paper-native lower-case snake-case for mechanistic
+parameters).</li>
 <li>
 <strong>Dose units.</strong> Bolus events use the state’s native
 units (<code>U/mL</code>); users with a mass dose must divide by the

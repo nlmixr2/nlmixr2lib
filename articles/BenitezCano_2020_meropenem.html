@@ -259,7 +259,7 @@ review.</p>
 5.892) 1/h</td>
 </tr>
 <tr class="odd">
-<td><code>lvelf</code></td>
+<td><code>lv_elf</code></td>
 <td>
 <code>log(19.424)</code> L</td>
 <td>Table 2: VELF median 19.424 (mean 25.319, 95% CL 19.321-28.525, SD
@@ -301,7 +301,7 @@ review.</p>
 24.10%)</td>
 </tr>
 <tr class="even">
-<td><code>etalvelf</code></td>
+<td><code>etalv_elf</code></td>
 <td><code>0.165317</code></td>
 <td>Table 2 VELF: <code>log(1 + (10.735 / 25.319)^2)</code> (CV
 42.40%)</td>
@@ -457,7 +457,7 @@ concentrations in Figure 3A and 3C.</p>
 <span>  rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalk12', 'etalk21', 'etalk_central_elf', 'etalk_elf_central', 'etalvelf'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalk12', 'etalk21', 'etalk_central_elf', 'etalk_elf_central', 'etalv_elf'</span></span>
 <span></span>
 <span><span class="va">s2</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="va">mod_typical</span>,</span>
@@ -466,7 +466,7 @@ concentrations in Figure 3A and 3C.</p>
 <span>  rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalk12', 'etalk21', 'etalk_central_elf', 'etalk_elf_central', 'etalvelf'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalk12', 'etalk21', 'etalk_central_elf', 'etalk_elf_central', 'etalv_elf'</span></span>
 <span></span>
 <span><span class="va">sim_typ</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="va">s1</span>, <span class="va">s2</span><span class="op">)</span></span>
 <span></span>

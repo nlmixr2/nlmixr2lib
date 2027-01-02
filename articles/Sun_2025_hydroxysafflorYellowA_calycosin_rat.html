@@ -236,13 +236,15 @@ model; the supplement reports a separate fit to each rat (Tables 6 and
 </tr>
 <tr class="odd">
 <td>
-<code>ks</code> (k~1, calycosin on HSYA)</td>
+<code>slope_kel_hsya_per_calycosin</code> (k~1, calycosin on
+HSYA)</td>
 <td>47.406980 mL/ug/h</td>
 <td>Table 2</td>
 </tr>
 <tr class="even">
 <td>
-<code>ks_calycosin</code> (k~2, HSYA on calycosin)</td>
+<code>slope_kel_calycosin_per_hsya</code> (k~2, HSYA on
+calycosin)</td>
 <td>0.573247 mL/ug/h</td>
 <td>Table 2</td>
 </tr>
@@ -469,17 +471,17 @@ printed parameters imply for two readings of it.</p>
 <code class="sourceCode R"><span><span class="va">trap</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">y</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">y</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">kel</span> <span class="op">&lt;-</span> <span class="fl">1.570177</span></span>
 <span><span class="va">kel_cal</span> <span class="op">&lt;-</span> <span class="fl">1.413132</span></span>
-<span><span class="va">ks</span> <span class="op">&lt;-</span> <span class="fl">47.406980</span></span>
+<span><span class="va">slope_kel_hsya_per_calycosin</span> <span class="op">&lt;-</span> <span class="fl">47.406980</span></span>
 <span><span class="va">ks_cal</span> <span class="op">&lt;-</span> <span class="fl">0.573247</span></span>
 <span><span class="va">ratio</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  quantity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"HSYA: k~1 * mean(C2) / k1"</span>, <span class="st">"Calycosin: k~2 * mean(C1) / k2"</span><span class="op">)</span>,</span>
 <span>  paper_pct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30.2590</span>, <span class="fl">27.7680</span><span class="op">)</span>,</span>
 <span>  mean_over_samples_pct <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    <span class="va">ks</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">sim_obs</span><span class="op">$</span><span class="va">Cc_calycosin</span><span class="op">)</span> <span class="op">/</span> <span class="va">kel</span>,</span>
+<span>    <span class="va">slope_kel_hsya_per_calycosin</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">sim_obs</span><span class="op">$</span><span class="va">Cc_calycosin</span><span class="op">)</span> <span class="op">/</span> <span class="va">kel</span>,</span>
 <span>    <span class="va">ks_cal</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">sim_obs</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span> <span class="op">/</span> <span class="va">kel_cal</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  time_average_0_24_pct <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    <span class="va">ks</span> <span class="op">*</span> <span class="fu">trap</span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">time</span>, <span class="va">sim</span><span class="op">$</span><span class="va">Cc_calycosin</span><span class="op">)</span> <span class="op">/</span> <span class="fl">24</span> <span class="op">/</span> <span class="va">kel</span>,</span>
+<span>    <span class="va">slope_kel_hsya_per_calycosin</span> <span class="op">*</span> <span class="fu">trap</span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">time</span>, <span class="va">sim</span><span class="op">$</span><span class="va">Cc_calycosin</span><span class="op">)</span> <span class="op">/</span> <span class="fl">24</span> <span class="op">/</span> <span class="va">kel</span>,</span>
 <span>    <span class="va">ks_cal</span> <span class="op">*</span> <span class="fu">trap</span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">time</span>, <span class="va">sim</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span> <span class="op">/</span> <span class="fl">24</span> <span class="op">/</span> <span class="va">kel_cal</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
@@ -1073,8 +1075,9 @@ the unreported <code>max(E)</code>.</li>
 stability analysis requires <code>k~1, k~2 &lt; 0</code>, but Table 2
 prints them positive and the text concludes that the compounds enhance
 each other’s metabolism. The printed positive values are used;
-<code>ks</code> and <code>ks_calycosin</code> are kept on the linear
-scale so a user can test the other sign.</li>
+<code>slope_kel_hsya_per_calycosin</code> and
+<code>slope_kel_calycosin_per_hsya</code> are kept on the linear scale
+so a user can test the other sign.</li>
 <li>
 <strong>No dose input.</strong> The model has concentration states
 initialised at <code>C10</code> and <code>C20</code>; it describes only

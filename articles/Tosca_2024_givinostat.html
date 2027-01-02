@@ -306,8 +306,8 @@ states start at Circ0</td>
 </tr>
 <tr class="even">
 <td>
-<code>lgamma_plt</code>, <code>lgamma_wbc</code>,
-<code>lgamma_hct</code>
+<code>lpow_feedback_plt</code>, <code>lpow_feedback_wbc</code>,
+<code>lpow_feedback_hct</code>
 </td>
 <td>0.142, 0.097, 0.21</td>
 <td>Table 1</td>
@@ -485,7 +485,7 @@ tight.</p>
 <span><span class="va">pd_typ</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  lineage <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PLT"</span>, <span class="st">"WBC"</span>, <span class="st">"HCT"</span><span class="op">)</span>,</span>
 <span>  circ0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lcirc0_plt"</span><span class="op">]</span><span class="op">]</span>, <span class="va">th</span><span class="op">[[</span><span class="st">"lcirc0_wbc"</span><span class="op">]</span><span class="op">]</span>, <span class="va">th</span><span class="op">[[</span><span class="st">"lcirc0_hct"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  gamma <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lgamma_plt"</span><span class="op">]</span><span class="op">]</span>, <span class="va">th</span><span class="op">[[</span><span class="st">"lgamma_wbc"</span><span class="op">]</span><span class="op">]</span>, <span class="va">th</span><span class="op">[[</span><span class="st">"lgamma_hct"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  gamma <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lpow_feedback_plt"</span><span class="op">]</span><span class="op">]</span>, <span class="va">th</span><span class="op">[[</span><span class="st">"lpow_feedback_wbc"</span><span class="op">]</span><span class="op">]</span>, <span class="va">th</span><span class="op">[[</span><span class="st">"lpow_feedback_hct"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  slope <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lslope_plt"</span><span class="op">]</span><span class="op">]</span>, <span class="va">th</span><span class="op">[[</span><span class="st">"lslope_wbc"</span><span class="op">]</span><span class="op">]</span>, <span class="va">th</span><span class="op">[[</span><span class="st">"lslope_hct"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  target <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">400</span>, <span class="fl">10</span>, <span class="fl">0.45</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -624,13 +624,13 @@ anyway.</p>
 <span><span class="va">ph</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"time"</span>, <span class="st">"hct"</span>, <span class="st">"PLT"</span>, <span class="st">"WBC"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;    time       hct PLT WBC</span></span>
 <span><span class="co">#&gt; 1   0.0 0.4610000 670  15</span></span>
-<span><span class="co">#&gt; 2 100.0 0.4609999 670  15</span></span>
-<span><span class="co">#&gt; 3 100.5 0.4149749 670  15</span></span>
+<span><span class="co">#&gt; 2 100.0 0.4610000 670  15</span></span>
+<span><span class="co">#&gt; 3 100.5 0.4149748 670  15</span></span>
 <span><span class="co">#&gt; 4 101.0 0.4151255 670  15</span></span>
 <span><span class="co">#&gt; 5 300.0 0.4486715 670  15</span></span>
 <span><span class="va">drop_pct</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">ph</span><span class="op">$</span><span class="va">hct</span><span class="op">[</span><span class="va">ph</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">100.5</span><span class="op">]</span> <span class="op">/</span> <span class="va">ph</span><span class="op">$</span><span class="va">hct</span><span class="op">[</span><span class="va">ph</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">100</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">drop_pct</span></span>
-<span><span class="co">#&gt; [1] 9.983731</span></span>
+<span><span class="co">#&gt; [1] 9.983774</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">drop_pct</span> <span class="op">-</span> <span class="fl">10</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.2</span>,</span>
 <span>  <span class="co"># Platelets and white cells carry no phlebotomy term.</span></span>

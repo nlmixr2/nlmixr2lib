@@ -1038,7 +1038,7 @@ step control that does not skip the discontinuity) must agree:</p>
 <span><span class="co">#&gt;          predialysis         dense_dop853    sparse_with_edges </span></span>
 <span><span class="co">#&gt;            12.269593             7.141780             7.141769 </span></span>
 <span><span class="co">#&gt; sparse_without_edges </span></span>
-<span><span class="co">#&gt;            12.191456</span></span>
+<span><span class="co">#&gt;             7.141769</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu">at</span><span class="op">(</span><span class="va">sparse_with</span>, <span class="fl">51.5</span><span class="op">)</span> <span class="op">/</span> <span class="fu">at</span><span class="op">(</span><span class="va">dop_solve</span>, <span class="fl">51.5</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-3</span><span class="op">)</span></span></code></pre></div>
 <p>On the dense grid the integrator’s step stays short anyway, so the
 edge records change nothing there. With only pre- and post-dialysis

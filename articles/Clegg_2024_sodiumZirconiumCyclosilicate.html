@@ -268,19 +268,19 @@ source. The table collects them.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>lr_gb</code> (r_GB)</td>
+<code>lk_gi_blood</code> (r_GB)</td>
 <td>log(0.062) 1/h</td>
 <td>Table 1, median (IQR 0.041, 0.11)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lr_bg</code> (r_BG)</td>
+<code>lk_blood_gi</code> (r_BG)</td>
 <td>log(0.23) 1/h</td>
 <td>Table 1, median (IQR 0.09, 3.8)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lr_eb</code> (r_EB)</td>
+<code>lk_ecf_blood</code> (r_EB)</td>
 <td>log(3.9) 1/h</td>
 <td>Table 1, median (IQR 0.14, 49.9)</td>
 </tr>
@@ -292,13 +292,13 @@ source. The table collects them.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lr_ei</code> (r_EI)</td>
+<code>lk_ecf_intracellular</code> (r_EI)</td>
 <td>log(0.091) 1/h</td>
 <td>Table 1, median (IQR 0.069, 0.12)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lr_ie</code> (r_IE)</td>
+<code>lk_intracellular_ecf</code> (r_IE)</td>
 <td>log(0.0011) 1/h</td>
 <td>Table 1, median (IQR 0.00083, 0.0015)</td>
 </tr>
@@ -322,13 +322,13 @@ source. The table collects them.</p>
 </tr>
 <tr class="even">
 <td>
-<code>p_diurnal</code> (p)</td>
+<code>amp_diurnal</code> (p)</td>
 <td>0.20</td>
 <td>Table 1, median (IQR 0.073, 0.49)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lr_on</code> (r_on)</td>
+<code>lkon_szc</code> (r_on)</td>
 <td>log(1503.36) 1/(mM h)</td>
 <td>Figure S2c small-intestine k_on 69.6 /(M s), x 3.6 for units, x 6 in
 vivo (Methods; Figure 2)</td>
@@ -350,12 +350,12 @@ vivo (Methods; Figure 2)</td>
 <td>Table S1 (20% of ECF, 40% of TBW, 60% of weight); Figure 1</td>
 </tr>
 <tr class="odd">
-<td><code>f_ve</code></td>
+<td><code>v_tissue_ecf_per_kg</code></td>
 <td>0.110769 L/kg</td>
 <td>Table S1 (8/13 of TIF, 75% of ECF)</td>
 </tr>
 <tr class="even">
-<td><code>f_vi</code></td>
+<td><code>v_tissue_intracellular_per_kg</code></td>
 <td>0.36 L/kg</td>
 <td>Table S1 (60% of TBW); Figure 1</td>
 </tr>
@@ -371,7 +371,7 @@ vivo (Methods; Figure 2)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lr_d</code> (r_D)</td>
+<code>lk_blood_dialysate</code> (r_D)</td>
 <td>log(1.05) 1/h</td>
 <td>Figure 5 flow chart</td>
 </tr>
@@ -431,8 +431,9 @@ is an amount and every term below is in mmol/h, except
 <tbody>
 <tr class="odd">
 <td>
-<code>r_gb * gi_k</code>, <code>r_bg * blood_k</code>,
-<code>r_eb * tissue_ecf_k</code>, <code>r_be * blood_k</code>, …</td>
+<code>k_gi_blood * gi_k</code>, <code>k_blood_gi * blood_k</code>,
+<code>k_ecf_blood * tissue_ecf_k</code>, <code>r_be * blood_k</code>,
+…</td>
 <td>1/h x mmol = mmol/h</td>
 </tr>
 <tr class="even">
@@ -443,7 +444,7 @@ is an amount and every term below is in mmol/h, except
 <td>1/h x (mL/min/1.73 m^2 / mL/min/1.73 m^2) x mmol = mmol/h</td>
 </tr>
 <tr class="odd">
-<td><code>bind = (r_on * k_gi * szc_gi - r_off * kszc_gi) * v_gut</code></td>
+<td><code>bind = (kon_szc * k_gi * szc_gi - r_off * kszc_gi) * v_gut</code></td>
 <td>(1/(mM h) x mM x mM - 1/h x mM) x L = mmol/h</td>
 </tr>
 <tr class="even">
@@ -457,7 +458,7 @@ is an amount and every term below is in mmol/h, except
 <td>mmol/h x g/mol / (mmol/mol) = g/h</td>
 </tr>
 <tr class="even">
-<td><code>RRT_HEMODIAL_ACTIVE * r_d * (k_b - k_dialysate) * vb</code></td>
+<td><code>RRT_HEMODIAL_ACTIVE * k_blood_dialysate * (k_b - k_dialysate) * vb</code></td>
 <td>1/h x mM x L = mmol/h</td>
 </tr>
 </tbody>
@@ -522,8 +523,8 @@ is an amount and every term below is in mmol/h, except
 (<code>p_diurnal = 0</code>), the Figure S1 initial conditions are the
 exact steady state, so the solution must not move.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">mod_flat</span> <span class="op">&lt;-</span> <span class="va">mod_fun</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>p_diurnal <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `p_diurnal` to `0`</span></span>
+<code class="sourceCode R"><span><span class="va">mod_flat</span> <span class="op">&lt;-</span> <span class="va">mod_fun</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>amp_diurnal <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `amp_diurnal` to `0`</span></span>
 <span><span class="va">ev_ss</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="fl">1L</span>, time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">20</span> <span class="op">*</span> <span class="fl">24</span>, by <span class="op">=</span> <span class="fl">6</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  amt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fl">20</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">81</span><span class="op">)</span><span class="op">)</span>, rate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">/</span> <span class="fl">24</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">81</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -546,18 +547,18 @@ K+.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">th</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">as.list</a></span><span class="op">(</span><span class="va">meta</span><span class="op">$</span><span class="va">theta</span><span class="op">)</span></span>
 <span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">th</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  r_gb <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">lr_gb</span><span class="op">)</span>, r_bg <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">lr_bg</span><span class="op">)</span>, r_eb <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">lr_eb</span><span class="op">)</span>,</span>
-<span>  r_ei <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">lr_ei</span><span class="op">)</span>, r_ie <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">lr_ie</span><span class="op">)</span>, r_cl_k <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">lr_cl_k</span><span class="op">)</span>,</span>
+<span>  k_gi_blood <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">lk_gi_blood</span><span class="op">)</span>, k_blood_gi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">lk_blood_gi</span><span class="op">)</span>, k_ecf_blood <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">lk_ecf_blood</span><span class="op">)</span>,</span>
+<span>  k_ecf_intracellular <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">lk_ecf_intracellular</span><span class="op">)</span>, k_intracellular_ecf <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">lk_intracellular_ecf</span><span class="op">)</span>, r_cl_k <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">lr_cl_k</span><span class="op">)</span>,</span>
 <span>  r_f <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">lr_renal</span><span class="op">)</span> <span class="op">*</span> <span class="va">typ_egfr</span> <span class="op">/</span> <span class="fl">60</span>, r_be_eb <span class="op">=</span> <span class="va">r_be_eb</span>,</span>
-<span>  vb <span class="op">=</span> <span class="va">fvol_blood</span> <span class="op">*</span> <span class="va">typ_wt</span>, ve <span class="op">=</span> <span class="va">f_ve</span> <span class="op">*</span> <span class="va">typ_wt</span>, vi <span class="op">=</span> <span class="va">f_vi</span> <span class="op">*</span> <span class="va">typ_wt</span>,</span>
+<span>  vb <span class="op">=</span> <span class="va">fvol_blood</span> <span class="op">*</span> <span class="va">typ_wt</span>, ve <span class="op">=</span> <span class="va">v_tissue_ecf_per_kg</span> <span class="op">*</span> <span class="va">typ_wt</span>, vi <span class="op">=</span> <span class="va">v_tissue_intracellular_per_kg</span> <span class="op">*</span> <span class="va">typ_wt</span>,</span>
 <span>  r_in <span class="op">=</span> <span class="va">k_intake</span> <span class="op">/</span> <span class="fl">24</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">bal</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">p</span>, <span class="op">{</span></span>
-<span>  <span class="va">kb</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">r_in</span> <span class="op">/</span> <span class="va">vb</span> <span class="op">*</span> <span class="va">r_gb</span> <span class="op">/</span> <span class="op">(</span><span class="va">r_cl_k</span> <span class="op">+</span> <span class="va">r_gb</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span></span>
-<span>    <span class="op">(</span><span class="va">r_bg</span> <span class="op">+</span> <span class="va">r_f</span> <span class="op">-</span> <span class="va">r_gb</span> <span class="op">*</span> <span class="va">r_bg</span> <span class="op">/</span> <span class="op">(</span><span class="va">r_cl_k</span> <span class="op">+</span> <span class="va">r_gb</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">a_gi</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">r_in</span> <span class="op">+</span> <span class="va">r_bg</span> <span class="op">*</span> <span class="va">vb</span> <span class="op">*</span> <span class="va">kb</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">r_cl_k</span> <span class="op">+</span> <span class="va">r_gb</span><span class="op">)</span></span>
+<span>  <span class="va">kb</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">r_in</span> <span class="op">/</span> <span class="va">vb</span> <span class="op">*</span> <span class="va">k_gi_blood</span> <span class="op">/</span> <span class="op">(</span><span class="va">r_cl_k</span> <span class="op">+</span> <span class="va">k_gi_blood</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span></span>
+<span>    <span class="op">(</span><span class="va">k_blood_gi</span> <span class="op">+</span> <span class="va">r_f</span> <span class="op">-</span> <span class="va">k_gi_blood</span> <span class="op">*</span> <span class="va">k_blood_gi</span> <span class="op">/</span> <span class="op">(</span><span class="va">r_cl_k</span> <span class="op">+</span> <span class="va">k_gi_blood</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">a_gi</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">r_in</span> <span class="op">+</span> <span class="va">k_blood_gi</span> <span class="op">*</span> <span class="va">vb</span> <span class="op">*</span> <span class="va">kb</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">r_cl_k</span> <span class="op">+</span> <span class="va">k_gi_blood</span><span class="op">)</span></span>
 <span>  <span class="va">ke</span> <span class="op">&lt;-</span> <span class="va">kb</span> <span class="op">*</span> <span class="va">r_be_eb</span> <span class="op">*</span> <span class="va">vb</span> <span class="op">/</span> <span class="va">ve</span></span>
-<span>  <span class="va">ki</span> <span class="op">&lt;-</span> <span class="va">ke</span> <span class="op">*</span> <span class="va">r_ei</span> <span class="op">/</span> <span class="va">r_ie</span> <span class="op">*</span> <span class="va">ve</span> <span class="op">/</span> <span class="va">vi</span></span>
+<span>  <span class="va">ki</span> <span class="op">&lt;-</span> <span class="va">ke</span> <span class="op">*</span> <span class="va">k_ecf_intracellular</span> <span class="op">/</span> <span class="va">k_intracellular_ecf</span> <span class="op">*</span> <span class="va">ve</span> <span class="op">/</span> <span class="va">vi</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    plasma_K_mM <span class="op">=</span> <span class="va">kb</span>, extracellular_K_mM <span class="op">=</span> <span class="va">ke</span>, intracellular_K_mM <span class="op">=</span> <span class="va">ki</span>,</span>
 <span>    intake_mmol_h <span class="op">=</span> <span class="va">r_in</span>, renal_mmol_h <span class="op">=</span> <span class="va">r_f</span> <span class="op">*</span> <span class="va">kb</span> <span class="op">*</span> <span class="va">vb</span>,</span>

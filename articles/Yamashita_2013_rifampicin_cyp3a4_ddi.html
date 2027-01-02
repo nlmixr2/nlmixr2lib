@@ -620,15 +620,16 @@ simulated cohort shows the spread of the induction plateau.</p>
 </h2>
 <p>Following the paper’s <em>in vitro</em>-<em>in vivo</em>
 extrapolation, the unbound liver concentration from the rifampicin PBPK
-model (exposed as <code>cuh</code>, in mg/L) is converted to uM and used
-as the driving <code>CP_RIF_UM</code> of the induction model.</p>
+model (exposed as <code>c_liver_unbound</code>, in mg/L) is converted to
+uM and used as the driving <code>CP_RIF_UM</code> of the induction
+model.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ev_rif</span> <span class="op">&lt;-</span> <span class="fu">make_regimen</span><span class="op">(</span><span class="fl">600</span>, <span class="fl">24</span>, <span class="fl">10</span>, tmax <span class="op">=</span> <span class="fl">240</span><span class="op">)</span></span>
 <span><span class="va">s_rif</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod_pk</span><span class="op">)</span>, <span class="va">ev_rif</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: No omega parameters in the model</span></span>
 <span><span class="va">drive</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="fl">1L</span>, time <span class="op">=</span> <span class="va">s_rif</span><span class="op">$</span><span class="va">time</span>, evid <span class="op">=</span> <span class="fl">0L</span>, cmt <span class="op">=</span> <span class="st">"enzyme_3a4"</span>,</span>
-<span>  CP_RIF_UM <span class="op">=</span> <span class="va">s_rif</span><span class="op">$</span><span class="va">cuh</span> <span class="op">/</span> <span class="va">RIF_MW_MGL_PER_UM</span></span>
+<span>  CP_RIF_UM <span class="op">=</span> <span class="va">s_rif</span><span class="op">$</span><span class="va">c_liver_unbound</span> <span class="op">/</span> <span class="va">RIF_MW_MGL_PER_UM</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">s_cyp</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod_ind</span><span class="op">)</span>, <span class="va">drive</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalemax'</span></span></code></pre></div>
@@ -652,7 +653,7 @@ peaking around day 4, stabilising from about day 6).
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>peak_day <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">peak_day</span>, <span class="fl">2</span><span class="op">)</span>, peak_fold <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">peak_val</span>, <span class="fl">2</span><span class="op">)</span>,</span>
 <span>  IR_steadystate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">IR_ss</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;       peak_day      peak_fold IR_steadystate </span></span>
-<span><span class="co">#&gt;           3.51           9.43           7.39</span></span></code></pre></div>
+<span><span class="co">#&gt;           3.51           9.41           7.42</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="ddi-prediction-reproducing-table-1-eq--18">DDI prediction: reproducing Table 1 (Eq. 18)<a class="anchor" aria-label="anchor" href="#ddi-prediction-reproducing-table-1-eq--18"></a>
@@ -947,8 +948,9 @@ is encoded as a log-normal variance on Emax.</li>
 model’s <code>CP_RIF_UM</code> is the rifampicin concentration driving
 induction: <em>in vitro</em> the culture-medium concentration, <em>in
 vivo</em> the unbound liver concentration computed from the companion
-rifampicin PBPK model (exposed as <code>cuh</code>) and converted to uM
-with the rifampicin molecular weight (822.94 g/mol).</li>
+rifampicin PBPK model (exposed as <code>c_liver_unbound</code>) and
+converted to uM with the rifampicin molecular weight (822.94
+g/mol).</li>
 <li>
 <strong>IR in Table 1 is the paper’s own value.</strong> The DDI
 reproduction uses the IR values Yamashita 2013 computed with the

@@ -327,7 +327,7 @@ Balthasar 2017)</td>
 </h2>
 <p>The authors fitted the model entirely in molar units, so the packaged
 model takes doses in umol and returns <code>Cc</code> in umol/L and
-<code>total_target</code> in umol/L. Two conversions are needed to
+<code>target_total</code> in umol/L. Two conversions are needed to
 compare against the paper’s figures, which are plotted in ug/mL and
 cells/uL.</p>
 <p>Rituximab’s molecular weight is <strong>not</strong> reported in the
@@ -434,7 +434,7 @@ model; every observable still comes back as a column.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>month <span class="op">=</span> <span class="va">time</span> <span class="op">/</span> <span class="va">MONTH</span>,</span>
 <span>                cug   <span class="op">=</span> <span class="fu">umol_to_ugml</span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span>,</span>
-<span>                bcell <span class="op">=</span> <span class="fu">umolL_to_cells</span><span class="op">(</span><span class="va">total_target</span><span class="op">)</span><span class="op">)</span></span>
+<span>                bcell <span class="op">=</span> <span class="fu">umolL_to_cells</span><span class="op">(</span><span class="va">target_total</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span></span>
 <span><span class="co"># The captions of Figures 3 and 4 describe the solid line as the population MEAN</span></span>
@@ -1060,7 +1060,7 @@ otherwise have to be invented.</li>
 <strong>Residual error.</strong> Both outputs used a proportional
 error model (Eq. 2, Supplementary Table 2) but no sigma is reported
 anywhere in the paper or its Supplementary Material, so
-<code>propSd</code> and <code>propSd_total_target</code> are both
+<code>propSd</code> and <code>propSd_target_total</code> are both
 encoded as zero rather than invented. Simulated concentrations are
 therefore individual predictions with no residual scatter.</li>
 <li>
@@ -1074,7 +1074,7 @@ umol/L, about 0.01% of the peak, so the free versus total distinction is
 numerically immaterial.</li>
 <li>
 <strong>CD20 output is total target.</strong>
-<code>total_target</code> (free + bound CD20) is used as the surrogate
+<code>target_total</code> (free + bound CD20) is used as the surrogate
 for the measured CD20+ B cell count, because CD20 is non-internalising
 and rituximab-bound cells are removed by ADCC/CDC rather than stripped
 of CD20 (Section 2.3). Free target would sit near 0.04 cells/uL at the

@@ -257,16 +257,17 @@ Equations 1-4</td>
 <tr class="even">
 <td>Molecular weights (<code>mwdehtp</code>, <code>mwmehtp</code>,
 <code>mwmehtp5oh</code>, <code>mwmehtp2cx</code>,
-<code>mwmehtp5cx</code>), <code>cae</code>, <code>fvol_lymph</code>,
-<code>incub_vol</code>, <code>microsome_prot</code>, zero-valued
-<code>k1_mehtp*</code> / <code>k1_dehtp_gut</code>
+<code>mwmehtp5cx</code>), <code>pow_cardiac_output</code>,
+<code>fvol_lymph</code>, <code>incub_vol</code>,
+<code>microsome_prot</code>, zero-valued <code>k1_mehtp*</code> /
+<code>k_gut_bowel_dehtp</code>
 </td>
 <td>Deposited GNU MCSim code (Supplementary Material)</td>
 </tr>
 <tr class="odd">
 <td>Baseline physiological volume/flow fractions (<code>fvol_*</code>,
 <code>fq_*</code>), <code>lqcc</code>, <code>f_vascularized</code>,
-<code>mehtp_half_life</code>, <code>mpy</code>, <code>mpygu</code>,
+<code>mehtp_half_life</code>, <code>mppgl</code>, <code>mpygu</code>,
 gastric/absorption defaults</td>
 <td>Table 3 (baseline values fixed for insensitive parameters during
 calibration)</td>
@@ -286,16 +287,16 @@ calibration)</td>
 <td>Table 4 (posterior median)</td>
 </tr>
 <tr class="even">
-<td>Calibrated plasma-protein binding (<code>fb_dehtp</code>,
-<code>fb_mehtp</code>), DEHTP metabolic half-lives
-(<code>dehtp_half_life</code>, <code>dehtp_gut_half_life</code>), escape
-fractions (<code>escape_frac_gut</code>,
-<code>escape_frac_liver</code>)</td>
+<td>Calibrated plasma-protein binding
+(<code>f_plasma_dehtp_bound</code>, <code>f_plasma_mehtp_bound</code>),
+DEHTP metabolic half-lives (<code>dehtp_half_life</code>,
+<code>dehtp_gut_half_life</code>), escape fractions
+(<code>escape_frac_gut</code>, <code>escape_frac_liver</code>)</td>
 <td>Table 4 (posterior median)</td>
 </tr>
 <tr class="odd">
-<td>Calibrated urinary elimination rates (<code>k1_moh</code>,
-<code>k1_2cx</code>, <code>k1_5cx</code>) and residual SDs
+<td>Calibrated urinary elimination rates (<code>kurine_moh</code>,
+<code>kurine_2cx</code>, <code>kurine_5cx</code>) and residual SDs
 (<code>addSd_Rurine_5ohmehtp</code>, <code>addSd_Rurine_2cxmmhtp</code>,
 <code>addSd_Rurine_5cxmeptp</code>)</td>
 <td>Table 4 (posterior median); Equations 6-8</td>
@@ -333,9 +334,9 @@ Table 3 baseline) solved directly with the packaged model defaults.</li>
 <code class="sourceCode R"><span><span class="va">volunteers</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">volunteer</span>, <span class="op">~</span><span class="va">WT</span>, <span class="op">~</span><span class="va">dose_mgkg</span>,</span>
 <span>  <span class="op">~</span><span class="va">frac_metab_moh</span>, <span class="op">~</span><span class="va">frac_metab_2cx</span>, <span class="op">~</span><span class="va">frac_metab_5cx</span>,</span>
-<span>  <span class="op">~</span><span class="va">k1_dehtp_liver</span>, <span class="op">~</span><span class="va">frac_dose_hep</span>, <span class="op">~</span><span class="va">bellyperm</span>, <span class="op">~</span><span class="va">giperm1</span>, <span class="op">~</span><span class="va">giperm2</span>,</span>
-<span>  <span class="op">~</span><span class="va">gutlag</span>, <span class="op">~</span><span class="va">frac_dose_lymph</span>, <span class="op">~</span><span class="va">lymphlag</span>, <span class="op">~</span><span class="va">k1lymph</span>,</span>
-<span>  <span class="op">~</span><span class="va">mpy</span>, <span class="op">~</span><span class="va">mpygu</span>, <span class="op">~</span><span class="va">fvol_blood</span>, <span class="op">~</span><span class="va">fvol_liver</span>, <span class="op">~</span><span class="va">fvol_gut</span>, <span class="op">~</span><span class="va">fvol_kidney</span>, <span class="op">~</span><span class="va">fq_gut</span>,</span>
+<span>  <span class="op">~</span><span class="va">kbile_dehtp</span>, <span class="op">~</span><span class="va">frac_dose_hep</span>, <span class="op">~</span><span class="va">bellyperm</span>, <span class="op">~</span><span class="va">giperm1</span>, <span class="op">~</span><span class="va">giperm2</span>,</span>
+<span>  <span class="op">~</span><span class="va">gutlag</span>, <span class="op">~</span><span class="va">frac_dose_lymph</span>, <span class="op">~</span><span class="va">lymphlag</span>, <span class="op">~</span><span class="va">k_lymph_venous</span>,</span>
+<span>  <span class="op">~</span><span class="va">mppgl</span>, <span class="op">~</span><span class="va">mpygu</span>, <span class="op">~</span><span class="va">fvol_blood</span>, <span class="op">~</span><span class="va">fvol_liver</span>, <span class="op">~</span><span class="va">fvol_gut</span>, <span class="op">~</span><span class="va">fvol_kidney</span>, <span class="op">~</span><span class="va">fq_gut</span>,</span>
 <span>  <span class="st">"A (V1)"</span>, <span class="fl">94</span>, <span class="fl">0.555</span>,</span>
 <span>  <span class="fl">0.052</span>, <span class="fl">0.009</span>, <span class="fl">0.437</span>,</span>
 <span>  <span class="fl">0.554</span>, <span class="fl">0.290</span>, <span class="fl">6.37</span>, <span class="fl">5.61</span>, <span class="fl">8.69</span>,</span>
@@ -421,7 +422,7 @@ duration, <code>addlKeepsCov = FALSE</code> and
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_metab_moh` to `0.052`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_metab_2cx` to `0.009`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_metab_5cx` to `0.437`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `k1_dehtp_liver` to `0.554`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kbile_dehtp` to `0.554`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_dose_hep` to `0.29`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `bellyperm` to `6.37`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `giperm1` to `5.61`</span></span>
@@ -429,8 +430,8 @@ duration, <code>addlKeepsCov = FALSE</code> and
 <span><span class="co">#&gt; ℹ change initial estimate of `gutlag` to `3.52`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_dose_lymph` to `0.058`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lymphlag` to `2.55`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `k1lymph` to `1.25`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `mpy` to `45.44`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_lymph_venous` to `1.25`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `mppgl` to `45.44`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mpygu` to `3.35`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `fvol_blood` to `0.049`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `fvol_liver` to `0.036`</span></span>
@@ -440,7 +441,7 @@ duration, <code>addlKeepsCov = FALSE</code> and
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_metab_moh` to `0.055`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_metab_2cx` to `0.011`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_metab_5cx` to `0.507`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `k1_dehtp_liver` to `0.196`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kbile_dehtp` to `0.196`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_dose_hep` to `0.031`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `bellyperm` to `3.01`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `giperm1` to `2.666`</span></span>
@@ -448,8 +449,8 @@ duration, <code>addlKeepsCov = FALSE</code> and
 <span><span class="co">#&gt; ℹ change initial estimate of `gutlag` to `2.05`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_dose_lymph` to `0.26`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lymphlag` to `4.72`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `k1lymph` to `1.46`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `mpy` to `46.28`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_lymph_venous` to `1.46`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `mppgl` to `46.28`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mpygu` to `2.66`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `fvol_blood` to `0.05`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `fvol_liver` to `0.041`</span></span>
@@ -459,7 +460,7 @@ duration, <code>addlKeepsCov = FALSE</code> and
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_metab_moh` to `0.081`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_metab_2cx` to `0.008`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_metab_5cx` to `0.314`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `k1_dehtp_liver` to `1.8`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kbile_dehtp` to `1.8`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_dose_hep` to `0.142`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `bellyperm` to `3.57`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `giperm1` to `3.63`</span></span>
@@ -467,8 +468,8 @@ duration, <code>addlKeepsCov = FALSE</code> and
 <span><span class="co">#&gt; ℹ change initial estimate of `gutlag` to `1.94`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_dose_lymph` to `0.09`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lymphlag` to `3.65`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `k1lymph` to `2.33`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `mpy` to `41.18`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_lymph_venous` to `2.33`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `mppgl` to `41.18`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mpygu` to `3.44`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `fvol_blood` to `0.049`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `fvol_liver` to `0.039`</span></span>
@@ -739,7 +740,7 @@ metabolite excretion.</p>
 <span><span class="va">s3_5</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="fu">run_v3_variant</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"Calibrated model"</span><span class="op">)</span>,</span>
 <span>  <span class="fu">run_v3_variant</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>frac_dose_lymph <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, <span class="st">"No lymphatic uptake"</span><span class="op">)</span>,</span>
-<span>  <span class="fu">run_v3_variant</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>frac_dose_lymph <span class="op">=</span> <span class="fl">0</span>, k1_dehtp_liver <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, <span class="st">"No lymphatic uptake or EHR"</span><span class="op">)</span></span>
+<span>  <span class="fu">run_v3_variant</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>frac_dose_lymph <span class="op">=</span> <span class="fl">0</span>, kbile_dehtp <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, <span class="st">"No lymphatic uptake or EHR"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    scenario <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span></span>
@@ -750,7 +751,7 @@ metabolite excretion.</p>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_metab_moh` to `0.081`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_metab_2cx` to `0.008`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_metab_5cx` to `0.314`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `k1_dehtp_liver` to `1.8`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kbile_dehtp` to `1.8`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_dose_hep` to `0.142`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `bellyperm` to `3.57`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `giperm1` to `3.63`</span></span>
@@ -758,8 +759,8 @@ metabolite excretion.</p>
 <span><span class="co">#&gt; ℹ change initial estimate of `gutlag` to `1.94`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_dose_lymph` to `0.09`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lymphlag` to `3.65`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `k1lymph` to `2.33`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `mpy` to `41.18`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_lymph_venous` to `2.33`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `mppgl` to `41.18`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mpygu` to `3.44`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `fvol_blood` to `0.049`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `fvol_liver` to `0.039`</span></span>
@@ -769,7 +770,7 @@ metabolite excretion.</p>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_metab_moh` to `0.081`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_metab_2cx` to `0.008`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_metab_5cx` to `0.314`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `k1_dehtp_liver` to `1.8`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kbile_dehtp` to `1.8`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_dose_hep` to `0.142`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `bellyperm` to `3.57`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `giperm1` to `3.63`</span></span>
@@ -777,8 +778,8 @@ metabolite excretion.</p>
 <span><span class="co">#&gt; ℹ change initial estimate of `gutlag` to `1.94`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_dose_lymph` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lymphlag` to `3.65`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `k1lymph` to `2.33`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `mpy` to `41.18`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_lymph_venous` to `2.33`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `mppgl` to `41.18`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mpygu` to `3.44`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `fvol_blood` to `0.049`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `fvol_liver` to `0.039`</span></span>
@@ -788,7 +789,7 @@ metabolite excretion.</p>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_metab_moh` to `0.081`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_metab_2cx` to `0.008`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_metab_5cx` to `0.314`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `k1_dehtp_liver` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kbile_dehtp` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_dose_hep` to `0.142`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `bellyperm` to `3.57`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `giperm1` to `3.63`</span></span>
@@ -796,8 +797,8 @@ metabolite excretion.</p>
 <span><span class="co">#&gt; ℹ change initial estimate of `gutlag` to `1.94`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_dose_lymph` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lymphlag` to `3.65`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `k1lymph` to `2.33`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `mpy` to `41.18`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_lymph_venous` to `2.33`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `mppgl` to `41.18`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mpygu` to `3.44`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `fvol_blood` to `0.049`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `fvol_liver` to `0.039`</span></span>

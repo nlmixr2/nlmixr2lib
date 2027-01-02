@@ -227,7 +227,7 @@ EC50 was estimated.</p>
 <td>Methods: vitreous volume 4 mL</td>
 </tr>
 <tr class="odd">
-<td><code>lgss</code></td>
+<td><code>lbcva_ss</code></td>
 <td>log(35.4 letters)</td>
 <td>Table 1 <code>g ss</code>
 </td>
@@ -760,9 +760,9 @@ on fixed Q12 dosing.</caption>
 <h3 id="natural-disease-progression-sham">Natural disease progression (sham)<a class="anchor" aria-label="anchor" href="#natural-disease-progression-sham"></a>
 </h3>
 <p>Without treatment, BCVA declines from its baseline toward
-<code>gss</code> = 35.4 letters with half-life <code>HL_kout</code> (Luu
-2022 Eq 1 with C = 0). The ODE solution is checked against the closed
-form <code>g(t) = gss + (g0 - gss) * exp(-kout * t)</code>.</p>
+<code>bcva_ss</code> = 35.4 letters with half-life <code>HL_kout</code>
+(Luu 2022 Eq 1 with C = 0). The ODE solution is checked against the
+closed form <code>g(t) = gss + (g0 - gss) * exp(-kout * t)</code>.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sham_base</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>EOP1003 <span class="op">=</span> <span class="fl">51.3</span>, EOP1004 <span class="op">=</span> <span class="fl">54.0</span>, MARINA <span class="op">=</span> <span class="fl">53.6</span>, PIER <span class="op">=</span> <span class="fl">55.1</span><span class="op">)</span></span>
 <span><span class="va">ev_sham</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">sham_base</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>

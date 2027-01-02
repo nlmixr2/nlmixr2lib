@@ -267,7 +267,7 @@ source. The table collects them.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>linoc</code> (N0)</td>
+<code>linoculum</code> (N0)</td>
 <td>6.70e5 CFU/mL</td>
 <td>5.11e5 CFU/mL</td>
 <td>Tables 2 and 3</td>
@@ -309,22 +309,22 @@ source. The table collects them.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lalpha</code> (alpha)</td>
+<code>lkdecay_ec50</code> (alpha)</td>
 <td>0.017 1/h</td>
 <td>omitted</td>
 <td>Table 2; Table 3 footnote e</td>
 </tr>
 <tr class="even">
 <td>
-<code>lbeta</code> (beta)</td>
+<code>lkonset_kill</code> (beta)</td>
 <td>0.069 1/h</td>
 <td>0.16 1/h</td>
 <td>Tables 2 and 3</td>
 </tr>
 <tr class="odd">
 <td>
-<code>etalinoc</code>, <code>etalbmax</code>,
-<code>etalalpha</code>, <code>etalbeta</code>
+<code>etalinoculum</code>, <code>etalbmax</code>,
+<code>etalkdecay_ec50</code>, <code>etalkonset_kill</code>
 </td>
 <td>45.0, 14.2, 20.3, 57.7 CV%</td>
 <td>–</td>
@@ -407,7 +407,7 @@ Kdeg.</p>
 <span><span class="op">)</span></span>
 <span><span class="va">pk_sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">typ1</span>, <span class="va">pk_ev</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span>,</span>
 <span>                          atol <span class="op">=</span> <span class="fl">1e-10</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalinoc', 'etalbmax', 'etalalpha', 'etalbeta'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalinoculum', 'etalbmax', 'etalkdecay_ec50', 'etalkonset_kill'</span></span>
 <span></span>
 <span><span class="co"># Equation 2: C(t) = C0 * exp(-kdeg * t') * (1 - exp(-kdeg * nd * tau)) /</span></span>
 <span><span class="co"># (1 - exp(-kdeg * tau)), t' = time since the last of nd doses.</span></span>
@@ -451,7 +451,7 @@ recovers the half-life implied by Table 2’s Kdeg.</p>
 <span>  <span class="fu">mutate</span><span class="op">(</span>treatment <span class="op">=</span> <span class="st">"3 mg/L in 7H9"</span><span class="op">)</span></span>
 <span><span class="va">stab_sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">typ1</span>, <span class="va">stab_ev</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span>,</span>
 <span>                            keep <span class="op">=</span> <span class="st">"treatment"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalinoc', 'etalbmax', 'etalalpha', 'etalbeta'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalinoculum', 'etalbmax', 'etalkdecay_ec50', 'etalkonset_kill'</span></span>
 <span></span>
 <span><span class="co"># A one-subject solve returns no `id` column.</span></span>
 <span><span class="va">conc_df</span> <span class="op">&lt;-</span> <span class="va">stab_sim</span> <span class="op">|&gt;</span></span>
@@ -564,7 +564,7 @@ beta.</p>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="va">tk_typ_ev</span> <span class="op">&lt;-</span> <span class="va">tk_ev</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">id</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%%</a></span> <span class="va">n_tk</span> <span class="op">==</span> <span class="fl">1L</span><span class="op">)</span></span>
 <span><span class="va">tk_typ</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">typ1</span>, <span class="va">tk_typ_ev</span>, keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"c0"</span>, <span class="st">"regimen"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalinoc', 'etalbmax', 'etalalpha', 'etalbeta'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalinoculum', 'etalbmax', 'etalkdecay_ec50', 'etalkonset_kill'</span></span>
 <span></span>
 <span><span class="co"># Plot the structural prediction (no residual error); censor at 1 CFU/mL.</span></span>
 <span><span class="va">tk_band</span> <span class="op">&lt;-</span> <span class="va">tk_vpc</span> <span class="op">|&gt;</span></span>
@@ -579,12 +579,14 @@ beta.</p>
 <span>  <span class="fu">geom_ribbon</span><span class="op">(</span>data <span class="op">=</span> <span class="fu">mutate</span><span class="op">(</span><span class="va">tk_band</span>, regimen <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">regimen</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"single"</span>, <span class="st">"multiple"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>                            dose <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">c0</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>              <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, ymin <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">lo</span>, <span class="fl">1</span><span class="op">)</span>, ymax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">hi</span>, <span class="fl">1</span><span class="op">)</span>, fill <span class="op">=</span> <span class="va">dose</span><span class="op">)</span>,</span>
-<span>              alpha <span class="op">=</span> <span class="fl">0.15</span><span class="op">)</span> <span class="op">+</span></span>
+<span>              kdecay_ec50 <span class="op">=</span> <span class="fl">0.15</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>data <span class="op">=</span> <span class="va">tk_plot_df</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">bact</span>, <span class="fl">1</span><span class="op">)</span>, colour <span class="op">=</span> <span class="va">dose</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_hline</span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">1e2</span>, linetype <span class="op">=</span> <span class="st">"dotted"</span>, colour <span class="op">=</span> <span class="st">"red"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_y_log10</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span><span class="va">regimen</span>, ncol <span class="op">=</span> <span class="fl">1</span>, scales <span class="op">=</span> <span class="st">"free_x"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Time (h)"</span>, y <span class="op">=</span> <span class="st">"CFU/mL"</span>, colour <span class="op">=</span> <span class="st">"Dose (mg/L)"</span>, fill <span class="op">=</span> <span class="st">"Dose (mg/L)"</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Time (h)"</span>, y <span class="op">=</span> <span class="st">"CFU/mL"</span>, colour <span class="op">=</span> <span class="st">"Dose (mg/L)"</span>, fill <span class="op">=</span> <span class="st">"Dose (mg/L)"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning in geom_ribbon(data = mutate(tk_band, regimen = factor(regimen, :</span></span>
+<span><span class="co">#&gt; Ignoring unknown parameters: `kdecay_ec50`</span></span></code></pre></div>
 <div class="figure">
 <img src="Park_2026_tigecycline_files/figure-html/tk_plot-1.png" class="r-plt" alt="Replicates Figure 3 of Park 2026: typical-value time-kill curves (lines) and 90% between-well prediction bands, single dose (top) and once-daily for five days (bottom). Dotted line: limit of counting, 1e2 CFU/mL." width="768"><p class="caption">
 Replicates Figure 3 of Park 2026: typical-value time-kill curves (lines)
@@ -813,7 +815,7 @@ a negligible rate.</p>
 <span>    <span class="fu">mutate</span><span class="op">(</span>conc <span class="op">=</span> <span class="va">ci</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">st_sim</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">static1</span>, <span class="va">st_ev</span>, keep <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalinoc', 'etalbmax', 'etalalpha', 'etalbeta'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalinoculum', 'etalbmax', 'etalkdecay_ec50', 'etalkonset_kill'</span></span></code></pre></div>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">criterion</span> <span class="op">&lt;-</span> <span class="fl">10</span><span class="op">^</span><span class="fl">6.48</span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">st_sim</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">bact</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -960,13 +962,15 @@ panels only the upper edge is informative.</p>
 <span>            .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span>
 <span><span class="va">lab_medium</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>`0` <span class="op">=</span> <span class="st">"7H9"</span>, `1` <span class="op">=</span> <span class="st">"MHB II"</span><span class="op">)</span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_ribbon</span><span class="op">(</span>data <span class="op">=</span> <span class="va">media_band</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, ymin <span class="op">=</span> <span class="va">lo</span>, ymax <span class="op">=</span> <span class="va">hi</span><span class="op">)</span>, alpha <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_ribbon</span><span class="op">(</span>data <span class="op">=</span> <span class="va">media_band</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, ymin <span class="op">=</span> <span class="va">lo</span>, ymax <span class="op">=</span> <span class="va">hi</span><span class="op">)</span>, kdecay_ec50 <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>data <span class="op">=</span> <span class="va">media_typ</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">bact</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_point</span><span class="op">(</span>data <span class="op">=</span> <span class="va">fig6</span>, <span class="fu">aes</span><span class="op">(</span><span class="fl">72</span>, <span class="fl">10</span><span class="op">^</span><span class="va">log10_72h</span><span class="op">)</span>, colour <span class="op">=</span> <span class="st">"red"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_y_log10</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">facet_grid</span><span class="op">(</span><span class="va">MEDIUM_MHB</span> <span class="op">~</span> <span class="va">conc</span>, labeller <span class="op">=</span> <span class="fu">labeller</span><span class="op">(</span>MEDIUM_MHB <span class="op">=</span> <span class="va">lab_medium</span>,</span>
 <span>                                                    conc <span class="op">=</span> <span class="va">label_both</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Time (h)"</span>, y <span class="op">=</span> <span class="st">"CFU/mL"</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Time (h)"</span>, y <span class="op">=</span> <span class="st">"CFU/mL"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning in geom_ribbon(data = media_band, aes(time, ymin = lo, ymax = hi), :</span></span>
+<span><span class="co">#&gt; Ignoring unknown parameters: `kdecay_ec50`</span></span></code></pre></div>
 <div class="figure">
 <img src="Park_2026_tigecycline_files/figure-html/media_plot-1.png" class="r-plt" alt="Replicates Figure 6 of Park 2026: media-model typical value (line), 95% prediction band including residual error (ribbon) and the digitised Figure 6 observations (points) for 7H9 (top) and MHB II (bottom)." width="768"><p class="caption">
 Replicates Figure 6 of Park 2026: media-model typical value (line), 95%

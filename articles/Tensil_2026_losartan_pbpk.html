@@ -159,11 +159,11 @@ pharmacodynamic submodel:</p>
 <ul>
 <li>
 <strong>Intestine.</strong> Oral losartan dissolves into the gut
-lumen at <code>ka_dis_los</code>. Of the flux leaving the lumen, 60%
-(<code>f_los_abs</code>) enters the enterocytes and 40% is excreted in
-feces. P-glycoprotein (ABCB1) effluxes losartan from the enterocytes
-back to the lumen; the remainder passes to gut plasma. E3174 and L158
-that reach the lumen in bile are excreted in feces.</li>
+lumen at <code>kdissolution_losartan</code>. Of the flux leaving the
+lumen, 60% (<code>f_los_abs</code>) enters the enterocytes and 40% is
+excreted in feces. P-glycoprotein (ABCB1) effluxes losartan from the
+enterocytes back to the lumen; the remainder passes to gut plasma. E3174
+and L158 that reach the lumen in bile are excreted in feces.</li>
 <li>
 <strong>Liver.</strong> Losartan is taken up into liver tissue,
 converted to E3174 by CYP2C9 (Michaelis-Menten; the covariate
@@ -315,7 +315,7 @@ scenario.</p>
 <tr class="odd">
 <td>Portal and hepatic-venous fractional volumes</td>
 <td>
-<code>fvpo</code>, <code>fvol_hepatic_vein</code>
+<code>fvol_portal_vein</code>, <code>fvol_hepatic_vein</code>
 </td>
 <td>Archived SBML <code>FVpo</code>, <code>FVhv</code> (not
 tabulated)</td>
@@ -364,7 +364,7 @@ tabulated)</td>
 <tr class="odd">
 <td>Dissolution, absorption, absorbed fraction</td>
 <td>
-<code>ka_dis_los</code>, <code>losabs_k</code>,
+<code>kdissolution_losartan</code>, <code>losabs_k</code>,
 <code>f_los_abs</code>
 </td>
 <td>Table S7 (2 /h); Table S2 (0.036 /min); Table S7 (0.6)</td>

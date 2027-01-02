@@ -291,7 +291,7 @@ every <code>ini()</code> entry. Collected here for review:</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lpsi</code> (Layer A)</td>
+<code>lsf_kc50_combination</code> (Layer A)</td>
 <td>1.11 / 0.84</td>
 <td>Results, Figure 2 caption</td>
 </tr>
@@ -367,7 +367,7 @@ every <code>ini()</code> entry. Collected here for review:</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lpsi</code> (Layer B)</td>
+<code>lsf_kc50_combination</code> (Layer B)</td>
 <td>~2 / ~1</td>
 <td>Table 2</td>
 </tr>
@@ -423,8 +423,8 @@ Assumptions)</td>
 concentrations onto percent viability at the 72 h endpoint. The two
 concentrations enter as covariates.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">static_predict</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">model</span>, <span class="va">dox</span>, <span class="va">dex</span>, <span class="va">psi</span> <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">psi</span><span class="op">)</span><span class="op">)</span> <span class="va">model</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">model</span>, lpsi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">psi</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">static_predict</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">model</span>, <span class="va">dox</span>, <span class="va">dex</span>, <span class="va">sf_kc50_combination</span> <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">sf_kc50_combination</span><span class="op">)</span><span class="op">)</span> <span class="va">model</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">model</span>, lsf_kc50_combination <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">sf_kc50_combination</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">dox</span><span class="op">)</span>, time <span class="op">=</span> <span class="fl">0</span>, evid <span class="op">=</span> <span class="fl">0</span>, amt <span class="op">=</span> <span class="cn">NA_real_</span>,</span>
 <span>    CONC_DOXORUBICIN <span class="op">=</span> <span class="va">dox</span>, CONC_DEXRAZOXANE <span class="op">=</span> <span class="va">dex</span></span>
@@ -457,12 +457,12 @@ construction<a class="anchor" aria-label="anchor" href="#gate-a1-the-model-repro
 <span>  <span class="fu">tibble</span><span class="op">(</span></span>
 <span>    `Cell line` <span class="op">=</span> <span class="va">cell_label</span><span class="op">[[</span><span class="va">k</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>    `IC50 (uM)` <span class="op">=</span> <span class="va">ic50</span>,</span>
-<span>    Predicted   <span class="op">=</span> <span class="fu">static_predict</span><span class="op">(</span><span class="va">mA</span><span class="op">[[</span><span class="va">k</span><span class="op">]</span><span class="op">]</span>, <span class="va">ic50</span>, <span class="fl">0</span>, psi <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
+<span>    Predicted   <span class="op">=</span> <span class="fu">static_predict</span><span class="op">(</span><span class="va">mA</span><span class="op">[[</span><span class="va">k</span><span class="op">]</span><span class="op">]</span>, <span class="va">ic50</span>, <span class="fl">0</span>, sf_kc50_combination <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
 <span>    Expected    <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">imax</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>`Abs. difference` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">Predicted</span> <span class="op">-</span> <span class="va">Expected</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
 <span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">gateA1</span>, digits <span class="op">=</span> <span class="fl">6</span>,</span>
 <span>             caption <span class="op">=</span> <span class="st">"Gate A1: Eq 2 collapses to Eq 1 at the published IC50."</span><span class="op">)</span></span></code></pre></div>
@@ -508,15 +508,15 @@ surfaces are reproduced here.</p>
 <span><span class="va">dex_lv</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">6.25</span>, <span class="fl">12.5</span>, <span class="fl">25</span>, <span class="fl">50</span>, <span class="fl">100</span>, <span class="fl">200</span><span class="op">)</span></span>
 <span><span class="va">surf</span> <span class="op">&lt;-</span> <span class="fu">expand_grid</span><span class="op">(</span>cell <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">mA</span><span class="op">)</span>, dox <span class="op">=</span> <span class="va">dox_lv</span>, dex <span class="op">=</span> <span class="va">dex_lv</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">cell</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">mutate</span><span class="op">(</span>viability <span class="op">=</span> <span class="fu">static_predict</span><span class="op">(</span><span class="va">mA</span><span class="op">[[</span><span class="fu">cur_group</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">cell</span><span class="op">]</span><span class="op">]</span>, <span class="va">dox</span>, <span class="va">dex</span>, psi <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>viability <span class="op">=</span> <span class="fu">static_predict</span><span class="op">(</span><span class="va">mA</span><span class="op">[[</span><span class="fu">cur_group</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">cell</span><span class="op">]</span><span class="op">]</span>, <span class="va">dox</span>, <span class="va">dex</span>, sf_kc50_combination <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ungroup</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>`Cell line` <span class="op">=</span> <span class="va">cell_label</span><span class="op">[</span><span class="va">cell</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
 <span><span class="co">#&gt; Warning: There were 2 warnings in `mutate()`.</span></span>
 <span><span class="co">#&gt; The first warning was:</span></span>
 <span><span class="co">#&gt; ℹ In argument: `viability = static_predict(mA[[cur_group()$cell]], dox, dex,</span></span>
-<span><span class="co">#&gt;   psi = 1)`.</span></span>
+<span><span class="co">#&gt;   sf_kc50_combination = 1)`.</span></span>
 <span><span class="co">#&gt; ℹ In group 1: `cell = "jimt1"`.</span></span>
 <span><span class="co">#&gt; Caused by warning:</span></span>
 <span><span class="co">#&gt; ! multi-subject simulation without 'omega'</span></span>
@@ -537,7 +537,7 @@ directions<a class="anchor" aria-label="anchor" href="#the-estimated-interaction
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">psiA</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="op">(</span></span>
 <span>  `Cell line`  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">cell_label</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">mA</span><span class="op">)</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>  psi          <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">mA</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">m</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lpsi"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  sf_kc50_combination          <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">mA</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">m</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lsf_kc50_combination"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  Interpretation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"modestly antagonistic"</span>, <span class="st">"modestly synergistic"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">psiA</span>, digits <span class="op">=</span> <span class="fl">3</span>,</span>
@@ -547,7 +547,7 @@ directions<a class="anchor" aria-label="anchor" href="#the-estimated-interaction
 caption).</caption>
 <thead><tr class="header">
 <th align="left">Cell line</th>
-<th align="right">psi</th>
+<th align="right">sf_kc50_combination</th>
 <th align="left">Interpretation</th>
 </tr></thead>
 <tbody>
@@ -569,8 +569,8 @@ caption).</caption>
 <h2 id="layer-b-cellular-pd-time-course">Layer B: cellular PD time course<a class="anchor" aria-label="anchor" href="#layer-b-cellular-pd-time-course"></a>
 </h2>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">run_B</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">model</span>, <span class="va">dox</span> <span class="op">=</span> <span class="fl">0</span>, <span class="va">dex</span> <span class="op">=</span> <span class="fl">0</span>, <span class="va">psi</span> <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">tmax</span> <span class="op">=</span> <span class="fl">96</span>, <span class="va">by</span> <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">psi</span><span class="op">)</span><span class="op">)</span> <span class="va">model</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">model</span>, lpsi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">psi</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">run_B</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">model</span>, <span class="va">dox</span> <span class="op">=</span> <span class="fl">0</span>, <span class="va">dex</span> <span class="op">=</span> <span class="fl">0</span>, <span class="va">sf_kc50_combination</span> <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">tmax</span> <span class="op">=</span> <span class="fl">96</span>, <span class="va">by</span> <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">sf_kc50_combination</span><span class="op">)</span><span class="op">)</span> <span class="va">model</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">model</span>, lsf_kc50_combination <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">sf_kc50_combination</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span>amt <span class="op">=</span> <span class="va">dox</span>, cmt <span class="op">=</span> <span class="st">"conc_dox"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span>amt <span class="op">=</span> <span class="va">dex</span>, cmt <span class="op">=</span> <span class="st">"conc_dexrazoxane"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">tmax</span>, by <span class="op">=</span> <span class="va">by</span><span class="op">)</span><span class="op">)</span></span>
@@ -621,7 +621,7 @@ solution.</caption>
 is switched off for this gate so the stimulus is genuinely constant.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gateB2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">mB</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">k</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mB</span><span class="op">[[</span><span class="va">k</span><span class="op">]</span><span class="op">]</span>, lkdeg_dox <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-8</span><span class="op">)</span>, lpsi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mB</span><span class="op">[[</span><span class="va">k</span><span class="op">]</span><span class="op">]</span>, lkdeg_dox <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-8</span><span class="op">)</span>, lsf_kc50_combination <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">run_B</span><span class="op">(</span><span class="va">m</span>, dox <span class="op">=</span> <span class="fl">1</span>, tmax <span class="op">=</span> <span class="fl">3000</span>, by <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>
 <span>  <span class="va">kmax</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">m</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkmax_dox"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>; <span class="va">kc50</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">m</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkc50_dox"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="fu">tibble</span><span class="op">(</span>`Cell line` <span class="op">=</span> <span class="va">cell_label</span><span class="op">[[</span><span class="va">k</span><span class="op">]</span><span class="op">]</span>,</span>
@@ -630,9 +630,9 @@ is switched off for this gate so the stimulus is genuinely constant.</p>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>`Relative difference` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">`K3 at 3000 h`</span> <span class="op">-</span> <span class="va">`Driving K`</span><span class="op">)</span> <span class="op">/</span> <span class="va">`Driving K`</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lkdeg_dox` to `-18.4206807439524`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lkdeg_dox` to `-18.4206807439524`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
 <span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">gateB2</span>, digits <span class="op">=</span> <span class="fl">6</span>,</span>
 <span>             caption <span class="op">=</span> <span class="st">"Gate B2: terminal transit compartment approaches the Hill kill rate."</span><span class="op">)</span></span></code></pre></div>
@@ -678,34 +678,34 @@ model with <code>psi = 1</code>.</p>
 <span>    <span class="fu">run_B</span><span class="op">(</span><span class="va">mB</span><span class="op">[[</span><span class="va">cell</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>          dox <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="va">drug</span> <span class="op">==</span> <span class="st">"DOX"</span><span class="op">)</span> <span class="va">conc</span> <span class="kw">else</span> <span class="fl">0</span>,</span>
 <span>          dex <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="va">drug</span> <span class="op">==</span> <span class="st">"DEX"</span><span class="op">)</span> <span class="va">conc</span> <span class="kw">else</span> <span class="fl">0</span>,</span>
-<span>          psi <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">viability</span><span class="op">)</span></span>
+<span>          sf_kc50_combination <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">viability</span><span class="op">)</span></span>
 <span>  <span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ungroup</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/unnest.html" class="external-link">unnest</a></span><span class="op">(</span><span class="va">sim</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>`Cell line` <span class="op">=</span> <span class="va">cell_label</span><span class="op">[</span><span class="va">cell</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
 <span></span>
 <span><span class="va">control</span> <span class="op">&lt;-</span> <span class="fu">expand_grid</span><span class="op">(</span>cell <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">mB</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rowwise</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -734,30 +734,30 @@ model with <code>psi = 1</code>.</p>
 <span>  <span class="fu">rowwise</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
 <span>    Combination <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu">run_B</span><span class="op">(</span><span class="va">mB</span><span class="op">[[</span><span class="va">cell</span><span class="op">]</span><span class="op">]</span>, dox <span class="op">=</span> <span class="va">dox</span>, dex <span class="op">=</span> <span class="va">dex</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">viability</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    `DOX alone` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu">run_B</span><span class="op">(</span><span class="va">mB</span><span class="op">[[</span><span class="va">cell</span><span class="op">]</span><span class="op">]</span>, dox <span class="op">=</span> <span class="va">dox</span>, psi <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">viability</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    `DEX alone` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu">run_B</span><span class="op">(</span><span class="va">mB</span><span class="op">[[</span><span class="va">cell</span><span class="op">]</span><span class="op">]</span>, dex <span class="op">=</span> <span class="va">dex</span>, psi <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">viability</span><span class="op">)</span><span class="op">)</span></span>
+<span>    `DOX alone` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu">run_B</span><span class="op">(</span><span class="va">mB</span><span class="op">[[</span><span class="va">cell</span><span class="op">]</span><span class="op">]</span>, dox <span class="op">=</span> <span class="va">dox</span>, sf_kc50_combination <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">viability</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    `DEX alone` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu">run_B</span><span class="op">(</span><span class="va">mB</span><span class="op">[[</span><span class="va">cell</span><span class="op">]</span><span class="op">]</span>, dex <span class="op">=</span> <span class="va">dex</span>, sf_kc50_combination <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">viability</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ungroup</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Combination</span>, <span class="va">`DOX alone`</span>, <span class="va">`DEX alone`</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"arm"</span>, values_to <span class="op">=</span> <span class="st">"sim"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/unnest.html" class="external-link">unnest</a></span><span class="op">(</span><span class="va">sim</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>`Cell line` <span class="op">=</span> <span class="va">cell_label</span><span class="op">[</span><span class="va">cell</span><span class="op">]</span>,</span>
 <span>         panel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"DOX "</span>, <span class="va">dox</span>, <span class="st">" uM + DEX "</span>, <span class="va">dex</span>, <span class="st">" uM"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">combo</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">viability</span>, colour <span class="op">=</span> <span class="va">arm</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -804,11 +804,11 @@ records sit on the ODE state the endpoint is computed from and carry a
 <span><span class="va">pk_dox</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mC_typ</span>, <span class="fu">dose_ev</span><span class="op">(</span><span class="cn">TRUE</span>, <span class="st">"central_dox"</span>, <span class="va">pk_tobs</span><span class="op">)</span>,</span>
 <span>                          returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">transmute</span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1L</span>, <span class="va">time</span>, Cc <span class="op">=</span> <span class="va">Cc_dox</span>, treatment <span class="op">=</span> <span class="st">"DOX 90 mg"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalkmax_dox', 'etalkc50_dox', 'etalktr_dox', 'etalkmax_dexrazoxane', 'etalkc50_dexrazoxane', 'etalktr_dexrazoxane', 'etalpsi', 'etalkp_tumor_dox', 'etalkp_tumor_dexrazoxane'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalkmax_dox', 'etalkc50_dox', 'etalktr_dox', 'etalkmax_dexrazoxane', 'etalkc50_dexrazoxane', 'etalktr_dexrazoxane', 'etalsf_kc50_combination', 'etalkp_tumor_dox', 'etalkp_tumor_dexrazoxane'</span></span>
 <span><span class="va">pk_dex</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mC_typ</span>, <span class="fu">dose_ev</span><span class="op">(</span><span class="cn">TRUE</span>, <span class="st">"central_dexrazoxane"</span>, <span class="va">pk_tobs</span><span class="op">)</span>,</span>
 <span>                          returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">transmute</span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1L</span>, <span class="va">time</span>, Cc <span class="op">=</span> <span class="va">Cc_dexrazoxane</span>, treatment <span class="op">=</span> <span class="st">"DEX 900 mg"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalkmax_dox', 'etalkc50_dox', 'etalktr_dox', 'etalkmax_dexrazoxane', 'etalkc50_dexrazoxane', 'etalktr_dexrazoxane', 'etalpsi', 'etalkp_tumor_dox', 'etalkp_tumor_dexrazoxane'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalkmax_dox', 'etalkc50_dox', 'etalktr_dox', 'etalkmax_dexrazoxane', 'etalkc50_dexrazoxane', 'etalktr_dexrazoxane', 'etalsf_kc50_combination', 'etalkp_tumor_dox', 'etalkp_tumor_dexrazoxane'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="fu">bind_rows</span><span class="op">(</span><span class="va">pk_dox</span>, <span class="va">pk_dex</span><span class="op">)</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span><span class="va">treatment</span>, scales <span class="op">=</span> <span class="st">"free_y"</span><span class="op">)</span> <span class="op">+</span></span>
@@ -942,20 +942,20 @@ simulated (<code>kp_tumor_dexrazoxane</code>, the paper’s
 <span>           `Ratio combo/alone` <span class="op">=</span> <span class="va">combo</span> <span class="op">/</span> <span class="va">alone</span><span class="op">)</span></span>
 <span>  <span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalkmax_dox', 'etalkc50_dox', 'etalktr_dox', 'etalkmax_dexrazoxane', 'etalkc50_dexrazoxane', 'etalktr_dexrazoxane', 'etalpsi', 'etalkp_tumor_dox', 'etalkp_tumor_dexrazoxane'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalkmax_dox', 'etalkc50_dox', 'etalktr_dox', 'etalkmax_dexrazoxane', 'etalkc50_dexrazoxane', 'etalktr_dexrazoxane', 'etalsf_kc50_combination', 'etalkp_tumor_dox', 'etalkp_tumor_dexrazoxane'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lkp_tumor_dexrazoxane` to `-2.30258509299405`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalkmax_dox', 'etalkc50_dox', 'etalktr_dox', 'etalkmax_dexrazoxane', 'etalkc50_dexrazoxane', 'etalktr_dexrazoxane', 'etalpsi', 'etalkp_tumor_dox', 'etalkp_tumor_dexrazoxane'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalkmax_dox', 'etalkc50_dox', 'etalktr_dox', 'etalkmax_dexrazoxane', 'etalkc50_dexrazoxane', 'etalktr_dexrazoxane', 'etalsf_kc50_combination', 'etalkp_tumor_dox', 'etalkp_tumor_dexrazoxane'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lkp_tumor_dexrazoxane` to `0`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalkmax_dox', 'etalkc50_dox', 'etalktr_dox', 'etalkmax_dexrazoxane', 'etalkc50_dexrazoxane', 'etalktr_dexrazoxane', 'etalpsi', 'etalkp_tumor_dox', 'etalkp_tumor_dexrazoxane'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalkmax_dox', 'etalkc50_dox', 'etalktr_dox', 'etalkmax_dexrazoxane', 'etalkc50_dexrazoxane', 'etalktr_dexrazoxane', 'etalsf_kc50_combination', 'etalkp_tumor_dox', 'etalkp_tumor_dexrazoxane'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lkp_tumor_dexrazoxane` to `2.30258509299405`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalkmax_dox', 'etalkc50_dox', 'etalktr_dox', 'etalkmax_dexrazoxane', 'etalkc50_dexrazoxane', 'etalktr_dexrazoxane', 'etalpsi', 'etalkp_tumor_dox', 'etalkp_tumor_dexrazoxane'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalkmax_dox', 'etalkc50_dox', 'etalktr_dox', 'etalkmax_dexrazoxane', 'etalkc50_dexrazoxane', 'etalktr_dexrazoxane', 'etalpsi', 'etalkp_tumor_dox', 'etalkp_tumor_dexrazoxane'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalkmax_dox', 'etalkc50_dox', 'etalktr_dox', 'etalkmax_dexrazoxane', 'etalkc50_dexrazoxane', 'etalktr_dexrazoxane', 'etalsf_kc50_combination', 'etalkp_tumor_dox', 'etalkp_tumor_dexrazoxane'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalkmax_dox', 'etalkc50_dox', 'etalktr_dox', 'etalkmax_dexrazoxane', 'etalkc50_dexrazoxane', 'etalktr_dexrazoxane', 'etalsf_kc50_combination', 'etalkp_tumor_dox', 'etalkp_tumor_dexrazoxane'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lkp_tumor_dexrazoxane` to `-2.30258509299405`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalkmax_dox', 'etalkc50_dox', 'etalktr_dox', 'etalkmax_dexrazoxane', 'etalkc50_dexrazoxane', 'etalktr_dexrazoxane', 'etalpsi', 'etalkp_tumor_dox', 'etalkp_tumor_dexrazoxane'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalkmax_dox', 'etalkc50_dox', 'etalktr_dox', 'etalkmax_dexrazoxane', 'etalkc50_dexrazoxane', 'etalktr_dexrazoxane', 'etalsf_kc50_combination', 'etalkp_tumor_dox', 'etalkp_tumor_dexrazoxane'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lkp_tumor_dexrazoxane` to `0`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalkmax_dox', 'etalkc50_dox', 'etalktr_dox', 'etalkmax_dexrazoxane', 'etalkc50_dexrazoxane', 'etalktr_dexrazoxane', 'etalpsi', 'etalkp_tumor_dox', 'etalkp_tumor_dexrazoxane'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalkmax_dox', 'etalkc50_dox', 'etalktr_dox', 'etalkmax_dexrazoxane', 'etalkc50_dexrazoxane', 'etalktr_dexrazoxane', 'etalsf_kc50_combination', 'etalkp_tumor_dox', 'etalkp_tumor_dexrazoxane'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lkp_tumor_dexrazoxane` to `2.30258509299405`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalkmax_dox', 'etalkc50_dox', 'etalktr_dox', 'etalkmax_dexrazoxane', 'etalkc50_dexrazoxane', 'etalktr_dexrazoxane', 'etalpsi', 'etalkp_tumor_dox', 'etalkp_tumor_dexrazoxane'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalkmax_dox', 'etalkc50_dox', 'etalktr_dox', 'etalkmax_dexrazoxane', 'etalkc50_dexrazoxane', 'etalktr_dexrazoxane', 'etalsf_kc50_combination', 'etalkp_tumor_dox', 'etalkp_tumor_dexrazoxane'</span></span>
 <span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">auec_tab</span>, digits <span class="op">=</span> <span class="fl">4</span>,</span>
 <span>             caption <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Figure 6B -- AUEC of percent cell viability over three Q3W cycles."</span>,</span>
@@ -1063,8 +1063,8 @@ parameter has been tuned to hide it.</p>
 </tr>
 <tr class="even">
 <td>A2</td>
-<td>Layer A <code>psi</code> direction (antagonistic JIMT-1, synergistic
-MDA-MB-468)</td>
+<td>Layer A <code>sf_kc50_combination</code> direction (antagonistic
+JIMT-1, synergistic MDA-MB-468)</td>
 <td>PASS</td>
 </tr>
 <tr class="odd">
@@ -1119,21 +1119,21 @@ so the discrepancy is specific to the JIMT-1 clinical extrapolation
 rather than to the extraction. Nothing has been tuned; the models encode
 Eqs 4a-4i exactly as printed.</li>
 <li>
-<strong><code>psi</code> is reported only to one significant
-figure.</strong> Table 2 prints “~2” (JIMT-1) and “~1” (MDA-MB-468)
-despite %RSE values of 16.3 and 0.542. No more precise value exists in
-the paper or its supplement, so those printed values are encoded
-as-is.</li>
+<strong><code>sf_kc50_combination</code> is reported only to one
+significant figure.</strong> Table 2 prints “~2” (JIMT-1) and “~1”
+(MDA-MB-468) despite %RSE values of 16.3 and 0.542. No more precise
+value exists in the paper or its supplement, so those printed values are
+encoded as-is.</li>
 <li>
 <strong>Single-agent arms correspond to
 <code>psi = 1</code>.</strong> The paper fits single agents with Eqs
 3a-3e, which carry no interaction term, and combinations with Eqs 4a-4i.
 The packaged models encode the combination form; setting
-<code>lpsi</code> to <code>log(1)</code> recovers the single-agent
-equations exactly. This vignette does so wherever it plots a
-single-agent arm. Encoding it this way is what keeps <code>psi</code>
-and <code>SC50,DOX</code> separately identifiable, as their distinct
-%RSEs in Table 2 confirm.</li>
+<code>lsf_kc50_combination</code> to <code>log(1)</code> recovers the
+single-agent equations exactly. This vignette does so wherever it plots
+a single-agent arm. Encoding it this way is what keeps
+<code>sf_kc50_combination</code> and <code>SC50,DOX</code> separately
+identifiable, as their distinct %RSEs in Table 2 confirm.</li>
 <li>
 <strong>Eq 2 Hill coefficients are not reported.</strong>
 <code>gamma_A</code> and <code>gamma_B</code> appear in Eq 2 but in no

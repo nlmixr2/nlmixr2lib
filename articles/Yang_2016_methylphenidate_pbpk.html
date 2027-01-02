@@ -250,10 +250,10 @@ drift from the model. ‘S1 File’ is the acslX code of the supplement.</p>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">trace</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <colgroup>
-<col width="12%">
+<col width="14%">
 <col width="4%">
-<col width="47%">
-<col width="36%">
+<col width="46%">
+<col width="35%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Parameter</th>
@@ -343,14 +343,14 @@ female; fraction of QC (fraction)</td>
 0.026</td>
 </tr>
 <tr class="odd">
-<td align="left">fq_slowly_perfused_tot</td>
+<td align="left">fq_slowly_perfused_total</td>
 <td align="left">0.24</td>
 <td align="left">Slowly perfused + fat + heart blood flow; fraction of
 QC (fraction)</td>
 <td align="left">S1 File ’QS = 0.24*QC - QFat - Qheart’</td>
 </tr>
 <tr class="even">
-<td align="left">fq_rapidly_perfused_tot</td>
+<td align="left">fq_rapidly_perfused_total</td>
 <td align="left">0.76</td>
 <td align="left">Richly perfused + liver + gonad + brain blood flow;
 fraction of QC (fraction)</td>
@@ -411,14 +411,14 @@ fraction of QC (fraction)</td>
 <td align="left">S1 File VLiverC = 0.026</td>
 </tr>
 <tr class="even">
-<td align="left">fvol_slow_tot</td>
+<td align="left">fvol_slow_total</td>
 <td align="left">0.60</td>
 <td align="left">Slowly perfused + fat + heart volume; fraction of BW
 (fraction)</td>
 <td align="left">S1 File ’VS = 0.60*BW - VFat - Vheart’</td>
 </tr>
 <tr class="odd">
-<td align="left">fvol_rich_tot</td>
+<td align="left">fvol_rich_total</td>
 <td align="left">0.33</td>
 <td align="left">Richly perfused + liver + plasma + gonad + brain +
 gut-wall volume; fraction of BW (fraction)</td>
@@ -919,7 +919,7 @@ RA mass conversion (g/mol)</td>
 <td align="left">Methods Eq 1 text; S1 File DIFFCOEFF_IR = 1e-4</td>
 </tr>
 <tr class="odd">
-<td align="left">rho</td>
+<td align="left">density_particle</td>
 <td align="left">1</td>
 <td align="left">Drug particle density (g/mL)</td>
 <td align="left">Methods Eq 1 text; S1 File rho = 1</td>
@@ -931,27 +931,27 @@ RA mass conversion (g/mol)</td>
 <td align="left">Methods Eq 1 text; S1 File rparticle = 5.0</td>
 </tr>
 <tr class="odd">
-<td align="left">dlt</td>
+<td align="left">thickness_diffusion_layer</td>
 <td align="left">30</td>
 <td align="left">Diffusion layer thickness (um)</td>
 <td align="left">Methods Eq 1 text; S1 File DLT = 30</td>
 </tr>
 <tr class="even">
-<td align="left">k5_dc</td>
+<td align="left">kdeg_gut_dexmethylphenidate</td>
 <td align="left">0.79</td>
 <td align="left">d-MPH non-specific loss in enterocytes
 (1/h/kg^0.75)</td>
 <td align="left">Table 2 K5dC = 0.79 (optimization); Results</td>
 </tr>
 <tr class="odd">
-<td align="left">k5_lc</td>
+<td align="left">kdeg_gut_levomethylphenidate</td>
 <td align="left">37.8</td>
 <td align="left">l-MPH non-specific loss in enterocytes
 (1/h/kg^0.75)</td>
 <td align="left">Table 2 K5lC = 37.8 (optimization); Results</td>
 </tr>
 <tr class="even">
-<td align="left">f_hydrol_gut</td>
+<td align="left">f_hydrolysis_gut</td>
 <td align="left">0.8</td>
 <td align="left">Fraction of gut loss forming ritalinic acid
 (unitless)</td>
@@ -994,13 +994,13 @@ RA mass conversion (g/mol)</td>
 <td align="left">Table 2 KmetlC = 0.43</td>
 </tr>
 <tr class="odd">
-<td align="left">ku_ra_dc</td>
+<td align="left">cl_renal_ra_dc</td>
 <td align="left">0.305</td>
 <td align="left">d-ritalinic acid urinary clearance (L/h/kg^0.75)</td>
 <td align="left">S1 File Ku_RAdC = 0.305</td>
 </tr>
 <tr class="even">
-<td align="left">ku_ra_lc</td>
+<td align="left">cl_renal_ra_lc</td>
 <td align="left">0.168</td>
 <td align="left">l-ritalinic acid urinary clearance (L/h/kg^0.75)</td>
 <td align="left">S1 File Ku_RAlC = 0.168</td>
@@ -1012,14 +1012,14 @@ RA mass conversion (g/mol)</td>
 <td align="left">Table 2 Tlag = 4 h (all ER products)</td>
 </tr>
 <tr class="even">
-<td align="left">wb_a</td>
+<td align="left">scale_weibull_release</td>
 <td align="left">0.5</td>
 <td align="left">Weibull scale A, Ritalin LA / Metadate CD / Medikinet
 Retard; h^b (not stated)</td>
 <td align="left">Table 2 A = 0.5</td>
 </tr>
 <tr class="odd">
-<td align="left">wb_b</td>
+<td align="left">shape_weibull_release</td>
 <td align="left">2</td>
 <td align="left">Weibull shape b, Ritalin LA / Metadate CD / Medikinet
 Retard (unitless)</td>

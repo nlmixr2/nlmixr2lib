@@ -153,15 +153,16 @@ included in the CPT:PSP submission.</li>
 model (reduced by Schmidt et al. 2011 and previously fit to a
 tibolone-treatment cohort by Post et al. 2013) to the placebo arm of the
 470-women EPIC (Early Postmenopausal Intervention Cohort) study over a
-4-year follow-up. The five system-related parameters (<code>zs</code>,
-<code>k_B</code>, <code>k_estrogen</code>, <code>D_A</code>,
-<code>b_baseline</code>) are held fixed to the tibolone-study values;
-the two placebo-effect parameters, the two biomarker-transducer
-parameters, and the four indirect-response BMD parameters (plus BMI
-covariates on the BMD baselines) are estimated on the EPIC data. The
-mechanism drives four biomarkers: urine N-telopeptide (NTX), serum
-bone-specific alkaline phosphatase (BSAP), lumbar-spine BMD (BMD_LS),
-and total-hip BMD (BMD_TH).</p>
+4-year follow-up. The five system-related parameters
+(<code>ec50_osteoclast</code>, <code>k_B</code>,
+<code>k_estrogen</code>, <code>D_A</code>, <code>b_baseline</code>) are
+held fixed to the tibolone-study values; the two placebo-effect
+parameters, the two biomarker-transducer parameters, and the four
+indirect-response BMD parameters (plus BMI covariates on the BMD
+baselines) are estimated on the EPIC data. The mechanism drives four
+biomarkers: urine N-telopeptide (NTX), serum bone-specific alkaline
+phosphatase (BSAP), lumbar-spine BMD (BMD_LS), and total-hip BMD
+(BMD_TH).</p>
 </div>
 <div class="section level2">
 <h2 id="population">Population<a class="anchor" aria-label="anchor" href="#population"></a>
@@ -199,7 +200,7 @@ The abbreviated table below indexes those annotations for review.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>zs</code></td>
+<td><code>ec50_osteoclast</code></td>
 <td>fixed at 0.659</td>
 <td>Table 2, tibolone column; NONMEM $THETA TH1 FIX</td>
 </tr>

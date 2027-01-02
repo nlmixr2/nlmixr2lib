@@ -280,8 +280,8 @@ formulation’</td>
 </tr>
 <tr class="even">
 <td>
-<code>lp_sens_c0p032</code>, <code>lp_sens_c0p32</code>,
-<code>lp_sens_c3p2</code>
+<code>lkgrow_sens_c0p032</code>, <code>lkgrow_sens_c0p32</code>,
+<code>lkgrow_sens_c3p2</code>
 </td>
 <td>log(0.0532), log(0.0722), log(0.0880)</td>
 <td>Table 1, row rS</td>
@@ -304,8 +304,8 @@ formulation’</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lp_resist_c0p032</code>, <code>lp_resist_c0p32</code>,
-<code>lp_resist_c3p2</code>
+<code>lkgrow_resist_c0p032</code>, <code>lkgrow_resist_c0p32</code>,
+<code>lkgrow_resist_c3p2</code>
 </td>
 <td>log(0.0532), log(0.0415), log(0.0070)</td>
 <td>Table 1, row rR</td>
@@ -437,7 +437,7 @@ growth and death rates were transcribed to the right concentrations.</p>
 <code class="sourceCode R"><span><span class="va">th</span> <span class="op">&lt;-</span> <span class="va">ui</span><span class="op">$</span><span class="va">theta</span></span>
 <span><span class="va">tab1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  conc_uM <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.032</span>, <span class="fl">0.32</span>, <span class="fl">3.2</span><span class="op">)</span>,</span>
-<span>  rR <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lp_resist_c0p032"</span>, <span class="st">"lp_resist_c0p32"</span>, <span class="st">"lp_resist_c3p2"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>  rR <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lkgrow_resist_c0p032"</span>, <span class="st">"lkgrow_resist_c0p32"</span>, <span class="st">"lkgrow_resist_c3p2"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>  dR <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lkkill_resist_c0p032"</span>, <span class="st">"lkkill_resist_c0p32"</span>, <span class="st">"lkkill_resist_c3p2"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>rR_minus_dR <span class="op">=</span> <span class="va">rR</span> <span class="op">-</span> <span class="va">dR</span>, published <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.0219</span>, <span class="op">-</span><span class="fl">0.0284</span>, <span class="op">-</span><span class="fl">0.0067</span><span class="op">)</span><span class="op">)</span></span>

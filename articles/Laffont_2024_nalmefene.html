@@ -227,7 +227,7 @@ table below collects them for review.</p>
 </tr>
 <tr class="even">
 <td>
-<code>linka</code> (INKA)</td>
+<code>lka_intranasal</code> (INKA)</td>
 <td>
 <code>log(0.497)</code> 1/h</td>
 <td>Table 1 (intranasal first-order absorption rate constant)</td>
@@ -266,7 +266,7 @@ table below collects them for review.</p>
 </tr>
 <tr class="even">
 <td>
-<code>etalinka</code> IIV</td>
+<code>etalka_intranasal</code> IIV</td>
 <td><code>log(1 + 0.398^2)</code></td>
 <td>Table 1: IIV INKA = 39.8 %CV</td>
 </tr>
@@ -352,7 +352,7 @@ generated for visualizing the deterministic model prediction:</p>
 <span>  <span class="va">mod_typical</span>,</span>
 <span>  events <span class="op">=</span> <span class="va">events</span> <span class="op">%&gt;%</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">id</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">%&gt;%</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalinka'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka_intranasal'</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="replicate-published-profile">Replicate published profile<a class="anchor" aria-label="anchor" href="#replicate-published-profile"></a>
@@ -483,10 +483,10 @@ vs. IM) for the IM arm of the population PK fit. The IM arm exists only
 because Crystal et al. 2024 included a 1 mg IM reference dose; the
 rescue indication for nalmefene is intranasal, so the
 Laffont_2024_nalmefene model file simulates only the IN route. To extend
-the model to IM, replace <code>inka</code> with <code>imka</code> in the
-<code>model()</code> block, set the zero-order fraction to
-<code>IMFK0</code>, and divide CL/F by FR (<code>= 0.834</code>) to back
-out the absolute IM CL.</li>
+the model to IM, replace <code>ka_intranasal</code> with
+<code>imka</code> in the <code>model()</code> block, set the zero-order
+fraction to <code>IMFK0</code>, and divide CL/F by FR
+(<code>= 0.834</code>) to back out the absolute IM CL.</li>
 <li>
 <strong>STDEFF (proportional shift in INKA under hypercapnic mask)
 set to zero.</strong> Laffont 2024 Table 1 reports <code>STDEFF</code> =
@@ -498,7 +498,7 @@ that for opioid-overdose rescue simulations the authors used absorption
 parameters estimated outside the hypercapnic mask, i.e.,
 <code>STDEFF</code> = 0. The Laffont_2024_nalmefene model file follows
 that rescue-setting convention and does not expose STDEFF. To recreate
-the hypercapnic-mask absorption, multiply <code>inka</code> by
+the hypercapnic-mask absorption, multiply <code>ka_intranasal</code> by
 <code>exp(-0.349)</code> (~ 0.71x).</li>
 <li>
 <strong>Detailed baseline demographics deferred to Supplementary

@@ -457,25 +457,29 @@ model)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lsf1</code>–<code>lsf4</code> diazepam rat</td>
+<code>lsf_kpu_bone_brain_muscle_pancreas_other</code>–<code>lsf_kpu_adipose</code>
+diazepam rat</td>
 <td>3.2, 23.5, 2.02, 0.265</td>
 <td>Lead paper Table 2, Model 3D</td>
 </tr>
 <tr class="even">
 <td>
-<code>lsf1</code>–<code>lsf4</code> diazepam monkey</td>
+<code>lsf_kpu_bone_brain_muscle_pancreas_other</code>–<code>lsf_kpu_adipose</code>
+diazepam monkey</td>
 <td>0.425, 14.8, 3.38, 1.20</td>
 <td>Lead paper Table 3, Model 3D</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lsf1</code>–<code>lsf4</code> midazolam rat</td>
+<code>lsf_kpu_bone_brain_muscle_pancreas_other</code>–<code>lsf_kpu_adipose</code>
+midazolam rat</td>
 <td>1.17, 5.18, 0.761, 0.487</td>
 <td>Lead paper Table S7, Model 3D</td>
 </tr>
 <tr class="even">
 <td>
-<code>lsf1</code>–<code>lsf4</code> midazolam monkey</td>
+<code>lsf_kpu_bone_brain_muscle_pancreas_other</code>–<code>lsf_kpu_adipose</code>
+midazolam monkey</td>
 <td>0.324, 21.22, 0.203, 1.878</td>
 <td>Lead paper Table S8, Model 3D</td>
 </tr>
@@ -532,25 +536,25 @@ direct known-answer test of the RR implementation in
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl'</span></span>
 <span></span>
-<span><span class="va">sf</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>sf1 <span class="op">=</span> <span class="va">kp</span><span class="op">$</span><span class="va">sf1</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, sf2 <span class="op">=</span> <span class="va">kp</span><span class="op">$</span><span class="va">sf2</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
-<span>        sf3 <span class="op">=</span> <span class="va">kp</span><span class="op">$</span><span class="va">sf3</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, sf4 <span class="op">=</span> <span class="va">kp</span><span class="op">$</span><span class="va">sf4</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">sf</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>sf_kpu_bone_brain_muscle_pancreas_other <span class="op">=</span> <span class="va">kp</span><span class="op">$</span><span class="va">sf_kpu_bone_brain_muscle_pancreas_other</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, sf_kpu_kidney_spleen_liver <span class="op">=</span> <span class="va">kp</span><span class="op">$</span><span class="va">sf_kpu_kidney_spleen_liver</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
+<span>        sf_kpu_skin_lung_gut_stomach_heart <span class="op">=</span> <span class="va">kp</span><span class="op">$</span><span class="va">sf_kpu_skin_lung_gut_stomach_heart</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, sf_kpu_adipose <span class="op">=</span> <span class="va">kp</span><span class="op">$</span><span class="va">sf_kpu_adipose</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Table S11, Model 3D column (Yau 2023 Appendix S1).</span></span>
 <span><span class="va">s11_3d</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">tissue</span>,     <span class="op">~</span><span class="va">published</span>, <span class="op">~</span><span class="va">scalar</span>,</span>
-<span>  <span class="st">"lung"</span>,       <span class="fl">38.3</span>,      <span class="st">"sf3"</span>,</span>
-<span>  <span class="st">"gut"</span>,        <span class="fl">58.8</span>,      <span class="st">"sf3"</span>,</span>
-<span>  <span class="st">"pancreas"</span>,   <span class="fl">94.8</span>,      <span class="st">"sf1"</span>,</span>
-<span>  <span class="st">"liver"</span>,     <span class="fl">353</span>,        <span class="st">"sf2"</span>,</span>
-<span>  <span class="st">"bone"</span>,       <span class="fl">41.6</span>,      <span class="st">"sf1"</span>,</span>
-<span>  <span class="st">"brain"</span>,      <span class="fl">87.2</span>,      <span class="st">"sf1"</span>,</span>
-<span>  <span class="st">"heart"</span>,      <span class="fl">26.1</span>,      <span class="st">"sf3"</span>,</span>
-<span>  <span class="st">"kidney"</span>,    <span class="fl">341</span>,        <span class="st">"sf2"</span>,</span>
-<span>  <span class="st">"skin"</span>,       <span class="fl">87.5</span>,      <span class="st">"sf3"</span>,</span>
-<span>  <span class="st">"muscle"</span>,     <span class="fl">29.6</span>,      <span class="st">"sf1"</span>,</span>
-<span>  <span class="st">"adipose"</span>,    <span class="fl">14.6</span>,      <span class="st">"sf4"</span>,</span>
-<span>  <span class="st">"other"</span>,      <span class="fl">29.6</span>,      <span class="st">"sf1"</span>,</span>
-<span>  <span class="st">"spleen"</span>,    <span class="fl">196</span>,        <span class="st">"sf2"</span></span>
+<span>  <span class="st">"lung"</span>,       <span class="fl">38.3</span>,      <span class="st">"sf_kpu_skin_lung_gut_stomach_heart"</span>,</span>
+<span>  <span class="st">"gut"</span>,        <span class="fl">58.8</span>,      <span class="st">"sf_kpu_skin_lung_gut_stomach_heart"</span>,</span>
+<span>  <span class="st">"pancreas"</span>,   <span class="fl">94.8</span>,      <span class="st">"sf_kpu_bone_brain_muscle_pancreas_other"</span>,</span>
+<span>  <span class="st">"liver"</span>,     <span class="fl">353</span>,        <span class="st">"sf_kpu_kidney_spleen_liver"</span>,</span>
+<span>  <span class="st">"bone"</span>,       <span class="fl">41.6</span>,      <span class="st">"sf_kpu_bone_brain_muscle_pancreas_other"</span>,</span>
+<span>  <span class="st">"brain"</span>,      <span class="fl">87.2</span>,      <span class="st">"sf_kpu_bone_brain_muscle_pancreas_other"</span>,</span>
+<span>  <span class="st">"heart"</span>,      <span class="fl">26.1</span>,      <span class="st">"sf_kpu_skin_lung_gut_stomach_heart"</span>,</span>
+<span>  <span class="st">"kidney"</span>,    <span class="fl">341</span>,        <span class="st">"sf_kpu_kidney_spleen_liver"</span>,</span>
+<span>  <span class="st">"skin"</span>,       <span class="fl">87.5</span>,      <span class="st">"sf_kpu_skin_lung_gut_stomach_heart"</span>,</span>
+<span>  <span class="st">"muscle"</span>,     <span class="fl">29.6</span>,      <span class="st">"sf_kpu_bone_brain_muscle_pancreas_other"</span>,</span>
+<span>  <span class="st">"adipose"</span>,    <span class="fl">14.6</span>,      <span class="st">"sf_kpu_adipose"</span>,</span>
+<span>  <span class="st">"other"</span>,      <span class="fl">29.6</span>,      <span class="st">"sf_kpu_bone_brain_muscle_pancreas_other"</span>,</span>
+<span>  <span class="st">"spleen"</span>,    <span class="fl">196</span>,        <span class="st">"sf_kpu_kidney_spleen_liver"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">s11_3d</span> <span class="op">|&gt;</span></span>

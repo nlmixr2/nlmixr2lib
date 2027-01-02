@@ -1,1 +1,0 @@
-{"names":["SPUTUM_SMEAR_LOW"],"notes":"Table 2 'Maximum: smear grade, 1+ or 0' multiplies the maximum TTP by 1.801. Grades combined as in the paper's Figure S1 (high = 4+ and 3+; low = negative and 1+); Table 1 lists no 2+ category.","models":[{"n":"Gewitz_2021_rifampicin_ttp","v":"Gewitz_2021_tb_ttp"},{"n":"Gewitz_2021_rifapentine_ttp","v":"Gewitz_2021_tb_ttp"}]}

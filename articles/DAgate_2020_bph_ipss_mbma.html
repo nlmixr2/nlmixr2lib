@@ -138,7 +138,7 @@
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode</a></span><span class="op">(</span><span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"DAgate_2020_bph_ipss_mbma"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaldisp, etaldelta_pbo</span></span>
+<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etalkprog_ipss, etalkimprove_pbo</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span></code></pre></div>
 <ul>
 <li>Citation: D’Agate S, Wilson T, Adalig B, Manyak M, Palacios-Moreno
@@ -250,13 +250,13 @@ The model uses the Table 2 / Table 3 values directly, in months.</p>
 </tr>
 <tr class="odd">
 <td>DISP</td>
-<td><code>ldisp</code></td>
+<td><code>lkprog_ipss</code></td>
 <td>0.347 points/month</td>
 <td>Table 2</td>
 </tr>
 <tr class="even">
 <td>DELTA placebo</td>
-<td><code>ldelta_pbo</code></td>
+<td><code>lkimprove_pbo</code></td>
 <td>0.061 /month</td>
 <td>Table 2</td>
 </tr>
@@ -268,7 +268,7 @@ The model uses the Table 2 / Table 3 values directly, in months.</p>
 </tr>
 <tr class="even">
 <td>BPHDUR on placebo magnitude</td>
-<td><code>cov_t_sympt_bph_delta_pbo</code></td>
+<td><code>cov_t_sympt_bph_kimprove_pbo</code></td>
 <td>-0.025 /year, centred at 4 y</td>
 <td>Table 2; linear form and centre from control stream
 <code>DELTpBPHDUR</code>
@@ -276,7 +276,7 @@ The model uses the Table 2 / Table 3 values directly, in months.</p>
 </tr>
 <tr class="odd">
 <td>IPSSb on DISP</td>
-<td><code>cov_ipss_bl_disp</code></td>
+<td><code>cov_ipss_bl_kprog_ipss</code></td>
 <td>0.027 /point, centred at 16</td>
 <td>Table 2; linear form and centre from control stream
 <code>DISPIPSS0</code>
@@ -291,32 +291,32 @@ The model uses the Table 2 / Table 3 values directly, in months.</p>
 </tr>
 <tr class="odd">
 <td>DELTA tamsulosin</td>
-<td><code>ldelta_tamsulosin</code></td>
+<td><code>lkimprove_tamsulosin</code></td>
 <td>0.015 /month</td>
 <td>Table 3</td>
 </tr>
 <tr class="even">
 <td>DELTA dutasteride</td>
-<td><code>ldelta_dutasteride</code></td>
+<td><code>lkimprove_dutasteride</code></td>
 <td>0.016 /month</td>
 <td>Table 3</td>
 </tr>
 <tr class="odd">
 <td>DELTA watchful waiting</td>
-<td><code>ldelta_ww</code></td>
+<td><code>lkimprove_watchful_waiting</code></td>
 <td>0.018 /month</td>
 <td>Table 3</td>
 </tr>
 <tr class="even">
 <td>DELTA combination</td>
-<td><code>ldelta_fdc</code></td>
+<td><code>lkimprove_tamsulosin_dutasteride</code></td>
 <td>0.032 /month</td>
 <td>Table 3</td>
 </tr>
 <tr class="odd">
 <td>IIV DISP, placebo, T1/2 (variances)</td>
 <td>
-<code>etaldisp</code>, <code>etaldelta_pbo</code>,
+<code>etalkprog_ipss</code>, <code>etalkimprove_pbo</code>,
 <code>etalthalf_pbo</code>
 </td>
 <td>0.997, 2.822, 2.758</td>
@@ -367,13 +367,13 @@ back-transformed).</caption>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">ldisp</td>
+<td align="left">lkprog_ipss</td>
 <td align="right">0.347</td>
 <td align="left">back-transformed</td>
 <td align="left">TRUE</td>
 </tr>
 <tr class="even">
-<td align="left">ldelta_pbo</td>
+<td align="left">lkimprove_pbo</td>
 <td align="right">0.061</td>
 <td align="left">back-transformed</td>
 <td align="left">TRUE</td>
@@ -385,13 +385,13 @@ back-transformed).</caption>
 <td align="left">TRUE</td>
 </tr>
 <tr class="even">
-<td align="left">cov_t_sympt_bph_delta_pbo</td>
+<td align="left">cov_t_sympt_bph_kimprove_pbo</td>
 <td align="right">-0.025</td>
 <td align="left">as estimated</td>
 <td align="left">TRUE</td>
 </tr>
 <tr class="odd">
-<td align="left">cov_ipss_bl_disp</td>
+<td align="left">cov_ipss_bl_kprog_ipss</td>
 <td align="right">0.027</td>
 <td align="left">as estimated</td>
 <td align="left">TRUE</td>
@@ -403,25 +403,25 @@ back-transformed).</caption>
 <td align="left">TRUE</td>
 </tr>
 <tr class="odd">
-<td align="left">ldelta_tamsulosin</td>
+<td align="left">lkimprove_tamsulosin</td>
 <td align="right">0.015</td>
 <td align="left">back-transformed</td>
 <td align="left">FALSE</td>
 </tr>
 <tr class="even">
-<td align="left">ldelta_dutasteride</td>
+<td align="left">lkimprove_dutasteride</td>
 <td align="right">0.016</td>
 <td align="left">back-transformed</td>
 <td align="left">FALSE</td>
 </tr>
 <tr class="odd">
-<td align="left">ldelta_ww</td>
+<td align="left">lkimprove_watchful_waiting</td>
 <td align="right">0.018</td>
 <td align="left">back-transformed</td>
 <td align="left">FALSE</td>
 </tr>
 <tr class="even">
-<td align="left">ldelta_fdc</td>
+<td align="left">lkimprove_tamsulosin_dutasteride</td>
 <td align="right">0.032</td>
 <td align="left">back-transformed</td>
 <td align="left">FALSE</td>
@@ -526,7 +526,7 @@ typical-value model for 100 years must land on that value.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod_typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">ui</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaldisp, etaldelta_pbo</span></span>
+<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etalkprog_ipss, etalkimprove_pbo</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
 <span></span>
 <span><span class="va">arm_cov</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">arm</span><span class="op">)</span> <span class="op">{</span></span>
@@ -547,7 +547,7 @@ typical-value model for 100 years must land on that value.</p>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">ss_sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, <span class="va">ss_ev</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldisp', 'etaldelta_pbo', 'etalthalf_pbo', 'etaldelta_tamsulosin', 'etaldelta_dutasteride', 'etaldelta_ww', 'etaldelta_fdc'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkprog_ipss', 'etalkimprove_pbo', 'etalthalf_pbo', 'etalkimprove_tamsulosin', 'etalkimprove_dutasteride', 'etalkimprove_watchful_waiting', 'etalkimprove_tamsulosin_dutasteride'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">disp_typ</span> <span class="op">&lt;-</span> <span class="fl">0.347</span></span>
@@ -744,7 +744,7 @@ source trials, and the active arms for 48 months.</p>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">typ</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, <span class="va">typ_ev</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldisp', 'etaldelta_pbo', 'etalthalf_pbo', 'etaldelta_tamsulosin', 'etaldelta_dutasteride', 'etaldelta_ww', 'etaldelta_fdc'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkprog_ipss', 'etalkimprove_pbo', 'etalthalf_pbo', 'etalkimprove_tamsulosin', 'etalkimprove_dutasteride', 'etalkimprove_watchful_waiting', 'etalkimprove_tamsulosin_dutasteride'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">typ</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">typ</span>, <span class="op">-</span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyselect.r-lib.org/reference/all_of.html" class="external-link">any_of</a></span><span class="op">(</span><span class="st">"IPSS_BL"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="va">grid</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span></span>
 <span></span>

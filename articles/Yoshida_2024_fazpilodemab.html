@@ -295,7 +295,7 @@ KSS are divided by 1000 (other constants are unit-invariant).</p>
 <td>TVKM = 482 ug/L = 0.482 ug/mL</td>
 </tr>
 <tr class="even">
-<td><code>lrmax</code></td>
+<td><code>ltarget_total</code></td>
 <td>fixed(log(2))</td>
 <td>TVRMAX = 2000 ug/L = 2 ug/mL (fixed, no target turnover)</td>
 </tr>
@@ -452,7 +452,7 @@ cl_ada + q)</em>cfree - vmax*cfree/(km + cfree)</td>
 </tr>
 <tr class="even">
 <td>
-<code>cfree</code> (QSS)</td>
+<code>Cc_unbound</code> (QSS)</td>
 <td>0.5 * (disc + sqrt(disc^2 + 4<em>kss</em>ctot)); disc = ctot - rmax
 - kss</td>
 <td>mrgsolve <code>[ODE]</code> CFREE = 0.5<em>(A2/V2 - RMAX - KSS) +
@@ -973,10 +973,11 @@ S2.3.1).</li>
 mrgsolve definition in Supplement S2.3.1 declares
 <code>IPRED = CFREE</code> so the bioanalytical assay is modelled as
 measuring free fazpilodemab. The QSS approximation algebraically derives
-<code>cfree</code> from <code>ctot = central / vc</code> and the
-constant target concentration <code>rmax</code>. The packaged model’s
-observation variable <code>Cc</code> is set to <code>cfree</code>; total
-drug is available as <code>ctot</code> for downstream use.</li>
+<code>Cc_unbound</code> from <code>ctot = central / vc</code> and the
+constant target concentration <code>target_total</code>. The packaged
+model’s observation variable <code>Cc</code> is set to
+<code>Cc_unbound</code>; total drug is available as
+<code>Cc_total</code> for downstream use.</li>
 <li>
 <strong>Population demographics (age / weight / sex / race) are not
 extracted.</strong> The text extracted from the supplements bundled with

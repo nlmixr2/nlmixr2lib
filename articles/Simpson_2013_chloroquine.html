@@ -208,7 +208,7 @@ table below collects them in one place.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>e0</code> (fixed)</td>
+<code>emin</code> (fixed)</td>
 <td>0.01</td>
 <td>Table 3 footnote <code>#E0 fixed to 0.01</code>
 </td>
@@ -229,7 +229,7 @@ table below collects them in one place.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lgamma</code> (gamma 4.14)</td>
+<code>lhill</code> (gamma 4.14)</td>
 <td>log(4.14)</td>
 <td>Table 1, NLME row chloroquine, slope estimate 4.14 (95% reference
 range 1.85-9.25)</td>
@@ -267,7 +267,7 @@ range 1.85-9.25)</td>
 </tr>
 <tr class="even">
 <td>
-<code>etalgamma</code> variance</td>
+<code>etalhill</code> variance</td>
 <td>0.41^2 = 0.1681</td>
 <td>Table 1 NLME chloroquine slope SD (log_e units) = 0.41; variance =
 SD^2</td>
@@ -400,18 +400,18 @@ value (zero IIV).</p>
 <span>  keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"genotype"</span>, <span class="st">"STIM_CHLOROQUINE_NM"</span>,</span>
 <span>           <span class="st">"PFMDR1_86Y"</span>, <span class="st">"PFMDR1_1042D"</span>, <span class="st">"PFMDR1_CN2"</span>, <span class="st">"PFMDR1_CN3PLUS"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50', 'etalgamma'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50', 'etalhill'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">sim_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">sim</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">genotype</span>, <span class="va">STIM_CHLOROQUINE_NM</span>, <span class="va">ec50</span>, <span class="va">gamma</span>, <span class="va">effect</span><span class="op">)</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">genotype</span>, <span class="va">STIM_CHLOROQUINE_NM</span>, <span class="va">ec50</span>, <span class="va">hill</span>, <span class="va">effect</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">sim_df</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   id time  genotype STIM_CHLOROQUINE_NM ec50 gamma    effect</span></span>
-<span><span class="co">#&gt; 1  1    0 Single WT                   0  242  4.14 0.9800000</span></span>
-<span><span class="co">#&gt; 2  2    0 Single WT                  10  242  4.14 0.9799982</span></span>
-<span><span class="co">#&gt; 3  3    0 Single WT                  25  242  4.14 0.9799196</span></span>
-<span><span class="co">#&gt; 4  4    0 Single WT                  50  242  4.14 0.9785846</span></span>
-<span><span class="co">#&gt; 5  5    0 Single WT                 100  242  4.14 0.9556371</span></span>
-<span><span class="co">#&gt; 6  6    0 Single WT                 150  242  4.14 0.8623385</span></span></code></pre></div>
+<span><span class="co">#&gt;   id time  genotype STIM_CHLOROQUINE_NM ec50 hill    effect</span></span>
+<span><span class="co">#&gt; 1  1    0 Single WT                   0  242 4.14 0.9800000</span></span>
+<span><span class="co">#&gt; 2  2    0 Single WT                  10  242 4.14 0.9799982</span></span>
+<span><span class="co">#&gt; 3  3    0 Single WT                  25  242 4.14 0.9799196</span></span>
+<span><span class="co">#&gt; 4  4    0 Single WT                  50  242 4.14 0.9785846</span></span>
+<span><span class="co">#&gt; 5  5    0 Single WT                 100  242 4.14 0.9556371</span></span>
+<span><span class="co">#&gt; 6  6    0 Single WT                 150  242 4.14 0.8623385</span></span></code></pre></div>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Replicates Figure 1 chloroquine panel of Simpson 2013:</span></span>
 <span><span class="co"># concentration-effect curves stratified by pfmdr1 genotype.</span></span>

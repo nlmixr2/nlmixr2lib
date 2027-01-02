@@ -273,27 +273,27 @@ parameter and structural equation in one place.</p>
 </tr>
 <tr class="even">
 <td>
-<code>logitsigma_bbb</code> (EGFRvIII-TCB / DP47-IgG /
+<code>logitreflection_vascular_bbb</code> (EGFRvIII-TCB / DP47-IgG /
 DP47-TCB)</td>
 <td>logit of 0.9853 / 0.9919 / 0.9946</td>
 <td>Table 3 (CV 23.99%, 0.0657%, 0.0304%); logit-transformed</td>
 </tr>
 <tr class="odd">
 <td>
-<code>logitsigma_bcsfb</code> (EGFRvIII-TCB / DP47-IgG /
-DP47-TCB)</td>
+<code>logitreflection_vascular_bcsfb</code> (EGFRvIII-TCB / DP47-IgG
+/ DP47-TCB)</td>
 <td>logit of 0.9767 / 0.9865 / 0.9855</td>
 <td>Table 3 (CV 29.11%, 0.2027%, 0.1013%); logit-transformed</td>
 </tr>
 <tr class="even">
 <td>
-<code>logitsigma_csf_isf</code> (EGFRvIII-TCB)</td>
+<code>logitreflection_csf_isf</code> (EGFRvIII-TCB)</td>
 <td>logit of 0.9994 (estimated)</td>
 <td>Table 3 (CV 7.044%); logit-transformed</td>
 </tr>
 <tr class="odd">
 <td>
-<code>logitsigma_csf_isf</code> (DP47-IgG / DP47-TCB)</td>
+<code>logitreflection_csf_isf</code> (DP47-IgG / DP47-TCB)</td>
 <td>logit of 0.9994 (fixed)</td>
 <td>Methods Section 2.5.3 and Results Section 3.4</td>
 </tr>
@@ -324,7 +324,7 @@ Hct 0.45</td>
 <tr class="odd">
 <td>
 <code>v_lateral_ventricle</code>, <code>v_tfv</code>,
-<code>v_cm</code>, <code>v_subarachnoid_space</code>
+<code>v_cisterna_magna</code>, <code>v_subarachnoid_space</code>
 </td>
 <td>5e-5, 5e-5, 1.7e-5, 1.8e-4 L</td>
 <td>Table 1 (<code>LV</code>, <code>TFV</code>, <code>CM</code>,
@@ -343,8 +343,8 @@ Bloomingdale (2021)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>k_clupt</code>, <code>fr</code>, <code>fcrn_ss</code>,
-<code>kon_fcrn</code>, <code>koff_fcrn</code>
+<code>k_clupt</code>, <code>f_recycling_vascular</code>,
+<code>fcrn_ss</code>, <code>kon_fcrn</code>, <code>koff_fcrn</code>
 </td>
 <td>0.55 1/h, 0.715, 49800 nM, 0.8 1/nM/h, 144 1/h</td>
 <td>Table 1 (<code>kCLupT</code>, <code>FR</code>, <code>FcRnSS</code>,
@@ -353,8 +353,10 @@ Chang (2019) &amp; Bloomingdale (2021)</td>
 </tr>
 <tr class="even">
 <td>
-<code>sigma_tv</code>, <code>sigma_tl</code>,
-<code>sigma_bisf</code>, <code>sigma_csf</code>
+<code>reflection_vascular_peripheral_tissue</code>,
+<code>reflection_lymph_peripheral_tissue</code>,
+<code>reflection_lymph_brain_isf</code>,
+<code>reflection_lymph_subarachnoid</code>
 </td>
 <td>0.9212, 0.2, 0.2, 0.2</td>
 <td>Table 1 (<code>sigma_TV</code>, <code>sigma_TL</code>,
@@ -376,9 +378,9 @@ Chang (2019) &amp; Bloomingdale (2021)</td>
 <td>Systemic / tissue ODEs (7 states)</td>
 <td>
 <code>central</code>, <code>tissue_vasc</code>,
-<code>tissue_endo_u</code>, <code>tissue_endo_b</code>,
-<code>tissue_fcrn</code>, <code>tissue_isf</code>,
-<code>lymph</code>
+<code>tissue_endosome_unbound</code>,
+<code>tissue_endosome_bound</code>, <code>tissue_fcrn</code>,
+<code>tissue_isf</code>, <code>lymph</code>
 </td>
 <td>Figure 3; Bloomingdale (2021) Fig. 2 Eqs. 1-5, 13-14</td>
 </tr>
@@ -390,7 +392,7 @@ Chang (2019) &amp; Bloomingdale (2021)</td>
 <code>brain_csf_cm</code>, <code>brain_csf_sas</code>
 </td>
 <td>Figure 3; Chang (2019) Eqs. 4, 7, 11-14 with brain endosomes removed
-and <code>1 - sigma_csf_isf</code> applied to CSF-ISF transfer</td>
+and <code>1 - reflection_csf_isf</code> applied to CSF-ISF transfer</td>
 </tr>
 <tr class="odd">
 <td>
@@ -498,7 +500,7 @@ every sampling time without compartment renumbering.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">sim_all</span><span class="op">$</span><span class="va">Cisf</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_all</span><span class="op">$</span><span class="va">Cisf</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">fcrn_total</span> <span class="op">&lt;-</span> <span class="va">sim_all</span><span class="op">$</span><span class="va">tissue_fcrn</span> <span class="op">+</span> <span class="va">sim_all</span><span class="op">$</span><span class="va">tissue_endo_b</span></span>
+<span><span class="va">fcrn_total</span> <span class="op">&lt;-</span> <span class="va">sim_all</span><span class="op">$</span><span class="va">tissue_fcrn</span> <span class="op">+</span> <span class="va">sim_all</span><span class="op">$</span><span class="va">tissue_endosome_bound</span></span>
 <span><span class="va">fcrn_expected</span> <span class="op">&lt;-</span> <span class="fl">49800</span> <span class="op">*</span> <span class="fl">0.0013</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">fcrn_total</span> <span class="op">/</span> <span class="va">fcrn_expected</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -551,10 +553,11 @@ ICV dosing<a class="anchor" aria-label="anchor" href="#figure-4-egfrviii-tcb-pk-
 brain ISF exposure<a class="anchor" aria-label="anchor" href="#figure-5-relative-contribution-of-serum-bbb-and-csf-pathways-to-brain-isf-exposure"></a>
 </h3>
 <p>Following Methods Section 2.5.4 (Eqs. 4-6), we integrate the
-serum-to-ISF flux <code>(1 - sigma_bbb) * QBISF * Cc</code> and the
-CSF-to-ISF flux <code>(1 - sigma_csf_isf) * QBISF * C_SAS</code> over
-0-48 h for EGFRvIII-TCB after 15 mg/kg IV and 3 mg/kg ICV dosing, and
-scale each pathway’s share by the predicted ISF/serum exposure
+serum-to-ISF flux
+<code>(1 - reflection_vascular_bbb) * QBISF * Cc</code> and the
+CSF-to-ISF flux <code>(1 - reflection_csf_isf) * QBISF * C_SAS</code>
+over 0-48 h for EGFRvIII-TCB after 15 mg/kg IV and 3 mg/kg ICV dosing,
+and scale each pathway’s share by the predicted ISF/serum exposure
 percentage <code>AUC_ISF / (AUC_Serum + AUC_ISF) * 100%</code>.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">trapz</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">y</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">y</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span></span>

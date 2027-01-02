@@ -307,7 +307,7 @@ and ka with -0.25, all relative to 70 kg.</li>
 </tr>
 <tr class="even">
 <td>
-<code>propSd</code>, <code>propSd_Cu</code>
+<code>propSd</code>, <code>propSd_Cc_unbound</code>
 </td>
 <td>sqrt(0.0367), sqrt(0.06)</td>
 <td>
@@ -349,7 +349,7 @@ and ka with -0.25, all relative to 70 kg.</li>
 <td>Figure S1; <code>$PK</code> micro-constants, ADVAN5</td>
 </tr>
 <tr class="odd">
-<td><code>Cu</code></td>
+<td><code>Cc_unbound</code></td>
 <td>fu x Cc</td>
 <td>Eq. 5; <code>$ERROR</code> CU</td>
 </tr>
@@ -710,7 +710,7 @@ mucositis) and is held constant within a patient.</p>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclint', 'etalvc', 'etalka', 'etalfdepot'</span></span>
 <span></span>
 <span><span class="va">sim_study</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, Total <span class="op">=</span> <span class="va">Cc</span>, Unbound <span class="op">=</span> <span class="va">Cu</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, Total <span class="op">=</span> <span class="va">Cc</span>, Unbound <span class="op">=</span> <span class="va">Cc_unbound</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="op">-</span><span class="va">time</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">time</span> <span class="op">/</span> <span class="fl">24</span>, <span class="va">value</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -720,7 +720,7 @@ mucositis) and is held constant within a patient.</p>
 <p><img src="Jansen_2022_posaconazole_files/figure-html/crossover-profile-1.png" class="r-plt" alt="" width="672"></p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">sim_study</span><span class="op">$</span><span class="va">Cu</span>, <span class="fl">0.027</span> <span class="op">*</span> <span class="va">sim_study</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">sim_study</span><span class="op">$</span><span class="va">Cc_unbound</span>, <span class="fl">0.027</span> <span class="op">*</span> <span class="va">sim_study</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="pknca-validation">PKNCA validation<a class="anchor" aria-label="anchor" href="#pknca-validation"></a>

@@ -308,7 +308,8 @@ Layer”</td>
 </tr>
 <tr class="odd">
 <td>
-<code>kfra</code>, <code>kfra_rep</code>, <code>kbag</code>
+<code>kprod_frailty</code>, <code>ksuppress_frailty_repair</code>,
+<code>kprod_bioagegap</code>
 </td>
 <td>0.30, 0.50, 0.40 /week</td>
 <td>S6 aging-layer RSE table <code>k_F</code>, <code>k_Frep</code>,
@@ -869,10 +870,11 @@ so the deposited model is complete as published.</p>
 <li>
 <strong>Source of truth.</strong> The model follows the deposited
 SBML (S2). Its parameter values equal Table 2 of the paper and the S6 /
-S7 tables. Three rate constants, <code>kfra</code> (k_F),
-<code>kfra_rep</code> (k_Frep) and <code>kbag</code> (k_B), are not in
-the main text; they come from the S6 identifiability table and the SBML.
-The biomarker constants come from the SBML only.</li>
+S7 tables. Three rate constants, <code>kprod_frailty</code> (k_F),
+<code>ksuppress_frailty_repair</code> (k_Frep) and
+<code>kprod_bioagegap</code> (k_B), are not in the main text; they come
+from the S6 identifiability table and the SBML. The biomarker constants
+come from the SBML only.</li>
 <li>
 <strong>Exposure function.</strong> The main text prints
 <code>E = D / (EC50 + D)</code>, while the SBML assignment rule and S7

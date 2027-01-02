@@ -167,10 +167,11 @@ where <code>FFM</code> is the paper’s “other body weight”, total body
 weight minus fat mass);</li>
 <li>uptake from plasma into the endosome (<code>kup</code>), competitive
 binding of human and rat IgG to a constant total FcRn concentration
-(<code>rtot</code>) with explicit association (<code>kon</code>, shared)
-and dissociation (<code>koff = kd * kon</code>) rates, recycling of the
-FcRn-bound IgG to plasma (<code>krec</code>) and lysosomal degradation
-of the unbound IgG (<code>kdeg_endosome</code>);</li>
+(<code>fcrn_total</code>) with explicit association (<code>kon</code>,
+shared) and dissociation (<code>koff = kd * kon</code>) rates, recycling
+of the FcRn-bound IgG to plasma (<code>k_recycling_fcrn</code>) and
+lysosomal degradation of the unbound IgG
+(<code>kdeg_endosome</code>);</li>
 <li>SC absorption with first-order absorption (<code>ka</code>)
 competing with degradation at the injection site (<code>kdeg</code>),
 which sets the SC bioavailability;</li>
@@ -180,9 +181,10 @@ sigmoid (<code>kin_pna0</code>, <code>kin_matspan</code>,
 <code>kin_surg</code> in IV animals after the jugular-vein cannulation
 surgery;</li>
 <li>body composition as time-varying covariates: <code>ka</code> scales
-with the fat-free fraction <code>FFM / WT</code>, <code>krec</code> with
-<code>WT / (WT - FFM)</code> and <code>kdeg_endosome</code> with the fat
-fraction <code>(WT - FFM) / WT</code>.</li>
+with the fat-free fraction <code>FFM / WT</code>,
+<code>k_recycling_fcrn</code> with <code>WT / (WT - FFM)</code> and
+<code>kdeg_endosome</code> with the fat fraction
+<code>(WT - FFM) / WT</code>.</li>
 </ul>
 <div class="section level3">
 <h3 id="using-the-model">Using the model<a class="anchor" aria-label="anchor" href="#using-the-model"></a>
@@ -290,7 +292,7 @@ Modeling”</td>
 </tr>
 <tr class="even">
 <td>
-<code>lrtot</code> (Rtot)</td>
+<code>lfcrn_total</code> (Rtot)</td>
 <td>60.5 umol/L</td>
 <td>Table II</td>
 </tr>
@@ -332,7 +334,7 @@ Modeling”</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lkrec</code> (A_kret)</td>
+<code>lk_recycling_fcrn</code> (A_kret)</td>
 <td>6.81e-2 1/day</td>
 <td>Table II</td>
 </tr>
@@ -407,7 +409,8 @@ Modeling”</td>
 </tr>
 <tr class="even">
 <td>
-<code>ka</code>, <code>krec</code>, <code>kdeg_endosome</code>
+<code>ka</code>, <code>k_recycling_fcrn</code>,
+<code>kdeg_endosome</code>
 </td>
 <td>n/a</td>
 <td>Eqs. 15-17</td>
@@ -524,12 +527,12 @@ compared with it here.</p>
 <span>  <span class="va">vc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lvc"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">wt</span></span>
 <span>  <span class="va">ve</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lv_endosome"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">ffm</span></span>
 <span>  <span class="va">kdeg2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lkdeg_endosome"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="va">wt</span> <span class="op">-</span> <span class="va">ffm</span><span class="op">)</span> <span class="op">/</span> <span class="va">wt</span></span>
-<span>  <span class="va">kret</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lkrec"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">wt</span> <span class="op">/</span> <span class="op">(</span><span class="va">wt</span> <span class="op">-</span> <span class="va">ffm</span><span class="op">)</span></span>
+<span>  <span class="va">kret</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lk_recycling_fcrn"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">wt</span> <span class="op">/</span> <span class="op">(</span><span class="va">wt</span> <span class="op">-</span> <span class="va">ffm</span><span class="op">)</span></span>
 <span>  <span class="va">kon</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lkon"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="va">koff</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lkd_igg"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">kon</span></span>
 <span>  <span class="va">kup</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lkup"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span>  <span class="va">rtot</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lrtot"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span>  <span class="va">fr</span> <span class="op">&lt;-</span> <span class="va">kon</span> <span class="op">*</span> <span class="va">kin</span> <span class="op">*</span> <span class="va">rtot</span> <span class="op">/</span> <span class="op">(</span><span class="va">kdeg2</span> <span class="op">*</span> <span class="op">(</span><span class="va">koff</span> <span class="op">+</span> <span class="va">kret</span> <span class="op">+</span> <span class="va">kon</span> <span class="op">*</span> <span class="va">kin</span> <span class="op">/</span> <span class="op">(</span><span class="va">kdeg2</span> <span class="op">*</span> <span class="va">ve</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">fcrn_total</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lfcrn_total"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="va">fr</span> <span class="op">&lt;-</span> <span class="va">kon</span> <span class="op">*</span> <span class="va">kin</span> <span class="op">*</span> <span class="va">fcrn_total</span> <span class="op">/</span> <span class="op">(</span><span class="va">kdeg2</span> <span class="op">*</span> <span class="op">(</span><span class="va">koff</span> <span class="op">+</span> <span class="va">kret</span> <span class="op">+</span> <span class="va">kon</span> <span class="op">*</span> <span class="va">kin</span> <span class="op">/</span> <span class="op">(</span><span class="va">kdeg2</span> <span class="op">*</span> <span class="va">ve</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">(</span><span class="va">kin</span> <span class="op">+</span> <span class="va">kret</span> <span class="op">*</span> <span class="va">fr</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">vc</span> <span class="op">*</span> <span class="va">kup</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">mod_tv</span><span class="op">$</span><span class="va">iniDf</span><span class="op">$</span><span class="va">est</span>, <span class="va">mod_tv</span><span class="op">$</span><span class="va">iniDf</span><span class="op">$</span><span class="va">name</span><span class="op">)</span></span>
@@ -754,7 +757,7 @@ is 0.35 umol/L on day 42 after the IV dose against about 1.8 in Figure
 8a, and the pre-dose rat IgG is 9.14 umol/L against about 14 in Figure
 8c.</p>
 <p>In lean animals the fat mass is a few percent of body weight, and the
-recycling rate (<code>krec</code>, proportional to
+recycling rate (<code>k_recycling_fcrn</code>, proportional to
 <code>WT / fat mass</code>) and the lysosomal degradation rate
 (<code>kdeg_endosome</code>, proportional to <code>fat mass / WT</code>)
 both depend on it steeply. The paper computed the fat mass as the

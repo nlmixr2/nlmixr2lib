@@ -223,7 +223,7 @@ IAR)</td>
 </tr>
 <tr class="even">
 <td>Mouse QSP 28 parameters, per-experiment growth rate
-<code>r</code>
+<code>kgrow</code>
 </td>
 <td>Supplementary Table S2</td>
 </tr>
@@ -275,8 +275,8 @@ and a distant noninjected tumour (<code>tumour_volume_distant</code>).
 Virus is injected intratumorally (into <code>virus</code>, pfu) and the
 anti-PD-1 antibody intraperitoneally (into <code>mAbDep</code>, nmol;
 100 ug of a ~150 kDa antibody is 0.667 nmol). The tumour-growth rate
-constant <code>r</code> was fitted separately for each experiment, so
-each experiment is simulated with its own value.</p>
+constant <code>kgrow</code> was fitted separately for each experiment,
+so each experiment is simulated with its own value.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mab_nmol</span> <span class="op">&lt;-</span> <span class="fl">100e-6</span> <span class="op">/</span> <span class="fl">150000</span> <span class="op">*</span> <span class="fl">1e9</span> <span class="co"># 100 ug anti-PD-1 -&gt; nmol</span></span>
 <span><span class="va">r_exp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Exp1 <span class="op">=</span> <span class="fl">0.36</span>, Exp2 <span class="op">=</span> <span class="fl">0.284</span>, Exp3 <span class="op">=</span> <span class="fl">0.348</span>, Exp4 <span class="op">=</span> <span class="fl">0.394</span><span class="op">)</span></span>
@@ -312,7 +312,7 @@ each experiment is simulated with its own value.</p>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">mdays</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="va">ev</span>, time <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">mdays</span><span class="op">[</span><span class="va">d</span><span class="op">$</span><span class="va">mdays</span> <span class="op">&lt;=</span> <span class="va">tmax</span><span class="op">]</span>, amt <span class="op">=</span> <span class="va">mab_nmol</span>, cmt <span class="op">=</span> <span class="st">"mAbDep"</span><span class="op">)</span></span>
 <span>  <span class="op">}</span></span>
-<span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_mouse</span>, <span class="va">ev</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>r <span class="op">=</span> <span class="va">r_exp</span><span class="op">[[</span><span class="va">d</span><span class="op">$</span><span class="va">exp</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_mouse</span>, <span class="va">ev</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kgrow <span class="op">=</span> <span class="va">r_exp</span><span class="op">[[</span><span class="va">d</span><span class="op">$</span><span class="va">exp</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>                       method <span class="op">=</span> <span class="st">"liblsoda"</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>exp <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">exp</span>, arm <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">arm</span>, time <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">time</span>,</span>
 <span>             injected <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">tumour_volume</span>, distant <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">tumour_volume_distant</span><span class="op">)</span></span>
@@ -470,7 +470,7 @@ measured range:</p>
 </tbody>
 </table>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">v14</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">e</span>, <span class="va">a</span>, <span class="va">site</span> <span class="op">=</span> <span class="st">"injected"</span><span class="op">)</span> <span class="va">d14</span><span class="op">[[</span><span class="va">site</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="va">d14</span><span class="op">$</span><span class="va">exp</span> <span class="op">==</span> <span class="va">e</span> <span class="op">&amp;</span> <span class="va">d14</span><span class="op">$</span><span class="va">arm</span> <span class="op">==</span> <span class="va">a</span><span class="op">]</span></span>
+<code class="sourceCode R"><span><span class="va">v14</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">kkill_dteff</span>, <span class="va">a</span>, <span class="va">site</span> <span class="op">=</span> <span class="st">"injected"</span><span class="op">)</span> <span class="va">d14</span><span class="op">[[</span><span class="va">site</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="va">d14</span><span class="op">$</span><span class="va">exp</span> <span class="op">==</span> <span class="va">kkill_dteff</span> <span class="op">&amp;</span> <span class="va">d14</span><span class="op">$</span><span class="va">arm</span> <span class="op">==</span> <span class="va">a</span><span class="op">]</span></span>
 <span></span>
 <span><span class="co"># Exp1: tumour-growth inhibition is ordered by virus dose.</span></span>
 <span><span class="va">exp1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"vehicle"</span>, <span class="st">"2e4"</span>, <span class="st">"2e5"</span>, <span class="st">"2e6"</span>, <span class="st">"2e7"</span><span class="op">)</span>,</span>
@@ -1109,10 +1109,10 @@ cell (<code>1e-6</code> mm^3) the packaged model freezes the two
 injected-tumour volumes and floors the ratio denominators at one cell.
 This changes nothing while the tumour is larger than one cell.</li>
 <li>
-<strong>Mouse QSP growth rate.</strong> <code>r</code> was fitted
-per experiment (0.36, 0.284, 0.348 and 0.394 1/day for Exp1-Exp4). The
-model default is the Exp1 value; this vignette overrides <code>r</code>
-for each experiment.</li>
+<strong>Mouse QSP growth rate.</strong> <code>kgrow</code> was
+fitted per experiment (0.36, 0.284, 0.348 and 0.394 1/day for
+Exp1-Exp4). The model default is the Exp1 value; this vignette overrides
+<code>kgrow</code> for each experiment.</li>
 <li>
 <strong>Mouse QSP control virus.</strong> The unmodified control
 virus (Exp1) has no IL-7 or IL-12 genes, but the model ties IL-7 and

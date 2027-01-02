@@ -402,16 +402,16 @@ not available, so no demographic covariate was tested.</p>
 <code class="sourceCode R"><span><span class="va">ini</span> <span class="op">&lt;-</span> <span class="va">ui</span><span class="op">$</span><span class="va">iniDf</span></span>
 <span><span class="va">theta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">ini</span><span class="op">$</span><span class="va">est</span>, <span class="va">ini</span><span class="op">$</span><span class="va">name</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lt0"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">5.76e3</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"ldelta"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">0.994</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"ldelta_t50"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">32.6</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span>,</span>
-<span>  <span class="va">theta</span><span class="op">[[</span><span class="st">"delta_time_max"</span><span class="op">]</span><span class="op">]</span> <span class="op">==</span> <span class="fl">175</span>,</span>
-<span>  <span class="va">theta</span><span class="op">[[</span><span class="st">"delta_time_hill"</span><span class="op">]</span><span class="op">]</span> <span class="op">==</span> <span class="fl">8.18</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"ltarget0"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">5.76e3</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkdeath_infected"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">0.994</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkdeath_infected_t50"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">32.6</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span>,</span>
+<span>  <span class="va">theta</span><span class="op">[[</span><span class="st">"kdeath_infected_time_max"</span><span class="op">]</span><span class="op">]</span> <span class="op">==</span> <span class="fl">175</span>,</span>
+<span>  <span class="va">theta</span><span class="op">[[</span><span class="st">"kdeath_infected_time_hill"</span><span class="op">]</span><span class="op">]</span> <span class="op">==</span> <span class="fl">8.18</span>,</span>
 <span>  <span class="co"># Table 1 reports omegas as SDs; the model stores variances.</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">ini</span><span class="op">$</span><span class="va">est</span><span class="op">[</span><span class="va">ini</span><span class="op">$</span><span class="va">name</span> <span class="op">==</span> <span class="st">"etaldelta"</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">0.414</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">ini</span><span class="op">$</span><span class="va">est</span><span class="op">[</span><span class="va">ini</span><span class="op">$</span><span class="va">name</span> <span class="op">==</span> <span class="st">"etalrho"</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1.72</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">ini</span><span class="op">$</span><span class="va">est</span><span class="op">[</span><span class="va">ini</span><span class="op">$</span><span class="va">name</span> <span class="op">==</span> <span class="st">"etalkdeath_infected"</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">0.414</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">ini</span><span class="op">$</span><span class="va">est</span><span class="op">[</span><span class="va">ini</span><span class="op">$</span><span class="va">name</span> <span class="op">==</span> <span class="st">"etalk_production_virus"</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1.72</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">ini</span><span class="op">$</span><span class="va">est</span><span class="op">[</span><span class="va">ini</span><span class="op">$</span><span class="va">name</span> <span class="op">==</span> <span class="st">"etalkel_virus"</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1.23</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">ini</span><span class="op">$</span><span class="va">est</span><span class="op">[</span><span class="va">ini</span><span class="op">$</span><span class="va">name</span> <span class="op">==</span> <span class="st">"etaldelta_t50"</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">0.686</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">ini</span><span class="op">$</span><span class="va">est</span><span class="op">[</span><span class="va">ini</span><span class="op">$</span><span class="va">name</span> <span class="op">==</span> <span class="st">"etalkdeath_infected_t50"</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">0.686</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -439,9 +439,9 @@ not available, so no demographic covariate was tested.</p>
 <span>  <span class="va">out</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">bind_rows</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">typ</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">log10_viral_load</span>, colour <span class="op">=</span> <span class="va">severity</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
@@ -457,10 +457,10 @@ not available, so no demographic covariate was tested.</p>
 <p><img src="Cao_2021_covid19_ivdm_files/figure-html/typical-1.png" class="r-plt" alt="" width="672"></p>
 <p>The first phase of decline is set by the infected-cell death rate:
 once target cells are exhausted and viral clearance (<code>c</code> =
-25.4/day) is much faster than <code>delta</code>, log viral load falls
-with slope <code>-delta</code> until the immune effect switches on. The
-paper interprets <code>delta</code> = 0.994/day as an infected-cell
-half-life of about 0.7 day.</p>
+25.4/day) is much faster than <code>kdeath_infected</code>, log viral
+load falls with slope <code>-delta</code> until the immune effect
+switches on. The paper interprets <code>kdeath_infected</code> =
+0.994/day as an infected-cell half-life of about 0.7 day.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">typ_slope</span> <span class="op">&lt;-</span> <span class="va">typ</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">3</span>, <span class="va">time</span> <span class="op">&lt;=</span> <span class="fl">8</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -556,14 +556,14 @@ simulations below reproduce.</p>
 </h2>
 <p>Cao 2021 simulated 1000 virtual subjects per severity, generating the
 moderate and severe populations from the mild one by applying the
-severity effects on <code>delta</code> (SI Methods). Here 200 subjects
-are drawn once with base R’s random-number generator and reused across
-all three severities and all treatment scenarios, which gives the same
-common-random-number design.</p>
+severity effects on <code>kdeath_infected</code> (SI Methods). Here 200
+subjects are drawn once with base R’s random-number generator and reused
+across all three severities and all treatment scenarios, which gives the
+same common-random-number design.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">n_sub</span> <span class="op">&lt;-</span> <span class="fl">200</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">20210614</span><span class="op">)</span></span>
-<span><span class="va">omega_sd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>etaldelta <span class="op">=</span> <span class="fl">0.414</span>, etalrho <span class="op">=</span> <span class="fl">1.72</span>, etalkel_virus <span class="op">=</span> <span class="fl">1.23</span>, etaldelta_t50 <span class="op">=</span> <span class="fl">0.686</span><span class="op">)</span></span>
+<span><span class="va">omega_sd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>etalkdeath_infected <span class="op">=</span> <span class="fl">0.414</span>, etalk_production_virus <span class="op">=</span> <span class="fl">1.72</span>, etalkel_virus <span class="op">=</span> <span class="fl">1.23</span>, etalkdeath_infected_t50 <span class="op">=</span> <span class="fl">0.686</span><span class="op">)</span></span>
 <span><span class="va">etas</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">omega_sd</span>, <span class="kw">function</span><span class="op">(</span><span class="va">s</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n_sub</span>, <span class="fl">0</span>, <span class="va">s</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">etas</span><span class="op">$</span><span class="va">id</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n_sub</span><span class="op">)</span></span>
 <span><span class="va">t_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">80</span>, by <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span></span>
@@ -600,9 +600,9 @@ common-random-number design.</p>
 <span>    <span class="fu">mutate</span><span class="op">(</span>severity <span class="op">=</span> <span class="va">sev_cov</span><span class="op">$</span><span class="va">severity</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">bind_rows</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span></code></pre></div>
 <p>Table S4 lists the means of the simulated peak viral load, peak time,
 +VL duration and viral-load AUC.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
@@ -796,114 +796,114 @@ time-varying <code>imax_rho</code> column in the event table.</p>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">bind_rows</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>severity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">severity</span>, levels <span class="op">=</span> <span class="va">sev_levels</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalrho', 'etalkel_virus', 'etaldelta_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalkdeath_infected_t50'</span></span>
 <span></span>
 <span><span class="va">base_mean</span> <span class="op">&lt;-</span> <span class="va">base</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">severity</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1176,7 +1176,7 @@ below.</p>
 <td align="right">0.95</td>
 <td align="right">15</td>
 <td align="right">1.10</td>
-<td align="right">0.76</td>
+<td align="right">0.75</td>
 </tr>
 <tr class="odd">
 <td align="left">Severe</td>
@@ -1255,8 +1255,8 @@ positive viral load and stays defined when solver round-off makes
 <code>virus</code> a tiny negative number.</li>
 <li>
 <strong>Imax units.</strong> Table 1 prints Imax as “175 day-1”, but
-in Equation 1 it multiplies <code>delta</code> and the SI calls it a
-“175-fold” increase, so it is carried as unitless.</li>
+in Equation 1 it multiplies <code>kdeath_infected</code> and the SI
+calls it a “175-fold” increase, so it is carried as unitless.</li>
 <li>
 <strong>Severity coding.</strong> Moderate and severe are two
 mutually exclusive binary columns (<code>DIS_COVID19_MOD</code>,
@@ -1267,14 +1267,15 @@ for a mild case.</li>
 infection, as in the fitted data; the immune effect is a function of
 absolute time, so simulations must start at symptom onset.</li>
 <li>
-<strong>Parameter names.</strong> The infectivity <code>beta</code>,
-production <code>p</code> (<code>lrho</code>), clearance <code>c</code>
-and initial target cells <code>lambda</code> (<code>lT0</code>) use the
-names of the package’s other SARS-CoV-2 viral-dynamics models. The
-immune multiplier’s maximum, half-time and Hill exponent are
-<code>delta_time_max</code>, <code>ldelta_t50</code> and
-<code>delta_time_hill</code>, following the package’s names for a
-sigmoidal-in-time change of a parameter.</li>
+<strong>Parameter names.</strong> The infectivity
+<code>kinfect</code>, production <code>p</code>
+(<code>lk_production_virus</code>), clearance <code>c</code> and initial
+target cells <code>lambda</code> (<code>lT0</code>) use the names of the
+package’s other SARS-CoV-2 viral-dynamics models. The immune
+multiplier’s maximum, half-time and Hill exponent are
+<code>kdeath_infected_time_max</code>, <code>lkdeath_infected_t50</code>
+and <code>kdeath_infected_time_hill</code>, following the package’s
+names for a sigmoidal-in-time change of a parameter.</li>
 <li>
 <strong>Below-LLOQ data.</strong> The fit used Monolix’s handling of
 censored observations; this affects estimation only, not

@@ -252,7 +252,7 @@ The table below collects them for review.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lc50</code> (effect-site EC50)</td>
+<code>lec50</code> (effect-site EC50)</td>
 <td>
 <code>log(0.233)</code> ug/L</td>
 <td>Table 4A: C50 = 0.233 ug/L (PPV 1.628)</td>
@@ -459,7 +459,7 @@ concentration.</p>
 <span>  keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"WT"</span>, <span class="st">"treatment"</span><span class="op">)</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etale0', 'etalemax', 'etalc50', 'etalt12keo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etale0', 'etalemax', 'etalec50', 'etalt12keo'</span></span>
 <span><span class="va">sim_typical_cc</span>      <span class="op">&lt;-</span> <span class="va">sim_typical</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">CMT</span> <span class="op">==</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="va">sim_typical_vasocon</span> <span class="op">&lt;-</span> <span class="va">sim_typical</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">CMT</span> <span class="op">==</span> <span class="fl">6</span><span class="op">)</span></span>
 <span></span>

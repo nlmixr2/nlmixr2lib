@@ -236,7 +236,7 @@ place.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>nIns</code>, <code>nEx</code>
+<code>hill_insertion</code>, <code>hill_exit</code>
 </td>
 <td>1.32, 1.32</td>
 <td>Table S1; fit of state 2-3 model to ref 5</td>
@@ -273,7 +273,7 @@ place.</p>
 </tr>
 <tr class="even">
 <td>
-<code>ffree</code>, <code>fprot</code>, <code>fcell</code>
+<code>fu_blood</code>, <code>fprot</code>, <code>fcell</code>
 </td>
 <td>0.5766, 0.3144, 0.1089</td>
 <td>Table S1 / Table S2 (measured)</td>
@@ -287,16 +287,18 @@ place.</p>
 </tr>
 <tr class="even">
 <td>
-<code>kEBF</code>, <code>kEBP</code>,
-<code>kel_phlip_bound</code>
+<code>kel_phlip_unbound</code>,
+<code>kel_phlip_protein_bound</code>, <code>kel_phlip_bound</code>
 </td>
 <td>0.2086, 0.0945, 0.006 1/h</td>
 <td>Table S1; refs 7, 12, 15</td>
 </tr>
 <tr class="odd">
 <td>
-<code>kFBN</code>, <code>kFNB</code>,
-<code>k_phlip_bound_blood_normal</code>, <code>kPNB</code>
+<code>k_phlip_blood_normal_unbound</code>,
+<code>k_phlip_normal_blood_unbound</code>,
+<code>k_phlip_blood_normal_bound</code>,
+<code>k_phlip_normal_blood_bound</code>
 </td>
 <td>1.777, 0.2221, 0.5575, 0.8331 1/h</td>
 <td>Table S1; refs 7, 12</td>
@@ -354,7 +356,7 @@ free-plasma state, observed over 48 h.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Svoronos_2021_pHLIP_qsp"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">events</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span>amt <span class="op">=</span> <span class="fl">3</span>, cmt <span class="op">=</span> <span class="st">"free_plasma"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span><span class="va">events</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span>amt <span class="op">=</span> <span class="fl">3</span>, cmt <span class="op">=</span> <span class="st">"plasma_unbound"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">48</span>, by <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">events</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
@@ -372,9 +374,9 @@ protein-bound from blood, cell-bound from tissue). Total amount starts
 at exactly the 3 nmol dose and is monotonically non-increasing.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">total_nmol</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">sim</span>,</span>
-<span>  <span class="va">free_plasma</span> <span class="op">+</span> <span class="va">prot_plasma</span> <span class="op">+</span> <span class="va">state2_rbc</span> <span class="op">+</span> <span class="va">state3_rbc</span> <span class="op">+</span></span>
-<span>    <span class="va">free_tumor_if</span> <span class="op">+</span> <span class="va">prot_tumor_if</span> <span class="op">+</span> <span class="va">state2_tumor_cell</span> <span class="op">+</span> <span class="va">state3_tumor_cell</span> <span class="op">+</span></span>
-<span>    <span class="va">free_normal_if</span> <span class="op">+</span> <span class="va">prot_normal_if</span> <span class="op">+</span> <span class="va">state2_normal_cell</span> <span class="op">+</span> <span class="va">state3_normal_cell</span></span>
+<span>  <span class="va">plasma_unbound</span> <span class="op">+</span> <span class="va">prot_plasma</span> <span class="op">+</span> <span class="va">state2_rbc</span> <span class="op">+</span> <span class="va">state3_rbc</span> <span class="op">+</span></span>
+<span>    <span class="va">tumor_if_unbound</span> <span class="op">+</span> <span class="va">prot_tumor_if</span> <span class="op">+</span> <span class="va">state2_tumor_cell</span> <span class="op">+</span> <span class="va">state3_tumor_cell</span> <span class="op">+</span></span>
+<span>    <span class="va">normal_if_unbound</span> <span class="op">+</span> <span class="va">prot_normal_if</span> <span class="op">+</span> <span class="va">state2_normal_cell</span> <span class="op">+</span> <span class="va">state3_normal_cell</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">total_nmol</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="fl">3</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span>,</span>
@@ -444,9 +446,9 @@ that makes pHLIP a delivery vehicle.</p>
 <code class="sourceCode R"><span><span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span></span>
 <span>    <span class="va">time</span>,</span>
-<span>    `Tumor cell-bound` <span class="op">=</span> <span class="va">Ctumor_cellbound</span>,</span>
+<span>    `Tumor cell-bound` <span class="op">=</span> <span class="va">Ctumor_cell_bound</span>,</span>
 <span>    `Tumor state 3` <span class="op">=</span> <span class="va">Ctumor_state3</span>,</span>
-<span>    `Normal cell-bound` <span class="op">=</span> <span class="va">Cnormal_cellbound</span>,</span>
+<span>    `Normal cell-bound` <span class="op">=</span> <span class="va">Cnormal_cell_bound</span>,</span>
 <span>    `Normal state 3` <span class="op">=</span> <span class="va">Cnormal_state3</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="op">-</span><span class="va">time</span>, names_to <span class="op">=</span> <span class="st">"fraction"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>

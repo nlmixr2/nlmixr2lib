@@ -353,13 +353,13 @@ source. They are collected here.</p>
 <td>Main text Results; Table S17</td>
 </tr>
 <tr class="even">
-<td>Rate <code>lbase</code>
+<td>Rate <code>lrbase</code>
 </td>
 <td>log(2.01)</td>
 <td>Table S18 ‘Intercept’</td>
 </tr>
 <tr class="odd">
-<td>Rate <code>cov_haerate_bl_base</code>
+<td>Rate <code>cov_haerate_bl_rbase</code>
 </td>
 <td>0.697</td>
 <td>Table S18 ‘Effect HAE Frequency at Baseline on Intercept’</td>
@@ -389,7 +389,7 @@ source. They are collected here.</p>
 <td>Table S18 ‘Delay (month-1)’</td>
 </tr>
 <tr class="even">
-<td>Rate <code>etalbase</code>, <code>etaemax</code>
+<td>Rate <code>etalrbase</code>, <code>etaemax</code>
 </td>
 <td>0.3057, 1.704</td>
 <td>Table S18 IIV 59.8%, 212.0% as log(1 + CV^2)</td>
@@ -881,7 +881,7 @@ mean Cave,ss from Table 1:</p>
 <span>  <span class="fu">select</span><span class="op">(</span><span class="va">treatment</span>, month <span class="op">=</span> <span class="va">time</span>, <span class="va">attack_rate</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>published <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.583</span>, <span class="fl">0.105</span>, <span class="fl">0.473</span>, <span class="fl">0.0673</span>, <span class="fl">0.411</span>, <span class="fl">0.0499</span><span class="op">)</span>,</span>
 <span>         pct_diff <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">attack_rate</span> <span class="op">/</span> <span class="va">published</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbase', 'etaemax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaemax'</span></span>
 <span><span class="co"># Simulated columns used below are finite.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">rate_out</span><span class="op">$</span><span class="va">attack_rate</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">rate_out</span>, digits <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
@@ -984,7 +984,7 @@ is <code>CAV = 0</code>.</p>
 <span>  <span class="fu">mutate</span><span class="op">(</span>id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">treatment</span>, <span class="va">exposure</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, time <span class="op">=</span> <span class="va">month</span>, HAERATE_BL <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">arrange</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span><span class="op">)</span></span>
 <span><span class="va">rate_tv_out</span> <span class="op">&lt;-</span> <span class="fu">rxSolve</span><span class="op">(</span><span class="va">tv_rate</span>, <span class="va">rate_tv</span>, keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"treatment"</span>, <span class="st">"exposure"</span><span class="op">)</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbase', 'etaemax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaemax'</span></span>
 <span><span class="co"># Simulated columns used below are finite.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">rate_tv_out</span><span class="op">$</span><span class="va">attack_rate</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">rate_tv_out</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">attack_rate</span>, colour <span class="op">=</span> <span class="va">treatment</span>, linetype <span class="op">=</span> <span class="va">exposure</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>

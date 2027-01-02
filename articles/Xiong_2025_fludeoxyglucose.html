@@ -367,8 +367,8 @@ convolution)</td>
 </tr>
 <tr class="even">
 <td>
-<code>fha_norm</code> / <code>fq_hepatic_artery_hcc</code>
-(<code>fa</code>)</td>
+<code>f_hepatic_artery_norm</code> /
+<code>f_hepatic_artery_hcc</code> (<code>fa</code>)</td>
 <td>0.293 (29.3%) / 0.824 (82.4%)</td>
 <td>fraction</td>
 <td>Table 1, DPMO-BO</td>
@@ -469,7 +469,7 @@ liver tissue (1/min)</td>
 k4, normal liver tissue (1/min)</td>
 </tr>
 <tr class="odd">
-<td align="left">fha_norm</td>
+<td align="left">f_hepatic_artery_norm</td>
 <td align="right">0.293</td>
 <td align="left">TRUE</td>
 <td align="left">Hepatic arterial blood-flow fraction fa, normal liver
@@ -511,7 +511,7 @@ lesion (1/min)</td>
 k4, HCC lesion (1/min)</td>
 </tr>
 <tr class="odd">
-<td align="left">fq_hepatic_artery_hcc</td>
+<td align="left">f_hepatic_artery_hcc</td>
 <td align="right">0.824</td>
 <td align="left">TRUE</td>
 <td align="left">Hepatic arterial blood-flow fraction fa, HCC lesion
@@ -683,13 +683,13 @@ precision, and compute the analytical eigenvalues <code>alpha1</code>,
 <span>  keff_liver_norm <span class="op">=</span> <span class="fl">1.103</span>,</span>
 <span>  kphos_liver_norm <span class="op">=</span> <span class="fl">0.005</span>,</span>
 <span>  kdephos_liver_norm <span class="op">=</span> <span class="fl">0.168</span>,</span>
-<span>  fha_norm <span class="op">=</span> <span class="fl">0.293</span>,</span>
+<span>  f_hepatic_artery_norm <span class="op">=</span> <span class="fl">0.293</span>,</span>
 <span>  fvasc_liver_norm <span class="op">=</span> <span class="fl">0.024</span>,</span>
 <span>  kup_liver_hcc <span class="op">=</span> <span class="fl">1.307</span>,</span>
 <span>  keff_liver_hcc <span class="op">=</span> <span class="fl">1.535</span>,</span>
 <span>  kphos_liver_hcc <span class="op">=</span> <span class="fl">0.04</span>,</span>
 <span>  kdephos_liver_hcc <span class="op">=</span> <span class="fl">0.11</span>,</span>
-<span>  fq_hepatic_artery_hcc <span class="op">=</span> <span class="fl">0.824</span>,</span>
+<span>  f_hepatic_artery_hcc <span class="op">=</span> <span class="fl">0.824</span>,</span>
 <span>  fvasc_liver_hcc <span class="op">=</span> <span class="fl">0.062</span>,</span>
 <span>  addSd <span class="op">=</span> <span class="fl">0</span></span>
 <span><span class="op">)</span></span>
@@ -952,7 +952,7 @@ kinetics.</caption>
 </tbody>
 </table>
 <p>The ODE integration reproduces the closed-form convolution Eq. 4 to
-within 1.59e-08 kBq/mL across the entire 60-minute horizon.</p>
+within 9.37e-09 kBq/mL across the entire 60-minute horizon.</p>
 </div>
 <div class="section level3">
 <h3 id="steady-state-balance-perturbation-recovery-and-scale-linearity">Steady-state balance, perturbation recovery, and scale
@@ -1057,7 +1057,7 @@ confirms invariance between <code>kBq/mL</code> and
 <p>All deterministic verification gates pass: steady-state hold error is
 2.22e-16 kBq/mL, convergence from 0 and 2x baseline reaches exact
 equilibrium within <code>1e-6</code>, and linear scaling holds to
-2.38e-08 kBq/mL.</p>
+1.58e-08 kBq/mL.</p>
 </div>
 </div>
 <div class="section level2">

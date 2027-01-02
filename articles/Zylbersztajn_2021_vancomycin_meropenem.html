@@ -500,15 +500,15 @@ Kpc)</td>
 </tr>
 <tr class="even">
 <td><code>addSd</code></td>
-<td>3 x 2 = 6 mg/L</td>
-<td>1 x 0.2 = 0.2 mg/L</td>
-<td>Tables 4, 3: G x C0</td>
+<td>C0 = 2 mg/L</td>
+<td>C0 = 0.2 mg/L</td>
+<td>Tables 4, 3: assay polynomial C0, gamma = 1</td>
 </tr>
 <tr class="odd">
 <td><code>propSd</code></td>
-<td>3 x 1 = 3</td>
-<td>1 x 0.1 = 0.1</td>
-<td>Tables 4, 3: G x C1</td>
+<td>C1 = 1</td>
+<td>C1 = 0.1</td>
+<td>Tables 4, 3: assay polynomial C1, gamma = 1</td>
 </tr>
 </tbody>
 </table>
@@ -909,13 +909,21 @@ exponent lost in typesetting, (0.34/crea)^0.56, the creatinine effect
 would be weaker and the predicted AUC24 at median creatinine would be
 about 693 rather than 573 mg.h/L.</li>
 <li>
-<strong>Residual error as printed.</strong> Pmetrics gives SD = G x
-(C0 + C1 x Y), combined linearly (<code>combined1()</code>). The
-vancomycin values (G = 3, C0 = 2, C1 = 1) give an additive 6 mg/L plus a
-300% proportional error, which is implausibly wide for a validated
-immunoassay; it is shipped as printed. The Pmetrics polynomial is in the
-observed concentration Y, whereas nlmixr2 evaluates it at the
-prediction.</li>
+<strong>Residual error: final gamma unreported.</strong> Pmetrics
+weights each observation by gamma x (C0 + C1 x Y), the two terms
+combined linearly (<code>combined1()</code>). Tables 3 and 4 are the
+Pmetrics model files, and their error lines <code>G=1</code> (meropenem)
+and <code>G=3</code> (vancomycin) carry no trailing <code>!</code>. In a
+Pmetrics model file that makes them the starting values of an estimated
+gamma, not results: the Pmetrics user manual gives 1 and 3 as its
+suggested starting values for high- and medium-quality data. The
+converged gamma is not reported anywhere in the paper, so both models
+use the published assay polynomials unscaled (gamma = 1): additive 2
+mg/L plus 100% proportional for vancomycin, and additive 0.2 mg/L plus
+10% for meropenem. If a fit converged above 1, these values understate
+its residual error. The vancomycin C1 of 1 (a 100% CV) is itself wide
+for a validated immunoassay. The Pmetrics polynomial is in the observed
+concentration Y, whereas nlmixr2 evaluates it at the prediction.</li>
 <li>
 <strong>Non-parametric to parametric.</strong> NPAG estimates a
 discrete joint density. It is represented by independent log-normal

@@ -333,12 +333,12 @@ AVI)</td>
 <td>Table 6 (<code>A</code>, <code>B</code>)</td>
 </tr>
 <tr class="odd">
-<td><code>lalpha</code></td>
+<td><code>lslope_ec50_a_avibactam</code></td>
 <td>2.38 L/mg</td>
 <td>Table 6</td>
 </tr>
 <tr class="even">
-<td><code>lbeta</code></td>
+<td><code>lslope_ec50_b_avibactam</code></td>
 <td>9.67e-2 L/mg</td>
 <td>Table 6; <strong>sign erratum</strong>, see below</td>
 </tr>
@@ -355,12 +355,12 @@ AVI)</td>
 </td>
 </tr>
 <tr class="odd">
-<td><code>ldelta2</code></td>
+<td><code>lk_kill_delay</code></td>
 <td>0.213 1/h</td>
 <td>Table 6</td>
 </tr>
 <tr class="even">
-<td><code>lkconv</code></td>
+<td><code>lk_active_resting</code></td>
 <td>5.0e-3 1/h (fixed)</td>
 <td>Table 6 (<code>k1-2</code>); <strong>sign erratum</strong>
 </td>
@@ -456,7 +456,7 @@ packaged model is not modified.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">ungroup</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span></span>
 <span>    Condition <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CAZ 2 + AVI 4 mg/L"</span>, <span class="st">"CAZ 4 + AVI 4 mg/L"</span>, <span class="st">"CAZ 8 + AVI 4 mg/L"</span><span class="op">)</span>,</span>
-<span>    Simulated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">bactTotal</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>    Simulated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">bact_total</span>, <span class="fl">2</span><span class="op">)</span>,</span>
 <span>    `Published (Table 1)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">9.23</span>, <span class="fl">8.78</span>, <span class="fl">6.57</span><span class="op">)</span>,</span>
 <span>    `Observed (Sy 2018)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">9.1</span>, <span class="fl">8.0</span>, <span class="fl">4.7</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -524,9 +524,9 @@ and the exclusion of the Eq 9 degradation term from the static arm.</p>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Drug-free control: t=0 %.2f, t=24 %.2f, t=168 %.2f log10 CFU/mL (Nmax = 9.89)\n"</span>,</span>
-<span>  <span class="va">gc_sim</span><span class="op">$</span><span class="va">bactTotal</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
-<span>  <span class="va">gc_sim</span><span class="op">$</span><span class="va">bactTotal</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">gc_sim</span><span class="op">$</span><span class="va">time</span> <span class="op">-</span> <span class="fl">24</span><span class="op">)</span><span class="op">)</span><span class="op">]</span>,</span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/nth.html" class="external-link">last</a></span><span class="op">(</span><span class="va">gc_sim</span><span class="op">$</span><span class="va">bactTotal</span><span class="op">)</span></span>
+<span>  <span class="va">gc_sim</span><span class="op">$</span><span class="va">bact_total</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
+<span>  <span class="va">gc_sim</span><span class="op">$</span><span class="va">bact_total</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">gc_sim</span><span class="op">$</span><span class="va">time</span> <span class="op">-</span> <span class="fl">24</span><span class="op">)</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/nth.html" class="external-link">last</a></span><span class="op">(</span><span class="va">gc_sim</span><span class="op">$</span><span class="va">bact_total</span><span class="op">)</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Drug-free control: t=0 6.00, t=24 9.75, t=168 9.75 log10 CFU/mL (Nmax = 9.89)</span></span></code></pre></div>
 </div>
@@ -964,7 +964,7 @@ and recombined.</p>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="co"># rxSolve returns every model variable; keep only what the figures, the</span></span>
 <span>    <span class="co"># Table 3 replication and the NCA need, so peak memory stays modest.</span></span>
-<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">Cc_caz</span>, <span class="va">Cc_avi</span>, <span class="va">bactTotal</span>,</span>
+<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">Cc_caz</span>, <span class="va">Cc_avi</span>, <span class="va">bact_total</span>,</span>
 <span>                  <span class="va">arm</span>, <span class="va">source</span>, <span class="va">pop</span>, <span class="va">crcl_stratum</span>, <span class="va">tau</span>, <span class="va">WT</span>, <span class="va">CRCL</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
@@ -978,7 +978,7 @@ and recombined.</p>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/n_distinct.html" class="external-link">n_distinct</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">id</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">regimens</span><span class="op">)</span> <span class="op">*</span> <span class="va">N_PER_ARM</span>,</span>
-<span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cc_caz</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">bactTotal</span><span class="op">)</span></span>
+<span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cc_caz</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">bact_total</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -991,8 +991,8 @@ interval<a class="anchor" aria-label="anchor" href="#figures-1-and-3---severe-re
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fig_data</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">crcl_stratum</span> <span class="op">==</span> <span class="fl">10</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">pop</span>, <span class="va">source</span>, <span class="va">tau</span>, <span class="va">Cc_caz</span>, <span class="va">Cc_avi</span>, <span class="va">bactTotal</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc_caz</span>, <span class="va">Cc_avi</span>, <span class="va">bactTotal</span><span class="op">)</span>,</span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">pop</span>, <span class="va">source</span>, <span class="va">tau</span>, <span class="va">Cc_caz</span>, <span class="va">Cc_avi</span>, <span class="va">bact_total</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc_caz</span>, <span class="va">Cc_avi</span>, <span class="va">bact_total</span><span class="op">)</span>,</span>
 <span>                      names_to <span class="op">=</span> <span class="st">"panel"</span>, values_to <span class="op">=</span> <span class="st">"value"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">pop</span>, <span class="va">source</span>, <span class="va">tau</span>, <span class="va">panel</span>, <span class="va">time</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
@@ -1001,7 +1001,7 @@ interval<a class="anchor" aria-label="anchor" href="#figures-1-and-3---severe-re
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
-<span>    panel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">panel</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cc_caz"</span>, <span class="st">"Cc_avi"</span>, <span class="st">"bactTotal"</span><span class="op">)</span>,</span>
+<span>    panel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">panel</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cc_caz"</span>, <span class="st">"Cc_avi"</span>, <span class="st">"bact_total"</span><span class="op">)</span>,</span>
 <span>                   <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Ceftazidime (mg/L)"</span>, <span class="st">"Avibactam (mg/L)"</span>,</span>
 <span>                     <span class="st">"Bacterial density (log10 CFU/mL)"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    regimen <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%s (q%gh)"</span>, <span class="va">source</span>, <span class="va">tau</span><span class="op">)</span></span>
@@ -1014,7 +1014,7 @@ interval<a class="anchor" aria-label="anchor" href="#figures-1-and-3---severe-re
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">fig_data</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">mean</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">lo</span>, ymax <span class="op">=</span> <span class="va">hi</span><span class="op">)</span>, fill <span class="op">=</span> <span class="st">"darkgreen"</span>, alpha <span class="op">=</span> <span class="fl">0.20</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">lo</span>, ymax <span class="op">=</span> <span class="va">hi</span><span class="op">)</span>, fill <span class="op">=</span> <span class="st">"darkgreen"</span>, slope_ec50_a_avibactam <span class="op">=</span> <span class="fl">0.20</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"red"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_hline</span><span class="op">(</span>data <span class="op">=</span> <span class="va">mic_lines</span>, <span class="fu">aes</span><span class="op">(</span>yintercept <span class="op">=</span> <span class="va">mic</span><span class="op">)</span>,</span>
 <span>             colour <span class="op">=</span> <span class="st">"blue"</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1027,7 +1027,10 @@ interval<a class="anchor" aria-label="anchor" href="#figures-1-and-3---severe-re
 <span>                    <span class="st">"Blue dashed: MIC (4 mg/L CAZ, 1 mg/L AVI)."</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">theme_bw</span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">9</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme</span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu">theme</span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning in geom_ribbon(aes(ymin = lo, ymax = hi), fill = "darkgreen",</span></span>
+<span><span class="co">#&gt; slope_ec50_a_avibactam = 0.2): Ignoring unknown parameters:</span></span>
+<span><span class="co">#&gt; `slope_ec50_a_avibactam`</span></span></code></pre></div>
 <p><img src="Zazo_2024_ceftazidime_avibactam_files/figure-html/figures-1-3-1.png" class="r-plt" alt="" width="720"></p>
 <p>As in the paper, the SmPC q24h regimen lets the bacterial density
 oscillate and regrow between doses in both populations, while halving
@@ -1051,7 +1054,7 @@ the dosing interval to q12h holds it near the limit of detection.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">regimen</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/reframe.html" class="external-link">reframe</a></span><span class="op">(</span></span>
 <span>    density <span class="op">=</span> <span class="va">grid_d</span>,</span>
-<span>    prob <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">grid_d</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">bactTotal</span> <span class="op">&gt;</span> <span class="va">d</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span>    prob <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">grid_d</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">bact_total</span> <span class="op">&gt;</span> <span class="va">d</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">fig5_curves</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">density</span>, <span class="va">prob</span>, colour <span class="op">=</span> <span class="va">regimen</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1079,7 +1082,7 @@ footnote.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
 <span>    t_gt_mic <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">Cc_caz</span> <span class="op">&gt;</span> <span class="fl">4</span><span class="op">)</span>,</span>
 <span>    cmin_mic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">Cc_caz</span><span class="op">[</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">time</span><span class="op">)</span> <span class="op">-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/nth.html" class="external-link">first</a></span><span class="op">(</span><span class="va">tau</span><span class="op">)</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fl">4</span>,</span>
-<span>    dens_chg <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/nth.html" class="external-link">last</a></span><span class="op">(</span><span class="va">bactTotal</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">time</span><span class="op">)</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">6</span><span class="op">)</span> <span class="op">/</span> <span class="fl">6</span>,</span>
+<span>    dens_chg <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/nth.html" class="external-link">last</a></span><span class="op">(</span><span class="va">bact_total</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">time</span><span class="op">)</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">6</span><span class="op">)</span> <span class="op">/</span> <span class="fl">6</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
@@ -1561,11 +1564,11 @@ h).</caption>
 </h2>
 <p><strong>1. Table 6 exponent signs (erratum).</strong> The published
 Table 6 prints four values in E-notation with a superscript but
-<strong>no minus sign</strong>: <code>beta</code> as “9.67 E2”,
-<code>k_growth_delay</code> as “4.23 E2”, <code>k1-2</code> as “5.0 E3”
-and <code>Degmax</code> as “7.71 E2”. All four are encoded here with
-<strong>negative</strong> exponents (9.67e-2, 4.23e-2, 5.0e-3, 7.71e-2).
-The evidence:</p>
+<strong>no minus sign</strong>: <code>slope_ec50_b_avibactam</code> as
+“9.67 E2”, <code>k_growth_delay</code> as “4.23 E2”, <code>k1-2</code>
+as “5.0 E3” and <code>Degmax</code> as “7.71 E2”. All four are encoded
+here with <strong>negative</strong> exponents (9.67e-2, 4.23e-2, 5.0e-3,
+7.71e-2). The evidence:</p>
 <ul>
 <li>
 <em>Arithmetic.</em> Simulating the three static time-kill

@@ -225,18 +225,18 @@ below for why that 2.8% difference matters.</p>
 <span><span class="co">#&gt;  ── rxode2-based free-form 3-cmt ODE model ────────────────────────────────────── </span></span>
 <span><span class="co">#&gt;  ── Initalization: ──  </span></span>
 <span><span class="co">#&gt; Fixed Effects ($theta): </span></span>
-<span><span class="co">#&gt;        lcl        lvc        lka       lka2   logitffo       lmtt       lntr </span></span>
-<span><span class="co">#&gt;  5.1984970  1.9615022 -0.8187104 -4.7341406  2.4423470  3.5292974  1.0986123 </span></span>
-<span><span class="co">#&gt;     propSd </span></span>
-<span><span class="co">#&gt;  0.3633180 </span></span>
+<span><span class="co">#&gt;                lcl                lvc                lka         lka_depot2 </span></span>
+<span><span class="co">#&gt;          5.1984970          1.9615022         -0.8187104         -4.7341406 </span></span>
+<span><span class="co">#&gt; logitf_first_order               lmtt               lntr             propSd </span></span>
+<span><span class="co">#&gt;          2.4423470          3.5292974          1.0986123          0.3633180 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Omega ($omega): </span></span>
-<span><span class="co">#&gt;         etalcl etalvc etalka etalka2 etalmtt</span></span>
-<span><span class="co">#&gt; etalcl   0.163  0.127 0.0000   0.000  0.0000</span></span>
-<span><span class="co">#&gt; etalvc   0.127  0.323 0.0000   0.000  0.0000</span></span>
-<span><span class="co">#&gt; etalka   0.000  0.000 0.0217   0.000  0.0000</span></span>
-<span><span class="co">#&gt; etalka2  0.000  0.000 0.0000   0.432  0.0000</span></span>
-<span><span class="co">#&gt; etalmtt  0.000  0.000 0.0000   0.000  0.0763</span></span>
+<span><span class="co">#&gt;               etalcl etalvc etalka etalka_depot2 etalmtt</span></span>
+<span><span class="co">#&gt; etalcl         0.163  0.127 0.0000         0.000  0.0000</span></span>
+<span><span class="co">#&gt; etalvc         0.127  0.323 0.0000         0.000  0.0000</span></span>
+<span><span class="co">#&gt; etalka         0.000  0.000 0.0217         0.000  0.0000</span></span>
+<span><span class="co">#&gt; etalka_depot2  0.000  0.000 0.0000         0.432  0.0000</span></span>
+<span><span class="co">#&gt; etalmtt        0.000  0.000 0.0000         0.000  0.0763</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; States ($state or $stateDf): </span></span>
 <span><span class="co">#&gt;   Compartment Number Compartment Name</span></span>
@@ -244,12 +244,12 @@ below for why that 2.8% difference matters.</p>
 <span><span class="co">#&gt; 2                  2           depot2</span></span>
 <span><span class="co">#&gt; 3                  3          central</span></span>
 <span><span class="co">#&gt;  ── μ-referencing ($muRefTable): ──  </span></span>
-<span><span class="co">#&gt;   theta     eta level</span></span>
-<span><span class="co">#&gt; 1   lcl  etalcl    id</span></span>
-<span><span class="co">#&gt; 2   lvc  etalvc    id</span></span>
-<span><span class="co">#&gt; 3   lka  etalka    id</span></span>
-<span><span class="co">#&gt; 4  lka2 etalka2    id</span></span>
-<span><span class="co">#&gt; 5  lmtt etalmtt    id</span></span>
+<span><span class="co">#&gt;        theta           eta level</span></span>
+<span><span class="co">#&gt; 1        lcl        etalcl    id</span></span>
+<span><span class="co">#&gt; 2        lvc        etalvc    id</span></span>
+<span><span class="co">#&gt; 3        lka        etalka    id</span></span>
+<span><span class="co">#&gt; 4 lka_depot2 etalka_depot2    id</span></span>
+<span><span class="co">#&gt; 5       lmtt       etalmtt    id</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  ── Model (Normalized Syntax): ── </span></span>
 <span><span class="co">#&gt; function() {</span></span>
@@ -309,9 +309,9 @@ below for why that 2.8% difference matters.</p>
 <span><span class="co">#&gt;         label("Apparent central volume of distribution Vd/F (L)")</span></span>
 <span><span class="co">#&gt;         lka &lt;- -0.818710403535291</span></span>
 <span><span class="co">#&gt;         label("Immediate first-order absorption rate constant Ka1 out of depot (1/day)")</span></span>
-<span><span class="co">#&gt;         lka2 &lt;- -4.73414056728505</span></span>
+<span><span class="co">#&gt;         lka_depot2 &lt;- -4.73414056728505</span></span>
 <span><span class="co">#&gt;         label("Delayed first-order absorption rate constant Ka2 out of depot2 (1/day)")</span></span>
-<span><span class="co">#&gt;         logitffo &lt;- 2.44234703536921</span></span>
+<span><span class="co">#&gt;         logitf_first_order &lt;- 2.44234703536921</span></span>
 <span><span class="co">#&gt;         label("Fraction of dose absorbed via the immediate first-order process FRAC; logit scale (unitless)")</span></span>
 <span><span class="co">#&gt;         lmtt &lt;- 3.52929738428947</span></span>
 <span><span class="co">#&gt;         label("Mean transit time MTT of the delayed-absorption transit chain (day)")</span></span>
@@ -322,28 +322,30 @@ below for why that 2.8% difference matters.</p>
 <span><span class="co">#&gt;         etalcl ~ 0.163</span></span>
 <span><span class="co">#&gt;         etalvc ~ c(0.127, 0.323)</span></span>
 <span><span class="co">#&gt;         etalka ~ 0.0217</span></span>
-<span><span class="co">#&gt;         etalka2 ~ 0.432</span></span>
+<span><span class="co">#&gt;         etalka_depot2 ~ 0.432</span></span>
 <span><span class="co">#&gt;         etalmtt ~ 0.0763</span></span>
 <span><span class="co">#&gt;     })</span></span>
 <span><span class="co">#&gt;     model({</span></span>
 <span><span class="co">#&gt;         cl &lt;- exp(lcl + etalcl)</span></span>
 <span><span class="co">#&gt;         vc &lt;- exp(lvc + etalvc)</span></span>
 <span><span class="co">#&gt;         ka &lt;- exp(lka + etalka)</span></span>
-<span><span class="co">#&gt;         ka2 &lt;- exp(lka2 + etalka2)</span></span>
+<span><span class="co">#&gt;         ka_depot2 &lt;- exp(lka_depot2 + etalka_depot2)</span></span>
 <span><span class="co">#&gt;         mtt &lt;- exp(lmtt + etalmtt)</span></span>
 <span><span class="co">#&gt;         ntr &lt;- exp(lntr)</span></span>
-<span><span class="co">#&gt;         ffo &lt;- expit(logitffo, 0, 1)</span></span>
+<span><span class="co">#&gt;         f_first_order &lt;- expit(logitf_first_order, 0, 1)</span></span>
 <span><span class="co">#&gt;         kel &lt;- cl/vc</span></span>
 <span><span class="co">#&gt;         ktr &lt;- (ntr + 1)/mtt</span></span>
 <span><span class="co">#&gt;         tad_dose &lt;- tad(depot)</span></span>
 <span><span class="co">#&gt;         lfact_ntr &lt;- 0.5 * log(2 * pi) + (ntr + 0.5) * log(ntr) - </span></span>
 <span><span class="co">#&gt;             ntr</span></span>
-<span><span class="co">#&gt;         transit_in &lt;- podo(depot) * (1 - ffo) * ktr * exp(ntr * </span></span>
-<span><span class="co">#&gt;             log(ktr * tad_dose) - ktr * tad_dose - lfact_ntr)</span></span>
+<span><span class="co">#&gt;         transit_in &lt;- podo(depot) * (1 - f_first_order) * ktr * </span></span>
+<span><span class="co">#&gt;             exp(ntr * log(ktr * tad_dose) - ktr * tad_dose - </span></span>
+<span><span class="co">#&gt;                 lfact_ntr)</span></span>
 <span><span class="co">#&gt;         d/dt(depot) &lt;- -ka * depot</span></span>
-<span><span class="co">#&gt;         d/dt(depot2) &lt;- transit_in - ka2 * depot2</span></span>
-<span><span class="co">#&gt;         d/dt(central) &lt;- ka * depot + ka2 * depot2 - kel * central</span></span>
-<span><span class="co">#&gt;         f(depot) &lt;- ffo</span></span>
+<span><span class="co">#&gt;         d/dt(depot2) &lt;- transit_in - ka_depot2 * depot2</span></span>
+<span><span class="co">#&gt;         d/dt(central) &lt;- ka * depot + ka_depot2 * depot2 - kel * </span></span>
+<span><span class="co">#&gt;             central</span></span>
+<span><span class="co">#&gt;         f(depot) &lt;- f_first_order</span></span>
 <span><span class="co">#&gt;         Cc &lt;- central/vc</span></span>
 <span><span class="co">#&gt;         Cc ~ prop(propSd)</span></span>
 <span><span class="co">#&gt;     })</span></span>
@@ -391,13 +393,13 @@ the encoded values.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lka2</code> (Ka2)</td>
+<code>lka_depot2</code> (Ka2)</td>
 <td>0.00879 1/day (%RSE 29.6)</td>
 <td>Table 2</td>
 </tr>
 <tr class="odd">
 <td>
-<code>logitffo</code> (FRAC)</td>
+<code>logitf_first_order</code> (FRAC)</td>
 <td>0.920 (%RSE 3.77)</td>
 <td>Table 2; Fig. 1 <code>F1</code>
 </td>
@@ -427,7 +429,7 @@ model</td>
 <td>Table 2, IIV Ka1</td>
 </tr>
 <tr class="even">
-<td><code>etalka2</code></td>
+<td><code>etalka_depot2</code></td>
 <td>0.432</td>
 <td>Table 2, IIV Ka2</td>
 </tr>
@@ -501,10 +503,10 @@ model must satisfy if the transcription is correct.</p>
 <span><span class="va">cl_t</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lcl"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">vc_t</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lvc"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">ka_t</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lka"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">ka2_t</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lka2"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">ka2_t</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lka_depot2"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">mtt_t</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lmtt"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">ntr_t</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lntr"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">ffo_t</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">th</span><span class="op">[[</span><span class="st">"logitffo"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">ffo_t</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">th</span><span class="op">[[</span><span class="st">"logitf_first_order"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">kel_t</span> <span class="op">&lt;-</span> <span class="va">cl_t</span> <span class="op">/</span> <span class="va">vc_t</span></span>
 <span><span class="va">ktr_t</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">ntr_t</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span> <span class="op">/</span> <span class="va">mtt_t</span></span>
 <span></span>
@@ -700,7 +702,7 @@ they do not enter any equation.</p>
 <span>  <span class="va">mod_typical</span>, events <span class="op">=</span> <span class="va">ev_typical</span>, keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"treatment"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka', 'etalka2', 'etalmtt'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka', 'etalka_depot2', 'etalmtt'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">sim_single</span><span class="op">$</span><span class="va">Cc</span> <span class="op">&gt;=</span> <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">sim_study</span><span class="op">$</span><span class="va">Cc</span> <span class="op">&gt;=</span> <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">sim_typical</span><span class="op">$</span><span class="va">Cc</span> <span class="op">&gt;=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -722,7 +724,7 @@ interval.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="va">time</span> <span class="op">&lt;=</span> <span class="fl">180</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    `Immediate route (Ka1 out of depot)` <span class="op">=</span> <span class="va">ka</span> <span class="op">*</span> <span class="va">depot</span> <span class="op">/</span> <span class="va">vc</span>,</span>
-<span>    `Delayed route (Ka2 out of depot2)` <span class="op">=</span> <span class="va">ka2</span> <span class="op">*</span> <span class="va">depot2</span> <span class="op">/</span> <span class="va">vc</span></span>
+<span>    `Delayed route (Ka2 out of depot2)` <span class="op">=</span> <span class="va">ka_depot2</span> <span class="op">*</span> <span class="va">depot2</span> <span class="op">/</span> <span class="va">vc</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Immediate route (Ka1 out of depot)"</span>, <span class="st">"Delayed route (Ka2 out of depot2)"</span><span class="op">)</span>,</span>
@@ -761,7 +763,7 @@ distribution and are statistically independent of the demographics.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
 <span>    AGE <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/nth.html" class="external-link">first</a></span><span class="op">(</span><span class="va">AGE</span><span class="op">)</span>, WT <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/nth.html" class="external-link">first</a></span><span class="op">(</span><span class="va">WT</span><span class="op">)</span>,</span>
 <span>    cl <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/nth.html" class="external-link">first</a></span><span class="op">(</span><span class="va">cl</span><span class="op">)</span>, vc <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/nth.html" class="external-link">first</a></span><span class="op">(</span><span class="va">vc</span><span class="op">)</span>,</span>
-<span>    ka <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/nth.html" class="external-link">first</a></span><span class="op">(</span><span class="va">ka</span><span class="op">)</span>, ka2 <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/nth.html" class="external-link">first</a></span><span class="op">(</span><span class="va">ka2</span><span class="op">)</span>, mtt <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/nth.html" class="external-link">first</a></span><span class="op">(</span><span class="va">mtt</span><span class="op">)</span>,</span>
+<span>    ka <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/nth.html" class="external-link">first</a></span><span class="op">(</span><span class="va">ka</span><span class="op">)</span>, ka_depot2 <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/nth.html" class="external-link">first</a></span><span class="op">(</span><span class="va">ka_depot2</span><span class="op">)</span>, mtt <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/nth.html" class="external-link">first</a></span><span class="op">(</span><span class="va">mtt</span><span class="op">)</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
@@ -1070,8 +1072,8 @@ it localises a transcription error to the parameter that broke it.</p>
 <span><span class="va">hl_chk</span> <span class="op">&lt;-</span> <span class="va">res</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">PPTESTCD</span> <span class="op">==</span> <span class="st">"half.life"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">treatment</span>, hl <span class="op">=</span> <span class="va">PPORRES</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="va">ind_pars</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">ka2</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>ratio <span class="op">=</span> <span class="va">hl</span> <span class="op">*</span> <span class="va">ka2</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="va">ind_pars</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">ka_depot2</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>ratio <span class="op">=</span> <span class="va">hl</span> <span class="op">*</span> <span class="va">ka_depot2</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">cmax_chk</span> <span class="op">&lt;-</span> <span class="va">res</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">PPTESTCD</span> <span class="op">==</span> <span class="st">"cmax"</span><span class="op">)</span> <span class="op">|&gt;</span></span>

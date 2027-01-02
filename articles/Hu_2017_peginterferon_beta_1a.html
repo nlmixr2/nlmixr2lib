@@ -217,7 +217,7 @@ V)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>ltheta_diff</code> (theta_5)</td>
+<code>ldiff_ka_kel</code> (theta_5)</td>
 <td>
 <code>log(0.207)</code> 1/h</td>
 <td>Table 3 final model (ka - kel offset)</td>
@@ -247,7 +247,7 @@ V)</td>
 </tr>
 <tr class="even">
 <td>Ka constraint</td>
-<td><code>ka = exp(ltheta_diff) + cl/vc</code></td>
+<td><code>ka = exp(ldiff_ka_kel) + cl/vc</code></td>
 <td>Equation 1; prevents flip-flop kinetics</td>
 </tr>
 <tr class="odd">
@@ -599,7 +599,7 @@ which Hu 2017 reports as intersubject variances (not CV%); no
 <code>$SIGMA 1 FIXED</code> reported in Table 3.</li>
 <li>Bioavailability is held at F = 1 because no IV reference PK was
 available; the absorption rate is constrained as
-<code>ka = exp(ltheta_diff) + cl/vc</code> to prevent the flip-flop
+<code>ka = exp(ldiff_ka_kel) + cl/vc</code> to prevent the flip-flop
 kinetic ambiguity (Hu 2017 Equation 1).</li>
 <li>The exposure-efficacy (AUC -&gt; ARR) component of the publication
 is not packaged here because it is a Poisson-gamma WinBUGS regression on

@@ -221,12 +221,12 @@ reports IIV on Baseline (18.2 %CV) and on Ki,u (30.1 %CV).</p>
 5.88%)</td>
 </tr>
 <tr class="odd">
-<td><code>logitfnh</code></td>
+<td><code>logitf_nonhepatic</code></td>
 <td>fixed(qlogis(0.129))</td>
 <td>Yoshida 2018 Table 2, GDC-0810-CPI column ‘fNH’ = 12.9 % FIXED</td>
 </tr>
 <tr class="even">
-<td><code>lkiu</code></td>
+<td><code>lki_oatp_gdc0810</code></td>
 <td>log(0.00174)</td>
 <td>Yoshida 2018 Table 2, GDC-0810-CPI column ‘Ki,u (uM)’ = 0.00174 (RSE
 27.3%)</td>
@@ -238,7 +238,7 @@ reports IIV on Baseline (18.2 %CV) and on Ki,u (30.1 %CV).</p>
 %CV; log(1 + 0.182^2)</td>
 </tr>
 <tr class="even">
-<td><code>etalkiu</code></td>
+<td><code>etalki_oatp_gdc0810</code></td>
 <td>0.08673</td>
 <td>Yoshida 2018 Table 2, GDC-0810-CPI column ‘IIV on Ki,u’ = 30.1 %CV;
 log(1 + 0.301^2)</td>
@@ -334,7 +334,7 @@ value indefinitely.</p>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">ss_sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, events <span class="op">=</span> <span class="fu">make_cpi_events</span><span class="op">(</span>t_end <span class="op">=</span> <span class="fl">200</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkiu'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalki_oatp_gdc0810'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"Yoshida 2018 (GDC-0810-CPI) typical-value baseline (no GDC-0810):\n"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Yoshida 2018 (GDC-0810-CPI) typical-value baseline (no GDC-0810):</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"  Cc(t = 0)  :"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">ss_sim</span><span class="op">$</span><span class="va">Cc</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="fl">4</span><span class="op">)</span>, <span class="st">"nmol/L\n"</span><span class="op">)</span></span>
@@ -359,10 +359,10 @@ give a monotone first-order recovery toward Baseline with time constant
 <span></span>
 <span><span class="va">sim_low</span>  <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, events <span class="op">=</span> <span class="va">ev</span>,</span>
 <span>                            inits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>central <span class="op">=</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="fl">0.873</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkiu'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalki_oatp_gdc0810'</span></span>
 <span><span class="va">sim_high</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, events <span class="op">=</span> <span class="va">ev</span>,</span>
 <span>                            inits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>central <span class="op">=</span> <span class="fl">2.0</span> <span class="op">*</span> <span class="fl">0.873</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkiu'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalki_oatp_gdc0810'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"Perturbation recovery toward Css = 0.873 nmol/L:\n"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Perturbation recovery toward Css = 0.873 nmol/L:</span></span>
@@ -378,7 +378,7 @@ give a monotone first-order recovery toward Baseline with time constant
 <span>  events <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1L</span>, time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">t_4tau</span><span class="op">)</span>, evid <span class="op">=</span> <span class="fl">0L</span>,</span>
 <span>                       amt <span class="op">=</span> <span class="fl">0</span>, cmt <span class="op">=</span> <span class="st">"central"</span>, CP_GDC_UM <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
 <span>  inits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>central <span class="op">=</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="fl">0.873</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkiu'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalki_oatp_gdc0810'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"  After 4 / kdeg = "</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">t_4tau</span>, <span class="fl">3</span><span class="op">)</span>, <span class="st">" h from 0.5x start: Cc ="</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">sim_4tau_low</span><span class="op">$</span><span class="va">Cc</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span>, <span class="st">"nmol/L (within 2% of Css)\n"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   After 4 / kdeg =  3.2  h from 0.5x start: Cc = 0.873 nmol/L (within 2% of Css)</span></span></code></pre></div>
@@ -413,26 +413,26 @@ original Yoshida 2018 fit – the original used a time-varying in-house
 PBPK GDC-0810 portal-vein profile that is not reproducible from the
 available sources.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fnh</span> <span class="op">&lt;-</span> <span class="fl">0.129</span></span>
-<span><span class="va">kiu</span> <span class="op">&lt;-</span> <span class="fl">0.00174</span></span>
+<code class="sourceCode R"><span><span class="va">f_nonhepatic</span> <span class="op">&lt;-</span> <span class="fl">0.129</span></span>
+<span><span class="va">ki_oatp_gdc0810</span> <span class="op">&lt;-</span> <span class="fl">0.00174</span></span>
 <span><span class="va">baseline</span> <span class="op">&lt;-</span> <span class="fl">0.873</span></span>
 <span></span>
 <span><span class="va">cinh_grid</span> <span class="op">&lt;-</span> <span class="fl">10</span> <span class="op">^</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">6</span>, <span class="fl">1</span>, length.out <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
-<span><span class="va">css_grid</span>  <span class="op">&lt;-</span> <span class="va">baseline</span> <span class="op">/</span> <span class="op">(</span><span class="va">fnh</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">fnh</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">cinh_grid</span> <span class="op">/</span> <span class="va">kiu</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">css_grid</span>  <span class="op">&lt;-</span> <span class="va">baseline</span> <span class="op">/</span> <span class="op">(</span><span class="va">f_nonhepatic</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">f_nonhepatic</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">cinh_grid</span> <span class="op">/</span> <span class="va">ki_oatp_gdc0810</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">ratio_grid</span> <span class="op">&lt;-</span> <span class="va">css_grid</span> <span class="op">/</span> <span class="va">baseline</span></span>
 <span></span>
 <span><span class="va">inhib_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>cinh <span class="op">=</span> <span class="va">cinh_grid</span>, css <span class="op">=</span> <span class="va">css_grid</span>, ratio <span class="op">=</span> <span class="va">ratio_grid</span><span class="op">)</span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">inhib_df</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">cinh</span>, <span class="va">ratio</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_x_log10</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_hline</span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="va">fnh</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, alpha <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_vline</span><span class="op">(</span>xintercept <span class="op">=</span> <span class="va">kiu</span>, linetype <span class="op">=</span> <span class="st">"dotted"</span>, alpha <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_hline</span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="va">f_nonhepatic</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, alpha <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_vline</span><span class="op">(</span>xintercept <span class="op">=</span> <span class="va">ki_oatp_gdc0810</span>, linetype <span class="op">=</span> <span class="st">"dotted"</span>, alpha <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Sustained GDC-0810 unbound portal-vein concentration (umol/L, log scale)"</span>,</span>
 <span>       y <span class="op">=</span> <span class="st">"Steady-state CPI ratio (Css / Baseline)"</span>,</span>
 <span>       title <span class="op">=</span> <span class="st">"Yoshida 2018 GDC-0810-CPI inhibition response (algebra-only)"</span>,</span>
 <span>       caption <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span></span>
-<span>         <span class="st">"Dotted vertical line: Ki,u = "</span>, <span class="va">kiu</span>, <span class="st">" umol/L; "</span>,</span>
-<span>         <span class="st">"dashed horizontal asymptote: 1 / fNH = "</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">fnh</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>         <span class="st">"Dotted vertical line: Ki,u = "</span>, <span class="va">ki_oatp_gdc0810</span>, <span class="st">" umol/L; "</span>,</span>
+<span>         <span class="st">"dashed horizontal asymptote: 1 / fNH = "</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">f_nonhepatic</span>, <span class="fl">2</span><span class="op">)</span>,</span>
 <span>         <span class="st">" (complete hepatic inhibition)."</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">theme_minimal</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p><img src="Yoshida_2018_coproporphyrin_I_GDC0810_files/figure-html/inhib-curve-1.png" class="r-plt" alt="" width="672"></p>

@@ -221,25 +221,25 @@ The table below collects the structural values in one place.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>lam_pu_clr</code> (PU to TB)</td>
+<code>k_pulmonary_tracheobronchial</code> (PU to TB)</td>
 <td>0.002 /day (t1/2 350 d)</td>
 <td>Eq. 13 text</td>
 </tr>
 <tr class="even">
 <td>
-<code>lam_int</code> (PU to interstitial)</td>
+<code>k_pulmonary_interstitial</code> (PU to interstitial)</td>
 <td>0.001 /day (t1/2 700 d)</td>
 <td>Eq. 13 text</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lam_tb_clr</code> (TB to ET)</td>
+<code>k_tracheobronchial_extrathoracic</code> (TB to ET)</td>
 <td>2.77 /day (t1/2 6 h)</td>
 <td>Eq. 17 text</td>
 </tr>
 <tr class="even">
 <td>
-<code>lam_et_clr</code> (ET to stomach)</td>
+<code>k_extrathoracic_gi_input</code> (ET to stomach)</td>
 <td>100 /day (t1/2 10 min)</td>
 <td>Eq. 18 text</td>
 </tr>
@@ -263,13 +263,13 @@ The table below collects the structural values in one place.</p>
 </tr>
 <tr class="even">
 <td>
-<code>rho_particle</code> (density)</td>
+<code>density_particle</code> (density)</td>
 <td>3 g/cm^3</td>
 <td>Table 2, Figs 3-9</td>
 </tr>
 <tr class="odd">
 <td>
-<code>f_gi</code> (GI absorption fraction)</td>
+<code>f_absorbed_gut</code> (GI absorption fraction)</td>
 <td>0.09 (lead)</td>
 <td>“Particle dose rates” text</td>
 </tr>
@@ -631,10 +631,11 @@ particle at 0.005 /day (t1/2 137 d).</p>
 </h2>
 <p>With the default 1 ug/day alveolar deposition of a moderately soluble
 1 um particle, the pulmonary burden approaches a closed-form steady
-state <code>B_PU,ss = dep_pu / (lam_pu_clr + lam_int + lam_pu)</code>,
+state
+<code>B_PU,ss = dep_pu / (k_pulmonary_tracheobronchial + k_pulmonary_interstitial + lam_pu)</code>,
 and the interstitial pool approaches
-<code>(lam_int / lam_pu) * B_PU,ss</code>. At steady state the daily
-dissolution from the PU and interstitial pools is
+<code>(k_pulmonary_interstitial / lam_pu) * B_PU,ss</code>. At steady
+state the daily dissolution from the PU and interstitial pools is
 <code>lam_pu * (B_PU + B_int)</code>. We integrate for 100 years so the
 moderately soluble system is fully at steady state, and confirm the
 numerical solution matches the closed form.</p>
@@ -644,10 +645,10 @@ numerical solution matches the closed form.</p>
 <span><span class="va">ss</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">s</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">lam_pu</span> <span class="op">&lt;-</span> <span class="fu">deriv_lambda</span><span class="op">(</span><span class="fl">1e-6</span>, <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">lam_pu_clr</span> <span class="op">&lt;-</span> <span class="fl">0.002</span></span>
-<span><span class="va">lam_int</span> <span class="op">&lt;-</span> <span class="fl">0.001</span></span>
-<span><span class="va">pu_ss</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="va">lam_pu_clr</span> <span class="op">+</span> <span class="va">lam_int</span> <span class="op">+</span> <span class="va">lam_pu</span><span class="op">)</span></span>
-<span><span class="va">int_ss</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">lam_int</span> <span class="op">/</span> <span class="va">lam_pu</span><span class="op">)</span> <span class="op">*</span> <span class="va">pu_ss</span></span>
+<span><span class="va">k_pulmonary_tracheobronchial</span> <span class="op">&lt;-</span> <span class="fl">0.002</span></span>
+<span><span class="va">k_pulmonary_interstitial</span> <span class="op">&lt;-</span> <span class="fl">0.001</span></span>
+<span><span class="va">pu_ss</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="va">k_pulmonary_tracheobronchial</span> <span class="op">+</span> <span class="va">k_pulmonary_interstitial</span> <span class="op">+</span> <span class="va">lam_pu</span><span class="op">)</span></span>
+<span><span class="va">int_ss</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">k_pulmonary_interstitial</span> <span class="op">/</span> <span class="va">lam_pu</span><span class="op">)</span> <span class="op">*</span> <span class="va">pu_ss</span></span>
 <span><span class="va">dissol_ss</span> <span class="op">&lt;-</span> <span class="va">lam_pu</span> <span class="op">*</span> <span class="op">(</span><span class="va">pu_ss</span> <span class="op">+</span> <span class="va">int_ss</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -682,7 +683,7 @@ mass is created or lost.</p>
 <span></span>
 <span><span class="co"># Total removal rate at steady state equals deposition (1 ug/day).</span></span>
 <span><span class="va">dissol_total_ss</span> <span class="op">&lt;-</span> <span class="va">ss</span><span class="op">$</span><span class="va">dissol_total</span></span>
-<span><span class="va">gi_clearance_ss</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">ss</span><span class="op">$</span><span class="va">burden_et</span> <span class="co"># lam_et_clr * extrathoracic</span></span>
+<span><span class="va">gi_clearance_ss</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">ss</span><span class="op">$</span><span class="va">burden_et</span> <span class="co"># k_extrathoracic_gi_input * extrathoracic</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>dissol_total <span class="op">=</span> <span class="va">dissol_total_ss</span>, gi_clearance <span class="op">=</span> <span class="va">gi_clearance_ss</span>,</span>
 <span>  sum <span class="op">=</span> <span class="va">dissol_total_ss</span> <span class="op">+</span> <span class="va">gi_clearance_ss</span><span class="op">)</span></span>
 <span><span class="co">#&gt; dissol_total gi_clearance          sum </span></span>
@@ -701,10 +702,11 @@ approach is set by the deep-lung interstitial/lymphatic pool, which can
 only lose mass by dissolution (rate <code>lam_pu</code>): when
 dissolution is fast the pool empties quickly, when it is slow the pool
 keeps filling for decades. (The pulmonary pool alone relaxes faster, at
-<code>lam_pu_clr + lam_int + lam_pu</code>, because macrophage clearance
-and transfer to the interstitium operate regardless of solubility.) We
-solve each case (1 um, 1 ug/day PU deposition) and show the approach of
-the total alveolar + interstitial burden.</p>
+<code>k_pulmonary_tracheobronchial + k_pulmonary_interstitial + lam_pu</code>,
+because macrophage clearance and transfer to the interstitium operate
+regardless of solubility.) We solve each case (1 um, 1 ug/day PU
+deposition) and show the approach of the total alveolar + interstitial
+burden.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">solubility</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"highly soluble (k=1e-4)"</span>, <span class="st">"moderately soluble (k=1e-6)"</span>, <span class="st">"poorly soluble (k=1e-8)"</span><span class="op">)</span>,</span>
@@ -769,7 +771,7 @@ presentation does.)</p>
 <code class="sourceCode R"><span><span class="va">sizes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.05</span>, <span class="fl">0.1</span>, <span class="fl">0.2</span>, <span class="fl">0.5</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">5</span>, <span class="fl">10</span><span class="op">)</span></span>
 <span><span class="va">ev_ss</span> <span class="op">&lt;-</span> <span class="fu">et</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">365</span> <span class="op">*</span> <span class="fl">100</span>, length.out <span class="op">=</span> <span class="fl">500</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">sweep</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">sizes</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">sd</span> <span class="op">&lt;-</span> <span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod</span>, <span class="va">ev_ss</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>d_pu <span class="op">=</span> <span class="va">d</span>, d_tb <span class="op">=</span> <span class="va">d</span>, d_et <span class="op">=</span> <span class="va">d</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">sd</span> <span class="op">&lt;-</span> <span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod</span>, <span class="va">ev_ss</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>diameter_particle_pulmonary <span class="op">=</span> <span class="va">d</span>, diameter_particle_tracheobronchial <span class="op">=</span> <span class="va">d</span>, diameter_particle_extrathoracic <span class="op">=</span> <span class="va">d</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">last</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">sd</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>d_um <span class="op">=</span> <span class="va">d</span>, burden_pu <span class="op">=</span> <span class="va">last</span><span class="op">$</span><span class="va">burden_pu</span>, dissol_pu_int <span class="op">=</span> <span class="va">last</span><span class="op">$</span><span class="va">dissol_pu_int</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
@@ -884,10 +886,10 @@ Tables 3-5).</li>
 <strong>Single compound, generic.</strong> The model carries no
 compound identity; the worked examples are manganese (MnSO4, MnO2,
 Mn3O4) and lead (Pb3O4). Set <code>k_dissol</code>,
-<code>rho_particle</code> and <code>f_gi</code> for the compound and
-form of interest (Table 6 lists Mn-form densities and dissolution rates;
-<code>f_gi</code> is 0.09 for lead and 0.05/0.01/0.0005 for Mn Type
-F/M/S).</li>
+<code>density_particle</code> and <code>f_absorbed_gut</code> for the
+compound and form of interest (Table 6 lists Mn-form densities and
+dissolution rates; <code>f_absorbed_gut</code> is 0.09 for lead and
+0.05/0.01/0.0005 for Mn Type F/M/S).</li>
 <li>
 <strong>Deterministic.</strong> The publication reports no
 between-subject variability and no residual error, so none is encoded;

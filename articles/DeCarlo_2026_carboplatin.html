@@ -278,7 +278,7 @@ its source. The table collects them in one place.</p>
 <td>Table 2</td>
 </tr>
 <tr class="odd">
-<td><code>lgamma_plt</code></td>
+<td><code>lpow_feedback_plt</code></td>
 <td>0.188</td>
 <td>Table 2</td>
 </tr>
@@ -324,7 +324,7 @@ its source. The table collects them in one place.</p>
 <td>Table 2</td>
 </tr>
 <tr class="even">
-<td><code>lgamma_anc</code></td>
+<td><code>lpow_feedback_anc</code></td>
 <td>0.074</td>
 <td>Table 2</td>
 </tr>
@@ -387,7 +387,7 @@ ODEs and the initial conditions.</p>
 <span>  cmt <span class="op">=</span> <span class="st">"circ_plt"</span>, dvid <span class="op">=</span> <span class="fl">1L</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">ss</span> <span class="op">&lt;-</span> <span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod_typ</span>, <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">obs_ss</span>, <span class="va">cov_typ</span><span class="op">)</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcirc0_plt', 'etalcirc0_anc', 'etalmtt_plt', 'etalgamma_plt', 'etalslope_plt', 'etalmtt_anc', 'etalgamma_anc', 'etalslope_anc'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcirc0_plt', 'etalcirc0_anc', 'etalmtt_plt', 'etalpow_feedback_plt', 'etalslope_plt', 'etalmtt_anc', 'etalpow_feedback_anc', 'etalslope_anc'</span></span>
 <span><span class="va">ss</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"time"</span>, <span class="st">"PLT"</span>, <span class="st">"ANC"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;   time PLT  ANC</span></span>
 <span><span class="co">#&gt; 1    0 293 5.16</span></span>
@@ -455,7 +455,7 @@ effects.</p>
 <span>    <span class="op">}</span></span>
 <span>  <span class="op">}</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcirc0_plt', 'etalcirc0_anc', 'etalmtt_plt', 'etalgamma_plt', 'etalslope_plt', 'etalmtt_anc', 'etalgamma_anc', 'etalslope_anc'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcirc0_plt', 'etalcirc0_anc', 'etalmtt_plt', 'etalpow_feedback_plt', 'etalslope_plt', 'etalmtt_anc', 'etalpow_feedback_anc', 'etalslope_anc'</span></span></code></pre></div>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">conc</span> <span class="op">&lt;-</span> <span class="va">sim_pk</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -734,7 +734,7 @@ eGFR 86) on four cycles of Calvert AUC 5 every 3 weeks:</p>
 <span>                 atol <span class="op">=</span> <span class="fl">1e-12</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span>, maxsteps <span class="op">=</span> <span class="fl">1e6</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">t_c</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>cycle <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">floor</a></span><span class="op">(</span><span class="va">time</span> <span class="op">/</span> <span class="fl">21</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcirc0_plt', 'etalcirc0_anc', 'etalmtt_plt', 'etalgamma_plt', 'etalslope_plt', 'etalmtt_anc', 'etalgamma_anc', 'etalslope_anc'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcirc0_plt', 'etalcirc0_anc', 'etalmtt_plt', 'etalpow_feedback_plt', 'etalslope_plt', 'etalmtt_anc', 'etalpow_feedback_anc', 'etalslope_anc'</span></span>
 <span></span>
 <span><span class="va">nadir</span> <span class="op">&lt;-</span> <span class="va">sim_c</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">cycle</span><span class="op">)</span> <span class="op">|&gt;</span></span>

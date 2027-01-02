@@ -270,16 +270,16 @@ discrepancies in S1 Text Table A (second-order substrates omitted from
 from <code>R10</code>, and misplaced parentheses in <code>R14</code>)
 are resolved using <code>Model 1.pkml</code> and confirmed by the
 parameter units in S1 Text Table B.</p>
-<table class="table">
+<table style="width:100%;" class="table">
 <caption>Reactions R1-R23 of the murine hepatocyte JAK/STAT signalling
 model.</caption>
 <colgroup>
 <col width="1%">
-<col width="7%">
-<col width="23%">
-<col width="31%">
+<col width="6%">
+<col width="22%">
+<col width="33%">
 <col width="5%">
-<col width="31%">
+<col width="30%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Rxn</th>
@@ -323,7 +323,7 @@ Receptor)</td>
 <td align="left">Membrane</td>
 <td align="left">rec_act -[socs1]-&gt; ifnar1 + ifnar2</td>
 <td align="left">vmax_socs<em>rec_act</em>socs1 /
-((kms_socs+rec_act)*(ka_socs+socs1))</td>
+((kms_socs+rec_act)*(kactivation_socs+socs1))</td>
 <td align="left">nmol/(L*s)</td>
 <td align="left">Main Eq. 3; S1 Text Table A (R4/M3); Model 1.pkml</td>
 </tr>
@@ -375,7 +375,7 @@ SOCS)</td>
 <td align="left">R10</td>
 <td align="left">Cytoplasm</td>
 <td align="left">0 -[isre_occ]-&gt; mrna_irf9</td>
-<td align="left">vmax_tx_irf9 * isre_occ / (isre_occ + ka_tx_irf9)</td>
+<td align="left">vmax_tx_irf9 * isre_occ / (isre_occ + km_tx_irf9)</td>
 <td align="left">nmol/(L*s)</td>
 <td align="left">Model 1.pkml (Transcription); Table B R10/M11 (k,
 Ka)</td>
@@ -523,10 +523,10 @@ S1 Text Table B (Model 1).</p>
 <caption>All 47 parameters in ini() (Model 1 of S1 Text Table B, Table
 D, and Model 1.pkml).</caption>
 <colgroup>
-<col width="14%">
+<col width="15%">
 <col width="10%">
 <col width="8%">
-<col width="66%">
+<col width="65%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Parameter</th>
@@ -584,7 +584,7 @@ D, and Model 1.pkml).</caption>
 feedback (nmol/L)</td>
 </tr>
 <tr class="even">
-<td align="left">ka_socs</td>
+<td align="left">kactivation_socs</td>
 <td align="right">4.10130e+02</td>
 <td align="left">Fixed</td>
 <td align="left">Activation constant of SOCS1 for receptor deactivation
@@ -630,7 +630,7 @@ IRF9c (L/nmol/s)</td>
 <td align="left">Maximum rate of IRF9 mRNA transcription (nmol/L/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">ka_tx_irf9</td>
+<td align="left">km_tx_irf9</td>
 <td align="right">3.79743e-01</td>
 <td align="left">Fixed</td>
 <td align="left">Half-saturation constant for IRF9 mRNA transcription
@@ -1575,7 +1575,7 @@ printed as <code>k1 * M</code> in S1 Text Table A;
 <code>Model 1.pkml</code> and Table B (<code>k</code> in
 <code>nmol/(L*s)</code>, <code>Ka</code> in <code>nmol/L</code>) confirm
 Michaelis-Menten kinetics
-<code>vmax_tx_irf9 * isre_occ / (isre_occ + ka_tx_irf9)</code>.</li>
+<code>vmax_tx_irf9 * isre_occ / (isre_occ + km_tx_irf9)</code>.</li>
 <li>
 <code>R14</code> (<code>IRF9c synthesis</code>) is printed as
 <code>(k_const + k_act) * M - P * IRF9_deg</code> in S1 Text Table A;

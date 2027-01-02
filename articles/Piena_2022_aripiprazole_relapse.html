@@ -216,27 +216,27 @@ the sponsor to 315 patients on placebo or AM 300/400 mg (Methods,
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>p_relapse_lai_ge95</code></td>
+<td><code>prob_relapse_lai_ge95</code></td>
 <td>0.63% per cycle</td>
 <td>Table 1, ‘For all LAIs, C min &gt; 95 ng/mL’</td>
 </tr>
 <tr class="even">
-<td><code>p_relapse_lai_lt95</code></td>
+<td><code>prob_relapse_lai_lt95</code></td>
 <td>2.68% per cycle</td>
 <td>Table 1, ‘For all LAIs, C min &lt; 95 ng/mL’</td>
 </tr>
 <tr class="odd">
-<td><code>p_relapse_soc</code></td>
+<td><code>prob_relapse_soc</code></td>
 <td>1.03% per cycle</td>
 <td>Table 1, ‘For SoC’ (from Aigbogun 2018)</td>
 </tr>
 <tr class="even">
-<td><code>p_remission</code></td>
+<td><code>prob_remission</code></td>
 <td>29.3% per cycle</td>
 <td>Table 1, ‘Relapse to remission’ (median relapse of 4 weeks)</td>
 </tr>
 <tr class="odd">
-<td><code>p_discontinue</code></td>
+<td><code>prob_discontinue</code></td>
 <td>5.2% per cycle</td>
 <td>Table 1, ‘Treatment discontinuation LAI’; Methods, ‘Discontinuation
 and Mortality’ (75.2% per year)</td>
@@ -311,9 +311,9 @@ numerical.</p>
 <span></span>
 <span><span class="va">closed_form</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">p_lai</span>, <span class="va">t</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">krl</span> <span class="op">&lt;-</span> <span class="fu">rate_of</span><span class="op">(</span><span class="va">p_lai</span><span class="op">)</span></span>
-<span>  <span class="va">krs</span> <span class="op">&lt;-</span> <span class="fu">rate_of</span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"p_relapse_soc"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span>  <span class="va">km</span> <span class="op">&lt;-</span> <span class="fu">rate_of</span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"p_remission"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span>  <span class="va">kd</span> <span class="op">&lt;-</span> <span class="fu">rate_of</span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"p_discontinue"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="va">krs</span> <span class="op">&lt;-</span> <span class="fu">rate_of</span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"prob_relapse_soc"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="va">km</span> <span class="op">&lt;-</span> <span class="fu">rate_of</span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"prob_remission"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="va">kd</span> <span class="op">&lt;-</span> <span class="fu">rate_of</span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"prob_discontinue"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="co"># State order: remission LAI, relapse LAI, remission SoC, relapse SoC,</span></span>
 <span>  <span class="co"># cumulative relapses. x' = A x.</span></span>
 <span>  <span class="va">A</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
@@ -338,8 +338,8 @@ numerical.</p>
 <span><span class="va">state_cols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"s_remission_lai"</span>, <span class="st">"s_relapse_lai"</span>, <span class="st">"s_remission_soc"</span>,</span>
 <span>                <span class="st">"s_relapse_soc"</span>, <span class="st">"cum_relapse"</span><span class="op">)</span></span>
 <span><span class="va">cf</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
-<span>  <span class="fu">closed_form</span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"p_relapse_lai_ge95"</span><span class="op">]</span><span class="op">]</span>, <span class="fl">364</span><span class="op">)</span>,</span>
-<span>  <span class="fu">closed_form</span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"p_relapse_lai_lt95"</span><span class="op">]</span><span class="op">]</span>, <span class="fl">364</span><span class="op">)</span></span>
+<span>  <span class="fu">closed_form</span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"prob_relapse_lai_ge95"</span><span class="op">]</span><span class="op">]</span>, <span class="fl">364</span><span class="op">)</span>,</span>
+<span>  <span class="fu">closed_form</span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"prob_relapse_lai_lt95"</span><span class="op">]</span><span class="op">]</span>, <span class="fl">364</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">ode</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">sol</span><span class="op">[</span><span class="va">sol</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">364</span>, <span class="va">state_cols</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ode</span> <span class="op">-</span> <span class="va">cf</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span><span class="op">)</span></span>

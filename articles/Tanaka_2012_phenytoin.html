@@ -248,7 +248,7 @@ table below collects the same information in one place for review.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lka</code> (K12, 1/h)</td>
+<code>lkmet_fosphenytoin_phenytoin</code> (K12, 1/h)</td>
 <td>5.02</td>
 <td>Table 3 theta_7</td>
 </tr>
@@ -294,7 +294,7 @@ theta entry in Table 3</td>
 </tr>
 <tr class="odd">
 <td>
-<code>etalka</code> (omega^2)</td>
+<code>etalkmet_fosphenytoin_phenytoin</code> (omega^2)</td>
 <td>0.106</td>
 <td>Table 3 omega_{K12,K12}</td>
 </tr>
@@ -439,27 +439,27 @@ simulated subjects to match the paper’s simulation design (“data sets of
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">sim</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   id       time      cl       vc        q       vp       ka       kel      k12</span></span>
-<span><span class="co">#&gt; 1  1 0.00000000 2.22382 16.00298 38.41588 21.01436 4.248547 0.1389628 2.400545</span></span>
-<span><span class="co">#&gt; 2  1 0.01666667 2.22382 16.00298 38.41588 21.01436 4.248547 0.1389628 2.400545</span></span>
-<span><span class="co">#&gt; 3  1 0.03333333 2.22382 16.00298 38.41588 21.01436 4.248547 0.1389628 2.400545</span></span>
-<span><span class="co">#&gt; 4  1 0.05000000 2.22382 16.00298 38.41588 21.01436 4.248547 0.1389628 2.400545</span></span>
-<span><span class="co">#&gt; 5  1 0.06666667 2.22382 16.00298 38.41588 21.01436 4.248547 0.1389628 2.400545</span></span>
-<span><span class="co">#&gt; 6  1 0.08333333 2.22382 16.00298 38.41588 21.01436 4.248547 0.1389628 2.400545</span></span>
-<span><span class="co">#&gt;        k21        Cc  ipredSim       sim    depot    central peripheral1</span></span>
-<span><span class="co">#&gt; 1 1.828077 0.0000000 0.0000000 0.3100928   0.0000   0.000000  0.00000000</span></span>
-<span><span class="co">#&gt; 2 1.828077 0.3478397 0.3478397 0.8026623 157.5881   5.566474  0.07436494</span></span>
-<span><span class="co">#&gt; 3 1.828077 1.3407009 1.3407009 1.9685640 304.4034  21.455214  0.57415637</span></span>
-<span><span class="co">#&gt; 4 1.828077 2.9079562 2.9079562 3.7868196 441.1824  46.535974  1.87061680</span></span>
-<span><span class="co">#&gt; 5 1.828077 4.9856253 4.9856253 5.4506826 568.6111  79.784879  4.28144846</span></span>
-<span><span class="co">#&gt; 6 1.828077 7.5157951 7.5157951 6.5030180 687.3288 120.275144  8.07642483</span></span>
-<span><span class="co">#&gt;         WT                treatment</span></span>
-<span><span class="co">#&gt; 1 54.41109 18.0 mg/kg @ 3 mg/kg/min</span></span>
-<span><span class="co">#&gt; 2 54.41109 18.0 mg/kg @ 3 mg/kg/min</span></span>
-<span><span class="co">#&gt; 3 54.41109 18.0 mg/kg @ 3 mg/kg/min</span></span>
-<span><span class="co">#&gt; 4 54.41109 18.0 mg/kg @ 3 mg/kg/min</span></span>
-<span><span class="co">#&gt; 5 54.41109 18.0 mg/kg @ 3 mg/kg/min</span></span>
-<span><span class="co">#&gt; 6 54.41109 18.0 mg/kg @ 3 mg/kg/min</span></span></code></pre></div>
+<span><span class="co">#&gt;   id       time      cl       vc        q       vp kmet_fosphenytoin_phenytoin</span></span>
+<span><span class="co">#&gt; 1  1 0.00000000 2.22382 16.00298 38.41588 21.01436                    4.248547</span></span>
+<span><span class="co">#&gt; 2  1 0.01666667 2.22382 16.00298 38.41588 21.01436                    4.248547</span></span>
+<span><span class="co">#&gt; 3  1 0.03333333 2.22382 16.00298 38.41588 21.01436                    4.248547</span></span>
+<span><span class="co">#&gt; 4  1 0.05000000 2.22382 16.00298 38.41588 21.01436                    4.248547</span></span>
+<span><span class="co">#&gt; 5  1 0.06666667 2.22382 16.00298 38.41588 21.01436                    4.248547</span></span>
+<span><span class="co">#&gt; 6  1 0.08333333 2.22382 16.00298 38.41588 21.01436                    4.248547</span></span>
+<span><span class="co">#&gt;         kel      k12      k21        Cc  ipredSim       sim    depot    central</span></span>
+<span><span class="co">#&gt; 1 0.1389628 2.400545 1.828077 0.0000000 0.0000000 0.3100928   0.0000   0.000000</span></span>
+<span><span class="co">#&gt; 2 0.1389628 2.400545 1.828077 0.3478397 0.3478397 0.8026623 157.5881   5.566474</span></span>
+<span><span class="co">#&gt; 3 0.1389628 2.400545 1.828077 1.3407009 1.3407009 1.9685640 304.4034  21.455214</span></span>
+<span><span class="co">#&gt; 4 0.1389628 2.400545 1.828077 2.9079562 2.9079562 3.7868196 441.1824  46.535974</span></span>
+<span><span class="co">#&gt; 5 0.1389628 2.400545 1.828077 4.9856253 4.9856253 5.4506826 568.6111  79.784879</span></span>
+<span><span class="co">#&gt; 6 0.1389628 2.400545 1.828077 7.5157951 7.5157951 6.5030180 687.3288 120.275144</span></span>
+<span><span class="co">#&gt;   peripheral1       WT                treatment</span></span>
+<span><span class="co">#&gt; 1  0.00000000 54.41109 18.0 mg/kg @ 3 mg/kg/min</span></span>
+<span><span class="co">#&gt; 2  0.07436494 54.41109 18.0 mg/kg @ 3 mg/kg/min</span></span>
+<span><span class="co">#&gt; 3  0.57415637 54.41109 18.0 mg/kg @ 3 mg/kg/min</span></span>
+<span><span class="co">#&gt; 4  1.87061680 54.41109 18.0 mg/kg @ 3 mg/kg/min</span></span>
+<span><span class="co">#&gt; 5  4.28144846 54.41109 18.0 mg/kg @ 3 mg/kg/min</span></span>
+<span><span class="co">#&gt; 6  8.07642483 54.41109 18.0 mg/kg @ 3 mg/kg/min</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="replicate-published-figures">Replicate published figures<a class="anchor" aria-label="anchor" href="#replicate-published-figures"></a>

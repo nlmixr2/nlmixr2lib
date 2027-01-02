@@ -436,7 +436,7 @@ form, <code>fu * dose / (CL/F)</code>, so a PKNCA run on the typical
 solve must reproduce it.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">typ_ss</span> <span class="op">&lt;-</span> <span class="va">typ</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">144</span>, <span class="va">id</span> <span class="op">==</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="va">typ_conc</span> <span class="op">&lt;-</span> <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAconc.html" class="external-link">PKNCAconc</a></span><span class="op">(</span><span class="va">typ_ss</span>, <span class="va">Cu</span> <span class="op">~</span> <span class="va">time</span> <span class="op">|</span> <span class="va">id</span><span class="op">)</span></span>
+<span><span class="va">typ_conc</span> <span class="op">&lt;-</span> <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAconc.html" class="external-link">PKNCAconc</a></span><span class="op">(</span><span class="va">typ_ss</span>, <span class="va">Cc_unbound</span> <span class="op">~</span> <span class="va">time</span> <span class="op">|</span> <span class="va">id</span><span class="op">)</span></span>
 <span><span class="va">typ_int</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>start <span class="op">=</span> <span class="fl">144</span>, end <span class="op">=</span> <span class="fl">168</span>, auclast <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">typ_nca</span> <span class="op">&lt;-</span> <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/pk.nca.html" class="external-link">pk.nca</a></span><span class="op">(</span><span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAdata.html" class="external-link">PKNCAdata</a></span><span class="op">(</span><span class="va">typ_conc</span>, intervals <span class="op">=</span> <span class="va">typ_int</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; No dose information provided, calculations requiring dose will return NA.</span></span>
@@ -453,11 +453,11 @@ solve must reproduce it.</p>
 <p>Steady-state Cmax, Cmin and AUC0-24 are computed with PKNCA over the
 144-168 h interval for each virtual patient, by group. Total
 concentrations (<code>Cc</code>) give Cmax and Cmin; the unbound
-concentration (<code>Cu</code>) gives the unbound AUC0-24.</p>
+concentration (<code>Cc_unbound</code>) gives the unbound AUC0-24.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">nca_input</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">group</span>, <span class="va">time</span>, <span class="va">Cc</span>, <span class="va">Cu</span><span class="op">)</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">group</span>, <span class="va">time</span>, <span class="va">Cc</span>, <span class="va">Cc_unbound</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">dose_df</span> <span class="op">&lt;-</span> <span class="va">events</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">evid</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -473,7 +473,7 @@ concentration (<code>Cu</code>) gives the unbound AUC0-24.</p>
 <span>  intervals <span class="op">=</span> <span class="va">intervals_total</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">nca_free</span> <span class="op">&lt;-</span> <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/pk.nca.html" class="external-link">pk.nca</a></span><span class="op">(</span><span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAdata.html" class="external-link">PKNCAdata</a></span><span class="op">(</span></span>
-<span>  <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAconc.html" class="external-link">PKNCAconc</a></span><span class="op">(</span><span class="va">nca_input</span>, <span class="va">Cu</span> <span class="op">~</span> <span class="va">time</span> <span class="op">|</span> <span class="va">group</span> <span class="op">+</span> <span class="va">id</span><span class="op">)</span>,</span>
+<span>  <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAconc.html" class="external-link">PKNCAconc</a></span><span class="op">(</span><span class="va">nca_input</span>, <span class="va">Cc_unbound</span> <span class="op">~</span> <span class="va">time</span> <span class="op">|</span> <span class="va">group</span> <span class="op">+</span> <span class="va">id</span><span class="op">)</span>,</span>
 <span>  <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAdose.html" class="external-link">PKNCAdose</a></span><span class="op">(</span><span class="va">dose_df</span>, <span class="va">amt</span> <span class="op">~</span> <span class="va">time</span> <span class="op">|</span> <span class="va">group</span> <span class="op">+</span> <span class="va">id</span><span class="op">)</span>,</span>
 <span>  intervals <span class="op">=</span> <span class="va">intervals_free</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
@@ -717,8 +717,8 @@ parameter, as in the authors’ code.</li>
 <strong>Unbound AUC accumulator.</strong> The authors’ Monolix code
 integrates <code>0.7 * Cc</code> in an <code>fAUCtau</code> compartment
 that is a table output only. The packaged model exposes the unbound
-concentration <code>Cu</code> instead and leaves the integration to the
-user (here PKNCA), which gives the same quantity without an extra
+concentration <code>Cc_unbound</code> instead and leaves the integration
+to the user (here PKNCA), which gives the same quantity without an extra
 state.</li>
 <li>
 <strong>Covariate cohort.</strong> Cockcroft-Gault creatinine

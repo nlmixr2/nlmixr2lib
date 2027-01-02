@@ -172,7 +172,7 @@ same predictors as C2YE (<code>NLR</code>, <code>ALP</code>,
 <li><p><code>Netterberg_2020_atezolizumab_os_c5mald</code> – Censored a
 maximum of 5 months after the last dose (C5MALD; 28 deaths, follow-up to
 4.7 years). Gompertz baseline hazard with negative shape parameter
-(<code>gomp_haz = -17.8e-3 1/week</code>, producing a monotonically
+(<code>haz_gompertz = -17.8e-3 1/week</code>, producing a monotonically
 decreasing hazard), <code>NLR</code>, <code>ALP</code>, and extrapolated
 <code>RCFB-TS(t) (ext.)</code>.</p></li>
 <li><p>Citation: Netterberg I, Bruno R, Chen YC, Winter H, Li CC, Jin
@@ -295,9 +295,9 @@ Pool0 498.899 pg/mL, ke0 0.00435553 1/day (all fixed)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lrbase_tumor_size</code>, <code>lrgrowth</code>,
-<code>lkshr_drug</code>, <code>llambda_drug</code>,
-<code>lkshr_il18</code>
+<code>lrbase_tumor_size</code>, <code>lslope_grow</code>,
+<code>lkshrink_drug</code>, <code>lk_effect_decay_drug</code>,
+<code>lkshrink_il18</code>
 </td>
 <td>SLD0 4.96506 cm, RGrowth 0.0225443 cm/week, KShr,Drug 3.00706e-6
 L/mg/day/week, lambdaDrug 0.0601567 1/week, KShr,IL-18 0.00453838 1/week
@@ -308,9 +308,9 @@ L/mg/day/week, lambdaDrug 0.0601567 1/week, KShr,IL-18 0.00453838 1/week
 </tr>
 <tr class="even">
 <td>
-<code>cov_lmet_rgrowth</code>,
+<code>cov_lmet_slope_grow</code>,
 <code>cov_met_ge3_rbase_tumor_size</code>,
-<code>kshr_drug_smoke_never</code>
+<code>kshrink_drug_smoke_never</code>
 </td>
 <td>6.71028, 0.726411, 0 (all fixed)</td>
 <td>Table S2; Supinfo <code>$THETA(15..16) FIX</code> and
@@ -319,8 +319,8 @@ L/mg/day/week, lambdaDrug 0.0601567 1/week, KShr,IL-18 0.00453838 1/week
 </tr>
 <tr class="odd">
 <td>
-<code>etalrbase_tumor_size</code>, <code>etalrgrowth</code>,
-<code>etalkshr_drug</code>, <code>etalkshr_il18</code>
+<code>etalrbase_tumor_size</code>, <code>etalslope_grow</code>,
+<code>etalkshrink_drug</code>, <code>etalkshrink_il18</code>
 </td>
 <td>0.409994 (64%), 0.976965 (99%), 1.30359 (114%), 2.18795 (148%) (all
 fixed)</td>
@@ -367,7 +367,7 @@ cells) (37%), beta_ALP 0.0058953 L/U (22%), beta_RCFB-TS(c-f.) 1.44389
 <td>Table 3 (C2YASOT column)</td>
 </tr>
 <tr class="even">
-<td>C5MALD OS: <code>lhaz_base</code>, <code>gomp_haz</code>,
+<td>C5MALD OS: <code>lhaz_base</code>, <code>haz_gompertz</code>,
 <code>cov_nlr_haz</code>, <code>cov_alp_haz</code>,
 <code>cov_tumor_size_rcfb_haz</code>
 </td>
@@ -1213,8 +1213,8 @@ preserve baseline steady state
 <li>
 <code>LAMBDA = (THETA(13)/7)*EXP(13)</code> in <code>$PK</code> is a
 missing <code>ETA(...)</code> typo for <code>EXP(ETA(13))</code> where
-<code>$OMEGA(13) = 0 FIX</code>; <code>lambda_drug</code> is encoded as
-<code>exp(llambda_drug)</code> with no IIV.</li>
+<code>$OMEGA(13) = 0 FIX</code>; <code>k_effect_decay_drug</code> is
+encoded as <code>exp(llambda_drug)</code> with no IIV.</li>
 <li>The <code>$THETA(7)</code> comment prints <code>(ng/mL/day)</code>
 for <code>Kdrug IL-18</code>, whereas the effect-compartment
 concentration <code>A(3)</code> is in <code>mg/L = ug/mL</code> and

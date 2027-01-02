@@ -226,14 +226,14 @@ its source table; the table below collects the structure.</p>
 </tr>
 <tr class="even">
 <td>
-<code>cl1</code>, <code>vctd</code>, <code>vptd</code>,
-<code>cld1</code> (T-DM1/tras 2-cmt)</td>
+<code>cl_tdm1</code>, <code>vc_tdm1</code>, <code>vp_tdm1</code>,
+<code>q_tdm1</code> (T-DM1/tras 2-cmt)</td>
 <td>1.0e-5, 2.1e-3, 2.2e-3, 8.4e-5</td>
 <td>Table 2; Supplementary Table 1</td>
 </tr>
 <tr class="odd">
 <td>
-<code>cl_1he</code>, <code>vcih</code>, <code>vpih</code>,
+<code>cl_1he</code>, <code>vc_1he</code>, <code>vp_1he</code>,
 <code>cld2d</code> (1HE 2-cmt)</td>
 <td>1.9e-2, 2.3e-3, 6.6e-3, 5.2e-3</td>
 <td>Table 2; Supplementary Table 1</td>
@@ -263,14 +263,14 @@ its source table; the table below collects the structure.</p>
 </tr>
 <tr class="even">
 <td>
-<code>konD</code>, <code>koffD</code>, <code>tub</code>
+<code>konD</code>, <code>koffD</code>, <code>tubulin_total</code>
 (DM1:tubulin)</td>
 <td>0.018, 0.55, 14750</td>
 <td>Table 2 (Shah 2012; Goldmacher 2015)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>kloss</code>, <code>kint</code>,
+<code>k_efflux_dm1</code>, <code>kint</code>,
 <code>rbase_target</code>
 </td>
 <td>0.14, 0.049, 2075</td>
@@ -278,7 +278,7 @@ its source table; the table below collects the structure.</p>
 </tr>
 <tr class="even">
 <td>
-<code>kgex</code>, <code>kkill_max</code>, <code>km</code>,
+<code>kgrow_tumor</code>, <code>kkill_max</code>, <code>km</code>,
 <code>killmin</code>
 </td>
 <td>3e-3, 0.014, 800, 120</td>
@@ -293,15 +293,16 @@ its source table; the table below collects the structure.</p>
 </tr>
 <tr class="even">
 <td>layer volumes <code>v_tumor_layer_a..vle</code>, surfaces
-<code>saa..sad</code>, <code>w</code>, <code>vsa</code>
+<code>saa..sad</code>, <code>w</code>,
+<code>sa_tumor_vascular</code>
 </td>
 <td>Table 1</td>
 <td>Table 1</td>
 </tr>
 <tr class="odd">
 <td>
-<code>dmab</code>, <code>dinh</code>, <code>p1</code>,
-<code>p2</code>
+<code>diffusivity_mab</code>, <code>diffusivity_1he</code>,
+<code>perm_vascular_mab</code>, <code>perm_vascular_1he</code>
 </td>
 <td>4.7e-4, 5.1e-2, 1.0e-3, 1.7e-3</td>
 <td>Tables 1-2</td>
@@ -329,19 +330,19 @@ the single-domain 1HE.</p>
 <span><span class="va">bw</span> <span class="op">&lt;-</span> <span class="fl">0.025</span> <span class="co"># kg, assumed mouse body weight</span></span>
 <span><span class="va">mw_tras</span> <span class="op">&lt;-</span> <span class="fl">148000</span> <span class="co"># g/mol</span></span>
 <span><span class="va">mw_1he</span> <span class="op">&lt;-</span> <span class="fl">15000</span> <span class="co"># g/mol</span></span>
-<span><span class="va">vctd</span> <span class="op">&lt;-</span> <span class="fl">2.1e-3</span> <span class="co"># L, T-DM1/trastuzumab central volume (Table 2 V1)</span></span>
-<span><span class="va">vcih</span> <span class="op">&lt;-</span> <span class="fl">2.3e-3</span> <span class="co"># L, 1HE central volume (Table 2 V3)</span></span>
+<span><span class="va">vc_tdm1</span> <span class="op">&lt;-</span> <span class="fl">2.1e-3</span> <span class="co"># L, T-DM1/trastuzumab central volume (Table 2 V1)</span></span>
+<span><span class="va">vc_1he</span> <span class="op">&lt;-</span> <span class="fl">2.3e-3</span> <span class="co"># L, 1HE central volume (Table 2 V3)</span></span>
 <span></span>
 <span><span class="va">dose_nM</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">mgkg</span>, <span class="va">mw</span>, <span class="va">vol_L</span><span class="op">)</span> <span class="va">mgkg</span> <span class="op">*</span> <span class="va">bw</span> <span class="op">*</span> <span class="fl">1e-3</span> <span class="op">/</span> <span class="va">mw</span> <span class="op">*</span> <span class="fl">1e9</span> <span class="op">/</span> <span class="va">vol_L</span></span>
 <span></span>
-<span><span class="va">amt_tdm1</span> <span class="op">&lt;-</span> <span class="fu">dose_nM</span><span class="op">(</span><span class="fl">1.8</span>, <span class="va">mw_tras</span>, <span class="va">vctd</span><span class="op">)</span> <span class="co"># 1.8 mg/kg T-DM1 -&gt; central nM</span></span>
-<span><span class="va">amt_tras</span> <span class="op">&lt;-</span> <span class="fu">dose_nM</span><span class="op">(</span><span class="fl">10</span>, <span class="va">mw_tras</span>, <span class="va">vctd</span><span class="op">)</span> <span class="co"># 10 mg/kg naked trastuzumab</span></span>
+<span><span class="va">amt_tdm1</span> <span class="op">&lt;-</span> <span class="fu">dose_nM</span><span class="op">(</span><span class="fl">1.8</span>, <span class="va">mw_tras</span>, <span class="va">vc_tdm1</span><span class="op">)</span> <span class="co"># 1.8 mg/kg T-DM1 -&gt; central nM</span></span>
+<span><span class="va">amt_tras</span> <span class="op">&lt;-</span> <span class="fu">dose_nM</span><span class="op">(</span><span class="fl">10</span>, <span class="va">mw_tras</span>, <span class="va">vc_tdm1</span><span class="op">)</span> <span class="co"># 10 mg/kg naked trastuzumab</span></span>
 <span><span class="co"># 1HE co-administered in molar excess so T-DM1 is fully complexed at dosing.</span></span>
 <span><span class="co"># The on-disk paper states co-administration / pre-formed complex but not the</span></span>
 <span><span class="co"># exact 1HE dose; the maintainers use a 5:1 molar excess over T-DM1, which</span></span>
 <span><span class="co"># saturates both T-DM1 arms. Results are qualitatively robust above ~2:1.</span></span>
 <span><span class="va">nmol_tdm1</span> <span class="op">&lt;-</span> <span class="fl">1.8</span> <span class="op">*</span> <span class="va">bw</span> <span class="op">*</span> <span class="fl">1e-3</span> <span class="op">/</span> <span class="va">mw_tras</span> <span class="op">*</span> <span class="fl">1e9</span></span>
-<span><span class="va">amt_1he</span> <span class="op">&lt;-</span> <span class="fl">5</span> <span class="op">*</span> <span class="va">nmol_tdm1</span> <span class="op">/</span> <span class="va">vcih</span></span>
+<span><span class="va">amt_1he</span> <span class="op">&lt;-</span> <span class="fl">5</span> <span class="op">*</span> <span class="va">nmol_tdm1</span> <span class="op">/</span> <span class="va">vc_1he</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>amt_tdm1 <span class="op">=</span> <span class="va">amt_tdm1</span>, amt_tras <span class="op">=</span> <span class="va">amt_tras</span>, amt_1he <span class="op">=</span> <span class="va">amt_1he</span><span class="op">)</span></span>
 <span><span class="co">#&gt; amt_tdm1 amt_tras  amt_1he </span></span>
 <span><span class="co">#&gt; 144.7876 804.3758 660.9871</span></span></code></pre></div>
@@ -368,7 +369,7 @@ the single-domain 1HE.</p>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_pbs</span><span class="op">$</span><span class="va">tumvol_mm3</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_tdm1</span><span class="op">$</span><span class="va">tumvol_mm3</span><span class="op">)</span>,</span>
-<span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_combo</span><span class="op">$</span><span class="va">tdm1bound_e</span><span class="op">)</span></span>
+<span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_combo</span><span class="op">$</span><span class="va">tdm1_e_bound</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -397,7 +398,7 @@ toward the distal layer E – the binding-site barrier. Co-administration
 of 1HE shifts distribution outward, raising the distal-layer (E)
 exposure.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">bound_cols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"tdm1bound_"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span>, <span class="st">"d"</span>, <span class="st">"e"</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">bound_cols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"tdm1_"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span>, <span class="st">"d"</span>, <span class="st">"e"</span><span class="op">)</span>, <span class="st">"_bound"</span><span class="op">)</span></span>
 <span><span class="va">layer_lab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>a <span class="op">=</span> <span class="st">"A (perivascular)"</span>, b <span class="op">=</span> <span class="st">"B"</span>, c <span class="op">=</span> <span class="st">"C"</span>, d <span class="op">=</span> <span class="st">"D"</span>, e <span class="op">=</span> <span class="st">"E (distal)"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">gather_bound</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">sim</span>, <span class="va">arm</span><span class="op">)</span> <span class="op">{</span></span>
@@ -405,7 +406,7 @@ exposure.</p>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyselect.r-lib.org/reference/all_of.html" class="external-link">all_of</a></span><span class="op">(</span><span class="va">bound_cols</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="op">-</span><span class="va">time</span>, names_to <span class="op">=</span> <span class="st">"layer"</span>, values_to <span class="op">=</span> <span class="st">"bound"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
-<span>      layer <span class="op">=</span> <span class="va">layer_lab</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">"tdm1bound_"</span>, <span class="st">""</span>, <span class="va">layer</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>      layer <span class="op">=</span> <span class="va">layer_lab</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">"^tdm1_(.)_bound$"</span>, <span class="st">"\\1"</span>, <span class="va">layer</span><span class="op">)</span><span class="op">]</span>,</span>
 <span>      arm <span class="op">=</span> <span class="va">arm</span></span>
 <span>    <span class="op">)</span></span>
 <span><span class="op">}</span></span>
@@ -471,9 +472,9 @@ exposure.</p>
 </table>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
-<span><span class="va">peak_e_alone</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_tdm1</span><span class="op">$</span><span class="va">tdm1bound_e</span><span class="op">)</span></span>
-<span><span class="va">peak_e_combo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_combo</span><span class="op">$</span><span class="va">tdm1bound_e</span><span class="op">)</span></span>
-<span><span class="va">peak_a_alone</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_tdm1</span><span class="op">$</span><span class="va">tdm1bound_a</span><span class="op">)</span></span>
+<span><span class="va">peak_e_alone</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_tdm1</span><span class="op">$</span><span class="va">tdm1_e_bound</span><span class="op">)</span></span>
+<span><span class="va">peak_e_combo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_combo</span><span class="op">$</span><span class="va">tdm1_e_bound</span><span class="op">)</span></span>
+<span><span class="va">peak_a_alone</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_tdm1</span><span class="op">$</span><span class="va">tdm1_a_bound</span><span class="op">)</span></span>
 <span><span class="va">peak_e_alone</span></span>
 <span><span class="co">#&gt; [1] 28.14371</span></span>
 <span><span class="va">peak_e_combo</span></span>

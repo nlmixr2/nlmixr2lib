@@ -1,1 +1,0 @@
-{"names":["FORM_TEPOTINIB_CF2"],"notes":"Time-varying per dose record. Mutually exclusive with `FORM_TEPOTINIB_CF1`. Development formulation used in the first-in-human study; set to 0 for simulation of the tablet.","aliases":["`CF2` -- Xiong 2022 Table 2 (no separate effect retained in that model)."],"models":[{"n":"Xiong_2021_tepotinib","v":"Xiong_2021_tepotinib"}]}

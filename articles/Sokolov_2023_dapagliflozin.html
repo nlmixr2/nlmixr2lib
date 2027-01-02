@@ -271,6 +271,8 @@ dose association was detectable (Figure 4A; slope -0.113, RSE 39%).</p>
 <span><span class="co">#&gt;     )</span></span>
 <span><span class="co">#&gt;   )</span></span>
 <span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   paper_specific_parameters &lt;- c("ins_glu_eff", "pbo_glu_rate")</span></span>
+<span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   ini({</span></span>
 <span><span class="co">#&gt;     # ---- Step 1: basal daily insulin dose ratio (Supplementary Equation 1; Table 3 step 1) ----</span></span>
 <span><span class="co">#&gt;     # Imax_ins carries logit-scale IIV (Supplementary Equation 6), so the</span></span>
@@ -300,7 +302,7 @@ dose association was detectable (Figure 4A; slope -0.113, RSE 39%).</p>
 <span><span class="co">#&gt;     lauc50_glu     &lt;- log(67.4);      label("IAUC50_glu -- dapagliflozin AUC giving half the maximal glucose reduction; log-scale (ng*h/mL)")                        # Table 3 step 2: IAUC50_glu = 67.4 ng*h/mL, RSE 28.2 %</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # ---- Step 3: HbA1c ratio (Supplementary Equation 3; Table 3 step 3) ----</span></span>
-<span><span class="co">#&gt;     lgamma_glueff  &lt;- log(0.165);     label("k2 -- power exponent of the glucose ratio on the HbA1c ratio; log-scale (unitless)")                                    # Table 3 step 3: k2 = 0.165, RSE 8.03 %; log-scale because the IIV is log-transformed (Supplementary Equation 5)</span></span>
+<span><span class="co">#&gt;     lpow_glucose_hba1c  &lt;- log(0.165);     label("k2 -- power exponent of the glucose ratio on the HbA1c ratio; log-scale (unitless)")                                    # Table 3 step 3: k2 = 0.165, RSE 8.03 %; log-scale because the IIV is log-transformed (Supplementary Equation 5)</span></span>
 <span><span class="co">#&gt;     imax_hba1c     &lt;- 0.0421;         label("Imax_hba1c -- maximum fractional direct (glucose-independent) dapagliflozin-mediated reduction in HbA1c (unitless)")    # Table 3 step 3: Imax_hba1c = 0.0421, RSE 6.69 %</span></span>
 <span><span class="co">#&gt;     lauc50_hba1c   &lt;- fixed(log(67.4)); label("IAUC50_hba1c -- dapagliflozin AUC giving half the maximal direct HbA1c reduction; log-scale (ng*h/mL)")               # Table 3 step 3: "same as IAUC50_glu", no RSE reported. Supplementary "Model development": IAUC50_hba1c "was not identifiable (RSE &gt; 50%) and had to be fixed at the previously defined value of IAUC50_glu = 67.4 ng/mL*h".</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -311,7 +313,7 @@ dose association was detectable (Figure 4A; slope -0.113, RSE 39%).</p>
 <span><span class="co">#&gt;     # Supplementary "Model development" narrative (one random effect per step).</span></span>
 <span><span class="co">#&gt;     etalogitimax_ins ~ 1.1881    # omega_Imax_ins = 1.09 (RSE 6.43 %) on the logit scale -&gt; variance 1.09^2</span></span>
 <span><span class="co">#&gt;     etapbo_glu_rate  ~ 9e-06     # omega_keff = 0.003 (RSE 9.02 %), additive on the untransformed parameter (Supplementary Equation 4) -&gt; variance 0.003^2</span></span>
-<span><span class="co">#&gt;     etalgamma_glueff ~ 0.546121  # omega_k2 = 0.739 (RSE 8.08 %) on the log scale -&gt; variance 0.739^2</span></span>
+<span><span class="co">#&gt;     etalpow_glucose_hba1c ~ 0.546121  # omega_k2 = 0.739 (RSE 8.08 %) on the log scale -&gt; variance 0.739^2</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # ---- Residual error (Table 3; one error model per modelling step) ----</span></span>
 <span><span class="co">#&gt;     propSd_rins   &lt;- 0.185; label("Proportional residual error on the basal insulin dose ratio (fraction)")  # Table 3 step 1: b_ins = 0.185, RSE 1.93 %</span></span>
@@ -345,7 +347,7 @@ dose association was detectable (Figure 4A; slope -0.113, RSE 39%).</p>
 <span><span class="co">#&gt;     #               * (1 - Imax_hba1c * AUC_i / (IAUC50_hba1c + AUC_i))</span></span>
 <span><span class="co">#&gt;     # The second factor is the additional direct dapagliflozin effect on HbA1c</span></span>
 <span><span class="co">#&gt;     # that the glucose pathway alone could not explain (Results, Figure 7C).</span></span>
-<span><span class="co">#&gt;     k2_i        &lt;- exp(lgamma_glueff + etalgamma_glueff)</span></span>
+<span><span class="co">#&gt;     k2_i        &lt;- exp(lpow_glucose_hba1c + etalpow_glucose_hba1c)</span></span>
 <span><span class="co">#&gt;     auc50_hba1c &lt;- exp(lauc50_hba1c)</span></span>
 <span><span class="co">#&gt;     rhba1c      &lt;- rglu^k2_i *</span></span>
 <span><span class="co">#&gt;                    (1 - imax_hba1c * AUC_DAPA / (auc50_hba1c + AUC_DAPA))</span></span>
@@ -362,7 +364,7 @@ dose association was detectable (Figure 4A; slope -0.113, RSE 39%).</p>
 <span><span class="co">#&gt;     rhba1c ~ add(addSd_rhba1c)</span></span>
 <span><span class="co">#&gt;   })</span></span>
 <span><span class="co">#&gt; }</span></span>
-<span><span class="co">#&gt; &lt;environment: 0x55f1dcaabd98&gt;</span></span></code></pre></div>
+<span><span class="co">#&gt; &lt;environment: 0x560c488db830&gt;</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="population">Population<a class="anchor" aria-label="anchor" href="#population"></a>
@@ -481,7 +483,7 @@ main text.</p>
 <td>b_glu = 0.162 (RSE 1.99 %), proportional</td>
 </tr>
 <tr class="even">
-<td><code>lgamma_glueff</code></td>
+<td><code>lpow_glucose_hba1c</code></td>
 <td>Table 3, step 3</td>
 <td>k2 = 0.165 (RSE 8.03 %)</td>
 </tr>
@@ -513,7 +515,7 @@ identifiable, RSE &gt; 50 %)</td>
 variance 0.003^2</td>
 </tr>
 <tr class="even">
-<td><code>etalgamma_glueff</code></td>
+<td><code>etalpow_glucose_hba1c</code></td>
 <td>Table 3, step 3 omega; Suppl. Eq. 5</td>
 <td>omega = 0.739 on the log scale -&gt; variance 0.739^2</td>
 </tr>
@@ -600,11 +602,11 @@ tautology.</p>
 <span>  <span class="va">s</span><span class="op">$</span><span class="va">arm</span> <span class="op">&lt;-</span> <span class="va">arm</span></span>
 <span>  <span class="va">s</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitimax_ins', 'etapbo_glu_rate', 'etalgamma_glueff'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitimax_ins', 'etapbo_glu_rate', 'etalgamma_glueff'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitimax_ins', 'etapbo_glu_rate', 'etalgamma_glueff'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitimax_ins', 'etapbo_glu_rate', 'etalgamma_glueff'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitimax_ins', 'etapbo_glu_rate', 'etalgamma_glueff'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitimax_ins', 'etapbo_glu_rate', 'etalpow_glucose_hba1c'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitimax_ins', 'etapbo_glu_rate', 'etalpow_glucose_hba1c'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitimax_ins', 'etapbo_glu_rate', 'etalpow_glucose_hba1c'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitimax_ins', 'etapbo_glu_rate', 'etalpow_glucose_hba1c'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitimax_ins', 'etapbo_glu_rate', 'etalpow_glucose_hba1c'</span></span>
 <span></span>
 <span><span class="va">typ_wk24</span> <span class="op">&lt;-</span> <span class="va">typ_sim</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="fl">24</span><span class="op">)</span></span>
 <span><span class="va">cf_wk24</span>  <span class="op">&lt;-</span> <span class="fu">sokolov_closed_form</span><span class="op">(</span><span class="va">auc_by_dose</span>, <span class="fl">24</span><span class="op">)</span></span>

@@ -158,9 +158,9 @@ fluconazole after intravenous fosfluconazole with a one-compartment
 model and first-order conversion. The prodrug was not measured, so it is
 carried as an input compartment (<code>depot</code>) that drains into
 fluconazole (<code>central</code>) at the conversion rate constant
-<code>kc</code> (<code>ka</code> in the model). Doses are in mg of
-<strong>fluconazole equivalent</strong> and go into
-<code>depot</code>.</p>
+<code>kc</code> (<code>kmet_fosfluconazole_fluconazole</code> in the
+model). Doses are in mg of <strong>fluconazole equivalent</strong> and
+go into <code>depot</code>.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Tanzawa_2022_fluconazole"</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -243,7 +243,8 @@ fosfluconazole</td>
 </tr>
 <tr class="even">
 <td>
-<code>lka</code> (conversion rate kc, 1/h)</td>
+<code>lkmet_fosfluconazole_fluconazole</code> (conversion rate kc,
+1/h)</td>
 <td>fixed(log(0.43))</td>
 <td>Table 3, theta_kc (see Assumptions)</td>
 </tr>

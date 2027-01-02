@@ -370,7 +370,7 @@ inoculum).</p>
 </tr>
 <tr class="even">
 <td>
-<code>kgrowth</code>, <code>kdeath</code>, <code>ke</code>,
+<code>kgrowth</code>, <code>kdeath</code>, <code>kel</code>,
 <code>ke0</code>, <code>kdeg</code>, <code>kSR</code>,
 <code>Emax</code>, <code>drug_kill</code>
 </td>
@@ -391,7 +391,7 @@ inoculum).</p>
 </tr>
 <tr class="odd">
 <td>
-<code>Bmax</code>, <code>cfu0</code>
+<code>Bmax</code>, <code>inoculum</code>
 </td>
 <td>bacterial reference counts</td>
 <td>CFU/mL</td>
@@ -531,15 +531,15 @@ by ~10-12 h.</p>
 <code class="sourceCode R"><span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="va">mods</span><span class="op">[[</span><span class="st">"benzylpenicillin"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">ev_gc</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">24</span>, by <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">gc</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">ev_gc</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span>, maxsteps <span class="op">=</span> <span class="fl">1e5</span><span class="op">)</span></span>
-<span><span class="va">gc</span><span class="op">$</span><span class="va">btot</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">gc</span><span class="op">$</span><span class="va">log_cfu</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span>   <span class="co"># natural-log log_cfu -&gt; CFU/mL</span></span>
+<span><span class="va">gc</span><span class="op">$</span><span class="va">bact_total</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">gc</span><span class="op">$</span><span class="va">log_cfu</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span>   <span class="co"># natural-log log_cfu -&gt; CFU/mL</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"Inoculum  CFU(0)  = %.3e  (target 1.0e+06)\n"</span>, <span class="va">gc</span><span class="op">$</span><span class="va">btot</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"Inoculum  CFU(0)  = %.3e  (target 1.0e+06)\n"</span>, <span class="va">gc</span><span class="op">$</span><span class="va">bact_total</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Inoculum  CFU(0)  = 1.000e+06  (target 1.0e+06)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"At t=24h  CFU(24) = %.3e  (target Bmax = 5.0e+08)\n"</span>,</span>
-<span>            <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">gc</span><span class="op">$</span><span class="va">btot</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>            <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">gc</span><span class="op">$</span><span class="va">bact_total</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; At t=24h  CFU(24) = 5.360e+08  (target Bmax = 5.0e+08)</span></span>
 <span></span>
-<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">gc</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">btot</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">gc</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">bact_total</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_hline</span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">5e8</span>, linetype <span class="op">=</span> <span class="fl">2</span>, colour <span class="op">=</span> <span class="st">"grey50"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_y_log10</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -554,10 +554,10 @@ by ~10-12 h.</p>
 <p>Paper Figure 5 shows static time-kill curves at concentrations
 spanning sub-MIC to ~64x MIC. We reproduce the qualitative kill /
 regrowth behaviour for each of the five drugs at 0.25, 1, 4, and 16
-multiples of the MIC, with the in-vitro elimination rate <code>ke</code>
-set near zero (no flow). Drug degradation <code>kdeg</code> is retained
-at the published value for PEN and CXM (0.020 and 0.026 /h); ERY, MXF,
-VAN have <code>kdeg = 0</code>.</p>
+multiples of the MIC, with the in-vitro elimination rate
+<code>kel</code> set near zero (no flow). Drug degradation
+<code>kdeg</code> is retained at the published value for PEN and CXM
+(0.020 and 0.026 /h); ERY, MXF, VAN have <code>kdeg = 0</code>.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">multiples</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.25</span>, <span class="fl">1</span>, <span class="fl">4</span>, <span class="fl">16</span><span class="op">)</span></span>
 <span><span class="va">times</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">24</span>, by <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
@@ -568,12 +568,12 @@ VAN have <code>kdeg = 0</code>.</p>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span>amt <span class="op">=</span> <span class="va">amt</span>, cmt <span class="op">=</span> <span class="st">"central"</span>, time <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="va">ev</span>, <span class="va">times</span><span class="op">)</span></span>
 <span>  <span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">ev</span>,</span>
-<span>                         params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lke <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-9</span><span class="op">)</span><span class="op">)</span>,   <span class="co"># static -&gt; ke ~ 0</span></span>
+<span>                         params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lkel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-9</span><span class="op">)</span><span class="op">)</span>,   <span class="co"># static -&gt; ke ~ 0</span></span>
 <span>                         returnType <span class="op">=</span> <span class="st">"data.frame"</span>, maxsteps <span class="op">=</span> <span class="fl">1e5</span><span class="op">)</span></span>
 <span>  <span class="va">sim</span><span class="op">$</span><span class="va">drug</span> <span class="op">&lt;-</span> <span class="va">drug</span></span>
 <span>  <span class="va">sim</span><span class="op">$</span><span class="va">abbrev</span> <span class="op">&lt;-</span> <span class="va">abbrev</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">drug</span>, <span class="va">drugs</span><span class="op">)</span><span class="op">]</span></span>
 <span>  <span class="va">sim</span><span class="op">$</span><span class="va">mult_mic</span> <span class="op">&lt;-</span> <span class="va">mult_mic</span></span>
-<span>  <span class="va">sim</span><span class="op">$</span><span class="va">btot</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">log_cfu</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span></span>
+<span>  <span class="va">sim</span><span class="op">$</span><span class="va">bact_total</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">log_cfu</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span></span>
 <span>  <span class="va">sim</span></span>
 <span><span class="op">}</span></span>
 <span></span>
@@ -582,7 +582,7 @@ VAN have <code>kdeg = 0</code>.</p>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">static_sim</span>,</span>
-<span>       <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">btot</span>, <span class="fl">1</span><span class="op">)</span>, colour <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">mult_mic</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>       <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">bact_total</span>, <span class="fl">1</span><span class="op">)</span>, colour <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">mult_mic</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span> <span class="va">abbrev</span>, ncol <span class="op">=</span> <span class="fl">5</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_y_log10</span><span class="op">(</span>limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1e9</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -601,10 +601,10 @@ VAN have <code>kdeg = 0</code>.</p>
 <p>Paper Figure 3 shows dynamic time-kill curves with starting
 concentrations of 2 and 16x MIC and simulated half-lives matching each
 drug’s human plasma half-life (Table 1). We reproduce the 16x MIC
-dynamic-human-t1/2 case for each drug. The default <code>lke</code> in
+dynamic-human-t1/2 case for each drug. The default <code>lkel</code> in
 each model file is set to <code>log(ln(2)/t1/2_human)</code> so no
 parameter override is needed; for the constant-concentration (“16:c”)
-case we override <code>lke</code> to ~0.</p>
+case we override <code>lkel</code> to ~0.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">run_dynamic</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">drug</span>, <span class="va">mult_mic</span>, <span class="va">kinetic_mode</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="co"># kinetic_mode: "human" -&gt; Table 1 simulated human t1/2 (default lke);</span></span>
@@ -615,7 +615,7 @@ case we override <code>lke</code> to ~0.</p>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="va">ev</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">24</span>, by <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="va">kinetic_mode</span> <span class="op">==</span> <span class="st">"constant"</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">ev</span>,</span>
-<span>                           params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lke <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-9</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                           params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lkel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-9</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>                           returnType <span class="op">=</span> <span class="st">"data.frame"</span>, maxsteps <span class="op">=</span> <span class="fl">1e5</span><span class="op">)</span></span>
 <span>  <span class="op">}</span> <span class="kw">else</span> <span class="op">{</span></span>
 <span>    <span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">ev</span>,</span>
@@ -625,7 +625,7 @@ case we override <code>lke</code> to ~0.</p>
 <span>  <span class="va">sim</span><span class="op">$</span><span class="va">abbrev</span> <span class="op">&lt;-</span> <span class="va">abbrev</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">drug</span>, <span class="va">drugs</span><span class="op">)</span><span class="op">]</span></span>
 <span>  <span class="va">sim</span><span class="op">$</span><span class="va">mode</span> <span class="op">&lt;-</span> <span class="va">kinetic_mode</span></span>
 <span>  <span class="va">sim</span><span class="op">$</span><span class="va">mult_mic</span> <span class="op">&lt;-</span> <span class="va">mult_mic</span></span>
-<span>  <span class="va">sim</span><span class="op">$</span><span class="va">btot</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">log_cfu</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span></span>
+<span>  <span class="va">sim</span><span class="op">$</span><span class="va">bact_total</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">log_cfu</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span></span>
 <span>  <span class="va">sim</span></span>
 <span><span class="op">}</span></span>
 <span></span>
@@ -639,7 +639,7 @@ case we override <code>lke</code> to ~0.</p>
 <span><span class="va">dynamic_sim</span><span class="op">$</span><span class="va">panel</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">dynamic_sim</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">mult_mic</span>, <span class="st">":"</span>, <span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span><span class="va">mode</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">dynamic_sim</span>,</span>
-<span>       <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">btot</span>, <span class="fl">1</span><span class="op">)</span>, colour <span class="op">=</span> <span class="va">panel</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>       <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">bact_total</span>, <span class="fl">1</span><span class="op">)</span>, colour <span class="op">=</span> <span class="va">panel</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span> <span class="va">abbrev</span>, ncol <span class="op">=</span> <span class="fl">5</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_y_log10</span><span class="op">(</span>limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1e9</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -779,12 +779,12 @@ typical-value deterministic simulation
 (<code>rxode2::rxSolve(mod, events)</code>); there is no
 between-experiment IIV to draw from.</li>
 <li>
-<strong><code>ke</code> and <code>kdeg</code> are model parameters,
+<strong><code>kel</code> and <code>kdeg</code> are model parameters,
 not covariates.</strong> The in vitro kinetic-system elimination rate
 <code>ke = ln(2) / simulated-half-life</code> is fixed in each model
 file to its drug-specific simulated human t1/2 from Table 1 (the most
 commonly reported dynamic regimen). Users simulating a different
-half-life or a static experiment should override <code>lke</code> via
+half-life or a static experiment should override <code>lkel</code> via
 <code>rxode2::rxSolve(mod, events, params = c(lke = log(&lt;new_ke&gt;)))</code>;
 setting <code>lke = log(1e-9)</code> effectively zeroes out flow
 elimination for a static-concentration simulation. Per-drug

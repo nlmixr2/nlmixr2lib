@@ -318,7 +318,7 @@ where it comes from.</p>
 <tr class="odd">
 <td>
 <code>lkgrow</code>, <code>lkdeath</code>, <code>nmax</code>,
-<code>lkda</code>
+<code>lk_pers_gro</code>
 </td>
 <td>Table 4</td>
 </tr>
@@ -330,7 +330,7 @@ where it comes from.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lkon</code>, <code>slopeAr</code>
+<code>lk_resistance_on</code>, <code>slopeAr</code>
 </td>
 <td>Table 4</td>
 </tr>
@@ -360,10 +360,10 @@ where it comes from.</p>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <colgroup>
-<col width="12%">
+<col width="15%">
 <col width="8%">
 <col width="5%">
-<col width="73%">
+<col width="70%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Parameter</th>
@@ -393,7 +393,7 @@ where it comes from.</p>
 <td align="left">Maximum bacterial density (log10 CFU/mL)</td>
 </tr>
 <tr class="even">
-<td align="left">lkda</td>
+<td align="left">lk_pers_gro</td>
 <td align="right">-3.8167</td>
 <td align="left">FALSE</td>
 <td align="left">Log transfer rate constant from the dormant to the
@@ -420,7 +420,7 @@ reference MIC (mg/L)</td>
 (unitless)</td>
 </tr>
 <tr class="even">
-<td align="left">lkon</td>
+<td align="left">lk_resistance_on</td>
 <td align="right">-3.8632</td>
 <td align="left">FALSE</td>
 <td align="left">Log adaptive-resistance activation rate constant
@@ -484,7 +484,7 @@ the next section), so every term of Eq. S1 and S2 must reduce to
 </tr>
 <tr class="even">
 <td>
-<code>kgrow</code>, <code>kdeath</code>, <code>kda</code>,
+<code>kgrow</code>, <code>kdeath</code>, <code>k_pers_gro</code>,
 <code>kad</code>, <code>emax</code>, <code>effect</code>
 </td>
 <td>1/h</td>
@@ -505,7 +505,7 @@ the next section), so every term of Eq. S1 and S2 must reduce to
 <td>dimensionless</td>
 </tr>
 <tr class="odd">
-<td><code>kon</code></td>
+<td><code>k_resistance_on</code></td>
 <td>L/(mg*h)</td>
 </tr>
 <tr class="even">
@@ -518,9 +518,9 @@ the next section), so every term of Eq. S1 and S2 must reduce to
 <code>(1/h) * (log10 CFU/mL) / (log10 CFU/mL) = 1/h</code>, so
 <code>kad * gro</code> is <code>log10 CFU/mL per h</code> as required.
 <code>kon * CONC_VANCOMYCIN_MGL</code> is
-<code>L/(mg*h) * mg/L = 1/h</code>, which is why <code>kon</code> cannot
-be the bare <code>1/h</code> that Table 4’s unit column prints for
-it.</p>
+<code>L/(mg*h) * mg/L = 1/h</code>, which is why
+<code>k_resistance_on</code> cannot be the bare <code>1/h</code> that
+Table 4’s unit column prints for it.</p>
 </div>
 </div>
 <div class="section level2">
@@ -704,8 +704,8 @@ on a simulated cohort, and they are gated tightly.</p>
 <p>Setting both derivatives to zero with <code>effect = 0</code> gives
 <code>gro + pers = nmax * (kdeath + kda) / kdeath</code>.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">kgrow</span> <span class="op">&lt;-</span> <span class="fl">1.96</span>; <span class="va">kdeath</span> <span class="op">&lt;-</span> <span class="fl">1.85</span>; <span class="va">kda</span> <span class="op">&lt;-</span> <span class="fl">0.022</span>; <span class="va">log10_cfumax</span> <span class="op">&lt;-</span> <span class="fl">8.94</span></span>
-<span><span class="va">ss_pred</span> <span class="op">&lt;-</span> <span class="va">log10_cfumax</span> <span class="op">*</span> <span class="op">(</span><span class="va">kdeath</span> <span class="op">+</span> <span class="va">kda</span><span class="op">)</span> <span class="op">/</span> <span class="va">kdeath</span></span>
+<code class="sourceCode R"><span><span class="va">kgrow</span> <span class="op">&lt;-</span> <span class="fl">1.96</span>; <span class="va">kdeath</span> <span class="op">&lt;-</span> <span class="fl">1.85</span>; <span class="va">k_pers_gro</span> <span class="op">&lt;-</span> <span class="fl">0.022</span>; <span class="va">log10_cfumax</span> <span class="op">&lt;-</span> <span class="fl">8.94</span></span>
+<span><span class="va">ss_pred</span> <span class="op">&lt;-</span> <span class="va">log10_cfumax</span> <span class="op">*</span> <span class="op">(</span><span class="va">kdeath</span> <span class="op">+</span> <span class="va">k_pers_gro</span><span class="op">)</span> <span class="op">/</span> <span class="va">kdeath</span></span>
 <span></span>
 <span><span class="va">ctrl_long</span> <span class="op">&lt;-</span> <span class="fu">solve_static</span><span class="op">(</span>conc <span class="op">=</span> <span class="fl">0</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">400</span>, by <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">ss_sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">ctrl_long</span><span class="op">$</span><span class="va">Cc</span>, <span class="fl">1</span><span class="op">)</span></span>
@@ -727,7 +727,7 @@ balance gives
 <code>gro + pers = nmax * (1 - emax / (kgrow - kdeath)) * (kdeath + kda) / kdeath</code>.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">emax</span> <span class="op">&lt;-</span> <span class="fl">0.061</span></span>
-<span><span class="va">kill_pred</span> <span class="op">&lt;-</span> <span class="va">log10_cfumax</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">emax</span> <span class="op">/</span> <span class="op">(</span><span class="va">kgrow</span> <span class="op">-</span> <span class="va">kdeath</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="va">kdeath</span> <span class="op">+</span> <span class="va">kda</span><span class="op">)</span> <span class="op">/</span> <span class="va">kdeath</span></span>
+<span><span class="va">kill_pred</span> <span class="op">&lt;-</span> <span class="va">log10_cfumax</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">emax</span> <span class="op">/</span> <span class="op">(</span><span class="va">kgrow</span> <span class="op">-</span> <span class="va">kdeath</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="va">kdeath</span> <span class="op">+</span> <span class="va">k_pers_gro</span><span class="op">)</span> <span class="op">/</span> <span class="va">kdeath</span></span>
 <span></span>
 <span><span class="va">kill_long</span> <span class="op">&lt;-</span> <span class="fu">solve_static</span><span class="op">(</span>conc <span class="op">=</span> <span class="fl">16</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">400</span>, by <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">kill_sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">kill_long</span><span class="op">$</span><span class="va">Cc</span>, <span class="fl">1</span><span class="op">)</span></span>
@@ -1109,11 +1109,11 @@ h 30 min to log phase). The eight panels of Figure 3 start between about
 6.8 and 7.5 log10 CFU/mL; 7.2 is their mean and is used for every arm.
 Per-arm inoculum differences are the largest single contributor to the
 residuals in the Figure 3 gate above.</p>
-<p>**<code>kon</code> is dimensioned L/(mg*h).** Table 4 prints “h-1”
-for it, but Equations S4 and S5 multiply <code>kON</code> by a
-concentration, so a bare 1/h would leave those equations dimensionally
-inconsistent. The value is unchanged; only the unit label in
-<code>label()</code> differs from the table.</p>
+<p>**<code>k_resistance_on</code> is dimensioned L/(mg*h).** Table 4
+prints “h-1” for it, but Equations S4 and S5 multiply <code>kON</code>
+by a concentration, so a bare 1/h would leave those equations
+dimensionally inconsistent. The value is unchanged; only the unit label
+in <code>label()</code> differs from the table.</p>
 <p><strong>The MIC 4 and 8 mg/L strains are simulated, not
 fitted.</strong> Their EC50 values come from Equation (4) applied to the
 fitted strain, exactly as the paper does in Results 3.3. Only the fitted

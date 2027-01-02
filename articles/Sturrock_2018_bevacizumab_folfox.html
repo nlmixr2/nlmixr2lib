@@ -271,7 +271,7 @@ Methods</td>
 </tr>
 <tr class="even">
 <td>
-<code>p</code> (lambda1)</td>
+<code>kgrow</code> (lambda1)</td>
 <td>0.17</td>
 <td>0.085</td>
 <td>Fig. 4 / Fig. 5 caption</td>
@@ -292,7 +292,7 @@ Methods</td>
 </tr>
 <tr class="odd">
 <td>
-<code>alpha_stim</code> (alpha)</td>
+<code>clearance_vasc_stimulator</code> (alpha)</td>
 <td>3.86e-3</td>
 <td>5.59e-3</td>
 <td>Fig. 4 / Fig. 5 caption</td>
@@ -306,7 +306,7 @@ Methods</td>
 </tr>
 <tr class="odd">
 <td>
-<code>beta_vasc</code> (beta), fixed</td>
+<code>offset_vasc_abnormal</code> (beta), fixed</td>
 <td>1</td>
 <td>1</td>
 <td>Table 1</td>
@@ -328,7 +328,7 @@ Methods</td>
 </tr>
 <tr class="even">
 <td>
-<code>k0_ratio</code>, fixed</td>
+<code>ratio_popmax_tumor_baseline</code>, fixed</td>
 <td>5</td>
 <td>5</td>
 <td>Fig. 4 / Fig. 5 caption, K(0) = 5 V(0)</td>
@@ -765,8 +765,8 @@ vehicle curves, so the packaged models use it:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod_ts1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Sturrock_2018_bevacizumab_folfox_ts1"</span><span class="op">)</span></span>
 <span><span class="va">mod_printed</span> <span class="op">&lt;-</span> <span class="va">mod_ts1</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/model.html" class="external-link">model</a></span><span class="op">(</span><span class="va">stim_cap</span> <span class="op">&lt;-</span> <span class="va">kstim_cap</span> <span class="op">*</span> <span class="va">beta_vasc</span> <span class="op">*</span> <span class="va">tumor_vasc</span><span class="op">^</span><span class="va">pow_vasc</span> <span class="op">*</span> <span class="va">tumor_vasc</span> <span class="op">/</span></span>
-<span>    <span class="op">(</span><span class="va">alpha_stim</span> <span class="op">*</span> <span class="op">(</span><span class="va">beta_vasc</span> <span class="op">+</span> <span class="va">tumor_vasc</span><span class="op">^</span><span class="va">pow_vasc</span><span class="op">)</span> <span class="op">+</span> <span class="va">Cc_bevacizumab</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/model.html" class="external-link">model</a></span><span class="op">(</span><span class="va">stim_cap</span> <span class="op">&lt;-</span> <span class="va">kstim_cap</span> <span class="op">*</span> <span class="va">offset_vasc_abnormal</span> <span class="op">*</span> <span class="va">tumor_vasc</span><span class="op">^</span><span class="va">pow_vasc</span> <span class="op">*</span> <span class="va">tumor_vasc</span> <span class="op">/</span></span>
+<span>    <span class="op">(</span><span class="va">clearance_vasc_stimulator</span> <span class="op">*</span> <span class="op">(</span><span class="va">offset_vasc_abnormal</span> <span class="op">+</span> <span class="va">tumor_vasc</span><span class="op">^</span><span class="va">pow_vasc</span><span class="op">)</span> <span class="op">+</span> <span class="va">Cc_bevacizumab</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">ev_veh</span> <span class="op">&lt;-</span> <span class="fu">build_arm</span><span class="op">(</span><span class="fl">1</span>, <span class="st">"vehicle"</span>, <span class="fl">10</span>, <span class="fl">12</span>, <span class="va">obs4</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">veh</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  day <span class="op">=</span> <span class="va">obs4</span>,</span>
@@ -1150,22 +1150,22 @@ from V(0) = 1 mm^3 and K(0) = 10 mm^3 at day 0.</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod_fig3</span> <span class="op">&lt;-</span> <span class="va">mod_ts1</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span></span>
-<span>    p <span class="op">=</span> <span class="fl">0.17</span>, kloss_cap <span class="op">=</span> <span class="fl">3.39e-3</span>, kstim_cap <span class="op">=</span> <span class="fl">0.04</span>, alpha_stim <span class="op">=</span> <span class="fl">1.46e-3</span>,</span>
+<span>    kgrow <span class="op">=</span> <span class="fl">0.17</span>, kloss_cap <span class="op">=</span> <span class="fl">3.39e-3</span>, kstim_cap <span class="op">=</span> <span class="fl">0.04</span>, clearance_vasc_stimulator <span class="op">=</span> <span class="fl">1.46e-3</span>,</span>
 <span>    kinh_cap <span class="op">=</span> <span class="fl">0.19</span>, kkill_folfox <span class="op">=</span> <span class="fl">1.12</span>, cap50_folfox <span class="op">=</span> <span class="fl">768.1</span>, hill <span class="op">=</span> <span class="fl">17.95</span>,</span>
-<span>    k0_ratio <span class="op">=</span> <span class="fu">fixed</span><span class="op">(</span><span class="fl">10</span><span class="op">)</span>,</span>
+<span>    ratio_popmax_tumor_baseline <span class="op">=</span> <span class="fu">fixed</span><span class="op">(</span><span class="fl">10</span><span class="op">)</span>,</span>
 <span>    lk12_bevacizumab <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.56</span><span class="op">)</span>, lk21_bevacizumab <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.012</span><span class="op">)</span>, lkel_bevacizumab <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.95</span><span class="op">)</span>,</span>
 <span>    lk12_folfox <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.22</span><span class="op">)</span>, lk21_folfox <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.038</span><span class="op">)</span>, lkel_folfox <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.86</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `p` to `0.17`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kgrow` to `0.17`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `kloss_cap` to `0.00339`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `kstim_cap` to `0.04`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `alpha_stim` to `0.00146`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `clearance_vasc_stimulator` to `0.00146`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `kinh_cap` to `0.19`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `kkill_folfox` to `1.12`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `cap50_folfox` to `768.1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `hill` to `17.95`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'k0_ratio', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `k0_ratio` to `10`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'ratio_popmax_tumor_baseline', but already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ratio_popmax_tumor_baseline` to `10`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lk12_bevacizumab` to `-0.579818495252942`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lk21_bevacizumab` to `-4.42284862919414`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lkel_bevacizumab` to `-0.0512932943875506`</span></span>

@@ -260,17 +260,19 @@ to 0.00749)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>etalrv</code> (variance of IIV on residual error)</td>
+<code>etalsd_scale_residual</code> (variance of IIV on residual
+error)</td>
 <td>0.306</td>
 <td>Muller 2010 Table 3 – IIV in error = 0.306 (RSE 50.0%, 95% CI
 0.00612-0.606)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lrv</code> (anchor for residual-scaling eta)</td>
+<code>lsd_scale_residual</code> (anchor for residual-scaling
+eta)</td>
 <td>fixed(log(1))</td>
-<td>Structural anchor pairing <code>etalrv</code> with a typical-value
-fixed effect</td>
+<td>Structural anchor pairing <code>etalsd_scale_residual</code> with a
+typical-value fixed effect</td>
 </tr>
 <tr class="odd">
 <td>
@@ -619,7 +621,7 @@ apples-to-apples check against the structural CL.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span>, <span class="va">time</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">time</span>, .keep_all <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvp2', 'etalrv'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvp2', 'etalsd_scale_residual'</span></span>
 <span></span>
 <span><span class="co"># Trapezoidal AUC0-inf using the typical-value curve out to 5000 h</span></span>
 <span><span class="va">auc_inf_typ</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">sim_typ</span>,</span>
@@ -1095,11 +1097,11 @@ to the NONMEM omega-sigma interaction option under FOCE. This
 corresponds to an additional eta multiplying the residual error
 magnitude per subject. The packaged model encodes it as
 <code>propSd = propSdBase * exp(lrv + etalrv)</code> in
-<code>model()</code>, with <code>lrv</code> fixed at <code>log(1)</code>
-as a typical-value anchor and <code>etalrv</code> carrying the reported
-0.306 variance. The same idiom is used in
-<code>Dogterom_2018_asenapine.R</code> for an IIV-on-rV term in the
-paper’s residual variability.</li>
+<code>model()</code>, with <code>lsd_scale_residual</code> fixed at
+<code>log(1)</code> as a typical-value anchor and
+<code>etalsd_scale_residual</code> carrying the reported 0.306 variance.
+The same idiom is used in <code>Dogterom_2018_asenapine.R</code> for an
+IIV-on-rV term in the paper’s residual variability.</li>
 <li>
 <strong>No covariates retained.</strong> The paper performed an
 exploratory covariate analysis (maternal age, gestational age, BMI,

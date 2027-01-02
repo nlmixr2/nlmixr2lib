@@ -349,7 +349,7 @@ The table below collects them for review.</p>
 </td>
 </tr>
 <tr class="odd">
-<td><code>q_co</code></td>
+<td><code>q_cardiac_output</code></td>
 <td>179.91 mL/min/kg</td>
 <td>Supp Table S2; deposited <code>Qco</code>
 </td>
@@ -401,7 +401,7 @@ The table below collects them for review.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>fr_control</code>, <code>fr_malnourished</code>
+<code>f_clint_control</code>, <code>f_clint_malnourished</code>
 </td>
 <td>n/a / 0.336, 0.256</td>
 <td>Table 3</td>
@@ -711,10 +711,10 @@ blood-to-plasma ratio of 1.70.</p>
 <span><span class="co">#&gt; ℹ change initial estimate of `k02_control` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `k03_control` to `0`</span></span>
 <span><span class="va">ui_met_iv</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">ui_met</span>, k01_control <span class="op">=</span> <span class="fl">0</span>, k02_control <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>                         fr_control <span class="op">=</span> <span class="fl">1</span>, bpr_control <span class="op">=</span> <span class="fl">1.70</span><span class="op">)</span></span>
+<span>                         f_clint_control <span class="op">=</span> <span class="fl">1</span>, bpr_control <span class="op">=</span> <span class="fl">1.70</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `k01_control` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `k02_control` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `fr_control` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `f_clint_control` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `bpr_control` to `1.7`</span></span>
 <span></span>
 <span><span class="va">sim_iv</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>

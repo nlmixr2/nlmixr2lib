@@ -162,14 +162,14 @@ Journal of Nanomedicine 2019;14:1687-1703</a> (<a href="https://pmc.ncbi.nlm.nih
 <code>Yang_2019_silverNanoparticle34nm_pbpk</code>: PBAD
 4-compartment lung deposition model coupled to the 34 nm AgNP Hill
 neutrophil dose-response and conservative Weibull threshold
-(<code>gamma1</code>), defaulted to intensive spray
+(<code>lung_burden_threshold</code>), defaulted to intensive spray
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mtext mathvariant="normal">DO</mtext><mi>S</mi></msub><annotation encoding="application/x-tex">\text{DO}_S</annotation></semantics></math>
 exposure.</li>
 <li>
 <code>Yang_2019_silverNanoparticle60nm_pbpk</code>: Identical PBAD
 4-compartment lung deposition model coupled to the 60 nm AgNP Hill
 neutrophil dose-response and conservative Weibull threshold
-(<code>gamma1</code>), defaulted to intensive spray
+(<code>lung_burden_threshold</code>), defaulted to intensive spray
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mtext mathvariant="normal">DO</mtext><mi>L</mi></msub><annotation encoding="application/x-tex">\text{DO}_L</annotation></semantics></math>
 exposure.</li>
 </ul>
@@ -420,7 +420,7 @@ locations and units.</p>
 <td>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>γ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\gamma_1</annotation></semantics></math>
 (1% Weibull threshold)</td>
-<td><code>gamma1</code></td>
+<td><code>lung_burden_threshold</code></td>
 <td>
 <code>0.32</code> / <code>1.08</code>
 </td>
@@ -533,11 +533,11 @@ mg</td>
 <caption>Packaged parameter values (natural scale) across the 34 nm and
 60 nm models.</caption>
 <colgroup>
-<col width="13%">
+<col width="15%">
 <col width="8%">
 <col width="8%">
 <col width="4%">
-<col width="64%">
+<col width="62%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Parameter</th>
@@ -642,7 +642,7 @@ AgNPs (mg)</td>
 (unitless)</td>
 </tr>
 <tr class="odd">
-<td align="left">gamma1</td>
+<td align="left">lung_burden_threshold</td>
 <td align="right">0.32000</td>
 <td align="right">1.08000</td>
 <td align="left">FALSE</td>

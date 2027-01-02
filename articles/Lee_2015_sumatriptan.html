@@ -217,13 +217,13 @@ Consolidated here for review:</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lka1</code> (first-order absorption rate)</td>
+<code>lka</code> (first-order absorption rate)</td>
 <td>log(0.62) = -0.478</td>
 <td>Table 3 ka1 = 0.62 1/h (RSE 9.13%)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lka2</code> (transit -&gt; central absorption rate)</td>
+<code>lka_depot2</code> (transit -&gt; central absorption rate)</td>
 <td>log(0.29) = -1.238</td>
 <td>Table 3 ka2 = 0.29 1/h (RSE 6.89%)</td>
 </tr>
@@ -248,7 +248,7 @@ analytical input form</td>
 </tr>
 <tr class="even">
 <td>
-<code>lfr</code> (fraction routed via transit chain)</td>
+<code>lf_transit</code> (fraction routed via transit chain)</td>
 <td>log(0.56) = -0.580</td>
 <td>Table 3 f = 0.56 (RSE 6.18%); the remaining 1 - f = 0.44 is routed
 via the first-order arm</td>
@@ -267,7 +267,7 @@ via the first-order arm</td>
 </tr>
 <tr class="odd">
 <td>
-<code>etalka2</code> (BSV ka2, variance)</td>
+<code>etalka_depot2</code> (BSV ka2, variance)</td>
 <td>0.0588</td>
 <td>Table 3 BSV(ka2) = 24.6% CV (omega^2 = log(1 + 0.246^2))</td>
 </tr>
@@ -279,7 +279,7 @@ via the first-order arm</td>
 </tr>
 <tr class="odd">
 <td>
-<code>etalfr</code> (BSV f, variance)</td>
+<code>etalf_transit</code> (BSV f, variance)</td>
 <td>0.0205</td>
 <td>Table 3 BSV(f) = 14.4% CV (omega^2 = log(1 + 0.144^2))</td>
 </tr>
@@ -425,7 +425,7 @@ its typical-individual profile.</p>
 <span></span>
 <span><span class="va">mod_typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="fu">mod</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">typ_sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">typ_events</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka2', 'etalmtt', 'etalfr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka_depot2', 'etalmtt', 'etalf_transit'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">typ_sim</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span>,</span>
 <span>       <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -653,9 +653,9 @@ directive, M5 is the faithfully-reproducible structure from the
 available sources; downstream simulation for healthy adults with normal
 renal function (the published cohort) is essentially unaffected by the
 M5 -&gt; M6 simplification. Users wishing to add the M6 effect can wrap
-the typical <code>fr</code> in their preferred functional form, e.g.
-<code>fr_i = exp(lfr + etalfr) * (CRCL / CRCL_ref)^(-0.985)</code>, and
-document the assumed reference. <strong>Erratum/clarification
+the typical <code>f_transit</code> in their preferred functional form,
+e.g. <code>fr_i = exp(lfr + etalfr) * (CRCL / CRCL_ref)^(-0.985)</code>,
+and document the assumed reference. <strong>Erratum/clarification
 candidate:</strong> the maintainers confirmed that the M6 covariate form
 is unrecoverable from the available sources; this is documented for any
 future erratum or author correspondence that resolves the form.</p></li>

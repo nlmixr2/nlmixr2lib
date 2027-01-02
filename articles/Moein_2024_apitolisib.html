@@ -460,7 +460,7 @@ source location. They are collected here for review.</p>
 <tr class="odd">
 <td>Efficacy</td>
 <td>
-<code>p</code> (Kg)</td>
+<code>kgrow</code> (Kg)</td>
 <td>0.0057 1/h</td>
 <td>0.0097 1/<strong>week</strong>
 </td>
@@ -477,7 +477,7 @@ source location. They are collected here for review.</p>
 <tr class="odd">
 <td>Efficacy</td>
 <td>
-<code>ki50</code> (KI50)</td>
+<code>ec50_pakt_inhibition</code> (KI50)</td>
 <td>67.2 %pAkt inhibition</td>
 <td>58.0 %pAkt inhibition</td>
 <td>Table 3 / Table 4</td>
@@ -499,7 +499,7 @@ source location. They are collected here for review.</p>
 </tr>
 <tr class="even">
 <td>Efficacy</td>
-<td>IIV <code>p</code>, <code>kmax</code>
+<td>IIV <code>kgrow</code>, <code>kmax</code>
 </td>
 <td>0.0276, 0.0529</td>
 <td>0.668, 0.377</td>
@@ -507,7 +507,7 @@ source location. They are collected here for review.</p>
 </tr>
 <tr class="odd">
 <td>Efficacy</td>
-<td>IIV <code>ki50</code>, <code>hill_ks</code>
+<td>IIV <code>ec50_pakt_inhibition</code>, <code>hill_ks</code>
 </td>
 <td>not estimated</td>
 <td>0.0225 (fix), 0.0225 (fix)</td>
@@ -554,15 +554,15 @@ constants), the gate compares against that number.</p>
 <span></span>
 <span><span class="va">m_cl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta</span><span class="op">(</span><span class="va">mouse</span>, <span class="st">"lcl"</span><span class="op">)</span><span class="op">)</span>; <span class="va">m_vc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta</span><span class="op">(</span><span class="va">mouse</span>, <span class="st">"lvc"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">m_ka</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta</span><span class="op">(</span><span class="va">mouse</span>, <span class="st">"lka"</span><span class="op">)</span><span class="op">)</span>; <span class="va">m_ic50</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta</span><span class="op">(</span><span class="va">mouse</span>, <span class="st">"lic50"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">m_p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta</span><span class="op">(</span><span class="va">mouse</span>, <span class="st">"lp"</span><span class="op">)</span><span class="op">)</span>; <span class="va">m_kmax</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta</span><span class="op">(</span><span class="va">mouse</span>, <span class="st">"lkkill"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">m_ki50</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta</span><span class="op">(</span><span class="va">mouse</span>, <span class="st">"lki50"</span><span class="op">)</span><span class="op">)</span>; <span class="va">m_g2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta</span><span class="op">(</span><span class="va">mouse</span>, <span class="st">"lhill_ks"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">m_p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta</span><span class="op">(</span><span class="va">mouse</span>, <span class="st">"lkgrow"</span><span class="op">)</span><span class="op">)</span>; <span class="va">m_kmax</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta</span><span class="op">(</span><span class="va">mouse</span>, <span class="st">"lkkill"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">m_ki50</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta</span><span class="op">(</span><span class="va">mouse</span>, <span class="st">"lec50_pakt_inhibition"</span><span class="op">)</span><span class="op">)</span>; <span class="va">m_g2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta</span><span class="op">(</span><span class="va">mouse</span>, <span class="st">"lhill_ks"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">m_base</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta</span><span class="op">(</span><span class="va">mouse</span>, <span class="st">"lrbase_tumor"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">h_cl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta</span><span class="op">(</span><span class="va">human</span>, <span class="st">"lcl"</span><span class="op">)</span><span class="op">)</span>; <span class="va">h_vc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta</span><span class="op">(</span><span class="va">human</span>, <span class="st">"lvc"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">h_vp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta</span><span class="op">(</span><span class="va">human</span>, <span class="st">"lvp"</span><span class="op">)</span><span class="op">)</span>; <span class="va">h_q</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta</span><span class="op">(</span><span class="va">human</span>, <span class="st">"lq"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">h_ic50</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta</span><span class="op">(</span><span class="va">human</span>, <span class="st">"lic50"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">h_p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta</span><span class="op">(</span><span class="va">human</span>, <span class="st">"lp"</span><span class="op">)</span><span class="op">)</span>; <span class="va">h_kmax</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta</span><span class="op">(</span><span class="va">human</span>, <span class="st">"lkkill"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">h_ki50</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta</span><span class="op">(</span><span class="va">human</span>, <span class="st">"lki50"</span><span class="op">)</span><span class="op">)</span>; <span class="va">h_g2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta</span><span class="op">(</span><span class="va">human</span>, <span class="st">"lhill_ks"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">h_p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta</span><span class="op">(</span><span class="va">human</span>, <span class="st">"lkgrow"</span><span class="op">)</span><span class="op">)</span>; <span class="va">h_kmax</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta</span><span class="op">(</span><span class="va">human</span>, <span class="st">"lkkill"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">h_ki50</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta</span><span class="op">(</span><span class="va">human</span>, <span class="st">"lec50_pakt_inhibition"</span><span class="op">)</span><span class="op">)</span>; <span class="va">h_g2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta</span><span class="op">(</span><span class="va">human</span>, <span class="st">"lhill_ks"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">h_base</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta</span><span class="op">(</span><span class="va">human</span>, <span class="st">"lrbase_tumor"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="layer-1-pk">Layer 1 – PK<a class="anchor" aria-label="anchor" href="#layer-1-pk"></a>
@@ -1149,7 +1149,7 @@ the same curves normalised to <code>Kmax</code>, which is where the
 paper’s “similar shape, different magnitude” conclusion becomes
 visible.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ks_curve</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">I</span>, <span class="va">kmax</span>, <span class="va">ki50</span>, <span class="va">g2</span><span class="op">)</span> <span class="va">kmax</span> <span class="op">*</span> <span class="va">I</span><span class="op">^</span><span class="va">g2</span> <span class="op">/</span> <span class="op">(</span><span class="va">ki50</span><span class="op">^</span><span class="va">g2</span> <span class="op">+</span> <span class="va">I</span><span class="op">^</span><span class="va">g2</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">ks_curve</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">I</span>, <span class="va">kmax</span>, <span class="va">ec50_pakt_inhibition</span>, <span class="va">g2</span><span class="op">)</span> <span class="va">kmax</span> <span class="op">*</span> <span class="va">I</span><span class="op">^</span><span class="va">g2</span> <span class="op">/</span> <span class="op">(</span><span class="va">ec50_pakt_inhibition</span><span class="op">^</span><span class="va">g2</span> <span class="op">+</span> <span class="va">I</span><span class="op">^</span><span class="va">g2</span><span class="op">)</span></span>
 <span><span class="co"># Panel A is on a log y-axis, so the grid starts just above zero: Ks is exactly</span></span>
 <span><span class="co"># 0 at I = 0 and would drop out of a log scale.</span></span>
 <span><span class="va">I_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0.25</span>, <span class="fl">100</span>, by <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span></span>
@@ -1196,7 +1196,7 @@ checked is that the packaged curves place the onset region in that
 neighbourhood under any reasonable definition of “onset”. The table
 sweeps the criterion rather than picking the one that best matches:</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">inhib_at_frac</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">frac</span>, <span class="va">ki50</span>, <span class="va">g2</span><span class="op">)</span> <span class="va">ki50</span> <span class="op">*</span> <span class="op">(</span><span class="va">frac</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">frac</span><span class="op">)</span><span class="op">)</span><span class="op">^</span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">g2</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">inhib_at_frac</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">frac</span>, <span class="va">ec50_pakt_inhibition</span>, <span class="va">g2</span><span class="op">)</span> <span class="va">ec50_pakt_inhibition</span> <span class="op">*</span> <span class="op">(</span><span class="va">frac</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">frac</span><span class="op">)</span><span class="op">)</span><span class="op">^</span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">g2</span><span class="op">)</span></span>
 <span><span class="va">fracs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.01</span>, <span class="fl">0.02</span>, <span class="fl">0.05</span>, <span class="fl">0.10</span>, <span class="fl">0.50</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  `Ks as a fraction of Kmax` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">fracs</span> <span class="op">*</span> <span class="fl">100</span>, <span class="st">"%"</span><span class="op">)</span>,</span>
@@ -1261,7 +1261,7 @@ observation.</p>
 <code>I = KI50 * (Kg / (Kmax - Kg))^(1/gamma2)</code>. The paper reports
 61% for xenografts and 65% for patients.</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">stasis_I</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">p</span>, <span class="va">kmax</span>, <span class="va">ki50</span>, <span class="va">g2</span><span class="op">)</span> <span class="va">ki50</span> <span class="op">*</span> <span class="op">(</span><span class="va">p</span> <span class="op">/</span> <span class="op">(</span><span class="va">kmax</span> <span class="op">-</span> <span class="va">p</span><span class="op">)</span><span class="op">)</span><span class="op">^</span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">g2</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">stasis_I</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">kgrow</span>, <span class="va">kmax</span>, <span class="va">ec50_pakt_inhibition</span>, <span class="va">g2</span><span class="op">)</span> <span class="va">ec50_pakt_inhibition</span> <span class="op">*</span> <span class="op">(</span><span class="va">kgrow</span> <span class="op">/</span> <span class="op">(</span><span class="va">kmax</span> <span class="op">-</span> <span class="va">kgrow</span><span class="op">)</span><span class="op">)</span><span class="op">^</span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">g2</span><span class="op">)</span></span>
 <span><span class="va">I_stasis_m</span> <span class="op">&lt;-</span> <span class="fu">stasis_I</span><span class="op">(</span><span class="va">m_p</span>, <span class="va">m_kmax</span>, <span class="va">m_ki50</span>, <span class="va">m_g2</span><span class="op">)</span></span>
 <span><span class="va">I_stasis_h</span> <span class="op">&lt;-</span> <span class="fu">stasis_I</span><span class="op">(</span><span class="va">h_p</span>, <span class="va">h_kmax</span>, <span class="va">h_ki50</span>, <span class="va">h_g2</span><span class="op">)</span></span>
 <span></span>
@@ -1682,11 +1682,12 @@ user wants to reproduce the former.</li>
 <strong>PK and IC50 IIV are <code>fixed()</code>.</strong> They were
 estimated in the separate upstream PK and PK-PD fits and carried into
 the integrated model, not re-estimated there; only the four tumour IIV
-terms (<code>etalp</code>, <code>etalkkill</code>,
-<code>etalki50</code>, <code>etalhill_ks</code>) belonged to the
-integrated fit. <code>etalki50</code> and <code>etalhill_ks</code> were
-themselves held at 0.0225 by the authors “to enhance the numerical
-estimation capability” (Online Resource 1 Sect. II).</li>
+terms (<code>etalkgrow</code>, <code>etalkkill</code>,
+<code>etalec50_pakt_inhibition</code>, <code>etalhill_ks</code>)
+belonged to the integrated fit. <code>etalec50_pakt_inhibition</code>
+and <code>etalhill_ks</code> were themselves held at 0.0225 by the
+authors “to enhance the numerical estimation capability” (Online
+Resource 1 Sect. II).</li>
 <li>
 <strong>No IIV correlations</strong> are reported in any layer, so
 none are encoded.</li>
@@ -1705,14 +1706,14 @@ inhibitions.</li>
 <strong>Two new canonical names were registered with this
 extraction</strong>: the <code>pakt</code> compartment
 (<code>data-raw/registers/compartments/</code>) and the
-<code>ki50</code> / <code>lki50</code> parameter
-(<code>data-raw/registers/parameters/</code>). <code>ki50</code> is
-deliberately distinct from <code>ic50</code> / <code>ec50</code> /
-<code>kc50</code> because its axis is percent biomarker inhibition, not
-a drug concentration – both appear in these very files, on different
-steps of the same cascade. The tumour growth-rate constant the paper
-calls <code>Kg</code> is encoded under the register’s existing generic
-TGI name <code>p</code>.</li>
+<code>ec50_pakt_inhibition</code> / <code>lec50_pakt_inhibition</code>
+parameter (<code>data-raw/registers/parameters/</code>).
+<code>ec50_pakt_inhibition</code> is deliberately distinct from
+<code>ic50</code> / <code>ec50</code> / <code>kc50</code> because its
+axis is percent biomarker inhibition, not a drug concentration – both
+appear in these very files, on different steps of the same cascade. The
+tumour growth-rate constant the paper calls <code>Kg</code> is encoded
+under the register’s existing generic TGI name <code>kgrow</code>.</li>
 </ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

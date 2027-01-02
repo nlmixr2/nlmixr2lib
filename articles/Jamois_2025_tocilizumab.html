@@ -318,7 +318,8 @@ agree with them to the printed precision.</p>
 </tr>
 <tr class="even">
 <td>
-<code>sdL</code>, <code>sdH</code>, <code>sd50</code>
+<code>sdL</code>, <code>sdH</code>,
+<code>conc_sd_resid_50</code>
 </td>
 <td>0.999, 0.117, 2.19 ug/mL</td>
 <td>same</td>
@@ -430,7 +431,7 @@ ng/mL).</p>
 <span><span class="va">obs_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, by <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">24</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">56</span>, by <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">typical_ev</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>time <span class="op">=</span> <span class="fl">0</span>, amt <span class="op">=</span> <span class="fl">8</span> <span class="op">*</span> <span class="fl">70</span>, dur <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">24</span>, evid <span class="op">=</span> <span class="fl">1</span>, cmt <span class="op">=</span> <span class="st">"central"</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>time <span class="op">=</span> <span class="va">obs_grid</span>, amt <span class="op">=</span> <span class="fl">0</span>, dur <span class="op">=</span> <span class="fl">0</span>, evid <span class="op">=</span> <span class="fl">0</span>, cmt <span class="op">=</span> <span class="st">"total_target"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>time <span class="op">=</span> <span class="va">obs_grid</span>, amt <span class="op">=</span> <span class="fl">0</span>, dur <span class="op">=</span> <span class="fl">0</span>, evid <span class="op">=</span> <span class="fl">0</span>, cmt <span class="op">=</span> <span class="st">"target_total"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">typical_cov</span><span class="op">)</span></span>
@@ -439,18 +440,18 @@ ng/mL).</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxSolve</span><span class="op">(</span><span class="fu">zeroRe</span><span class="op">(</span><span class="va">mod_crs</span>, <span class="st">"omega"</span><span class="op">)</span>, <span class="va">typical_ev</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>population <span class="op">=</span> <span class="st">"Patients with CRS"</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxSolve</span><span class="op">(</span><span class="fu">zeroRe</span><span class="op">(</span><span class="va">mod_ra</span>, <span class="st">"omega"</span><span class="op">)</span>, <span class="va">typical_ev</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>population <span class="op">=</span> <span class="st">"Patients with RA"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">mutate</span><span class="op">(</span>pct_free <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">free_target</span> <span class="op">/</span> <span class="va">total_target</span><span class="op">)</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>pct_free <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">target_unbound</span> <span class="op">/</span> <span class="va">target_total</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka', 'etalfdepot', 'etalrbase_target', 'etalkdeg', 'etaruv', 'etaruv_total_target'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka', 'etalfdepot', 'etalrbase_target', 'etalkdeg', 'etaruv', 'etaruv_target_total'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalq', 'etalvmax', 'etalkm', 'etalka', 'etalfdepot', 'etalrbase_target', 'etalkint', 'etalkdeg', 'etalkss', 'etaruv', 'etaruv_total_target'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalq', 'etalvmax', 'etalkm', 'etalka', 'etalfdepot', 'etalrbase_target', 'etalkint', 'etalkdeg', 'etalkss', 'etaruv', 'etaruv_target_total'</span></span>
 <span></span>
 <span><span class="va">typ_long</span> <span class="op">&lt;-</span> <span class="va">sim_typ</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">population</span>, <span class="va">Cc</span>, <span class="va">total_target</span>, <span class="va">ro</span>, <span class="va">pct_free</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="va">total_target</span>, <span class="va">ro</span>, <span class="va">pct_free</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"quantity"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">population</span>, <span class="va">Cc</span>, <span class="va">target_total</span>, <span class="va">ro</span>, <span class="va">pct_free</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="va">target_total</span>, <span class="va">ro</span>, <span class="va">pct_free</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"quantity"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>quantity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span></span>
 <span>    <span class="va">quantity</span>,</span>
-<span>    levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cc"</span>, <span class="st">"total_target"</span>, <span class="st">"ro"</span>, <span class="st">"pct_free"</span><span class="op">)</span>,</span>
+<span>    levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cc"</span>, <span class="st">"target_total"</span>, <span class="st">"ro"</span>, <span class="st">"pct_free"</span><span class="op">)</span>,</span>
 <span>    labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>      <span class="st">"(a) Tocilizumab (ug/mL)"</span>, <span class="st">"(b) Total sIL-6R (ng/mL)"</span>,</span>
 <span>      <span class="st">"(c) sIL-6R occupancy (%)"</span>, <span class="st">"(d) sIL-6R % free"</span></span>
@@ -479,8 +480,8 @@ simulation.</p>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">population</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">summarise</span><span class="op">(</span></span>
 <span>    cmax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span>,</span>
-<span>    peak_total <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">total_target</span><span class="op">)</span>,</span>
-<span>    t_peak_total <span class="op">=</span> <span class="va">time</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">total_target</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>    peak_total <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">target_total</span><span class="op">)</span>,</span>
+<span>    t_peak_total <span class="op">=</span> <span class="va">time</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">target_total</span><span class="op">)</span><span class="op">]</span>,</span>
 <span>    ro_day28 <span class="op">=</span> <span class="va">ro</span><span class="op">[</span><span class="va">time</span> <span class="op">==</span> <span class="fl">28</span><span class="op">]</span>,</span>
 <span>    ro_day42 <span class="op">=</span> <span class="va">ro</span><span class="op">[</span><span class="va">time</span> <span class="op">==</span> <span class="fl">42</span><span class="op">]</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
@@ -609,7 +610,7 @@ first CRS event of grade &gt;= 2 (see Assumptions).</p>
 <span>    <span class="fu">mutate</span><span class="op">(</span>amt <span class="op">=</span> <span class="fu">tcz_dose</span><span class="op">(</span><span class="va">WT</span><span class="op">)</span>, dur <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">24</span>, evid <span class="op">=</span> <span class="fl">1L</span>, cmt <span class="op">=</span> <span class="st">"central"</span><span class="op">)</span></span>
 <span>  <span class="va">obs</span> <span class="op">&lt;-</span> <span class="va">subj</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/expand.html" class="external-link">crossing</a></span><span class="op">(</span>time <span class="op">=</span> <span class="va">obs_times</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">mutate</span><span class="op">(</span>amt <span class="op">=</span> <span class="fl">0</span>, dur <span class="op">=</span> <span class="fl">0</span>, evid <span class="op">=</span> <span class="fl">0L</span>, cmt <span class="op">=</span> <span class="st">"total_target"</span><span class="op">)</span></span>
+<span>    <span class="fu">mutate</span><span class="op">(</span>amt <span class="op">=</span> <span class="fl">0</span>, dur <span class="op">=</span> <span class="fl">0</span>, evid <span class="op">=</span> <span class="fl">0L</span>, cmt <span class="op">=</span> <span class="st">"target_total"</span><span class="op">)</span></span>
 <span>  <span class="fu">bind_rows</span><span class="op">(</span><span class="va">doses</span>, <span class="va">obs</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">arrange</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="fu">desc</span><span class="op">(</span><span class="va">evid</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 </div>
@@ -1366,7 +1367,7 @@ IV doses and is 0 throughout this article.</li>
 <li>
 <strong>Residual-error variability.</strong> The tocilizumab and
 sIL-6R residual SDs carry between-subject random effects
-(<code>etaruv</code>, <code>etaruv_total_target</code>; Table S6
+(<code>etaruv</code>, <code>etaruv_target_total</code>; Table S6
 <code>EXP(ETA(13))</code>, <code>EXP(ETA(14))</code>), encoded as the SD
 multiplier on the log-normal error.</li>
 <li>

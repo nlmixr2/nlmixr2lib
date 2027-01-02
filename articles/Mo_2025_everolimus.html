@@ -256,7 +256,7 @@ schematic</td>
 <td>Table 4, Vp, SE 10.89, %RSE 5.3</td>
 </tr>
 <tr class="even">
-<td><code>ltk0</code></td>
+<td><code>ldur_zero_order</code></td>
 <td>1.12 h</td>
 <td>Table 4, Tk0, SE 0.14, %RSE 12.9 (duration; see Errata 1)</td>
 </tr>
@@ -266,7 +266,7 @@ schematic</td>
 <td>Table 4, Tlag, SE 0.15, %RSE 24.2</td>
 </tr>
 <tr class="even">
-<td><code>logitfr_zo</code></td>
+<td><code>logitf_zero_order</code></td>
 <td>logit(0.62)</td>
 <td>Table 4, F, SE 0.05, %RSE 8.0 (logit scale; see Errata 2)</td>
 </tr>
@@ -296,7 +296,7 @@ schematic</td>
 <td>Table 4, omega_Vp, C.V. 26.38%</td>
 </tr>
 <tr class="even">
-<td><code>etaltk0</code></td>
+<td><code>etaldur_zero_order</code></td>
 <td>0.48^2 = 0.2304</td>
 <td>Table 4, omega_Tk0, C.V. 50.82%</td>
 </tr>
@@ -306,7 +306,7 @@ schematic</td>
 <td>Table 4, omega_Tlag, C.V. 91.25%</td>
 </tr>
 <tr class="even">
-<td><code>etalogitfr_zo</code></td>
+<td><code>etalogitf_zero_order</code></td>
 <td>0.76^2 = 0.5776</td>
 <td>Table 4, omega_F, C.V. 27.05%</td>
 </tr>
@@ -468,9 +468,9 @@ omega_F.</caption>
 </table>
 <p>The logit-normal reading reproduces the published 27.05% almost
 exactly, so the model file carries <code>F</code> on the logit scale
-(<code>logitfr_zo</code> / <code><a href="https://nlmixr2.github.io/rxode2/reference/logit.html" class="external-link">expit()</a></code>). This falsifies the
-paper’s blanket prose claim that “we assumed a lognormal distribution
-for all the model parameters” – see Errata 2.</p>
+(<code>logitf_zero_order</code> / <code><a href="https://nlmixr2.github.io/rxode2/reference/logit.html" class="external-link">expit()</a></code>). This falsifies
+the paper’s blanket prose claim that “we assumed a lognormal
+distribution for all the model parameters” – see Errata 2.</p>
 </div>
 </div>
 <div class="section level2">
@@ -569,9 +569,9 @@ typical-value (random-effects-zeroed) profiles.</p>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">pA</span> <span class="op">&lt;-</span> <span class="fu">peak_of</span><span class="op">(</span><span class="va">mod_typ</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etaltk0', 'etaltlag', 'etalogitfr_zo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etaldur_zero_order', 'etaltlag', 'etalogitf_zero_order'</span></span>
 <span><span class="va">pB</span> <span class="op">&lt;-</span> <span class="fu">peak_of</span><span class="op">(</span><span class="va">mod_alt</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etaltk0', 'etaltlag', 'etalogitfr_zo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etaldur_zero_order', 'etaltlag', 'etalogitf_zero_order'</span></span>
 <span></span>
 <span><span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  Reading <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A: lag on first-order (depot) arm -- as encoded"</span>,</span>

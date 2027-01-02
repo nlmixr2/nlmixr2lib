@@ -281,7 +281,7 @@ source. They are collected here.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lmst</code> (both density models)</td>
+<code>lmtt_sequestration</code> (both density models)</td>
 <td>log(11) day, fixed</td>
 <td>Table 2 <code>1/rho</code> = 1/11; Methods (best fit within 4-12
 days)</td>
@@ -393,7 +393,7 @@ data</td>
 <tr class="odd">
 <td>
 <code>etalg3</code>, <code>expSd</code>,
-<code>etalogitgam</code>
+<code>etalogitp_gametocytepos</code>
 </td>
 <td>0, fixed</td>
 <td>Methods name these random effects; their variances are not
@@ -814,13 +814,13 @@ gametocyte-negative counts in the Table 2 footnote.</p>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>trial <span class="op">=</span> <span class="st">"Kenya"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitgam'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitp_gametocytepos'</span></span>
 <span><span class="va">sim_pt</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod_pt</span>, which <span class="op">=</span> <span class="st">"omega"</span><span class="op">)</span>, <span class="fu">prev_events</span><span class="op">(</span><span class="st">"Tanzania"</span>, <span class="st">"TRT_PRIMAQUINE"</span><span class="op">)</span>,</span>
 <span>  keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"arm"</span>, <span class="st">"GAMETOCYTE_POS_BASE"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>trial <span class="op">=</span> <span class="st">"Tanzania"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitgam'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitp_gametocytepos'</span></span>
 <span></span>
 <span><span class="va">prev_par</span> <span class="op">&lt;-</span> <span class="fu">tribble</span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">trial</span>,     <span class="op">~</span><span class="va">arm</span>,      <span class="op">~</span><span class="va">dur</span>,</span>
@@ -874,8 +874,8 @@ duration of carriage in Table 3.</p>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">left_join</span><span class="op">(</span><span class="va">prev_par</span>, by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"trial"</span>, <span class="st">"arm"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>pct_diff <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">simulated_duration</span> <span class="op">-</span> <span class="va">dur</span><span class="op">)</span> <span class="op">/</span> <span class="va">dur</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitgam'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitgam'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitp_gametocytepos'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitp_gametocytepos'</span></span>
 <span></span>
 <span><span class="va">dur_check</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rename</span><span class="op">(</span></span>
@@ -991,8 +991,8 @@ with <code>I0</code> set to each line’s digitised day-0 value.</p>
 <span>    keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"trial"</span>, <span class="st">"arm"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitgam'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitgam'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitp_gametocytepos'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitp_gametocytepos'</span></span>
 <span></span>
 <span><span class="va">table3</span> <span class="op">&lt;-</span> <span class="fu">tribble</span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">trial</span>,     <span class="op">~</span><span class="va">arm</span>,      <span class="op">~</span><span class="va">time</span>, <span class="op">~</span><span class="va">observed</span>,</span>
@@ -1255,9 +1255,9 @@ modelled; the paper folds it into G3 and S3.</li>
 random effect on overall log density (<code>etalg3</code>, applied to
 both pools) and residual SD on log density (<code>expSd</code>), and the
 prevalence models’ logit-scale patient random effect
-(<code>etalogitgam</code>), are named in the Methods but their variances
-are not reported; all three are <code>fixed(0)</code>. Simulations are
-typical-value.</li>
+(<code>etalogitp_gametocytepos</code>), are named in the Methods but
+their variances are not reported; all three are <code>fixed(0)</code>.
+Simulations are typical-value.</li>
 <li>
 <strong>Censoring.</strong> Densities below 0.02 gametocytes/uL were
 treated as left-censored in the fit. Censoring lives in the data (for

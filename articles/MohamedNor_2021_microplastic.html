@@ -195,12 +195,12 @@ are:</p>
 <span>               <span class="op">+</span> <span class="va">ktis</span><span class="op">*</span><span class="va">tissue</span> <span class="op">-</span> <span class="va">kloss</span><span class="op">*</span><span class="va">gut</span></span>
 <span><span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">tissue</span><span class="op">)</span> <span class="op">=</span> <span class="va">fabs</span><span class="op">*</span><span class="va">fanFood</span><span class="op">*</span><span class="va">intakeFood</span> <span class="op">+</span> <span class="va">fabs</span><span class="op">*</span><span class="va">fdep</span><span class="op">*</span><span class="va">intakeAir</span> <span class="op">-</span> <span class="va">ktis</span><span class="op">*</span><span class="va">tissue</span></span></code></pre>
 <p>Food intake enters the gut; a small intestinal-absorbed fraction
-<code>fabs</code> of the 1-10 um particles (<code>fanFood</code> of the
+<code>fa</code> of the 1-10 um particles (<code>fanFood</code> of the
 food stream; air MP is already 1-10 um, so its size fraction is 1) is
-taken up into tissue. Biliary excretion <code>ktis</code> returns tissue
-MP to the gut, and egestion <code>kloss</code> clears the gut to stool.
-The stool particle concentration (eq S2), the only endpoint validated
-against human data, is
+taken up into tissue. Biliary excretion <code>k_tissue_gut</code>
+returns tissue MP to the gut, and egestion <code>kfeces</code> clears
+the gut to stool. The stool particle concentration (eq S2), the only
+endpoint validated against human data, is
 <code>stoolConc = kloss * gut / Mstool</code>.</p>
 </div>
 <div class="section level2">
@@ -236,13 +236,13 @@ parameters are:</p>
 <td>Table S6 (median Ca 36.3/m3 * median InR 14.8 m3/day, adult)</td>
 </tr>
 <tr class="odd">
-<td><code>fdep</code></td>
+<td><code>f_deposition_nasopharynx</code></td>
 <td>0.83</td>
 <td>fraction</td>
 <td>Methods text (ref 39)</td>
 </tr>
 <tr class="even">
-<td><code>fabs</code></td>
+<td><code>fa</code></td>
 <td>0.003</td>
 <td>fraction</td>
 <td>Methods text (“0.3% of all 1-10 um particles”)</td>
@@ -254,13 +254,13 @@ parameters are:</p>
 <td>eq 4 with alpha_food = 1.60 (Results: 75.3%)</td>
 </tr>
 <tr class="even">
-<td><code>ktis</code></td>
+<td><code>k_tissue_gut</code></td>
 <td>0.614</td>
 <td>1/day</td>
 <td>Table S1, median scenario (0 / 0.067 / 0.614 / 8.30)</td>
 </tr>
 <tr class="odd">
-<td><code>kloss</code></td>
+<td><code>kfeces</code></td>
 <td>1.7</td>
 <td>1/day</td>
 <td>Table S6, adult stool frequency triangular(0.4, 3), midpoint</td>
@@ -365,8 +365,9 @@ S6):</p>
 <ul>
 <li>
 <code>intakeFood</code>, <code>intakeAir</code>: particles/day
-(concentration x ingestion/inhalation rate). <code>fabs</code>,
-<code>fanFood</code>, <code>fdep</code> are fractions (unitless).</li>
+(concentration x ingestion/inhalation rate). <code>fa</code>,
+<code>fanFood</code>, <code>f_deposition_nasopharynx</code> are
+fractions (unitless).</li>
 <li>
 <code>ktis * tissue</code>: (1/day) x particles =
 particles/day.</li>
@@ -390,16 +391,16 @@ table carries observation times only (no dose).</p>
 <span></span>
 <span><span class="co"># Adult (default) and child intake parameters (Table S6; product of per-media</span></span>
 <span><span class="co"># medians). Beer is adult-only, so the child food total omits it.</span></span>
-<span><span class="va">adult</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>intakeFood <span class="op">=</span> <span class="fl">92.8</span>, intakeAir <span class="op">=</span> <span class="fl">537.4</span>, kloss <span class="op">=</span> <span class="fl">1.7</span>, Mstool <span class="op">=</span> <span class="fl">423.5</span><span class="op">)</span></span>
-<span><span class="va">child</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>intakeFood <span class="op">=</span> <span class="fl">47.4</span>, intakeAir <span class="op">=</span> <span class="fl">475.7</span>, kloss <span class="op">=</span> <span class="fl">1.9</span>, Mstool <span class="op">=</span> <span class="fl">375.0</span><span class="op">)</span></span>
+<span><span class="va">adult</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>intakeFood <span class="op">=</span> <span class="fl">92.8</span>, intakeAir <span class="op">=</span> <span class="fl">537.4</span>, kfeces <span class="op">=</span> <span class="fl">1.7</span>, Mstool <span class="op">=</span> <span class="fl">423.5</span><span class="op">)</span></span>
+<span><span class="va">child</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>intakeFood <span class="op">=</span> <span class="fl">47.4</span>, intakeAir <span class="op">=</span> <span class="fl">475.7</span>, kfeces <span class="op">=</span> <span class="fl">1.9</span>, Mstool <span class="op">=</span> <span class="fl">375.0</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">run_scenario</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">ktis</span>, <span class="va">tmax</span>, <span class="va">by</span> <span class="op">=</span> <span class="fl">1</span>, <span class="va">grp</span> <span class="op">=</span> <span class="va">adult</span><span class="op">)</span> <span class="op">{</span></span>
+<span><span class="va">run_scenario</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">k_tissue_gut</span>, <span class="va">tmax</span>, <span class="va">by</span> <span class="op">=</span> <span class="fl">1</span>, <span class="va">grp</span> <span class="op">=</span> <span class="va">adult</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">m</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span></span>
-<span>      ktis <span class="op">=</span> <span class="va">ktis</span>,</span>
+<span>      k_tissue_gut <span class="op">=</span> <span class="va">k_tissue_gut</span>,</span>
 <span>      intakeFood <span class="op">=</span> <span class="va">grp</span><span class="op">$</span><span class="va">intakeFood</span>,</span>
 <span>      intakeAir <span class="op">=</span> <span class="va">grp</span><span class="op">$</span><span class="va">intakeAir</span>,</span>
-<span>      kloss <span class="op">=</span> <span class="va">grp</span><span class="op">$</span><span class="va">kloss</span>,</span>
+<span>      kfeces <span class="op">=</span> <span class="va">grp</span><span class="op">$</span><span class="va">kfeces</span>,</span>
 <span>      Mstool <span class="op">=</span> <span class="va">grp</span><span class="op">$</span><span class="va">Mstool</span></span>
 <span>    <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -415,9 +416,9 @@ table carries observation times only (no dose).</p>
 <p>The gut compartment equilibrates quickly (gut half-life =
 log(2)/kloss ~ 0.4 day for an adult), reaching a steady state within a
 few days. Its steady-state abundance is near-insensitive to the
-biliary-excretion rate <code>ktis</code>, because only a tiny fraction
-(<code>fabs</code> ~ 0.3%) of ingested particles ever leaves the gut for
-tissue. The source reports this insensitivity (p &gt; 0.05,
+biliary-excretion rate <code>k_tissue_gut</code>, because only a tiny
+fraction (<code>fa</code> ~ 0.3%) of ingested particles ever leaves the
+gut for tissue. The source reports this insensitivity (p &gt; 0.05,
 Kruskal-Wallis) and a median adult gut abundance of about 550
 particles/capita (log10 2.74; Table S9).</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
@@ -425,28 +426,28 @@ particles/capita (log10 2.74; Table S9).</p>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">run_scenario</span><span class="op">(</span><span class="va">k</span>, tmax <span class="op">=</span> <span class="fl">60</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">gut</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `ktis` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_tissue_gut` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeFood` to `92.8`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeAir` to `537.4`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kloss` to `1.7`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kfeces` to `1.7`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `Mstool` to `423.5`</span></span>
 <span><span class="co">#&gt; Warning: No omega parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `ktis` to `0.067`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_tissue_gut` to `0.067`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeFood` to `92.8`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeAir` to `537.4`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kloss` to `1.7`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kfeces` to `1.7`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `Mstool` to `423.5`</span></span>
 <span><span class="co">#&gt; Warning: No omega parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `ktis` to `0.614`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_tissue_gut` to `0.614`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeFood` to `92.8`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeAir` to `537.4`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kloss` to `1.7`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kfeces` to `1.7`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `Mstool` to `423.5`</span></span>
 <span><span class="co">#&gt; Warning: No omega parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `ktis` to `8.3`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_tissue_gut` to `8.3`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeFood` to `92.8`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeAir` to `537.4`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kloss` to `1.7`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kfeces` to `1.7`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `Mstool` to `423.5`</span></span>
 <span><span class="co">#&gt; Warning: No omega parameters in the model</span></span>
 <span><span class="va">gut_ss</span></span>
@@ -466,8 +467,8 @@ particles/capita (log10 2.74; Table S9).</p>
 <h2 id="biliary-excretion-scenarios-tissue-accumulation-figure-3ab">Biliary-excretion scenarios: tissue accumulation (Figure 3A/B)<a class="anchor" aria-label="anchor" href="#biliary-excretion-scenarios-tissue-accumulation-figure-3ab"></a>
 </h2>
 <p>In contrast to the gut, the tissue abundance is strongly sensitive to
-<code>ktis</code> (p &lt; 0.05 in the source). Under the worst case (no
-biliary excretion, <code>ktis = 0</code>) tissue MP accumulates
+<code>k_tissue_gut</code> (p &lt; 0.05 in the source). Under the worst
+case (no biliary excretion, <code>ktis = 0</code>) tissue MP accumulates
 irreversibly over the lifetime; higher excretion rates drive it to
 progressively lower steady states. This reproduces the scenario sweep of
 Figure 3A/B.</p>
@@ -479,41 +480,41 @@ Figure 3A/B.</p>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">run_scenario</span><span class="op">(</span><span class="va">k</span>, tmax <span class="op">=</span> <span class="va">adult_days</span>, by <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">tissue</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `ktis` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_tissue_gut` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeFood` to `92.8`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeAir` to `537.4`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kloss` to `1.7`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kfeces` to `1.7`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `Mstool` to `423.5`</span></span>
 <span><span class="co">#&gt; Warning: No omega parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `ktis` to `0.067`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_tissue_gut` to `0.067`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeFood` to `92.8`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeAir` to `537.4`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kloss` to `1.7`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kfeces` to `1.7`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `Mstool` to `423.5`</span></span>
 <span><span class="co">#&gt; Warning: No omega parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `ktis` to `0.614`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_tissue_gut` to `0.614`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeFood` to `92.8`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeAir` to `537.4`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kloss` to `1.7`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kfeces` to `1.7`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `Mstool` to `423.5`</span></span>
 <span><span class="co">#&gt; Warning: No omega parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `ktis` to `8.3`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_tissue_gut` to `8.3`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeFood` to `92.8`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeAir` to `537.4`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kloss` to `1.7`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kfeces` to `1.7`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `Mstool` to `423.5`</span></span>
 <span><span class="co">#&gt; Warning: No omega parameters in the model</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  scenario <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">ktis_scenarios</span><span class="op">)</span>,</span>
-<span>  ktis <span class="op">=</span> <span class="va">ktis_scenarios</span>,</span>
+<span>  k_tissue_gut <span class="op">=</span> <span class="va">ktis_scenarios</span>,</span>
 <span>  tissue_end <span class="op">=</span> <span class="va">tissue_end</span>,</span>
 <span>  log10_tissue <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="va">tissue_end</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt;         scenario  ktis   tissue_end log10_tissue</span></span>
-<span><span class="co">#&gt; none        none 0.000 2.934555e+04         4.47</span></span>
-<span><span class="co">#&gt; minimum  minimum 0.067 2.310091e+01         1.36</span></span>
-<span><span class="co">#&gt; median    median 0.614 2.520784e+00         0.40</span></span>
-<span><span class="co">#&gt; maximum  maximum 8.300 1.864773e-01        -0.73</span></span>
+<span><span class="co">#&gt;         scenario k_tissue_gut   tissue_end log10_tissue</span></span>
+<span><span class="co">#&gt; none        none        0.000 2.934555e+04         4.47</span></span>
+<span><span class="co">#&gt; minimum  minimum        0.067 2.310091e+01         1.36</span></span>
+<span><span class="co">#&gt; median    median        0.614 2.520784e+00         0.40</span></span>
+<span><span class="co">#&gt; maximum  maximum        8.300 1.864773e-01        -0.73</span></span>
 <span></span>
 <span><span class="co"># Tissue spans many orders of magnitude across the scenarios (unlike the gut).</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">tissue_end</span><span class="op">)</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">tissue_end</span><span class="op">)</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
@@ -531,28 +532,28 @@ The typical-value model reaches the same order of magnitude:</p>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">run_scenario</span><span class="op">(</span><span class="va">ktis_scenarios</span><span class="op">[[</span><span class="va">nm</span><span class="op">]</span><span class="op">]</span>, tmax <span class="op">=</span> <span class="va">adult_days</span>, by <span class="op">=</span> <span class="fl">60</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">18</span> <span class="op">+</span> <span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">/</span> <span class="fl">365</span>, tissue <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">tissue</span>, scenario <span class="op">=</span> <span class="va">nm</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `ktis` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_tissue_gut` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeFood` to `92.8`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeAir` to `537.4`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kloss` to `1.7`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kfeces` to `1.7`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `Mstool` to `423.5`</span></span>
 <span><span class="co">#&gt; Warning: No omega parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `ktis` to `0.067`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_tissue_gut` to `0.067`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeFood` to `92.8`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeAir` to `537.4`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kloss` to `1.7`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kfeces` to `1.7`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `Mstool` to `423.5`</span></span>
 <span><span class="co">#&gt; Warning: No omega parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `ktis` to `0.614`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_tissue_gut` to `0.614`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeFood` to `92.8`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeAir` to `537.4`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kloss` to `1.7`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kfeces` to `1.7`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `Mstool` to `423.5`</span></span>
 <span><span class="co">#&gt; Warning: No omega parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `ktis` to `8.3`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_tissue_gut` to `8.3`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeFood` to `92.8`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeAir` to `537.4`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kloss` to `1.7`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kfeces` to `1.7`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `Mstool` to `423.5`</span></span>
 <span><span class="co">#&gt; Warning: No omega parameters in the model</span></span>
 <span><span class="va">traj</span> <span class="op">|&gt;</span></span>
@@ -581,10 +582,10 @@ tissue half-life of log(2)/0.067 ~ 10 days, so roughly four half-lives
 (~40 days) bring tissue to about 94% of its plateau.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">s_min</span> <span class="op">&lt;-</span> <span class="fu">run_scenario</span><span class="op">(</span><span class="fl">0.067</span>, tmax <span class="op">=</span> <span class="fl">120</span>, by <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `ktis` to `0.067`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_tissue_gut` to `0.067`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeFood` to `92.8`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeAir` to `537.4`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kloss` to `1.7`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kfeces` to `1.7`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `Mstool` to `423.5`</span></span>
 <span><span class="co">#&gt; Warning: No omega parameters in the model</span></span>
 <span><span class="va">tissue_plateau</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">s_min</span><span class="op">$</span><span class="va">tissue</span>, <span class="fl">1</span><span class="op">)</span></span>
@@ -605,10 +606,10 @@ S9). The typical-value model gives a stool concentration in the same
 range.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">s_adult</span> <span class="op">&lt;-</span> <span class="fu">run_scenario</span><span class="op">(</span><span class="fl">0.614</span>, tmax <span class="op">=</span> <span class="fl">60</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `ktis` to `0.614`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_tissue_gut` to `0.614`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeFood` to `92.8`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeAir` to `537.4`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kloss` to `1.7`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kfeces` to `1.7`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `Mstool` to `423.5`</span></span>
 <span><span class="co">#&gt; Warning: No omega parameters in the model</span></span>
 <span><span class="va">stool_adult</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">s_adult</span><span class="op">$</span><span class="va">stoolConc</span>, <span class="fl">1</span><span class="op">)</span></span>
@@ -625,17 +626,17 @@ than in children (driven by higher adult intake). The model reproduces
 the direction and rough magnitude.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gut_adult</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu">run_scenario</span><span class="op">(</span><span class="fl">0.614</span>, tmax <span class="op">=</span> <span class="fl">60</span>, grp <span class="op">=</span> <span class="va">adult</span><span class="op">)</span><span class="op">$</span><span class="va">gut</span>, <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `ktis` to `0.614`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_tissue_gut` to `0.614`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeFood` to `92.8`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeAir` to `537.4`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kloss` to `1.7`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kfeces` to `1.7`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `Mstool` to `423.5`</span></span>
 <span><span class="co">#&gt; Warning: No omega parameters in the model</span></span>
 <span><span class="va">gut_child</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu">run_scenario</span><span class="op">(</span><span class="fl">0.614</span>, tmax <span class="op">=</span> <span class="fl">60</span>, grp <span class="op">=</span> <span class="va">child</span><span class="op">)</span><span class="op">$</span><span class="va">gut</span>, <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `ktis` to `0.614`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_tissue_gut` to `0.614`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeFood` to `47.4`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeAir` to `475.7`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kloss` to `1.9`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kfeces` to `1.9`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `Mstool` to `375`</span></span>
 <span><span class="co">#&gt; Warning: No omega parameters in the model</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"adult gut SS = %.0f; child gut SS = %.0f; ratio = %.2f\n"</span>,</span>
@@ -655,24 +656,24 @@ the direction and rough magnitude.</p>
 (egestion), and the tissue sub-balance (uptake = biliary return) holds
 separately. For the adult median-excretion scenario:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fabs</span> <span class="op">&lt;-</span> <span class="fl">0.003</span>; <span class="va">fanFood</span> <span class="op">&lt;-</span> <span class="fl">0.753</span>; <span class="va">fdep</span> <span class="op">&lt;-</span> <span class="fl">0.83</span></span>
+<code class="sourceCode R"><span><span class="va">fa</span> <span class="op">&lt;-</span> <span class="fl">0.003</span>; <span class="va">fanFood</span> <span class="op">&lt;-</span> <span class="fl">0.753</span>; <span class="va">f_deposition_nasopharynx</span> <span class="op">&lt;-</span> <span class="fl">0.83</span></span>
 <span><span class="va">intakeFood</span> <span class="op">&lt;-</span> <span class="va">adult</span><span class="op">$</span><span class="va">intakeFood</span>; <span class="va">intakeAir</span> <span class="op">&lt;-</span> <span class="va">adult</span><span class="op">$</span><span class="va">intakeAir</span></span>
-<span><span class="va">kloss</span> <span class="op">&lt;-</span> <span class="va">adult</span><span class="op">$</span><span class="va">kloss</span>; <span class="va">ktis</span> <span class="op">&lt;-</span> <span class="fl">0.614</span></span>
+<span><span class="va">kfeces</span> <span class="op">&lt;-</span> <span class="va">adult</span><span class="op">$</span><span class="va">kfeces</span>; <span class="va">k_tissue_gut</span> <span class="op">&lt;-</span> <span class="fl">0.614</span></span>
 <span></span>
-<span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">run_scenario</span><span class="op">(</span><span class="va">ktis</span>, tmax <span class="op">=</span> <span class="fl">60</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `ktis` to `0.614`</span></span>
+<span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">run_scenario</span><span class="op">(</span><span class="va">k_tissue_gut</span>, tmax <span class="op">=</span> <span class="fl">60</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_tissue_gut` to `0.614`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeFood` to `92.8`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `intakeAir` to `537.4`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kloss` to `1.7`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kfeces` to `1.7`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `Mstool` to `423.5`</span></span>
 <span><span class="co">#&gt; Warning: No omega parameters in the model</span></span>
 <span><span class="va">gut_ss2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">gut</span>, <span class="fl">1</span><span class="op">)</span>; <span class="va">tissue_ss2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">tissue</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">total_intake</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">fabs</span> <span class="op">*</span> <span class="va">fanFood</span><span class="op">)</span> <span class="op">*</span> <span class="va">intakeFood</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">fabs</span><span class="op">)</span> <span class="op">*</span> <span class="va">fdep</span> <span class="op">*</span> <span class="va">intakeAir</span> <span class="op">+</span></span>
-<span>  <span class="va">fabs</span> <span class="op">*</span> <span class="va">fanFood</span> <span class="op">*</span> <span class="va">intakeFood</span> <span class="op">+</span> <span class="va">fabs</span> <span class="op">*</span> <span class="va">fdep</span> <span class="op">*</span> <span class="va">intakeAir</span></span>
-<span><span class="va">egestion</span> <span class="op">&lt;-</span> <span class="va">kloss</span> <span class="op">*</span> <span class="va">gut_ss2</span></span>
-<span><span class="va">tissue_uptake</span> <span class="op">&lt;-</span> <span class="va">fabs</span> <span class="op">*</span> <span class="va">fanFood</span> <span class="op">*</span> <span class="va">intakeFood</span> <span class="op">+</span> <span class="va">fabs</span> <span class="op">*</span> <span class="va">fdep</span> <span class="op">*</span> <span class="va">intakeAir</span></span>
-<span><span class="va">tissue_return</span> <span class="op">&lt;-</span> <span class="va">ktis</span> <span class="op">*</span> <span class="va">tissue_ss2</span></span>
+<span><span class="va">total_intake</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">fa</span> <span class="op">*</span> <span class="va">fanFood</span><span class="op">)</span> <span class="op">*</span> <span class="va">intakeFood</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">fa</span><span class="op">)</span> <span class="op">*</span> <span class="va">f_deposition_nasopharynx</span> <span class="op">*</span> <span class="va">intakeAir</span> <span class="op">+</span></span>
+<span>  <span class="va">fa</span> <span class="op">*</span> <span class="va">fanFood</span> <span class="op">*</span> <span class="va">intakeFood</span> <span class="op">+</span> <span class="va">fa</span> <span class="op">*</span> <span class="va">f_deposition_nasopharynx</span> <span class="op">*</span> <span class="va">intakeAir</span></span>
+<span><span class="va">egestion</span> <span class="op">&lt;-</span> <span class="va">kfeces</span> <span class="op">*</span> <span class="va">gut_ss2</span></span>
+<span><span class="va">tissue_uptake</span> <span class="op">&lt;-</span> <span class="va">fa</span> <span class="op">*</span> <span class="va">fanFood</span> <span class="op">*</span> <span class="va">intakeFood</span> <span class="op">+</span> <span class="va">fa</span> <span class="op">*</span> <span class="va">f_deposition_nasopharynx</span> <span class="op">*</span> <span class="va">intakeAir</span></span>
+<span><span class="va">tissue_return</span> <span class="op">&lt;-</span> <span class="va">k_tissue_gut</span> <span class="op">*</span> <span class="va">tissue_ss2</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"total intake = %.2f; egestion = %.2f (balance)\n"</span>, <span class="va">total_intake</span>, <span class="va">egestion</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; total intake = 538.84; egestion = 538.84 (balance)</span></span>
@@ -695,12 +696,12 @@ and uses typical (product-of-median) inputs: the median of a
 right-skewed product is larger than the product of the medians, so every
 packaged output sits a roughly constant 0.1-0.3 log10 units below the
 corresponding reported population median. The structural behaviour (gut
-insensitivity to <code>ktis</code>, tissue sensitivity, time to steady
-state, child vs adult ordering, stool concentration) is reproduced; the
-absolute magnitudes carry this documented offset. Simulating the full
-Monte Carlo would require the bimodal / skew-t / triangular input
-distributions of Table S6, which are not expressible as standard nlmixr2
-between-subject variability.</li>
+insensitivity to <code>k_tissue_gut</code>, tissue sensitivity, time to
+steady state, child vs adult ordering, stool concentration) is
+reproduced; the absolute magnitudes carry this documented offset.
+Simulating the full Monte Carlo would require the bimodal / skew-t /
+triangular input distributions of Table S6, which are not expressible as
+standard nlmixr2 between-subject variability.</li>
 <li>
 <strong>Intake split.</strong> <code>intakeFood</code> and
 <code>intakeAir</code> are products of per-media median concentrations
@@ -711,16 +712,16 @@ Carlo population median and is higher than the product-of-medians total
 used here (~540 adult, counting deposited air), for the reason
 above.</li>
 <li>
-<strong>Stool frequency (<code>kloss</code>) and stool mass
+<strong>Stool frequency (<code>kfeces</code>) and stool mass
 (<code>Mstool</code>)</strong> are given in Table S6 only as triangular
 ranges with no mode (adult frequency 0.4-3/day, mass 51-796 g/day). The
 maintainers used the range midpoints as typical values.</li>
 <li>
-<strong>Biliary-excretion rate (<code>ktis</code>)</strong> is a
-scenario parameter, not an estimate: the source simulates four values
-(0, 0.067, 0.614, 8.30 /day) rescaled from rat and mouse nanoparticle
-studies (Table S1). The packaged default is the median scenario (0.614);
-the vignette exercises all four.</li>
+<strong>Biliary-excretion rate (<code>k_tissue_gut</code>)</strong>
+is a scenario parameter, not an estimate: the source simulates four
+values (0, 0.067, 0.614, 8.30 /day) rescaled from rat and mouse
+nanoparticle studies (Table S1). The packaged default is the median
+scenario (0.614); the vignette exercises all four.</li>
 <li>
 <strong>Chemical-leaching submodel not included.</strong> The source
 also builds a “Chemical Model” (eqs 5-7) for chemical transfer from
@@ -732,16 +733,16 @@ packaged. Only the self-contained “Plastic Model” is included.</li>
 <li>
 <strong>Paper-mechanistic names.</strong> The compartments
 (<code>gut</code>, <code>tissue</code>) and parameters
-(<code>intakeFood</code>, <code>intakeAir</code>, <code>fdep</code>,
-<code>fabs</code>, <code>fanFood</code>, <code>ktis</code>,
-<code>kloss</code>, <code>Mstool</code>) are specific to this
-environmental mass-balance model and are not popPK canonicals;
-<code>gut</code>/<code>tissue</code> are declared via
-<code>paper_specific_compartments</code>. The single reported
-human-measured endpoint, <code>stoolConc</code> (particles/g stool), is
-a paper-mechanistic output rather than a drug concentration, so it is
-not the canonical <code>Cc</code>; the gut and tissue amounts are latent
-(never measured in humans) and are returned as plain output
+(<code>intakeFood</code>, <code>intakeAir</code>,
+<code>f_deposition_nasopharynx</code>, <code>fa</code>,
+<code>fanFood</code>, <code>k_tissue_gut</code>, <code>kfeces</code>,
+<code>Mstool</code>) are specific to this environmental mass-balance
+model and are not popPK canonicals; <code>gut</code>/<code>tissue</code>
+are declared via <code>paper_specific_compartments</code>. The single
+reported human-measured endpoint, <code>stoolConc</code> (particles/g
+stool), is a paper-mechanistic output rather than a drug concentration,
+so it is not the canonical <code>Cc</code>; the gut and tissue amounts
+are latent (never measured in humans) and are returned as plain output
 columns.</li>
 <li>
 <strong>No residual error.</strong> The model is deterministic;

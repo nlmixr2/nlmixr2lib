@@ -395,8 +395,8 @@ TRANS4)</td>
 <span>  <span class="st">"lec50"</span>, <span class="st">"log(3.51)"</span>, <span class="st">"log(2.14)"</span>, <span class="st">"Table 3, EC50 (mg/l)"</span>,</span>
 <span>  <span class="st">"lhill"</span>, <span class="st">"log(1.43)"</span>, <span class="st">"log(6.85)"</span>, <span class="st">"Table 3, gamma"</span>,</span>
 <span>  <span class="st">"lke0"</span>, <span class="st">"log(0.102)"</span>, <span class="st">"log(0.067)"</span>, <span class="st">"Table 3, k_eo (min^-1)"</span>,</span>
-<span>  <span class="st">"lke12"</span>, <span class="st">"log(0.121)"</span>, <span class="st">"not in the cAAI model"</span>, <span class="st">"Table 3, k_e12"</span>,</span>
-<span>  <span class="st">"lke21"</span>, <span class="st">"log(0.172)"</span>, <span class="st">"not in the cAAI model"</span>, <span class="st">"Table 3, k_e21"</span>,</span>
+<span>  <span class="st">"lk_effect1_effect2"</span>, <span class="st">"log(0.121)"</span>, <span class="st">"not in the cAAI model"</span>, <span class="st">"Table 3, k_e12"</span>,</span>
+<span>  <span class="st">"lk_effect2_effect1"</span>, <span class="st">"log(0.172)"</span>, <span class="st">"not in the cAAI model"</span>, <span class="st">"Table 3, k_e21"</span>,</span>
 <span>  <span class="st">"etalec50"</span>, <span class="st">"0.059"</span>, <span class="st">"0.159"</span>, <span class="st">"Table 3, omega_EC50^2"</span>,</span>
 <span>  <span class="st">"etalhill"</span>, <span class="st">"0.117"</span>, <span class="st">"0.952"</span>, <span class="st">"Table 3, omega_gamma^2"</span>,</span>
 <span>  <span class="st">"etalke0"</span>, <span class="st">"0.192"</span>, <span class="st">"0.498"</span>, <span class="st">"Table 3, omega_keo^2"</span>,</span>
@@ -457,13 +457,13 @@ E0)’ for cAAI</td>
 <td align="left">Table 3, k_eo (min^-1)</td>
 </tr>
 <tr class="even">
-<td align="left">lke12</td>
+<td align="left">lk_effect1_effect2</td>
 <td align="left">log(0.121)</td>
 <td align="left">not in the cAAI model</td>
 <td align="left">Table 3, k_e12</td>
 </tr>
 <tr class="odd">
-<td align="left">lke21</td>
+<td align="left">lk_effect2_effect1</td>
 <td align="left">log(0.172)</td>
 <td align="left">not in the cAAI model</td>
 <td align="left">Table 3, k_e21</td>
@@ -634,7 +634,7 @@ was reconstructed from the Fig. 1 caption.</p>
 <span><span class="co"># compartment biophase to Eq. 3 exactly.</span></span>
 <span><span class="va">tp_bis_1cmt</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="va">mod_bis</span>, <span class="va">tp_ev</span>,</span>
-<span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lke12 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span>, lke21 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lk_effect1_effect2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span>, lk_effect2_effect1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span>, useLinCmt <span class="op">=</span> <span class="cn">FALSE</span>, omega <span class="op">=</span> <span class="cn">NA</span>, sigma <span class="op">=</span> <span class="cn">NA</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -1508,11 +1508,12 @@ implemented in <code>BlussevanOudAlblas_2019_propofol_bis.R</code>
 follows the Fig. 1 caption and the Pharmacodynamic model section, which
 state that <code>ke0</code> is both the rate constant from the central
 pharmacokinetic compartment into the central effect-site compartment and
-the rate constant for drug loss from it, and that <code>ke12</code> /
-<code>ke21</code> connect the central and peripheral effect-site
-compartments. The reconstruction is confirmed by the paper’s own
-reported Tmax of 2.63 min, which it reproduces to the printed precision
-(see the structural check above).</p></li>
+the rate constant for drug loss from it, and that
+<code>k_effect1_effect2</code> / <code>k_effect2_effect1</code> connect
+the central and peripheral effect-site compartments. The reconstruction
+is confirmed by the paper’s own reported Tmax of 2.63 min, which it
+reproduces to the printed precision (see the structural check
+above).</p></li>
 <li><p><strong>Two model files, one per endpoint.</strong> The authors
 fitted one pharmacokinetic model and then two <em>independent</em>
 pharmacodynamic models sequentially against its post hoc parameters,
@@ -1593,8 +1594,9 @@ reports no non-compartmental parameters, so the PKNCA section validates
 against exact closed-form identities of the published compartmental
 model (<code>D / CL</code>, <code>V1 + V2</code>, and the terminal
 eigenvalue) rather than against a published table.</p></li>
-<li><p><strong>New canonical parameter names.</strong> <code>ke12</code>
-/ <code>ke21</code> (with the <code>lke12</code> / <code>lke21</code>
+<li><p><strong>New canonical parameter names.</strong>
+<code>k_effect1_effect2</code> / <code>k_effect2_effect1</code> (with
+the <code>lk_effect1_effect2</code> / <code>lk_effect2_effect1</code>
 log forms) are registered in <code>data-raw/registers/parameters/</code>
 by this extraction as the inter-compartmental rate constants of a
 two-compartment biophase. They are deliberately distinct from the

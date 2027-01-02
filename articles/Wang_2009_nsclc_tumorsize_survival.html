@@ -404,7 +404,7 @@ audit.</p>
 </td>
 <td>
 <code>rbase</code> (<code>cm</code>), <code>kse</code>
-(<code>1/week</code>), <code>kgl</code> (<code>cm/week</code>),
+(<code>1/week</code>), <code>kgrow_linear</code> (<code>cm/week</code>),
 <code>t</code> (<code>week</code>); <code>d/dt(shrink)</code> and
 <code>d/dt(growth)</code> both in <code>cm/week</code>; <code>TS</code>
 in <code>cm</code>
@@ -463,7 +463,7 @@ unitless</td>
 <tr class="odd">
 <td>Log-normal survivor</td>
 <td>
-<code>S(t) = 1 - pnorm((log(t + del_t) - mu_os_logdays) / sigma_os)</code>,
+<code>S(t) = 1 - pnorm((log(t + del_t) - mu_os_logdays) / sd_log_time)</code>,
 <code>median_os = exp(mu_os_logdays)</code>
 </td>
 <td>
@@ -733,37 +733,37 @@ tolerance.</p>
 <span><span class="op">}</span></span>
 <span><span class="co">#&gt; ℹ Dynamic tumor-size model for first-line NSCLC treated with paclitaxel + carboplatin + bevacizumab (PCB; Wang 2009 Table 2). Eq. 3: TS(t) = BASE * exp(-SR * t) + PR * t (cm vs week), encoded as shrink + growth ODE states with log-normal IIV and exponential residual error. Outputs: TS (observable, cm), ts_wk8, ptr_wk8, rcfb8_sld. Couple with modellib('Wang_2009_nsclc_os_1l') for first-line survival prediction.</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkse', 'etalkgl'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkse', 'etalkgrow_linear'</span></span>
 <span><span class="co">#&gt; ℹ Dynamic tumor-size model for first-line NSCLC treated with paclitaxel + carboplatin (PC; Wang 2009 Table 2). Eq. 3: TS(t) = BASE * exp(-SR * t) + PR * t (cm vs week), encoded as shrink + growth ODE states with log-normal IIV and exponential residual error. Outputs: TS (observable, cm), ts_wk8, ptr_wk8, rcfb8_sld. Couple with modellib('Wang_2009_nsclc_os_1l') for first-line survival prediction.</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkse', 'etalkgl'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkse', 'etalkgrow_linear'</span></span>
 <span><span class="co">#&gt; ℹ Dynamic tumor-size model for first-line NSCLC treated with docetaxel + cisplatin (DC; Wang 2009 Table 2). Eq. 3: TS(t) = BASE * exp(-SR * t) + PR * t (cm vs week), encoded as shrink + growth ODE states with log-normal IIV and exponential residual error. Outputs: TS (observable, cm), ts_wk8, ptr_wk8, rcfb8_sld. Couple with modellib('Wang_2009_nsclc_os_1l') for first-line survival prediction.</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkse', 'etalkgl'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkse', 'etalkgrow_linear'</span></span>
 <span><span class="co">#&gt; ℹ Dynamic tumor-size model for first-line NSCLC treated with docetaxel + carboplatin (DCb; Wang 2009 Table 2). Eq. 3: TS(t) = BASE * exp(-SR * t) + PR * t (cm vs week), encoded as shrink + growth ODE states with log-normal IIV and exponential residual error. Outputs: TS (observable, cm), ts_wk8, ptr_wk8, rcfb8_sld. Couple with modellib('Wang_2009_nsclc_os_1l') for first-line survival prediction.</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkse', 'etalkgl'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkse', 'etalkgrow_linear'</span></span>
 <span><span class="co">#&gt; ℹ Dynamic tumor-size model for first-line NSCLC treated with vinorelbine + cisplatin (VC; Wang 2009 Table 2). Eq. 3: TS(t) = BASE * exp(-SR * t) + PR * t (cm vs week), encoded as shrink + growth ODE states with log-normal IIV and exponential residual error. Outputs: TS (observable, cm), ts_wk8, ptr_wk8, rcfb8_sld. Couple with modellib('Wang_2009_nsclc_os_1l') for first-line survival prediction.</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkse', 'etalkgl'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkse', 'etalkgrow_linear'</span></span>
 <span><span class="co">#&gt; ℹ Dynamic tumor-size model for second-line NSCLC treated with docetaxel (DT; Wang 2009 Table 2). Eq. 3: TS(t) = BASE * exp(-SR * t) + PR * t (cm vs week), encoded as shrink + growth ODE states with log-normal IIV and exponential residual error. Outputs: TS (observable, cm), ts_wk8, ptr_wk8, rcfb8_sld. Couple with modellib('Wang_2009_nsclc_os_2l') for second-line survival prediction.</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkse', 'etalkgl'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkse', 'etalkgrow_linear'</span></span>
 <span><span class="co">#&gt; ℹ Dynamic tumor-size model for second-line NSCLC treated with pemetrexed (PT; Wang 2009 Table 2). Eq. 3: TS(t) = BASE * exp(-SR * t) + PR * t (cm vs week), encoded as shrink + growth ODE states with log-normal IIV and exponential residual error. Outputs: TS (observable, cm), ts_wk8, ptr_wk8, rcfb8_sld. Couple with modellib('Wang_2009_nsclc_os_2l') for second-line survival prediction.</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkse', 'etalkgl'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkse', 'etalkgrow_linear'</span></span>
 <span><span class="co">#&gt; ℹ Dynamic tumor-size mixture model for second-line NSCLC receiving placebo (PB; Wang 2009 Table 2). Eq. 3: TS(t) = BASE * exp(-SR * t) + PR * t (cm vs week) with rxode2 mix() on SR (12% fast 0.13 1/week, mixest = 1; 88% slow 0.0047 1/week, mixest = 2). Outputs: TS (observable, cm), ts_wk8, ptr_wk8, rcfb8_sld. Couple with modellib('Wang_2009_nsclc_os_2l_placebo') for second-line placebo survival prediction.</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkse', 'etalkgl'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkse', 'etalkgrow_linear'</span></span>
 <span><span class="co">#&gt; ℹ Dynamic tumor-size mixture model for second-line NSCLC receiving placebo (PB; Wang 2009 Table 2). Eq. 3: TS(t) = BASE * exp(-SR * t) + PR * t (cm vs week) with rxode2 mix() on SR (12% fast 0.13 1/week, mixest = 1; 88% slow 0.0047 1/week, mixest = 2). Outputs: TS (observable, cm), ts_wk8, ptr_wk8, rcfb8_sld. Couple with modellib('Wang_2009_nsclc_os_2l_placebo') for second-line placebo survival prediction.</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkse', 'etalkgl'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkse', 'etalkgrow_linear'</span></span>
 <span><span class="co">#&gt; ℹ Dynamic tumor-size mixture model for second-line NSCLC treated with erlotinib (ET; Wang 2009 Table 2). Eq. 3: TS(t) = BASE * exp(-SR * t) + PR * t (cm vs week) with rxode2 mix() on SR (20% fast 0.11 1/week, mixest = 1; 80% slow 0.0045 1/week, mixest = 2). Outputs: TS (observable, cm), ts_wk8, ptr_wk8, rcfb8_sld. Couple with modellib('Wang_2009_nsclc_os_2l') for second-line survival prediction.</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkse', 'etalkgl'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkse', 'etalkgrow_linear'</span></span>
 <span><span class="co">#&gt; ℹ Dynamic tumor-size mixture model for second-line NSCLC treated with erlotinib (ET; Wang 2009 Table 2). Eq. 3: TS(t) = BASE * exp(-SR * t) + PR * t (cm vs week) with rxode2 mix() on SR (20% fast 0.11 1/week, mixest = 1; 80% slow 0.0045 1/week, mixest = 2). Outputs: TS (observable, cm), ts_wk8, ptr_wk8, rcfb8_sld. Couple with modellib('Wang_2009_nsclc_os_2l') for second-line survival prediction.</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkse', 'etalkgl'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkse', 'etalkgrow_linear'</span></span>
 <span><span class="co"># Measured max relative ODE error across all 11 typical trajectories is &lt; 1e-9.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">tgi_err</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-7</span><span class="op">)</span></span>
 <span></span>
@@ -1014,7 +1014,7 @@ population curve.</p>
 <span><span class="va">ev_pcb_typ</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1L</span>, time <span class="op">=</span> <span class="va">t_weeks</span>, evid <span class="op">=</span> <span class="fl">0L</span>, cmt <span class="op">=</span> <span class="st">"shrink"</span><span class="op">)</span></span>
 <span><span class="va">pcb_typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_pcb_typ</span>, events <span class="op">=</span> <span class="va">ev_pcb_typ</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkse', 'etalkgl'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkse', 'etalkgrow_linear'</span></span>
 <span></span>
 <span><span class="va">pcb_ind</span> <span class="op">&lt;-</span> <span class="va">tgi_sim_all</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">arm</span> <span class="op">==</span> <span class="st">"PCB"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1384,8 +1384,8 @@ parameter as the standard deviation of <code>log(T)</code>, and the
 published values (<code>0.68-0.72</code> included,
 <code>0.94-1.40</code> excluded) match both Figure 2 survival slopes and
 other published NSCLC log-normal AFT models. All six OS models therefore
-treat Table 3 <code>sigma_TD</code> as <code>sigma_os</code>, the SD of
-<code>log(T)</code>.</li>
+treat Table 3 <code>sigma_TD</code> as <code>sd_log_time</code>, the SD
+of <code>log(T)</code>.</li>
 <li>
 <strong>Table 2 <code>PC</code> <code>M_BASE</code> standard error
 typo.</strong> Table 2 prints <code>M_BASE</code> for the

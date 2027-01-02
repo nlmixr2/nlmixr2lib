@@ -217,7 +217,7 @@ check.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>ln0</code> (<code>N0</code>)</td>
+<code>lrbase</code> (<code>N0</code>)</td>
 <td>
 <code>fixed(log(1.20))</code> ng/mL</td>
 <td>Rubinson 2017 Table A3, Human Median (range 0.98-1.59 ng/mL; carried
@@ -225,7 +225,7 @@ from monkey)</td>
 </tr>
 <tr class="even">
 <td>
-<code>llam</code> (<code>lambda</code>)</td>
+<code>ltlag_growth_gompertz</code> (<code>lambda</code>)</td>
 <td>
 <code>fixed(log(112))</code> h</td>
 <td>Rubinson 2017 Table A3, Human Median (range 89-136 h; Table A2
@@ -233,7 +233,7 @@ regression on time to 1st bacteremia)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lmum</code> (<code>mu_m</code>)</td>
+<code>lkgrow_gompertz</code> (<code>mu_m</code>)</td>
 <td>
 <code>fixed(log(0.332))</code> 1/h</td>
 <td>Rubinson 2017 Table A3, Human Median (range 0.198-0.465 1/h; Table
@@ -248,7 +248,7 @@ A2 regression on survival time)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>llam2</code> (<code>lambda_2</code>)</td>
+<code>ltlag_growth_exponential</code> (<code>lambda_2</code>)</td>
 <td>
 <code>fixed(log(244))</code> h</td>
 <td>Rubinson 2017 Table A3, Human Median (range 202-287 h; Table A2
@@ -256,7 +256,7 @@ regression on survival time)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lmum2</code> (<code>mu_m,2</code>)</td>
+<code>lkgrow_exponential</code> (<code>mu_m,2</code>)</td>
 <td>
 <code>fixed(log(0.48))</code> 1/h</td>
 <td>Rubinson 2017 Table A3, Human Median (range 0.14-1.09 1/h; carried
@@ -273,7 +273,7 @@ from monkey)</td>
 </tr>
 <tr class="even">
 <td>
-<code>ttx</code> (<code>t_tx</code>)</td>
+<code>time_start_antibiotic</code> (<code>t_tx</code>)</td>
 <td>
 <code>fixed(1e6)</code> h (untreated default)</td>
 <td>Corey 2013 Eq. 10; Rubinson 2017 Methods (set to intervention time
@@ -290,7 +290,7 @@ Methods</td>
 </tr>
 <tr class="even">
 <td>
-<code>etalmum2</code> (IIV on <code>mu_m,2</code>)</td>
+<code>etalkgrow_exponential</code> (IIV on <code>mu_m,2</code>)</td>
 <td>
 <code>fixed(0.088396)</code> (<code>omega^2</code>)</td>
 <td>Corey 2013 Table 2 (<code>mu_m,2</code> CV = 30.4%, RSE 21.1%,
@@ -441,7 +441,7 @@ growth slope, and post-antibiotic monoexponential clearance.</p>
 <span></span>
 <span><span class="va">sim_untreated</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">ev_grid</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalpa_plateau', 'etalmum2'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalpa_plateau', 'etalkgrow_exponential'</span></span>
 <span></span>
 <span><span class="co"># 1. Initial baseline hold (t = 0 to 72 h): Gompertz exponent is ~0, so PA = N0 = 1.20 ng/mL</span></span>
 <span><span class="va">pa_0_72</span> <span class="op">&lt;-</span> <span class="va">sim_untreated</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&lt;=</span> <span class="fl">72</span><span class="op">)</span></span>
@@ -461,9 +461,9 @@ growth slope, and post-antibiotic monoexponential clearance.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">slope_second_phase</span> <span class="op">-</span> <span class="fl">0.48</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-3</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 4. Post-antibiotic monoexponential elimination (ttx = 168 h, Day 7)</span></span>
-<span><span class="va">sim_tx168</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">ev_grid</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>ttx <span class="op">=</span> <span class="fl">168</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span><span class="va">sim_tx168</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">ev_grid</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>time_start_antibiotic <span class="op">=</span> <span class="fl">168</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalpa_plateau', 'etalmum2'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalpa_plateau', 'etalkgrow_exponential'</span></span>
 <span><span class="va">pa_at_168_untx</span> <span class="op">&lt;-</span> <span class="va">sim_untreated</span><span class="op">$</span><span class="va">protective_antigen</span><span class="op">[</span><span class="va">sim_untreated</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">168</span><span class="op">]</span></span>
 <span><span class="va">pa_at_168_tx</span> <span class="op">&lt;-</span> <span class="va">sim_tx168</span><span class="op">$</span><span class="va">protective_antigen</span><span class="op">[</span><span class="va">sim_tx168</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">168</span><span class="op">]</span></span>
 <span><span class="va">pa_at_336_tx</span> <span class="op">&lt;-</span> <span class="va">sim_tx168</span><span class="op">$</span><span class="va">protective_antigen</span><span class="op">[</span><span class="va">sim_tx168</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">336</span><span class="op">]</span></span>
@@ -760,7 +760,7 @@ article, the raxibacumab overlay is omitted here.</p>
 <span></span>
 <span><span class="va">sim_tx_list</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">tx_days</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="va">tx_days</span><span class="op">[</span><span class="va">i</span><span class="op">]</span></span>
-<span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">ui</span>, events <span class="op">=</span> <span class="va">ev_pop</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>ttx <span class="op">=</span> <span class="va">d</span> <span class="op">*</span> <span class="fl">24</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">ui</span>, events <span class="op">=</span> <span class="va">ev_pop</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>time_start_antibiotic <span class="op">=</span> <span class="va">d</span> <span class="op">*</span> <span class="fl">24</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span>  <span class="va">s</span><span class="op">$</span><span class="va">panel</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">panel_labels</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, levels <span class="op">=</span> <span class="va">panel_labels</span><span class="op">)</span></span>
 <span>  <span class="va">s</span><span class="op">$</span><span class="va">tx_day</span> <span class="op">&lt;-</span> <span class="va">d</span></span>

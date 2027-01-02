@@ -218,7 +218,7 @@ kg</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lknr</code> (Knr)</td>
+<code>lkel_nonrenal</code> (Knr)</td>
 <td>
 <code>log(0.0288)</code> 1/hr</td>
 <td>Table 2: Knr mean = 0.0288 (Methods p3: 39% of overall 0.0747
@@ -226,7 +226,7 @@ kg</td>
 </tr>
 <tr class="even">
 <td>
-<code>lkr</code> (Kr)</td>
+<code>lslope_crcl_kel</code> (Kr)</td>
 <td>
 <code>log(0.000451)</code> 1/hr per mL/min/1.73 m^2</td>
 <td>Table 2: Kr mean = 0.000451 (Methods p3: 0.0451 1/hr at CRCL =
@@ -381,7 +381,7 @@ PKNCA section.</p>
 <span>  keep   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cohort"</span>, <span class="st">"WT"</span>, <span class="st">"CRCL"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalvc', 'etalknr', 'etalkr', 'etalk12', 'etalk21'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalvc', 'etalkel_nonrenal', 'etalslope_crcl_kel', 'etalk12', 'etalk21'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -633,7 +633,7 @@ digoxin) rather than as a published-value comparison.</p>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalvc', 'etalknr', 'etalkr', 'etalk12', 'etalk21'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalvc', 'etalkel_nonrenal', 'etalslope_crcl_kel', 'etalk12', 'etalk21'</span></span>
 <span></span>
 <span><span class="co"># rxSolve drops the id column for a single-subject simulation; reattach for PKNCA.</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="st">"id"</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">sim_single</span><span class="op">)</span><span class="op">)</span> <span class="va">sim_single</span><span class="op">$</span><span class="va">id</span> <span class="op">&lt;-</span> <span class="fl">1L</span></span>
@@ -837,11 +837,11 @@ rate constants (<code>Knr</code>, <code>Kr</code>, <code>Kcp</code>,
 explicitly described as “a mathematical abstraction” with no associated
 volume of distribution – the peripheral state is normalised by body
 weight in ug/kg rather than by Vp. The model file therefore uses
-log-transformed rate-constant parameters <code>lknr</code>,
-<code>lkr</code>, <code>lk12</code>, <code>lk21</code> directly, in
-addition to the canonical <code>lka</code>, <code>lvc</code>, and
-<code>lfdepot</code>. The composite central elimination rate
-<code>kel = knr + kr * CRCL</code> is computed inside
+log-transformed rate-constant parameters <code>lkel_nonrenal</code>,
+<code>lslope_crcl_kel</code>, <code>lk12</code>, <code>lk21</code>
+directly, in addition to the canonical <code>lka</code>,
+<code>lvc</code>, and <code>lfdepot</code>. The composite central
+elimination rate <code>kel = knr + kr * CRCL</code> is computed inside
 <code>model()</code>. This is a deviation from the canonical CL/V/Q
 parameterization used elsewhere in nlmixr2lib but matches the structural
 model published by Jelliffe 2014.</li>
@@ -855,8 +855,8 @@ linear WT scaling.</li>
 power-form on CL.</strong> The conventional nlmixr2lib pattern
 <code>(CRCL / ref)^cov_crcl_cl</code> is multiplicative; here the renal
 contribution is <code>kr * CRCL</code> added to a constant nonrenal rate
-<code>knr</code>, which keeps the model identical to the published
-equations.</li>
+<code>kel_nonrenal</code>, which keeps the model identical to the
+published equations.</li>
 <li>
 <strong>Residual error is a placeholder, not from the
 paper.</strong> The paper does not report a residual error magnitude

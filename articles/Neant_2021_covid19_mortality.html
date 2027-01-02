@@ -157,11 +157,11 @@ viral-kinetic model is a target-cell limited model with an eclipse phase
 and an antigen-driven immune response (the paper’s “Model F”, selected
 over five alternative immune mechanisms by BIC and residual error, SI
 Appendix Table S4). Productively infected cells are cleared at a
-baseline rate <code>delta</code> plus a saturable antigen-driven term
-<code>phi * immune / (immune + theta)</code>; only the maximal immune
-clearance <code>phi</code> depends on age (<code>AGE_GE65</code>). A
-joint parametric survival sub-model couples the current log10 viral load
-to the mortality hazard.</p>
+baseline rate <code>kdeath_infected</code> plus a saturable
+antigen-driven term <code>phi * immune / (immune + theta)</code>; only
+the maximal immune clearance <code>phi</code> depends on age
+(<code>AGE_GE65</code>). A joint parametric survival sub-model couples
+the current log10 viral load to the mortality hazard.</p>
 <p>This single <code>.R</code> file packages the final joint model
 (Table 2, “Final model” column). The target-cell-limited comparator
 (Table 2, right column), the alternative immune mechanisms (models A-E
@@ -208,21 +208,23 @@ their squares.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>beta</code> infection rate (mL/virion/day)</td>
+<code>kinfect</code> infection rate (mL/virion/day)</td>
 <td>1.46e-5 (23.4)</td>
 <td>0.65</td>
 <td>Table 2, Final model</td>
 </tr>
 <tr class="even">
 <td>
-<code>pT0</code> production x target density (virions/mL/day)</td>
+<code>prod_virus_rbase_target</code> production x target density
+(virions/mL/day)</td>
 <td>1.48e11 (26.8)</td>
 <td>1.82</td>
 <td>Table 2, Final model</td>
 </tr>
 <tr class="odd">
 <td>
-<code>delta</code> baseline infected-cell loss (1/day)</td>
+<code>kdeath_infected</code> baseline infected-cell loss
+(1/day)</td>
 <td>0.33 (30.0)</td>
 <td>0.93</td>
 <td>Table 2, Final model</td>
@@ -236,14 +238,16 @@ their squares.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>theta</code> half-max immune level (unitless)</td>
+<code>ec50_kill_effector</code> half-max immune level
+(unitless)</td>
 <td>70 (80.8)</td>
 <td>-</td>
 <td>Table 2, Final model</td>
 </tr>
 <tr class="even">
 <td>
-<code>Tinf</code> infection-to-symptom time (day)</td>
+<code>tdelay_symptom_onset</code> infection-to-symptom time
+(day)</td>
 <td>4.8 (3.2)</td>
 <td>0.12</td>
 <td>Table 2, Final model</td>
@@ -330,15 +334,15 @@ their squares.</p>
 </tr>
 <tr class="even">
 <td>
-<code>k</code>, <code>c</code>, <code>df</code>,
-<code>mu</code>
+<code>k_eclipse_infected</code>, <code>kel_virus</code>,
+<code>kdeath_effector</code>, <code>f_virus_infectious</code>
 </td>
 <td>4, 10, 0.4 /day; 1e-4</td>
 <td>Methods; Fig. S7 reference model (k, c)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>T0</code>, <code>infected(0)</code>
+<code>target0</code>, <code>infected(0)</code>
 </td>
 <td>1.33e5 cells/mL; 1/30 cells/mL</td>
 <td>Methods, assumptions / initial conditions</td>
@@ -372,7 +376,7 @@ row.</p>
 <span>                       returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>age <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">id</span> <span class="op">==</span> <span class="fl">1</span>, <span class="st">"&lt; 65 years"</span>, <span class="st">"&gt;= 65 years"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etalpT0', 'etaldelta', 'etalphi', 'etalTinf'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkinfect', 'etalprod_virus_rbase_target', 'etalkdeath_infected', 'etalkkill_immune', 'etaltdelay_symptom_onset'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">typ_summary</span> <span class="op">&lt;-</span> <span class="va">typ</span> <span class="op">|&gt;</span></span>
@@ -450,7 +454,7 @@ rate<a class="anchor" aria-label="anchor" href="#replicate-figure-3ab-viral-kine
 </h3>
 <p>Figure 3A shows the median viral-load trajectory (slower decline
 after peak in older patients); Figure 3B shows the instantaneous loss
-rate of infected cells rising from <code>delta</code> to
+rate of infected cells rising from <code>kdeath_infected</code> to
 <code>delta + phi</code> around the peak and falling back as the antigen
 stimulus wanes.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
@@ -524,8 +528,9 @@ one throughout the decline.</p>
 <p>A modest virtual cohort illustrates the between-subject spread. The
 random effects are drawn in base R and passed as parameters so the
 cohort is identical on every machine; the extreme between-subject
-variability on <code>pT0</code> (SD 1.82) makes the tails very wide, so
-only the centre and a robust quantile are checked.</p>
+variability on <code>prod_virus_rbase_target</code> (SD 1.82) makes the
+tails very wide, so only the centre and a robust quantile are
+checked.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2021</span><span class="op">)</span></span>
 <span><span class="va">n_pat</span> <span class="op">&lt;-</span> <span class="fl">150L</span></span>
@@ -609,7 +614,7 @@ paper’s associations.</p>
 <span><span class="va">haz</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span>, events <span class="op">=</span> <span class="va">ev_haz</span>,</span>
 <span>                       keep <span class="op">=</span> <span class="st">"grp"</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etalpT0', 'etaldelta', 'etalphi', 'etalTinf'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkinfect', 'etalprod_virus_rbase_target', 'etalkdeath_infected', 'etalkkill_immune', 'etaltdelay_symptom_onset'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="co"># The relative hazard factorises as (risk-factor multiplier) x 1.31^log10V.</span></span>
@@ -691,7 +696,7 @@ paper’s associations.</p>
 <span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">haz</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>tsymptom <span class="op">=</span> <span class="va">time</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">haz</span><span class="op">$</span><span class="va">Tinf</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>tsymptom <span class="op">=</span> <span class="va">time</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">haz</span><span class="op">$</span><span class="va">tdelay_symptom_onset</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">tsymptom</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">4</span>, <span class="va">tsymptom</span> <span class="op">&lt;=</span> <span class="fl">25</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">tsymptom</span>, <span class="va">sur_os</span>, colour <span class="op">=</span> <span class="va">grp</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -744,17 +749,18 @@ analysis.</li>
 <li>
 <strong>Only the product <code>p*T0</code> is identifiable.</strong>
 The paper fixes <code>T0 = 1.33e5 cells/mL</code> and reports
-<code>pT0</code>; the model recovers <code>p = pT0 / T0</code>. Changing
-<code>T0</code> with <code>pT0</code> fixed leaves the viral dynamics
+<code>prod_virus_rbase_target</code>; the model recovers
+<code>p = pT0 / T0</code>. Changing <code>target0</code> with
+<code>prod_virus_rbase_target</code> fixed leaves the viral dynamics
 unchanged.</li>
 <li>
 <strong>Fixed constants.</strong> <code>k = 4 /day</code>,
 <code>c = 10 /day</code>, <code>df = 0.4 /day</code> and
 <code>mu = 1e-4</code> were fixed for identifiability (Methods; the
-reference values of <code>k</code> and <code>c</code> are read from the
-Fig. S7 sensitivity-analysis caption). The fit was stable across
-<code>k</code> in 3-5 /day and <code>c</code> in 5-20 /day (SI Fig.
-S7).</li>
+reference values of <code>k_eclipse_infected</code> and
+<code>kel_virus</code> are read from the Fig. S7 sensitivity-analysis
+caption). The fit was stable across <code>k_eclipse_infected</code> in
+3-5 /day and <code>kel_virus</code> in 5-20 /day (SI Fig. S7).</li>
 <li>
 <strong>New covariate canonical
 <code>DIS_PULM_CHRONIC</code>.</strong> The ISARIC comorbidity “chronic

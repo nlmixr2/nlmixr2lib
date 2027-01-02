@@ -1,1 +1,0 @@
-{"names":["CONMED_NIVO_3Q3W"],"notes":"Paired with [[CONMED_NIVO_1Q3W]].","aliases":["`COMBO` level 2 (Hu 2024 Appendix File S3 NONMEM control stream) -- decompose into `CONMED_NIVO_3Q3W = as.integer(COMBO == 2)`."],"models":[{"n":"Hu_2024_ipilimumab","v":"Hu_2024_nivolumab_ipilimumab_pediatric"}]}

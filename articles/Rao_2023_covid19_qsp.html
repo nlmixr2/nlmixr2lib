@@ -364,7 +364,7 @@ analysis of each state:</p>
 <td>cells</td>
 <td>cells/h</td>
 <td>
-<code>k_int</code> (mL/copy/h) x <code>AT2</code> (cells) x
+<code>kinfect</code> (mL/copy/h) x <code>AT2</code> (cells) x
 <code>V</code> (copies/mL) = cells/h</td>
 </tr>
 <tr class="odd">
@@ -461,7 +461,7 @@ inoculates virus. This vignette reproduces that workflow exactly.</p>
 <span></span>
 <span><span class="va">burnin</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="va">mod</span>, <span class="va">burnin_ev</span>,</span>
-<span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>hvi <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, atol <span class="op">=</span> <span class="fl">1e-8</span>, rtol <span class="op">=</span> <span class="fl">1e-8</span></span>
+<span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>flag_viral_infection <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, atol <span class="op">=</span> <span class="fl">1e-8</span>, rtol <span class="op">=</span> <span class="fl">1e-8</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">state_names</span> <span class="op">&lt;-</span> <span class="va">mod</span><span class="op">$</span><span class="va">state</span></span>
@@ -470,9 +470,9 @@ inoculates virus. This vignette reproduces that workflow exactly.</p>
 <span><span class="va">baseline</span><span class="op">[</span><span class="st">"vpeaked"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
 <span></span>
 <span><span class="va">infection_params</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  hvi  <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  hat1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">baseline</span><span class="op">[</span><span class="st">"AT1"</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>  hat2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">baseline</span><span class="op">[</span><span class="st">"AT2"</span><span class="op">]</span><span class="op">)</span></span>
+<span>  flag_viral_infection  <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  rbase_at1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">baseline</span><span class="op">[</span><span class="st">"AT1"</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>  rbase_at2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">baseline</span><span class="op">[</span><span class="st">"AT2"</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="steady-state-check">1. Steady-state check<a class="anchor" aria-label="anchor" href="#steady-state-check"></a>
@@ -624,7 +624,7 @@ coincidence of the particular trajectory.</p>
 <span>  <span class="va">init</span><span class="op">[</span><span class="va">state</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">init</span><span class="op">[</span><span class="va">state</span><span class="op">]</span> <span class="op">*</span> <span class="va">factor</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>    <span class="va">mod</span>, <span class="va">burnin_ev</span><span class="op">[</span><span class="va">burnin_ev</span><span class="op">$</span><span class="va">time</span> <span class="op">&lt;=</span> <span class="fl">120</span> <span class="op">*</span> <span class="va">day</span>, , drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span>,</span>
-<span>    params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>hvi <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, inits <span class="op">=</span> <span class="va">init</span>, atol <span class="op">=</span> <span class="fl">1e-8</span>, rtol <span class="op">=</span> <span class="fl">1e-8</span></span>
+<span>    params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>flag_viral_infection <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, inits <span class="op">=</span> <span class="va">init</span>, atol <span class="op">=</span> <span class="fl">1e-8</span>, rtol <span class="op">=</span> <span class="fl">1e-8</span></span>
 <span>  <span class="op">)</span></span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>    time   <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">/</span> <span class="va">day</span>,</span>
@@ -1367,7 +1367,7 @@ the <code>REGN</code> set is supplied in section 5 of this vignette as a
 <li><p><strong>The endogenous antibody response starts at day 21, not
 day 20.</strong> The main text says the endogenous antibody “begins to
 have an appreciable effect on viral clearance on day 20 post infection”;
-every script in the code release sets <code>tau_Ab_Igx = 24*21</code>.
+every script in the code release sets <code>tlag_Ab_Igx = 24*21</code>.
 The code value is used. The code comments themselves disagree, some
 reading “21d = 24<em>21hr” and others ”20d = 24</em>21hr”.</p></li>
 <li><p><strong>Only the nominal parameter set is extracted.</strong> The

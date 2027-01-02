@@ -161,8 +161,9 @@ cells”) has susceptible target cells that become refractory to infection
 in proportion to the number of productively infected cells (an innate
 response), an eclipse phase, and an acquired cytolytic response that
 adds a clearance rate <code>m</code> once the time since detection
-passes <code>tau</code>. Infecting lineage and vaccination enter as
-covariates on <code>phi</code> and <code>tau</code>.</p>
+passes <code>tdelay_adapt</code>. Infecting lineage and vaccination
+enter as covariates on <code>k_target_refractory</code> and
+<code>tdelay_adapt</code>.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode</a></span><span class="op">(</span><span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Owens_2024_covid19_treiv"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span></code></pre></div>
@@ -170,7 +171,7 @@ covariates on <code>phi</code> and <code>tau</code>.</p>
 <code>tdet</code> days later (the paper’s <code>t0</code>, a
 per-infection random parameter), and the output
 <code>time_detect = t - tdet</code> is the clock on which the paper
-plots its data and on which <code>tau</code> is measured.</p>
+plots its data and on which <code>tdelay_adapt</code> is measured.</p>
 </div>
 <div class="section level2">
 <h2 id="population">Population<a class="anchor" aria-label="anchor" href="#population"></a>
@@ -219,7 +220,7 @@ infection.</p>
 <tr class="odd">
 <td>
 <code>m</code> acts once time since detection &gt;
-<code>tau</code>
+<code>tdelay_adapt</code>
 </td>
 <td>–</td>
 <td>Table S4 (“onset of acquired immunity relative to detection”);
@@ -228,31 +229,31 @@ infection.</p>
 </td>
 </tr>
 <tr class="even">
-<td><code>lbeta</code></td>
+<td><code>lkinfect</code></td>
 <td>log10 beta = -7.31</td>
 <td>Table S4; <code>log10beta_pop</code>
 </td>
 </tr>
 <tr class="odd">
-<td><code>lp</code></td>
+<td><code>lprod_virus</code></td>
 <td>log10 pi = 2.74</td>
 <td>Table S4; <code>log10pi_pop</code>
 </td>
 </tr>
 <tr class="even">
-<td><code>lrho</code></td>
+<td><code>lk_refractory_target</code></td>
 <td>log10 rho = -1.62</td>
 <td>Table S4; <code>log10rho_pop</code>
 </td>
 </tr>
 <tr class="odd">
-<td><code>lphi</code></td>
+<td><code>lk_target_refractory</code></td>
 <td>log10 phi = -5.29</td>
 <td>Table S4; <code>log10phi_pop</code>
 </td>
 </tr>
 <tr class="even">
-<td><code>ldelta</code></td>
+<td><code>lkdeath_infected</code></td>
 <td>delta = 1.38 /day</td>
 <td>Table S4; <code>delta_pop</code>
 </td>
@@ -264,7 +265,7 @@ infection.</p>
 </td>
 </tr>
 <tr class="even">
-<td><code>ltau</code></td>
+<td><code>ltdelay_adapt</code></td>
 <td>tau = 15.9 day</td>
 <td>Table S4; <code>tau_pop</code>
 </td>
@@ -276,8 +277,8 @@ infection.</p>
 </tr>
 <tr class="even">
 <td>
-<code>cov_omicron_lphi</code>,
-<code>cov_variant_unknown_lphi</code>
+<code>cov_omicron_lk_target_refractory</code>,
+<code>cov_variant_unknown_lk_target_refractory</code>
 </td>
 <td>0.324, 1.53 (log10 scale)</td>
 <td>Table S4; <code>beta_log10phi_tCat_LineageBroad_G_Omicron</code> /
@@ -286,8 +287,8 @@ infection.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>cov_omicron_ltau</code>,
-<code>cov_variant_unknown_ltau</code>
+<code>cov_omicron_ltdelay_adapt</code>,
+<code>cov_variant_unknown_ltdelay_adapt</code>
 </td>
 <td>-0.364, -0.422 (log scale)</td>
 <td>Table S4; <code>beta_tau_tCat_LineageBroad_G_Omicron</code> /
@@ -295,7 +296,7 @@ infection.</p>
 </td>
 </tr>
 <tr class="even">
-<td><code>cov_vaccine_ge2doses_ltau</code></td>
+<td><code>cov_vaccine_ge2doses_ltdelay_adapt</code></td>
 <td>-0.141 (log scale)</td>
 <td>Table S4;
 <code>beta_tau_tCat_VaccStatus_G_Boosted_Second_dose</code>
@@ -347,10 +348,10 @@ line by line.</p>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <colgroup>
-<col width="20%">
-<col width="8%">
+<col width="28%">
+<col width="7%">
 <col width="4%">
-<col width="66%">
+<col width="60%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">name</th>
@@ -360,35 +361,35 @@ line by line.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">lbeta</td>
+<td align="left">lkinfect</td>
 <td align="right">-16.822900</td>
 <td align="left">FALSE</td>
 <td align="left">Viral infectivity beta
 ((copies/mL)<sup>-1*day</sup>-1)</td>
 </tr>
 <tr class="even">
-<td align="left">lp</td>
+<td align="left">lprod_virus</td>
 <td align="right">6.305560</td>
 <td align="left">FALSE</td>
 <td align="left">Viral production rate pi per productive cell
 (copies/mL/cell/day)</td>
 </tr>
 <tr class="odd">
-<td align="left">lrho</td>
+<td align="left">lk_refractory_target</td>
 <td align="right">-3.730950</td>
 <td align="left">FALSE</td>
 <td align="left">Reversion rate of refractory cells to susceptible, rho
 (1/day)</td>
 </tr>
 <tr class="even">
-<td align="left">lphi</td>
+<td align="left">lk_target_refractory</td>
 <td align="right">-12.186800</td>
 <td align="left">FALSE</td>
 <td align="left">Conversion rate of susceptible to refractory cells, phi
 (cell<sup>-1*day</sup>-1)</td>
 </tr>
 <tr class="odd">
-<td align="left">ldelta</td>
+<td align="left">lkdeath_infected</td>
 <td align="right">0.321586</td>
 <td align="left">FALSE</td>
 <td align="left">Infected-cell clearance rate delta (1/day)</td>
@@ -401,7 +402,7 @@ line by line.</p>
 acquired-immunity onset, m (1/day)</td>
 </tr>
 <tr class="odd">
-<td align="left">ltau</td>
+<td align="left">ltdelay_adapt</td>
 <td align="right">2.769390</td>
 <td align="left">FALSE</td>
 <td align="left">Onset of acquired immunity relative to detection, tau
@@ -415,33 +416,33 @@ acquired-immunity onset, m (1/day)</td>
 tdet/20 (day)</td>
 </tr>
 <tr class="odd">
-<td align="left">cov_omicron_lphi</td>
+<td align="left">cov_omicron_lk_target_refractory</td>
 <td align="right">0.744998</td>
 <td align="left">FALSE</td>
 <td align="left">Omicron shift in log10 phi, converted to the
 natural-log scale (unitless)</td>
 </tr>
 <tr class="even">
-<td align="left">cov_variant_unknown_lphi</td>
+<td align="left">cov_variant_unknown_lk_target_refractory</td>
 <td align="right">3.512580</td>
 <td align="left">FALSE</td>
 <td align="left">Undetermined-lineage shift in log10 phi, converted to
 the natural-log scale (unitless)</td>
 </tr>
 <tr class="odd">
-<td align="left">cov_omicron_ltau</td>
+<td align="left">cov_omicron_ltdelay_adapt</td>
 <td align="right">-0.364109</td>
 <td align="left">FALSE</td>
 <td align="left">Omicron shift in log tau (unitless)</td>
 </tr>
 <tr class="even">
-<td align="left">cov_variant_unknown_ltau</td>
+<td align="left">cov_variant_unknown_ltdelay_adapt</td>
 <td align="right">-0.422383</td>
 <td align="left">FALSE</td>
 <td align="left">Undetermined-lineage shift in log tau (unitless)</td>
 </tr>
 <tr class="odd">
-<td align="left">cov_vaccine_ge2doses_ltau</td>
+<td align="left">cov_vaccine_ge2doses_ltdelay_adapt</td>
 <td align="right">-0.141255</td>
 <td align="left">FALSE</td>
 <td align="left">Second-dose or booster vaccination shift in log tau
@@ -460,13 +461,13 @@ the natural-log scale (unitless)</td>
 <td align="left">Free-virus clearance rate gamma (1/day)</td>
 </tr>
 <tr class="even">
-<td align="left">lv0</td>
+<td align="left">lvirus0</td>
 <td align="right">4.574710</td>
 <td align="left">TRUE</td>
 <td align="left">Initial free virus at infection V0 (copies/mL)</td>
 </tr>
 <tr class="odd">
-<td align="left">lt0</td>
+<td align="left">ltarget0</td>
 <td align="right">16.118100</td>
 <td align="left">TRUE</td>
 <td align="left">Initial susceptible target cells S0 (cells)</td>
@@ -493,7 +494,7 @@ parameters (all covariates 0, so each typical value equals the
 individual value) must give the same numbers up to solver error.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ka_ref</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">id</span>, <span class="op">~</span><span class="va">log10beta</span>, <span class="op">~</span><span class="va">log10pi</span>, <span class="op">~</span><span class="va">log10rho</span>, <span class="op">~</span><span class="va">log10phi</span>, <span class="op">~</span><span class="va">delta</span>, <span class="op">~</span><span class="va">m</span>, <span class="op">~</span><span class="va">tau</span>, <span class="op">~</span><span class="va">tzero</span>, <span class="op">~</span><span class="va">lv0</span>, <span class="op">~</span><span class="va">lv2</span>, <span class="op">~</span><span class="va">lv4</span>, <span class="op">~</span><span class="va">lv7</span>, <span class="op">~</span><span class="va">lv10</span>, <span class="op">~</span><span class="va">lv14</span>, <span class="op">~</span><span class="va">lv21</span>, <span class="op">~</span><span class="va">peak</span>, <span class="op">~</span><span class="va">tpeak</span>,</span>
+<span>  <span class="op">~</span><span class="va">id</span>, <span class="op">~</span><span class="va">log10beta</span>, <span class="op">~</span><span class="va">log10pi</span>, <span class="op">~</span><span class="va">log10rho</span>, <span class="op">~</span><span class="va">log10phi</span>, <span class="op">~</span><span class="va">kdeath_infected</span>, <span class="op">~</span><span class="va">m</span>, <span class="op">~</span><span class="va">tdelay_adapt</span>, <span class="op">~</span><span class="va">tzero</span>, <span class="op">~</span><span class="va">lv0</span>, <span class="op">~</span><span class="va">lv2</span>, <span class="op">~</span><span class="va">lv4</span>, <span class="op">~</span><span class="va">lv7</span>, <span class="op">~</span><span class="va">lv10</span>, <span class="op">~</span><span class="va">lv14</span>, <span class="op">~</span><span class="va">lv21</span>, <span class="op">~</span><span class="va">peak</span>, <span class="op">~</span><span class="va">tpeak</span>,</span>
 <span>  <span class="st">"668_1"</span>, <span class="op">-</span><span class="fl">7.30122</span>, <span class="fl">2.6763</span>, <span class="op">-</span><span class="fl">2.31884</span>, <span class="op">-</span><span class="fl">4.73498</span>, <span class="fl">0.945953</span>, <span class="fl">15.8679</span>, <span class="fl">28.0498</span>, <span class="fl">1.34388</span>, <span class="fl">3.7652</span>, <span class="fl">7.0385</span>, <span class="fl">6.4486</span>, <span class="fl">5.3302</span>, <span class="fl">4.4380</span>, <span class="fl">3.6581</span>, <span class="fl">3.2842</span>, <span class="fl">7.0573</span>, <span class="fl">2.162</span>,</span>
 <span>  <span class="st">"1050_1"</span>, <span class="op">-</span><span class="fl">7.31001</span>, <span class="fl">2.58294</span>, <span class="op">-</span><span class="fl">2.35461</span>, <span class="op">-</span><span class="fl">5.80967</span>, <span class="fl">1.59916</span>, <span class="fl">16.6377</span>, <span class="fl">19.2991</span>, <span class="fl">2.41709</span>, <span class="fl">4.8815</span>, <span class="fl">7.5532</span>, <span class="fl">6.7212</span>, <span class="fl">4.7828</span>, <span class="fl">3.0209</span>, <span class="op">-</span><span class="fl">5.1675</span>, <span class="op">-</span><span class="fl">50.7603</span>, <span class="fl">7.5998</span>, <span class="fl">2.248</span>,</span>
 <span>  <span class="st">"543_1"</span>, <span class="op">-</span><span class="fl">7.30758</span>, <span class="fl">2.72893</span>, <span class="op">-</span><span class="fl">2.17244</span>, <span class="op">-</span><span class="fl">4.1939</span>, <span class="fl">0.941701</span>, <span class="fl">17.9173</span>, <span class="fl">19.8919</span>, <span class="fl">1.35896</span>, <span class="fl">3.9826</span>, <span class="fl">6.6060</span>, <span class="fl">5.8746</span>, <span class="fl">4.8526</span>, <span class="fl">4.1710</span>, <span class="fl">3.8191</span>, <span class="fl">1.8218</span>, <span class="fl">6.6376</span>, <span class="fl">1.748</span>,</span>
@@ -516,9 +517,9 @@ individual value) must give the same numbers up to solver error.</p>
 <span><span class="va">ka_params</span> <span class="op">&lt;-</span> <span class="va">ka_ref</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span></span>
 <span>    id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/context.html" class="external-link">n</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    lbeta <span class="op">=</span> <span class="va">log10beta</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span>, lp <span class="op">=</span> <span class="va">log10pi</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span>,</span>
-<span>    lrho <span class="op">=</span> <span class="va">log10rho</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span>, lphi <span class="op">=</span> <span class="va">log10phi</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span>,</span>
-<span>    ldelta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">delta</span><span class="op">)</span>, lm_adapt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span>, ltau <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">tau</span><span class="op">)</span>,</span>
+<span>    lkinfect <span class="op">=</span> <span class="va">log10beta</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span>, lprod_virus <span class="op">=</span> <span class="va">log10pi</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span>,</span>
+<span>    lk_refractory_target <span class="op">=</span> <span class="va">log10rho</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span>, lk_target_refractory <span class="op">=</span> <span class="va">log10phi</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span>,</span>
+<span>    lkdeath_infected <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">kdeath_infected</span><span class="op">)</span>, lm_adapt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span>, ltdelay_adapt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">tdelay_adapt</span><span class="op">)</span>,</span>
 <span>    logitt_detection <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">tzero</span> <span class="op">/</span> <span class="op">(</span><span class="fl">20</span> <span class="op">-</span> <span class="va">tzero</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="va">ka_events</span> <span class="op">&lt;-</span> <span class="va">ka_ref</span> <span class="op">|&gt;</span></span>
@@ -537,7 +538,7 @@ individual value) must give the same numbers up to solver error.</p>
 <span>  params <span class="op">=</span> <span class="va">ka_params</span>, atol <span class="op">=</span> <span class="fl">1e-10</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span>, maxsteps <span class="op">=</span> <span class="fl">1e6</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etalp', 'etalphi', 'etaldelta', 'etaltau', 'etalrho', 'etalm_adapt', 'etalogitt_detection'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkinfect', 'etalprod_virus', 'etalk_target_refractory', 'etalkdeath_infected', 'etaltdelay_adapt', 'etalk_refractory_target', 'etalm_adapt', 'etalogitt_detection'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">ka_sim</span><span class="op">$</span><span class="va">id</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">ka_sim</span><span class="op">$</span><span class="va">id</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">ka_long</span> <span class="op">&lt;-</span> <span class="va">ka_ref</span> <span class="op">|&gt;</span></span>
@@ -728,9 +729,10 @@ below 280 copies/mL are drawn at that floor, as in the figure.</p>
 </h2>
 <p>Typical-value trajectories (all random effects at zero) for the six
 combinations of lineage group and vaccination. Omicron raises
-<code>phi</code> (faster conversion to refractory cells) and brings
-<code>tau</code> forward; vaccination with two or more doses brings
-<code>tau</code> forward by 13% (<code>exp(-0.141)</code>).</p>
+<code>k_target_refractory</code> (faster conversion to refractory cells)
+and brings <code>tdelay_adapt</code> forward; vaccination with two or
+more doses brings <code>tdelay_adapt</code> forward by 13%
+(<code>exp(-0.141)</code>).</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">typ_cov</span> <span class="op">&lt;-</span> <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/expand_grid.html" class="external-link">expand_grid</a></span><span class="op">(</span></span>
 <span>  lineage <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pre-VOC/Alpha/Delta"</span>, <span class="st">"Omicron"</span>, <span class="st">"undetermined"</span><span class="op">)</span>,</span>
@@ -748,7 +750,7 @@ combinations of lineage group and vaccination. Omicron raises
 <span>  <span class="va">mod_typ</span>, <span class="va">typ_events</span>,</span>
 <span>  keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lineage"</span>, <span class="st">"SARS_VACCINE_GE2DOSES"</span><span class="op">)</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etalp', 'etalphi', 'etaldelta', 'etaltau', 'etalrho', 'etalm_adapt', 'etalogitt_detection'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkinfect', 'etalprod_virus', 'etalk_target_refractory', 'etalkdeath_infected', 'etaltdelay_adapt', 'etalk_refractory_target', 'etalm_adapt', 'etalogitt_detection'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">typ_sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>vaccination <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">SARS_VACCINE_GE2DOSES</span> <span class="op">==</span> <span class="fl">1</span>,</span>
@@ -771,7 +773,7 @@ combinations of lineage group and vaccination. Omicron raises
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">lineage</span>, <span class="va">SARS_VACCINE_GE2DOSES</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
 <span>    t_detection <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/nth.html" class="external-link">first</a></span><span class="op">(</span><span class="va">t_detection</span><span class="op">)</span>,</span>
-<span>    tau <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/nth.html" class="external-link">first</a></span><span class="op">(</span><span class="va">tau</span><span class="op">)</span>,</span>
+<span>    tdelay_adapt <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/nth.html" class="external-link">first</a></span><span class="op">(</span><span class="va">tdelay_adapt</span><span class="op">)</span>,</span>
 <span>    peak <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">log10_viral_load</span><span class="op">)</span>,</span>
 <span>    peak_day <span class="op">=</span> <span class="va">time_detect</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">log10_viral_load</span><span class="op">)</span><span class="op">]</span>,</span>
 <span>    clear_day <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">time_detect</span><span class="op">[</span><span class="va">log10_viral_load</span> <span class="op">&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="fl">454</span><span class="op">)</span><span class="op">]</span><span class="op">)</span>,</span>
@@ -781,7 +783,7 @@ combinations of lineage group and vaccination. Omicron raises
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across</a></span><span class="op">(</span><span class="fu">where</span><span class="op">(</span><span class="va">is.numeric</span><span class="op">)</span>, \<span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">x</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span></span>
 <span>    <span class="st">"Lineage"</span> <span class="op">=</span> <span class="va">lineage</span>, <span class="st">"&gt;= 2 vaccine doses"</span> <span class="op">=</span> <span class="va">SARS_VACCINE_GE2DOSES</span>,</span>
-<span>    <span class="st">"Detection delay (day)"</span> <span class="op">=</span> <span class="va">t_detection</span>, <span class="st">"tau (day after detection)"</span> <span class="op">=</span> <span class="va">tau</span>,</span>
+<span>    <span class="st">"Detection delay (day)"</span> <span class="op">=</span> <span class="va">t_detection</span>, <span class="st">"tau (day after detection)"</span> <span class="op">=</span> <span class="va">tdelay_adapt</span>,</span>
 <span>    <span class="st">"Peak log10 VL"</span> <span class="op">=</span> <span class="va">peak</span>, <span class="st">"Peak day"</span> <span class="op">=</span> <span class="va">peak_day</span>,</span>
 <span>    <span class="st">"Last day above 454 copies/mL"</span> <span class="op">=</span> <span class="va">clear_day</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -866,7 +868,7 @@ combinations of lineage group and vaccination. Omicron raises
 <code class="sourceCode R"><span><span class="va">ref_row</span> <span class="op">&lt;-</span> <span class="va">typ_summary</span><span class="op">$</span><span class="va">lineage</span> <span class="op">==</span> <span class="st">"pre-VOC/Alpha/Delta"</span> <span class="op">&amp;</span> <span class="va">typ_summary</span><span class="op">$</span><span class="va">SARS_VACCINE_GE2DOSES</span> <span class="op">==</span> <span class="fl">0</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">typ_summary</span><span class="op">$</span><span class="va">t_detection</span><span class="op">[</span><span class="va">ref_row</span><span class="op">]</span> <span class="op">-</span> <span class="fl">2.0753</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-3</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">typ_summary</span><span class="op">$</span><span class="va">tau</span><span class="op">[</span><span class="va">ref_row</span><span class="op">]</span> <span class="op">-</span> <span class="fl">15.949</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-2</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">typ_summary</span><span class="op">$</span><span class="va">tdelay_adapt</span><span class="op">[</span><span class="va">ref_row</span><span class="op">]</span> <span class="op">-</span> <span class="fl">15.949</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-2</span>,</span>
 <span>  <span class="co"># Deterministic typical-value solve: the Omicron typical peak is lower than</span></span>
 <span>  <span class="co"># the reference lineage's (higher phi), as the paper reports for Omicron.</span></span>
 <span>  <span class="va">typ_summary</span><span class="op">$</span><span class="va">peak</span><span class="op">[</span><span class="va">typ_summary</span><span class="op">$</span><span class="va">lineage</span> <span class="op">==</span> <span class="st">"Omicron"</span> <span class="op">&amp;</span> <span class="va">typ_summary</span><span class="op">$</span><span class="va">SARS_VACCINE_GE2DOSES</span> <span class="op">==</span> <span class="fl">0</span><span class="op">]</span> <span class="op">&lt;</span></span>
@@ -961,7 +963,7 @@ times can be placed at whole days after detection.</p>
 <span>  <span class="va">mod_typ</span>, <span class="va">vpc_events</span>,</span>
 <span>  keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"group"</span>, <span class="st">"day"</span><span class="op">)</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etalp', 'etalphi', 'etaldelta', 'etaltau', 'etalrho', 'etalm_adapt', 'etalogitt_detection'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkinfect', 'etalprod_virus', 'etalk_target_refractory', 'etalkdeath_infected', 'etaltdelay_adapt', 'etalk_refractory_target', 'etalm_adapt', 'etalogitt_detection'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">vpc_sim</span><span class="op">$</span><span class="va">log10_viral_load</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -1301,7 +1303,7 @@ columns.</li>
 <strong>Density-dependent clearance.</strong> The general model has
 a term <code>delta * IP^h</code>. The selected model has
 <code>h = 0</code>, so infected-cell clearance is first-order in
-<code>delta</code>.</li>
+<code>kdeath_infected</code>.</li>
 </ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

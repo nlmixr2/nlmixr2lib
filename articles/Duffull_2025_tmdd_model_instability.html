@@ -360,7 +360,7 @@ only</td>
 <tr class="odd">
 <td>Outputs: free drug concentration, total target concentration</td>
 <td>
-<code>Cc</code>, <code>Ctotal_target</code>
+<code>Cc</code>, <code>Ctarget_total</code>
 </td>
 <td>Duffull 2025 Section 2.1.1, p. 1550</td>
 </tr>
@@ -474,7 +474,7 @@ estimates, RSE in parentheses).</p>
 </tr>
 <tr class="odd">
 <td>
-<code>propSd</code>, <code>propSd_Ctotal_target</code>
+<code>propSd</code>, <code>propSd_Ctarget_total</code>
 </td>
 <td><code>fixed(0)</code></td>
 <td><code>fixed(0)</code></td>
@@ -502,8 +502,8 @@ archetype calls <code>lkss</code>. It is not a metabolic
 Michaelis-Menten constant (canonical <code>lkm</code>), which would
 describe saturable elimination with no target state.</li>
 <li>The source’s <code>Rtot</code> state is the canonical compartment
-<code>total_target</code>, and its concentration output is
-<code>Ctotal_target</code>.</li>
+<code>target_total</code>, and its concentration output is
+<code>Ctarget_total</code>.</li>
 </ul>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod_full</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Duffull_2025_mab_tmdd_qss"</span><span class="op">)</span></span>
@@ -608,7 +608,7 @@ plateau of Equation 5, <code>ksyn/kint</code>.</p>
 <span>               <span class="st">"Saturated plateau (Equation 5 steady state)"</span><span class="op">)</span>,</span>
 <span>  `Closed form` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ksyn / kdeg"</span>, <span class="st">"ksyn / kint"</span><span class="op">)</span>,</span>
 <span>  Expected <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.09</span> <span class="op">/</span> <span class="fl">0.349</span>, <span class="fl">1.09</span> <span class="op">/</span> <span class="fl">11.1</span><span class="op">)</span>,</span>
-<span>  Simulated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">nominal</span><span class="op">$</span><span class="va">Ctotal_target</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="va">nominal</span><span class="op">$</span><span class="va">Ctotal_target</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">nominal</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span>  Simulated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">nominal</span><span class="op">$</span><span class="va">Ctarget_total</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="va">nominal</span><span class="op">$</span><span class="va">Ctarget_total</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">nominal</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>`% diff` <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">Simulated</span> <span class="op">-</span> <span class="va">Expected</span><span class="op">)</span> <span class="op">/</span> <span class="va">Expected</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">tt_checks</span>, digits <span class="op">=</span> <span class="fl">4</span>,</span>
@@ -988,7 +988,7 @@ window over which the target-saturated approximation was justified.</p>
 <span><span class="co">#&gt; Warning in assert_conc(conc = conc): Negative concentrations found</span></span>
 <span><span class="co">#&gt; Warning in assert_conc(conc, any_missing_conc = any_missing_conc): Negative</span></span>
 <span><span class="co">#&gt; concentrations found</span></span>
-<span><span class="va">nca_target</span> <span class="op">&lt;-</span> <span class="fu">nca_cohort</span><span class="op">(</span><span class="va">sim</span>, <span class="st">"Ctotal_target"</span><span class="op">)</span></span>
+<span><span class="va">nca_target</span> <span class="op">&lt;-</span> <span class="fu">nca_cohort</span><span class="op">(</span><span class="va">sim</span>, <span class="st">"Ctarget_total"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">summarise_nca</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">res</span>, <span class="va">label</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">result</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1237,10 +1237,10 @@ disposition parameters rather than to the structural change. That is the
 tutorial’s claim, reproduced.</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">model</span>, <span class="va">Cc</span>, <span class="va">Ctotal_target</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="va">Ctotal_target</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"output"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">model</span>, <span class="va">Cc</span>, <span class="va">Ctarget_total</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="va">Ctarget_total</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"output"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>output <span class="op">=</span> <span class="fu">recode</span><span class="op">(</span><span class="va">output</span>, Cc <span class="op">=</span> <span class="st">"Free antibody"</span>,</span>
-<span>                         Ctotal_target <span class="op">=</span> <span class="st">"Total target"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>                         Ctarget_total <span class="op">=</span> <span class="st">"Total target"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">model</span>, <span class="va">output</span>, <span class="va">time</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">summarise</span><span class="op">(</span>med <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">conc</span><span class="op">)</span>, lo <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">conc</span>, <span class="fl">0.025</span><span class="op">)</span>,</span>
 <span>            hi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">conc</span>, <span class="fl">0.975</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1431,7 +1431,7 @@ values in the paper – <code>1E-3</code> in Section 1.2.1 and
 for setting up a <code>$DESIGN</code> run, not estimates for this model,
 and are deliberately not used. Both models are therefore typical-value /
 IIV-only simulation models (<code>propSd</code> and
-<code>propSd_Ctotal_target</code> are <code>fixed(0)</code>). No
+<code>propSd_Ctarget_total</code> are <code>fixed(0)</code>). No
 variance was invented.</li>
 <li>
 <strong>The <code>%CV</code> to <code>omega^2</code>

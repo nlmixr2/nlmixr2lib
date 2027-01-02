@@ -1,1 +1,0 @@
-{"names":["PROCEDURE_BRONCHOSCOPY"],"notes":"General scope with its family sibling `PROCEDURE_COLONOSCOPY`.","aliases":["`PTI2` -- Zhou 2021 (Clin Transl Sci 14:1554) Figure S1 'IF (STDY.EQ.18) PTI2 = 1' (study code 18 is the bronchoscopy study CNS7056-008)."],"models":[{"n":"Zhou_2021_remimazolam_moaas","v":"Zhou_2021_remimazolam_moaas"}]}

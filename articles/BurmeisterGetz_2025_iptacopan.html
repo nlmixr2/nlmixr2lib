@@ -421,8 +421,8 @@ of total concentrations. Each grid point is an observation record;
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">group</span>, levels <span class="op">=</span> <span class="va">group_levels</span><span class="op">)</span>,</span>
-<span>    ctot_nm <span class="op">=</span> <span class="va">CP_IPTACOPAN_NGML</span> <span class="op">*</span> <span class="fl">1000</span> <span class="op">/</span> <span class="va">mw_iptacopan</span>,</span>
-<span>    cu_nm <span class="op">=</span> <span class="va">Cu</span> <span class="op">*</span> <span class="fl">1000</span> <span class="op">/</span> <span class="va">mw_iptacopan</span></span>
+<span>    cc_total_nm <span class="op">=</span> <span class="va">CP_IPTACOPAN_NGML</span> <span class="op">*</span> <span class="fl">1000</span> <span class="op">/</span> <span class="va">mw_iptacopan</span>,</span>
+<span>    cc_unbound_nm <span class="op">=</span> <span class="va">Cc_unbound</span> <span class="op">*</span> <span class="fl">1000</span> <span class="op">/</span> <span class="va">mw_iptacopan</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -439,14 +439,14 @@ Figure 2a.</p>
 <span><span class="va">fig2</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">group</span> <span class="op">==</span> <span class="st">"Healthy controls"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span></span>
-<span>    <span class="va">cu_nm</span>,</span>
-<span>    `Total` <span class="op">=</span> <span class="va">ctot_nm</span>,</span>
+<span>    <span class="va">cc_unbound_nm</span>,</span>
+<span>    `Total` <span class="op">=</span> <span class="va">cc_total_nm</span>,</span>
 <span>    `Bound to factor B` <span class="op">=</span> <span class="va">p_h</span><span class="op">[[</span><span class="st">"bmax"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">occ</span>,</span>
-<span>    `Unbound + non-specifically bound` <span class="op">=</span> <span class="va">cu_nm</span> <span class="op">/</span> <span class="va">p_h</span><span class="op">[[</span><span class="st">"fumax"</span><span class="op">]</span><span class="op">]</span></span>
+<span>    `Unbound + non-specifically bound` <span class="op">=</span> <span class="va">cc_unbound_nm</span> <span class="op">/</span> <span class="va">p_h</span><span class="op">[[</span><span class="st">"fumax"</span><span class="op">]</span><span class="op">]</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="op">-</span><span class="va">cu_nm</span>, names_to <span class="op">=</span> <span class="st">"component"</span>, values_to <span class="op">=</span> <span class="st">"conc_nm"</span><span class="op">)</span></span>
+<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="op">-</span><span class="va">cc_unbound_nm</span>, names_to <span class="op">=</span> <span class="st">"component"</span>, values_to <span class="op">=</span> <span class="st">"conc_nm"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">fig2</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">cu_nm</span>, <span class="va">conc_nm</span>, colour <span class="op">=</span> <span class="va">component</span>, linetype <span class="op">=</span> <span class="va">component</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">fig2</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">cc_unbound_nm</span>, <span class="va">conc_nm</span>, colour <span class="op">=</span> <span class="va">component</span>, linetype <span class="op">=</span> <span class="va">component</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_x_log10</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_y_log10</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -469,7 +469,7 @@ fu,max = 4, reproducing the shape of Figure 2b.</p>
 <h3 id="figure-3a-multiphasic-plasma-protein-binding-by-hi-group">Figure 3a – multiphasic plasma protein binding by HI group<a class="anchor" aria-label="anchor" href="#figure-3a-multiphasic-plasma-protein-binding-by-hi-group"></a>
 </h3>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">Cu</span> <span class="op">&gt;</span> <span class="fl">0.1</span><span class="op">)</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">Cu</span>, <span class="va">CP_IPTACOPAN_NGML</span>, colour <span class="op">=</span> <span class="va">group</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<code class="sourceCode R"><span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">Cc_unbound</span> <span class="op">&gt;</span> <span class="fl">0.1</span><span class="op">)</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">Cc_unbound</span>, <span class="va">CP_IPTACOPAN_NGML</span>, colour <span class="op">=</span> <span class="va">group</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_x_log10</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_y_log10</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -541,7 +541,7 @@ readings are the targets.</p>
 <span></span>
 <span><span class="va">fig4</span> <span class="op">&lt;-</span> <span class="va">fig4</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
-<span>    unbound_model <span class="op">=</span> <span class="va">sim4</span><span class="op">$</span><span class="va">Cu</span>,</span>
+<span>    unbound_model <span class="op">=</span> <span class="va">sim4</span><span class="op">$</span><span class="va">Cc_unbound</span>,</span>
 <span>    activity_model <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">sim4</span><span class="op">$</span><span class="va">occ</span><span class="op">)</span>,</span>
 <span>    unbound_pct_diff <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">unbound_model</span> <span class="op">/</span> <span class="va">unbound</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>,</span>
 <span>    activity_diff <span class="op">=</span> <span class="va">activity_model</span> <span class="op">-</span> <span class="va">activity</span></span>
@@ -821,8 +821,8 @@ with the forward binding equation (Figure 2a) must return the input.</p>
 <span>    by <span class="op">=</span> <span class="st">"group"</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
-<span>    ctot_rebuilt <span class="op">=</span> <span class="va">cu_nm</span> <span class="op">+</span> <span class="va">p_bmax</span> <span class="op">*</span> <span class="va">cu_nm</span> <span class="op">/</span> <span class="op">(</span><span class="va">p_kd</span> <span class="op">+</span> <span class="va">cu_nm</span><span class="op">)</span> <span class="op">+</span> <span class="va">cu_nm</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">p_fumax</span><span class="op">)</span> <span class="op">/</span> <span class="va">p_fumax</span>,</span>
-<span>    rel_err <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ctot_rebuilt</span> <span class="op">/</span> <span class="va">ctot_nm</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
+<span>    ctot_rebuilt <span class="op">=</span> <span class="va">cc_unbound_nm</span> <span class="op">+</span> <span class="va">p_bmax</span> <span class="op">*</span> <span class="va">cc_unbound_nm</span> <span class="op">/</span> <span class="op">(</span><span class="va">p_kd</span> <span class="op">+</span> <span class="va">cc_unbound_nm</span><span class="op">)</span> <span class="op">+</span> <span class="va">cc_unbound_nm</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">p_fumax</span><span class="op">)</span> <span class="op">/</span> <span class="va">p_fumax</span>,</span>
+<span>    rel_err <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ctot_rebuilt</span> <span class="op">/</span> <span class="va">cc_total_nm</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">mb</span><span class="op">$</span><span class="va">rel_err</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 5.295764e-13</span></span>
@@ -919,15 +919,15 @@ those concentrations should return occupancies of 0.50 and 0.90.</p>
 proteins and 4.3% is unbound.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">s90</span> <span class="op">&lt;-</span> <span class="fu">solve_group</span><span class="op">(</span><span class="va">models</span><span class="op">[[</span><span class="st">"Healthy controls"</span><span class="op">]</span><span class="op">]</span>, <span class="fl">857.43</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>ctot_nm <span class="op">=</span> <span class="va">CP_IPTACOPAN_NGML</span> <span class="op">*</span> <span class="fl">1000</span> <span class="op">/</span> <span class="va">mw_iptacopan</span>, cu_nm <span class="op">=</span> <span class="va">Cu</span> <span class="op">*</span> <span class="fl">1000</span> <span class="op">/</span> <span class="va">mw_iptacopan</span><span class="op">)</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>cc_total_nm <span class="op">=</span> <span class="va">CP_IPTACOPAN_NGML</span> <span class="op">*</span> <span class="fl">1000</span> <span class="op">/</span> <span class="va">mw_iptacopan</span>, cc_unbound_nm <span class="op">=</span> <span class="va">Cc_unbound</span> <span class="op">*</span> <span class="fl">1000</span> <span class="op">/</span> <span class="va">mw_iptacopan</span><span class="op">)</span></span>
 <span><span class="va">part</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  state <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Bound to factor B"</span>, <span class="st">"Bound non-specifically"</span>, <span class="st">"Unbound"</span><span class="op">)</span>,</span>
 <span>  published <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">83.1</span>, <span class="fl">12.6</span>, <span class="fl">4.3</span><span class="op">)</span>,</span>
 <span>  model <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    <span class="va">p_h</span><span class="op">[[</span><span class="st">"bmax"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s90</span><span class="op">$</span><span class="va">occ</span>,</span>
-<span>    <span class="va">s90</span><span class="op">$</span><span class="va">cu_nm</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">p_h</span><span class="op">[[</span><span class="st">"fumax"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="va">p_h</span><span class="op">[[</span><span class="st">"fumax"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    <span class="va">s90</span><span class="op">$</span><span class="va">cu_nm</span></span>
-<span>  <span class="op">)</span> <span class="op">/</span> <span class="va">s90</span><span class="op">$</span><span class="va">ctot_nm</span></span>
+<span>    <span class="va">s90</span><span class="op">$</span><span class="va">cc_unbound_nm</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">p_h</span><span class="op">[[</span><span class="st">"fumax"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="va">p_h</span><span class="op">[[</span><span class="st">"fumax"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    <span class="va">s90</span><span class="op">$</span><span class="va">cc_unbound_nm</span></span>
+<span>  <span class="op">)</span> <span class="op">/</span> <span class="va">s90</span><span class="op">$</span><span class="va">cc_total_nm</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">part</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span><span class="st">"Binding state"</span> <span class="op">=</span> <span class="va">state</span>, <span class="st">"Published (%)"</span> <span class="op">=</span> <span class="va">published</span>, <span class="st">"Model (%)"</span> <span class="op">=</span> <span class="va">model</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1043,7 +1043,7 @@ fit does not describe.</p>
 <span>  cmax_u_published <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">711</span>, <span class="fl">905</span>, <span class="fl">1070</span>, <span class="fl">1450</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">cmax</span><span class="op">$</span><span class="va">cmax_u_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">cmax</span><span class="op">)</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu">solve_group</span><span class="op">(</span><span class="va">models</span><span class="op">[[</span><span class="va">cmax</span><span class="op">$</span><span class="va">group</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span><span class="op">]</span>, <span class="va">cmax</span><span class="op">$</span><span class="va">cmax_total</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span><span class="op">$</span><span class="va">Cu</span></span>
+<span>  <span class="fu">solve_group</span><span class="op">(</span><span class="va">models</span><span class="op">[[</span><span class="va">cmax</span><span class="op">$</span><span class="va">group</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span><span class="op">]</span>, <span class="va">cmax</span><span class="op">$</span><span class="va">cmax_total</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span><span class="op">$</span><span class="va">Cc_unbound</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
 <span><span class="va">cmax</span><span class="op">$</span><span class="va">pct_diff</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">cmax</span><span class="op">$</span><span class="va">cmax_u_model</span> <span class="op">/</span> <span class="va">cmax</span><span class="op">$</span><span class="va">cmax_u_published</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">cmax</span> <span class="op">|&gt;</span></span>
@@ -1129,8 +1129,9 @@ external iptacopan PK model.</li>
 model was fitted to the total and unbound concentrations with
 <code>minpack.lm::nlsLM</code> and a proportional error model, but not
 which concentration was the response. The packaged model returns
-<code>Cu</code> from <code>Ctot</code> (eq. 2), the direction the paper
-uses for occupancy; the parameter values are the same either way.</li>
+<code>Cc_unbound</code> from <code>Ctot</code> (eq. 2), the direction
+the paper uses for occupancy; the parameter values are the same either
+way.</li>
 <li>
 <strong>Residual error.</strong> The magnitude of the proportional
 error is not reported, so <code>propSd</code> is <code>fixed(0)</code>.
@@ -1138,12 +1139,12 @@ The model gives deterministic predictions; it has no inter-individual
 variability because the source fit was a pooled per-group
 regression.</li>
 <li>
-<strong>Observation name <code>Cu</code>.</strong> The single output
-is the unbound concentration. It keeps the name <code>Cu</code> used
-across the library for unbound plasma concentration rather than
-<code>Cc</code>, which would imply total drug. The conventions checker
-flags a single-output <code>Cu</code> as non-canonical; this is expected
-here.</li>
+<strong>Observation name <code>Cc_unbound</code>.</strong> The
+single output is the unbound concentration. It keeps the name
+<code>Cc_unbound</code> used across the library for unbound plasma
+concentration rather than <code>Cc</code>, which would imply total drug.
+The conventions checker flags a single-output <code>Cc_unbound</code> as
+non-canonical; this is expected here.</li>
 <li>
 <strong>Units.</strong> <code>bmax</code> and <code>kd</code> are in
 nM as tabulated; the model converts total and unbound iptacopan between

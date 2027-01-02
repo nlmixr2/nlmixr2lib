@@ -145,8 +145,8 @@ models:</p>
 <strong><code>Kosinsky_2022_camostat_invitro</code></strong> – the
 in-vitro PD model fit to cell-free recombinant TMPRSS2 activity and
 SARS-2-S pseudovirus entry (Hoffmann et al. 2020 data). It estimates the
-inhibition constant <code>ki</code>, the half-maximal activity
-<code>ki50</code>, and the Hill coefficient.</li>
+inhibition constant <code>ki_inact_tmprss2</code>, the half-maximal
+activity <code>ki50</code>, and the Hill coefficient.</li>
 <li>
 <strong><code>Kosinsky_2022_camostat_pkpd</code></strong> – the
 in-vivo semi-mechanistic PK/PD model: one-compartment FOY-251 PK driving
@@ -238,7 +238,7 @@ simulations.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lki</code> (ki)</td>
+<code>lki_inact_tmprss2</code> (ki)</td>
 <td>45638.51 nM</td>
 <td>Table 2 (RSE 7.46%)</td>
 </tr>
@@ -250,7 +250,7 @@ simulations.</p>
 </tr>
 <tr class="even">
 <td>
-<code>kdis</code> (fixed)</td>
+<code>k_recovery_tmprss2</code> (fixed)</td>
 <td>0.049 1/h</td>
 <td>Table 2 (fixed; 14 h complex half-life)</td>
 </tr>
@@ -262,7 +262,7 @@ simulations.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lki50</code> (Ksp)</td>
+<code>lec50_tmprss2_activity</code> (Ksp)</td>
 <td>0.047</td>
 <td>Table 2 (RSE 42.4%)</td>
 </tr>
@@ -295,11 +295,12 @@ simulations.</p>
 </tbody>
 </table>
 <p>In-vitro model (<code>Kosinsky_2022_camostat_invitro</code>): the
-same <code>ki</code> (estimated), <code>kcat</code>/<code>kdis</code>
-(fixed), <code>ki50</code>, and <code>hill</code>, with additive
-residual error <code>addSd_tmprss2</code> = 0.0346 (Table 2 a1 = 3.46%)
-and <code>addSd_viralentry</code> = 0.0758 (Table 2 a2 = 7.58%);
-in-vitro ODEs are Equation 3 and the viral-entry link is Equation 4.</p>
+same <code>ki_inact_tmprss2</code> (estimated),
+<code>kcat</code>/<code>k_recovery_tmprss2</code> (fixed),
+<code>ki50</code>, and <code>hill</code>, with additive residual error
+<code>addSd_tmprss2</code> = 0.0346 (Table 2 a1 = 3.46%) and
+<code>addSd_viralentry</code> = 0.0758 (Table 2 a2 = 7.58%); in-vitro
+ODEs are Equation 3 and the viral-entry link is Equation 4.</p>
 </div>
 <div class="section level2">
 <h2 id="in-vitro-model-tmprss2-inhibition-and-viral-entry">In-vitro model: TMPRSS2 inhibition and viral entry<a class="anchor" aria-label="anchor" href="#in-vitro-model-tmprss2-inhibition-and-viral-entry"></a>
@@ -361,7 +362,7 @@ concentration to reproduce the dose-response relationships of Figure
 <span>  <span class="fu">labs</span><span class="op">(</span></span>
 <span>    x <span class="op">=</span> <span class="st">"Relative TMPRSS2 activity"</span>, y <span class="op">=</span> <span class="st">"Relative viral entry rate"</span>,</span>
 <span>    title <span class="op">=</span> <span class="st">"Figure 2C - viral entry vs TMPRSS2 activity"</span>,</span>
-<span>    caption <span class="op">=</span> <span class="st">"Dashed line: activity = ki50 = 0.047 (50% viral entry)."</span></span>
+<span>    caption <span class="op">=</span> <span class="st">"Dashed line: activity = ec50_tmprss2_activity = 0.047 (50% viral entry)."</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
 <p><img src="Kosinsky_2022_camostat_files/figure-html/invitro-fig2c-1.png" class="r-plt" alt="" width="700"></p>
 <p>The key published claim is that <strong>about 95% inhibition of
@@ -680,10 +681,11 @@ was available); <code>ksynt</code> = <code>kdeg</code> follows from the
 baseline activity being 1 (Equation 5).</li>
 <li>
 <strong>PD parameters shared across the two models.</strong>
-<code>ki</code>, <code>kcat</code>, <code>kdis</code>,
-<code>ki50</code>, and <code>hill</code> were estimated (or fixed) in
-the in-vitro model and reused as fixed inputs in the in-vivo PK/PD
-model, exactly as the authors did.</li>
+<code>ki_inact_tmprss2</code>, <code>kcat</code>,
+<code>k_recovery_tmprss2</code>, <code>ki50</code>, and
+<code>hill</code> were estimated (or fixed) in the in-vitro model and
+reused as fixed inputs in the in-vivo PK/PD model, exactly as the
+authors did.</li>
 <li>
 <strong>No between-subject variability.</strong> The model was fit
 to digitised literature profiles and used for deterministic simulations;

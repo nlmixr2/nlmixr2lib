@@ -232,49 +232,49 @@ endogenous ones fixed.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lmu12</code> (mu12)</td>
+<code>lk_blood_lung</code> (mu12)</td>
 <td>log(2.66) 1/h</td>
 <td>Table 1 (RSE 1.32)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lmu13</code> (mu13)</td>
+<code>lk_blood_spleen</code> (mu13)</td>
 <td>log(0.92) 1/h</td>
 <td>Table 1 (RSE 1.42)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lmu14</code> (mu14)</td>
+<code>lk_blood_liver</code> (mu14)</td>
 <td>log(1.05) 1/h</td>
 <td>Table 1 (RSE 1.30)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lmu15</code> (mu15)</td>
+<code>lk_blood_ln</code> (mu15)</td>
 <td>log(2.4) 1/h</td>
 <td>Table 1 (RSE 1.42)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lmu16</code> (mu16)</td>
+<code>lk_blood_regln</code> (mu16)</td>
 <td>log(0.048) 1/h</td>
 <td>Table 1 (RSE 1.42)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lmu25</code> (mu25)</td>
+<code>lk_lung_ln</code> (mu25)</td>
 <td>log(0.51) 1/h</td>
 <td>Table 1 (RSE 1.70)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lmu45</code> (mu45)</td>
+<code>lk_liver_ln</code> (mu45)</td>
 <td>log(0.54) 1/h</td>
 <td>Table 1 (RSE 1.71)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lkapo</code> (kapo)</td>
+<code>lkdeath_tcell_blood</code> (kapo)</td>
 <td>log(0.004) 1/h</td>
 <td>Table 1 (RSE 1.00)</td>
 </tr>
@@ -286,20 +286,21 @@ endogenous ones fixed.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lmu21</code>, <code>lmu31</code>, <code>lmu41</code>
+<code>lk_lung_blood</code>, <code>lk_spleen_blood</code>,
+<code>lk_liver_blood</code>
 </td>
 <td>log(2.31), log(0.17), log(0.63) 1/h, fixed</td>
 <td>Table 1, from organ half-lives (ref 20)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lmu51</code> (mu51)</td>
+<code>lk_ln_blood</code> (mu51)</td>
 <td>log(0.20) 1/h, fixed</td>
 <td>Table 1, thoracic-duct flow</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lmu65</code> (mu65)</td>
+<code>lk_regln_ln</code> (mu65)</td>
 <td>log(0.077) 1/h, fixed</td>
 <td>Table 1, lymph-node half-life</td>
 </tr>
@@ -325,31 +326,32 @@ thymus’</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lmu12ex</code> (mu12ex)</td>
+<code>lk_blood_lung_exogenous</code> (mu12ex)</td>
 <td>log(3.99) 1/h</td>
 <td>Table 1 (RSE 2.19)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lmu13ex</code> (mu13ex)</td>
+<code>lk_blood_spleen_exogenous</code> (mu13ex)</td>
 <td>log(0.064) 1/h</td>
 <td>Table 1 (RSE 10.7)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lmu16ex</code> (mu16ex)</td>
+<code>lk_blood_regln_exogenous</code> (mu16ex)</td>
 <td>log(0.000086) 1/h</td>
 <td>Table 1 (RSE 13.7)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lkdel3</code> (kdel3 = kdel5 = kdel6)</td>
+<code>lk_lymphoid_delay_exogenous</code> (kdel3 = kdel5 =
+kdel6)</td>
 <td>log(3.55) 1/h</td>
 <td>Table 1 (RSE 24.8); Results: one shared value</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lkdel4</code> (kdel4)</td>
+<code>lk_liver_delay_exogenous</code> (kdel4)</td>
 <td>log(72.06) 1/h</td>
 <td>Table 1 (RSE 22.2)</td>
 </tr>
@@ -369,7 +371,7 @@ thymus’</td>
 </tr>
 <tr class="even">
 <td>
-<code>lmu15ex</code> (mu15ex)</td>
+<code>lk_blood_ln_exogenous</code> (mu15ex)</td>
 <td>log(0.065) 1/h, fixed</td>
 <td>
 <strong>Not printed</strong>; back-solved from Table 2 (see
@@ -1436,9 +1438,9 @@ mu65.</li>
 <li>
 <strong>Delay-rate and outflow equalities.</strong>
 <code>kdel5</code> and <code>kdel6</code> are set equal to
-<code>kdel3</code>, and each <code>koff</code> to its organ’s outflow
-rate constant, as Table 1 and the Results state, rather than carried as
-separate fixed numbers.</li>
+<code>k_lymphoid_delay_exogenous</code>, and each <code>koff</code> to
+its organ’s outflow rate constant, as Table 1 and the Results state,
+rather than carried as separate fixed numbers.</li>
 <li>
 <strong>Delay compartments count toward the organ.</strong> The
 exogenous organ outputs include the delay compartment. With the delay

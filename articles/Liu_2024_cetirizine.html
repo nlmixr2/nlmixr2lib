@@ -266,7 +266,7 @@ results’</td>
 </tr>
 <tr class="even">
 <td>
-<code>lka</code> (theta_ka)</td>
+<code>lka_minus_kel</code> (theta_ka)</td>
 <td>
 <code>fixed(log(2.14))</code> 1/h</td>
 <td>Liu 2024 Table S1 ‘Ka’ 2.14 FIXED; Pitsiu 2004 Table 4</td>
@@ -282,7 +282,7 @@ results’</td>
 <td>Liu 2024 Table S1 ‘IIV_V/F’ (RSE 41%, shrinkage 47.1%)</td>
 </tr>
 <tr class="odd">
-<td><code>etalka</code></td>
+<td><code>etalka_minus_kel</code></td>
 <td><code>fixed(2.1)</code></td>
 <td>Liu 2024 Table S1 ‘IIV_Ka’ 2.1 FIXED (Pitsiu 2004: 145% CV, 1.45^2 =
 2.10)</td>
@@ -931,7 +931,7 @@ age while CL/F and V/F rise continuously:</p>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka_minus_kel'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">tv_peaks</span> <span class="op">&lt;-</span> <span class="va">sim_tv</span> <span class="op">|&gt;</span></span>

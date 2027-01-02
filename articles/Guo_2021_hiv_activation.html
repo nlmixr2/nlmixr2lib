@@ -278,17 +278,17 @@ the packaged rxode2 models against an independent implementation and
 (ii) show how the results depend on the number of bins.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Discretised status grid with n bins (midpoint rule), as in the model files.</span></span>
-<span><span class="va">guoGrid</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">n</span>, <span class="va">beta1</span> <span class="op">=</span> <span class="fl">0.8</span>, <span class="va">scale_density_infected</span> <span class="op">=</span> <span class="fl">0.2</span>, <span class="va">r2</span> <span class="op">=</span> <span class="fl">0.1</span>, <span class="va">alphaLat</span> <span class="op">=</span> <span class="fl">0.001</span>,</span>
-<span>                    <span class="va">pvir</span> <span class="op">=</span> <span class="fl">2000</span><span class="op">)</span> <span class="op">{</span></span>
+<span><span class="va">guoGrid</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">n</span>, <span class="va">loc_density_infected</span> <span class="op">=</span> <span class="fl">0.8</span>, <span class="va">scale_density_infected</span> <span class="op">=</span> <span class="fl">0.2</span>, <span class="va">scale_kernel_switch</span> <span class="op">=</span> <span class="fl">0.1</span>, <span class="va">alphaLat</span> <span class="op">=</span> <span class="fl">0.001</span>,</span>
+<span>                    <span class="va">prod_virus</span> <span class="op">=</span> <span class="fl">2000</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">h</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="va">n</span></span>
 <span>  <span class="va">x</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">-</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">*</span> <span class="va">h</span></span>
-<span>  <span class="va">bn</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="op">(</span><span class="va">x</span> <span class="op">-</span> <span class="va">beta1</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">scale_density_infected</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">bn</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="op">(</span><span class="va">x</span> <span class="op">-</span> <span class="va">loc_density_infected</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">scale_density_infected</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="co"># sw[j, i]: switch rate (1/day) from bin j to bin i</span></span>
-<span>  <span class="va">sw</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/outer.html" class="external-link">outer</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">x</span>, <span class="kw">function</span><span class="op">(</span><span class="va">y</span>, <span class="va">z</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="op">(</span><span class="va">y</span> <span class="op">-</span> <span class="va">z</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">r2</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="va">h</span> <span class="op">/</span></span>
-<span>    <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span><span class="op">)</span> <span class="op">*</span> <span class="va">r2</span><span class="op">)</span></span>
+<span>  <span class="va">sw</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/outer.html" class="external-link">outer</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">x</span>, <span class="kw">function</span><span class="op">(</span><span class="va">y</span>, <span class="va">z</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="op">(</span><span class="va">y</span> <span class="op">-</span> <span class="va">z</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">scale_kernel_switch</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="va">h</span> <span class="op">/</span></span>
+<span>    <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span><span class="op">)</span> <span class="op">*</span> <span class="va">scale_kernel_switch</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>    n <span class="op">=</span> <span class="va">n</span>, h <span class="op">=</span> <span class="va">h</span>, x <span class="op">=</span> <span class="va">x</span>, bw <span class="op">=</span> <span class="va">bn</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">bn</span><span class="op">)</span>, sw <span class="op">=</span> <span class="va">sw</span>, delta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">sw</span><span class="op">)</span>,</span>
-<span>    alpha <span class="op">=</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">alphaLat</span><span class="op">)</span> <span class="op">-</span> <span class="va">alphaLat</span><span class="op">^</span><span class="va">x</span>, prod <span class="op">=</span> <span class="va">pvir</span> <span class="op">/</span> <span class="fl">10</span> <span class="op">*</span> <span class="op">(</span><span class="fl">11</span><span class="op">^</span><span class="va">x</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
+<span>    alpha <span class="op">=</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">alphaLat</span><span class="op">)</span> <span class="op">-</span> <span class="va">alphaLat</span><span class="op">^</span><span class="va">x</span>, prod <span class="op">=</span> <span class="va">prod_virus</span> <span class="op">/</span> <span class="fl">10</span> <span class="op">*</span> <span class="op">(</span><span class="fl">11</span><span class="op">^</span><span class="va">x</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
@@ -339,7 +339,7 @@ the packaged rxode2 models against an independent implementation and
 <span><span class="co"># from it.</span></span>
 <span><span class="va">th</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">ui1</span><span class="op">$</span><span class="va">iniDf</span><span class="op">$</span><span class="va">est</span>, <span class="va">ui1</span><span class="op">$</span><span class="va">iniDf</span><span class="op">$</span><span class="va">name</span><span class="op">)</span></span>
 <span><span class="va">par</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  lambda <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"llambda_t"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, kdeath <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkdeath"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>  lambda <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkprod_target"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, kdeath <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkdeath"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>  kel_virus <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkel_virus"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, kcell <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkcell"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">g20</span> <span class="op">&lt;-</span> <span class="fu">guoGrid</span><span class="op">(</span><span class="fl">20</span><span class="op">)</span></span>
@@ -366,7 +366,7 @@ was estimated.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>llambda_t</code> (<code>lambda</code>)</td>
+<code>lkprod_target</code> (<code>lambda</code>)</td>
 <td>
 <code>log(1e4)</code> cells/mL/day</td>
 <td>Table 1; Section 5.1 (<code>10^6 x 0.01</code>)</td>
@@ -387,7 +387,7 @@ was estimated.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lkfree</code> (<code>k2</code>)</td>
+<code>lk_cellfree</code> (<code>k2</code>)</td>
 <td>
 <code>log(2.4e-8)</code> mL/copies/day</td>
 <td>Table 1 (Rong and Perelson 2009b)</td>
@@ -401,7 +401,7 @@ was estimated.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lpvir</code> (<code>eta(1)</code>)</td>
+<code>lprod_virus</code> (<code>eta(1)</code>)</td>
 <td>
 <code>log(2000)</code> copies/cell/day</td>
 <td>Section 5.1, <code>eta(y) = 200 (11^y - 1)</code>
@@ -409,26 +409,27 @@ was estimated.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>alpha_lat</code> (<code>alpha(0)</code>)</td>
+<code>kdeath_infected_latent</code> (<code>alpha(0)</code>)</td>
 <td>0.001 1/day</td>
 <td>Section 5.1, <code>alpha(x) = 1.001 - 0.001^x</code>
 </td>
 </tr>
 <tr class="even">
 <td>
-<code>beta1</code>, <code>scale_density_infected</code>
+<code>loc_density_infected</code>,
+<code>scale_density_infected</code>
 </td>
 <td>0.8, 0.2</td>
 <td>Section 5.1, Eq. 11</td>
 </tr>
 <tr class="odd">
-<td><code>r2</code></td>
+<td><code>scale_kernel_switch</code></td>
 <td>0.1</td>
 <td>Section 5.1, Eq. 12; Table 1</td>
 </tr>
 <tr class="even">
 <td>
-<code>eps_free</code> (<code>xi</code>)</td>
+<code>efficacy_cellfree</code> (<code>xi</code>)</td>
 <td>1</td>
 <td>Table 1; Sections 5.1 and 5.3</td>
 </tr>
@@ -447,7 +448,7 @@ illustrative default</td>
 illustrative default</td>
 </tr>
 <tr class="odd">
-<td><code>eps_linear</code></td>
+<td><code>flag_linear_efficacy_c2c</code></td>
 <td>0</td>
 <td>Selects the exponential (0) or linear (1) <code>eps(y)</code> of
 Section 5.2</td>
@@ -459,7 +460,7 @@ Section 5.2</td>
 <td>Section 5.4, Figure 3 (0.1 also shown)</td>
 </tr>
 <tr class="odd">
-<td><code>p</code></td>
+<td><code>kgrow_latent</code></td>
 <td>1 1/day</td>
 <td>Section 5.4, Eq. 14 (Rong and Perelson 2009c)</td>
 </tr>
@@ -503,7 +504,7 @@ error and the tolerance is tight.</p>
 <span><span class="va">infCols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"infected"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">20</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">chk</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>exponential <span class="op">=</span> <span class="fl">0</span>, linear <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">lin</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">solveTo</span><span class="op">(</span><span class="va">ui1</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>eps_linear <span class="op">=</span> <span class="va">lin</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>infected16 <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, <span class="fl">20000</span><span class="op">)</span></span>
+<span>  <span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">solveTo</span><span class="op">(</span><span class="va">ui1</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>flag_linear_efficacy_c2c <span class="op">=</span> <span class="va">lin</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>infected16 <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, <span class="fl">20000</span><span class="op">)</span></span>
 <span>  <span class="va">last</span> <span class="op">&lt;-</span> <span class="va">sim</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">sim</span><span class="op">)</span>, <span class="op">]</span></span>
 <span>  <span class="va">epsFun</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">lin</span> <span class="op">==</span> <span class="fl">0</span><span class="op">)</span> <span class="va">epsExp</span> <span class="kw">else</span> <span class="va">epsLin</span></span>
 <span>  <span class="va">eq</span> <span class="op">&lt;-</span> <span class="fu">guoEquilibrium</span><span class="op">(</span><span class="va">g20</span>, <span class="fu">epsFun</span><span class="op">(</span><span class="va">g20</span><span class="op">$</span><span class="va">x</span>, <span class="fl">1</span><span class="op">)</span>, <span class="va">allBins</span>, <span class="va">par</span><span class="op">)</span></span>
@@ -879,7 +880,7 @@ model; these differ from the paper’s values by about 0.003.</p>
 <span></span>
 <span><span class="va">fig2</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">fig2a</span><span class="op">)</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">a</span> <span class="op">&lt;-</span> <span class="va">fig2a</span><span class="op">$</span><span class="va">model_a</span><span class="op">[</span><span class="va">i</span><span class="op">]</span></span>
-<span>  <span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">runEpisode</span><span class="op">(</span><span class="va">uiL</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>a_eps <span class="op">=</span> <span class="va">a</span>, p <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, <span class="fu">equilibriumInits</span><span class="op">(</span><span class="fu">eqL</span><span class="op">(</span><span class="va">a</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">runEpisode</span><span class="op">(</span><span class="va">uiL</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>a_eps <span class="op">=</span> <span class="va">a</span>, kgrow_latent <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, <span class="fu">equilibriumInits</span><span class="op">(</span><span class="fu">eqL</span><span class="op">(</span><span class="va">a</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>                    <span class="fl">50</span>, <span class="fl">55</span>, <span class="fl">400</span>, <span class="fl">0.3</span><span class="op">)</span></span>
 <span>  <span class="va">sim</span><span class="op">$</span><span class="va">scenario</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"VL0 = %g (paper a = %.5f)"</span>, <span class="va">fig2a</span><span class="op">$</span><span class="va">virus</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="va">fig2a</span><span class="op">$</span><span class="va">paper_a</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="va">sim</span></span>
@@ -1220,12 +1221,12 @@ figure plots.</li>
 sweeps <code>a</code> and <code>b</code> rather than choosing one value;
 the packaged default of 1 lies inside the swept range and gives a
 persistent infection. Override <code>a_eps</code>, <code>b_eps</code>
-and <code>eps_linear</code> for other scenarios.</li>
+and <code>flag_linear_efficacy_c2c</code> for other scenarios.</li>
 <li>
 <strong><code>alpha(x)</code> and <code>eta(y)</code>.</strong> The
 printed forms <code>alpha(x) = 1.001 - 0.001^x</code> and
 <code>eta(y) = 200 (11^y - 1)</code> are encoded as
-<code>(1 + alpha_lat) - alpha_lat^x</code> and
+<code>(1 + kdeath_infected_latent) - kdeath_infected_latent^x</code> and
 <code>pvir / 10 (11^y - 1)</code> so that the latent death rate
 <code>alpha(0)</code> and the maximum production rate
 <code>eta(1)</code> are named parameters; with the default values they

@@ -287,7 +287,7 @@ pointing at its source location. The table collects them for review.</p>
 </tr>
 <tr class="even">
 <td>Plasma popPK</td>
-<td><code>lc50</code></td>
+<td><code>lkm_elimination</code></td>
 <td>14.497 nM</td>
 <td>Table S1 row C50 = 2160 ug/L, converted with MW</td>
 </tr>
@@ -340,7 +340,7 @@ pointing at its source location. The table collects them for review.</p>
 </tr>
 <tr class="even">
 <td>Tumor tissue</td>
-<td><code>fr_recycle</code></td>
+<td><code>f_recycled_fcrn</code></td>
 <td>0.715</td>
 <td>Table S1 row FR</td>
 </tr>
@@ -370,7 +370,8 @@ pointing at its source location. The table collects them for review.</p>
 <tr class="even">
 <td>Two-pore</td>
 <td>
-<code>alpha_l</code>, <code>alpha_s</code>
+<code>f_hydraulic_conductance_large_pore</code>,
+<code>f_hydraulic_conductance_small_pore</code>
 </td>
 <td>0.042, 0.958</td>
 <td>Appendix S1 params <code>alpha_L</code>, <code>alpha_S</code>
@@ -379,7 +380,8 @@ pointing at its source location. The table collects them for review.</p>
 <tr class="odd">
 <td>Two-pore</td>
 <td>
-<code>sigma_alb_l</code>, <code>sigma_alb_s</code>
+<code>reflection_albumin_large_pore</code>,
+<code>reflection_albumin_small_pore</code>
 </td>
 <td>0.108, 0.95</td>
 <td>Appendix S1 params <code>sigma_alb_L</code>,
@@ -389,7 +391,7 @@ pointing at its source location. The table collects them for review.</p>
 <tr class="even">
 <td>Two-pore</td>
 <td>
-<code>delta_p</code>, <code>st_force</code>,
+<code>pressure_osmotic</code>, <code>st_force</code>,
 <code>gas_constant</code>, <code>temp_k</code>
 </td>
 <td>10 mmHg, 1 mmHg, 62.363, 310 K</td>
@@ -1048,7 +1050,7 @@ amount.</p>
 <span></span>
 <span><span class="va">labeled_states</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="st">"_zr89$"</span>, <span class="va">mod</span><span class="op">$</span><span class="va">state</span>, value <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">amount_states</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="va">labeled_states</span>,</span>
-<span>                          <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"tumor_es_ub_zr89"</span>, <span class="st">"tumor_es_b_zr89"</span>, <span class="st">"complex_tumor_zr89"</span>,</span>
+<span>                          <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"tumor_es_zr89_unbound"</span>, <span class="st">"tumor_es_zr89_bound"</span>, <span class="st">"complex_tumor_zr89"</span>,</span>
 <span>                            <span class="st">"complex_blood_zr89"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">total_amt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">sim_mb</span><span class="op">[</span>, <span class="va">amount_states</span>, drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>

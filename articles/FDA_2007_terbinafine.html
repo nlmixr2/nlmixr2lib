@@ -343,7 +343,7 @@ numbers refer to the document pagination in Section 4.3 (PDF pages
 </tr>
 <tr class="odd">
 <td>
-<code>ldk31</code> (<code>DK31</code>, increment
+<code>lk31_minus_k41</code> (<code>DK31</code>, increment
 <code>K31 - K41</code>)</td>
 <td>
 <code>log(0.0143)</code> 1/h (RSE 14.1%)</td>
@@ -358,7 +358,7 @@ numbers refer to the document pagination in Section 4.3 (PDF pages
 </tr>
 <tr class="odd">
 <td>
-<code>ldk21</code> (<code>DK21</code>, increment
+<code>lk21_minus_k31</code> (<code>DK21</code>, increment
 <code>K21 - K31</code>)</td>
 <td>
 <code>log(0.189)</code> 1/h (RSE 20.5%)</td>
@@ -1413,12 +1413,12 @@ duration rather than an instantaneous bolus.</li>
 <strong>Parameter naming:</strong> To preserve the sponsor’s exact
 parameterization and printed estimates (rather than collapsing to
 derived <code>k31</code>/<code>k21</code> values), the maintainers
-ratified <code>ldk31</code> and <code>ldk21</code> (bare
-<code>dk31</code> and <code>dk21</code>) for the estimated rate-constant
-increments and extended the inter-compartmental micro-constant register
-(<code>lk12.yaml</code>) to include <code>lk14</code> and
-<code>lk41</code> (bare <code>k14</code> and <code>k41</code>) for
-central-to-<code>peripheral3</code> transfer.</li>
+ratified <code>lk31_minus_k41</code> and <code>lk21_minus_k31</code>
+(bare <code>k31_minus_k41</code> and <code>k21_minus_k31</code>) for the
+estimated rate-constant increments and extended the inter-compartmental
+micro-constant register (<code>lk12.yaml</code>) to include
+<code>lk14</code> and <code>lk41</code> (bare <code>k14</code> and
+<code>k41</code>) for central-to-<code>peripheral3</code> transfer.</li>
 <li>
 <strong>Inter-individual variability formula:</strong> Table 4
 footnote <code>**</code> (p. 76) explicitly defines

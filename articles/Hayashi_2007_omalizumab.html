@@ -309,7 +309,7 @@ table collects them for review.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lp_ige</code> (apparent IgE production rate at 482.4
+<code>lkprod_ige</code> (apparent IgE production rate at 482.4
 ng/mL)</td>
 <td>30.3 µg/h (= 0.1595 nmol/h)</td>
 <td>log(0.1595·24) nmol/d</td>
@@ -317,7 +317,7 @@ ng/mL)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lkd0</code> (Kd at X_TX = X_TE)</td>
+<code>lkd_omalizumab_ige_ref</code> (Kd at X_TX = X_TE)</td>
 <td>1.07 nM</td>
 <td>log(1.07) nM</td>
 <td>Table 3</td>
@@ -346,14 +346,16 @@ CL_E)</td>
 </tr>
 <tr class="even">
 <td>
-<code>cov_immunoglobulin_e_p_ige</code> (IgE0 exponent on P_E)</td>
+<code>cov_immunoglobulin_e_kprod_ige</code> (IgE0 exponent on
+P_E)</td>
 <td>0.657</td>
 <td>0.657</td>
 <td>Table 3</td>
 </tr>
 <tr class="odd">
 <td>
-<code>alpha</code> (concentration dependence on Kd)</td>
+<code>pow_kd_omalizumab_ige_ratio</code> (concentration dependence
+on Kd)</td>
 <td>0.157</td>
 <td>0.157</td>
 <td>Table 3</td>
@@ -398,8 +400,8 @@ CL_E)</td>
 </tr>
 <tr class="even">
 <td>
-<code>expSd</code> / <code>expSd_totalIgE</code> /
-<code>expSd_freeIgE</code> (Y = F·exp(ε))</td>
+<code>expSd</code> / <code>expSd_IgE_total</code> /
+<code>expSd_IgE_unbound</code> (Y = F·exp(ε))</td>
 <td>σ ≈ 16.7% / 21.1% / 21.8%</td>
 <td>0.167 / 0.211 / 0.218</td>
 <td>Table 3</td>
@@ -541,12 +543,14 @@ prediction intervals from the simulated population.</p>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">Q50</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_ribbon.html" class="external-link">geom_ribbon</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">Q10</span>, ymax <span class="op">=</span> <span class="va">Q90</span><span class="op">)</span>, alpha <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_ribbon.html" class="external-link">geom_ribbon</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">Q10</span>, ymax <span class="op">=</span> <span class="va">Q90</span><span class="op">)</span>, pow_kd_omalizumab_ige_ratio <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap</a></span><span class="op">(</span><span class="op">~</span> <span class="va">dose_label</span>, scales <span class="op">=</span> <span class="st">"free_y"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Time (days)"</span>, y <span class="op">=</span> <span class="st">"Total omalizumab (µg/mL)"</span>,</span>
 <span>       title <span class="op">=</span> <span class="st">"Hayashi 2007 Figure 3, omalizumab panel"</span>,</span>
-<span>       caption <span class="op">=</span> <span class="st">"Lines: median; ribbon: 10th–90th percentile from 12 simulated subjects per dose."</span><span class="op">)</span></span></code></pre></div>
+<span>       caption <span class="op">=</span> <span class="st">"Lines: median; ribbon: 10th–90th percentile from 12 simulated subjects per dose."</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning in geom_ribbon(aes(ymin = Q10, ymax = Q90), pow_kd_omalizumab_ige_ratio</span></span>
+<span><span class="co">#&gt; = 0.25): Ignoring unknown parameters: `pow_kd_omalizumab_ige_ratio`</span></span></code></pre></div>
 <div class="figure">
 <img src="Hayashi_2007_omalizumab_files/figure-html/figure-3-omalizumab-1.png" class="r-plt" alt="Replicates Figure 3 of Hayashi 2007 (top row, omalizumab vs time by single-dose group, study 1101)." width="672"><p class="caption">
 Replicates Figure 3 of Hayashi 2007 (top row, omalizumab vs time by
@@ -557,13 +561,13 @@ single-dose group, study 1101).
 <code class="sourceCode R"><span><span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">dose_label</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
-<span>    Q10 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">freeIgE</span>, <span class="fl">0.10</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
-<span>    Q50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">freeIgE</span>, <span class="fl">0.50</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
-<span>    Q90 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">freeIgE</span>, <span class="fl">0.90</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>    Q10 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">IgE_unbound</span>, <span class="fl">0.10</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>    Q50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">IgE_unbound</span>, <span class="fl">0.50</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>    Q90 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">IgE_unbound</span>, <span class="fl">0.90</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">Q50</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_ribbon.html" class="external-link">geom_ribbon</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">Q10</span>, ymax <span class="op">=</span> <span class="va">Q90</span><span class="op">)</span>, alpha <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_ribbon.html" class="external-link">geom_ribbon</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">Q10</span>, ymax <span class="op">=</span> <span class="va">Q90</span><span class="op">)</span>, pow_kd_omalizumab_ige_ratio <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap</a></span><span class="op">(</span><span class="op">~</span> <span class="va">dose_label</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_log10</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -571,7 +575,9 @@ single-dose group, study 1101).
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">21</span>, lty <span class="op">=</span> <span class="fl">2</span>, colour <span class="op">=</span> <span class="st">"grey40"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Time (days)"</span>, y <span class="op">=</span> <span class="st">"Free IgE (ng/mL, log scale)"</span>,</span>
 <span>       title <span class="op">=</span> <span class="st">"Hayashi 2007 Figure 3, free-IgE panel"</span>,</span>
-<span>       caption <span class="op">=</span> <span class="st">"Dashed grey lines indicate the 12–21 ng/mL clinical-efficacy band cited in Hayashi 2007."</span><span class="op">)</span></span></code></pre></div>
+<span>       caption <span class="op">=</span> <span class="st">"Dashed grey lines indicate the 12–21 ng/mL clinical-efficacy band cited in Hayashi 2007."</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning in geom_ribbon(aes(ymin = Q10, ymax = Q90), pow_kd_omalizumab_ige_ratio</span></span>
+<span><span class="co">#&gt; = 0.25): Ignoring unknown parameters: `pow_kd_omalizumab_ige_ratio`</span></span></code></pre></div>
 <div class="figure">
 <img src="Hayashi_2007_omalizumab_files/figure-html/figure-3-freeige-1.png" class="r-plt" alt="Replicates Figure 3 of Hayashi 2007 (free IgE vs time by single-dose group, study 1101)." width="672"><p class="caption">
 Replicates Figure 3 of Hayashi 2007 (free IgE vs time by single-dose
@@ -582,17 +588,19 @@ group, study 1101).
 <code class="sourceCode R"><span><span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">dose_label</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
-<span>    Q10 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">totalIgE</span>, <span class="fl">0.10</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
-<span>    Q50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">totalIgE</span>, <span class="fl">0.50</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
-<span>    Q90 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">totalIgE</span>, <span class="fl">0.90</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>    Q10 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">IgE_total</span>, <span class="fl">0.10</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>    Q50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">IgE_total</span>, <span class="fl">0.50</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>    Q90 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">IgE_total</span>, <span class="fl">0.90</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">Q50</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_ribbon.html" class="external-link">geom_ribbon</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">Q10</span>, ymax <span class="op">=</span> <span class="va">Q90</span><span class="op">)</span>, alpha <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_ribbon.html" class="external-link">geom_ribbon</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">Q10</span>, ymax <span class="op">=</span> <span class="va">Q90</span><span class="op">)</span>, pow_kd_omalizumab_ige_ratio <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap</a></span><span class="op">(</span><span class="op">~</span> <span class="va">dose_label</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Time (days)"</span>, y <span class="op">=</span> <span class="st">"Total IgE (ng/mL)"</span>,</span>
-<span>       title <span class="op">=</span> <span class="st">"Hayashi 2007 Figure 3, total-IgE panel"</span><span class="op">)</span></span></code></pre></div>
+<span>       title <span class="op">=</span> <span class="st">"Hayashi 2007 Figure 3, total-IgE panel"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning in geom_ribbon(aes(ymin = Q10, ymax = Q90), pow_kd_omalizumab_ige_ratio</span></span>
+<span><span class="co">#&gt; = 0.25): Ignoring unknown parameters: `pow_kd_omalizumab_ige_ratio`</span></span></code></pre></div>
 <div class="figure">
 <img src="Hayashi_2007_omalizumab_files/figure-html/figure-3-totalige-1.png" class="r-plt" alt="Replicates Figure 3 of Hayashi 2007 (total IgE vs time by single-dose group, study 1101)." width="672"><p class="caption">
 Replicates Figure 3 of Hayashi 2007 (total IgE vs time by single-dose
@@ -739,8 +747,8 @@ dominate this small drift.</p>
 <span><span class="va">sim_nodose</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">ev_nodose</span>,</span>
 <span>                              params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>WT <span class="op">=</span> <span class="fl">61.1</span>, IMMUNOGLOBULIN_E <span class="op">=</span> <span class="fl">482.4</span><span class="op">)</span>,</span>
 <span>                              returnType <span class="op">=</span> <span class="st">"data.frame"</span>, addDosing <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etaldcl_complex', 'etalvc', 'etalvc_complex', 'etalcl_ige', 'etalp_ige'</span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">sim_nodose</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">freeIgE</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etaldcl_complex', 'etalvc', 'etalvc_complex', 'etalcl_ige', 'etalkprod_ige'</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">sim_nodose</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">IgE_unbound</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">482.4</span>, lty <span class="op">=</span> <span class="fl">2</span>, colour <span class="op">=</span> <span class="st">"grey40"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="op">(</span><span class="fl">0.1595</span> <span class="op">/</span> <span class="fl">0.071</span><span class="op">)</span> <span class="op">*</span> <span class="fl">190</span>, lty <span class="op">=</span> <span class="fl">3</span>, colour <span class="op">=</span> <span class="st">"grey40"</span><span class="op">)</span> <span class="op">+</span></span>
@@ -792,7 +800,7 @@ issues.</li>
 <strong>Compartment names.</strong> The paper’s X_TX (total
 omalizumab amount in serum, free + complex) maps to the canonical
 <code>central</code> compartment; X_TE (total IgE amount, free +
-complex) maps to <code>total_target</code>. This follows the canonical
+complex) maps to <code>target_total</code>. This follows the canonical
 TMDD compartment names registered in
 <code>data-raw/registers/compartments/</code> for QSS-style total-amount
 parameterizations (Gibiansky 2008). The <code>complex</code> species is
@@ -815,7 +823,7 @@ SS.</strong> As described in the Mechanism-check section, initialising
 at IMMUNOGLOBULIN_E causes a small pre-treatment drift before binding
 dominates. Users wanting a steady-state initialisation can override
 <code>inits = c(total_target = p_ige / cl_ige * v_ige)</code> after
-computing <code>p_ige</code>, <code>cl_ige</code>, and
+computing <code>kprod_ige</code>, <code>cl_ige</code>, and
 <code>v_ige</code> for the cohort of interest.</li>
 </ul>
 </div>

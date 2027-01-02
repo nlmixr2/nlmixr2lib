@@ -869,10 +869,10 @@ qualitative claims.</p>
 <h3 id="nodes-with-tau-0-are-frozen-at-basal-in-every-condition">1. Nodes with <code>tau = 0</code> are frozen at basal, in every
 condition<a class="anchor" aria-label="anchor" href="#nodes-with-tau-0-are-frozen-at-basal-in-every-condition"></a>
 </h3>
-<p><code>tau_IGF1_R</code>, <code>tau_TNFR</code> and
-<code>tau_IKKa</code> are all exactly zero in the fitted parameter set,
-so the whole right-hand side of those three ODEs vanishes and the states
-cannot leave their initial value.</p>
+<p><code>kturnover_IGF1_R</code>, <code>kturnover_TNFR</code> and
+<code>kturnover_IKKa</code> are all exactly zero in the fitted parameter
+set, so the whole right-hand side of those three ODEs vanishes and the
+states cannot leave their initial value.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">frozen</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"IGF1_R"</span>, <span class="st">"TNFR"</span>, <span class="st">"IKKa"</span><span class="op">)</span></span>
 <span><span class="va">dev_frozen</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">sim_dense</span><span class="op">[</span>, <span class="va">frozen</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span>

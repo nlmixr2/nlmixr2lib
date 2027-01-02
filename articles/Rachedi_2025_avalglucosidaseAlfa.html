@@ -300,14 +300,14 @@ standing and walking/running/jumping dimensions only in COMET.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lrate</code> (mean_r, shared)</td>
+<code>lrate_uhex4</code> (mean_r, shared)</td>
 <td>-0.97 / -1.19</td>
 <td>Tables 2 and 3 (and S3, S4), footnote a “Same for IOPD and
 LOPD”</td>
 </tr>
 <tr class="even">
 <td>
-<code>etalrate</code> = exp(log sigma_r)^2</td>
+<code>etalrate_uhex4</code> = exp(log sigma_r)^2</td>
 <td>exp(0.34)^2 = 1.974 / exp(0.52)^2 = 2.829</td>
 <td>Tables 2 and 3 row “Log error of the log rate”</td>
 </tr>
@@ -500,9 +500,9 @@ floating-point error.</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">err_gmfm</span> <span class="op">&lt;-</span> <span class="fu">motor_eval</span><span class="op">(</span><span class="va">typ_gmfm</span>, <span class="st">"gmfm88cfb"</span>, <span class="va">cov_grid</span><span class="op">)</span> <span class="op">-</span> <span class="fu">hand_gmfm</span><span class="op">(</span><span class="va">cov_grid</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrate_uhex4'</span></span>
 <span><span class="va">err_qmft</span> <span class="op">&lt;-</span> <span class="fu">motor_eval</span><span class="op">(</span><span class="va">typ_qmft</span>, <span class="st">"qmftcfb"</span>, <span class="va">cov_grid</span><span class="op">)</span> <span class="op">-</span> <span class="fu">hand_qmft</span><span class="op">(</span><span class="va">cov_grid</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrate_uhex4'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>gmfm88 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">err_gmfm</span><span class="op">)</span><span class="op">)</span>, qmft <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">err_qmft</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;       gmfm88         qmft </span></span>
 <span><span class="co">#&gt; 1.776357e-15 8.881784e-16</span></span>
@@ -519,7 +519,7 @@ exp(-exp(-0.97) * 0.5)) = 2.66 points.</p>
 <span>  T_PRIOR_ALGLUCOSIDASE_ALFA <span class="op">=</span> <span class="fl">7</span>, SEXF <span class="op">=</span> <span class="fl">0L</span>, CPK <span class="op">=</span> <span class="fl">1442</span>, CREAT <span class="op">=</span> <span class="fl">17.68</span>, BMI <span class="op">=</span> <span class="fl">17.05</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">worked</span> <span class="op">&lt;-</span> <span class="fu">motor_eval</span><span class="op">(</span><span class="va">typ_gmfm</span>, <span class="st">"gmfm88cfb"</span>, <span class="va">at_median_iopd</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrate_uhex4'</span></span>
 <span><span class="va">worked</span></span>
 <span><span class="co">#&gt; [1] 2.664679</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">worked</span> <span class="op">-</span> <span class="fl">2.6647</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-3</span><span class="op">)</span></span></code></pre></div>
@@ -570,10 +570,10 @@ faster than the response at the median rate.</p>
 <span>  <span class="fu">curve_df</span><span class="op">(</span><span class="va">mod_qmft</span>, <span class="va">typ_qmft</span>, <span class="st">"qmftcfb"</span>, <span class="st">"QMFT (raw score)"</span>, <span class="fl">1L</span><span class="op">)</span>,</span>
 <span>  <span class="fu">curve_df</span><span class="op">(</span><span class="va">mod_qmft</span>, <span class="va">typ_qmft</span>, <span class="st">"qmftcfb"</span>, <span class="st">"QMFT (raw score)"</span>, <span class="fl">0L</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrate'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrate'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrate'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrate_uhex4'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrate_uhex4'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrate_uhex4'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrate_uhex4'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">curves</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">uhex4_pct</span>, <span class="va">change</span>, colour <span class="op">=</span> <span class="va">population</span>, linetype <span class="op">=</span> <span class="va">curve</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
@@ -604,7 +604,7 @@ Mini-COMET.</p>
 <span>  SEXF <span class="op">=</span> <span class="fl">0L</span>, CPK <span class="op">=</span> <span class="fl">1442</span>, CREAT <span class="op">=</span> <span class="fl">17.68</span>, BMI <span class="op">=</span> <span class="fl">17.05</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">prior_grid</span><span class="op">$</span><span class="va">change</span> <span class="op">&lt;-</span> <span class="fu">motor_eval</span><span class="op">(</span><span class="va">typ_gmfm</span>, <span class="st">"gmfm88cfb"</span>, <span class="va">prior_covs</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrate_uhex4'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">prior_grid</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="va">uhex</span>, <span class="va">change</span>, colour <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">prior</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
@@ -911,7 +911,7 @@ points. The model therefore uses the <code>1 -</code> form.</p>
 <span>  packaged_form <span class="op">=</span> <span class="fu">motor_eval</span><span class="op">(</span><span class="va">typ_qmft</span>, <span class="st">"qmftcfb"</span>, <span class="va">lopd_median</span><span class="op">)</span>,</span>
 <span>  printed_form <span class="op">=</span> <span class="fl">0.06</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">2.35</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.19</span><span class="op">)</span> <span class="op">*</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrate_uhex4'</span></span>
 <span><span class="co">#&gt; packaged_form  printed_form </span></span>
 <span><span class="co">#&gt;       0.06000      10.54557</span></span></code></pre></div>
 </div>

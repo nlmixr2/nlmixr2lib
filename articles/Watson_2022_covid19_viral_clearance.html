@@ -222,7 +222,7 @@ left-censored.</p>
 </td>
 </tr>
 <tr class="even">
-<td>Up-down <code>e0</code> (A0)</td>
+<td>Up-down <code>viral_load_peak</code> (A0)</td>
 <td>4.583 log10 copies/mL</td>
 <td>posterior mean of <code>A0</code>,
 <code>stan_fit_prelim.RData</code>
@@ -235,7 +235,7 @@ left-censored.</p>
 </td>
 </tr>
 <tr class="even">
-<td>Up-down <code>lalpha</code> (y)</td>
+<td>Up-down <code>lkdecay_viral</code> (y)</td>
 <td>log(0.6234) /day</td>
 <td>posterior mean of <code>coef[2]</code>
 </td>
@@ -260,7 +260,7 @@ code)</td>
 </td>
 </tr>
 <tr class="even">
-<td>Up-down <code>addSd</code>, <code>nu</code>
+<td>Up-down <code>addSd</code>, <code>dof_resid</code>
 </td>
 <td>0.8820; 5 (fixed)</td>
 <td>posterior mean of <code>sigma_vl</code>;
@@ -274,13 +274,13 @@ code)</td>
 </td>
 </tr>
 <tr class="even">
-<td>Model 1 <code>e0</code> (A0)</td>
+<td>Model 1 <code>viral_load_peak</code> (A0)</td>
 <td>4.967 log10 copies/mL</td>
 <td>posterior mean of <code>intercept</code>, <code>mod_1.RData</code>;
 Suppl. Fig. 1</td>
 </tr>
 <tr class="odd">
-<td>Model 1 <code>lalpha</code>
+<td>Model 1 <code>lkdecay_viral</code>
 </td>
 <td>log(0.6269) /day</td>
 <td>posterior mean of <code>coef</code>; Suppl. Fig. 1</td>
@@ -292,7 +292,7 @@ Suppl. Fig. 1</td>
 Suppl. Fig. 1 (<code>sigma_u1</code>, <code>sigma_u2</code>)</td>
 </tr>
 <tr class="odd">
-<td>Model 1 <code>addSd</code>, <code>nu</code>
+<td>Model 1 <code>addSd</code>, <code>dof_resid</code>
 </td>
 <td>0.8785; 8.680</td>
 <td>posterior means of <code>sigma_vl</code>, <code>t_dof</code>; Suppl.
@@ -311,7 +311,8 @@ Fig. 1</td>
 <code>intercept[1]</code>, <code>mod_2.RData</code>; Suppl. Fig. 1</td>
 </tr>
 <tr class="even">
-<td>Model 2 <code>lalpha</code>, <code>lbeta</code>
+<td>Model 2 <code>lkdecay_viral_fast</code>,
+<code>lkdecay_viral_slow</code>
 </td>
 <td>log(1.056), log(0.2051) /day</td>
 <td>posterior means of <code>coef[2]</code>, <code>coef[1]</code>;
@@ -331,7 +332,7 @@ Suppl. Fig. 1</td>
 </td>
 </tr>
 <tr class="odd">
-<td>Model 2 <code>addSd</code>, <code>nu</code>
+<td>Model 2 <code>addSd</code>, <code>dof_resid</code>
 </td>
 <td>0.7202; 5.524</td>
 <td>posterior means of <code>sigma_vl</code>, <code>t_dof</code>; Suppl.
@@ -339,8 +340,8 @@ Fig. 1</td>
 </tr>
 <tr class="even">
 <td>Residual error</td>
-<td>Student-t with scale <code>addSd</code> and <code>nu</code> degrees
-of freedom on log10 viral load</td>
+<td>Student-t with scale <code>addSd</code> and <code>dof_resid</code>
+degrees of freedom on log10 viral load</td>
 <td>“Error model for models 1-2”;
 <code>student_t(t_dof, pred, sigma_vl)</code>
 </td>
@@ -366,9 +367,9 @@ models with the closed forms the authors’ plotting code uses.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">t_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">14</span>, by <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span>
 <span><span class="va">typ_1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxSolve</span><span class="op">(</span><span class="fu">zeroRe</span><span class="op">(</span><span class="va">mod_1</span><span class="op">)</span>, <span class="fu">et</span><span class="op">(</span><span class="va">t_grid</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etae0', 'etalalpha'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaviral_load_peak', 'etalkdecay_viral'</span></span>
 <span><span class="va">typ_2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxSolve</span><span class="op">(</span><span class="fu">zeroRe</span><span class="op">(</span><span class="va">mod_2</span><span class="op">)</span>, <span class="fu">et</span><span class="op">(</span><span class="va">t_grid</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etae0_fast', 'etalalpha', 'etae0_slow', 'etalbeta'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etae0_fast', 'etalkdecay_viral_fast', 'etae0_slow', 'etalkdecay_viral_slow'</span></span>
 <span></span>
 <span><span class="va">ref_1</span> <span class="op">&lt;-</span> <span class="fl">4.967</span> <span class="op">-</span> <span class="fl">0.6269</span> <span class="op">*</span> <span class="va">t_grid</span></span>
 <span><span class="va">ref_2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">5.572</span> <span class="op">-</span> <span class="fl">1.056</span> <span class="op">*</span> <span class="va">t_grid</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">1.421</span> <span class="op">-</span> <span class="fl">0.2051</span> <span class="op">*</span> <span class="va">t_grid</span><span class="op">)</span><span class="op">)</span></span>
@@ -565,9 +566,9 @@ fixed growth coefficient of 1.5 that is part of the simulation
 algorithm, not of a fitted model, and are not repeated here.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod_2_drug</span> <span class="op">&lt;-</span> <span class="va">mod_2</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">ini</span><span class="op">(</span>lalpha <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.056</span> <span class="op">*</span> <span class="fl">1.5</span><span class="op">)</span>, lbeta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.2051</span> <span class="op">*</span> <span class="fl">1.5</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lalpha` to `0.459953293392234`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-1.17879250579564`</span></span>
+<span>  <span class="fu">ini</span><span class="op">(</span>lkdecay_viral_fast <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.056</span> <span class="op">*</span> <span class="fl">1.5</span><span class="op">)</span>, lkdecay_viral_slow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.2051</span> <span class="op">*</span> <span class="fl">1.5</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkdecay_viral_fast` to `0.459953293392234`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkdecay_viral_slow` to `-1.17879250579564`</span></span>
 <span></span>
 <span><span class="va">t_enrol</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">7</span>, length.out <span class="op">=</span> <span class="fl">20</span><span class="op">)</span> <span class="co"># the authors' sampling grid for Figure 4a</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">75873426</span><span class="op">)</span></span>
@@ -799,15 +800,15 @@ algorithm, not of a fitted model, and are not repeated here.</p>
 </h2>
 <p>The up-and-down model describes the whole trajectory, with time
 measured from each episode’s sample with the lowest Ct. Its typical
-value peaks at <code>e0</code> at <code>tpeak_viral_load</code>, and
-well after the peak it declines log-linearly at the rate
-<code>alpha</code>. Its fitted decline rate (0.62 /day) is close to the
-clearance rate of Model 1 (0.63 /day), which was fitted to the post-peak
-samples only.</p>
+value peaks at <code>viral_load_peak</code> at
+<code>tpeak_viral_load</code>, and well after the peak it declines
+log-linearly at the rate <code>kdecay_viral</code>. Its fitted decline
+rate (0.62 /day) is close to the clearance rate of Model 1 (0.63 /day),
+which was fitted to the post-peak samples only.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">typ_ud_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">10</span>, <span class="fl">15</span>, by <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span></span>
 <span><span class="va">typ_ud</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxSolve</span><span class="op">(</span><span class="fu">zeroRe</span><span class="op">(</span><span class="va">mod_ud</span><span class="op">)</span>, <span class="fu">et</span><span class="op">(</span><span class="va">typ_ud_grid</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etae0', 'etalkgrow', 'etalalpha', 'etatpeak_viral_load'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaviral_load_peak', 'etalkgrow', 'etalkdecay_viral', 'etatpeak_viral_load'</span></span>
 <span><span class="co">#&gt; Warning: </span></span>
 <span><span class="co">#&gt; with negative times, compartments initialize at first negative observed time</span></span>
 <span><span class="co">#&gt; with positive times, compartments initialize at time zero</span></span>
@@ -887,9 +888,9 @@ them with the posterior means of the SDs.</li>
 have a split R-hat of 1.10 to 1.13 (<code>intercept[1]</code>,
 <code>coef[2]</code>, the SDs of the persistence-phase random effects),
 with small effective sample sizes, so the posterior means of
-<code>e0_slow</code>, <code>lalpha</code> and the third and fourth
-random-effect SDs are less precise than their digits suggest. The paper
-checked convergence by trace plots only.</li>
+<code>e0_slow</code>, <code>lkdecay_viral_fast</code> and the third and
+fourth random-effect SDs are less precise than their digits suggest. The
+paper checked convergence by trace plots only.</li>
 <li>
 <strong>Natural log and exp on the log10 scale.</strong> Equations 1
 and 3 write <code>log</code> and <code>e^</code> applied to log10 viral
@@ -904,8 +905,8 @@ of the curves, not a conversion error.</li>
 packaged variances are its squares.</li>
 <li>
 <strong>Model 1 rate symbol.</strong> The paper’s text sometimes
-calls the Model 1 rate <code>beta</code>; Equation 2 and the code use
-<code>alpha</code>, as the packaged model does.</li>
+calls the Model 1 rate <code>kdecay_viral_slow</code>; Equation 2 and
+the code use <code>kdecay_viral</code>, as the packaged model does.</li>
 <li>
 <strong>Priors.</strong> The Methods give the prior of the
 persistence-phase rate as Normal(0.1, 1); the deposited code used

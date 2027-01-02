@@ -277,8 +277,8 @@ source. The groups are:</p>
 </tr>
 <tr class="odd">
 <td>
-<code>tau</code>, <code>f_recyc</code>, <code>koff60</code>,
-<code>kon74</code>, <code>koff74</code>
+<code>mtt_endosome</code>, <code>f_recyc</code>,
+<code>koff60</code>, <code>kon74</code>, <code>koff74</code>
 </td>
 <td>0.00375 day, 0.715, 573.1/day, 0.06336/(nM day), 573.1/day</td>
 <td>Table 4</td>
@@ -290,15 +290,17 @@ source. The groups are:</p>
 </tr>
 <tr class="odd">
 <td>
-<code>r_s</code>, <code>r_l</code>, <code>alpha_s</code>,
-<code>alpha_l</code>
+<code>radius_small_pore</code>, <code>radius_large_pore</code>,
+<code>f_hydraulic_conductance_small_pore</code>,
+<code>f_hydraulic_conductance_large_pore</code>
 </td>
 <td>4.44 nm, 22.85 nm, 0.958, 0.042</td>
 <td>Table 4</td>
 </tr>
 <tr class="even">
 <td>
-<code>x_p</code>, <code>x_j</code>
+<code>coef_two_pore_permeability</code>,
+<code>f_isogravimetric_flow</code>
 </td>
 <td>13197 nm^3, 0.38</td>
 <td>Hu &amp; D’Argenio 2020, text after Eq. 32</td>
@@ -310,7 +312,7 @@ source. The groups are:</p>
 </tr>
 <tr class="even">
 <td>
-<code>igg0</code>, <code>v_venous</code>,
+<code>ksyn_igg</code>, <code>v_venous</code>,
 <code>v_arterial</code>
 </td>
 <td>15400 nmol/day, 1947 mL, 755 mL</td>
@@ -319,7 +321,7 @@ source. The groups are:</p>
 <tr class="odd">
 <td>
 <code>k_lymnode</code>, <code>v_lymves</code>,
-<code>q_lymves</code>, <code>sigma_l</code>
+<code>q_lymves</code>, <code>reflection_lymph</code>
 </td>
 <td>23.83/day, 11.35 mL, 4000 mL/day, 0.2</td>
 <td>Supplement S6</td>
@@ -358,7 +360,7 @@ reported</td>
 </tr>
 <tr class="odd">
 <td>Two-pore terms <code>ae</code>, <code>sigma_s</code>,
-<code>sigma_l</code>, <code>A/A0</code>, <code>Pe</code>,
+<code>reflection_lymph</code>, <code>A/A0</code>, <code>Pe</code>,
 <code>PS</code>, <code>J</code>
 </td>
 <td>–</td>

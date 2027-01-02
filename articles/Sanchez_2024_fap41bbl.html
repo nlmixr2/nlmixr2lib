@@ -262,7 +262,7 @@ its source. The table collects them for review. “S1 code” = the authors’
 </tr>
 <tr class="even">
 <td>
-<code>kain</code> / <code>kout</code> (tumor uptake)</td>
+<code>k_central_tumor</code> / <code>kout</code> (tumor uptake)</td>
 <td>0.06 / 0.137 /h</td>
 <td>Table S1 (2.2:1 plasma:tumor)</td>
 </tr>
@@ -353,10 +353,10 @@ catches any sign error or missing term in the binding ODEs.</p>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl', 'etalvp', 'etalvmax', 'etalkm'</span></span>
 <span></span>
 <span><span class="va">total_fap</span> <span class="op">&lt;-</span> <span class="va">s_mb</span><span class="op">$</span><span class="va">fap</span> <span class="op">+</span> <span class="va">s_mb</span><span class="op">$</span><span class="va">bisp_fap</span> <span class="op">+</span> <span class="va">s_mb</span><span class="op">$</span><span class="va">trimer</span></span>
-<span><span class="va">total_41bb</span> <span class="op">&lt;-</span> <span class="va">s_mb</span><span class="op">$</span><span class="va">r41bb</span> <span class="op">+</span> <span class="va">s_mb</span><span class="op">$</span><span class="va">bisp_41bb</span> <span class="op">+</span> <span class="va">s_mb</span><span class="op">$</span><span class="va">trimer</span></span>
+<span><span class="va">r41bb_total</span> <span class="op">&lt;-</span> <span class="va">s_mb</span><span class="op">$</span><span class="va">r41bb</span> <span class="op">+</span> <span class="va">s_mb</span><span class="op">$</span><span class="va">bisp_41bb</span> <span class="op">+</span> <span class="va">s_mb</span><span class="op">$</span><span class="va">trimer</span></span>
 <span></span>
 <span><span class="va">fap_rel_drift</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">total_fap</span> <span class="op">-</span> <span class="va">total_fap</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="va">total_fap</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">r41bb_rel_drift</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">total_41bb</span> <span class="op">-</span> <span class="va">total_41bb</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="va">total_41bb</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">r41bb_rel_drift</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">r41bb_total</span> <span class="op">-</span> <span class="va">r41bb_total</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="va">r41bb_total</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"Total FAP relative drift:   %.2e\n"</span>, <span class="va">fap_rel_drift</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Total FAP relative drift:   1.88e-15</span></span>

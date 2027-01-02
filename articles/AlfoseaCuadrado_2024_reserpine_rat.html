@@ -236,7 +236,8 @@ chain.</p>
 <p>In package naming these map onto the registered precursor-pool
 canonicals: the paper’s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mrow><mi>i</mi><mi>n</mi></mrow></msub><annotation encoding="application/x-tex">k_{in}</annotation></semantics></math>
-(zero-order production of the precursor) is <code>kpin</code>, its
+(zero-order production of the precursor) is
+<code>kprod_precursor</code>, its
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mi>p</mi></msub><annotation encoding="application/x-tex">k_p</annotation></semantics></math>
 (precursor to response) is <code>kin</code>, and its
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mrow><mi>o</mi><mi>u</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">k_{out}</annotation></semantics></math>
@@ -292,21 +293,21 @@ Table 2 footnote and the Figure 1 legend</td>
 </tr>
 <tr class="even">
 <td>
-<code>lkpin</code> (kin, AMY)</td>
+<code>lkprod_precursor</code> (kin, AMY)</td>
 <td>6.97</td>
 <td>Table 2, row <code>kin (mg/h) AMY</code>
 </td>
 </tr>
 <tr class="odd">
 <td>
-<code>lkpin_pfc</code> (kin, PFC)</td>
+<code>lkprod_precursor_pfc</code> (kin, PFC)</td>
 <td>2.10</td>
 <td>Table 2, row <code>kin (mg/h) PFC</code>
 </td>
 </tr>
 <tr class="even">
 <td>
-<code>lkpin_sc</code> (kin, SC)</td>
+<code>lkprod_precursor_spinal_cord</code> (kin, SC)</td>
 <td>1.78</td>
 <td>Table 2, row <code>kin (mg/h) SC</code>
 </td>
@@ -334,14 +335,14 @@ Table 2 footnote and the Figure 1 legend</td>
 </tr>
 <tr class="even">
 <td>
-<code>lslp1</code> (SLP1)</td>
+<code>lslope_kin</code> (SLP1)</td>
 <td>1.1e-1</td>
 <td>Table 2, row <code>SLP1</code>
 </td>
 </tr>
 <tr class="odd">
 <td>
-<code>lslp2</code> (SLP2)</td>
+<code>lslope_ktr</code> (SLP2)</td>
 <td>1.25</td>
 <td>Table 2, row <code>SLP2</code>
 </td>
@@ -434,7 +435,7 @@ and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>k</mi><mrow><mi>i</mi><mi>n</mi></mrow></msub><mi>/</mi><msub><mi>k</mi><mrow><mi>o</mi><mi>u</mi><mi>t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">R(0)=k_{in}/k_{out}</annotation></semantics></math>
 this is an exact identity, so it is asserted rather than eyeballed.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">kpin</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>AMY <span class="op">=</span> <span class="fl">6.97</span>, PFC <span class="op">=</span> <span class="fl">2.10</span>, SC <span class="op">=</span> <span class="fl">1.78</span><span class="op">)</span>   <span class="co"># Table 2</span></span>
+<code class="sourceCode R"><span><span class="va">kprod_precursor</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>AMY <span class="op">=</span> <span class="fl">6.97</span>, PFC <span class="op">=</span> <span class="fl">2.10</span>, SC <span class="op">=</span> <span class="fl">1.78</span><span class="op">)</span>   <span class="co"># Table 2</span></span>
 <span><span class="va">kp</span>   <span class="op">&lt;-</span> <span class="fl">8.6e-4</span></span>
 <span><span class="va">kout</span> <span class="op">&lt;-</span> <span class="fl">2.7e-2</span></span>
 <span></span>
@@ -443,14 +444,14 @@ this is an exact identity, so it is asserted rather than eyeballed.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    Region        <span class="op">=</span> <span class="va">rg</span>,</span>
 <span>    precursor1_0  <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">precursor1</span><span class="op">[</span><span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">0</span><span class="op">]</span>,</span>
-<span>    expected_P0   <span class="op">=</span> <span class="va">kpin</span><span class="op">[[</span><span class="va">rg</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">kp</span>,</span>
+<span>    expected_P0   <span class="op">=</span> <span class="va">kprod_precursor</span><span class="op">[[</span><span class="va">rg</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">kp</span>,</span>
 <span>    effect_0      <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">effect</span><span class="op">[</span><span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">0</span><span class="op">]</span>,</span>
-<span>    expected_R0   <span class="op">=</span> <span class="va">kpin</span><span class="op">[[</span><span class="va">rg</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">kout</span></span>
+<span>    expected_R0   <span class="op">=</span> <span class="va">kprod_precursor</span><span class="op">[[</span><span class="va">rg</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">kout</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkpin', 'etalkin', 'etalkout', 'etalktr', 'etalslp1', 'etalslp2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkpin', 'etalkin', 'etalkout', 'etalktr', 'etalslp1', 'etalslp2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkpin', 'etalkin', 'etalkout', 'etalktr', 'etalslp1', 'etalslp2'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkprod_precursor', 'etalkin', 'etalkout', 'etalktr', 'etalslope_kin', 'etalslope_ktr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkprod_precursor', 'etalkin', 'etalkout', 'etalktr', 'etalslope_kin', 'etalslope_ktr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkprod_precursor', 'etalkin', 'etalkout', 'etalktr', 'etalslope_kin', 'etalslope_ktr'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">baseline</span><span class="op">$</span><span class="va">precursor1_0</span> <span class="op">/</span> <span class="va">baseline</span><span class="op">$</span><span class="va">expected_P0</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span><span class="op">)</span>,</span>
@@ -529,21 +530,21 @@ dotted), in each region.</p>
 <span>               Response <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">effect</span>, Precursor <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">precursor1</span><span class="op">)</span></span>
 <span>  <span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkpin', 'etalkin', 'etalkout', 'etalktr', 'etalslp1', 'etalslp2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkpin', 'etalkin', 'etalkout', 'etalktr', 'etalslp1', 'etalslp2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkpin', 'etalkin', 'etalkout', 'etalktr', 'etalslp1', 'etalslp2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkpin', 'etalkin', 'etalkout', 'etalktr', 'etalslp1', 'etalslp2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkpin', 'etalkin', 'etalkout', 'etalktr', 'etalslp1', 'etalslp2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkpin', 'etalkin', 'etalkout', 'etalktr', 'etalslp1', 'etalslp2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkpin', 'etalkin', 'etalkout', 'etalktr', 'etalslp1', 'etalslp2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkpin', 'etalkin', 'etalkout', 'etalktr', 'etalslp1', 'etalslp2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkpin', 'etalkin', 'etalkout', 'etalktr', 'etalslp1', 'etalslp2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkpin', 'etalkin', 'etalkout', 'etalktr', 'etalslp1', 'etalslp2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkpin', 'etalkin', 'etalkout', 'etalktr', 'etalslp1', 'etalslp2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkpin', 'etalkin', 'etalkout', 'etalktr', 'etalslp1', 'etalslp2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkpin', 'etalkin', 'etalkout', 'etalktr', 'etalslp1', 'etalslp2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkpin', 'etalkin', 'etalkout', 'etalktr', 'etalslp1', 'etalslp2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkpin', 'etalkin', 'etalkout', 'etalktr', 'etalslp1', 'etalslp2'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkprod_precursor', 'etalkin', 'etalkout', 'etalktr', 'etalslope_kin', 'etalslope_ktr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkprod_precursor', 'etalkin', 'etalkout', 'etalktr', 'etalslope_kin', 'etalslope_ktr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkprod_precursor', 'etalkin', 'etalkout', 'etalktr', 'etalslope_kin', 'etalslope_ktr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkprod_precursor', 'etalkin', 'etalkout', 'etalktr', 'etalslope_kin', 'etalslope_ktr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkprod_precursor', 'etalkin', 'etalkout', 'etalktr', 'etalslope_kin', 'etalslope_ktr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkprod_precursor', 'etalkin', 'etalkout', 'etalktr', 'etalslope_kin', 'etalslope_ktr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkprod_precursor', 'etalkin', 'etalkout', 'etalktr', 'etalslope_kin', 'etalslope_ktr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkprod_precursor', 'etalkin', 'etalkout', 'etalktr', 'etalslope_kin', 'etalslope_ktr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkprod_precursor', 'etalkin', 'etalkout', 'etalktr', 'etalslope_kin', 'etalslope_ktr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkprod_precursor', 'etalkin', 'etalkout', 'etalktr', 'etalslope_kin', 'etalslope_ktr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkprod_precursor', 'etalkin', 'etalkout', 'etalktr', 'etalslope_kin', 'etalslope_ktr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkprod_precursor', 'etalkin', 'etalkout', 'etalktr', 'etalslope_kin', 'etalslope_ktr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkprod_precursor', 'etalkin', 'etalkout', 'etalktr', 'etalslope_kin', 'etalslope_ktr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkprod_precursor', 'etalkin', 'etalkout', 'etalktr', 'etalslope_kin', 'etalslope_ktr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkprod_precursor', 'etalkin', 'etalkout', 'etalktr', 'etalslope_kin', 'etalslope_ktr'</span></span>
 <span></span>
 <span><span class="va">fig3</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Response</span>, <span class="va">Precursor</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"State"</span>, values_to <span class="op">=</span> <span class="st">"value"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -635,12 +636,12 @@ on it as well.</p>
 <span>             Cmin <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">b</span><span class="op">$</span><span class="va">effect</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">a</span><span class="op">$</span><span class="va">effect</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>             AUC  <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu">auc_trap</span><span class="op">(</span><span class="va">b</span><span class="op">$</span><span class="va">time</span>, <span class="va">b</span><span class="op">$</span><span class="va">effect</span><span class="op">)</span> <span class="op">/</span> <span class="fu">auc_trap</span><span class="op">(</span><span class="va">a</span><span class="op">$</span><span class="va">time</span>, <span class="va">a</span><span class="op">$</span><span class="va">effect</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkpin', 'etalkin', 'etalkout', 'etalktr', 'etalslp1', 'etalslp2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkpin', 'etalkin', 'etalkout', 'etalktr', 'etalslp1', 'etalslp2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkpin', 'etalkin', 'etalkout', 'etalktr', 'etalslp1', 'etalslp2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkpin', 'etalkin', 'etalkout', 'etalktr', 'etalslp1', 'etalslp2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkpin', 'etalkin', 'etalkout', 'etalktr', 'etalslp1', 'etalslp2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkpin', 'etalkin', 'etalkout', 'etalktr', 'etalslp1', 'etalslp2'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkprod_precursor', 'etalkin', 'etalkout', 'etalktr', 'etalslope_kin', 'etalslope_ktr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkprod_precursor', 'etalkin', 'etalkout', 'etalktr', 'etalslope_kin', 'etalslope_ktr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkprod_precursor', 'etalkin', 'etalkout', 'etalktr', 'etalslope_kin', 'etalslope_ktr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkprod_precursor', 'etalkin', 'etalkout', 'etalktr', 'etalslope_kin', 'etalslope_ktr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkprod_precursor', 'etalkin', 'etalkout', 'etalktr', 'etalslope_kin', 'etalslope_ktr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkprod_precursor', 'etalkin', 'etalkout', 'etalktr', 'etalslope_kin', 'etalslope_ktr'</span></span>
 <span></span>
 <span><span class="co"># Exact to solver tolerance, not merely similar.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">invariance</span><span class="op">$</span><span class="va">Cmax</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span>,</span>
@@ -698,9 +699,9 @@ shows.</p>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">d</span>, <span class="st">"AMY"</span>, <span class="va">pk_times</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>treatment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"mg/kg"</span><span class="op">)</span>, time <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">time</span>, Cc <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkpin', 'etalkin', 'etalkout', 'etalktr', 'etalslp1', 'etalslp2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkpin', 'etalkin', 'etalkout', 'etalktr', 'etalslp1', 'etalslp2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkpin', 'etalkin', 'etalkout', 'etalktr', 'etalslp1', 'etalslp2'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkprod_precursor', 'etalkin', 'etalkout', 'etalktr', 'etalslope_kin', 'etalslope_ktr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkprod_precursor', 'etalkin', 'etalkout', 'etalktr', 'etalslope_kin', 'etalslope_ktr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkprod_precursor', 'etalkin', 'etalkout', 'etalktr', 'etalslope_kin', 'etalslope_ktr'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">pk_qd</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc</span>, colour <span class="op">=</span> <span class="va">treatment</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -738,9 +739,9 @@ describe the ongoing absorption, not elimination.</p>
 <span>                      returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span>, <span class="va">SOLVER</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>treatment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"mg/kg"</span><span class="op">)</span>, id <span class="op">=</span> <span class="fl">1L</span>, time <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">time</span>, Cc <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkpin', 'etalkin', 'etalkout', 'etalktr', 'etalslp1', 'etalslp2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkpin', 'etalkin', 'etalkout', 'etalktr', 'etalslp1', 'etalslp2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkpin', 'etalkin', 'etalkout', 'etalktr', 'etalslp1', 'etalslp2'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkprod_precursor', 'etalkin', 'etalkout', 'etalktr', 'etalslope_kin', 'etalslope_ktr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkprod_precursor', 'etalkin', 'etalkout', 'etalktr', 'etalslope_kin', 'etalslope_ktr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etald1', 'etalogitfdepot', 'etalvc', 'etalcl', 'etalkprod_precursor', 'etalkin', 'etalkout', 'etalktr', 'etalslope_kin', 'etalslope_ktr'</span></span>
 <span></span>
 <span><span class="va">sim_nca</span> <span class="op">&lt;-</span> <span class="va">pk_single</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>

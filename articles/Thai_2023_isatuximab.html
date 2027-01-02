@@ -303,13 +303,13 @@ S1 ‘Pharmacokinetic model for isatuximab’)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lp</code> (KL)</td>
+<code>lkgrow</code> (KL)</td>
 <td>0.00531 /day</td>
 <td>Table 3</td>
 </tr>
 <tr class="odd">
 <td>
-<code>cov_nonrefractory_len_p</code> (beta6, REF_Len = N)</td>
+<code>cov_nonrefractory_len_kgrow</code> (beta6, REF_Len = N)</td>
 <td>-0.514</td>
 <td>Table 3</td>
 </tr>
@@ -327,7 +327,7 @@ S1 ‘Pharmacokinetic model for isatuximab’)</td>
 </tr>
 <tr class="even">
 <td>
-<code>llambda</code> (R)</td>
+<code>lk_resistance_on</code> (R)</td>
 <td>0.0192 /day</td>
 <td>Table 3</td>
 </tr>
@@ -345,8 +345,8 @@ S1 ‘Pharmacokinetic model for isatuximab’)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>etalrbase</code>, <code>etalp</code>,
-<code>etalkkill_max</code>, <code>etallambda</code>,
+<code>etalrbase</code>, <code>etalkgrow</code>,
+<code>etalkkill_max</code>, <code>etalk_resistance_on</code>,
 <code>etalec50</code>
 </td>
 <td>omega 39.8, 94.7, 87, 113, 123%</td>
@@ -361,13 +361,13 @@ S1 ‘Pharmacokinetic model for isatuximab’)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>llambda_pfs</code> (Te)</td>
+<code>lhaz_time_pfs</code> (Te)</td>
 <td>272 days</td>
 <td>Table 3</td>
 </tr>
 <tr class="even">
 <td>
-<code>lgamma_pfs</code> (s)</td>
+<code>lhaz_shape_pfs</code> (s)</td>
 <td>1.56</td>
 <td>Table 3</td>
 </tr>
@@ -464,19 +464,19 @@ of prior lines) are at their references.</p>
 <span>  <span class="va">s</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etacl_time_max', 'etalcl_t50', 'etacl_time_hill', 'etalvc', 'etalq', 'etalvp', 'etalvmax', 'etalkm', 'etalrbase', 'etalp', 'etalkkill_max', 'etallambda', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etacl_time_max', 'etalcl_t50', 'etacl_time_hill', 'etalvc', 'etalq', 'etalvp', 'etalvmax', 'etalkm', 'etalrbase', 'etalkgrow', 'etalkkill_max', 'etalk_resistance_on', 'etalec50'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etacl_time_max', 'etalcl_t50', 'etacl_time_hill', 'etalvc', 'etalq', 'etalvp', 'etalvmax', 'etalkm', 'etalrbase', 'etalp', 'etalkkill_max', 'etallambda', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etacl_time_max', 'etalcl_t50', 'etacl_time_hill', 'etalvc', 'etalq', 'etalvp', 'etalvmax', 'etalkm', 'etalrbase', 'etalkgrow', 'etalkkill_max', 'etalk_resistance_on', 'etalec50'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etacl_time_max', 'etalcl_t50', 'etacl_time_hill', 'etalvc', 'etalq', 'etalvp', 'etalvmax', 'etalkm', 'etalrbase', 'etalp', 'etalkkill_max', 'etallambda', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etacl_time_max', 'etalcl_t50', 'etacl_time_hill', 'etalvc', 'etalq', 'etalvp', 'etalvmax', 'etalkm', 'etalrbase', 'etalkgrow', 'etalkkill_max', 'etalk_resistance_on', 'etalec50'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etacl_time_max', 'etalcl_t50', 'etacl_time_hill', 'etalvc', 'etalq', 'etalvp', 'etalvmax', 'etalkm', 'etalrbase', 'etalp', 'etalkkill_max', 'etallambda', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etacl_time_max', 'etalcl_t50', 'etacl_time_hill', 'etalvc', 'etalq', 'etalvp', 'etalvmax', 'etalkm', 'etalrbase', 'etalkgrow', 'etalkkill_max', 'etalk_resistance_on', 'etalec50'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etacl_time_max', 'etalcl_t50', 'etacl_time_hill', 'etalvc', 'etalq', 'etalvp', 'etalvmax', 'etalkm', 'etalrbase', 'etalp', 'etalkkill_max', 'etallambda', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etacl_time_max', 'etalcl_t50', 'etacl_time_hill', 'etalvc', 'etalq', 'etalvp', 'etalvmax', 'etalkm', 'etalrbase', 'etalkgrow', 'etalkkill_max', 'etalk_resistance_on', 'etalec50'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etacl_time_max', 'etalcl_t50', 'etacl_time_hill', 'etalvc', 'etalq', 'etalvp', 'etalvmax', 'etalkm', 'etalrbase', 'etalp', 'etalkkill_max', 'etallambda', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etacl_time_max', 'etalcl_t50', 'etacl_time_hill', 'etalvc', 'etalq', 'etalvp', 'etalvmax', 'etalkm', 'etalrbase', 'etalkgrow', 'etalkkill_max', 'etalk_resistance_on', 'etalec50'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etacl_time_max', 'etalcl_t50', 'etacl_time_hill', 'etalvc', 'etalq', 'etalvp', 'etalvmax', 'etalkm', 'etalrbase', 'etalp', 'etalkkill_max', 'etallambda', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etacl_time_max', 'etalcl_t50', 'etacl_time_hill', 'etalvc', 'etalq', 'etalvp', 'etalvmax', 'etalkm', 'etalrbase', 'etalkgrow', 'etalkkill_max', 'etalk_resistance_on', 'etalec50'</span></span>
 <span><span class="va">typ</span> <span class="op">&lt;-</span> <span class="va">typ</span> <span class="op">|&gt;</span> <span class="fu">distinct</span><span class="op">(</span><span class="va">scenario</span>, <span class="va">time</span>, .keep_all <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">typ</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span> <span class="op">/</span> <span class="fl">7</span>, <span class="va">mprotein</span>, colour <span class="op">=</span> <span class="va">scenario</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -846,9 +846,9 @@ dose.</p>
 <span>  <span class="va">s</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etacl_time_max', 'etalcl_t50', 'etacl_time_hill', 'etalvc', 'etalq', 'etalvp', 'etalvmax', 'etalkm', 'etalrbase', 'etalp', 'etalkkill_max', 'etallambda', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etacl_time_max', 'etalcl_t50', 'etacl_time_hill', 'etalvc', 'etalq', 'etalvp', 'etalvmax', 'etalkm', 'etalrbase', 'etalkgrow', 'etalkkill_max', 'etalk_resistance_on', 'etalec50'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etacl_time_max', 'etalcl_t50', 'etacl_time_hill', 'etalvc', 'etalq', 'etalvp', 'etalvmax', 'etalkm', 'etalrbase', 'etalp', 'etalkkill_max', 'etallambda', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etacl_time_max', 'etalcl_t50', 'etacl_time_hill', 'etalvc', 'etalq', 'etalvp', 'etalvmax', 'etalkm', 'etalrbase', 'etalkgrow', 'etalkkill_max', 'etalk_resistance_on', 'etalec50'</span></span>
 <span><span class="va">conc</span> <span class="op">&lt;-</span> <span class="va">nca_typ</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">distinct</span><span class="op">(</span><span class="va">treatment</span>, <span class="va">time</span>, .keep_all <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>

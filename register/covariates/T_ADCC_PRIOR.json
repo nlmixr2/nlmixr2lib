@@ -1,1 +1,0 @@
-{"names":["T_ADCC_PRIOR"],"notes":"Member of the `T_<event>` family; see `T_ADCC_START` for the units. Set it to 0 on every challenge to restart the resistance clock each time, or to the summed duration of earlier challenges to accumulate it.","models":[{"n":"Zhou_2024_cetuximab_invitro","v":"Zhou_2024_cetuximab"}]}

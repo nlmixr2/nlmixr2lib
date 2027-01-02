@@ -291,12 +291,12 @@ for ALX-148’</td>
 </tr>
 </tbody>
 </table>
-<p>The <code>cell</code> and <code>mU</code> units deserve a note. They
-are <strong>user-defined SimBiology units</strong> declared only in the
-authors’ driver script – <code>sbiounit('cell', 'molecule')</code> and
-<code>sbiounit('mU', 'mole/liter')</code>. Neither definition appears
-anywhere in the supplement, yet both are load-bearing: without them
-every cell-count rate law and every arginase term is dimensionally
+<p>The <code>unit_cell</code> and <code>mU</code> units deserve a note.
+They are <strong>user-defined SimBiology units</strong> declared only in
+the authors’ driver script – <code>sbiounit('cell', 'molecule')</code>
+and <code>sbiounit('mU', 'mole/liter')</code>. Neither definition
+appears anywhere in the supplement, yet both are load-bearing: without
+them every cell-count rate law and every arginase term is dimensionally
 inconsistent, and a translation made from Supplementary Tables S2-S6
 alone silently mis-scales them. The translation used here applies both
 definitions, and every one of the 238 rate laws was checked to reduce to
@@ -315,7 +315,7 @@ phase, so no state is copied by hand between solves.</p>
 <span><span class="va">MW_aCD47</span> <span class="op">&lt;-</span> <span class="fl">7.8e7</span>                <span class="co"># mg/mole, schedule_dosing.m:179</span></span>
 <span><span class="va">MW_aPDL1</span> <span class="op">&lt;-</span> <span class="fl">1.49e8</span>               <span class="co"># mg/mole, schedule_dosing.m:170</span></span>
 <span><span class="va">WT</span>       <span class="op">&lt;-</span> <span class="fl">80</span>                   <span class="co"># kg</span></span>
-<span><span class="va">GAM_C</span>    <span class="op">&lt;-</span> <span class="fl">0.58</span>                 <span class="co"># gamma_c_acd47, Table 1</span></span>
+<span><span class="va">GAM_C</span>    <span class="op">&lt;-</span> <span class="fl">0.58</span>                 <span class="co"># f_volume_available_c_acd47, Table 1</span></span>
 <span><span class="va">V_C</span>      <span class="op">&lt;-</span> <span class="fl">5</span>                    <span class="co"># L, Table 1</span></span>
 <span></span>
 <span><span class="co"># tumour volume at the 3.7 cm pre-treatment diameter of Table S2</span></span>
@@ -688,12 +688,13 @@ evorpacept, the second quantity the authors fitted.
 checkpoint and phagocytosis synapses, T-cell/APC/antigen-presentation,
 macrophage and MDSC modules, and tumour growth. Nothing reported in
 Supplementary Tables S2-S6 was dropped.</p></li>
-<li><p><strong>User-defined units.</strong> <code>cell</code> is defined
-as <code>molecule</code> and <code>mU</code> as <code>mole/liter</code>
-in the authors’ driver script, not in the supplement. Both are applied
-here. Every parameter is stored in a single base system (day, litre,
-square decimetre, nanomole) and each <code>ini()</code> entry carries
-its original Table S2 value and unit in a trailing comment.</p></li>
+<li><p><strong>User-defined units.</strong> <code>unit_cell</code> is
+defined as <code>molecule</code> and <code>mU</code> as
+<code>mole/liter</code> in the authors’ driver script, not in the
+supplement. Both are applied here. Every parameter is stored in a single
+base system (day, litre, square decimetre, nanomole) and each
+<code>ini()</code> entry carries its original Table S2 value and unit in
+a trailing comment.</p></li>
 <li><p><strong>Equation 1, 9 and 10 as printed omit a <code>V_T</code>
 factor.</strong> The paper writes the lymphatic-drainage terms as
 <code>Q_LD * [aCD47]/gamma</code>, but <code>Q_LD</code> is a rate

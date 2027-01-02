@@ -703,13 +703,15 @@ subjects per dose arm (well within the 200/arm guideline).</p>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">med</span>, colour <span class="op">=</span> <span class="va">dose_lbl</span>, fill <span class="op">=</span> <span class="va">dose_lbl</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">lo</span>, ymax <span class="op">=</span> <span class="va">hi</span><span class="op">)</span>, alpha <span class="op">=</span> <span class="fl">0.2</span>, colour <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">lo</span>, ymax <span class="op">=</span> <span class="va">hi</span><span class="op">)</span>, intercept_log_qpcr_flow <span class="op">=</span> <span class="fl">0.2</span>, colour <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span></span>
 <span>    x <span class="op">=</span> <span class="st">"Time (day)"</span>, y <span class="op">=</span> <span class="st">"CAR-T cells (cells/uL)"</span>, colour <span class="op">=</span> <span class="st">"Dose"</span>, fill <span class="op">=</span> <span class="st">"Dose"</span>,</span>
 <span>    title <span class="op">=</span> <span class="st">"Figure 6a - population simulation, low vs high dose"</span>,</span>
 <span>    caption <span class="op">=</span> <span class="st">"Replicates Figure 6a of Su 2025 (median and 95% interval)."</span></span>
-<span>  <span class="op">)</span></span></code></pre></div>
+<span>  <span class="op">)</span></span>
+<span><span class="co">#&gt; Warning in geom_ribbon(aes(ymin = lo, ymax = hi), intercept_log_qpcr_flow =</span></span>
+<span><span class="co">#&gt; 0.2, : Ignoring unknown parameters: `intercept_log_qpcr_flow`</span></span></code></pre></div>
 <p><img src="Su_2025_dual_targeted_cart_files/figure-html/figure-6a-1.png" class="r-plt" alt="" width="672"></p>
 </div>
 <div class="section level2">

@@ -355,9 +355,10 @@ table below collects the source locations in one place for review.</p>
 <p>Helper to build an event table. The IV doses use a 5-min
 constant-rate infusion matching the source paper’s experimental design;
 the oral BD dose enters the <code>depot</code> compartment and is split
-between systemic BD and systemic ALD via <code>fr_bd</code>. Doses are
-in mmol (the model’s molar units); for a 300 g rat at 6.34 mmol/kg the
-dose is 6.34 * 0.3 = 1.902 mmol per rat.</p>
+between systemic BD and systemic ALD via
+<code>f_absorbed_as_butanediol</code>. Doses are in mmol (the model’s
+molar units); for a 300 g rat at 6.34 mmol/kg the dose is 6.34 * 0.3 =
+1.902 mmol per rat.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">RAT_WT_KG</span> <span class="op">&lt;-</span> <span class="fl">0.30</span></span>
 <span><span class="va">INF_MIN</span>   <span class="op">&lt;-</span> <span class="fl">5</span></span>
@@ -435,9 +436,9 @@ from the packaged model.</p>
 <span><span class="va">ev_bd_high</span> <span class="op">&lt;-</span> <span class="fu">make_events</span><span class="op">(</span>dose_bd_mmolkg <span class="op">=</span> <span class="fl">6.34</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim_bd_low</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">ev_bd_low</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax', 'etalvc', 'etalkm_ghb', 'etalvc_ghb', 'etalvmax_etoh', 'etalkm_etoh', 'etalvc_etoh', 'etalki_bd_ald', 'etalki_bd_ghb', 'etalki_bd_etoh', 'etalki_ghb_bd', 'etaltlag'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax', 'etalvc', 'etalkm_ghb', 'etalvc_ghb', 'etalvmax_etoh', 'etalkm_etoh', 'etalvc_etoh', 'etalki_butanediol_ald', 'etalki_butanediol_ghb', 'etalki_butanediol_etoh', 'etalki_ghb_butanediol', 'etaltlag'</span></span>
 <span><span class="va">sim_bd_high</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">ev_bd_high</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax', 'etalvc', 'etalkm_ghb', 'etalvc_ghb', 'etalvmax_etoh', 'etalkm_etoh', 'etalvc_etoh', 'etalki_bd_ald', 'etalki_bd_ghb', 'etalki_bd_etoh', 'etalki_ghb_bd', 'etaltlag'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax', 'etalvc', 'etalkm_ghb', 'etalvc_ghb', 'etalvmax_etoh', 'etalkm_etoh', 'etalvc_etoh', 'etalki_butanediol_ald', 'etalki_butanediol_ghb', 'etalki_butanediol_etoh', 'etalki_ghb_butanediol', 'etaltlag'</span></span>
 <span></span>
 <span><span class="va">bd_iv_long</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="va">sim_bd_low</span>  <span class="op">%&gt;%</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>dose <span class="op">=</span> <span class="st">"1.58 mmol/kg"</span><span class="op">)</span>,</span>
@@ -473,8 +474,8 @@ from the packaged model.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">ev_etoh_high</span><span class="op">)</span><span class="op">)</span> <span class="op">%&gt;%</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>dose <span class="op">=</span> <span class="st">"12.7 mmol/kg"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax', 'etalvc', 'etalkm_ghb', 'etalvc_ghb', 'etalvmax_etoh', 'etalkm_etoh', 'etalvc_etoh', 'etalki_bd_ald', 'etalki_bd_ghb', 'etalki_bd_etoh', 'etalki_ghb_bd', 'etaltlag'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax', 'etalvc', 'etalkm_ghb', 'etalvc_ghb', 'etalvmax_etoh', 'etalkm_etoh', 'etalvc_etoh', 'etalki_bd_ald', 'etalki_bd_ghb', 'etalki_bd_etoh', 'etalki_ghb_bd', 'etaltlag'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax', 'etalvc', 'etalkm_ghb', 'etalvc_ghb', 'etalvmax_etoh', 'etalkm_etoh', 'etalvc_etoh', 'etalki_butanediol_ald', 'etalki_butanediol_ghb', 'etalki_butanediol_etoh', 'etalki_ghb_butanediol', 'etaltlag'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax', 'etalvc', 'etalkm_ghb', 'etalvc_ghb', 'etalvmax_etoh', 'etalkm_etoh', 'etalvc_etoh', 'etalki_butanediol_ald', 'etalki_butanediol_ghb', 'etalki_butanediol_etoh', 'etalki_ghb_butanediol', 'etaltlag'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_etoh</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">Cc_etoh</span>, <span class="fl">1e-3</span><span class="op">)</span>, colour <span class="op">=</span> <span class="va">dose</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
@@ -512,9 +513,9 @@ exposure.</p>
 <span>    <span class="va">analyte</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cc_etoh"</span>, <span class="st">"Cc"</span>, <span class="st">"Cc_ghb"</span><span class="op">)</span>,</span>
 <span>    labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ETOH"</span>, <span class="st">"BD"</span>, <span class="st">"GHB (metabolite)"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax', 'etalvc', 'etalkm_ghb', 'etalvc_ghb', 'etalvmax_etoh', 'etalkm_etoh', 'etalvc_etoh', 'etalki_bd_ald', 'etalki_bd_ghb', 'etalki_bd_etoh', 'etalki_ghb_bd', 'etaltlag'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax', 'etalvc', 'etalkm_ghb', 'etalvc_ghb', 'etalvmax_etoh', 'etalkm_etoh', 'etalvc_etoh', 'etalki_bd_ald', 'etalki_bd_ghb', 'etalki_bd_etoh', 'etalki_ghb_bd', 'etaltlag'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax', 'etalvc', 'etalkm_ghb', 'etalvc_ghb', 'etalvmax_etoh', 'etalkm_etoh', 'etalvc_etoh', 'etalki_bd_ald', 'etalki_bd_ghb', 'etalki_bd_etoh', 'etalki_ghb_bd', 'etaltlag'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax', 'etalvc', 'etalkm_ghb', 'etalvc_ghb', 'etalvmax_etoh', 'etalkm_etoh', 'etalvc_etoh', 'etalki_butanediol_ald', 'etalki_butanediol_ghb', 'etalki_butanediol_etoh', 'etalki_ghb_butanediol', 'etaltlag'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax', 'etalvc', 'etalkm_ghb', 'etalvc_ghb', 'etalvmax_etoh', 'etalkm_etoh', 'etalvc_etoh', 'etalki_butanediol_ald', 'etalki_butanediol_ghb', 'etalki_butanediol_etoh', 'etalki_ghb_butanediol', 'etaltlag'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax', 'etalvc', 'etalkm_ghb', 'etalvc_ghb', 'etalvmax_etoh', 'etalkm_etoh', 'etalvc_etoh', 'etalki_butanediol_ald', 'etalki_butanediol_ghb', 'etalki_butanediol_etoh', 'etalki_ghb_butanediol', 'etaltlag'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_co</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">conc</span>, <span class="fl">1e-3</span><span class="op">)</span>, colour <span class="op">=</span> <span class="va">analyte</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
@@ -534,8 +535,9 @@ concentrations after oral BD dosing at 1.58 mmol/kg (panel a) and 6.34
 mmol/kg (panel b). The model defaults to the low-dose
 <code>fr_bd = 0.30</code> (i.e. 30% of the absorbed dose enters systemic
 circulation as BD, 70% as ALD). For the high-dose profile we override
-the loaded model’s <code>fr_bd</code> via the <code>logitfr_bd</code>
-parameter so that <code>fr_bd = 0.55</code>.</p>
+the loaded model’s <code>f_absorbed_as_butanediol</code> via the
+<code>logitf_absorbed_as_butanediol</code> parameter so that
+<code>fr_bd = 0.55</code>.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ev_po_low_default</span>  <span class="op">&lt;-</span> <span class="fu">make_events</span><span class="op">(</span>dose_bd_mmolkg <span class="op">=</span> <span class="fl">1.58</span>, route_bd <span class="op">=</span> <span class="st">"po"</span>, tmax <span class="op">=</span> <span class="fl">240</span><span class="op">)</span></span>
 <span><span class="va">ev_po_high_default</span> <span class="op">&lt;-</span> <span class="fu">make_events</span><span class="op">(</span>dose_bd_mmolkg <span class="op">=</span> <span class="fl">6.34</span>, route_bd <span class="op">=</span> <span class="st">"po"</span>, tmax <span class="op">=</span> <span class="fl">240</span><span class="op">)</span></span>
@@ -544,10 +546,10 @@ parameter so that <code>fr_bd = 0.55</code>.</p>
 <span><span class="va">qlogis55</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">qlogis</a></span><span class="op">(</span><span class="fl">0.55</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim_po_low</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">ev_po_low_default</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax', 'etalvc', 'etalkm_ghb', 'etalvc_ghb', 'etalvmax_etoh', 'etalkm_etoh', 'etalvc_etoh', 'etalki_bd_ald', 'etalki_bd_ghb', 'etalki_bd_etoh', 'etalki_ghb_bd', 'etaltlag'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax', 'etalvc', 'etalkm_ghb', 'etalvc_ghb', 'etalvmax_etoh', 'etalkm_etoh', 'etalvc_etoh', 'etalki_butanediol_ald', 'etalki_butanediol_ghb', 'etalki_butanediol_etoh', 'etalki_ghb_butanediol', 'etaltlag'</span></span>
 <span><span class="va">sim_po_high</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">ev_po_high_default</span>,</span>
-<span>                                     params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>logitfr_bd <span class="op">=</span> <span class="va">qlogis55</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax', 'etalvc', 'etalkm_ghb', 'etalvc_ghb', 'etalvmax_etoh', 'etalkm_etoh', 'etalvc_etoh', 'etalki_bd_ald', 'etalki_bd_ghb', 'etalki_bd_etoh', 'etalki_ghb_bd', 'etaltlag'</span></span>
+<span>                                     params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>logitf_absorbed_as_butanediol <span class="op">=</span> <span class="va">qlogis55</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax', 'etalvc', 'etalkm_ghb', 'etalvc_ghb', 'etalvmax_etoh', 'etalkm_etoh', 'etalvc_etoh', 'etalki_butanediol_ald', 'etalki_butanediol_ghb', 'etalki_butanediol_etoh', 'etalki_ghb_butanediol', 'etaltlag'</span></span>
 <span></span>
 <span><span class="va">po_long</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="va">sim_po_low</span>  <span class="op">%&gt;%</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>dose <span class="op">=</span> <span class="st">"1.58 mmol/kg (fr_bd = 0.30)"</span><span class="op">)</span>,</span>

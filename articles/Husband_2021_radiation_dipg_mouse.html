@@ -304,13 +304,14 @@ BLI/843900)</td>
 </tr>
 <tr class="even">
 <td>
-<code>ltau</code> (tau)</td>
+<code>lmtt_effect</code> (tau)</td>
 <td>3.29 day</td>
 <td>Table 1</td>
 </tr>
 <tr class="odd">
 <td>
-<code>cov_tum_bioluminescence_high_tau</code> (beta high base)</td>
+<code>cov_tum_bioluminescence_high_mtt_effect</code> (beta high
+base)</td>
 <td>-0.46</td>
 <td>Table 1</td>
 </tr>
@@ -328,25 +329,25 @@ BLI/843900)</td>
 </tr>
 <tr class="even">
 <td>
-<code>llam_haz</code> (Te)</td>
+<code>lhaz_rate</code> (Te)</td>
 <td>1320 day</td>
 <td>Table 1</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lalfa_haz</code> (p)</td>
+<code>lhaz_shape</code> (p)</td>
 <td>5.3</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
 <td>
-<code>cov_sjdipgx7_lam_haz</code> (beta line7 on Te)</td>
+<code>cov_sjdipgx7_haz_rate</code> (beta line7 on Te)</td>
 <td>0.323</td>
 <td>Table 1</td>
 </tr>
 <tr class="odd">
 <td>
-<code>cov_on_treatment_lam_haz</code> (beta treat on Te)</td>
+<code>cov_on_treatment_haz_rate</code> (beta treat on Te)</td>
 <td>0.663</td>
 <td>Table 1</td>
 </tr>
@@ -451,7 +452,7 @@ baseline BLI, a 2 Gy fraction removes about half the tumour.</p>
 <code class="sourceCode R"><span><span class="va">one_fraction</span> <span class="op">&lt;-</span> <span class="fu">make_animal</span><span class="op">(</span><span class="fl">1</span>, line7 <span class="op">=</span> <span class="fl">1</span>, gy_per_fraction <span class="op">=</span> <span class="fl">2</span>, n_fractions <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>                            baseline <span class="op">=</span> <span class="fl">843900</span>, t_end <span class="op">=</span> <span class="fl">60</span>, dt <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span></span>
 <span><span class="va">s1</span> <span class="op">&lt;-</span> <span class="fu">solve_typ</span><span class="op">(</span><span class="va">one_fraction</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etaltsmax', 'etalkkill', 'etaltau', 'etallam_haz'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etaltsmax', 'etalkkill', 'etalmtt_effect', 'etalhaz_rate'</span></span>
 <span><span class="va">s1</span> <span class="op">&lt;-</span> <span class="va">s1</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/duplicated.html" class="external-link">duplicated</a></span><span class="op">(</span><span class="va">s1</span><span class="op">$</span><span class="va">time</span><span class="op">)</span>, <span class="op">]</span></span>
 <span><span class="va">log_kill</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">s1</span><span class="op">$</span><span class="va">time</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">s1</span><span class="op">$</span><span class="va">effect3</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">s1</span><span class="op">$</span><span class="va">effect3</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">check_fraction</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -500,7 +501,7 @@ days for SJDIPGx37. The paper reports mean individual doubling times of
 <span>  <span class="fu">make_animal</span><span class="op">(</span><span class="fl">2</span>, line7 <span class="op">=</span> <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, t_end <span class="op">=</span> <span class="fl">60</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">sc</span> <span class="op">&lt;-</span> <span class="fu">solve_typ</span><span class="op">(</span><span class="va">ctrl</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etaltsmax', 'etalkkill', 'etaltau', 'etallam_haz'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etaltsmax', 'etalkkill', 'etalmtt_effect', 'etalhaz_rate'</span></span>
 <span><span class="va">kg_line</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.388</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.639</span><span class="op">)</span>, <span class="fl">0.388</span><span class="op">)</span></span>
 <span><span class="va">sc</span><span class="op">$</span><span class="va">kgrow</span> <span class="op">&lt;-</span> <span class="va">kg_line</span><span class="op">[</span><span class="va">sc</span><span class="op">$</span><span class="va">id</span><span class="op">]</span></span>
 <span><span class="va">sc</span><span class="op">$</span><span class="va">closed</span> <span class="op">&lt;-</span> <span class="fl">1.44e9</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1.44e9</span> <span class="op">/</span> <span class="fl">2.7e5</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">sc</span><span class="op">$</span><span class="va">kgrow</span> <span class="op">*</span> <span class="va">sc</span><span class="op">$</span><span class="va">time</span><span class="op">)</span><span class="op">)</span></span>
@@ -565,7 +566,7 @@ the “close to complete inhibition” the paper describes for the curative
 <span>  <span class="fu">make_animal</span><span class="op">(</span><span class="va">i</span>, <span class="va">grid_b</span><span class="op">$</span><span class="va">line7</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="va">r</span><span class="op">$</span><span class="va">gy</span>, <span class="va">r</span><span class="op">$</span><span class="va">n</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">sim_b</span> <span class="op">&lt;-</span> <span class="fu">solve_typ</span><span class="op">(</span><span class="va">ev_b</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etaltsmax', 'etalkkill', 'etaltau', 'etallam_haz'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etaltsmax', 'etalkkill', 'etalmtt_effect', 'etalhaz_rate'</span></span>
 <span><span class="va">sim_b</span><span class="op">$</span><span class="va">line</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">grid_b</span><span class="op">$</span><span class="va">line7</span><span class="op">[</span><span class="va">sim_b</span><span class="op">$</span><span class="va">id</span><span class="op">]</span> <span class="op">==</span> <span class="fl">1</span>, <span class="st">"Line 7"</span>, <span class="st">"Line 37"</span><span class="op">)</span></span>
 <span><span class="va">sim_b</span><span class="op">$</span><span class="va">regimen</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">regimens</span><span class="op">$</span><span class="va">regimen</span><span class="op">[</span><span class="va">grid_b</span><span class="op">$</span><span class="va">k</span><span class="op">[</span><span class="va">sim_b</span><span class="op">$</span><span class="va">id</span><span class="op">]</span><span class="op">]</span>, levels <span class="op">=</span> <span class="va">regimens</span><span class="op">$</span><span class="va">regimen</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
@@ -709,7 +710,7 @@ and 10^0.4 p/s, against 1.5 and 0.3 (log10 p/s) here.</p>
 <span>  <span class="fu">make_animal</span><span class="op">(</span><span class="va">i</span>, <span class="va">grid_c</span><span class="op">$</span><span class="va">line7</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="fl">2</span>, <span class="fl">10</span>, baseline <span class="op">=</span> <span class="va">grid_c</span><span class="op">$</span><span class="va">b</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, t_end <span class="op">=</span> <span class="fl">110</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">sim_c</span> <span class="op">&lt;-</span> <span class="fu">solve_typ</span><span class="op">(</span><span class="va">ev_c</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etaltsmax', 'etalkkill', 'etaltau', 'etallam_haz'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etaltsmax', 'etalkkill', 'etalmtt_effect', 'etalhaz_rate'</span></span>
 <span><span class="va">sim_c</span><span class="op">$</span><span class="va">line</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">grid_c</span><span class="op">$</span><span class="va">line7</span><span class="op">[</span><span class="va">sim_c</span><span class="op">$</span><span class="va">id</span><span class="op">]</span> <span class="op">==</span> <span class="fl">1</span>, <span class="st">"Line 7"</span>, <span class="st">"Line 37"</span><span class="op">)</span></span>
 <span><span class="va">sim_c</span><span class="op">$</span><span class="va">baseline</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">grid_c</span><span class="op">$</span><span class="va">b</span><span class="op">[</span><span class="va">sim_c</span><span class="op">$</span><span class="va">id</span><span class="op">]</span>, scientific <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>                         levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">baselines</span>, scientific <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>

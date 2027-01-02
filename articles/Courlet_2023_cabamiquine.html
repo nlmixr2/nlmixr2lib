@@ -278,7 +278,7 @@ each <code>ini()</code> entry. Collected here for review.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lkbm</code> (k2g)</td>
+<code>lk_central_gallbladder</code> (k2g)</td>
 <td>0.0039 /h, fixed</td>
 <td>Suppl. Material 1, “Central to depot transfer rate constant (k2g
 /h)”</td>
@@ -292,7 +292,7 @@ each <code>ini()</code> entry. Collected here for review.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lmtime</code> (MTIME)</td>
+<code>lt_ehc</code> (MTIME)</td>
 <td>25.05 h</td>
 <td>Suppl. Material 1, “Depot emptying time (h)” (RSE 13.0%)</td>
 </tr>
@@ -344,7 +344,7 @@ coefficient of variation (%)”</td>
 <tbody>
 <tr class="odd">
 <td>
-<code>lp0</code> (P0)</td>
+<code>lrbase_parasite_blood</code> (P0)</td>
 <td>0.03 parasites/mL, fixed</td>
 <td>Table 1, “Baseline parasitemia”, footnote a</td>
 </tr>
@@ -395,32 +395,32 @@ h^-1”</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lkt</code> (kt)</td>
+<code>lkdelay</code> (kt)</td>
 <td>0.030 /h, fixed</td>
 <td>Table 1, footnote a; Results “typical half-life of 23.1 h before
 maximal killing”</td>
 </tr>
 <tr class="even">
 <td>
-<code>lklb</code> (klb)</td>
+<code>lk_liver_blood</code> (klb)</td>
 <td>6 /h, fixed</td>
 <td>Table 1, footnote b</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lt50</code> (T50)</td>
+<code>lt50_release_liver</code> (T50)</td>
 <td>144 h, fixed</td>
 <td>Table 1, footnote b; Fig. 2 “with T50 fixed to 6 days”</td>
 </tr>
 <tr class="even">
 <td>
-<code>lsigma_lb</code> (sigma_lb)</td>
+<code>lscale_release_liver</code> (sigma_lb)</td>
 <td>0.1 h, fixed</td>
 <td>Table 1, footnote b</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lfinc</code> (Finc)</td>
+<code>lf_invasion_sporozoite</code> (Finc)</td>
 <td>0.0012, fixed</td>
 <td>Table 1, footnote b</td>
 </tr>
@@ -456,7 +456,7 @@ maximal killing”</td>
 </tr>
 <tr class="even">
 <td>Liver-to-blood transfer</td>
-<td><code>Tr_lb(t) = 1 / (1 + exp(-(t - T50) / sigma_lb))</code></td>
+<td><code>Tr_lb(t) = 1 / (1 + exp(-(t - T50) / scale_release_liver))</code></td>
 <td>Figure 2, right panel</td>
 </tr>
 <tr class="odd">

@@ -308,7 +308,7 @@ table below collects the complete parameter and equation provenance.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>lkde</code>
+<code>lkdeg_medium_vector</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mtext mathvariant="normal">de</mtext></msub><annotation encoding="application/x-tex">k_{\text{de}}</annotation></semantics></math>)</td>
 <td><code>log(0.112)</code></td>
 <td>1/h</td>
@@ -317,7 +317,7 @@ table below collects the complete parameter and equation provenance.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lkb</code>
+<code>lk_binding_vector</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mtext mathvariant="normal">b</mtext></msub><annotation encoding="application/x-tex">K_{\text{b}}</annotation></semantics></math>)</td>
 <td><code>log(3.38e-8)</code></td>
 <td>cm^3/(cell*h)</td>
@@ -326,7 +326,7 @@ table below collects the complete parameter and equation provenance.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lkdi</code>
+<code>lkdeg_intracellular_vector</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mtext mathvariant="normal">di</mtext></msub><annotation encoding="application/x-tex">k_{\text{di}}</annotation></semantics></math>)</td>
 <td><code>log(0.0012)</code></td>
 <td>1/h</td>
@@ -335,7 +335,7 @@ table below collects the complete parameter and equation provenance.</p>
 </tr>
 <tr class="even">
 <td>
-<code>ltau_traff</code>
+<code>ltlag_traff</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>)</td>
 <td><code>log(11.2)</code></td>
 <td>h</td>
@@ -343,7 +343,7 @@ table below collects the complete parameter and equation provenance.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lkn</code>
+<code>lk_nuclear_import</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mtext mathvariant="normal">n</mtext></msub><annotation encoding="application/x-tex">k_{\text{n}}</annotation></semantics></math>,
 fixed)</td>
 <td><code>fixed(log(0.067))</code></td>
@@ -356,7 +356,7 @@ with
 </tr>
 <tr class="even">
 <td>
-<code>lmu</code>
+<code>lkgrow</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>,
 fixed)</td>
 <td><code>fixed(log(0.033))</code></td>
@@ -687,9 +687,9 @@ replication of Figures 2-8.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">72</span>, by <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>,</span>
 <span>  overrides <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>vm_init <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">mu_val</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ui</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lmu"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">mu_val</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ui</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkgrow"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">cf_exact</span> <span class="op">&lt;-</span> <span class="va">ui</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"cf_init"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mu_val</span> <span class="op">*</span> <span class="va">sim_zero</span><span class="op">$</span><span class="va">time</span><span class="op">)</span></span>
-<span><span class="va">rel_err_zero</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_zero</span><span class="op">$</span><span class="va">cells_free</span> <span class="op">/</span> <span class="va">cf_exact</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">rel_err_zero</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_zero</span><span class="op">$</span><span class="va">cells_uninfected</span> <span class="op">/</span> <span class="va">cf_exact</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="va">rel_err_zero</span> <span class="op">&lt;</span> <span class="fl">1e-7</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_zero</span><span class="op">$</span><span class="va">cells_carrying</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-12</span>,</span>
@@ -715,7 +715,7 @@ replication of Figures 2-8.</p>
 <span><span class="va">rel_err_ct</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_spin17</span><span class="op">$</span><span class="va">c_total</span> <span class="op">/</span> <span class="va">ct_exact_spin</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="va">rel_err_ct</span> <span class="op">&lt;</span> <span class="fl">1e-7</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">sim_spin17</span><span class="op">$</span><span class="va">cells_free</span><span class="op">)</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-6</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">sim_spin17</span><span class="op">$</span><span class="va">cells_uninfected</span><span class="op">)</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-6</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">sim_spin17</span><span class="op">$</span><span class="va">cells_carrying</span><span class="op">)</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-6</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">sim_spin17</span><span class="op">$</span><span class="va">cells_integrated</span><span class="op">)</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-6</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">sim_spin17</span><span class="op">$</span><span class="va">vec_cyto</span><span class="op">)</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-6</span></span>
@@ -737,9 +737,9 @@ replication of Figures 2-8.</p>
 <span><span class="va">sim_cons</span> <span class="op">&lt;-</span> <span class="fu">solve_protocol</span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">24</span>, by <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
 <span>  overrides <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>    lkde <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span>,</span>
-<span>    lkdi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span>,</span>
-<span>    lmu <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span>,</span>
+<span>    lkdeg_medium_vector <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span>,</span>
+<span>    lkdeg_intracellular_vector <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span>,</span>
+<span>    lkgrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span>,</span>
 <span>    use_ctmax <span class="op">=</span> <span class="fl">0</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
@@ -839,9 +839,9 @@ transferred to serum-containing medium at 0-26 h, comparing the fitted
 \approx 578\text{ h}</annotation></semantics></math>) against
 hypothetical half-lives of 20.8 h and 6.2 h.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">kde_val</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ui</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkde"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">kb_val</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ui</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkb"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">kdi_val</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ui</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkdi"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">kde_val</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ui</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkdeg_medium_vector"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">kb_val</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ui</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lk_binding_vector"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">kdi_val</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ui</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkdeg_intracellular_vector"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Figure 2 (Eq. 22)</span></span>
 <span><span class="va">t2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">14</span>, by <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span></span>
@@ -932,7 +932,7 @@ elapses, then rise monotonically to their asymptotic plateau.</p>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_fig4</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">rel_transduced</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.9</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_vline</span><span class="op">(</span>xintercept <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ui</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"ltau_traff"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, colour <span class="op">=</span> <span class="st">"grey40"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_vline</span><span class="op">(</span>xintercept <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ui</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"ltlag_traff"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, colour <span class="op">=</span> <span class="st">"grey40"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">coord_cartesian</span><span class="op">(</span>xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">100</span><span class="op">)</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1.05</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span></span>
 <span>    x <span class="op">=</span> <span class="st">"Time (h)"</span>,</span>
@@ -1295,20 +1295,20 @@ and labile
 al. 1997) cytoplasmic intermediates.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">param_map</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  kde <span class="op">=</span> <span class="st">"lkde"</span>,</span>
-<span>  Kb <span class="op">=</span> <span class="st">"lkb"</span>,</span>
-<span>  kdi <span class="op">=</span> <span class="st">"lkdi"</span>,</span>
-<span>  tau <span class="op">=</span> <span class="st">"ltau_traff"</span>,</span>
-<span>  kn <span class="op">=</span> <span class="st">"lkn"</span></span>
+<span>  kdeg_medium_vector <span class="op">=</span> <span class="st">"lkdeg_medium_vector"</span>,</span>
+<span>  Kb <span class="op">=</span> <span class="st">"lk_binding_vector"</span>,</span>
+<span>  kdeg_intracellular_vector <span class="op">=</span> <span class="st">"lkdeg_intracellular_vector"</span>,</span>
+<span>  tau <span class="op">=</span> <span class="st">"ltlag_traff"</span>,</span>
+<span>  k_nuclear_import <span class="op">=</span> <span class="st">"lk_nuclear_import"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sens_df</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.0012</span>, <span class="fl">0.107</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">kdi_case</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">base_s</span> <span class="op">&lt;-</span> <span class="fu">solve_protocol</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">24</span>, <span class="fl">96</span><span class="op">)</span>, overrides <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>lkdi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">kdi_case</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">base_s</span> <span class="op">&lt;-</span> <span class="fu">solve_protocol</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">24</span>, <span class="fl">96</span><span class="op">)</span>, overrides <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>lkdeg_intracellular_vector <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">kdi_case</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">base_gt</span> <span class="op">&lt;-</span> <span class="va">base_s</span><span class="op">$</span><span class="va">pct_gene_transfer</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">base_s</span><span class="op">)</span><span class="op">]</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">param_map</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">lbl</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">pnm</span> <span class="op">&lt;-</span> <span class="va">param_map</span><span class="op">[[</span><span class="va">lbl</span><span class="op">]</span><span class="op">]</span></span>
-<span>    <span class="va">p_base</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">pnm</span> <span class="op">==</span> <span class="st">"lkdi"</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">kdi_case</span><span class="op">)</span> <span class="kw">else</span> <span class="va">ui</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="va">pnm</span><span class="op">]</span><span class="op">]</span></span>
-<span>    <span class="va">ov</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>lkdi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">kdi_case</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="va">p_base</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">pnm</span> <span class="op">==</span> <span class="st">"lkdeg_intracellular_vector"</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">kdi_case</span><span class="op">)</span> <span class="kw">else</span> <span class="va">ui</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="va">pnm</span><span class="op">]</span><span class="op">]</span></span>
+<span>    <span class="va">ov</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>lkdeg_intracellular_vector <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">kdi_case</span><span class="op">)</span><span class="op">)</span></span>
 <span>    <span class="va">ov</span><span class="op">[[</span><span class="va">pnm</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">p_base</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.10</span><span class="op">)</span></span>
 <span>    <span class="va">s1</span> <span class="op">&lt;-</span> <span class="fu">solve_protocol</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">24</span>, <span class="fl">96</span><span class="op">)</span>, overrides <span class="op">=</span> <span class="va">ov</span><span class="op">)</span></span>
 <span>    <span class="va">gt1</span> <span class="op">&lt;-</span> <span class="va">s1</span><span class="op">$</span><span class="va">pct_gene_transfer</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">s1</span><span class="op">)</span><span class="op">]</span></span>
@@ -1323,16 +1323,16 @@ al. 1997) cytoplasmic intermediates.</p>
 <span><span class="co"># Verify every sensitivity bar matches Figure 8 (p. 206) in sign and magnitude</span></span>
 <span><span class="va">fig8_ref</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">kdi_case</span>,                  <span class="op">~</span><span class="va">parameter</span>, <span class="op">~</span><span class="va">published_sens</span>,</span>
-<span>  <span class="st">"Stable (kdi = 0.0012 /h)"</span>, <span class="st">"kde"</span>,      <span class="op">-</span><span class="fl">0.58</span>,</span>
+<span>  <span class="st">"Stable (kdi = 0.0012 /h)"</span>, <span class="st">"kdeg_medium_vector"</span>,      <span class="op">-</span><span class="fl">0.58</span>,</span>
 <span>  <span class="st">"Stable (kdi = 0.0012 /h)"</span>, <span class="st">"Kb"</span>,        <span class="fl">0.23</span>,</span>
-<span>  <span class="st">"Stable (kdi = 0.0012 /h)"</span>, <span class="st">"kdi"</span>,      <span class="op">-</span><span class="fl">0.02</span>,</span>
+<span>  <span class="st">"Stable (kdi = 0.0012 /h)"</span>, <span class="st">"kdeg_intracellular_vector"</span>,      <span class="op">-</span><span class="fl">0.02</span>,</span>
 <span>  <span class="st">"Stable (kdi = 0.0012 /h)"</span>, <span class="st">"tau"</span>,      <span class="op">-</span><span class="fl">0.35</span>,</span>
-<span>  <span class="st">"Stable (kdi = 0.0012 /h)"</span>, <span class="st">"kn"</span>,        <span class="fl">0.34</span>,</span>
-<span>  <span class="st">"Labile (kdi = 0.107 /h)"</span>,  <span class="st">"kde"</span>,      <span class="op">-</span><span class="fl">0.84</span>,</span>
+<span>  <span class="st">"Stable (kdi = 0.0012 /h)"</span>, <span class="st">"k_nuclear_import"</span>,        <span class="fl">0.34</span>,</span>
+<span>  <span class="st">"Labile (kdi = 0.107 /h)"</span>,  <span class="st">"kdeg_medium_vector"</span>,      <span class="op">-</span><span class="fl">0.84</span>,</span>
 <span>  <span class="st">"Labile (kdi = 0.107 /h)"</span>,  <span class="st">"Kb"</span>,        <span class="fl">0.16</span>,</span>
-<span>  <span class="st">"Labile (kdi = 0.107 /h)"</span>,  <span class="st">"kdi"</span>,      <span class="op">-</span><span class="fl">0.95</span>,</span>
+<span>  <span class="st">"Labile (kdi = 0.107 /h)"</span>,  <span class="st">"kdeg_intracellular_vector"</span>,      <span class="op">-</span><span class="fl">0.95</span>,</span>
 <span>  <span class="st">"Labile (kdi = 0.107 /h)"</span>,  <span class="st">"tau"</span>,      <span class="op">-</span><span class="fl">1.03</span>,</span>
-<span>  <span class="st">"Labile (kdi = 0.107 /h)"</span>,  <span class="st">"kn"</span>,        <span class="fl">0.69</span></span>
+<span>  <span class="st">"Labile (kdi = 0.107 /h)"</span>,  <span class="st">"k_nuclear_import"</span>,        <span class="fl">0.69</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>parameter <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">parameter</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">param_map</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="va">sens_df</span>, by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"kdi_case"</span>, <span class="st">"parameter"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1370,11 +1370,11 @@ al. 1997) cytoplasmic intermediates.</p>
 <caption>Figure 8 local sensitivity coefficients: simulated vs published
 bars.</caption>
 <colgroup>
-<col width="27%">
-<col width="11%">
-<col width="18%">
+<col width="23%">
 <col width="24%">
-<col width="17%">
+<col width="16%">
+<col width="20%">
+<col width="15%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Intracellular stability</th>
@@ -1386,7 +1386,7 @@ bars.</caption>
 <tbody>
 <tr class="odd">
 <td align="left">Stable (kdi = 0.0012 /h)</td>
-<td align="left">kde</td>
+<td align="left">kdeg_medium_vector</td>
 <td align="right">-0.58</td>
 <td align="right">-0.60</td>
 <td align="right">0.02</td>
@@ -1400,7 +1400,7 @@ bars.</caption>
 </tr>
 <tr class="odd">
 <td align="left">Stable (kdi = 0.0012 /h)</td>
-<td align="left">kdi</td>
+<td align="left">kdeg_intracellular_vector</td>
 <td align="right">-0.02</td>
 <td align="right">-0.02</td>
 <td align="right">0.00</td>
@@ -1414,14 +1414,14 @@ bars.</caption>
 </tr>
 <tr class="odd">
 <td align="left">Stable (kdi = 0.0012 /h)</td>
-<td align="left">kn</td>
+<td align="left">k_nuclear_import</td>
 <td align="right">0.34</td>
 <td align="right">0.32</td>
 <td align="right">0.02</td>
 </tr>
 <tr class="even">
 <td align="left">Labile (kdi = 0.107 /h)</td>
-<td align="left">kde</td>
+<td align="left">kdeg_medium_vector</td>
 <td align="right">-0.84</td>
 <td align="right">-0.84</td>
 <td align="right">0.00</td>
@@ -1435,7 +1435,7 @@ bars.</caption>
 </tr>
 <tr class="even">
 <td align="left">Labile (kdi = 0.107 /h)</td>
-<td align="left">kdi</td>
+<td align="left">kdeg_intracellular_vector</td>
 <td align="right">-0.95</td>
 <td align="right">-0.93</td>
 <td align="right">0.02</td>
@@ -1449,7 +1449,7 @@ bars.</caption>
 </tr>
 <tr class="even">
 <td align="left">Labile (kdi = 0.107 /h)</td>
-<td align="left">kn</td>
+<td align="left">k_nuclear_import</td>
 <td align="right">0.69</td>
 <td align="right">0.66</td>
 <td align="right">0.03</td>
@@ -1519,7 +1519,7 @@ so an unclamped DDE drives
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mtext mathvariant="normal">c</mtext></msub><annotation encoding="application/x-tex">C_{\text{c}}</annotation></semantics></math>
 negative and overshoots Figure 4 to 1.09. Gating nuclear import on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>≥</mo><mi>τ</mi></mrow><annotation encoding="application/x-tex">t \ge \tau</annotation></semantics></math>
-(<code>kn_eff &lt;- ifelse(t &gt;= tau_traff, kn, 0)</code>) preserves
+(<code>kn_eff &lt;- ifelse(t &gt;= tlag_traff, kn, 0)</code>) preserves
 strict non-negativity, reproduces Figure 4’s sharp onset at 11.2 h, and
 reproduces all 10 sensitivity bars of Figure 8 to within 0.08 –
 including the diagnostic shift of

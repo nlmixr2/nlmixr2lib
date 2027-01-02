@@ -357,8 +357,10 @@ digits</td>
 </tr>
 <tr class="odd">
 <td>
-<code>sigma_v_myo</code>, <code>sigma_is_myo</code>,
-<code>sigma_v_act</code>, <code>sigma_is_act</code>
+<code>reflection_vascular_myostatin</code>,
+<code>reflection_lymph_myostatin</code>,
+<code>reflection_vascular_activin</code>,
+<code>reflection_lymph_activin</code>
 </td>
 <td>0.7, 0.2, 0.7, 0.2</td>
 <td>Table 1 with footnotes a-b</td>
@@ -423,7 +425,8 @@ digits</td>
 </tr>
 <tr class="even">
 <td>
-<code>sigma_v_drug</code>, <code>sigma_is_drug</code>
+<code>reflection_vascular_drug</code>,
+<code>reflection_lymph_drug</code>
 </td>
 <td>per compound</td>
 <td>Table 2 with footnotes f, h</td>
@@ -469,7 +472,7 @@ exactly as in the deposited code, where each balance is written as a
 flux in nmol/h divided by the volume of its space. <code>Cc</code> is
 <strong>total</strong> drug in plasma (free plus bound to myostatin or
 activin, ng/mL), the quantity the serum assays measured and Figure 4c
-plots. <code>Cfree</code> is ligand-free drug, the deposited code’s
+plots. <code>Cc_unbound</code> is ligand-free drug, the deposited code’s
 <code>Drug_p_ngml</code>. The two differ only when drug concentrations
 fall to the nM range of the ligands, as at the tail of the low-dose
 preclinical profiles.</p>
@@ -512,9 +515,9 @@ percentage points, over the whole 25-week course.</p>
 <span>    ro_myo_0 <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">ro_muscle_myo</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
 <span>    ro_act_0 <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">ro_muscle_act</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
 <span>    ro_total_2000 <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">ro_muscle</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>,</span>
-<span>    myo_total_plasma <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">myo_total_plasma</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
-<span>    myo_free_plasma <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">myo_free_plasma</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
-<span>    act_free_plasma <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">act_free_plasma</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
+<span>    myo_plasma_total <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">myo_plasma_total</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
+<span>    myo_plasma_unbound <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">myo_plasma_unbound</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
+<span>    act_plasma_unbound <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">act_plasma_unbound</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
 <span>    myo_muscle <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">myo_muscle</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">*</span> <span class="fl">25</span>,</span>
 <span>    act_pituitary <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">act_pituitary</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">*</span> <span class="fl">25</span>,</span>
 <span>    drift <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">s</span><span class="op">[</span><span class="fl">2</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"myo_plasma"</span>, <span class="st">"act_plasma"</span>, <span class="st">"ppmyo_muscle"</span>, <span class="st">"actriib_muscle"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span></span>
@@ -627,9 +630,9 @@ calibration targets from Table S1:</p>
 <span><span class="fu">inner_join</span><span class="op">(</span><span class="va">table_s1</span>, <span class="va">ss_tab</span>, by <span class="op">=</span> <span class="st">"model"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">transmute</span><span class="op">(</span></span>
 <span>    <span class="va">model</span>,</span>
-<span>    myo_total <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.3g / %.3g"</span>, <span class="va">pub_myo_total</span>, <span class="va">myo_total_plasma</span><span class="op">)</span>,</span>
-<span>    myo_free <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.3g / %.3g"</span>, <span class="va">pub_myo_free</span>, <span class="va">myo_free_plasma</span><span class="op">)</span>,</span>
-<span>    act <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.3g / %.3g"</span>, <span class="va">pub_act</span>, <span class="va">act_free_plasma</span><span class="op">)</span>,</span>
+<span>    myo_total <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.3g / %.3g"</span>, <span class="va">pub_myo_total</span>, <span class="va">myo_plasma_total</span><span class="op">)</span>,</span>
+<span>    myo_free <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.3g / %.3g"</span>, <span class="va">pub_myo_free</span>, <span class="va">myo_plasma_unbound</span><span class="op">)</span>,</span>
+<span>    act <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.3g / %.3g"</span>, <span class="va">pub_act</span>, <span class="va">act_plasma_unbound</span><span class="op">)</span>,</span>
 <span>    myo_muscle <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.3g / %.3g"</span>, <span class="va">pub_myo_muscle</span>, <span class="va">myo_muscle</span><span class="op">)</span>,</span>
 <span>    act_pit <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.3g / %.3g"</span>, <span class="va">pub_act_pit</span>, <span class="va">act_pituitary</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -711,7 +714,7 @@ vs 8.7 ng/mL.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">adn_pk</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">15</span>, <span class="fl">45</span>, <span class="fl">90</span>, <span class="fl">180</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu">solve_df</span><span class="op">(</span><span class="va">mods</span><span class="op">$</span><span class="va">adnectin</span>, <span class="fu">et</span><span class="op">(</span>amt <span class="op">=</span> <span class="va">d</span>, cmt <span class="op">=</span> <span class="st">"depot"</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">et</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">800</span>, by <span class="op">=</span> <span class="fl">4</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">mutate</span><span class="op">(</span>dose <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"mg"</span><span class="op">)</span>, conc_nM <span class="op">=</span> <span class="va">Cc</span> <span class="op">/</span> <span class="fl">76</span>, free_myo_pct <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">myo_free_plasma</span> <span class="op">/</span> <span class="va">myo_free_plasma</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
+<span>    <span class="fu">mutate</span><span class="op">(</span>dose <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"mg"</span><span class="op">)</span>, conc_nM <span class="op">=</span> <span class="va">Cc</span> <span class="op">/</span> <span class="fl">76</span>, free_myo_pct <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">myo_plasma_unbound</span> <span class="op">/</span> <span class="va">myo_plasma_unbound</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">adn_mus</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">15</span>, <span class="fl">45</span>, <span class="fl">90</span>, <span class="fl">180</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">d</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="fu">et</span><span class="op">(</span>amt <span class="op">=</span> <span class="va">d</span>, cmt <span class="op">=</span> <span class="st">"depot"</span>, ii <span class="op">=</span> <span class="fl">168</span>, addl <span class="op">=</span> <span class="fl">11</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">et</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1400</span>, by <span class="op">=</span> <span class="fl">10</span><span class="op">)</span><span class="op">)</span> <span class="kw">else</span> <span class="fu">et</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1400</span>, by <span class="op">=</span> <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
@@ -957,8 +960,8 @@ half the total, and only the total matches the published line.</p>
 <span><span class="op">)</span></span>
 <span><span class="fu">bind_rows</span><span class="op">(</span><span class="va">mouse_pk</span>, <span class="va">rat_pk</span>, <span class="va">monkey_pk</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">inner_join</span><span class="op">(</span><span class="va">pk_read</span>, by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"study"</span>, <span class="st">"time"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">transmute</span><span class="op">(</span><span class="va">study</span>, <span class="va">time</span>, <span class="va">fig</span>, Cc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="fl">3</span><span class="op">)</span>, Cfree <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">Cfree</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">rename</span><span class="op">(</span><span class="st">"Study"</span> <span class="op">=</span> <span class="va">study</span>, <span class="st">"Time (h)"</span> <span class="op">=</span> <span class="va">time</span>, <span class="st">"Published line (ng/mL)"</span> <span class="op">=</span> <span class="va">fig</span>, <span class="st">"Simulated total, Cc"</span> <span class="op">=</span> <span class="va">Cc</span>, <span class="st">"Simulated free, Cfree"</span> <span class="op">=</span> <span class="va">Cfree</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">transmute</span><span class="op">(</span><span class="va">study</span>, <span class="va">time</span>, <span class="va">fig</span>, Cc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="fl">3</span><span class="op">)</span>, Cc_unbound <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">Cc_unbound</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">rename</span><span class="op">(</span><span class="st">"Study"</span> <span class="op">=</span> <span class="va">study</span>, <span class="st">"Time (h)"</span> <span class="op">=</span> <span class="va">time</span>, <span class="st">"Published line (ng/mL)"</span> <span class="op">=</span> <span class="va">fig</span>, <span class="st">"Simulated total, Cc"</span> <span class="op">=</span> <span class="va">Cc</span>, <span class="st">"Simulated free, Cfree"</span> <span class="op">=</span> <span class="va">Cc_unbound</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>caption <span class="op">=</span> <span class="st">"FS-EEE-Fc preclinical PK, published fitted lines vs simulation."</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <caption>FS-EEE-Fc preclinical PK, published fitted lines vs
@@ -1444,7 +1447,7 @@ above shows no drift over 2000 h. The deposited code’s mass-balance
 bookkeeping states and its <code>Percent_Free_Myo</code> output
 (normalised by a hard-coded <code>Dummy1 = 0.01945</code>) are not
 reproduced. They do not feed back on any other state. Free myostatin is
-available as <code>myo_free_plasma</code>.</li>
+available as <code>myo_plasma_unbound</code>.</li>
 <li>
 <strong>Muscle-growth start.</strong> As in the code,
 <code>muscle_growth</code> starts at 0 at the first dose and includes a

@@ -348,7 +348,7 @@ directly for SEN019 and SEN032.</p>
 </tr>
 <tr class="even">
 <td>
-<code>logitfbal</code> (FBAL)</td>
+<code>logitf_recovered_bal</code> (FBAL)</td>
 <td>logit(0.980)</td>
 <td>–</td>
 <td>–</td>
@@ -432,9 +432,9 @@ axis):</p>
 <span>  <span class="fl">24</span>,    <span class="fl">0.108</span>,     <span class="fl">1.17</span>,</span>
 <span>  <span class="fl">48</span>,    <span class="fl">0.0216</span>,    <span class="fl">0.26</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">fbal</span> <span class="op">&lt;-</span> <span class="fl">0.980</span></span>
+<span><span class="va">f_recovered_bal</span> <span class="op">&lt;-</span> <span class="fl">0.980</span></span>
 <span><span class="va">v_lung</span> <span class="op">&lt;-</span> <span class="fl">0.002</span></span>
-<span><span class="va">vbal_by_time</span> <span class="op">&lt;-</span> <span class="va">fbal</span> <span class="op">*</span> <span class="va">v_lung</span> <span class="op">/</span> <span class="op">(</span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">fbal</span><span class="op">)</span> <span class="op">*</span> <span class="va">fig3_sen001</span><span class="op">$</span><span class="va">bal_obs</span> <span class="op">/</span> <span class="va">fig3_sen001</span><span class="op">$</span><span class="va">lung_obs</span><span class="op">)</span></span>
+<span><span class="va">vbal_by_time</span> <span class="op">&lt;-</span> <span class="va">f_recovered_bal</span> <span class="op">*</span> <span class="va">v_lung</span> <span class="op">/</span> <span class="op">(</span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">f_recovered_bal</span><span class="op">)</span> <span class="op">*</span> <span class="va">fig3_sen001</span><span class="op">$</span><span class="va">bal_obs</span> <span class="op">/</span> <span class="va">fig3_sen001</span><span class="op">$</span><span class="va">lung_obs</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>time_h <span class="op">=</span> <span class="va">fig3_sen001</span><span class="op">$</span><span class="va">time</span>, VBAL_mL <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">1000</span> <span class="op">*</span> <span class="va">vbal_by_time</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  caption <span class="op">=</span> <span class="st">"VBAL implied at each SEN001 sampling time (Figure 3 medians)."</span></span>
@@ -876,7 +876,7 @@ Figure 3 (ng/mL).</caption>
 <span><span class="va">vbal_model</span> <span class="op">&lt;-</span> <span class="va">typ</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">compound</span> <span class="op">==</span> <span class="st">"SEN001"</span>, <span class="va">time</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">fig3_sen001</span><span class="op">$</span><span class="va">time</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="va">time</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>vbal <span class="op">=</span> <span class="va">fbal</span> <span class="op">*</span> <span class="va">lung</span> <span class="op">/</span> <span class="va">fig3_sen001</span><span class="op">$</span><span class="va">bal_obs</span><span class="op">)</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>vbal <span class="op">=</span> <span class="va">f_recovered_bal</span> <span class="op">*</span> <span class="va">lung</span> <span class="op">/</span> <span class="va">fig3_sen001</span><span class="op">$</span><span class="va">bal_obs</span><span class="op">)</span></span>
 <span><span class="fl">1000</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">vbal_model</span><span class="op">$</span><span class="va">vbal</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 8.099354</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>

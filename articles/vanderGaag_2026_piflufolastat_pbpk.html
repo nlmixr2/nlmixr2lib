@@ -481,8 +481,8 @@ other tissues</td>
 </tr>
 <tr class="even">
 <td>
-<code>phi_kid</code> 0.75 (sieving), <code>fraex</code> 0.96
-(excreted fraction)</td>
+<code>f_sieving_glomerulus</code> 0.75 (sieving), <code>fraex</code>
+0.96 (excreted fraction)</td>
 <td>piflufolastat column</td>
 <td>Table 1</td>
 </tr>
@@ -574,7 +574,7 @@ release of internalised ligand, always sum to the injected dose. The
 free-receptor states are excluded from the sum because they count
 receptors, not ligand.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ligand_states</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="va">ui</span><span class="op">$</span><span class="va">state</span>, <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="st">"^rfree_"</span>, <span class="va">ui</span><span class="op">$</span><span class="va">state</span>, value <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">ligand_states</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="va">ui</span><span class="op">$</span><span class="va">state</span>, <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="st">"_target_unbound$"</span>, <span class="va">ui</span><span class="op">$</span><span class="va">state</span>, value <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">p1</span> <span class="op">&lt;-</span> <span class="va">tab2</span><span class="op">[</span><span class="fl">1</span>, <span class="op">]</span></span>
 <span><span class="va">ev_mb</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1</span>, time <span class="op">=</span> <span class="fl">0</span>, amt <span class="op">=</span> <span class="va">p1</span><span class="op">$</span><span class="va">dose_nmol</span>, evid <span class="op">=</span> <span class="fl">1</span>, cmt <span class="op">=</span> <span class="st">"venous"</span><span class="op">)</span>,</span>
@@ -1110,10 +1110,10 @@ that value is used here to convert activity to nmol. The SPECT data were
 decay-corrected to injection time, so the model carries no physical
 decay.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">mod_lu</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>kon <span class="op">=</span> <span class="fl">0.1</span>, kd <span class="op">=</span> <span class="fl">3.3</span>, phi_kid <span class="op">=</span> <span class="fl">0.66</span>, fraex <span class="op">=</span> <span class="fl">0.67</span>, aspec <span class="op">=</span> <span class="fl">0.082</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">mod_lu</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>kon <span class="op">=</span> <span class="fl">0.1</span>, kd <span class="op">=</span> <span class="fl">3.3</span>, f_sieving_glomerulus <span class="op">=</span> <span class="fl">0.66</span>, fraex <span class="op">=</span> <span class="fl">0.67</span>, aspec <span class="op">=</span> <span class="fl">0.082</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `kon` to `0.1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `kd` to `3.3`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `phi_kid` to `0.66`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `f_sieving_glomerulus` to `0.66`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `fraex` to `0.67`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `aspec` to `0.082`</span></span>
 <span><span class="va">thera</span> <span class="op">&lt;-</span> <span class="va">tab2</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">cohort</span> <span class="op">==</span> <span class="st">"therapeutic"</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>dose_nmol <span class="op">=</span> <span class="fl">7.4</span> <span class="op">/</span> <span class="fl">0.082</span><span class="op">)</span></span>

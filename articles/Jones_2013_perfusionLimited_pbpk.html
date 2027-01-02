@@ -260,7 +260,7 @@ balance.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>cu_liver</code>, <code>cu_kidney</code>
+<code>c_liver_unbound</code>, <code>c_kidney_unbound</code>
 </td>
 <td>Suppl. <code>{Calculation of free concentrations - mg/L}</code>
 </td>
@@ -451,7 +451,7 @@ re-typed here.</p>
 <span><span class="va">v_liver</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"bw"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"fvol_liver"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co"># Main text Eq. 3: the factor 60/1000 is (1000 g liver per L) x (60 min per h)</span></span>
 <span><span class="co"># divided by (1e6 uL per L).</span></span>
-<span><span class="va">cl_met</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"clint"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"fumic"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span></span>
+<span><span class="va">cl_met</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"clint"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"fu_microsomes"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"mppgl"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">v_liver</span> <span class="op">*</span> <span class="fl">60</span> <span class="op">/</span> <span class="fl">1000</span></span>
 <span><span class="va">q_hepatic</span> <span class="op">&lt;-</span> <span class="va">qc</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"fq_hepatic"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>

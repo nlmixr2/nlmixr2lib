@@ -208,13 +208,14 @@ three-compartment disposition model fed by two <strong>parallel</strong>
 first-order absorption depots:</p>
 <ul>
 <li>
-<code>depot1</code> releases with rate constant <code>ka1</code>
+<code>depot1</code> releases with rate constant <code>ka</code>
 (rapid) starting at the time of administration, and receives the
 fraction <code>ffo_capped * fdepot</code> of the nominal dose, where
 <code>ffo_capped = min(ffo, 1)</code>.</li>
 <li>
-<code>depot2</code> releases with rate constant <code>ka2</code>
-(slow), begins only after a lag <code>tlag</code>, and receives
+<code>depot2</code> releases with rate constant
+<code>ka_depot2</code> (slow), begins only after a lag
+<code>tlag</code>, and receives
 <code>(1 - ffo_capped) * fdepot</code>.</li>
 <li>
 <code>central</code>, <code>peripheral1</code> and
@@ -297,13 +298,13 @@ The table below collects them in one place.</p>
 </td>
 </tr>
 <tr class="odd">
-<td><code>lka1</code></td>
+<td><code>lka</code></td>
 <td>log(0.214) 1/h</td>
 <td>Table 1, <code>tvKa1</code>
 </td>
 </tr>
 <tr class="even">
-<td><code>lka2</code></td>
+<td><code>lka_depot2</code></td>
 <td>log(0.0441) 1/h</td>
 <td>Table 1, <code>tvKa2</code>
 </td>
@@ -315,7 +316,7 @@ The table below collects them in one place.</p>
 </td>
 </tr>
 <tr class="even">
-<td><code>lffo</code></td>
+<td><code>lf_rapid_absorption</code></td>
 <td>log(0.757)</td>
 <td>Table 1, <code>tvFrapid</code>; scale settled by Supplementary Data
 S1 <code>stparm(Frapid = tvFrapid * exp(nFrapid))</code>
@@ -359,9 +360,9 @@ S1 <code>stparm(Frapid = tvFrapid * exp(nFrapid))</code>
 <td>Table 1, <code>dadult_calfCld3</code> (footnote c)</td>
 </tr>
 <tr class="even">
-<td>Block OMEGA (<code>etalka1</code>, <code>etalka2</code>,
+<td>Block OMEGA (<code>etalka</code>, <code>etalka_depot2</code>,
 <code>etalogitfdepot</code>, <code>etaltlag</code>,
-<code>etalffo</code>)</td>
+<code>etalf_rapid_absorption</code>)</td>
 <td>5x5 lower triangle</td>
 <td>Table 2, Omega block, rows
 <code>nKa1</code>-<code>nFrapid</code>
@@ -508,7 +509,7 @@ the age effect.</caption>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="co"># Table 1 "Definition" column: mean absorption times.</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>MAT_ka1 <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lka1"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, MAT_ka2 <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lka2"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>MAT_ka1 <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lka"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, MAT_ka2 <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lka_depot2"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   MAT_ka1   MAT_ka2 </span></span>
 <span><span class="co">#&gt;  4.672897 22.675737</span></span>
 <span><span class="co"># Published (from the bootstrap medians the definitions quote): 4.57 h and 22.1 h.</span></span>
@@ -518,12 +519,14 @@ the age effect.</caption>
 <span></span>
 <span><span class="co"># Table 2 BSV% column, recomputed from the packaged variances.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="va">mod</span><span class="op">$</span><span class="va">omega</span><span class="op">)</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="co">#&gt;        etalka1        etalka2 etalogitfdepot       etaltlag        etalffo </span></span>
-<span><span class="co">#&gt;          28.88          45.76          62.64          20.34          12.68 </span></span>
-<span><span class="co">#&gt;         etalvc         etalvp        etalvp2         etalcl          etalq </span></span>
-<span><span class="co">#&gt;          83.34          17.75          33.71          20.14          22.13 </span></span>
-<span><span class="co">#&gt;         etalq2 </span></span>
-<span><span class="co">#&gt;          46.89</span></span>
+<span><span class="co">#&gt;                 etalka          etalka_depot2         etalogitfdepot </span></span>
+<span><span class="co">#&gt;                  28.88                  45.76                  62.64 </span></span>
+<span><span class="co">#&gt;               etaltlag etalf_rapid_absorption                 etalvc </span></span>
+<span><span class="co">#&gt;                  20.34                  12.68                  83.34 </span></span>
+<span><span class="co">#&gt;                 etalvp                etalvp2                 etalcl </span></span>
+<span><span class="co">#&gt;                  17.75                  33.71                  20.14 </span></span>
+<span><span class="co">#&gt;                  etalq                 etalq2 </span></span>
+<span><span class="co">#&gt;                  22.13                  46.89</span></span>
 <span><span class="co"># Published: 28.87 45.76 62.64 20.34 12.68 (absorption) and</span></span>
 <span><span class="co">#            83.34 17.75 33.71 20.14 22.13 46.89 (disposition).</span></span></code></pre></div>
 <p>The secondary parameters follow the <code>secondary()</code> block of
@@ -669,16 +672,16 @@ integrate.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>The exponential IIV on the rapid-site fraction <code>Frapid</code>
-(<code>ffo</code>) has no upper bound, so the model splits the dose with
-<code>ffo_capped = min(ffo, 1)</code>. The share of animals at the cap
-is compared with the exact lognormal tail probability
+(<code>f_rapid_absorption</code>) has no upper bound, so the model
+splits the dose with <code>ffo_capped = min(ffo, 1)</code>. The share of
+animals at the cap is compared with the exact lognormal tail probability
 <code>P(Frapid &gt; 1)</code>, and every animal’s two depot fractions
 are required to lie in [0, 1]:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">frapid</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">ffo</span>, <span class="va">ffo_capped</span><span class="op">)</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">f_rapid_absorption</span>, <span class="va">ffo_capped</span><span class="op">)</span></span>
 <span><span class="va">share_at_cap</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">frapid</span><span class="op">$</span><span class="va">ffo_capped</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">expected_at_cap</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">pnorm</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lffo"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">mod</span><span class="op">$</span><span class="va">omega</span><span class="op">[</span><span class="st">"etalffo"</span>, <span class="st">"etalffo"</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">expected_at_cap</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">pnorm</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lf_rapid_absorption"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">mod</span><span class="op">$</span><span class="va">omega</span><span class="op">[</span><span class="st">"etalf_rapid_absorption"</span>, <span class="st">"etalf_rapid_absorption"</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">frapid</span><span class="op">)</span>,</span>
 <span>  n_at_cap <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">frapid</span><span class="op">$</span><span class="va">ffo_capped</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span>,</span>
@@ -695,7 +698,7 @@ are required to lie in [0, 1]:</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">frapid</span><span class="op">$</span><span class="va">ffo_capped</span> <span class="op">&gt;=</span> <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">frapid</span><span class="op">$</span><span class="va">ffo_capped</span> <span class="op">&lt;=</span> <span class="fl">1</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">frapid</span><span class="op">$</span><span class="va">ffo_capped</span> <span class="op">&gt;=</span> <span class="fl">0</span><span class="op">)</span>,</span>
 <span>  <span class="co"># The cap binds exactly where the lognormal draw reaches 1.</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">frapid</span><span class="op">$</span><span class="va">ffo_capped</span> <span class="op">==</span> <span class="fl">1</span>, <span class="va">frapid</span><span class="op">$</span><span class="va">ffo</span> <span class="op">&gt;=</span> <span class="fl">1</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">frapid</span><span class="op">$</span><span class="va">ffo_capped</span> <span class="op">==</span> <span class="fl">1</span>, <span class="va">frapid</span><span class="op">$</span><span class="va">f_rapid_absorption</span> <span class="op">&gt;=</span> <span class="fl">1</span><span class="op">)</span>,</span>
 <span>  <span class="co"># The count at the cap is binomial; require that neither tail is vanishingly small.</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">pbinom</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">frapid</span><span class="op">$</span><span class="va">ffo_capped</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">frapid</span><span class="op">)</span>, <span class="va">expected_at_cap</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">1e-6</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">pbinom</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">frapid</span><span class="op">$</span><span class="va">ffo_capped</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1L</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">frapid</span><span class="op">)</span>, <span class="va">expected_at_cap</span>, lower.tail <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">1e-6</span></span>
@@ -739,8 +742,8 @@ covariate.</p>
 <span>  <span class="fu">theme_bw</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu">theme</span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"top"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="Winter_2024_oxytetracycline_cattle_files/figure-html/figure-2-typical-1.png" class="r-plt" alt="" width="672"></p>
 <p>The biphasic shape is the signature of the two absorption depots: the
-rapid <code>ka1</code> process drives the early peak, and the slow
-<code>ka2</code> process, switched on at <code>tlag</code> = 15 h,
+rapid <code>ka</code> process drives the early peak, and the slow
+<code>ka_depot2</code> process, switched on at <code>tlag</code> = 15 h,
 sustains the plateau that makes these products “long-acting”.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim_typical</span> <span class="op">|&gt;</span></span>

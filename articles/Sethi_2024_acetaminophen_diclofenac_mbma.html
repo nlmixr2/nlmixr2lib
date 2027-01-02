@@ -172,10 +172,12 @@ has no time course, no dose events and no pharmacokinetics.</p>
 <span><span class="co">#&gt;  ── rxode2-based Pred model ───────────────────────────────────────────────────── </span></span>
 <span><span class="co">#&gt;  ── Initalization: ──  </span></span>
 <span><span class="co">#&gt; Fixed Effects ($theta): </span></span>
-<span><span class="co">#&gt;                   e0 cov_acetaminophen_e0    cov_diclofenac_e0 </span></span>
-<span><span class="co">#&gt;               64.700              -18.930              -28.410 </span></span>
-<span><span class="co">#&gt;             gamma_ad                addSd </span></span>
-<span><span class="co">#&gt;                0.025                0.000 </span></span>
+<span><span class="co">#&gt;                                   e0                 cov_acetaminophen_e0 </span></span>
+<span><span class="co">#&gt;                               64.700                              -18.930 </span></span>
+<span><span class="co">#&gt;                    cov_diclofenac_e0 interaction_acetaminophen_diclofenac </span></span>
+<span><span class="co">#&gt;                              -28.410                                0.025 </span></span>
+<span><span class="co">#&gt;                                addSd </span></span>
+<span><span class="co">#&gt;                                0.000 </span></span>
 <span><span class="co">#&gt;  ── Model (Normalized Syntax): ── </span></span>
 <span><span class="co">#&gt; function() {</span></span>
 <span><span class="co">#&gt;     covariateData &lt;- list(ACETAMINOPHEN = list(description = "Binary study-arm treatment indicator: 1 = the arm received systemic acetaminophen, 0 = it did not. A property of the trial arm in a model-based meta-analysis, not of an individual patient.", </span></span>
@@ -205,7 +207,7 @@ has no time course, no dose events and no pharmacokinetics.</p>
 <span><span class="co">#&gt;         label("Additive acetaminophen effect on arm-mean opioid PCA consumption; Negative = opioid sparing. Applied as cov_acetaminophen_e0 * ACETAMINOPHEN; dose-independent (see covariateData). Estimated, RSE 29 percent; Table 3 asymptotic 95 percent CI -31.4 to -6.43 mg, Table S5 resampling 95 percent CI -29.47 to -8.33 mg (mg)")</span></span>
 <span><span class="co">#&gt;         cov_diclofenac_e0 &lt;- -28.41</span></span>
 <span><span class="co">#&gt;         label("Additive systemic-diclofenac effect on arm-mean opioid PCA consumption; Negative = opioid sparing. Applied as cov_diclofenac_e0 * DICLOFENAC; dose-independent (see covariateData). Estimated, RSE 19 percent; Table 3 asymptotic 95 percent CI -40.7 to -16.2 mg, Table S5 resampling 95 percent CI -39.15 to -17.68 mg (mg)")</span></span>
-<span><span class="co">#&gt;         gamma_ad &lt;- 0.025</span></span>
+<span><span class="co">#&gt;         interaction_acetaminophen_diclofenac &lt;- 0.025</span></span>
 <span><span class="co">#&gt;         label("Acetaminophen x diclofenac interaction coefficient in Eq 2. POSITIVE means the combination is sub-additive: the combined effect is smaller in magnitude than the sum of the two monotherapy effects. A value of 0 would mean exact additivity and a negative value a synergistic (more-than-additive) combination. Estimated, RSE 18 percent, 95 percent CI 0.0148 to 0.0353 /mg; adding this term to the additive model improved the fit with p = 0.028 (Supplementary Table S4: AIC 115 -&gt; 113) (1/mg)")</span></span>
 <span><span class="co">#&gt;         addSd &lt;- fix(0, 0)</span></span>
 <span><span class="co">#&gt;         label("Additive residual SD on arm-mean opioid PCA consumption; ZERO. The source model does not estimate a residual magnitude: its within-trial residual variance is the observed per-arm squared standard error sigma_ij^2 / N_ij (Methods, Model Development). See the ini() comment above and the vignette Assumptions and deviations section (mg)")</span></span>
@@ -213,7 +215,7 @@ has no time course, no dose events and no pharmacokinetics.</p>
 <span><span class="co">#&gt;     model({</span></span>
 <span><span class="co">#&gt;         f_acetaminophen &lt;- cov_acetaminophen_e0 * ACETAMINOPHEN</span></span>
 <span><span class="co">#&gt;         f_diclofenac &lt;- cov_diclofenac_e0 * DICLOFENAC</span></span>
-<span><span class="co">#&gt;         f_drug &lt;- f_acetaminophen + f_diclofenac + gamma_ad * </span></span>
+<span><span class="co">#&gt;         f_drug &lt;- f_acetaminophen + f_diclofenac + interaction_acetaminophen_diclofenac * </span></span>
 <span><span class="co">#&gt;             f_acetaminophen * f_diclofenac</span></span>
 <span><span class="co">#&gt;         Cc &lt;- e0 + f_drug</span></span>
 <span><span class="co">#&gt;         Cc ~ add(addSd)</span></span>
@@ -448,7 +450,7 @@ its location in the source.</p>
 <span>  <span class="st">"-28.41"</span>,</span>
 <span>  <span class="st">"Table 3 e.dic = -28.4 [-40.7, -16.2], RSE 19%; Supplementary Table S5 prints the same quantity as -28.41 (-39.15, -17.68)"</span>,</span>
 <span></span>
-<span>  <span class="st">"gamma_ad (1/mg)"</span>,</span>
+<span>  <span class="st">"interaction_acetaminophen_diclofenac (1/mg)"</span>,</span>
 <span>  <span class="st">"0.025"</span>,</span>
 <span>  <span class="st">"Table 3 c = 0.025 [0.0148, 0.0353], RSE 18%; Supplementary Table S4 gives p = 0.028, AIC 115 -&gt; 113"</span>,</span>
 <span></span>
@@ -526,7 +528,7 @@ Supplementary Table S5 prints the same quantity as -28.41 (-39.15,
 -17.68)</td>
 </tr>
 <tr class="even">
-<td align="left">gamma_ad (1/mg)</td>
+<td align="left">interaction_acetaminophen_diclofenac (1/mg)</td>
 <td align="left">0.025</td>
 <td align="left">Table 3 c = 0.025 [0.0148, 0.0353], RSE 18%;
 Supplementary Table S4 gives p = 0.028, AIC 115 -&gt; 113</td>

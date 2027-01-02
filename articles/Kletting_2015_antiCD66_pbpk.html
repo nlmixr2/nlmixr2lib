@@ -302,7 +302,7 @@ adult.</p>
 <td align="left">188e8 per kg x BW</td>
 </tr>
 <tr class="even">
-<td align="left">lambda_phy</td>
+<td align="left">kdecay_physical</td>
 <td align="left">S1 Text Table B</td>
 <td align="left">1.72e-4 /min (111In); 1.80e-4 /min (90Y)</td>
 </tr>
@@ -428,7 +428,7 @@ readout.</p>
 <code>b x f_l,T = 0.96 x 0.21 = 0.2016</code> for therapy.</p>
 <p>That labelled fraction is checkable against the activities the paper
 reports, because one nmol of a nuclide carries a fixed activity
-<code>lambda_phy x N_A</code>:</p>
+<code>kdecay_physical x N_A</code>:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">NA_avo</span> <span class="op">&lt;-</span> <span class="fl">6.02214076e23</span></span>
 <span><span class="va">specAct</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">lambdaPerMin</span><span class="op">)</span> <span class="va">lambdaPerMin</span> <span class="op">/</span> <span class="fl">60</span> <span class="op">*</span> <span class="fl">1e-9</span> <span class="op">*</span> <span class="va">NA_avo</span>   <span class="co"># Bq per nmol</span></span>
@@ -564,7 +564,7 @@ tracer’s <code>111In</code> label is irrelevant to a <code>90Y</code>
 measurement, so the residual labelled states are folded into their
 unlabelled twins – the same antibody, still occupying antigen, no longer
 seen by the camera – and the therapy run starts from that state with
-<code>lambda_phy</code> switched to <code>90Y</code>.</p>
+<code>kdecay_physical</code> switched to <code>90Y</code>.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tTherapy</span> <span class="op">&lt;-</span> <span class="fl">192</span> <span class="op">*</span> <span class="fl">60</span></span>
 <span></span>
@@ -580,12 +580,12 @@ seen by the camera – and the therapy run starts from that state with
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">modT1</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode2</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Kletting_2015_antiCD66_pbpk_model1"</span><span class="op">)</span>,</span>
-<span>                                    lambda_phy <span class="op">=</span> <span class="fl">1.80e-4</span>, frac_labeled <span class="op">=</span> <span class="va">fracT</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lambda_phy` to `0.00018`</span></span>
+<span>                                    kdecay_physical <span class="op">=</span> <span class="fl">1.80e-4</span>, frac_labeled <span class="op">=</span> <span class="va">fracT</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kdecay_physical` to `0.00018`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_labeled` to `0.2016`</span></span>
 <span><span class="va">modT2</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode2</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Kletting_2015_antiCD66_pbpk_model2"</span><span class="op">)</span>,</span>
-<span>                                    lambda_phy <span class="op">=</span> <span class="fl">1.80e-4</span>, frac_labeled <span class="op">=</span> <span class="va">fracT</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lambda_phy` to `0.00018`</span></span>
+<span>                                    kdecay_physical <span class="op">=</span> <span class="fl">1.80e-4</span>, frac_labeled <span class="op">=</span> <span class="va">fracT</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kdecay_physical` to `0.00018`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_labeled` to `0.2016`</span></span>
 <span></span>
 <span><span class="va">init1</span> <span class="op">&lt;-</span> <span class="fu">therapyFrom</span><span class="op">(</span><span class="va">mod1</span><span class="op">)</span></span>
@@ -633,9 +633,9 @@ cannot simply be carried over.</p>
 <div class="section level3">
 <h3 id="mass-balance">1. Mass balance<a class="anchor" aria-label="anchor" href="#mass-balance"></a>
 </h3>
-<p>The only route out of the system is <code>lambda_cl</code> from the
-plasma degradation product, so total antibody-derived mass must be
-conserved exactly.</p>
+<p>The only route out of the system is
+<code>kel_degradation_product</code> from the plasma degradation
+product, so total antibody-derived mass must be conserved exactly.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">massDev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">pre1</span><span class="op">$</span><span class="va">abMassBalance</span> <span class="op">/</span> <span class="va">abPt</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>             <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">pre2</span><span class="op">$</span><span class="va">abMassBalance</span> <span class="op">/</span> <span class="va">abPt</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -653,7 +653,7 @@ life<a class="anchor" aria-label="anchor" href="#the-whole-body-coefficient-cann
 </h3>
 <p>With no excretion at all, the whole-body time-integrated activity
 coefficient would equal the mean life of the nuclide,
-<code>1 / lambda_phy</code>.</p>
+<code>1 / kdecay_physical</code>.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">meanLife</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">1.72e-4</span> <span class="op">/</span> <span class="fl">60</span></span>
 <span><span class="va">wb</span> <span class="op">&lt;-</span> <span class="fu">tiac</span><span class="op">(</span><span class="va">pre1</span>, <span class="st">"abWholeBody"</span>, <span class="va">labPt</span><span class="op">)</span></span>
@@ -973,7 +973,7 @@ range shows the mechanism directly:</p>
 <span>                                  ag0_liver <span class="op">=</span> <span class="fl">0.31</span> <span class="op">*</span> <span class="va">k</span>, ag0_spleen <span class="op">=</span> <span class="fl">0.22</span> <span class="op">*</span> <span class="va">k</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">mT</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode2</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Kletting_2015_antiCD66_pbpk_model1"</span><span class="op">)</span>,</span>
 <span>                                   ag0_liver <span class="op">=</span> <span class="fl">0.31</span> <span class="op">*</span> <span class="va">k</span>, ag0_spleen <span class="op">=</span> <span class="fl">0.22</span> <span class="op">*</span> <span class="va">k</span>,</span>
-<span>                                   lambda_phy <span class="op">=</span> <span class="fl">1.80e-4</span>, frac_labeled <span class="op">=</span> <span class="va">fracT</span><span class="op">)</span><span class="op">)</span></span>
+<span>                                   kdecay_physical <span class="op">=</span> <span class="fl">1.80e-4</span>, frac_labeled <span class="op">=</span> <span class="va">fracT</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">pre</span> <span class="op">&lt;-</span> <span class="fu">solveOne</span><span class="op">(</span><span class="va">m</span>, <span class="va">abPt</span>, <span class="va">tmaxTiac</span><span class="op">)</span></span>
 <span>  <span class="va">st</span> <span class="op">&lt;-</span> <span class="fu">solveOne</span><span class="op">(</span><span class="va">m</span>, <span class="va">abPt</span>, <span class="va">tTherapy</span><span class="op">)</span></span>
 <span>  <span class="va">ini</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">st</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">st</span><span class="op">)</span>, <span class="va">m</span><span class="op">$</span><span class="va">state</span><span class="op">]</span><span class="op">)</span></span>
@@ -991,31 +991,31 @@ range shows the mechanism directly:</p>
 <span><span class="co">#&gt; ℹ change initial estimate of `ag0_spleen` to `0.0491559086395233`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ag0_liver` to `0.0692651439920556`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ag0_spleen` to `0.0491559086395233`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lambda_phy` to `0.00018`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kdecay_physical` to `0.00018`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_labeled` to `0.2016`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ag0_liver` to `0.138530287984111`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ag0_spleen` to `0.0983118172790467`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ag0_liver` to `0.138530287984111`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ag0_spleen` to `0.0983118172790467`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lambda_phy` to `0.00018`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kdecay_physical` to `0.00018`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_labeled` to `0.2016`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ag0_liver` to `0.290913604766634`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ag0_spleen` to `0.206454816285998`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ag0_liver` to `0.290913604766634`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ag0_spleen` to `0.206454816285998`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lambda_phy` to `0.00018`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kdecay_physical` to `0.00018`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_labeled` to `0.2016`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ag0_liver` to `0.554121151936445`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ag0_spleen` to `0.393247269116187`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ag0_liver` to `0.554121151936445`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ag0_spleen` to `0.393247269116187`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lambda_phy` to `0.00018`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kdecay_physical` to `0.00018`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_labeled` to `0.2016`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ag0_liver` to `0.914299900695134`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ag0_spleen` to `0.648857994041708`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ag0_liver` to `0.914299900695134`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ag0_spleen` to `0.648857994041708`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lambda_phy` to `0.00018`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kdecay_physical` to `0.00018`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `frac_labeled` to `0.2016`</span></span>
 <span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span><span class="va">sweep</span>, <span class="st">"Ag0,RM (nmol)"</span> <span class="op">=</span> <span class="va">agRm</span>,</span>
@@ -1076,8 +1076,8 @@ non-immunoreactive circulations entirely and should visibly change the
 biodistribution.</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">modPerfect</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode2</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Kletting_2015_antiCD66_pbpk_model1"</span><span class="op">)</span>,</span>
-<span>                                         rim <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `rim` to `1`</span></span>
+<span>                                         f_immunoreactive_arm <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `f_immunoreactive_arm` to `1`</span></span>
 <span><span class="va">prePerfect</span> <span class="op">&lt;-</span> <span class="fu">solveOne</span><span class="op">(</span><span class="va">modPerfect</span>, <span class="va">abPt</span>, <span class="va">tmaxTiac</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
@@ -1183,8 +1183,8 @@ encoded positive.</li>
 <li>
 <strong>S1 Text Eq 39</strong>, the unlabelled non-immunoreactive
 vascular equation, picks up <code>k_out * Ab_ha,int</code> and
-<code>lambda_phy * Ab*_ha,P</code> from the half immunoreactive Eq 34.
-Its labelled twin uses the <code>na</code> states; encoded as
+<code>kdecay_physical * Ab*_ha,P</code> from the half immunoreactive Eq
+34. Its labelled twin uses the <code>na</code> states; encoded as
 <code>na</code>.</li>
 </ul>
 </li>
@@ -1228,9 +1228,9 @@ reproduces Table 2’s <code>72.4 h</code> and stays below the
 <li>
 <strong><code>cleared_lab</code> and <code>cleared_unlab</code> are
 bookkeeping states, not published ones.</strong> They accumulate the
-<code>lambda_cl</code> outflow so that total antibody mass is exactly
-conserved and the mass-balance gate above is possible. They enter no
-other equation.</li>
+<code>kel_degradation_product</code> outflow so that total antibody mass
+is exactly conserved and the mass-balance gate above is possible. They
+enter no other equation.</li>
 <li>
 <strong>Model 2’s organ-size weights are shipped as parameters fixed
 at 1.</strong> Eq 9 weights each organ’s antigen number by
@@ -1251,10 +1251,11 @@ They are recorded in <code>population$notes</code>.</li>
 <li>
 <strong>The radiolabelled fraction and the physical decay constant
 are model parameters, not covariates.</strong> <code>frac_labeled</code>
-and <code>lambda_phy</code> differ between the <code>111In</code> tracer
-and the <code>90Y</code> therapy administration and are switched with
-<code><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">rxode2::ini()</a></code> between the two solves above. The shipped
-values are the tracer’s, the data the parameters were fitted to.</li>
+and <code>kdecay_physical</code> differ between the <code>111In</code>
+tracer and the <code>90Y</code> therapy administration and are switched
+with <code><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">rxode2::ini()</a></code> between the two solves above. The
+shipped values are the tracer’s, the data the parameters were fitted
+to.</li>
 <li>
 <strong>The residual <code>111In</code>-labelled antibody is folded
 into the unlabelled pool at the therapy injection.</strong> It is

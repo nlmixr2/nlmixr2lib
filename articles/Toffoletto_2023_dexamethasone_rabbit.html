@@ -178,7 +178,7 @@ fraction <code>F</code> crosses the cornea into the aqueous humour and
 the rest enters the tears (Eqs. 10-11). That validated form is the one
 packaged here. The lens is a <code>depot</code> dosed with the released
 amount <code>M_Released</code>; first-order release from it with rate
-constant <code>ka = 1/T</code> reproduces Eq. 13 exactly.</p>
+constant <code>krel = 1/T</code> reproduces Eq. 13 exactly.</p>
 </div>
 <div class="section level2">
 <h2 id="population">Population<a class="anchor" aria-label="anchor" href="#population"></a>
@@ -220,7 +220,7 @@ The model describes one eye.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>d/dt(depot)</code>, release <code>ka * depot</code>
+<code>d/dt(depot)</code>, release <code>krel * depot</code>
 </td>
 <td>n/a</td>
 <td>Eqs. 12-13</td>
@@ -252,7 +252,7 @@ The model describes one eye.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lka</code> (<code>1/T</code>)</td>
+<code>lkrel</code> (<code>1/T</code>)</td>
 <td>log(1/2.55 day)</td>
 <td>Supplementary Fig. S1, right panel, exponential fit (digitised)</td>
 </tr>
@@ -269,19 +269,21 @@ The model describes one eye.</p>
 <td>Table III, 2.08 percent (Eq. 14)</td>
 </tr>
 <tr class="even">
-<td><code>p_conj</code></td>
+<td><code>perm_conjunctiva</code></td>
 <td>2.5e-6 cm/s</td>
 <td>Table III</td>
 </tr>
 <tr class="odd">
 <td>
-<code>p_rpe</code> (<code>P_ScCh-Ret</code>)</td>
+<code>perm_retinal_pigment_epithelium</code>
+(<code>P_ScCh-Ret</code>)</td>
 <td>10e-6 cm/s</td>
 <td>Table III</td>
 </tr>
 <tr class="even">
 <td>
-<code>p_ilm</code> (<code>P_Ret-Vit</code>)</td>
+<code>perm_inner_limiting_membrane</code>
+(<code>P_Ret-Vit</code>)</td>
 <td>13e-6 cm/s</td>
 <td>Table III</td>
 </tr>
@@ -979,7 +981,7 @@ can be swapped into the packaged model with <code><a href="https://nlmixr2.githu
 once a release profile is available.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">table_s1</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">drug</span>,                          <span class="op">~</span><span class="va">p_conj</span>, <span class="op">~</span><span class="va">p_rpe</span>, <span class="op">~</span><span class="va">p_ilm</span>, <span class="op">~</span><span class="va">kp_sclera_choroid</span>, <span class="op">~</span><span class="va">kp_retina</span>, <span class="op">~</span><span class="va">f_aqueous_humour</span>,</span>
+<span>  <span class="op">~</span><span class="va">drug</span>,                          <span class="op">~</span><span class="va">perm_conjunctiva</span>, <span class="op">~</span><span class="va">perm_retinal_pigment_epithelium</span>, <span class="op">~</span><span class="va">perm_inner_limiting_membrane</span>, <span class="op">~</span><span class="va">kp_sclera_choroid</span>, <span class="op">~</span><span class="va">kp_retina</span>, <span class="op">~</span><span class="va">f_aqueous_humour</span>,</span>
 <span>  <span class="st">"Dexamethasone (Bengani 2020)"</span>, <span class="fl">2.5e-6</span>,  <span class="fl">10e-6</span>,  <span class="fl">13e-6</span>,  <span class="fl">15</span>,                 <span class="fl">10</span>,         <span class="fl">0.0349</span>,</span>
 <span>  <span class="st">"Melatonin"</span>,                    <span class="fl">2.5e-6</span>,  <span class="fl">10e-6</span>,  <span class="fl">13e-6</span>,  <span class="fl">15</span>,                 <span class="fl">10</span>,         <span class="fl">0.0293</span>,</span>
 <span>  <span class="st">"Latanoprost"</span>,                  <span class="fl">3.0e-6</span>,  <span class="fl">10e-6</span>,  <span class="fl">13e-6</span>,  <span class="fl">17</span>,                 <span class="fl">11</span>,         <span class="fl">0.0208</span>,</span>
@@ -987,25 +989,25 @@ once a release profile is available.</p>
 <span>  <span class="st">"Pravastatin"</span>,                  <span class="fl">2.5e-7</span>,   <span class="fl">3e-6</span>,   <span class="fl">4e-6</span>,   <span class="fl">3</span>,                  <span class="fl">3</span>,         <span class="fl">0.0787</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">table_s1</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">p_conj</span>, <span class="va">p_rpe</span>, <span class="va">p_ilm</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/formatc.html" class="external-link">formatC</a></span><span class="op">(</span><span class="va">x</span>, format <span class="op">=</span> <span class="st">"e"</span>, digits <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">perm_conjunctiva</span>, <span class="va">perm_retinal_pigment_epithelium</span>, <span class="va">perm_inner_limiting_membrane</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/formatc.html" class="external-link">formatC</a></span><span class="op">(</span><span class="va">x</span>, format <span class="op">=</span> <span class="st">"e"</span>, digits <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>caption <span class="op">=</span> <span class="st">"Supplementary Table S1 drug-specific inputs (permeabilities in cm/s)."</span><span class="op">)</span></span></code></pre></div>
 <table style="width:100%;" class="table">
 <caption>Supplementary Table S1 drug-specific inputs (permeabilities in
 cm/s).</caption>
 <colgroup>
-<col width="29%">
-<col width="8%">
-<col width="8%">
-<col width="8%">
-<col width="18%">
-<col width="10%">
-<col width="17%">
+<col width="19%">
+<col width="11%">
+<col width="21%">
+<col width="19%">
+<col width="11%">
+<col width="6%">
+<col width="11%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">drug</th>
-<th align="left">p_conj</th>
-<th align="left">p_rpe</th>
-<th align="left">p_ilm</th>
+<th align="left">perm_conjunctiva</th>
+<th align="left">perm_retinal_pigment_epithelium</th>
+<th align="left">perm_inner_limiting_membrane</th>
 <th align="right">kp_sclera_choroid</th>
 <th align="right">kp_retina</th>
 <th align="right">f_aqueous_humour</th>
@@ -1063,12 +1065,12 @@ cm/s).</caption>
 <span><span class="co"># Example: the ofloxacin inputs, ready for a user-supplied release profile.</span></span>
 <span><span class="va">mod_oflox</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span></span>
-<span>    p_conj <span class="op">=</span> <span class="fl">2.5e-7</span>, p_rpe <span class="op">=</span> <span class="fl">5e-6</span>, p_ilm <span class="op">=</span> <span class="fl">7e-6</span>,</span>
+<span>    perm_conjunctiva <span class="op">=</span> <span class="fl">2.5e-7</span>, perm_retinal_pigment_epithelium <span class="op">=</span> <span class="fl">5e-6</span>, perm_inner_limiting_membrane <span class="op">=</span> <span class="fl">7e-6</span>,</span>
 <span>    kp_sclera_choroid <span class="op">=</span> <span class="fl">7</span>, kp_retina <span class="op">=</span> <span class="fl">5</span>, f_aqueous_humour <span class="op">=</span> <span class="fl">0.0707</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `p_conj` to `2.5e-07`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `p_rpe` to `5e-06`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `p_ilm` to `7e-06`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `perm_conjunctiva` to `2.5e-07`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `perm_retinal_pigment_epithelium` to `5e-06`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `perm_inner_limiting_membrane` to `7e-06`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `kp_sclera_choroid` to `7`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `kp_retina` to `5`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `f_aqueous_humour` to `0.0707`</span></span>

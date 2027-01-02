@@ -528,8 +528,8 @@ That weight is used only to convert this regimen into an infusion
 rate.</li>
 </ul>
 <p>Observations are placed on the <code>central</code> ODE state;
-<code>Cc</code>, <code>Cu</code> and <code>Clung</code> are returned as
-algebraic outputs on those rows.</p>
+<code>Cc</code>, <code>Cc_unbound</code> and <code>Clung</code> are
+returned as algebraic outputs on those rows.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">wt_covid</span> <span class="op">&lt;-</span> <span class="fl">1.470</span> <span class="op">*</span> <span class="fl">200</span> <span class="op">/</span> <span class="fl">4.8</span>   <span class="co"># kg, from the Figure 2 plateau ratio</span></span>
 <span></span>
@@ -657,7 +657,7 @@ points).</caption>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">arm</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"200 mg/24 h"</span>, <span class="st">"4.8 mg/kg/24 h"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span>regimen <span class="op">=</span> <span class="va">arm</span>, <span class="va">time</span>,</span>
 <span>                   `Total plasma` <span class="op">=</span> <span class="va">Cc</span> <span class="op">/</span> <span class="va">mw</span> <span class="op">*</span> <span class="fl">1000</span>,</span>
-<span>                   `Unbound plasma` <span class="op">=</span> <span class="va">Cu</span> <span class="op">/</span> <span class="va">mw</span> <span class="op">*</span> <span class="fl">1000</span>,</span>
+<span>                   `Unbound plasma` <span class="op">=</span> <span class="va">Cc_unbound</span> <span class="op">/</span> <span class="va">mw</span> <span class="op">*</span> <span class="fl">1000</span>,</span>
 <span>                   `Lung tissue` <span class="op">=</span> <span class="va">Clung</span> <span class="op">/</span> <span class="va">mw</span> <span class="op">*</span> <span class="fl">1000</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">regimen</span>, <span class="va">time</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"output"</span>,</span>
 <span>                      values_to <span class="op">=</span> <span class="st">"nM"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1194,9 +1194,9 @@ is a printed number, so it is used.</li>
 <li>
 <strong>The printed fu is used for the unbound output.</strong>
 Table 1 gives 0.46; the plotted unbound/total ratio in Figure 2 is
-0.453. The printed value raises <code>Cu</code> by about 1.5% relative
-to that ratio, which partly offsets the 4% clearance gap of item 4;
-<code>Cu</code> runs about 2.5% below Figure 2B/E.</li>
+0.453. The printed value raises <code>Cc_unbound</code> by about 1.5%
+relative to that ratio, which partly offsets the 4% clearance gap of
+item 4; <code>Cc_unbound</code> runs about 2.5% below Figure 2B/E.</li>
 <li>
 <strong>The lung output is a constant ratio.</strong> The Figure 2
 lung curves are exactly 5.440 times the plasma curves at every plotted

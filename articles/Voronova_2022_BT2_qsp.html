@@ -272,22 +272,22 @@ as-run code is used.</p>
 <td>eq. 17-22; Paxton 1984, Wynn 2012</td>
 </tr>
 <tr class="even">
-<td>Systemic enzyme levels <code>bcat</code>, <code>bckd_tot</code>,
-<code>kin_phosp_rat</code>
+<td>Systemic enzyme levels <code>conc_bcat</code>,
+<code>bckd_total</code>, <code>kin_phosp_rat</code>
 </td>
 <td>0.765, 20 (fixed), 4586.9 uM</td>
 <td>Table S2 (fitted)</td>
 </tr>
 <tr class="odd">
-<td>Cardiac enzyme levels <code>bcat_h</code>, <code>bckd_tot_h</code>,
-<code>kin_phosp_rat_h</code>
+<td>Cardiac enzyme levels <code>bcat_h</code>,
+<code>bckd_h_total</code>, <code>kin_phosp_rat_h</code>
 </td>
 <td>216.93, 366.61, 1.8 (healthy)</td>
 <td>Table S2 (fitted)</td>
 </tr>
 <tr class="even">
-<td>LVEF turnover <code>kpr</code>, <code>lvef_gain</code>,
-<code>lvef_to</code>
+<td>LVEF turnover <code>slope_lvef_decline_tac</code>,
+<code>lvef_gain</code>, <code>lvef_to</code>
 </td>
 <td>0.010375 /h, 31.34, 0.0043 /h</td>
 <td>Table S2 (eq. 23-24); Chen 2019</td>
@@ -564,8 +564,8 @@ the heart, consistent with Neinast 2019 (~4%).</p>
 authors’ Monolix source and Supplementary Table S2 disagree, the model
 follows the as-run code: <code>kd_bt2</code> 405.749 uM (table rounds to
 406), <code>kin_phosp_rat</code> 4586.9 (table 4590),
-<code>bcat_h</code> 216.93 / <code>bckd_tot_h</code> 366.61 (table 217 /
-367), <code>lvef_gain</code> (the paper’s <code>keff</code>) 31.34
+<code>bcat_h</code> 216.93 / <code>bckd_h_total</code> 366.61 (table 217
+/ 367), <code>lvef_gain</code> (the paper’s <code>keff</code>) 31.34
 (table 31.3), <code>lvef_to</code> 0.0043 (table 0.00432), and
 <code>v_heart</code> 9.5e-5 L (table 9e-5). The plasma BCKA baselines
 used as initial conditions are the Monolix values (KIC 18.4, KIV 16.5,

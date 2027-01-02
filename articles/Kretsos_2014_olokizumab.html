@@ -264,7 +264,7 @@ hard-codes F1 = 0.756</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lendo</code> (endogenous anti-IL-6)</td>
+<code>lrbase_anti_il6_endogenous</code> (endogenous anti-IL-6)</td>
 <td>
 <code>log(0.0741)</code> ug/mL</td>
 <td>Table 1 Final: endogenous anti-IL-6 = 0.0741 ug/mL (RSE 6.94%);
@@ -505,7 +505,7 @@ the same sigmoidal Imax surface across all five dose groups.</p>
 <span>  keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"WT"</span>, <span class="st">"dose_mgkg"</span>, <span class="st">"route"</span>, <span class="st">"treatment"</span><span class="op">)</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalka', 'etalendo', 'etale0', 'etalec50', 'etahill', 'etalke0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalka', 'etalrbase_anti_il6_endogenous', 'etale0', 'etalec50', 'etahill', 'etalke0'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="co"># Simulated columns used below are finite.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
@@ -571,7 +571,7 @@ the range should be comparable.</p>
 <span>  keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"WT"</span>, <span class="st">"dose_mgkg"</span>, <span class="st">"treatment"</span><span class="op">)</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalka', 'etalendo', 'etale0', 'etalec50', 'etahill', 'etalke0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalka', 'etalrbase_anti_il6_endogenous', 'etale0', 'etalec50', 'etahill', 'etalke0'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="co"># Simulated columns used below are finite.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
@@ -739,15 +739,16 @@ V1/V2.</li>
 random intercept added to the observed PK.</strong> Kretsos 2014 Methods
 p.6 says “The effect of endogenous anti-IL-6 levels was included as an
 additive term in the error model.” The model file encodes this as a
-structural per-subject parameter <code>endo</code> with IIV (CV% =
-32.7%; Table 1) that is <em>added</em> to the model-predicted plasma
-concentration at the observation step (<code>Cc = ccent + endo</code>).
-The effect compartment that drives the PD is driven by
-<code>ccent</code> (model-only OKZ), not by <code>Cc</code>, because the
-endogenous offset is an assay artefact rather than a pharmacologically
-active species. This matches the supplement’s PD NONMEM stream, which
-derives the effect-site concentration from <code>A(2)/V2</code> rather
-than from the observed concentration.</li>
+structural per-subject parameter <code>rbase_anti_il6_endogenous</code>
+with IIV (CV% = 32.7%; Table 1) that is <em>added</em> to the
+model-predicted plasma concentration at the observation step
+(<code>Cc = ccent + endo</code>). The effect compartment that drives the
+PD is driven by <code>ccent</code> (model-only OKZ), not by
+<code>Cc</code>, because the endogenous offset is an assay artefact
+rather than a pharmacologically active species. This matches the
+supplement’s PD NONMEM stream, which derives the effect-site
+concentration from <code>A(2)/V2</code> rather than from the observed
+concentration.</li>
 <li>
 <strong>Proportional residual error for PK in the Final
 model.</strong> Kretsos 2014 Methods p.6 describes that “Proportional,

@@ -235,7 +235,7 @@ the full audit trail from Sugimoto et al. (2020).</p>
 </tr>
 <tr class="odd">
 <td>
-<code>sigma_leaky</code> (<code>S2</code>)</td>
+<code>reflection_vascular_leaky</code> (<code>S2</code>)</td>
 <td>
 <code>0.475</code> (%CV 9.9%)</td>
 <td>Table 3, row <code>S2</code> (Fitted data)</td>
@@ -270,41 +270,41 @@ the full audit trail from Sugimoto et al. (2020).</p>
 </tr>
 <tr class="even">
 <td>
-<code>kp</code> (<code>Kp</code>)</td>
+<code>f_isf_available</code> (<code>Kp</code>)</td>
 <td><code>fixed(0.156)</code></td>
 <td>Table 3, row <code>Kp</code> (Experimental data)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>sigma_tight</code> (<code>S1</code>)</td>
+<code>reflection_vascular_tight</code> (<code>S1</code>)</td>
 <td><code>fixed(0.950)</code></td>
 <td>Table 3, row <code>S1</code> (ref [12], Cao 2013)</td>
 </tr>
 <tr class="even">
 <td>
-<code>sigma_l</code> (<code>SL</code>)</td>
+<code>reflection_lymph</code> (<code>SL</code>)</td>
 <td><code>fixed(0.2)</code></td>
 <td>Table 3, row <code>SL</code> (ref [25], Garg and Balthasar
 2007)</td>
 </tr>
 <tr class="odd">
 <td><code>d/dt(plasma)</code></td>
-<td><code>-cl*cp - l1*(1-sigma_tight)*cp - l2*(1-sigma_leaky)*cp + clymph*lymphflow - kin_tumor*plasma + kout_tumor*tumor</code></td>
+<td><code>-cl*cp - l1*(1-reflection_vascular_tight)*cp - l2*(1-reflection_vascular_leaky)*cp + clymph*lymphflow - kin_tumor*plasma + kout_tumor*tumor</code></td>
 <td>Section 3.7, Equation FD1/FD2</td>
 </tr>
 <tr class="even">
 <td><code>d/dt(tight)</code></td>
-<td><code>l1*(1-sigma_tight)*cp - ctight*l1*(1-sigma_l)</code></td>
+<td><code>l1*(1-reflection_vascular_tight)*cp - ctight*l1*(1-reflection_lymph)</code></td>
 <td>Section 3.7, Equation FD3</td>
 </tr>
 <tr class="odd">
 <td><code>d/dt(leaky)</code></td>
-<td><code>l2*(1-sigma_leaky)*cp - cleaky*l2*(1-sigma_l)</code></td>
+<td><code>l2*(1-reflection_vascular_leaky)*cp - cleaky*l2*(1-reflection_lymph)</code></td>
 <td>Section 3.7, Equation FD4</td>
 </tr>
 <tr class="even">
 <td><code>d/dt(lymph)</code></td>
-<td><code>ctight*l1*(1-sigma_l) + cleaky*l2*(1-sigma_l) - clymph*lymphflow</code></td>
+<td><code>ctight*l1*(1-reflection_lymph) + cleaky*l2*(1-reflection_lymph) - clymph*lymphflow</code></td>
 <td>Section 3.7, Equation FD5</td>
 </tr>
 <tr class="odd">
@@ -917,15 +917,16 @@ documented deviation rather than tuning any parameter.</li>
 <strong>Canonical naming:</strong> Source parameter symbols are
 mapped to nlmixr2lib conventions: <code>CLp -&gt; lcl</code>,
 <code>Vp -&gt; lvc</code>, <code>kpt -&gt; lkin_tumor</code>,
-<code>ktp -&gt; lkout_tumor</code>, <code>S1 -&gt; sigma_tight</code>,
-<code>S2 -&gt; sigma_leaky</code>, <code>SL -&gt; sigma_l</code>,
-<code>L -&gt; llymphflow</code>, <code>ISF -&gt; lvisf</code>,
-<code>Vlymph -&gt; lvlymph</code>, <code>Vtumor -&gt; lvtumor</code>,
-and <code>Kp -&gt; kp</code>. Compartments follow the Cao 2013 mPBPK
-exception (<code>plasma</code>, <code>tight</code>, <code>leaky</code>,
-<code>lymph</code>) plus the canonical <code>tumor</code> compartment,
-with outputs <code>Cc</code> (plasma) and <code>Ctumor</code>
-(tumor).</li>
+<code>ktp -&gt; lkout_tumor</code>,
+<code>S1 -&gt; reflection_vascular_tight</code>,
+<code>S2 -&gt; reflection_vascular_leaky</code>,
+<code>SL -&gt; reflection_lymph</code>, <code>L -&gt; llymphflow</code>,
+<code>ISF -&gt; lvisf</code>, <code>Vlymph -&gt; lvlymph</code>,
+<code>Vtumor -&gt; lvtumor</code>, and <code>Kp -&gt; kp</code>.
+Compartments follow the Cao 2013 mPBPK exception (<code>plasma</code>,
+<code>tight</code>, <code>leaky</code>, <code>lymph</code>) plus the
+canonical <code>tumor</code> compartment, with outputs <code>Cc</code>
+(plasma) and <code>Ctumor</code> (tumor).</li>
 <li>
 <strong>Supplements and errata:</strong> No supplementary files,
 errata, or corrigenda were present in the PMC article record

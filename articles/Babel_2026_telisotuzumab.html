@@ -307,8 +307,8 @@ files.</caption>
 <colgroup>
 <col width="8%">
 <col width="19%">
-<col width="23%">
-<col width="49%">
+<col width="22%">
+<col width="48%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Model</th>
@@ -410,7 +410,7 @@ CL’</td>
 </tr>
 <tr class="even">
 <td align="left">payload</td>
-<td align="left">lka</td>
+<td align="left">lkdec</td>
 <td align="left">0.154 /day</td>
 <td align="left">Table S7, ‘Ka (1/day)’</td>
 </tr>
@@ -447,26 +447,26 @@ on CL’</td>
 </tr>
 <tr class="even">
 <td align="left">payload</td>
-<td align="left">cov_age_ka</td>
+<td align="left">cov_age_kdec</td>
 <td align="left">-0.454</td>
 <td align="left">Table S7, ‘Age on Ka’</td>
 </tr>
 <tr class="odd">
 <td align="left">payload</td>
-<td align="left">cov_alb_ka</td>
+<td align="left">cov_alb_kdec</td>
 <td align="left">-1.01</td>
 <td align="left">Table S7, ‘Albumin on Ka’</td>
 </tr>
 <tr class="even">
 <td align="left">payload</td>
-<td align="left">cov_black_ka</td>
+<td align="left">cov_black_kdec</td>
 <td align="left">0.853</td>
 <td align="left">Table S7, ‘Black or African American vs. White on
 Ka’</td>
 </tr>
 <tr class="odd">
 <td align="left">payload</td>
-<td align="left">cov_asian_ka</td>
+<td align="left">cov_asian_kdec</td>
 <td align="left">0.874</td>
 <td align="left">Table S7, ‘Asian vs. White on Ka’</td>
 </tr>
@@ -478,7 +478,7 @@ Ka’</td>
 </tr>
 <tr class="odd">
 <td align="left">payload</td>
-<td align="left">etalcl, etalvc, etalka</td>
+<td align="left">etalcl, etalvc, etalkdec</td>
 <td align="left">0.240, 0.486, 0.0735</td>
 <td align="left">Table S7, IIV rows (variances)</td>
 </tr>
@@ -1345,7 +1345,7 @@ patients (n = 8) limits conclusions on relevance”.</p>
 </h2>
 <p>The payload model is flip-flop: the deconjugation rate is much slower
 than MMAE elimination, so the apparent terminal half-life of the payload
-is set by <code>ka</code>.</p>
+is set by <code>kdec</code>.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ka_typ</span>  <span class="op">&lt;-</span> <span class="fl">0.154</span></span>
 <span><span class="va">cl_typ</span>  <span class="op">&lt;-</span> <span class="fl">76.3</span></span>
@@ -1353,7 +1353,7 @@ is set by <code>ka</code>.</p>
 <span><span class="va">kel_typ</span> <span class="op">&lt;-</span> <span class="va">cl_typ</span> <span class="op">/</span> <span class="va">vc_typ</span></span>
 <span></span>
 <span><span class="va">payload_halflives</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
-<span>  Quantity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"deconjugation half-life = log(2)/ka"</span>,</span>
+<span>  Quantity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"deconjugation half-life = log(2)/kdec"</span>,</span>
 <span>               <span class="st">"MMAE elimination half-life = log(2)/(CL/Vc)"</span><span class="op">)</span>,</span>
 <span>  Days     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="va">ka_typ</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="va">kel_typ</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
@@ -1368,7 +1368,7 @@ elimination.</caption>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">deconjugation half-life = log(2)/ka</td>
+<td align="left">deconjugation half-life = log(2)/kdec</td>
 <td align="right">4.501</td>
 </tr>
 <tr class="even">

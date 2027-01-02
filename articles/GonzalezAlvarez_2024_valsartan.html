@@ -289,7 +289,7 @@ central compartment multiplied by <code>Fsys</code>.</p>
 <td>Table 5</td>
 </tr>
 <tr class="odd">
-<td><code>fsys</code></td>
+<td><code>f_systemic_available</code></td>
 <td>0.39</td>
 <td>Table 7</td>
 </tr>
@@ -340,7 +340,8 @@ vivo)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>tcut</code>, <code>_low</code>, <code>_supra</code>
+<code>time_absorption_window</code>, <code>_low</code>,
+<code>_supra</code>
 </td>
 <td>600, 360, 600 min</td>
 <td>Table 7; Section 3.2</td>
@@ -353,14 +354,18 @@ vivo)</td>
 <td>Table 7</td>
 </tr>
 <tr class="odd">
-<td>GIS <code>lkpre</code>, <code>lzs</code>, <code>lzd</code>,
-<code>lzj</code> (three products each)</td>
+<td>GIS <code>lkprecip_stomach</code>,
+<code>lcoef_dissolution_stomach</code>,
+<code>lcoef_dissolution_duodenum</code>,
+<code>lcoef_dissolution_jejunum</code> (three products each)</td>
 <td>see model file</td>
 <td>Table 4</td>
 </tr>
 <tr class="even">
-<td>In vivo <code>lkpre</code>, <code>lzs</code>, <code>lzd</code>,
-<code>lzj</code> (three products each)</td>
+<td>In vivo <code>lkprecip_stomach</code>,
+<code>lcoef_dissolution_stomach</code>,
+<code>lcoef_dissolution_duodenum</code>,
+<code>lcoef_dissolution_jejunum</code> (three products each)</td>
 <td>see model file</td>
 <td>Table 7 (Table 4 x 0.2, x 4, x 4, x 10)</td>
 </tr>
@@ -759,10 +764,11 @@ factor 1000 that the supplement’s litre-based volumes would imply. No
 single factor fits all three products.</p></li>
 <li><p><strong>Quantities used but not given a value.</strong>
 <code>Cend(s)</code>, the “final concentration in GIS stomach”, appears
-in the precipitation term but has no value. <code>tcut</code> (“total
-transit time in the absorption window”) appears in no equation. No pH is
-assigned to the duodenal and jejunal solubility. The resolutions are
-listed under Assumptions.</p></li>
+in the precipitation term but has no value.
+<code>time_absorption_window</code> (“total transit time in the
+absorption window”) appears in no equation. No pH is assigned to the
+duodenal and jejunal solubility. The resolutions are listed under
+Assumptions.</p></li>
 </ol>
 <p>The packaged model therefore shows the structure the authors
 published, not their numerical results. No parameter has been tuned to
@@ -798,15 +804,15 @@ stomach uses pH 2.0 (0.08 mg/mL), the pH of the GIS gastric medium
 the GIS duodenal buffer. The pH 4.5 value is not used.</li>
 <li>
 <strong><code>Cend(s)</code></strong> is not printed; it is set to
-the gastric solubility, 0.08 mg/mL. Because <code>kpre</code> is at most
-4.8 x 10^-4 1/min in vivo and 2.4 x 10^-3 1/min in vitro, its value has
-a negligible effect.</li>
+the gastric solubility, 0.08 mg/mL. Because <code>kprecip_stomach</code>
+is at most 4.8 x 10^-4 1/min in vivo and 2.4 x 10^-3 1/min in vitro, its
+value has a negligible effect.</li>
 <li>
-<strong><code>tcut</code>.</strong> The paper calls
-<code>tcut</code> the total transit time in the absorption window, and
-Figure 2 marks it at the end of the jejunum, but it appears in no
-equation. The model switches absorption from both segments off for
-<code>t &gt; tcut</code>.</li>
+<strong><code>time_absorption_window</code>.</strong> The paper
+calls <code>time_absorption_window</code> the total transit time in the
+absorption window, and Figure 2 marks it at the end of the jejunum, but
+it appears in no equation. The model switches absorption from both
+segments off for <code>t &gt; tcut</code>.</li>
 <li>
 <strong>In vivo volumes and flows.</strong> The supplement gives the
 volume equations, secretion rates and the 45-min cap only for the GIS.
@@ -839,9 +845,10 @@ the GIS coefficients of Table 4 were fitted and are left unfixed. The in
 vivo dissolution and precipitation coefficients of Table 7 are the Table
 4 values times the scaling factors 0.2, 4, 4 and 10, and are
 <code>fixed()</code>, as are the literature and experimental inputs
-(<code>Peff</code>, <code>t1/2G</code>, <code>tcut</code>,
-<code>Fsys</code>, <code>kt</code>, <code>R</code>, <code>DF</code>,
-volumes, secretion rates and solubilities).</li>
+(<code>Peff</code>, <code>t1/2G</code>,
+<code>time_absorption_window</code>, <code>Fsys</code>, <code>kt</code>,
+<code>R</code>, <code>DF</code>, volumes, secretion rates and
+solubilities).</li>
 <li>
 <strong>Other inconsistencies noted.</strong> In Table 6 the rat
 absorption rate constant is higher for <code>VALS_BE/HCTZ_Low</code>

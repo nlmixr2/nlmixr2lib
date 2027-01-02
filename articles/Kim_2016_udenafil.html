@@ -163,13 +163,13 @@ in CLpm/F with increasing PT).</li>
 <p>The packaged model implements the Kim 2016 final parent-metabolite
 popPK model: two-compartment udenafil with first-order absorption and an
 absorption lag time, two parallel parent-side apparent clearances
-(<code>clp</code> = non-metabolic and <code>cl_form</code> = formation
-to DA-8164) feeding a two-compartment metabolite. Central and peripheral
-apparent volumes are shared between parent and metabolite per the
-paper’s structural assumption (the fraction metabolised <code>fm</code>
-and the absolute metabolite distribution volumes are not separately
-identifiable). The parent-to-metabolite formation flux is multiplied by
-the molecular-weight ratio
+(<code>cl_nonmet</code> = non-metabolic and <code>cl_form</code> =
+formation to DA-8164) feeding a two-compartment metabolite. Central and
+peripheral apparent volumes are shared between parent and metabolite per
+the paper’s structural assumption (the fraction metabolised
+<code>fm</code> and the absolute metabolite distribution volumes are not
+separately identifiable). The parent-to-metabolite formation flux is
+multiplied by the molecular-weight ratio
 <code>Rpm = MW(DA-8164) / MW(udenafil) = 405.4 / 516.66 = 0.7847</code>
 so the simulated DA-8164 mass concentration is dimensionally consistent
 with the parent mass concentration. Prothrombin time expressed as INR
@@ -235,7 +235,7 @@ from Kim 2016 Table 2 “Estimate” column.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lclp</code> (CLp/F)</td>
+<code>lcl_nonmet</code> (CLp/F)</td>
 <td>log(3.62) -&gt; 3.62 L/h</td>
 <td>Table 2, RSE 19.4%</td>
 </tr>

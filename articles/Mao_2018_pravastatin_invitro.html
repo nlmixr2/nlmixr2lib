@@ -257,7 +257,7 @@ pravastatin uptake calculation’</td>
 </tr>
 <tr class="odd">
 <td>
-<code>fu_inc</code> (plasma)</td>
+<code>fu_incubation</code> (plasma)</td>
 <td>0.485, fixed</td>
 <td>Table 1 ‘fu,inc … Same as fu,p’; Methods, ‘Clearance’</td>
 </tr>
@@ -277,7 +277,7 @@ captions</td>
 </tr>
 <tr class="even">
 <td>
-<code>fu_inc</code> (HIM)</td>
+<code>fu_incubation</code> (HIM)</td>
 <td>0.98, fixed</td>
 <td>Supplementary Figure S2 and S3 captions (the Discussion prints
 0.96)</td>
@@ -361,26 +361,26 @@ ten concentrations per medium, not subjects.</p>
 <span><span class="va">rates</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="fl">3</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>rate_assay <span class="op">=</span> <span class="va">hep_pravastatin</span> <span class="op">/</span> <span class="fl">3</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">medium</span>, <span class="va">conc</span>, <span class="va">rate_assay</span>, <span class="va">uptake</span>, <span class="va">km_u</span>, <span class="va">clint_uptake</span>, <span class="va">clint_uptake_u</span><span class="op">)</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">medium</span>, <span class="va">conc</span>, <span class="va">rate_assay</span>, <span class="va">uptake</span>, <span class="va">km_unbound</span>, <span class="va">clint_uptake</span>, <span class="va">clint_uptake_unbound</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">rates</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <colgroup>
-<col width="27%">
+<col width="24%">
+<col width="7%">
+<col width="11%">
 <col width="8%">
+<col width="11%">
 <col width="13%">
-<col width="9%">
-<col width="8%">
-<col width="15%">
-<col width="17%">
+<col width="22%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">medium</th>
 <th align="right">conc</th>
 <th align="right">rate_assay</th>
 <th align="right">uptake</th>
-<th align="right">km_u</th>
+<th align="right">km_unbound</th>
 <th align="right">clint_uptake</th>
-<th align="right">clint_uptake_u</th>
+<th align="right">clint_uptake_unbound</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
@@ -763,14 +763,20 @@ which are far below Km, is the unbound linear-range intrinsic clearance
 OATP1B1 inputs of earlier pravastatin PBPK models.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">clint</span> <span class="op">&lt;-</span> <span class="va">rates</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">medium</span>, <span class="va">km_u</span>, <span class="va">clint_uptake</span>, <span class="va">clint_uptake_u</span><span class="op">)</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">medium</span>, <span class="va">km_unbound</span>, <span class="va">clint_uptake</span>, <span class="va">clint_uptake_unbound</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">clint</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
+<colgroup>
+<col width="33%">
+<col width="16%">
+<col width="19%">
+<col width="30%">
+</colgroup>
 <thead><tr class="header">
 <th align="left">medium</th>
-<th align="right">km_u</th>
+<th align="right">km_unbound</th>
 <th align="right">clint_uptake</th>
-<th align="right">clint_uptake_u</th>
+<th align="right">clint_uptake_unbound</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
@@ -817,8 +823,8 @@ OATP1B1 inputs of earlier pravastatin PBPK models.</p>
 <code class="sourceCode R"><span></span>
 <span><span class="co"># The two media should give similar unbound clearances: the paper reports that</span></span>
 <span><span class="co"># both reproduce the in vivo profiles without a scaling factor.</span></span>
-<span><span class="va">ratio_media</span> <span class="op">&lt;-</span> <span class="va">clint</span><span class="op">$</span><span class="va">clint_uptake_u</span><span class="op">[</span><span class="va">clint</span><span class="op">$</span><span class="va">medium</span> <span class="op">==</span> <span class="st">"100% human plasma"</span><span class="op">]</span> <span class="op">/</span></span>
-<span>  <span class="va">clint</span><span class="op">$</span><span class="va">clint_uptake_u</span><span class="op">[</span><span class="va">clint</span><span class="op">$</span><span class="va">medium</span> <span class="op">==</span> <span class="st">"Induction medium (HIM)"</span><span class="op">]</span></span>
+<span><span class="va">ratio_media</span> <span class="op">&lt;-</span> <span class="va">clint</span><span class="op">$</span><span class="va">clint_uptake_unbound</span><span class="op">[</span><span class="va">clint</span><span class="op">$</span><span class="va">medium</span> <span class="op">==</span> <span class="st">"100% human plasma"</span><span class="op">]</span> <span class="op">/</span></span>
+<span>  <span class="va">clint</span><span class="op">$</span><span class="va">clint_uptake_unbound</span><span class="op">[</span><span class="va">clint</span><span class="op">$</span><span class="va">medium</span> <span class="op">==</span> <span class="st">"Induction medium (HIM)"</span><span class="op">]</span></span>
 <span><span class="va">ratio_media</span></span>
 <span><span class="co">#&gt; [1] 1.455215</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">ratio_media</span> <span class="op">&gt;</span> <span class="fl">1</span>, <span class="va">ratio_media</span> <span class="op">&lt;</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
@@ -879,7 +885,8 @@ no inter-individual variability.</li>
 Discussion gives 0.96 (citing Menochet 2012), while both Supplementary
 Figure S2 and S3 captions, which list the simulation inputs, give 0.98.
 The model carries 0.98. The choice changes only the derived
-<code>km_u</code> and <code>clint_uptake_u</code>, by 2%.</li>
+<code>km_unbound</code> and <code>clint_uptake_unbound</code>, by
+2%.</li>
 <li>
 <strong>Rifampicin concentration differs by medium.</strong> The
 main Methods give 125 uM rifampicin for the plasma-medium assay. The

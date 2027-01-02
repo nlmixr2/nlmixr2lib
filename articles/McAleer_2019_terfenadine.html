@@ -185,8 +185,9 @@ liver chambers, and an indirect-response FPD model (driven by the
 cardiac terfenadine concentration) was fit simultaneously across the two
 chips in Phoenix NLME 7.0.</p>
 <p>The heart-only chip is the same model with the liver-transfer rate
-constants (<code>kl1</code>, <code>kl2</code>, <code>kfl</code>) set to
-zero – i.e. the liver chamber removed.</p>
+constants (<code>k_media_liver</code>, <code>k_liver_media</code>,
+<code>k_liver_fexo</code>) set to zero – i.e. the liver chamber
+removed.</p>
 </div>
 <div class="section level2">
 <h2 id="population-biological-context">Population / biological context<a class="anchor" aria-label="anchor" href="#population-biological-context"></a>
@@ -250,49 +251,49 @@ main-text Eqs 1-2 for the saturable cardiac efflux</td>
 <code>FPD = 1 + AE</code>)</td>
 </tr>
 <tr class="odd">
-<td><code>kp1</code></td>
+<td><code>k_media_pdms</code></td>
 <td>0.0035097 /min</td>
 <td>Supp Text 1 <code>KP1</code>
 </td>
 </tr>
 <tr class="even">
-<td><code>kp2</code></td>
+<td><code>k_pdms_media</code></td>
 <td>0.000526081 /min</td>
 <td>Supp Text 1 <code>KP2</code>
 </td>
 </tr>
 <tr class="odd">
-<td><code>kc1</code></td>
+<td><code>k_media_cardiac</code></td>
 <td>0.00185601 /min</td>
 <td>Supp Text 1 <code>KC1</code>
 </td>
 </tr>
 <tr class="even">
-<td><code>kc2</code></td>
+<td><code>k_cardiac_media</code></td>
 <td>0.0780807 /min</td>
 <td>Supp Text 1 <code>KC2</code>
 </td>
 </tr>
 <tr class="odd">
-<td><code>kl1</code></td>
+<td><code>k_media_liver</code></td>
 <td>0.0256725 /min</td>
 <td>Supp Text 1 <code>KL1</code>
 </td>
 </tr>
 <tr class="even">
-<td><code>kl2</code></td>
+<td><code>k_liver_media</code></td>
 <td>0.0429636 /min</td>
 <td>Supp Text 1 <code>KL2</code>
 </td>
 </tr>
 <tr class="odd">
-<td><code>kfl</code></td>
+<td><code>k_liver_fexo</code></td>
 <td>0.0167355 /min</td>
 <td>Supp Text 1 <code>Kfl</code>
 </td>
 </tr>
 <tr class="even">
-<td><code>kfc</code></td>
+<td><code>k_cardiac_fexo</code></td>
 <td>0.000912019 /min</td>
 <td>Supp Text 1 <code>Kfc</code>
 </td>
@@ -363,7 +364,7 @@ grid.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>chip <span class="op">=</span> <span class="st">"heart:liver"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Heart-only chip = liver-transfer rate constants set to zero.</span></span>
-<span><span class="va">sim_ho</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kl1 <span class="op">=</span> <span class="fl">0</span>, kl2 <span class="op">=</span> <span class="fl">0</span>, kfl <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, <span class="fu">make_events</span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span><span class="va">sim_ho</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>k_media_liver <span class="op">=</span> <span class="fl">0</span>, k_liver_media <span class="op">=</span> <span class="fl">0</span>, k_liver_fexo <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, <span class="fu">make_events</span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>chip <span class="op">=</span> <span class="st">"heart only"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="va">sim_hl</span>, <span class="va">sim_ho</span><span class="op">)</span></span></code></pre></div>

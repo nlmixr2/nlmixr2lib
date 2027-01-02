@@ -226,13 +226,13 @@ HV)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lka1</code> (Ka1, 1/h, pre-MTIME)</td>
+<code>lka_early</code> (Ka1, 1/h, pre-MTIME)</td>
 <td>0.333</td>
 <td>Farrell 2014 Table 3</td>
 </tr>
 <tr class="even">
 <td>
-<code>lka2</code> (Ka2, 1/h, post-MTIME)</td>
+<code>lka_late</code> (Ka2, 1/h, post-MTIME)</td>
 <td>5.26</td>
 <td>Farrell 2014 Table 3</td>
 </tr>
@@ -302,7 +302,7 @@ HV)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lslop</code> (mL/ug)</td>
+<code>lslope_drug_effect</code> (mL/ug)</td>
 <td>0.648</td>
 <td>Farrell 2014 Table 6</td>
 </tr>
@@ -314,7 +314,7 @@ HV)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lkt</code> (1/h)</td>
+<code>lktr</code> (1/h)</td>
 <td>0.0214</td>
 <td>Farrell 2014 Table 6</td>
 </tr>
@@ -325,7 +325,7 @@ HV)</td>
 <td>Farrell 2014 Table 2</td>
 </tr>
 <tr class="even">
-<td><code>cov_neas_slop</code></td>
+<td><code>cov_neas_slope_drug_effect</code></td>
 <td>-0.340</td>
 <td>Farrell 2014 Table 6, ‘SLOP ~ East Asians’ multiplier 0.660</td>
 </tr>
@@ -429,7 +429,7 @@ carry CP score 0 to gate the CP effect off.</p>
 <span>             <span class="st">"cmt"</span><span class="op">)</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka1', 'etalslop', 'etalkt'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka_early', 'etalslope_drug_effect', 'etalktr'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="co"># Split the output by the sampling grid each row came from: PK observations sit</span></span>
@@ -752,7 +752,7 @@ Farrell 2014 Table 3 lists <code>omega^2_Ka</code> under
 clarifies it is interoccasion variability (IOV) on Ka1. Because the
 registry does not carry NONMEM-style occasion structure (no OCC column
 in the data), the source value is encoded here as IIV on Ka1
-(<code>etalka1</code>). Within a single subject this reproduces the
+(<code>etalka_early</code>). Within a single subject this reproduces the
 magnitude of the per-occasion absorption variability the paper reports,
 just attributed to the subject rather than to the occasion.</p></li>
 <li><p><strong>Baseline platelet count: typical-value parameter
@@ -764,7 +764,7 @@ platelet values. The registry model uses the canonical baseline- value
 parameter <code>lrbase</code> set to the CLD median 41 Gi/L (Farrell
 2014 Table 2) and derives <code>kdeg = kin / rbase</code> from it.
 Inter-subject baseline-platelet variability is therefore not captured
-directly; the model’s IIV on KT (<code>etalkt</code>) provides some
+directly; the model’s IIV on KT (<code>etalktr</code>) provides some
 between-subject variability in the maturation rate and hence in
 steady-state circulating platelets.</p></li>
 <li><p><strong>PD parameters are CLD-specific.</strong> The Farrell 2014

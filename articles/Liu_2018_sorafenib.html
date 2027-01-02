@@ -226,7 +226,7 @@ FLT3 / ERK exposure-response models.</p>
 </tr>
 <tr class="even">
 <td>
-<code>fent</code> (fENT)</td>
+<code>f_central_gallbladder</code> (fENT)</td>
 <td>0.502</td>
 <td>Table 2 (50.20%)</td>
 </tr>
@@ -297,7 +297,7 @@ FLT3 / ERK exposure-response models.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>propSd</code>, <code>propSd_Cu</code>
+<code>propSd</code>, <code>propSd_Cc_unbound</code>
 </td>
 <td>0.476</td>
 <td>Table 2 (one proportional error for total and unbound
@@ -452,7 +452,7 @@ volume and clearance distributions reach steady state.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">id</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>cl <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/nth.html" class="external-link">first</a></span><span class="op">(</span><span class="va">cl</span><span class="op">)</span>, cl_noxsora <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/nth.html" class="external-link">first</a></span><span class="op">(</span><span class="va">cl_noxsora</span><span class="op">)</span>,</span>
 <span>                   .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span>
-<span><span class="va">fent</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode2</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"fent"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">f_central_gallbladder</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode2</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"f_central_gallbladder"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span></span>
 <span><span class="va">auc_wide</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
@@ -465,10 +465,10 @@ volume and clearance distributions reach steady state.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="va">indiv</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    <span class="co"># Dose in mg, AUC in ng*h/mL: Dose / CLnet [mg*h/L] * 1000 = ng*h/mL.</span></span>
-<span>    auc_expected <span class="op">=</span> <span class="fl">400</span> <span class="op">/</span> <span class="op">(</span><span class="va">cl</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">fent</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1000</span>,</span>
+<span>    auc_expected <span class="op">=</span> <span class="fl">400</span> <span class="op">/</span> <span class="op">(</span><span class="va">cl</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">f_central_gallbladder</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1000</span>,</span>
 <span>    pct_parent <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">parent</span> <span class="op">/</span> <span class="va">auc_expected</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>,</span>
 <span>    ratio <span class="op">=</span> <span class="va">metab</span> <span class="op">/</span> <span class="va">parent</span>,</span>
-<span>    ratio_expected <span class="op">=</span> <span class="va">cl</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">fent</span><span class="op">)</span> <span class="op">/</span> <span class="va">cl_noxsora</span>,</span>
+<span>    ratio_expected <span class="op">=</span> <span class="va">cl</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">f_central_gallbladder</span><span class="op">)</span> <span class="op">/</span> <span class="va">cl_noxsora</span>,</span>
 <span>    pct_ratio <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">ratio</span> <span class="op">/</span> <span class="va">ratio_expected</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
@@ -1100,9 +1100,9 @@ face value as a CV, which makes it negligible.</li>
 <strong>Shared residual error.</strong> The paper used one
 proportional error for total and unbound sorafenib. nlmixr2 cannot share
 an error parameter between two endpoints, so the unbound endpoint
-carries its own <code>propSd_Cu</code> at the same value (0.476).
-Simulation is unaffected; a re-estimation would estimate the two
-separately.</li>
+carries its own <code>propSd_Cc_unbound</code> at the same value
+(0.476). Simulation is unaffected; a re-estimation would estimate the
+two separately.</li>
 <li>
 <strong>EHYN switch.</strong> The paper describes EHYN as a binary,
 time-dependent switch that turns gallbladder release on at TENT after a

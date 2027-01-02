@@ -223,31 +223,34 @@ panel).</td>
 </tr>
 <tr class="even">
 <td>
-<code>s_tr</code> (transition slope, %/yr of baseline)</td>
+<code>slope_bmd_menopause_transition</code> (transition slope, %/yr
+of baseline)</td>
 <td>-1.66</td>
 <td>Plan 2012 Results, ‘Structural parameter estimates’.</td>
 </tr>
 <tr class="odd">
 <td>
-<code>s_po</code> (postmenopausal slope, %/yr)</td>
+<code>slope_bmd_early_postmenopause</code> (postmenopausal slope,
+%/yr)</td>
 <td>-0.85</td>
 <td>Plan 2012 Results, ‘Structural parameter estimates’.</td>
 </tr>
 <tr class="even">
 <td>
-<code>s_fi</code> (final slope, %/yr)</td>
+<code>slope_bmd_late_postmenopause</code> (final slope, %/yr)</td>
 <td>-0.34</td>
 <td>Plan 2012 Results, ‘Structural parameter estimates’.</td>
 </tr>
 <tr class="odd">
 <td>
-<code>theta_h</code> (log baseline hazard at BMD = bmd_ref)</td>
+<code>lhaz_rate_fracture</code> (log baseline hazard at BMD =
+bmd_ref)</td>
 <td>-5.5 (95% CI -5.49 to -5.54)</td>
 <td>Plan 2012 Figure 5 right-panel caption.</td>
 </tr>
 <tr class="even">
 <td>
-<code>theta_bmd</code> (BMD effect on hazard)</td>
+<code>coef_bmd_haz</code> (BMD effect on hazard)</td>
 <td>1.5 (95% CI 1.49-1.52)</td>
 <td>Plan 2012 Figure 5 right-panel caption.</td>
 </tr>
@@ -265,13 +268,13 @@ panel).</td>
 </tr>
 <tr class="odd">
 <td>BMD piecewise-linear equation</td>
-<td><code>BMD(t) = b + s_tr*t_{-1,2} + s_po*t_{2,5} + s_fi*t_{5,inf}</code></td>
+<td><code>BMD(t) = b + slope_bmd_menopause_transition*t_{-1,2} + slope_bmd_early_postmenopause*t_{2,5} + slope_bmd_late_postmenopause*t_{5,inf}</code></td>
 <td>Plan 2012 Methods, ‘Models’, BMD line; structural form cited from
 reference [5] (Greendale 2012, J Bone Miner Res).</td>
 </tr>
 <tr class="even">
 <td>Hazard equation</td>
-<td><code>h(t) = exp(theta_h * (1 + theta_bmd * (BMD(t) - bmd_ref)))</code></td>
+<td><code>h(t) = exp(lhaz_rate_fracture * (1 + coef_bmd_haz * (BMD(t) - bmd_ref)))</code></td>
 <td>Plan 2012 Figure 5 right-panel caption.</td>
 </tr>
 <tr class="odd">
@@ -372,10 +375,10 @@ suppressed because per-parameter coefficients are not in the poster).
 </h3>
 <p>For comparison, Plan 2012 Figure 4 shows the survival curve under a
 constant (time-invariant) hazard fixed at
-<code>exp(theta_h) = exp(-5.5) ~ 4.1e-3</code> events/yr (the value of
-the time-varying hazard at BMD = <code>bmd_ref</code> = 0.8 g/cm^2).
-Below we reconstruct this constant-hazard reference by holding the
-hazard constant at its t = 0 value.</p>
+<code>exp(lhaz_rate_fracture) = exp(-5.5) ~ 4.1e-3</code> events/yr (the
+value of the time-varying hazard at BMD = <code>bmd_ref</code> = 0.8
+g/cm^2). Below we reconstruct this constant-hazard reference by holding
+the hazard constant at its t = 0 value.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">h0</span>     <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">5.5</span><span class="op">)</span></span>
 <span><span class="va">t_grid</span> <span class="op">&lt;-</span> <span class="va">sim_typical</span><span class="op">$</span><span class="va">time</span></span>
@@ -474,11 +477,11 @@ the poster, so they are absent from the file).</p>
 <code class="sourceCode R"><span><span class="va">publish</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">parameter</span>,  <span class="op">~</span><span class="va">paper</span>,          <span class="op">~</span><span class="va">packaged</span>,</span>
 <span>  <span class="st">"b"</span>,         <span class="st">"0.84 g/cm^2"</span>,   <span class="st">"0.84"</span>,</span>
-<span>  <span class="st">"s_tr"</span>,      <span class="st">"-1.66 %/yr"</span>,    <span class="st">"-1.66"</span>,</span>
-<span>  <span class="st">"s_po"</span>,      <span class="st">"-0.85 %/yr"</span>,    <span class="st">"-0.85"</span>,</span>
-<span>  <span class="st">"s_fi"</span>,      <span class="st">"-0.34 %/yr"</span>,    <span class="st">"-0.34"</span>,</span>
-<span>  <span class="st">"theta_h"</span>,   <span class="st">"-5.5 (95% CI -5.49 to -5.54)"</span>, <span class="st">"-5.5"</span>,</span>
-<span>  <span class="st">"theta_bmd"</span>, <span class="st">"1.5 (95% CI 1.49-1.52)"</span>,      <span class="st">"1.5"</span>,</span>
+<span>  <span class="st">"slope_bmd_menopause_transition"</span>,      <span class="st">"-1.66 %/yr"</span>,    <span class="st">"-1.66"</span>,</span>
+<span>  <span class="st">"slope_bmd_early_postmenopause"</span>,      <span class="st">"-0.85 %/yr"</span>,    <span class="st">"-0.85"</span>,</span>
+<span>  <span class="st">"slope_bmd_late_postmenopause"</span>,      <span class="st">"-0.34 %/yr"</span>,    <span class="st">"-0.34"</span>,</span>
+<span>  <span class="st">"lhaz_rate_fracture"</span>,   <span class="st">"-5.5 (95% CI -5.49 to -5.54)"</span>, <span class="st">"-5.5"</span>,</span>
+<span>  <span class="st">"coef_bmd_haz"</span>, <span class="st">"1.5 (95% CI 1.49-1.52)"</span>,      <span class="st">"1.5"</span>,</span>
 <span>  <span class="st">"BMDbar"</span>,    <span class="st">"0.8 g/cm^2 (fixed)"</span>,           <span class="st">"0.8 (fixed)"</span>,</span>
 <span>  <span class="st">"alpha"</span>,     <span class="st">"1 (fixed; exponential RTTE)"</span>,  <span class="st">"1 (encoded as cumhaz ODE without alpha exponent)"</span>,</span>
 <span>  <span class="st">"sigma"</span>,     <span class="st">"0.131 g/cm^2 (95% CI 0.127-0.136)"</span>, <span class="st">"0.131"</span></span>
@@ -489,9 +492,9 @@ the poster, so they are absent from the file).</p>
 <table class="table">
 <caption>Published vs. packaged structural-parameter values.</caption>
 <colgroup>
-<col width="10%">
-<col width="36%">
-<col width="52%">
+<col width="27%">
+<col width="29%">
+<col width="42%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">parameter</th>
@@ -505,27 +508,27 @@ the poster, so they are absent from the file).</p>
 <td align="left">0.84</td>
 </tr>
 <tr class="even">
-<td align="left">s_tr</td>
+<td align="left">slope_bmd_menopause_transition</td>
 <td align="left">-1.66 %/yr</td>
 <td align="left">-1.66</td>
 </tr>
 <tr class="odd">
-<td align="left">s_po</td>
+<td align="left">slope_bmd_early_postmenopause</td>
 <td align="left">-0.85 %/yr</td>
 <td align="left">-0.85</td>
 </tr>
 <tr class="even">
-<td align="left">s_fi</td>
+<td align="left">slope_bmd_late_postmenopause</td>
 <td align="left">-0.34 %/yr</td>
 <td align="left">-0.34</td>
 </tr>
 <tr class="odd">
-<td align="left">theta_h</td>
+<td align="left">lhaz_rate_fracture</td>
 <td align="left">-5.5 (95% CI -5.49 to -5.54)</td>
 <td align="left">-5.5</td>
 </tr>
 <tr class="even">
-<td align="left">theta_bmd</td>
+<td align="left">coef_bmd_haz</td>
 <td align="left">1.5 (95% CI 1.49-1.52)</td>
 <td align="left">1.5</td>
 </tr>
@@ -554,7 +557,7 @@ the poster, so they are absent from the file).</p>
 <li>
 <strong>Slope unit interpretation.</strong> The poster prints the
 BMD model as
-<code>BMD(t) = b + s_tr*t_{-1,2} + s_po*t_{2,5} + s_fi*t_{5,inf}</code>
+<code>BMD(t) = b + slope_bmd_menopause_transition*t_{-1,2} + slope_bmd_early_postmenopause*t_{2,5} + slope_bmd_late_postmenopause*t_{5,inf}</code>
 and reports slope values -1.66, -0.85, -0.34. Treated as additive in
 linear g/cm^2 these values give BMD(t = 60 yr) ~ -25 g/cm^2 (physically
 impossible). The poster cites Greendale 2012 (J Bone Miner Res,
@@ -611,12 +614,12 @@ left to the user so the model file stays compatible with
 <code>BMD(t)</code>, <code>FMPage</code>, <code>time</code>) not all
 encoded.</strong> The packaged hazard uses <code>BMD(t)</code> (the
 time-varying BMD predicted by the piecewise-linear model) via
-<code>theta_bmd</code>. The poster’s ‘Investigated covariates’ list also
-enumerates <code>observed BMD</code> (a time-fixed baseline observation)
-and <code>FMPage</code>; neither has a reported coefficient in the
-poster, and the right-panel caption of Figure 5 shows only
-<code>theta_h</code> and <code>theta_bmd</code>. The model therefore
-encodes only the BMD(t)-driven covariate effect.</li>
+<code>coef_bmd_haz</code>. The poster’s ‘Investigated covariates’ list
+also enumerates <code>observed BMD</code> (a time-fixed baseline
+observation) and <code>FMPage</code>; neither has a reported coefficient
+in the poster, and the right-panel caption of Figure 5 shows only
+<code>lhaz_rate_fracture</code> and <code>coef_bmd_haz</code>. The model
+therefore encodes only the BMD(t)-driven covariate effect.</li>
 </ul>
 </div>
 <div class="section level2">

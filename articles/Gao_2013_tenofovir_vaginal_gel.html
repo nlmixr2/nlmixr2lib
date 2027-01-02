@@ -162,7 +162,7 @@ open access, PMC3770582).</li>
 <p>No subjects were fitted. The geometry and the diffusion / partition
 parameters come from in vitro and ex vivo human cervico-vaginal tissue
 measurements; the three first-order loss-rate constants
-(<code>kD</code>, <code>kB</code>, <code>kL</code>) were fitted by the
+(<code>kD</code>, <code>kB</code>, <code>kel</code>) were fitted by the
 authors (Nelder-Mead) to single-dose human vaginal PK from the CONRAD
 study (Schwartz 2011), and the model was then compared against the
 MTN-001 daily-dosing biopsy data.</p>
@@ -224,6 +224,12 @@ their combined 3 mm depth) concentrations, and the plasma concentration
 <h2 id="source-trace">Source trace<a class="anchor" aria-label="anchor" href="#source-trace"></a>
 </h2>
 <table class="table">
+<colgroup>
+<col width="25%">
+<col width="25%">
+<col width="25%">
+<col width="25%">
+</colgroup>
 <thead><tr class="header">
 <th>Equation / parameter</th>
 <th>Symbol</th>
@@ -257,37 +263,37 @@ their combined 3 mm depth) concentrations, and the plasma concentration
 </tr>
 <tr class="odd">
 <td>Gel half-thickness</td>
-<td><code>hG</code></td>
+<td><code>thickness_gel_half_layer</code></td>
 <td>0.04 cm</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
 <td>Epithelium thickness</td>
-<td><code>hE</code></td>
+<td><code>thickness_epithelium</code></td>
 <td>0.02 cm</td>
 <td>Table 1</td>
 </tr>
 <tr class="odd">
 <td>Stroma thickness</td>
-<td><code>hS</code></td>
+<td><code>thickness_stroma</code></td>
 <td>0.28 cm</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
 <td>Gel diffusion coefficient</td>
-<td><code>DG</code></td>
+<td><code>diffusivity_gel</code></td>
 <td>6e-6 cm^2/s</td>
 <td>Table 1</td>
 </tr>
 <tr class="odd">
 <td>Epithelium diffusion coefficient</td>
-<td><code>DE</code></td>
+<td><code>diffusivity_epithelium</code></td>
 <td>5e-8 cm^2/s</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
 <td>Stroma diffusion coefficient</td>
-<td><code>DS</code></td>
+<td><code>diffusivity_stroma</code></td>
 <td>5e-8 cm^2/s</td>
 <td>Table 1</td>
 </tr>
@@ -305,7 +311,7 @@ their combined 3 mm depth) concentrations, and the plasma concentration
 </tr>
 <tr class="odd">
 <td>Blood loss</td>
-<td><code>kL</code></td>
+<td><code>kel</code></td>
 <td>1.19 1/h</td>
 <td>Table 1 (fitted)</td>
 </tr>
@@ -501,17 +507,18 @@ and sits a consistent ~20-28% above the authors’ tabulated magnitudes
 <h2 id="table-3-effect-of-epithelial-thickness">Table 3: effect of epithelial thickness<a class="anchor" aria-label="anchor" href="#table-3-effect-of-epithelial-thickness"></a>
 </h2>
 <p>Thicker epithelium delays delivery to the stroma, so
-<code>tmax</code> increases strongly with <code>hE</code>. The article
-couples each epithelial thickness to a change in gel dilution: the text
-states “kD halved for he = 100 um and doubled for he = 400 um”, but its
-own Table 3 <code>tmax</code> values are reproduced only with the
+<code>tmax</code> increases strongly with
+<code>thickness_epithelium</code>. The article couples each epithelial
+thickness to a change in gel dilution: the text states “kD halved for he
+= 100 um and doubled for he = 400 um”, but its own Table 3
+<code>tmax</code> values are reproduced only with the
 <strong>opposite</strong> pairing (he = 100 um with <code>kD</code>
 doubled, he = 400 um with <code>kD</code> halved), which is what the
 summary sentence “as epithelial thickness increases and vaginal fluid
 dilution decreases” describes. We use the data-consistent pairing.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">variant</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">hE</span>, <span class="va">k_gel_dilution</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">solve_std</span><span class="op">(</span>params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>hE <span class="op">=</span> <span class="va">hE</span>, k_gel_dilution <span class="op">=</span> <span class="va">k_gel_dilution</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">variant</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">thickness_epithelium</span>, <span class="va">k_gel_dilution</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">solve_std</span><span class="op">(</span>params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>thickness_epithelium <span class="op">=</span> <span class="va">thickness_epithelium</span>, k_gel_dilution <span class="op">=</span> <span class="va">k_gel_dilution</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">st</span> <span class="op">&lt;-</span> <span class="fu">nca_summary</span><span class="op">(</span><span class="va">s</span>, <span class="st">"Cstroma"</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>tmax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">st</span><span class="op">[</span><span class="st">"tmax"</span><span class="op">]</span><span class="op">)</span>, Cmax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">st</span><span class="op">[</span><span class="st">"Cmax"</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>

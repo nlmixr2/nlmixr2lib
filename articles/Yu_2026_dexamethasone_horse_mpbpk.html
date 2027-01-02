@@ -422,7 +422,8 @@ source. In summary:</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lkf_pho</code>, <code>lkf_iso</code>
+<code>lk_blood_pho_a_blood</code>,
+<code>lk_blood_iso_a_blood</code>
 </td>
 <td>16.67, 20.59 1/h</td>
 <td>Table II</td>
@@ -462,13 +463,13 @@ source. In summary:</p>
 <td>Table II</td>
 </tr>
 <tr class="odd">
-<td><code>lkf_ia_pho</code></td>
+<td><code>lk_joint_pho_joint</code></td>
 <td>30 1/h (fixed)</td>
 <td>Table II</td>
 </tr>
 <tr class="even">
 <td>
-<code>lka_ia</code>, <code>lfia</code>
+<code>lka_ia</code>, <code>lfdepot_intraarticular</code>
 </td>
 <td>2.61 1/h, 0.830</td>
 <td>Table II (healthy joints)</td>
@@ -484,13 +485,13 @@ source. In summary:</p>
 <td>
 <code>ffrac_sf1</code>-<code>ffrac_sf3</code>,
 <code>lalpha_sf</code>, <code>lbeta_sf</code>,
-<code>lgamma_sf</code>
+<code>lgamma_disp_sf</code>
 </td>
 <td>0.9783, 0.02098, 0.0007512; 6.354, 0.5977, 0.07056 1/h</td>
 <td>Results, IA paragraph</td>
 </tr>
 <tr class="odd">
-<td><code>lvsf</code></td>
+<td><code>lv_synovial</code></td>
 <td>16.9 mL</td>
 <td>Methods</td>
 </tr>
@@ -520,7 +521,7 @@ source. In summary:</p>
 </tr>
 <tr class="even">
 <td>
-<code>lrmax_stress</code>, <code>ltau_stress</code>
+<code>lrmax_stress</code>, <code>ldur_stress</code>
 </td>
 <td>50.53 ng/mL, 0.34 h (fixed)</td>
 <td>Results (Fig. 8 paragraph); Table III</td>
@@ -1411,8 +1412,8 @@ The packaged model follows the code: it is what was fitted, and it
 reproduces the paper’s hepatic clearance (338 mL/h/kg), extraction ratio
 (28%) and total clearance (344 mL/h/kg), which the printed form would
 not. The liver equation follows the code in the same way (the unbound
-fraction <code>fut</code> multiplies both the hepatic outflow and the
-intrinsic clearance).</li>
+fraction <code>fu_liver</code> multiplies both the hepatic outflow and
+the intrinsic clearance).</li>
 <li>
 <strong>Physiological constants</strong> are the unrounded
 ADAPT-code values (e.g. <code>Rb = 0.6945</code> against “0.69” in the

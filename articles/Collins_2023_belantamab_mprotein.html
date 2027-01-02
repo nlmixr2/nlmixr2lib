@@ -340,7 +340,7 @@ list “C, effect concentration”</td>
 </tr>
 <tr class="odd">
 <td>
-<code>llambda</code> (TVLAMBDA)</td>
+<code>lk_resistance_on</code> (TVLAMBDA)</td>
 <td>0.0024 /day (95% CI 0.00123, 0.00480)</td>
 <td>Table 1</td>
 </tr>
@@ -358,7 +358,7 @@ list “C, effect concentration”</td>
 </tr>
 <tr class="even">
 <td>
-<code>la50</code> (A50)</td>
+<code>lec50_growth_mprotein</code> (A50)</td>
 <td>1.16 g/L (95% CI 0.839, 1.481)</td>
 <td>Table 1 value; <strong>unit</strong> from Methods text (“50% growth
 reduction at M-protein &lt; 1.16 g/L”) – see Errata</td>
@@ -400,8 +400,8 @@ equation</td>
 </tr>
 <tr class="even">
 <td>
-<code>etalkgrow</code>, <code>etalkd</code>, <code>etallambda</code>
-3x3 block</td>
+<code>etalkgrow</code>, <code>etalkd</code>,
+<code>etalk_resistance_on</code> 3x3 block</td>
 <td>0.677 / 0.546 / 1.07 / 0.217 / 1.12 / 3.04</td>
 <td>Table 1 random-effects rows (omega^2 KGR, Cov(KGR~KD), omega^2 KD,
 Cov(KGR~LAMBDA), Cov(KD~LAMBDA), omega^2 LAMBDA)</td>
@@ -417,7 +417,7 @@ Cov(KGR~LAMBDA), Cov(KD~LAMBDA), omega^2 LAMBDA)</td>
 <td>Table 1 “omega^2 Slope fixed”</td>
 </tr>
 <tr class="odd">
-<td><code>etala50</code></td>
+<td><code>etalec50_growth_mprotein</code></td>
 <td><code>fixed(0.015)</code></td>
 <td>Table 1 “omega^2 A50 fixed”</td>
 </tr>
@@ -1369,8 +1369,8 @@ they are the reasons the authors chose this functional form.</p>
 <span></span>
 <span><span class="co"># 2. Modified weak Allee effect: at M = A50 the growth rate is exactly half</span></span>
 <span><span class="co">#    of what the logistic term alone would give.</span></span>
-<span><span class="va">a50</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"la50"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>; <span class="va">tsmax</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"ltsmax"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">allee_at_a50</span> <span class="op">&lt;-</span> <span class="va">a50</span> <span class="op">/</span> <span class="op">(</span><span class="va">a50</span> <span class="op">+</span> <span class="va">a50</span><span class="op">)</span></span>
+<span><span class="va">ec50_growth_mprotein</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lec50_growth_mprotein"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>; <span class="va">tsmax</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"ltsmax"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">allee_at_a50</span> <span class="op">&lt;-</span> <span class="va">ec50_growth_mprotein</span> <span class="op">/</span> <span class="op">(</span><span class="va">ec50_growth_mprotein</span> <span class="op">+</span> <span class="va">ec50_growth_mprotein</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">allee_at_a50</span> <span class="op">-</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-12</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 3. Saturating kill term: KD' -&gt; KD * exp(-lambda * t) as C -&gt; Inf, and</span></span>
@@ -1383,7 +1383,7 @@ they are the reasons the authors chose this functional form.</p>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>max_simulated_mprotein_g_per_L <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">max_mprotein</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>  carrying_capacity_g_per_L      <span class="op">=</span> <span class="va">tsmax</span>,</span>
-<span>  a50_g_per_L                    <span class="op">=</span> <span class="va">a50</span>,</span>
+<span>  a50_g_per_L                    <span class="op">=</span> <span class="va">ec50_growth_mprotein</span>,</span>
 <span>  growth_fraction_at_a50         <span class="op">=</span> <span class="va">allee_at_a50</span><span class="op">)</span></span>
 <span><span class="co">#&gt; max_simulated_mprotein_g_per_L      carrying_capacity_g_per_L </span></span>
 <span><span class="co">#&gt;                         150.00                         150.00 </span></span>
@@ -1477,8 +1477,8 @@ g/L) would make the weak Allee factor
 indistinguishable from 1 at every clinically observed M-protein value,
 which would defeat the entire purpose of adding the term. The Table 1
 unit is a three-orders-of-magnitude typographical error;
-<strong><code>la50</code> is encoded in g/L</strong>, the unit the text
-and the equation require.</li>
+<strong><code>lec50_growth_mprotein</code> is encoded in g/L</strong>,
+the unit the text and the equation require.</li>
 <li>
 <strong>Indicator covariates printed without an exponent.</strong>
 The equations beneath Table 1 print

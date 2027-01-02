@@ -252,14 +252,14 @@ AGE/54)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lka1</code> = log(XKA1) at 74 kg reference</td>
+<code>lka_early</code> = log(XKA1) at 74 kg reference</td>
 <td>-2.02</td>
 <td>Table 3, <code>theta_pop,5</code>
 </td>
 </tr>
 <tr class="even">
 <td>
-<code>lka2</code> = log(XKA2) at 74 kg reference</td>
+<code>lka_late</code> = log(XKA2) at 74 kg reference</td>
 <td>-1.62</td>
 <td>Table 3, <code>theta_pop,6</code>
 </td>
@@ -520,7 +520,7 @@ reported in Yang 2013 Section 3.</p>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">as_tibble</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalka1', 'etalka2'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalka_early', 'etalka_late'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_typ</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc</span>, colour <span class="op">=</span> <span class="va">profile</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>

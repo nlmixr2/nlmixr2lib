@@ -1,1 +1,0 @@
-{"names":["TRT_CANAGLIFLOZIN"],"notes":"Specific scope. Follows the `TRT_<INN>` convention (see `TRT_BENRALIZUMAB`). Here the indicator is needed even though the drug effect is an exposure-response function, because the source estimated a separate baseline per randomised arm.","models":[{"n":"Goeyvaerts_2026_canagliflozin","v":"Goeyvaerts_2026_canagliflozin"}]}

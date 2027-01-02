@@ -299,9 +299,9 @@ Schwartz eGFR)</td>
 <tr class="odd">
 <td>
 <code>ec50s0</code>, <code>ec50r0</code>, <code>emax</code>,
-<code>cost</code>, <code>kgrow_susceptible</code>,
-<code>kgrow_resistant</code>, <code>ku</code>, <code>sigma</code>,
-<code>kdeath</code>
+<code>coef_resistance_cost</code>, <code>kgrow_susceptible</code>,
+<code>kgrow_resistant</code>, <code>coef_ec50_utrait</code>,
+<code>k_evolution_utrait</code>, <code>kdeath</code>
 </td>
 <td>Figure 2b caption (calibrated values); Table 1 (ranges)</td>
 </tr>
@@ -316,26 +316,46 @@ Schwartz eGFR)</td>
 </table>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ui</span><span class="op">$</span><span class="va">ini</span></span>
-<span><span class="co">#&gt;    ntheta neta1 neta2              name lower        est upper  fix</span></span>
-<span><span class="co">#&gt; 1       1    NA    NA            ec50s0  -Inf 7.8500e+00   Inf TRUE</span></span>
-<span><span class="co">#&gt; 2       2    NA    NA            ec50r0  -Inf 8.2300e+00   Inf TRUE</span></span>
-<span><span class="co">#&gt; 3       3    NA    NA              emax  -Inf 2.7300e+00   Inf TRUE</span></span>
-<span><span class="co">#&gt; 4       4    NA    NA              cost  -Inf 1.6000e-01   Inf TRUE</span></span>
-<span><span class="co">#&gt; 5       5    NA    NA kgrow_susceptible  -Inf 1.4500e+00   Inf TRUE</span></span>
-<span><span class="co">#&gt; 6       6    NA    NA   kgrow_resistant  -Inf 6.7000e-01   Inf TRUE</span></span>
-<span><span class="co">#&gt; 7       7    NA    NA                ku  -Inf 8.7000e-01   Inf TRUE</span></span>
-<span><span class="co">#&gt; 8       8    NA    NA             sigma  -Inf 2.9000e-01   Inf TRUE</span></span>
-<span><span class="co">#&gt; 9       9    NA    NA            kdeath  -Inf 1.4000e-01   Inf TRUE</span></span>
-<span><span class="co">#&gt; 10     10    NA    NA               ars  -Inf 5.0000e-01   Inf TRUE</span></span>
-<span><span class="co">#&gt; 11     11    NA    NA               asr  -Inf 5.0000e-01   Inf TRUE</span></span>
-<span><span class="co">#&gt; 12     12    NA    NA              kcap  -Inf 2.3200e+09   Inf TRUE</span></span>
-<span><span class="co">#&gt; 13     13    NA    NA                fu  -Inf 1.0000e+00   Inf TRUE</span></span>
-<span><span class="co">#&gt; 14     14    NA    NA                bw  -Inf 7.9000e-01   Inf TRUE</span></span>
-<span><span class="co">#&gt; 15     15    NA    NA                qc  -Inf 1.7871e+01   Inf TRUE</span></span>
-<span><span class="co">#&gt; 16     16    NA    NA                cl  -Inf 3.7000e-02   Inf TRUE</span></span>
-<span><span class="co">#&gt; 17     17    NA    NA        vss_target  -Inf 3.2706e-01   Inf TRUE</span></span>
-<span><span class="co">#&gt; 18     18    NA    NA          pc_heart  -Inf 2.5000e-01   Inf TRUE</span></span>
-<span><span class="co">#&gt; 19     19    NA    NA         pc_kidney  -Inf 3.0000e-01   Inf TRUE</span></span>
+<span><span class="co">#&gt;    ntheta neta1 neta2                                      name lower</span></span>
+<span><span class="co">#&gt; 1       1    NA    NA                                    ec50s0  -Inf</span></span>
+<span><span class="co">#&gt; 2       2    NA    NA                                    ec50r0  -Inf</span></span>
+<span><span class="co">#&gt; 3       3    NA    NA                                      emax  -Inf</span></span>
+<span><span class="co">#&gt; 4       4    NA    NA                      coef_resistance_cost  -Inf</span></span>
+<span><span class="co">#&gt; 5       5    NA    NA                         kgrow_susceptible  -Inf</span></span>
+<span><span class="co">#&gt; 6       6    NA    NA                           kgrow_resistant  -Inf</span></span>
+<span><span class="co">#&gt; 7       7    NA    NA                          coef_ec50_utrait  -Inf</span></span>
+<span><span class="co">#&gt; 8       8    NA    NA                        k_evolution_utrait  -Inf</span></span>
+<span><span class="co">#&gt; 9       9    NA    NA                                    kdeath  -Inf</span></span>
+<span><span class="co">#&gt; 10     10    NA    NA coef_competition_resistant_on_susceptible  -Inf</span></span>
+<span><span class="co">#&gt; 11     11    NA    NA coef_competition_susceptible_on_resistant  -Inf</span></span>
+<span><span class="co">#&gt; 12     12    NA    NA                           popmax_bacteria  -Inf</span></span>
+<span><span class="co">#&gt; 13     13    NA    NA                                        fu  -Inf</span></span>
+<span><span class="co">#&gt; 14     14    NA    NA                                        bw  -Inf</span></span>
+<span><span class="co">#&gt; 15     15    NA    NA                                        qc  -Inf</span></span>
+<span><span class="co">#&gt; 16     16    NA    NA                                        cl  -Inf</span></span>
+<span><span class="co">#&gt; 17     17    NA    NA                                vss_target  -Inf</span></span>
+<span><span class="co">#&gt; 18     18    NA    NA                                  pc_heart  -Inf</span></span>
+<span><span class="co">#&gt; 19     19    NA    NA                                 pc_kidney  -Inf</span></span>
+<span><span class="co">#&gt;           est upper  fix</span></span>
+<span><span class="co">#&gt; 1  7.8500e+00   Inf TRUE</span></span>
+<span><span class="co">#&gt; 2  8.2300e+00   Inf TRUE</span></span>
+<span><span class="co">#&gt; 3  2.7300e+00   Inf TRUE</span></span>
+<span><span class="co">#&gt; 4  1.6000e-01   Inf TRUE</span></span>
+<span><span class="co">#&gt; 5  1.4500e+00   Inf TRUE</span></span>
+<span><span class="co">#&gt; 6  6.7000e-01   Inf TRUE</span></span>
+<span><span class="co">#&gt; 7  8.7000e-01   Inf TRUE</span></span>
+<span><span class="co">#&gt; 8  2.9000e-01   Inf TRUE</span></span>
+<span><span class="co">#&gt; 9  1.4000e-01   Inf TRUE</span></span>
+<span><span class="co">#&gt; 10 5.0000e-01   Inf TRUE</span></span>
+<span><span class="co">#&gt; 11 5.0000e-01   Inf TRUE</span></span>
+<span><span class="co">#&gt; 12 2.3200e+09   Inf TRUE</span></span>
+<span><span class="co">#&gt; 13 1.0000e+00   Inf TRUE</span></span>
+<span><span class="co">#&gt; 14 7.9000e-01   Inf TRUE</span></span>
+<span><span class="co">#&gt; 15 1.7871e+01   Inf TRUE</span></span>
+<span><span class="co">#&gt; 16 3.7000e-02   Inf TRUE</span></span>
+<span><span class="co">#&gt; 17 3.2706e-01   Inf TRUE</span></span>
+<span><span class="co">#&gt; 18 2.5000e-01   Inf TRUE</span></span>
+<span><span class="co">#&gt; 19 3.0000e-01   Inf TRUE</span></span>
 <span><span class="co">#&gt;                                                            label backTransform</span></span>
 <span><span class="co">#&gt; 1                 Baseline EC50 of the susceptible strain (mg/L)          &lt;NA&gt;</span></span>
 <span><span class="co">#&gt; 2                   Baseline EC50 of the resistant strain (mg/L)          &lt;NA&gt;</span></span>
@@ -514,8 +534,8 @@ treatment.</p>
 </h2>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># 1. Logistic ceiling: total bacterial load never exceeds the carrying capacity.</span></span>
-<span><span class="va">kcap</span> <span class="op">&lt;-</span> <span class="fl">2.32e9</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">pd</span><span class="op">$</span><span class="va">ns</span> <span class="op">+</span> <span class="va">pd</span><span class="op">$</span><span class="va">nr</span><span class="op">)</span> <span class="op">&lt;=</span> <span class="va">kcap</span> <span class="op">*</span> <span class="fl">1.001</span><span class="op">)</span></span>
+<span><span class="va">popmax_bacteria</span> <span class="op">&lt;-</span> <span class="fl">2.32e9</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">pd</span><span class="op">$</span><span class="va">ns</span> <span class="op">+</span> <span class="va">pd</span><span class="op">$</span><span class="va">nr</span><span class="op">)</span> <span class="op">&lt;=</span> <span class="va">popmax_bacteria</span> <span class="op">*</span> <span class="fl">1.001</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 2. Resistance selection: the trait rises monotically in net terms over therapy.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">pd</span><span class="op">$</span><span class="va">utrait</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">&gt;</span> <span class="va">pd</span><span class="op">$</span><span class="va">utrait</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
@@ -547,8 +567,8 @@ is what is reproduced here.</p></li>
 <li><p><strong>Time unit of the PD rates.</strong> Table 1 labels the
 eco-evolutionary rates (<code>emax</code>,
 <code>kgrow_susceptible</code>, <code>kgrow_resistant</code>,
-<code>kdeath</code>, <code>sigma</code>) in units of 1/day. The authors’
-deposited code integrates the coupled PBPK-PD system on an
+<code>kdeath</code>, <code>k_evolution_utrait</code>) in units of 1/day.
+The authors’ deposited code integrates the coupled PBPK-PD system on an
 <strong>hourly</strong> clock (1-h infusion, dosing intervals and
 simulation horizon all in hours) and applies the tabulated numeric
 values directly on that clock. A 1/day reading implies biologically

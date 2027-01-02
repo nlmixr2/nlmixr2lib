@@ -459,7 +459,7 @@ DM-imatinib)</td>
 </tr>
 <tr class="even">
 <td>
-<code>expSd_Cu</code> (unbound imatinib)</td>
+<code>expSd_Cc_unbound</code> (unbound imatinib)</td>
 <td><code>0.419524</code></td>
 <td>Said 2025 Data S1 <code>$SIGMA 0.176 ; CF</code> – see Errata</td>
 </tr>
@@ -504,7 +504,7 @@ and whose dosing reproduces each study’s protocol.</p>
 <span></span>
 <span><span class="co"># Build one study arm. Dose rows use the ODE state name; observation rows use</span></span>
 <span><span class="co"># `cmt = "central"` plus `dvid = 1L`. The model declares three endpoints</span></span>
-<span><span class="co"># (Cc, Cu, Cc_ndmima), so rxode2 requires each observation row to identify one</span></span>
+<span><span class="co"># (Cc, Cc_unbound, Cc_ndmima), so rxode2 requires each observation row to identify one</span></span>
 <span><span class="co"># via `dvid`; all three concentration columns are returned regardless of which</span></span>
 <span><span class="co"># endpoint is named.</span></span>
 <span><span class="va">make_arm</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">arm</span>, <span class="va">n</span>, <span class="va">id_offset</span>, <span class="va">dose</span>, <span class="va">route</span>, <span class="va">ii</span>, <span class="va">n_doses</span>, <span class="va">dur</span>,</span>
@@ -577,9 +577,9 @@ and whose dosing reproduces each study’s protocol.</p>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># `Cc`, `Cu` and `Cc_ndmima` are individual predictions (IPRED) -- they carry</span></span>
+<span><span class="co"># `Cc`, `Cc_unbound` and `Cc_ndmima` are individual predictions (IPRED) -- they carry</span></span>
 <span><span class="co"># between-subject variability but not residual error.</span></span>
-<span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>fu_pct <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">Cu</span> <span class="op">/</span> <span class="va">Cc</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>fu_pct <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">Cc_unbound</span> <span class="op">/</span> <span class="va">Cc</span><span class="op">)</span></span></code></pre></div>
 <p>Typical-value (between-subject variability removed) profiles are used
 to reproduce the paper’s simulated figures:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
@@ -634,10 +634,10 @@ exposure.</p>
 <span>  <span class="fu">solve_typical</span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0.9</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>scenario <span class="op">=</span> <span class="st">"Typical patient"</span>, panel <span class="op">=</span> <span class="st">"B"</span><span class="op">)</span>,</span>
 <span>  <span class="fu">solve_typical</span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0.9</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>scenario <span class="op">=</span> <span class="st">"IL-6R inhibitor"</span>, panel <span class="op">=</span> <span class="st">"B"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">scenario</span>, <span class="va">panel</span>, <span class="va">Cc</span>, <span class="va">Cu</span>, <span class="va">Cc_ndmima</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="va">Cu</span>, <span class="va">Cc_ndmima</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"analyte"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">scenario</span>, <span class="va">panel</span>, <span class="va">Cc</span>, <span class="va">Cc_unbound</span>, <span class="va">Cc_ndmima</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="va">Cc_unbound</span>, <span class="va">Cc_ndmima</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"analyte"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>analyte <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span></span>
-<span>    <span class="va">analyte</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cc"</span>, <span class="st">"Cu"</span>, <span class="st">"Cc_ndmima"</span><span class="op">)</span>,</span>
+<span>    <span class="va">analyte</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cc"</span>, <span class="st">"Cc_unbound"</span>, <span class="st">"Cc_ndmima"</span><span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Total imatinib"</span>, <span class="st">"Unbound imatinib"</span>, <span class="st">"Total DM-imatinib"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -780,7 +780,7 @@ points.</p>
 <span>    fu_pct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">aag_grid</span>, <span class="kw">function</span><span class="op">(</span><span class="va">a</span><span class="op">)</span> <span class="op">{</span></span>
 <span>      <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="fl">0</span>, <span class="va">il</span>, <span class="va">a</span>, by <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span>      <span class="va">ss</span> <span class="op">&lt;-</span> <span class="va">s</span><span class="op">[</span><span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">&gt;</span> <span class="fl">24</span> <span class="op">*</span> <span class="fl">9</span> <span class="op">&amp;</span> <span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">&lt;=</span> <span class="fl">24</span> <span class="op">*</span> <span class="fl">10</span>, <span class="op">]</span></span>
-<span>      <span class="fl">100</span> <span class="op">*</span> <span class="va">ss</span><span class="op">$</span><span class="va">Cu</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="va">ss</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">]</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">ss</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span></span>
+<span>      <span class="fl">100</span> <span class="op">*</span> <span class="va">ss</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="va">ss</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">]</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">ss</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span></span>
 <span>    <span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
@@ -819,10 +819,10 @@ study<a class="anchor" aria-label="anchor" href="#figure-3-prediction-corrected-
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">arm</span>, <span class="va">Cc</span>, <span class="va">Cu</span>, <span class="va">Cc_ndmima</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="va">Cu</span>, <span class="va">Cc_ndmima</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"analyte"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">arm</span>, <span class="va">Cc</span>, <span class="va">Cc_unbound</span>, <span class="va">Cc_ndmima</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="va">Cc_unbound</span>, <span class="va">Cc_ndmima</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"analyte"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>analyte <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span></span>
-<span>    <span class="va">analyte</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cc"</span>, <span class="st">"Cu"</span>, <span class="st">"Cc_ndmima"</span><span class="op">)</span>,</span>
+<span>    <span class="va">analyte</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cc"</span>, <span class="st">"Cc_unbound"</span>, <span class="st">"Cc_ndmima"</span><span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Total imatinib"</span>, <span class="st">"Unbound imatinib"</span>, <span class="st">"Total DM-imatinib"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">arm</span>, <span class="va">analyte</span>, <span class="va">time</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -859,7 +859,7 @@ unchanged.</p>
 <code class="sourceCode R"><span><span class="va">invariance</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.8</span>, <span class="fl">1.2</span>, <span class="fl">1.6</span>, <span class="fl">2.0</span>, <span class="fl">2.4</span>, <span class="fl">2.8</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">a</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="va">a</span>, dose <span class="op">=</span> <span class="fl">200</span>, ii <span class="op">=</span> <span class="fl">12</span>, n_doses <span class="op">=</span> <span class="fl">14L</span>, by <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span></span>
 <span>  <span class="va">ss</span> <span class="op">&lt;-</span> <span class="va">s</span><span class="op">[</span><span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">&gt;</span> <span class="fl">12</span> <span class="op">*</span> <span class="fl">12</span> <span class="op">&amp;</span> <span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">&lt;=</span> <span class="fl">12</span> <span class="op">*</span> <span class="fl">13</span>, <span class="op">]</span></span>
-<span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>AAG <span class="op">=</span> <span class="va">a</span>, Cc_trough <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">ss</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>, Cu_trough <span class="op">=</span> <span class="va">ss</span><span class="op">$</span><span class="va">Cu</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="va">ss</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>AAG <span class="op">=</span> <span class="va">a</span>, Cc_trough <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">ss</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>, Cu_trough <span class="op">=</span> <span class="va">ss</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="va">ss</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">]</span>,</span>
 <span>                 ndmima_trough <span class="op">=</span> <span class="va">ss</span><span class="op">$</span><span class="va">Cc_ndmima</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="va">ss</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -964,14 +964,14 @@ total imatinib 842 ug/L (CV 65.7%), total DM-imatinib 456 ug/L (CV
 <span><span class="va">day4</span> <span class="op">&lt;-</span> <span class="va">invent</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">time</span> <span class="op">-</span> <span class="fl">96</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
-<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="va">Cu</span>, <span class="va">Cc_ndmima</span><span class="op">)</span>,</span>
+<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="va">Cc_unbound</span>, <span class="va">Cc_ndmima</span><span class="op">)</span>,</span>
 <span>                  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>median <span class="op">=</span> <span class="op">~</span><span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">.x</span><span class="op">)</span>, cv <span class="op">=</span> <span class="op">~</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">.x</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">.x</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
 <span><span class="va">trough_cmp</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">Analyte</span>,             <span class="op">~</span><span class="va">Published</span>, <span class="op">~</span><span class="va">`Published CV%`</span>, <span class="op">~</span><span class="va">Simulated</span>,              <span class="op">~</span><span class="va">`Simulated CV%`</span>,</span>
 <span>  <span class="st">"Total imatinib"</span>,     <span class="fl">842</span>,        <span class="fl">65.7</span>,             <span class="va">day4</span><span class="op">$</span><span class="va">Cc_median</span>,          <span class="va">day4</span><span class="op">$</span><span class="va">Cc_cv</span>,</span>
-<span>  <span class="st">"Unbound imatinib"</span>,   <span class="fl">48.6</span>,       <span class="fl">31.4</span>,             <span class="va">day4</span><span class="op">$</span><span class="va">Cu_median</span>,          <span class="va">day4</span><span class="op">$</span><span class="va">Cu_cv</span>,</span>
+<span>  <span class="st">"Unbound imatinib"</span>,   <span class="fl">48.6</span>,       <span class="fl">31.4</span>,             <span class="va">day4</span><span class="op">$</span><span class="va">Cc_unbound_median</span>, <span class="va">day4</span><span class="op">$</span><span class="va">Cc_unbound_cv</span>,</span>
 <span>  <span class="st">"Total DM-imatinib"</span>,  <span class="fl">456</span>,        <span class="fl">64.8</span>,             <span class="va">day4</span><span class="op">$</span><span class="va">Cc_ndmima_median</span>,   <span class="va">day4</span><span class="op">$</span><span class="va">Cc_ndmima_cv</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>`% diff` <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">Simulated</span> <span class="op">-</span> <span class="va">Published</span><span class="op">)</span> <span class="op">/</span> <span class="va">Published</span><span class="op">)</span></span>
@@ -1039,7 +1039,7 @@ structural model from the cohort’s AAG distribution:</p>
 <span>  <span class="st">"  total DM-imatinib %7.1f ug/L  (published median 456,  %+.1f%%)\n"</span>,</span>
 <span>  <span class="st">"  metabolic ratio    %6.3f      (published ICU/IL6RINH median 0.43)\n"</span><span class="op">)</span>,</span>
 <span>  <span class="va">tv96</span><span class="op">$</span><span class="va">Cc</span>, <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">tv96</span><span class="op">$</span><span class="va">Cc</span> <span class="op">-</span> <span class="fl">842</span><span class="op">)</span> <span class="op">/</span> <span class="fl">842</span>,</span>
-<span>  <span class="va">tv96</span><span class="op">$</span><span class="va">Cu</span>, <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">tv96</span><span class="op">$</span><span class="va">Cu</span> <span class="op">-</span> <span class="fl">48.6</span><span class="op">)</span> <span class="op">/</span> <span class="fl">48.6</span>,</span>
+<span>  <span class="va">tv96</span><span class="op">$</span><span class="va">Cc_unbound</span>, <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">tv96</span><span class="op">$</span><span class="va">Cc_unbound</span> <span class="op">-</span> <span class="fl">48.6</span><span class="op">)</span> <span class="op">/</span> <span class="fl">48.6</span>,</span>
 <span>  <span class="va">tv96</span><span class="op">$</span><span class="va">Cc_ndmima</span>, <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">tv96</span><span class="op">$</span><span class="va">Cc_ndmima</span> <span class="op">-</span> <span class="fl">456</span><span class="op">)</span> <span class="op">/</span> <span class="fl">456</span>,</span>
 <span>  <span class="va">tv96</span><span class="op">$</span><span class="va">Cc_ndmima</span> <span class="op">/</span> <span class="va">tv96</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Typical value at AAG 1.67 g/L, t = 96 h:</span></span>
@@ -1144,8 +1144,8 @@ outputs.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim_nca</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">arm</span>, <span class="va">Cc</span>, <span class="va">Cu</span>, <span class="va">Cc_ndmima</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="va">Cu</span>, <span class="va">Cc_ndmima</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"analyte"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">arm</span>, <span class="va">Cc</span>, <span class="va">Cc_unbound</span>, <span class="va">Cc_ndmima</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="va">Cc_unbound</span>, <span class="va">Cc_ndmima</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"analyte"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>treatment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">arm</span>, <span class="va">analyte</span>, sep <span class="op">=</span> <span class="st">" | "</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">treatment</span>, Cc <span class="op">=</span> <span class="va">conc</span><span class="op">)</span></span>
 <span></span>
@@ -1164,7 +1164,7 @@ outputs.</p>
 <span><span class="va">dose_df</span> <span class="op">&lt;-</span> <span class="va">events</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">evid</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">amt</span>, <span class="va">arm</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/expand.html" class="external-link">crossing</a></span><span class="op">(</span>analyte <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cc"</span>, <span class="st">"Cu"</span>, <span class="st">"Cc_ndmima"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/expand.html" class="external-link">crossing</a></span><span class="op">(</span>analyte <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cc"</span>, <span class="st">"Cc_unbound"</span>, <span class="st">"Cc_ndmima"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>treatment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">arm</span>, <span class="va">analyte</span>, sep <span class="op">=</span> <span class="st">" | "</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">amt</span>, <span class="va">treatment</span><span class="op">)</span></span>
 <span></span>
@@ -1200,7 +1200,7 @@ outputs.</p>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">1</span>, caption <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span></span>
 <span>    <span class="st">"Simulated day-4 steady-state NCA over the dosing interval ending at t = 96 h,"</span>,</span>
 <span>    <span class="st">"by arm and analyte (cohort medians)."</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
+<table style="width:100%;" class="table">
 <caption>Simulated day-4 steady-state NCA over the dosing interval
 ending at t = 96 h, by arm and analyte (cohort medians).</caption>
 <colgroup>
@@ -1237,7 +1237,7 @@ ending at t = 96 h, by arm and analyte (cohort medians).</caption>
 <td align="right">5.0</td>
 </tr>
 <tr class="odd">
-<td align="left">CML/GIST (oral) | Cu</td>
+<td align="left">CML/GIST (oral) | Cc_unbound</td>
 <td align="right">1250.5</td>
 <td align="right">52.1</td>
 <td align="right">85.1</td>
@@ -1261,7 +1261,7 @@ ending at t = 96 h, by arm and analyte (cohort medians).</caption>
 <td align="right">7.5</td>
 </tr>
 <tr class="even">
-<td align="left">CounterCOVID (oral) | Cu</td>
+<td align="left">CounterCOVID (oral) | Cc_unbound</td>
 <td align="right">1285.2</td>
 <td align="right">53.5</td>
 <td align="right">77.8</td>
@@ -1285,7 +1285,7 @@ ending at t = 96 h, by arm and analyte (cohort medians).</caption>
 <td align="right">3.0</td>
 </tr>
 <tr class="odd">
-<td align="left">InventCOVID (IV, IL6RI) | Cu</td>
+<td align="left">InventCOVID (IV, IL6RI) | Cc_unbound</td>
 <td align="right">686.0</td>
 <td align="right">57.2</td>
 <td align="right">130.7</td>
@@ -1309,7 +1309,7 @@ the same quantity for a steady-state interval.)</p>
 <code class="sourceCode R"><span><span class="va">published</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">treatment</span>,                                     <span class="op">~</span><span class="va">cmin</span>,</span>
 <span>  <span class="st">"InventCOVID (IV, IL6RI) | Cc"</span>,                 <span class="fl">842</span>,</span>
-<span>  <span class="st">"InventCOVID (IV, IL6RI) | Cu"</span>,                 <span class="fl">48.6</span>,</span>
+<span>  <span class="st">"InventCOVID (IV, IL6RI) | Cc_unbound"</span>,         <span class="fl">48.6</span>,</span>
 <span>  <span class="st">"InventCOVID (IV, IL6RI) | Cc_ndmima"</span>,          <span class="fl">456</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -1325,14 +1325,14 @@ the same quantity for a steady-state interval.)</p>
 <span>  <span class="st">"Simulated vs published steady-state trough (Said 2025 Results 3.1)."</span>,</span>
 <span>  <span class="st">"* differs from reference by &gt;20%."</span><span class="op">)</span>,</span>
 <span>  align <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"l"</span>, <span class="st">"l"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>, <span class="st">"r"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<table style="width:100%;" class="table">
+<table class="table">
 <caption>Simulated vs published steady-state trough (Said 2025 Results
 3.1). * differs from reference by &gt;20%.</caption>
 <colgroup>
 <col width="16%">
-<col width="49%">
-<col width="12%">
-<col width="12%">
+<col width="50%">
+<col width="11%">
+<col width="11%">
 <col width="9%">
 </colgroup>
 <thead><tr class="header">
@@ -1352,7 +1352,7 @@ the same quantity for a steady-state interval.)</p>
 </tr>
 <tr class="even">
 <td align="left">Cmin (ug/L)</td>
-<td align="left">InventCOVID (IV, IL6RI) | Cu</td>
+<td align="left">InventCOVID (IV, IL6RI) | Cc_unbound</td>
 <td align="right">48.6</td>
 <td align="right">31.3</td>
 <td align="right">-35.6%*</td>
@@ -1390,7 +1390,7 @@ to the real fit and is the main reason the simulated CV% values in the
 day-4 trough table sit below the published CV% values.</li>
 <li>
 <strong>Simulated concentrations are individual predictions
-(IPRED).</strong> <code>Cc</code>, <code>Cu</code> and
+(IPRED).</strong> <code>Cc</code>, <code>Cc_unbound</code> and
 <code>Cc_ndmima</code> from <code>rxSolve</code> carry between-subject
 variability but not residual error, whereas the published CV% values are
 computed from observed concentrations and therefore include residual

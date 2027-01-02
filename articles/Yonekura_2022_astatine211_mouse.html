@@ -324,7 +324,7 @@ starting volume.</p>
 <td>MBq/day</td>
 </tr>
 <tr class="even">
-<td><code>lambda_phy * a_tumor</code></td>
+<td><code>kdecay_physical * a_tumor</code></td>
 <td>(1/day)(MBq)</td>
 <td>MBq/day</td>
 </tr>
@@ -406,11 +406,7 @@ Assumptions and deviations).</p>
 <span><span class="co">#&gt;     "ncells0",</span></span>
 <span><span class="co">#&gt;     "lncells_max",</span></span>
 <span><span class="co">#&gt;     "ncells_max",</span></span>
-<span><span class="co">#&gt;     "lv0",</span></span>
-<span><span class="co">#&gt;     "v0",</span></span>
-<span><span class="co">#&gt;     "vcell",</span></span>
 <span><span class="co">#&gt;     "drate",</span></span>
-<span><span class="co">#&gt;     "kgrow_mod",</span></span>
 <span><span class="co">#&gt;     "vol_cycling",</span></span>
 <span><span class="co">#&gt;     "vol_damaged"</span></span>
 <span><span class="co">#&gt;   )</span></span>
@@ -472,7 +468,7 @@ Assumptions and deviations).</p>
 <span><span class="co">#&gt;     # k_tumor_blood = 0.1 * 24 and k_body_blood = 0.5 * 24 to recover Figure 2a.</span></span>
 <span><span class="co">#&gt;     k_tumor_blood &lt;- fixed(0); label("Return rate tumour to blood, alpha21 (1/day)") # Section 2.1 / Eq. 3-4: alpha21 = 0 (Eq. 6 value 0.1 /h for Figure 2)</span></span>
 <span><span class="co">#&gt;     k_body_blood &lt;- fixed(0); label("Return rate body organs to blood, alpha31 (1/day)") # Section 2.1 / Eq. 3-4: alpha31 = 0 (Eq. 6 value 0.5 /h for Figure 2)</span></span>
-<span><span class="co">#&gt;     lambda_phy &lt;- fixed(log(2) / 7.21 * 24); label("Physical decay rate of 211At, y (1/day)") # Eq. 6: y = log(2)/7.21 = 0.096 /h</span></span>
+<span><span class="co">#&gt;     kdecay_physical &lt;- fixed(log(2) / 7.21 * 24); label("Physical decay rate of 211At, y (1/day)") # Eq. 6: y = log(2)/7.21 = 0.096 /h</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # --- Absorbed dose rate in the tumour (Section 4.2) ---</span></span>
 <span><span class="co">#&gt;     # 1 MBq of 211At in a 1.5 g tumour gives 5.45 Gy/h; with Eqs. 6-7 this</span></span>
@@ -486,7 +482,7 @@ Assumptions and deviations).</p>
 <span><span class="co">#&gt;     t_damage &lt;- fixed(0); label("Duration of the radiation effect, t0 (day)") # Section 4.3 (Eq. 16): t0 = 0</span></span>
 <span><span class="co">#&gt;     lncells0 &lt;- fixed(log(2e9)); label("Initial number of tumour cells, N0 (cells)") # Section 4.3 and Figure 4 legend: N0 = 2 x 10^9</span></span>
 <span><span class="co">#&gt;     lncells_max &lt;- fixed(log(4e10)); label("Maximum number of tumour cells, Nm (cells)") # Figure 4 legend: Nm = 4 x 10^10</span></span>
-<span><span class="co">#&gt;     lv0 &lt;- log(577); label("Tumour volume at 211At injection, V0 (mm^3)") # Table 1: V0 mean = 577 mm^3 (assumed to correspond to N0)</span></span>
+<span><span class="co">#&gt;     lrbase_tumor &lt;- log(577); label("Tumour volume at 211At injection, V0 (mm^3)") # Table 1: V0 mean = 577 mm^3 (assumed to correspond to N0)</span></span>
 <span><span class="co">#&gt;   })</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   model({</span></span>
@@ -499,15 +495,15 @@ Assumptions and deviations).</p>
 <span><span class="co">#&gt;     kclear_damaged &lt;- exp(lkclear_damaged)</span></span>
 <span><span class="co">#&gt;     ncells0 &lt;- exp(lncells0)</span></span>
 <span><span class="co">#&gt;     ncells_max &lt;- exp(lncells_max)</span></span>
-<span><span class="co">#&gt;     v0 &lt;- exp(lv0)</span></span>
+<span><span class="co">#&gt;     rbase_tumor &lt;- exp(lrbase_tumor)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # 2. 211At biodistribution, Eq. 1 (amounts as activity in MBq; the injected</span></span>
 <span><span class="co">#&gt;     # activity Q is a bolus into a_blood, Eq. 5)</span></span>
 <span><span class="co">#&gt;     d/dt(a_blood) &lt;- -(k_blood_tumor + k_blood_body + k_blood_excreted) * a_blood +</span></span>
-<span><span class="co">#&gt;       k_tumor_blood * a_tumor + k_body_blood * a_body - lambda_phy * a_blood</span></span>
-<span><span class="co">#&gt;     d/dt(a_tumor) &lt;- k_blood_tumor * a_blood - k_tumor_blood * a_tumor - lambda_phy * a_tumor</span></span>
-<span><span class="co">#&gt;     d/dt(a_body) &lt;- k_blood_body * a_blood - k_body_blood * a_body - lambda_phy * a_body</span></span>
-<span><span class="co">#&gt;     d/dt(a_excreted) &lt;- k_blood_excreted * a_blood - lambda_phy * a_excreted</span></span>
+<span><span class="co">#&gt;       k_tumor_blood * a_tumor + k_body_blood * a_body - kdecay_physical * a_blood</span></span>
+<span><span class="co">#&gt;     d/dt(a_tumor) &lt;- k_blood_tumor * a_blood - k_tumor_blood * a_tumor - kdecay_physical * a_tumor</span></span>
+<span><span class="co">#&gt;     d/dt(a_body) &lt;- k_blood_body * a_blood - k_body_blood * a_body - kdecay_physical * a_body</span></span>
+<span><span class="co">#&gt;     d/dt(a_excreted) &lt;- k_blood_excreted * a_blood - kdecay_physical * a_excreted</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # 3. Tumour absorbed-dose rate d(t) (Gy/day) and accumulated dose D(t), Eq. 18</span></span>
 <span><span class="co">#&gt;     drate &lt;- drate_mbq * a_tumor</span></span>
@@ -524,13 +520,13 @@ Assumptions and deviations).</p>
 <span><span class="co">#&gt;     # 6. Tumour volume, Eqs. 12, 13 and 16. The single-cell volume v is not</span></span>
 <span><span class="co">#&gt;     # printed; it is taken as V0 / N0. Eq. 16 measures time from the 211At</span></span>
 <span><span class="co">#&gt;     # injection, so the injection must be at time 0.</span></span>
-<span><span class="co">#&gt;     vcell &lt;- v0 / ncells0</span></span>
+<span><span class="co">#&gt;     vcell &lt;- rbase_tumor / ncells0</span></span>
 <span><span class="co">#&gt;     vol_cycling &lt;- vcell * cycling_cells</span></span>
 <span><span class="co">#&gt;     vol_damaged &lt;- vcell * damaged_cells * exp(-kclear_damaged * (t - t_damage))</span></span>
 <span><span class="co">#&gt;     tumor_vol &lt;- vol_cycling + vol_damaged</span></span>
 <span><span class="co">#&gt;   })</span></span>
 <span><span class="co">#&gt; }</span></span>
-<span><span class="co">#&gt; &lt;environment: 0x562ba3e2d688&gt;</span></span>
+<span><span class="co">#&gt; &lt;environment: 0x560c5168e4d0&gt;</span></span>
 <span><span class="co">#&gt; attr(,"message")</span></span>
 <span><span class="co">#&gt; [1] "Dose the injected [211At]NaAt activity (MBq) as a bolus into a_blood at time 0 (Eq. 16 measures time from the injection). Output tumor_vol is the tumour volume (mm^3); rad_dose_cum is the accumulated tumour absorbed dose (Gy)."</span></span></code></pre></div>
 <p>The injected <code>[211At]NaAt</code> activity (MBq) is given as a

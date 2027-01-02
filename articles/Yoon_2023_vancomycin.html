@@ -364,7 +364,7 @@ extraction of the PDF.</p>
 <td>Table 3</td>
 </tr>
 <tr class="odd">
-<td><code>ktox</code></td>
+<td><code>kdecay_creatinine_clearance</code></td>
 <td>0.00598 /day</td>
 <td>Table 3</td>
 </tr>
@@ -448,24 +448,24 @@ extraction of the PDF.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lkdis</code> (kD)</td>
+<code>lkprog</code> (kD)</td>
 <td>0.00192 /h</td>
 <td>Table 4</td>
 </tr>
 <tr class="even">
 <td>
-<code>cov_auc_kdis</code> (alpha)</td>
+<code>cov_auc_kprog</code> (alpha)</td>
 <td>0.000239 L/(mg*h)</td>
 <td>Table 4</td>
 </tr>
 <tr class="odd">
 <td>
-<code>scrp</code> (SCRP)</td>
+<code>slope_severity_crp</code> (SCRP)</td>
 <td>102</td>
 <td>Table 4</td>
 </tr>
 <tr class="even">
-<td><code>etalkdis</code></td>
+<td><code>etalkprog</code></td>
 <td>CV 147.6%</td>
 <td>Table 4</td>
 </tr>
@@ -671,7 +671,7 @@ combination suffices.</p>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="va">t_ss</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvp', 'etalkdis', 'etalrbase'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvp', 'etalkprog', 'etalrbase'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="co"># 250 mg q6h = 1 g/day, so this trough corresponds to a 1 g/day regimen.</span></span>
@@ -917,7 +917,7 @@ cumulative vancomycin exposure takes over.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">id</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, .keep_all <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="va">fig6_arms</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">arm</span>, <span class="va">panel</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvp', 'etalkdis', 'etalrbase'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvp', 'etalkprog', 'etalrbase'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span></code></pre></div>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim_fig6</span> <span class="op">|&gt;</span></span>
@@ -942,8 +942,8 @@ a deterministic typical-value solve, so no cohort noise is involved.</p>
 <span><span class="co"># ktr * (1 + SCRP) / kCRP -- an algebraic consequence of starting severity at 1</span></span>
 <span><span class="co"># and the chain at its severity-implied steady state, while CRP itself starts</span></span>
 <span><span class="co"># at the separately estimated CRP0.</span></span>
-<span><span class="va">plateau_none</span> <span class="op">&lt;-</span> <span class="va">ktr_none</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"scrp"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkout"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">plateau_pne</span>  <span class="op">&lt;-</span> <span class="va">ktr_pne</span>  <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"scrp"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkout"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">plateau_none</span> <span class="op">&lt;-</span> <span class="va">ktr_none</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"slope_severity_crp"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkout"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">plateau_pne</span>  <span class="op">&lt;-</span> <span class="va">ktr_pne</span>  <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"slope_severity_crp"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkout"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Percentage separation between the lowest and highest dose arms, early vs late,</span></span>
 <span><span class="co"># expressed relative to the recommended-dose arm at the same time.</span></span>
@@ -1059,16 +1059,16 @@ start at. Two readings are possible, and Figure 6 settles it:</p>
 <span><span class="co"># `crp(0) &lt;-` statements inside model() ahead of any `inits =` argument, so the</span></span>
 <span><span class="co"># alternative cannot be imposed at solve time anyway.)</span></span>
 <span><span class="va">chain_ss</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkout"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="fl">110</span> <span class="op">/</span> <span class="va">ktr_none</span>        <span class="co"># chain value in equilibrium with CRP0</span></span>
-<span><span class="va">sev_ss</span>   <span class="op">&lt;-</span> <span class="op">(</span><span class="va">chain_ss</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"scrp"</span><span class="op">]</span><span class="op">]</span>              <span class="co"># severity that implies</span></span>
+<span><span class="va">sev_ss</span>   <span class="op">&lt;-</span> <span class="op">(</span><span class="va">chain_ss</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"slope_severity_crp"</span><span class="op">]</span><span class="op">]</span>              <span class="co"># severity that implies</span></span>
 <span></span>
 <span><span class="co"># d/dt(crp) at t = 0 under each reading:</span></span>
-<span><span class="va">slope_packaged</span> <span class="op">&lt;-</span> <span class="va">ktr_none</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"scrp"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkout"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="fl">110</span></span>
+<span><span class="va">slope_packaged</span> <span class="op">&lt;-</span> <span class="va">ktr_none</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"slope_severity_crp"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkout"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="fl">110</span></span>
 <span><span class="va">slope_equilib</span>  <span class="op">&lt;-</span> <span class="va">ktr_none</span> <span class="op">*</span> <span class="va">chain_ss</span>             <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkout"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="fl">110</span></span>
 <span></span>
 <span><span class="va">init_cmp</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  Reading <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"severity(0) = 1 (packaged)"</span>, <span class="st">"chain in equilibrium with CRP0"</span><span class="op">)</span>,</span>
 <span>  `severity(0)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="va">sev_ss</span><span class="op">)</span>,</span>
-<span>  `chain(0)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"scrp"</span><span class="op">]</span><span class="op">]</span>, <span class="va">chain_ss</span><span class="op">)</span>,</span>
+<span>  `chain(0)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"slope_severity_crp"</span><span class="op">]</span><span class="op">]</span>, <span class="va">chain_ss</span><span class="op">)</span>,</span>
 <span>  `Initial dCRP/dt (mg/L/h)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">slope_packaged</span>, <span class="va">slope_equilib</span><span class="op">)</span>,</span>
 <span>  `CRP plateau (mg/L)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">plateau_none</span>, <span class="fl">110</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
@@ -1176,7 +1176,7 @@ the 15 mg/L target and round onto the 0.2 g/day grid.</p>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="va">t_ss</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">id</span><span class="op">)</span><span class="op">)</span>, trough_1g <span class="op">=</span> <span class="va">Cc</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvp', 'etalkdis', 'etalrbase'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvp', 'etalkprog', 'etalrbase'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">cohort</span> <span class="op">&lt;-</span> <span class="va">cohort</span> <span class="op">|&gt;</span></span>

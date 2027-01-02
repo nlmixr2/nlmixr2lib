@@ -243,7 +243,7 @@ below is also traced to its printed counterpart.</p>
 </td>
 </tr>
 <tr class="even">
-<td><code>lp</code></td>
+<td><code>lkgrow_sensitive</code></td>
 <td>log(0.008506304804128) 1/h</td>
 <td>Table 1 r0,0 = 8.5e-3; code <code>r_00</code>
 </td>
@@ -304,14 +304,14 @@ S3.3.2</td>
 </tr>
 <tr class="odd">
 <td>
-<code>phi1max</code>, <code>phi2max</code>
+<code>emax_adapt_growth</code>, <code>emax_adapt_kill</code>
 </td>
 <td>1, 2</td>
 <td>Table 1; Supplementary S3.4; code <code>phi2_max</code>
 </td>
 </tr>
 <tr class="even">
-<td><code>ltaumax</code></td>
+<td><code>ldur_adapt_max</code></td>
 <td>log(10) day</td>
 <td>Table 1 Tmax = 10 days; code <code>tau_max</code>
 </td>
@@ -332,7 +332,7 @@ S3.3.2</td>
 </td>
 </tr>
 <tr class="odd">
-<td><code>ltbw</code></td>
+<td><code>lv_total_body_water</code></td>
 <td>log(0.58) L/kg</td>
 <td>Supplementary S3 (total body water 58% of body weight); code
 <code>TBW</code>
@@ -366,10 +366,10 @@ S3.3.2</td>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <colgroup>
-<col width="9%">
+<col width="12%">
 <col width="16%">
-<col width="4%">
-<col width="69%">
+<col width="3%">
+<col width="66%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Parameter</th>
@@ -379,7 +379,7 @@ S3.3.2</td>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">lp</td>
+<td align="left">lkgrow_sensitive</td>
 <td align="right">8.50630e-03</td>
 <td align="left">TRUE</td>
 <td align="left">Growth rate of the fully sensitive clone r0,0
@@ -473,21 +473,21 @@ ng/mL concentration raised to beta1 (unitless)</td>
 <td align="left">CPM kill saturation coefficient alpha2 (L/umol)</td>
 </tr>
 <tr class="odd">
-<td align="left">phi1max</td>
+<td align="left">emax_adapt_growth</td>
 <td align="right">1.00000e+00</td>
 <td align="left">TRUE</td>
 <td align="left">Maximum adaptation effect on growth Phi1max
 (unitless)</td>
 </tr>
 <tr class="even">
-<td align="left">phi2max</td>
+<td align="left">emax_adapt_kill</td>
 <td align="right">2.00000e+00</td>
 <td align="left">TRUE</td>
 <td align="left">Maximum adaptation effect on drug kill Phi2max
 (unitless)</td>
 </tr>
 <tr class="odd">
-<td align="left">ltaumax</td>
+<td align="left">ldur_adapt_max</td>
 <td align="right">1.00000e+01</td>
 <td align="left">TRUE</td>
 <td align="left">Maximum adaptation memory period Tmax (day)</td>
@@ -514,7 +514,7 @@ and CPM in umol/L (unitless)</td>
 (L/h/m^2)</td>
 </tr>
 <tr class="odd">
-<td align="left">ltbw</td>
+<td align="left">lv_total_body_water</td>
 <td align="right">5.80000e-01</td>
 <td align="left">TRUE</td>
 <td align="left">Total body water, the distribution volume of both drugs

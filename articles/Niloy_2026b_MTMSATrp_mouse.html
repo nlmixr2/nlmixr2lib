@@ -264,33 +264,33 @@ whose tumor did not grow).</p>
 </tr>
 <tr class="odd">
 <td>
-<code>Te,pop</code> (<code>llambda</code>)</td>
+<code>Te,pop</code> (<code>lscale_event_time</code>)</td>
 <td>703.17 h, omega 0.043</td>
 <td>Table 2</td>
 </tr>
 <tr class="even">
 <td>
-<code>s</code> (<code>lgamma</code>)</td>
+<code>s</code> (<code>lhaz_shape</code>)</td>
 <td>4, not estimated</td>
 <td>Table 2; Table S6 note</td>
 </tr>
 <tr class="odd">
 <td>
 <code>beta_lambda0</code>
-(<code>cov_tumorExpGrowth_lambda</code>)</td>
+(<code>cov_tumorExpGrowth_scale_event_time</code>)</td>
 <td>-0.75</td>
 <td>Table 2</td>
 </tr>
 <tr class="even">
 <td>
 <code>beta_lambda1</code>
-(<code>cov_tumorLinGrowth_lambda</code>)</td>
+(<code>cov_tumorLinGrowth_scale_event_time</code>)</td>
 <td>-0.46</td>
 <td>Table 2</td>
 </tr>
 <tr class="odd">
 <td>
-<code>beta_Cavg</code> (<code>cov_cav_lambda</code>)</td>
+<code>beta_Cavg</code> (<code>cov_cav_scale_event_time</code>)</td>
 <td>0.63</td>
 <td>Table 2</td>
 </tr>
@@ -467,7 +467,7 @@ layer recovers the closed form.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">pk_sim</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">pk_events</span>, keep <span class="op">=</span> <span class="st">"treatment"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltumor_exp_growth', 'etaltumor_lin_growth', 'etaldrug_slope', 'etallambda'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltumor_exp_growth', 'etaltumor_lin_growth', 'etaldrug_slope', 'etalscale_event_time'</span></span>
 <span></span>
 <span><span class="va">conc_df</span> <span class="op">&lt;-</span> <span class="va">pk_sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">Cc</span>, <span class="va">treatment</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -631,7 +631,7 @@ zero for weeks before some regrow, as in Figure 3.</p>
 <span>    <span class="fu">mutate</span><span class="op">(</span>TUM_VOL <span class="op">=</span> <span class="fl">100</span><span class="op">)</span>,</span>
 <span>  keep <span class="op">=</span> <span class="st">"treatment"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltumor_exp_growth', 'etaltumor_lin_growth', 'etaldrug_slope', 'etallambda'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltumor_exp_growth', 'etaltumor_lin_growth', 'etaldrug_slope', 'etalscale_event_time'</span></span>
 <span><span class="va">typ_summary</span> <span class="op">&lt;-</span> <span class="va">typ_tv</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">treatment</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">summarise</span><span class="op">(</span></span>
@@ -723,7 +723,7 @@ and with its time derivative.</p>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">tte_typ</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">tte_events</span>, keep <span class="op">=</span> <span class="st">"treatment"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltumor_exp_growth', 'etaltumor_lin_growth', 'etaldrug_slope', 'etallambda'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltumor_exp_growth', 'etaltumor_lin_growth', 'etaldrug_slope', 'etalscale_event_time'</span></span>
 <span></span>
 <span><span class="va">at_te</span> <span class="op">&lt;-</span> <span class="va">tte_typ</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">id</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -731,7 +731,7 @@ and with its time derivative.</p>
 <span>  <span class="fu">ungroup</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">at_te</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">regimens</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">at_te</span><span class="op">$</span><span class="va">lambda</span> <span class="op">-</span> <span class="va">te_typ</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span> <span class="op">*</span> <span class="va">te_typ</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">at_te</span><span class="op">$</span><span class="va">scale_event_time</span> <span class="op">-</span> <span class="va">te_typ</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span> <span class="op">*</span> <span class="va">te_typ</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">at_te</span><span class="op">$</span><span class="va">sur</span> <span class="op">-</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-10</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -744,7 +744,7 @@ and with its time derivative.</p>
 <span>  <span class="op">(</span><span class="fu">ch</span><span class="op">(</span><span class="va">t</span> <span class="op">+</span> <span class="va">dt</span><span class="op">)</span> <span class="op">-</span> <span class="fu">ch</span><span class="op">(</span><span class="va">t</span> <span class="op">-</span> <span class="va">dt</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">dt</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">h_600</span> <span class="op">&lt;-</span> <span class="va">tte_typ</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="fl">600</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">h_600</span><span class="op">$</span><span class="va">hazard</span> <span class="op">-</span> <span class="fu">h_num</span><span class="op">(</span><span class="va">h_600</span><span class="op">$</span><span class="va">lambda</span>, <span class="fl">600</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">h_600</span><span class="op">$</span><span class="va">hazard</span> <span class="op">-</span> <span class="fu">h_num</span><span class="op">(</span><span class="va">h_600</span><span class="op">$</span><span class="va">scale_event_time</span>, <span class="fl">600</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span></span>
 <span>                <span class="fl">1e-6</span> <span class="op">*</span> <span class="va">h_600</span><span class="op">$</span><span class="va">hazard</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>

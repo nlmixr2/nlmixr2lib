@@ -372,12 +372,12 @@ The table collects them here.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lrtot_ada</code> (Rtot,ADA at titer 81)</td>
+<code>lada_total</code> (Rtot,ADA at titer 81)</td>
 <td>1.35 nM</td>
 <td>Table 2</td>
 </tr>
 <tr class="odd">
-<td><code>cov_ada_titer_rtot_ada</code></td>
+<td><code>cov_ada_titer_ada_total</code></td>
 <td>0.412</td>
 <td>Table 2 (footnote c prints 4.12; see Errata)</td>
 </tr>
@@ -455,13 +455,13 @@ The table collects them here.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lp</code> (kg)</td>
+<code>lkgrow</code> (kg)</td>
 <td>0.0303 1/week</td>
 <td>Table 3</td>
 </tr>
 <tr class="even">
 <td>
-<code>llambda</code> (kr)</td>
+<code>lk_resistance_on</code> (kr)</td>
 <td>0.0568 1/week</td>
 <td>Table 3</td>
 </tr>
@@ -515,11 +515,11 @@ typical-value curves, with no simulation variability involved.</p>
 <span>  <span class="va">r</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">pk</span><span class="op">)</span>, <span class="va">d</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span>,</span>
 <span>                       addDosing <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">id</span><span class="op">)</span><span class="op">)</span> <span class="va">r</span><span class="op">$</span><span class="va">id</span> <span class="op">&lt;-</span> <span class="fl">1L</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>l3titer <span class="op">=</span> <span class="va">l3</span><span class="op">[</span><span class="va">r</span><span class="op">$</span><span class="va">id</span><span class="op">]</span>, rtot_ada <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">rtot_ada</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>l3titer <span class="op">=</span> <span class="va">l3</span><span class="op">[</span><span class="va">r</span><span class="op">$</span><span class="va">id</span><span class="op">]</span>, ada_total <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">ada_total</span>,</span>
 <span>             koff_per_h <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">koff_ada</span> <span class="op">/</span> <span class="fl">24</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">ada</span> <span class="op">&lt;-</span> <span class="fu">ada_curve</span><span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="fl">13</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalvmax', 'etalrtot_ada'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalvmax', 'etalada_total'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">ada</span>, digits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">3</span>, <span class="fl">2</span><span class="op">)</span>,</span>
 <span>             col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"log3(ADA titer)"</span>, <span class="st">"Rtot,ADA (nM)"</span>, <span class="st">"koff,ADA (1/h)"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -616,13 +616,13 @@ a log3 titer of 4, are recovered exactly.</p>
 <code class="sourceCode R"><span><span class="va">tol</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">target</span>, <span class="va">pct</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">x</span> <span class="op">/</span> <span class="va">target</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;=</span> <span class="va">pct</span> <span class="op">/</span> <span class="fl">100</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="co"># ADA-negative (and any titer at or below the log3 gate of 3) gives no pool</span></span>
-<span>  <span class="va">ada</span><span class="op">$</span><span class="va">rtot_ada</span><span class="op">[</span><span class="va">ada</span><span class="op">$</span><span class="va">l3titer</span> <span class="op">==</span> <span class="fl">0</span><span class="op">]</span> <span class="op">==</span> <span class="fl">0</span>,</span>
-<span>  <span class="va">ada</span><span class="op">$</span><span class="va">rtot_ada</span><span class="op">[</span><span class="va">ada</span><span class="op">$</span><span class="va">l3titer</span> <span class="op">==</span> <span class="fl">3</span><span class="op">]</span> <span class="op">==</span> <span class="fl">0</span>,</span>
+<span>  <span class="va">ada</span><span class="op">$</span><span class="va">ada_total</span><span class="op">[</span><span class="va">ada</span><span class="op">$</span><span class="va">l3titer</span> <span class="op">==</span> <span class="fl">0</span><span class="op">]</span> <span class="op">==</span> <span class="fl">0</span>,</span>
+<span>  <span class="va">ada</span><span class="op">$</span><span class="va">ada_total</span><span class="op">[</span><span class="va">ada</span><span class="op">$</span><span class="va">l3titer</span> <span class="op">==</span> <span class="fl">3</span><span class="op">]</span> <span class="op">==</span> <span class="fl">0</span>,</span>
 <span>  <span class="co"># Table 2 reference value</span></span>
-<span>  <span class="fu">tol</span><span class="op">(</span><span class="va">ada</span><span class="op">$</span><span class="va">rtot_ada</span><span class="op">[</span><span class="va">ada</span><span class="op">$</span><span class="va">l3titer</span> <span class="op">==</span> <span class="fl">4</span><span class="op">]</span>, <span class="fl">1.35</span>, <span class="fl">0.5</span><span class="op">)</span>,</span>
+<span>  <span class="fu">tol</span><span class="op">(</span><span class="va">ada</span><span class="op">$</span><span class="va">ada_total</span><span class="op">[</span><span class="va">ada</span><span class="op">$</span><span class="va">l3titer</span> <span class="op">==</span> <span class="fl">4</span><span class="op">]</span>, <span class="fl">1.35</span>, <span class="fl">0.5</span><span class="op">)</span>,</span>
 <span>  <span class="co"># Figure S5 typical-value line</span></span>
-<span>  <span class="fu">tol</span><span class="op">(</span><span class="va">ada</span><span class="op">$</span><span class="va">rtot_ada</span><span class="op">[</span><span class="va">ada</span><span class="op">$</span><span class="va">l3titer</span> <span class="op">==</span> <span class="fl">9</span><span class="op">]</span>, <span class="fl">12.98</span>, <span class="fl">2</span><span class="op">)</span>,</span>
-<span>  <span class="fu">tol</span><span class="op">(</span><span class="va">ada</span><span class="op">$</span><span class="va">rtot_ada</span><span class="op">[</span><span class="va">ada</span><span class="op">$</span><span class="va">l3titer</span> <span class="op">==</span> <span class="fl">13</span><span class="op">]</span>, <span class="fl">79.3</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>  <span class="fu">tol</span><span class="op">(</span><span class="va">ada</span><span class="op">$</span><span class="va">ada_total</span><span class="op">[</span><span class="va">ada</span><span class="op">$</span><span class="va">l3titer</span> <span class="op">==</span> <span class="fl">9</span><span class="op">]</span>, <span class="fl">12.98</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>  <span class="fu">tol</span><span class="op">(</span><span class="va">ada</span><span class="op">$</span><span class="va">ada_total</span><span class="op">[</span><span class="va">ada</span><span class="op">$</span><span class="va">l3titer</span> <span class="op">==</span> <span class="fl">13</span><span class="op">]</span>, <span class="fl">79.3</span>, <span class="fl">2</span><span class="op">)</span>,</span>
 <span>  <span class="co"># Table 2 koff,ADA,max, and a regression guard on the top of the observed</span></span>
 <span>  <span class="co"># titer range: with kdec = 0.0275 the published function is still a few</span></span>
 <span>  <span class="co"># hundred 1/h at a log3 titer of 13, far above the 0.036 1/h asymptote.</span></span>
@@ -634,10 +634,10 @@ a log3 titer of 4, are recovered exactly.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ada</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">l3titer</span> <span class="op">&gt;=</span> <span class="fl">4</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">rtot_ada</span>, <span class="va">koff_per_h</span><span class="op">)</span>,</span>
+<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">ada_total</span>, <span class="va">koff_per_h</span><span class="op">)</span>,</span>
 <span>                      names_to <span class="op">=</span> <span class="st">"quantity"</span>, values_to <span class="op">=</span> <span class="st">"value"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>quantity <span class="op">=</span> <span class="fu">recode</span><span class="op">(</span><span class="va">quantity</span>,</span>
-<span>                           rtot_ada   <span class="op">=</span> <span class="st">"Rtot,ADA (nM) -- Figure S5"</span>,</span>
+<span>                           ada_total   <span class="op">=</span> <span class="st">"Rtot,ADA (nM) -- Figure S5"</span>,</span>
 <span>                           koff_per_h <span class="op">=</span> <span class="st">"koff,ADA (1/h) -- Figure S6"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">l3titer</span>, <span class="va">value</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"purple"</span>, linewidth <span class="op">=</span> <span class="fl">1.1</span><span class="op">)</span> <span class="op">+</span></span>
@@ -702,8 +702,8 @@ infusion used for the published simulations.</p>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">build_events</span><span class="op">(</span><span class="fl">1L</span>, <span class="va">mg</span> <span class="op">*</span> <span class="va">MG_TO_NMOL</span>, <span class="fl">80.8</span>, obs_times <span class="op">=</span> <span class="va">tgrid</span><span class="op">)</span></span>
 <span>  <span class="fu">solve_pop</span><span class="op">(</span><span class="va">pk</span>, <span class="va">ev</span>, typical <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>dose <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">mg</span>, <span class="st">"mg"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalvmax', 'etalrtot_ada'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalvmax', 'etalrtot_ada'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalvmax', 'etalada_total'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalvmax', 'etalada_total'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">typ</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="fl">0.1</span><span class="op">)</span>, colour <span class="op">=</span> <span class="va">dose</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.9</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1193,10 +1193,10 @@ so cohort reconstruction plays no part), the two readings give:</p>
 <span>    trend <span class="op">=</span> <span class="va">hi</span> <span class="op">/</span> <span class="va">lo</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">select</span><span class="op">(</span><span class="op">-</span><span class="va">mult</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalvmax', 'etalrtot_ada'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalvmax', 'etalrtot_ada'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalvmax', 'etalrtot_ada'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalvmax', 'etalrtot_ada'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalvmax', 'etalada_total'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalvmax', 'etalada_total'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalvmax', 'etalada_total'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalvmax', 'etalada_total'</span></span>
 <span></span>
 <span><span class="va">unit_tbl</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rename</span><span class="op">(</span><span class="st">"Reading of Table 2 CL / Q"</span> <span class="op">=</span> <span class="va">Reading</span>,</span>

@@ -331,11 +331,12 @@ source. The shared structure and constants:</p>
 </tr>
 <tr class="even">
 <td>
-<code>kinj</code>, <code>EC50inj</code>, <code>hill_inj</code>,
-<code>Cth</code>, <code>EC50MMP</code>, <code>EEC</code>
+<code>k_injury_cardiomyocyte</code>, <code>EC50inj</code>,
+<code>hill_inj</code>, <code>Cth</code>, <code>EC50MMP</code>,
+<code>EEC</code>
 </td>
 <td>per TKI</td>
-<td>Table 1 (<code>kinj</code> x 1e-2, 1/h)</td>
+<td>Table 1 (<code>k_injury_cardiomyocyte</code> x 1e-2, 1/h)</td>
 </tr>
 <tr class="odd">
 <td><code>emax_inj</code></td>
@@ -349,8 +350,8 @@ source. The shared structure and constants:</p>
 </tr>
 <tr class="odd">
 <td>
-<code>tau_inj</code>, <code>kin_mmp</code>, <code>kin_atp</code>,
-<code>n_atp</code>
+<code>mtt_inj_stage</code>, <code>kin_mmp</code>,
+<code>kin_atp</code>, <code>n_atp</code>
 </td>
 <td>4.9 h, 0.96 1/h, 0.032 1/h, 0.8</td>
 <td>Sang 2024 Table I (DOX-TRZ fit), adopted per Section 4.2.4</td>
@@ -399,7 +400,7 @@ source. The shared structure and constants:</p>
 <td>Table 2</td>
 </tr>
 <tr class="odd">
-<td><code>etalfb_lvesv</code></td>
+<td><code>etalgain_feedback_lvesv</code></td>
 <td>log(1 + 0.124^2)</td>
 <td>Table 2 CV_FB_LVESV</td>
 </tr>
@@ -422,16 +423,16 @@ source. The shared structure and constants:</p>
 <span>    ka <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta_of</span><span class="op">(</span><span class="va">m</span>, <span class="st">"lka"</span><span class="op">)</span><span class="op">)</span>, Tlag <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta_of</span><span class="op">(</span><span class="va">m</span>, <span class="st">"ltlag"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    F <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta_of</span><span class="op">(</span><span class="va">m</span>, <span class="st">"lfdepot"</span><span class="op">)</span><span class="op">)</span>, fu <span class="op">=</span> <span class="fu">theta_of</span><span class="op">(</span><span class="va">m</span>, <span class="st">"fu"</span><span class="op">)</span>,</span>
 <span>    Kp <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta_of</span><span class="op">(</span><span class="va">m</span>, <span class="st">"lkp_heart"</span><span class="op">)</span><span class="op">)</span>, H <span class="op">=</span> <span class="fu">theta_of</span><span class="op">(</span><span class="va">m</span>, <span class="st">"h_het"</span><span class="op">)</span>,</span>
-<span>    kinj <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta_of</span><span class="op">(</span><span class="va">m</span>, <span class="st">"lkinj"</span><span class="op">)</span><span class="op">)</span>, EC50inj <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta_of</span><span class="op">(</span><span class="va">m</span>, <span class="st">"lec50_inj"</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    Cth <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta_of</span><span class="op">(</span><span class="va">m</span>, <span class="st">"lcth"</span><span class="op">)</span><span class="op">)</span>, EC50MMP <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta_of</span><span class="op">(</span><span class="va">m</span>, <span class="st">"lec50_mmp"</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    EEC <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta_of</span><span class="op">(</span><span class="va">m</span>, <span class="st">"leec"</span><span class="op">)</span><span class="op">)</span></span>
+<span>    k_injury_cardiomyocyte <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta_of</span><span class="op">(</span><span class="va">m</span>, <span class="st">"lk_injury_cardiomyocyte"</span><span class="op">)</span><span class="op">)</span>, EC50inj <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta_of</span><span class="op">(</span><span class="va">m</span>, <span class="st">"lec50_inj"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    Cth <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta_of</span><span class="op">(</span><span class="va">m</span>, <span class="st">"lconc_threshold_injury"</span><span class="op">)</span><span class="op">)</span>, EC50MMP <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta_of</span><span class="op">(</span><span class="va">m</span>, <span class="st">"lec50_mmp"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    EEC <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">theta_of</span><span class="op">(</span><span class="va">m</span>, <span class="st">"lec50_contractile_force"</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">per_drug</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across</a></span><span class="op">(</span><span class="fu">where</span><span class="op">(</span><span class="va">is.numeric</span><span class="op">)</span>, <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">.x</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span></span>
 <span>    <span class="st">"TKI"</span> <span class="op">=</span> <span class="va">drug</span>, <span class="st">"CL (L/h)"</span> <span class="op">=</span> <span class="va">CL</span>, <span class="st">"Vc (L)"</span> <span class="op">=</span> <span class="va">Vc</span>, <span class="st">"Q (L/h)"</span> <span class="op">=</span> <span class="va">Q</span>, <span class="st">"Vp (L)"</span> <span class="op">=</span> <span class="va">Vp</span>,</span>
-<span>    <span class="st">"ka (1/h)"</span> <span class="op">=</span> <span class="va">ka</span>, <span class="st">"Tlag (h)"</span> <span class="op">=</span> <span class="va">Tlag</span>, <span class="st">"kinj (1/h)"</span> <span class="op">=</span> <span class="va">kinj</span>,</span>
+<span>    <span class="st">"ka (1/h)"</span> <span class="op">=</span> <span class="va">ka</span>, <span class="st">"Tlag (h)"</span> <span class="op">=</span> <span class="va">Tlag</span>, <span class="st">"kinj (1/h)"</span> <span class="op">=</span> <span class="va">k_injury_cardiomyocyte</span>,</span>
 <span>    <span class="st">"EC50inj (uM)"</span> <span class="op">=</span> <span class="va">EC50inj</span>, <span class="st">"Cth (uM)"</span> <span class="op">=</span> <span class="va">Cth</span>, <span class="st">"EC50MMP (uM)"</span> <span class="op">=</span> <span class="va">EC50MMP</span>,</span>
 <span>    <span class="st">"EEC (uM)"</span> <span class="op">=</span> <span class="va">EEC</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1464,10 +1465,10 @@ crizotinib), so the value is approximate.</li>
 not printed; they equal <code>kin_MMP</code> and <code>kin_ATP</code>
 because Sang 2024 normalises the MMP and ATP baselines to 1.</li>
 <li>
-<strong><code>kinj</code> unit.</strong> Table 1 heads the column
-“kinj (uM) (x10^-2)”; because <code>Einj</code> is dimensionless in Eq.
-2, <code>kinj</code> is a rate constant and is encoded as the printed
-value x 1e-2 in 1/h.</li>
+<strong><code>k_injury_cardiomyocyte</code> unit.</strong> Table 1
+heads the column “kinj (uM) (x10^-2)”; because <code>Einj</code> is
+dimensionless in Eq. 2, <code>k_injury_cardiomyocyte</code> is a rate
+constant and is encoded as the printed value x 1e-2 in 1/h.</li>
 <li>
 <strong>Imatinib H.</strong> Table S8 prints IC50,3D 33 uM and
 IC50,2D 78.2 uM for imatinib, which gives H = 2.37 and a Table S1
@@ -1500,8 +1501,8 @@ applied as log-normal variability on the corresponding parameters
 (variance log(1 + CV^2)), including CV of F on <code>fdepot</code>; the
 Table 2 CVs of MAP0, LVEDV0 and Index_SV0 describe the covariate
 distribution of the virtual cohort rather than model random effects;
-CV_FB_LVESV is the random effect <code>etalfb_lvesv</code>. The TD
-parameters have no variability.</li>
+CV_FB_LVESV is the random effect <code>etalgain_feedback_lvesv</code>.
+The TD parameters have no variability.</li>
 <li>
 <strong>Cardiovascular QSP.</strong> The dissipation rate constants,
 the MAP feedback <code>FB_MAP_0</code> with its baseline-MAP exponent,

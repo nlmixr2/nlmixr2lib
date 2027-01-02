@@ -282,26 +282,26 @@ The table below collects them in one place for review.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lntr1</code> (a1 = 1280.97)</td>
+<code>lntr_fast</code> (a1 = 1280.97)</td>
 <td>1279.97</td>
 <td>Table 2, <code>a1</code> (RSE 0.25%)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lmtt1</code> (a1/b1)</td>
+<code>lmtt_fast</code> (a1/b1)</td>
 <td>3.061 h</td>
 <td>Table 2, <code>a1</code> = 1280.97 and <code>b1</code> = 418.42
 1/h</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lntr2</code> (a2 = 395.34)</td>
+<code>lntr_slow</code> (a2 = 395.34)</td>
 <td>394.34</td>
 <td>Table 2, <code>a2</code> (RSE 2.30%)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lmtt2</code> (a2/b2)</td>
+<code>lmtt_slow</code> (a2/b2)</td>
 <td>4.131 h</td>
 <td>Table 2, <code>a2</code> = 395.34 and <code>b2</code> = 95.69
 1/h</td>
@@ -331,7 +331,7 @@ The table below collects them in one place for review.</p>
 <td>Table 2, <code>C0</code> (RSE 6.50%)</td>
 </tr>
 <tr class="odd">
-<td><code>cov_tx_heart_lung_hct_mtt2</code></td>
+<td><code>cov_tx_heart_lung_hct_mtt_slow</code></td>
 <td>-0.59</td>
 <td>Table 2,
 <code>beta_b2_cardiac, pulmonary, bone marrow transplantations</code> =
@@ -340,7 +340,7 @@ The table below collects them in one place for review.</p>
 </td>
 </tr>
 <tr class="even">
-<td><code>cov_dis_autoimmune_mtt2</code></td>
+<td><code>cov_dis_autoimmune_mtt_slow</code></td>
 <td>+0.17</td>
 <td>Table 2, <code>beta_b2_autoimmune diseases</code> = -0.17 on
 <code>log(b2)</code> (RSE 188%); sign inverts on
@@ -348,13 +348,13 @@ The table below collects them in one place for review.</p>
 </td>
 </tr>
 <tr class="odd">
-<td><code>etalmtt1</code></td>
+<td><code>etalmtt_fast</code></td>
 <td>0.8464</td>
 <td>Table 2, IIV <code>b1</code> = 0.92 SD (RSE 44.9%); variance =
 SD^2</td>
 </tr>
 <tr class="even">
-<td><code>etalmtt2</code></td>
+<td><code>etalmtt_slow</code></td>
 <td>0.2704</td>
 <td>Table 2, IIV <code>b2</code> = 0.52 SD (RSE 16.1%)</td>
 </tr>
@@ -427,7 +427,7 @@ simultaneously.</p>
 <span></span>
 <span><span class="va">times_fine</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">12</span>, by <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span></span>
 <span><span class="va">sim_typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, <span class="fu">make_events</span><span class="op">(</span><span class="fl">720</span>, <span class="va">ref_cov</span>, <span class="va">times_fine</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt1', 'etalmtt2', 'etalvc', 'etalkel', 'etalrbase'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt_fast', 'etalmtt_slow', 'etalvc', 'etalkel', 'etalrbase'</span></span>
 <span></span>
 <span><span class="va">err</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_typ</span><span class="op">$</span><span class="va">Cc</span> <span class="op">-</span> <span class="fu">published_closed_form</span><span class="op">(</span><span class="va">sim_typ</span><span class="op">$</span><span class="va">time</span>, <span class="fl">720</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"max |packaged - published closed form| = %.3e mg/L\n"</span>, <span class="va">err</span><span class="op">)</span><span class="op">)</span></span>
@@ -538,11 +538,11 @@ numbers from two estimated coefficients.</p>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>group <span class="op">=</span> <span class="va">groups</span><span class="op">$</span><span class="va">group</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, b2 <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">gb2</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, MAT2 <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">ga2</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">/</span> <span class="va">s</span><span class="op">$</span><span class="va">gb2</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
 <span>                 Cmax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>, Tmax <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">time</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">]</span>, AUC <span class="op">=</span> <span class="va">auc</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt1', 'etalmtt2', 'etalvc', 'etalkel', 'etalrbase'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt1', 'etalmtt2', 'etalvc', 'etalkel', 'etalrbase'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt1', 'etalmtt2', 'etalvc', 'etalkel', 'etalrbase'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt1', 'etalmtt2', 'etalvc', 'etalkel', 'etalrbase'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt1', 'etalmtt2', 'etalvc', 'etalkel', 'etalrbase'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt_fast', 'etalmtt_slow', 'etalvc', 'etalkel', 'etalrbase'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt_fast', 'etalmtt_slow', 'etalvc', 'etalkel', 'etalrbase'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt_fast', 'etalmtt_slow', 'etalvc', 'etalkel', 'etalrbase'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt_fast', 'etalmtt_slow', 'etalvc', 'etalkel', 'etalrbase'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt_fast', 'etalmtt_slow', 'etalvc', 'etalkel', 'etalrbase'</span></span>
 <span></span>
 <span><span class="va">recovered</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
@@ -919,12 +919,12 @@ pattern explicit:</p>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>`Dose (mg)` <span class="op">=</span> <span class="va">d</span>, `AUC0-12 (mg*h/L)` <span class="op">=</span> <span class="va">auc</span>,</span>
 <span>                 `CL/F = Dose/AUC (L/h)` <span class="op">=</span> <span class="va">d</span> <span class="op">/</span> <span class="va">auc</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt1', 'etalmtt2', 'etalvc', 'etalkel', 'etalrbase'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt1', 'etalmtt2', 'etalvc', 'etalkel', 'etalrbase'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt1', 'etalmtt2', 'etalvc', 'etalkel', 'etalrbase'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt1', 'etalmtt2', 'etalvc', 'etalkel', 'etalrbase'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt1', 'etalmtt2', 'etalvc', 'etalkel', 'etalrbase'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt1', 'etalmtt2', 'etalvc', 'etalkel', 'etalrbase'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt_fast', 'etalmtt_slow', 'etalvc', 'etalkel', 'etalrbase'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt_fast', 'etalmtt_slow', 'etalvc', 'etalkel', 'etalrbase'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt_fast', 'etalmtt_slow', 'etalvc', 'etalkel', 'etalrbase'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt_fast', 'etalmtt_slow', 'etalvc', 'etalkel', 'etalrbase'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt_fast', 'etalmtt_slow', 'etalvc', 'etalkel', 'etalrbase'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt_fast', 'etalmtt_slow', 'etalvc', 'etalkel', 'etalrbase'</span></span>
 <span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">dose_scan</span>, digits <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>             caption <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Typical-value CL/F across the source's dose range"</span>,</span>
@@ -1026,9 +1026,9 @@ represents the steady-state carry-over.</li>
 reports IOV on <code>b1</code> (SD 1.08, RSE 28.5%), estimated from
 sequential visits. Library model files omit IOV by nlmixr2lib
 convention, since no occasion column is assumed; a user who needs it can
-add an IOV term on <code>lmtt1</code> with variance 1.08^2. The authors
-themselves caution that highly variable visit intervals (mean 201 days,
-range 2 to 813) may have biased this estimate.</li>
+add an IOV term on <code>lmtt_fast</code> with variance 1.08^2. The
+authors themselves caution that highly variable visit intervals (mean
+201 days, range 2 to 813) may have biased this estimate.</li>
 <li>
 <strong>The autoimmune-disease effect is retained despite being
 non-significant.</strong> Section 3.2.2 reports
@@ -1036,7 +1036,7 @@ non-significant.</strong> Section 3.2.2 reports
 disregarded”, but Section 4 confirms the authors “retained it in the
 model used for pcVPC simulations”. It is retained here for fidelity to
 the model the authors simulated from. Users wanting the reduced model
-can set <code>cov_dis_autoimmune_mtt2</code> to 0.</li>
+can set <code>cov_dis_autoimmune_mtt_slow</code> to 0.</li>
 <li>
 <strong>Covariates screened but not retained</strong> (sex, age,
 time since transplantation, immunosuppressive co-medication, analytical

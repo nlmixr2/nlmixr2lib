@@ -1,1 +1,0 @@
-{"names":["OXYSUP_HIGH"],"notes":"Companion indicator to `OXYSUP_LOW`. In Lin 2024 the rare mechanical-ventilation cases were pooled into the high-flow indicator (n = 24 across the 7598-subject dataset).","aliases":["`OXYSTAT2` -- used in `Lin_2024_casirivimab.R`."],"models":[{"n":"Lin_2024_casirivimab","v":"Lin_2024_casirivimab"}]}

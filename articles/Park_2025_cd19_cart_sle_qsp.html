@@ -457,21 +457,21 @@ subset (1/day)</td>
 maximum expansion (complexes/cell)</td>
 </tr>
 <tr class="even">
-<td align="left">lrm1</td>
+<td align="left">lk_tn_cm</td>
 <td align="right">-1.89712e+00</td>
 <td align="left">no</td>
 <td align="left">Differentiation rate constant, naive to central memory
 (1/day)</td>
 </tr>
 <tr class="odd">
-<td align="left">lrm2</td>
+<td align="left">lk_cm_em</td>
 <td align="right">-2.20727e+00</td>
 <td align="left">no</td>
 <td align="left">Differentiation rate constant, central memory to
 effector memory (1/day)</td>
 </tr>
 <tr class="even">
-<td align="left">lrm3</td>
+<td align="left">lk_em_ef</td>
 <td align="right">-3.28504e-01</td>
 <td align="left">no</td>
 <td align="left">Differentiation rate constant, effector memory to
@@ -692,7 +692,7 @@ cell effect (mg/L)</td>
 (day)</td>
 </tr>
 <tr class="even">
-<td align="left">lgamma_nt</td>
+<td align="left">lpow_feedback_nt</td>
 <td align="right">-1.96611e+00</td>
 <td align="left">no</td>
 <td align="left">Feedback exponent on the circulating neutrophil count
@@ -733,7 +733,7 @@ peripheral blood (1/day)</td>
 (cells/L)</td>
 </tr>
 <tr class="even">
-<td align="left">lgamma_c3</td>
+<td align="left">lpow_c3</td>
 <td align="right">-2.30259e+00</td>
 <td align="left">no</td>
 <td align="left">Shaping exponent for the anti-dsDNA drive on C3
@@ -747,7 +747,7 @@ catabolism (unitless)</td>
 (mg/kg/h)</td>
 </tr>
 <tr class="even">
-<td align="left">lgamma_ptu</td>
+<td align="left">lpow_ptu</td>
 <td align="right">8.61777e-02</td>
 <td align="left">no</td>
 <td align="left">Shaping exponent for the C3 drive on proteinuria
@@ -760,14 +760,14 @@ catabolism (unitless)</td>
 <td align="left">Zero-order urinary protein excretion rate (mg/day)</td>
 </tr>
 <tr class="even">
-<td align="left">lgamma_ifna_cd4</td>
+<td align="left">lpow_ifna_cd4</td>
 <td align="right">-2.40795e+00</td>
 <td align="left">no</td>
 <td align="left">Shaping exponent for interferon-alpha activation of
 anti-dsDNA release (unitless)</td>
 </tr>
 <tr class="odd">
-<td align="left">lgamma_ifna_cd8</td>
+<td align="left">lpow_ifna_cd8</td>
 <td align="right">-2.23144e-01</td>
 <td align="left">no</td>
 <td align="left">Shaping exponent for interferon-alpha activation of
@@ -1117,7 +1117,7 @@ without solving the ODEs.</p>
 <span></span>
 <span><span class="va">WT</span>      <span class="op">&lt;-</span> <span class="fl">70</span></span>
 <span><span class="va">vb</span>      <span class="op">&lt;-</span> <span class="fu">lin</span><span class="op">(</span><span class="st">"v_blood_ref"</span><span class="op">)</span> <span class="op">*</span> <span class="va">WT</span> <span class="op">/</span> <span class="fl">70</span></span>
-<span><span class="va">vu</span>      <span class="op">&lt;-</span> <span class="va">WT</span> <span class="op">*</span> <span class="fl">24</span> <span class="op">/</span> <span class="fl">100</span></span>
+<span><span class="va">v_urine</span>      <span class="op">&lt;-</span> <span class="va">WT</span> <span class="op">*</span> <span class="fl">24</span> <span class="op">/</span> <span class="fl">100</span></span>
 <span><span class="va">b0</span>      <span class="op">&lt;-</span> <span class="fu">lin</span><span class="op">(</span><span class="st">"lrbase_cd19b"</span><span class="op">)</span></span>
 <span><span class="va">aab0</span>    <span class="op">&lt;-</span> <span class="fu">lin</span><span class="op">(</span><span class="st">"lrbase_aab"</span><span class="op">)</span></span>
 <span><span class="va">c30</span>     <span class="op">&lt;-</span> <span class="fu">lin</span><span class="op">(</span><span class="st">"lrbase_c3"</span><span class="op">)</span></span>
@@ -1149,7 +1149,7 @@ without solving the ODEs.</p>
 <span>  <span class="va">p</span><span class="op">[[</span><span class="st">"kgrow_cd19b"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">b0</span>,</span>
 <span>  <span class="st">"no - the reactive pool has no homeostatic loss term and grows at Kg in the absence of CAR-T killing"</span>,</span>
 <span>  <span class="st">"ptu"</span>,</span>
-<span>  <span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"ksyn_ptu"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span> <span class="op">-</span> <span class="va">ptu0</span> <span class="op">*</span> <span class="va">vu</span> <span class="op">*</span> <span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"ksyn_ptu"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="op">(</span><span class="va">vu</span> <span class="op">*</span> <span class="va">ptu0</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="va">vu</span>,</span>
+<span>  <span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"ksyn_ptu"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span> <span class="op">-</span> <span class="va">ptu0</span> <span class="op">*</span> <span class="va">v_urine</span> <span class="op">*</span> <span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"ksyn_ptu"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="op">(</span><span class="va">v_urine</span> <span class="op">*</span> <span class="va">ptu0</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="va">v_urine</span>,</span>
 <span>  <span class="st">"no - Appendix S2 applies the CD8+ T cell and neutrophil signals as exp(x/x0), which equals e rather than 1 at baseline"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">flux</span> <span class="op">|&gt;</span></span>
@@ -1353,7 +1353,7 @@ autoantibody and complement layers.</p>
 <code class="sourceCode R"><span><span class="va">base</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">730</span>, by <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">aab_plateau</span> <span class="op">&lt;-</span> <span class="va">base</span><span class="op">$</span><span class="va">aab</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">base</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="va">c3_closed</span>   <span class="op">&lt;-</span> <span class="va">c30</span> <span class="op">*</span> <span class="op">(</span><span class="va">aab0</span> <span class="op">/</span> <span class="va">aab_plateau</span><span class="op">)</span><span class="op">^</span><span class="fu">lin</span><span class="op">(</span><span class="st">"lgamma_c3"</span><span class="op">)</span></span>
+<span><span class="va">c3_closed</span>   <span class="op">&lt;-</span> <span class="va">c30</span> <span class="op">*</span> <span class="op">(</span><span class="va">aab0</span> <span class="op">/</span> <span class="va">aab_plateau</span><span class="op">)</span><span class="op">^</span><span class="fu">lin</span><span class="op">(</span><span class="st">"lpow_c3"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  Quantity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"aab plateau (IU/L)"</span>, <span class="st">"C3 plateau, simulated (mg/L)"</span>,</span>
@@ -1417,8 +1417,8 @@ Figure 2 shows that patient at roughly half of baseline.</p>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>    `PTU baseline (mg/g creatinine)` <span class="op">=</span> <span class="va">b0v</span>,</span>
 <span>    `Simulated day 90` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">ptu</span><span class="op">[</span><span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">90</span><span class="op">]</span>, <span class="fl">4</span><span class="op">)</span>,</span>
-<span>    `Closed form day 90` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">b0v</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">p</span><span class="op">[[</span><span class="st">"ksyn_ptu"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="fl">90</span> <span class="op">/</span> <span class="op">(</span><span class="va">vu</span> <span class="op">*</span> <span class="va">b0v</span><span class="op">)</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span>,</span>
-<span>    `Ksyn.PTU = 100 mg/day` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">b0v</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">100</span> <span class="op">*</span> <span class="fl">90</span> <span class="op">/</span> <span class="op">(</span><span class="va">vu</span> <span class="op">*</span> <span class="va">b0v</span><span class="op">)</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span></span>
+<span>    `Closed form day 90` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">b0v</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">p</span><span class="op">[[</span><span class="st">"ksyn_ptu"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="fl">90</span> <span class="op">/</span> <span class="op">(</span><span class="va">v_urine</span> <span class="op">*</span> <span class="va">b0v</span><span class="op">)</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span>,</span>
+<span>    `Ksyn.PTU = 100 mg/day` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">b0v</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">100</span> <span class="op">*</span> <span class="fl">90</span> <span class="op">/</span> <span class="op">(</span><span class="va">v_urine</span> <span class="op">*</span> <span class="va">b0v</span><span class="op">)</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -1498,7 +1498,7 @@ lymphodepletion takes hold.</p>
 <span><span class="va">panels</span> <span class="op">&lt;-</span> <span class="va">d90</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span></span>
 <span>    <span class="va">time</span>,</span>
-<span>    `Total CAR-T (cells/uL)`          <span class="op">=</span> <span class="va">totalCart</span>,</span>
+<span>    `Total CAR-T (cells/uL)`          <span class="op">=</span> <span class="va">cartTotal</span>,</span>
 <span>    `CD19+ B cells (cells/uL)`        <span class="op">=</span> <span class="va">bCell</span>,</span>
 <span>    `Naive CAR-T (cells/L)`           <span class="op">=</span> <span class="va">tnCart</span>,</span>
 <span>    `Central memory CAR-T (cells/L)`  <span class="op">=</span> <span class="va">cmCart</span>,</span>
@@ -1601,12 +1601,12 @@ subjects are drawn from the published IIV.</p>
 <span><span class="co"># rxSolve names the subject column sim.id when subjects are generated internally</span></span>
 <span><span class="va">id_col</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="st">"id"</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">sim_pop</span><span class="op">)</span><span class="op">)</span> <span class="st">"id"</span> <span class="kw">else</span> <span class="st">"sim.id"</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">sim_pop</span><span class="op">[[</span><span class="va">id_col</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="fl">200L</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_pop</span><span class="op">$</span><span class="va">totalCart</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_pop</span><span class="op">$</span><span class="va">bCell</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_pop</span><span class="op">$</span><span class="va">c3</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_pop</span><span class="op">$</span><span class="va">cartTotal</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_pop</span><span class="op">$</span><span class="va">bCell</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_pop</span><span class="op">$</span><span class="va">c3</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">bands</span> <span class="op">&lt;-</span> <span class="va">sim_pop</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span></span>
 <span>    <span class="va">time</span>,</span>
-<span>    `Total CAR-T (cells/uL)`        <span class="op">=</span> <span class="va">totalCart</span>,</span>
+<span>    `Total CAR-T (cells/uL)`        <span class="op">=</span> <span class="va">cartTotal</span>,</span>
 <span>    `CD19+ B cells (cells/uL)`      <span class="op">=</span> <span class="va">bCell</span>,</span>
 <span>    `CD4+ T cells (cells/uL)`       <span class="op">=</span> <span class="va">cd4t</span>,</span>
 <span>    `Neutrophils (cells/uL)`        <span class="op">=</span> <span class="va">nt</span>,</span>
@@ -1691,7 +1691,7 @@ reconstitute over the following year exclusively through the naive
 <span></span>
 <span><span class="va">dose_sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">dose_label</span>,</span>
-<span>                `Total CAR-T (cells/uL)` <span class="op">=</span> <span class="va">totalCart</span>,</span>
+<span>                `Total CAR-T (cells/uL)` <span class="op">=</span> <span class="va">cartTotal</span>,</span>
 <span>                `CD19+ B cells (cells/uL)` <span class="op">=</span> <span class="va">bCell</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="va">time</span>, <span class="op">-</span><span class="va">dose_label</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"output"</span>, values_to <span class="op">=</span> <span class="st">"value"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">value</span>, colour <span class="op">=</span> <span class="va">dose_label</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1853,7 +1853,7 @@ reproduces that ordering.</p>
 <span>    <span class="co"># kable would print these as 0e+00 if left numeric</span></span>
 <span>    `atol ` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">grid</span><span class="op">$</span><span class="va">atol</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, scientific <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>    `rtol ` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">grid</span><span class="op">$</span><span class="va">rtol</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, scientific <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
-<span>    `Peak CAR-T (cells/uL)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">totalCart</span><span class="op">)</span>, <span class="fl">7</span><span class="op">)</span>,</span>
+<span>    `Peak CAR-T (cells/uL)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">cartTotal</span><span class="op">)</span>, <span class="fl">7</span><span class="op">)</span>,</span>
 <span>    `C3 day 90 (mg/L)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">c3</span><span class="op">[</span><span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">90</span><span class="op">]</span>, <span class="fl">7</span><span class="op">)</span>,</span>
 <span>    `Proteinuria day 90` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">ptu</span><span class="op">[</span><span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">90</span><span class="op">]</span>, <span class="fl">7</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>

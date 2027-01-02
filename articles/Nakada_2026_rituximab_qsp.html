@@ -267,7 +267,7 @@ simulations, full-precision values from
 </td>
 </tr>
 <tr class="even">
-<td><code>sigma_tight</code></td>
+<td><code>reflection_vascular_tight</code></td>
 <td><code>0.73936</code></td>
 <td>Estimated (CV 2.3%)</td>
 <td>unitless</td>
@@ -275,7 +275,7 @@ simulations, full-precision values from
 </td>
 </tr>
 <tr class="odd">
-<td><code>sigma_leaky</code></td>
+<td><code>reflection_vascular_leaky</code></td>
 <td><code>1.0</code></td>
 <td>Estimated (CV &lt;0.1%)</td>
 <td>unitless</td>
@@ -283,7 +283,7 @@ simulations, full-precision values from
 </td>
 </tr>
 <tr class="even">
-<td><code>sigma_l</code></td>
+<td><code>reflection_lymph</code></td>
 <td><code>0.2</code></td>
 <td>Fixed</td>
 <td>unitless</td>
@@ -341,7 +341,8 @@ S2 (<code>V_sys</code> 5.274, Sender 2023)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lcl_fpnl</code>, <code>lq_gc</code>, <code>lvp_gc</code>
+<code>lcl_fpnl</code>, <code>lq_glucocorticoid</code>,
+<code>lvp_gc</code>
 </td>
 <td>
 <code>log(28.1651)</code>, <code>log(28.2583)</code>,
@@ -426,7 +427,7 @@ S2 (<code>V_sys</code> 5.274, Sender 2023)</td>
 </tr>
 <tr class="even">
 <td>
-<code>sf_cd20_preb</code>, <code>rd20</code>
+<code>sf_cd20_preb</code>, <code>cd20_per_cell</code>
 </td>
 <td>
 <code>0.5</code>, <code>56334</code>
@@ -464,8 +465,9 @@ S2 (<code>V_sys</code> 5.274, Sender 2023)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lkdf</code>, <code>lkap_b</code>, <code>lkmg</code>,
-<code>lkap_slo</code>, <code>lkap_bm</code>
+<code>lk_differentiation_b_cell</code>, <code>lkap_b</code>,
+<code>lk_migration_b_cell</code>, <code>lkap_slo</code>,
+<code>lkap_bm</code>
 </td>
 <td>
 <code>log(0.038462)</code>, <code>log(0.00825)</code>,
@@ -520,8 +522,9 @@ Carrion 2019)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>ktr_afnb</code>, <code>ktr_gcb</code>, <code>gam_b</code>,
-<code>gam_pc</code>
+<code>ktr_afnb</code>, <code>ktr_gcb</code>,
+<code>pow_feedback_b_cell</code>,
+<code>pow_feedback_plasma_cell</code>
 </td>
 <td>
 <code>0.027778</code>, <code>0.002</code>, <code>0.2</code>,
@@ -1094,15 +1097,15 @@ plasmablast dynamics<a class="anchor" aria-label="anchor" href="#figure-s4b-and-
 and Figure 5B (ASCs = PBs + PCs) of Nakada &amp; Mager (2026), we
 simulate a virtual RA cohort of <code>n = 100</code> subjects sampling
 the key GSA-identified system parameters (Figure 4) across their
-published Table S4 plausible ranges (<code>kdf</code>,
-<code>kap_b</code>, <code>kelm_cd20_rtx</code>,
-<code>kss_cd20_rtx</code>, <code>bs_nb_s</code>, <code>bs_mb_s</code>,
-<code>bs_pb_s</code>, <code>bs_pc_s</code>, <code>bs_il6_s</code>,
-<code>bs_il6r_s</code>; note that Table S4 prints <code>PBs^0</code>
-upper range as <code>3.40</code> vs typical <code>3.46</code> and
-<code>PCs^0</code> upper range as <code>2.00</code> vs typical
-<code>2.12</code>, so we span <code>[min, max]</code> covering the
-typical value).</p>
+published Table S4 plausible ranges
+(<code>k_differentiation_b_cell</code>, <code>kap_b</code>,
+<code>kelm_cd20_rtx</code>, <code>kss_cd20_rtx</code>,
+<code>bs_nb_s</code>, <code>bs_mb_s</code>, <code>bs_pb_s</code>,
+<code>bs_pc_s</code>, <code>bs_il6_s</code>, <code>bs_il6r_s</code>;
+note that Table S4 prints <code>PBs^0</code> upper range as
+<code>3.40</code> vs typical <code>3.46</code> and <code>PCs^0</code>
+upper range as <code>2.00</code> vs typical <code>2.12</code>, so we
+span <code>[min, max]</code> covering the typical value).</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">20260151</span><span class="op">)</span></span>
 <span><span class="va">n_vpop</span> <span class="op">&lt;-</span> <span class="fl">100L</span></span>
@@ -1112,7 +1115,7 @@ typical value).</p>
 <span></span>
 <span><span class="va">vpop_params</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n_vpop</span><span class="op">)</span>,</span>
-<span>  lkdf <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">rlogunif</span><span class="op">(</span><span class="va">n_vpop</span>, <span class="fl">0.0250</span>, <span class="fl">0.104</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  lk_differentiation_b_cell <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">rlogunif</span><span class="op">(</span><span class="va">n_vpop</span>, <span class="fl">0.0250</span>, <span class="fl">0.104</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  lkap_b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">rlogunif</span><span class="op">(</span><span class="va">n_vpop</span>, <span class="fl">0.00413</span>, <span class="fl">0.0165</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  lkelm_cd20_rtx <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">rlogunif</span><span class="op">(</span><span class="va">n_vpop</span>, <span class="fl">0.233</span>, <span class="fl">5.5618</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  lkss_cd20_rtx <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">rlogunif</span><span class="op">(</span><span class="va">n_vpop</span>, <span class="fl">4.91</span>, <span class="fl">117.0</span><span class="op">)</span><span class="op">)</span>,</span>

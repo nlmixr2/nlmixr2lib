@@ -240,7 +240,7 @@ its source location. The table collects the main entries.</p>
 <td>S1b</td>
 </tr>
 <tr class="even">
-<td>Treated immune <code>kdoi</code> (thetaKDOI.0)</td>
+<td>Treated immune <code>kkill_immune</code> (thetaKDOI.0)</td>
 <td>0.042 /day</td>
 <td>S1b</td>
 </tr>
@@ -296,8 +296,8 @@ that is present only in immune-competent BALB/c mice
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">tb</span>, <span class="fu">growth_events</span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>strain <span class="op">=</span> <span class="st">"immune-deficient (nude)"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbaseline', 'etalbmax'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbaseline', 'etalbmax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalinoculum', 'etalbmax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalinoculum', 'etalbmax'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">growth</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span> <span class="op">/</span> <span class="fl">7</span>, <span class="va">log_cfu</span>, colour <span class="op">=</span> <span class="va">strain</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
@@ -358,17 +358,17 @@ and two-compartment disposition; rifapentine shows saturable clearance
 <span><span class="op">}</span></span>
 <span><span class="va">pk_rif</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu">pk_profile</span><span class="op">(</span><span class="va">rif</span>, <span class="fl">10</span>, <span class="fl">2</span>, <span class="st">"rifampicin"</span><span class="op">)</span>,</span>
 <span>                           <span class="fu">pk_profile</span><span class="op">(</span><span class="va">rif</span>, <span class="fl">40</span>, <span class="fl">2</span>, <span class="st">"rifampicin"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalbaseline', 'etalbmax'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalbaseline', 'etalbmax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalrbase', 'etalbmax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalrbase', 'etalbmax'</span></span>
 <span></span>
 <span><span class="va">rpt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Bartelink_2017_rifapentine_mouse"</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="va">pk_rpt</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu">pk_profile</span><span class="op">(</span><span class="va">rpt</span>, <span class="fl">5</span>, <span class="fl">7</span>, <span class="st">"rifapentine"</span><span class="op">)</span>,</span>
 <span>                           <span class="fu">pk_profile</span><span class="op">(</span><span class="va">rpt</span>, <span class="fl">10</span>, <span class="fl">7</span>, <span class="st">"rifapentine"</span><span class="op">)</span>,</span>
 <span>                           <span class="fu">pk_profile</span><span class="op">(</span><span class="va">rpt</span>, <span class="fl">20</span>, <span class="fl">7</span>, <span class="st">"rifapentine"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalfdepot', 'etalbaseline', 'etalbmax'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalfdepot', 'etalbaseline', 'etalbmax'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalfdepot', 'etalbaseline', 'etalbmax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalfdepot', 'etalrbase', 'etalbmax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalfdepot', 'etalrbase', 'etalbmax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalfdepot', 'etalrbase', 'etalbmax'</span></span>
 <span></span>
 <span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="va">pk_rif</span>, <span class="va">pk_rpt</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">tad</span> <span class="op">*</span> <span class="fl">24</span>, <span class="va">Cc</span>, colour <span class="op">=</span> <span class="va">dose</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -402,15 +402,15 @@ saturable absorption and the fixed maximum effect.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">10</span>, <span class="fl">40</span>, <span class="fl">160</span>, <span class="fl">640</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="fu">pd_curve</span><span class="op">(</span><span class="va">rif</span>, <span class="va">d</span>, <span class="st">"rifampicin"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">5</span>, <span class="fl">10</span>, <span class="fl">20</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="fu">pd_curve</span><span class="op">(</span><span class="va">rpt</span>, <span class="va">d</span>, <span class="st">"rifapentine"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalbaseline', 'etalbmax'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalbaseline', 'etalbmax'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalbaseline', 'etalbmax'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalbaseline', 'etalbmax'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalbaseline', 'etalbmax'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalfdepot', 'etalbaseline', 'etalbmax'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalfdepot', 'etalbaseline', 'etalbmax'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalfdepot', 'etalbaseline', 'etalbmax'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalfdepot', 'etalbaseline', 'etalbmax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalrbase', 'etalbmax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalrbase', 'etalbmax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalrbase', 'etalbmax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalrbase', 'etalbmax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalrbase', 'etalbmax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalfdepot', 'etalrbase', 'etalbmax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalfdepot', 'etalrbase', 'etalbmax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalfdepot', 'etalrbase', 'etalbmax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalfdepot', 'etalrbase', 'etalbmax'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">pd</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">week</span>, <span class="va">log_cfu</span>, colour <span class="op">=</span> <span class="va">dose</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
@@ -440,8 +440,8 @@ faster in BALB/c mice.</p>
 <span>       title <span class="op">=</span> <span class="st">"Figure 2b: rifampicin 10 mg/kg by immune status"</span>,</span>
 <span>       caption <span class="op">=</span> <span class="st">"Replicates the ImmC,R (blue) and ImmD,R (red) arms of Figure 2b."</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">theme</span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalbaseline', 'etalbmax'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalbaseline', 'etalbmax'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalrbase', 'etalbmax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalrbase', 'etalbmax'</span></span></code></pre></div>
 <p><img src="Bartelink_2017_tuberculosis_files/figure-html/pd-immune-1.png" class="r-plt" alt="" width="672"></p>
 </div>
 <div class="section level2">
@@ -461,9 +461,9 @@ is computed per rifampicin dose level from a single-dose simulation.</p>
 <span><span class="op">}</span></span>
 <span><span class="va">sim_nca</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">40</span>, <span class="fl">160</span><span class="op">)</span>, <span class="va">nca_sim</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalbaseline', 'etalbmax'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalbaseline', 'etalbmax'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalbaseline', 'etalbmax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalrbase', 'etalbmax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalrbase', 'etalbmax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalrbase', 'etalbmax'</span></span>
 <span><span class="va">sim_nca</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="va">sim_nca</span>,</span>
 <span>  <span class="va">sim_nca</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">treatment</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>time <span class="op">=</span> <span class="fl">0</span>, Cc <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>

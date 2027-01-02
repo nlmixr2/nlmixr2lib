@@ -263,7 +263,7 @@ together with the published ODE equations.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>jin</code></td>
+<td><code>cl_lnp_vascular_isf</code></td>
 <td>0.0017</td>
 <td>L/h</td>
 <td>Table 1, Table S5, Table S6 (SE 0.00032), DataSheet2.xlsx
@@ -337,11 +337,11 @@ Table 1/S5: 6.49)</td>
 <code>kdeg_Bil_fast</code> (Table S5 typo: 0.2483)</td>
 </tr>
 <tr class="odd">
-<td><code>sigma_l</code></td>
+<td><code>reflection_lymph</code></td>
 <td>0.2 (fixed)</td>
 <td>unitless</td>
-<td>Table S5 <code>Sigma_i</code>, DataSheet2.xlsx <code>sigma_l</code>
-(Shah and Betts 2012)</td>
+<td>Table S5 <code>Sigma_i</code>, DataSheet2.xlsx
+<code>reflection_lymph</code> (Shah and Betts 2012)</td>
 </tr>
 <tr class="even">
 <td><code>kdeg_endop</code></td>
@@ -387,12 +387,13 @@ R46/R77</td>
 </tr>
 <tr class="odd">
 <td>
-<code>krecycle_base</code>, <code>f_p</code>
+<code>krecycle_base</code>, <code>sf_recycled_lnp_uptake</code>
 </td>
 <td>5, 0.05 (fixed)</td>
 <td>1/h, unitless</td>
-<td>DataSheet2.xlsx <code>krecycle_base</code>, <code>f_p</code>; Figs.
-7C and 8 (0 in Figs. 3-6)</td>
+<td>DataSheet2.xlsx <code>krecycle_base</code>,
+<code>sf_recycled_lnp_uptake</code>; Figs. 7C and 8 (0 in Figs.
+3-6)</td>
 </tr>
 <tr class="even">
 <td>
@@ -453,7 +454,7 @@ side of <code>d/dt(state)</code> evaluates to <code>nmol/h</code>:</p>
 <td>Convective plasma / lymph flow</td>
 <td>
 <code>q_lung * c_lnp_venous</code>,
-<code>l_liver * (1 - sigma_l) * c_lnp_liver_isf</code>
+<code>l_liver * (1 - reflection_lymph) * c_lnp_liver_isf</code>
 </td>
 <td><code>(L/h) * (nmol/L)</code></td>
 <td><code>nmol/h</code></td>
@@ -560,7 +561,7 @@ endosomal-recycling compartments to within numerical solver tolerance
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    bil_ic <span class="op">=</span> <span class="va">b0</span>,</span>
 <span>    time <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">time</span>,</span>
-<span>    totalBil <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">totalBil</span>,</span>
+<span>    bil_total <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">bil_total</span>,</span>
 <span>    bil <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">bil</span>,</span>
 <span>    bil_mg <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">bil_mg</span></span>
 <span>  <span class="op">)</span></span>
@@ -575,7 +576,7 @@ endosomal-recycling compartments to within numerical solver tolerance
 <span></span>
 <span><span class="va">ss_end</span> <span class="op">&lt;-</span> <span class="va">ss_check</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">time</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ss_end</span><span class="op">$</span><span class="va">totalBil</span> <span class="op">/</span> <span class="va">bil_ss_analytic</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-4</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ss_end</span><span class="op">$</span><span class="va">bil_total</span> <span class="op">/</span> <span class="va">bil_ss_analytic</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-4</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 2. Closed-system LNP mass conservation (sinks set to 0, recycling active)</span></span>
 <span><span class="va">m_cons</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span></span>
@@ -607,7 +608,7 @@ endosomal-recycling compartments to within numerical solver tolerance
 <span>    <span class="st">"1.000000 nmol"</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  Observed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2f"</span>, <span class="va">ss_end</span><span class="op">$</span><span class="va">totalBil</span><span class="op">)</span>, collapse <span class="op">=</span> <span class="st">" / "</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2f"</span>, <span class="va">ss_end</span><span class="op">$</span><span class="va">bil_total</span><span class="op">)</span>, collapse <span class="op">=</span> <span class="st">" / "</span><span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"max |total - 1| = %.2e nmol"</span>, <span class="va">max_mass_err</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -668,18 +669,18 @@ IV bolus of 0.3 mg/kg UGT1A1 LNP-mRNA over 3 days (72 h).</p>
 <span></span>
 <span><span class="co"># Deterministic benchmark checks against Figure 3A-F</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_juv</span><span class="op">$</span><span class="va">totalUgt</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">25</span> <span class="op">&amp;&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_juv</span><span class="op">$</span><span class="va">totalUgt</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">40</span>,</span>
-<span>  <span class="va">sim_juv</span><span class="op">$</span><span class="va">totalBil</span><span class="op">[</span><span class="va">sim_juv</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">24</span><span class="op">]</span> <span class="op">&lt;</span> <span class="fl">60</span>,</span>
-<span>  <span class="va">sim_juv</span><span class="op">$</span><span class="va">totalBil</span><span class="op">[</span><span class="va">sim_juv</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">72</span><span class="op">]</span> <span class="op">&lt;</span> <span class="fl">50</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_juv</span><span class="op">$</span><span class="va">ugt_total</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">25</span> <span class="op">&amp;&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_juv</span><span class="op">$</span><span class="va">ugt_total</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">40</span>,</span>
+<span>  <span class="va">sim_juv</span><span class="op">$</span><span class="va">bil_total</span><span class="op">[</span><span class="va">sim_juv</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">24</span><span class="op">]</span> <span class="op">&lt;</span> <span class="fl">60</span>,</span>
+<span>  <span class="va">sim_juv</span><span class="op">$</span><span class="va">bil_total</span><span class="op">[</span><span class="va">sim_juv</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">72</span><span class="op">]</span> <span class="op">&lt;</span> <span class="fl">50</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">fig3af_df</span> <span class="op">&lt;-</span> <span class="va">sim_juv</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">day</span>, <span class="va">plasmaMrna</span>, <span class="va">totalLiverMrna</span>, <span class="va">totalUgt</span>, <span class="va">totalBil</span>, <span class="va">totalIbil</span>, <span class="va">totalDbil</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">day</span>, <span class="va">plasmaMrna</span>, <span class="va">liverMrna_total</span>, <span class="va">ugt_total</span>, <span class="va">bil_total</span>, <span class="va">ibil_total</span>, <span class="va">dbil_total</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="op">-</span><span class="va">day</span>, names_to <span class="op">=</span> <span class="st">"panel"</span>, values_to <span class="op">=</span> <span class="st">"value"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    panel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span></span>
 <span>      <span class="va">panel</span>,</span>
-<span>      levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"plasmaMrna"</span>, <span class="st">"totalLiverMrna"</span>, <span class="st">"totalUgt"</span>, <span class="st">"totalBil"</span>, <span class="st">"totalIbil"</span>, <span class="st">"totalDbil"</span><span class="op">)</span>,</span>
+<span>      levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"plasmaMrna"</span>, <span class="st">"liverMrna_total"</span>, <span class="st">"ugt_total"</span>, <span class="st">"bil_total"</span>, <span class="st">"ibil_total"</span>, <span class="st">"dbil_total"</span><span class="op">)</span>,</span>
 <span>      labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>        <span class="st">"A: Plasma mRNA (nmol)"</span>,</span>
 <span>        <span class="st">"B: Liver mRNA (nmol/g)"</span>,</span>
@@ -746,7 +747,7 @@ days = 336 h) IV bolus doses of 0.1, 0.2, or 0.5 mg/kg over 84 days.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>day <span class="op">=</span> <span class="va">time</span> <span class="op">/</span> <span class="fl">24</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_q2w</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">day</span>, <span class="va">totalBil</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_q2w</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">day</span>, <span class="va">bil_total</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>color <span class="op">=</span> <span class="st">"#1f77b4"</span>, linewidth <span class="op">=</span> <span class="fl">0.85</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span><span class="va">regimen</span>, ncol <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">coord_cartesian</span><span class="op">(</span>ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">700</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -764,8 +765,8 @@ days = 336 h) IV bolus doses of 0.1, 0.2, or 0.5 mg/kg over 84 days.</p>
 AUC<a class="anchor" aria-label="anchor" href="#figure-4-and-table-2-local-sensitivity-analysis-of-hepatocyte-ugt-auc"></a>
 </h3>
 <p>Replicates Figure 4 and Table 2 of Miyazawa et al. (2024): each of
-the six LNP/mRNA design parameters (<code>jin</code>, <code>kup</code>,
-<code>kdeg_endo</code>, <code>kescape</code>,
+the six LNP/mRNA design parameters (<code>cl_lnp_vascular_isf</code>,
+<code>kup</code>, <code>kdeg_endo</code>, <code>kescape</code>,
 <code>kdeg_mrna_hep</code>, <code>ktranslate</code>) is perturbed by
 +50% and -50% around baseline (<code>WT = 0.139 kg</code>, single IV
 bolus <code>0.5 mg/kg</code>, <code>krecycle_base = 0</code>), and the
@@ -789,7 +790,7 @@ Table 2 values.</p>
 <span></span>
 <span><span class="va">sens_spec</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">param</span>,           <span class="op">~</span><span class="va">label</span>,         <span class="op">~</span><span class="va">base_val</span>, <span class="op">~</span><span class="va">paper_pos_pct</span>, <span class="op">~</span><span class="va">paper_neg_pct</span>,</span>
-<span>  <span class="st">"jin"</span>,            <span class="st">"Jin"</span>,          <span class="fl">0.0017</span>,     <span class="fl">5</span>,              <span class="op">-</span><span class="fl">11</span>,</span>
+<span>  <span class="st">"cl_lnp_vascular_isf"</span>,            <span class="st">"Jin"</span>,          <span class="fl">0.0017</span>,     <span class="fl">5</span>,              <span class="op">-</span><span class="fl">11</span>,</span>
 <span>  <span class="st">"kup"</span>,            <span class="st">"kup"</span>,          <span class="fl">0.9063</span>,    <span class="fl">27</span>,              <span class="op">-</span><span class="fl">11</span>,</span>
 <span>  <span class="st">"kdeg_endo"</span>,      <span class="st">"kdeg_Endo"</span>,    <span class="fl">1.6486</span>,   <span class="fl">100</span>,              <span class="op">-</span><span class="fl">33</span>,</span>
 <span>  <span class="st">"kescape"</span>,        <span class="st">"kescape"</span>,      <span class="fl">0.0056</span>,    <span class="fl">50</span>,              <span class="op">-</span><span class="fl">50</span>,</span>
@@ -817,8 +818,8 @@ Table 2 values.</p>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `jin` to `0.00255`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `jin` to `0.00085`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `cl_lnp_vascular_isf` to `0.00255`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `cl_lnp_vascular_isf` to `0.00085`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `kup` to `1.35945`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `kup` to `0.45315`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `kdeg_endo` to `2.4729`</span></span>
@@ -958,7 +959,7 @@ with recycling disabled.</p>
 <span></span>
 <span><span class="va">run_case</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">label</span>, <span class="va">panel</span>, <span class="va">m_obj</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">m_obj</span>, events <span class="op">=</span> <span class="va">ev_200</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>panel <span class="op">=</span> <span class="va">panel</span>, case <span class="op">=</span> <span class="va">label</span>, time <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">time</span>, totalHepUgt <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">totalHepUgt</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>panel <span class="op">=</span> <span class="va">panel</span>, case <span class="op">=</span> <span class="va">label</span>, time <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">time</span>, hepUgt_total <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">hepUgt_total</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">fig56_df</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
@@ -982,7 +983,7 @@ with recycling disabled.</p>
 <span><span class="co">#&gt; ℹ change initial estimate of `kdeg_endo` to `4.1215`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `kescape` to `0.00224`</span></span>
 <span></span>
-<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">fig56_df</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">totalHepUgt</span>, color <span class="op">=</span> <span class="va">case</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">fig56_df</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">hepUgt_total</span>, color <span class="op">=</span> <span class="va">case</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.85</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span><span class="va">panel</span>, scales <span class="op">=</span> <span class="st">"free_y"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span></span>
@@ -1001,10 +1002,11 @@ with recycling disabled.</p>
 peak and UGT AUC<a class="anchor" aria-label="anchor" href="#figures-7c-and-7e-effect-of-lnp-recycling-on-plasma-mrna-second-peak-and-ugt-auc"></a>
 </h3>
 <p>Replicates Figure 7C (plasma mRNA second peak with
-<code>krecycle_base = 5 1/h</code> and <code>f_p = 0.05</code>, the
-package default) and Figure 7E (hepatocyte UGT1A1 AUC vs.
-<code>krecycle_base</code> from 0 to 5 1/h at <code>f_p = 0.05</code>
-versus <code>f_p = 0.0025</code>).</p>
+<code>krecycle_base = 5 1/h</code> and
+<code>sf_recycled_lnp_uptake = 0.05</code>, the package default) and
+Figure 7E (hepatocyte UGT1A1 AUC vs. <code>krecycle_base</code> from 0
+to 5 1/h at <code>sf_recycled_lnp_uptake = 0.05</code> versus
+<code>sf_recycled_lnp_uptake = 0.0025</code>).</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Figure 7C: plasma mRNA time-course (0-100 h) with default recycling (krecycle_base = 5, f_p = 0.05)</span></span>
 <span><span class="va">ev_7c</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
@@ -1040,65 +1042,65 @@ versus <code>f_p = 0.0025</code>).</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1L</span>, time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1000</span><span class="op">)</span>, amt <span class="op">=</span> <span class="cn">NA_real_</span>, evid <span class="op">=</span> <span class="fl">0L</span>, cmt <span class="op">=</span> <span class="st">"lnp_venous"</span>, WT <span class="op">=</span> <span class="fl">0.139</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">krec_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span>, by <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
-<span><span class="va">fig7e_df</span> <span class="op">&lt;-</span> <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/expand.html" class="external-link">crossing</a></span><span class="op">(</span>krecycle_base <span class="op">=</span> <span class="va">krec_grid</span>, f_p <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.0025</span>, <span class="fl">0.05</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span><span class="va">fig7e_df</span> <span class="op">&lt;-</span> <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/expand.html" class="external-link">crossing</a></span><span class="op">(</span>krecycle_base <span class="op">=</span> <span class="va">krec_grid</span>, sf_recycled_lnp_uptake <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.0025</span>, <span class="fl">0.05</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rowwise.html" class="external-link">rowwise</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    ugt_auc <span class="op">=</span> <span class="op">{</span></span>
-<span>      <span class="va">m_tmp</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>krecycle_base <span class="op">=</span> <span class="va">krecycle_base</span>, f_p <span class="op">=</span> <span class="va">f_p</span><span class="op">)</span></span>
+<span>      <span class="va">m_tmp</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>krecycle_base <span class="op">=</span> <span class="va">krecycle_base</span>, sf_recycled_lnp_uptake <span class="op">=</span> <span class="va">sf_recycled_lnp_uptake</span><span class="op">)</span></span>
 <span>      <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">m_tmp</span>, events <span class="op">=</span> <span class="va">ev_7e</span><span class="op">)</span><span class="op">$</span><span class="va">ugt_auc</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span>    <span class="op">}</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">ungroup</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>fp_label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"f_p = %g"</span>, <span class="va">f_p</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>fp_label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"f_p = %g"</span>, <span class="va">sf_recycled_lnp_uptake</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `krecycle_base` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `f_p` to `0.0025`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_recycled_lnp_uptake` to `0.0025`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `krecycle_base` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `f_p` to `0.05`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_recycled_lnp_uptake` to `0.05`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `krecycle_base` to `0.5`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `f_p` to `0.0025`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_recycled_lnp_uptake` to `0.0025`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `krecycle_base` to `0.5`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `f_p` to `0.05`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_recycled_lnp_uptake` to `0.05`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `krecycle_base` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `f_p` to `0.0025`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_recycled_lnp_uptake` to `0.0025`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `krecycle_base` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `f_p` to `0.05`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_recycled_lnp_uptake` to `0.05`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `krecycle_base` to `1.5`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `f_p` to `0.0025`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_recycled_lnp_uptake` to `0.0025`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `krecycle_base` to `1.5`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `f_p` to `0.05`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_recycled_lnp_uptake` to `0.05`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `krecycle_base` to `2`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `f_p` to `0.0025`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_recycled_lnp_uptake` to `0.0025`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `krecycle_base` to `2`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `f_p` to `0.05`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_recycled_lnp_uptake` to `0.05`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `krecycle_base` to `2.5`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `f_p` to `0.0025`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_recycled_lnp_uptake` to `0.0025`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `krecycle_base` to `2.5`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `f_p` to `0.05`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_recycled_lnp_uptake` to `0.05`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `krecycle_base` to `3`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `f_p` to `0.0025`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_recycled_lnp_uptake` to `0.0025`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `krecycle_base` to `3`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `f_p` to `0.05`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_recycled_lnp_uptake` to `0.05`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `krecycle_base` to `3.5`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `f_p` to `0.0025`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_recycled_lnp_uptake` to `0.0025`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `krecycle_base` to `3.5`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `f_p` to `0.05`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_recycled_lnp_uptake` to `0.05`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `krecycle_base` to `4`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `f_p` to `0.0025`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_recycled_lnp_uptake` to `0.0025`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `krecycle_base` to `4`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `f_p` to `0.05`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_recycled_lnp_uptake` to `0.05`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `krecycle_base` to `4.5`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `f_p` to `0.0025`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_recycled_lnp_uptake` to `0.0025`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `krecycle_base` to `4.5`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `f_p` to `0.05`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_recycled_lnp_uptake` to `0.05`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `krecycle_base` to `5`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `f_p` to `0.0025`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_recycled_lnp_uptake` to `0.0025`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `krecycle_base` to `5`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `f_p` to `0.05`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_recycled_lnp_uptake` to `0.05`</span></span>
 <span></span>
 <span><span class="co"># Verify opposite monotonicity of UGT AUC with krecycle_base (Fig. 7E)</span></span>
-<span><span class="va">auc_hi_0</span> <span class="op">&lt;-</span> <span class="va">fig7e_df</span><span class="op">$</span><span class="va">ugt_auc</span><span class="op">[</span><span class="va">fig7e_df</span><span class="op">$</span><span class="va">f_p</span> <span class="op">==</span> <span class="fl">0.05</span> <span class="op">&amp;</span> <span class="va">fig7e_df</span><span class="op">$</span><span class="va">krecycle_base</span> <span class="op">==</span> <span class="fl">0</span><span class="op">]</span></span>
-<span><span class="va">auc_hi_5</span> <span class="op">&lt;-</span> <span class="va">fig7e_df</span><span class="op">$</span><span class="va">ugt_auc</span><span class="op">[</span><span class="va">fig7e_df</span><span class="op">$</span><span class="va">f_p</span> <span class="op">==</span> <span class="fl">0.05</span> <span class="op">&amp;</span> <span class="va">fig7e_df</span><span class="op">$</span><span class="va">krecycle_base</span> <span class="op">==</span> <span class="fl">5</span><span class="op">]</span></span>
-<span><span class="va">auc_lo_5</span> <span class="op">&lt;-</span> <span class="va">fig7e_df</span><span class="op">$</span><span class="va">ugt_auc</span><span class="op">[</span><span class="va">fig7e_df</span><span class="op">$</span><span class="va">f_p</span> <span class="op">==</span> <span class="fl">0.0025</span> <span class="op">&amp;</span> <span class="va">fig7e_df</span><span class="op">$</span><span class="va">krecycle_base</span> <span class="op">==</span> <span class="fl">5</span><span class="op">]</span></span>
+<span><span class="va">auc_hi_0</span> <span class="op">&lt;-</span> <span class="va">fig7e_df</span><span class="op">$</span><span class="va">ugt_auc</span><span class="op">[</span><span class="va">fig7e_df</span><span class="op">$</span><span class="va">sf_recycled_lnp_uptake</span> <span class="op">==</span> <span class="fl">0.05</span> <span class="op">&amp;</span> <span class="va">fig7e_df</span><span class="op">$</span><span class="va">krecycle_base</span> <span class="op">==</span> <span class="fl">0</span><span class="op">]</span></span>
+<span><span class="va">auc_hi_5</span> <span class="op">&lt;-</span> <span class="va">fig7e_df</span><span class="op">$</span><span class="va">ugt_auc</span><span class="op">[</span><span class="va">fig7e_df</span><span class="op">$</span><span class="va">sf_recycled_lnp_uptake</span> <span class="op">==</span> <span class="fl">0.05</span> <span class="op">&amp;</span> <span class="va">fig7e_df</span><span class="op">$</span><span class="va">krecycle_base</span> <span class="op">==</span> <span class="fl">5</span><span class="op">]</span></span>
+<span><span class="va">auc_lo_5</span> <span class="op">&lt;-</span> <span class="va">fig7e_df</span><span class="op">$</span><span class="va">ugt_auc</span><span class="op">[</span><span class="va">fig7e_df</span><span class="op">$</span><span class="va">sf_recycled_lnp_uptake</span> <span class="op">==</span> <span class="fl">0.0025</span> <span class="op">&amp;</span> <span class="va">fig7e_df</span><span class="op">$</span><span class="va">krecycle_base</span> <span class="op">==</span> <span class="fl">5</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">auc_hi_5</span> <span class="op">&gt;</span> <span class="va">auc_hi_0</span> <span class="op">*</span> <span class="fl">1.4</span>, <span class="va">auc_lo_5</span> <span class="op">&lt;</span> <span class="va">auc_hi_0</span> <span class="op">*</span> <span class="fl">0.85</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">fig7e_df</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">krecycle_base</span>, <span class="va">ugt_auc</span>, color <span class="op">=</span> <span class="va">fp_label</span>, linetype <span class="op">=</span> <span class="va">fp_label</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1121,13 +1123,14 @@ Q4W)<a class="anchor" aria-label="anchor" href="#figure-8a-virtual-cohort-dosing
 </h3>
 <p>Replicates Figure 8A of Miyazawa et al. (2024) with a virtual cohort
 of <code>N = 60</code> adult rats (varying the nine parameters
-<code>jin</code>, <code>kup</code>, <code>kdeg_mrna_hep</code>,
-<code>kescape</code>, <code>krecycle_base</code>,
-<code>ktranslate</code>, <code>WT</code>, <code>bil_ic</code>, and
-<code>f_p</code> with 30% CV log-normal variability,
-<code>krecycle_base = 5 1/h</code> and <code>f_p = 0.05</code> mean).
-Five doses are given under Q1W (every 7 d), Q2W (every 14 d), or Q4W
-(every 28 d); efficacy is the percentage of virtual animals maintaining
+<code>cl_lnp_vascular_isf</code>, <code>kup</code>,
+<code>kdeg_mrna_hep</code>, <code>kescape</code>,
+<code>krecycle_base</code>, <code>ktranslate</code>, <code>WT</code>,
+<code>bil_ic</code>, and <code>sf_recycled_lnp_uptake</code> with 30% CV
+log-normal variability, <code>krecycle_base = 5 1/h</code> and
+<code>sf_recycled_lnp_uptake = 0.05</code> mean). Five doses are given
+under Q1W (every 7 d), Q2W (every 14 d), or Q4W (every 28 d); efficacy
+is the percentage of virtual animals maintaining
 <code>totalBil &lt; 100 nmol</code> for more than 80% of the five-dose
 treatment period.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
@@ -1138,14 +1141,14 @@ treatment period.</p>
 <span></span>
 <span><span class="va">vpop_pars</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n_vpop</span><span class="op">)</span>,</span>
-<span>  jin <span class="op">=</span> <span class="fu">rln30</span><span class="op">(</span><span class="va">n_vpop</span>, <span class="fl">0.0017</span><span class="op">)</span>,</span>
+<span>  cl_lnp_vascular_isf <span class="op">=</span> <span class="fu">rln30</span><span class="op">(</span><span class="va">n_vpop</span>, <span class="fl">0.0017</span><span class="op">)</span>,</span>
 <span>  kup <span class="op">=</span> <span class="fu">rln30</span><span class="op">(</span><span class="va">n_vpop</span>, <span class="fl">0.9063</span><span class="op">)</span>,</span>
 <span>  kdeg_mrna_hep <span class="op">=</span> <span class="fu">rln30</span><span class="op">(</span><span class="va">n_vpop</span>, <span class="fl">0.1232</span><span class="op">)</span>,</span>
 <span>  kescape <span class="op">=</span> <span class="fu">rln30</span><span class="op">(</span><span class="va">n_vpop</span>, <span class="fl">0.0056</span><span class="op">)</span>,</span>
 <span>  krecycle_base <span class="op">=</span> <span class="fu">rln30</span><span class="op">(</span><span class="va">n_vpop</span>, <span class="fl">5</span><span class="op">)</span>,</span>
 <span>  ktranslate <span class="op">=</span> <span class="fu">rln30</span><span class="op">(</span><span class="va">n_vpop</span>, <span class="fl">61540</span><span class="op">)</span>,</span>
 <span>  bil_ic <span class="op">=</span> <span class="fu">rln30</span><span class="op">(</span><span class="va">n_vpop</span>, <span class="fl">500</span><span class="op">)</span>,</span>
-<span>  f_p <span class="op">=</span> <span class="fu">rln30</span><span class="op">(</span><span class="va">n_vpop</span>, <span class="fl">0.05</span><span class="op">)</span></span>
+<span>  sf_recycled_lnp_uptake <span class="op">=</span> <span class="fu">rln30</span><span class="op">(</span><span class="va">n_vpop</span>, <span class="fl">0.05</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">vpop_wt</span> <span class="op">&lt;-</span> <span class="fu">rln30</span><span class="op">(</span><span class="va">n_vpop</span>, <span class="fl">0.139</span><span class="op">)</span></span>
 <span></span>
@@ -1170,7 +1173,7 @@ treatment period.</p>
 <span>      <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span>    <span class="va">eff</span> <span class="op">&lt;-</span> <span class="va">sim_v</span> <span class="op">|&gt;</span></span>
 <span>      <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">id</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>      <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>frac_below <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">totalBil</span> <span class="op">&lt;</span> <span class="fl">100</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>      <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>frac_below <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">bil_total</span> <span class="op">&lt;</span> <span class="fl">100</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>      <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>pct_eff <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">frac_below</span> <span class="op">&gt;</span> <span class="fl">0.80</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>      <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/pull.html" class="external-link">pull</a></span><span class="op">(</span><span class="va">pct_eff</span><span class="op">)</span></span>
 <span></span>
@@ -1217,8 +1220,9 @@ simulated venous plasma LNP-mRNA concentration (<code>Cc</code>,
 <code>nmol/L</code>) across single adult-rat IV bolus doses of 0.1, 0.2,
 and 0.5 mg/kg under both recycling OFF (<code>krecycle_base = 0</code>)
 and recycling ON (<code>krecycle_base = 5</code>,
-<code>f_p = 0.05</code>) to verify exact dose proportionality and
-quantify the plasma exposure increase induced by LNP recycling.</p>
+<code>sf_recycled_lnp_uptake = 0.05</code>) to verify exact dose
+proportionality and quantify the plasma exposure increase induced by LNP
+recycling.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">nca_doses</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.2</span>, <span class="fl">0.5</span><span class="op">)</span></span>
 <span><span class="va">obs_nca</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0.05</span>, <span class="fl">2</span>, by <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">24</span>, by <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">26</span>, <span class="fl">120</span>, by <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -1423,9 +1427,9 @@ for lymph-node flow at juvenile weight, whereas
 <li>
 <strong>Default recycling toggle</strong>:
 <code>DataSheet2.xlsx</code> exports <code>krecycle_base = 5</code>
-<code>1/h</code> and <code>f_p = 0.05</code> (the recycling-enabled
-platform used for Figures 7C and 8). To reproduce the no-recycling
-calibration and validation figures (Figures 3-6), override
+<code>1/h</code> and <code>sf_recycled_lnp_uptake = 0.05</code> (the
+recycling-enabled platform used for Figures 7C and 8). To reproduce the
+no-recycling calibration and validation figures (Figures 3-6), override
 <code>krecycle_base = 0</code> via
 <code>ini(krecycle_base = 0)</code>.</li>
 <li>

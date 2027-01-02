@@ -418,7 +418,7 @@ weak-base model</td>
 <td>Table 3 “Tissue volume (L)”; supplement “System Parameters”</td>
 </tr>
 <tr class="even">
-<td>Cardiac output <code>q_co</code>
+<td>Cardiac output <code>q_cardiac_output</code>
 </td>
 <td>390 L/h</td>
 <td>Supplement <code>CA = 6.5 * 60</code>
@@ -509,7 +509,7 @@ scenario of only 8% availability”</td>
 <td>Table 5 “Km upregulation (t &gt; 24)”</td>
 </tr>
 <tr class="odd">
-<td><code>tind</code></td>
+<td><code>tstart_induction</code></td>
 <td>24 h</td>
 <td>Supplement <code>if (t &lt; 24) ... else ...</code>; Table 5
 header</td>
@@ -524,10 +524,10 @@ header</td>
 </tr>
 <tr class="odd">
 <td>
-<code>fumic</code> / <code>mppgl</code>
+<code>fu_microsomes</code> / <code>mppgl</code>
 </td>
 <td>0.711, 30.3 mg/g</td>
-<td>Supplement <code>fumic</code>, <code>MPPGL</code>
+<td>Supplement <code>fu_microsomes</code>, <code>MPPGL</code>
 </td>
 </tr>
 <tr class="even">
@@ -794,9 +794,9 @@ back automatically as algebraic observables.</p>
 </h3>
 <p>The case patient started voriconazole and flucloxacillin together.
 PXR-mediated CYP induction is modelled as a step change at
-<code>tind</code> = 24 h, which is what produces the collapse in trough
-concentrations below the 0.1 mg/L quantification limit at the time the
-patient’s sample was actually drawn (~48 h).</p>
+<code>tstart_induction</code> = 24 h, which is what produces the
+collapse in trough concentrations below the 0.1 mg/L quantification
+limit at the time the patient’s sample was actually drawn (~48 h).</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Replicates Figure 4A of Abdullah-Koolmees 2024: the case patient's</span></span>
 <span><span class="co"># voriconazole profile over the first five days, against the 0.1 mg/L</span></span>
@@ -1383,8 +1383,8 @@ separate script variant (<code>fup</code>, <code>fup_icu</code>,
 <code>fup_ddi</code>, and an <code>if (t &lt; 24)</code> branch). The
 packaged models expose these as the covariates <code>FU</code>,
 <code>CONMED_FLUCLOXACILLIN</code> and <code>DIS_INFECT_ACTIVE</code>,
-plus the parameter <code>tind</code>, so all six published patients run
-from one event table without editing the model.</li>
+plus the parameter <code>tstart_induction</code>, so all six published
+patients run from one event table without editing the model.</li>
 <li>
 <strong>The infection effect is gated by a covariate, and is
 required to reproduce Table 6.</strong> Setting

@@ -318,43 +318,43 @@ The table below collects them in one place for review.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lclin</code> (CTX CLin)</td>
+<code>lcl_influx_ecf</code> (CTX CLin)</td>
 <td>log(4.3e-4) L/h/kg</td>
 <td>Campagne 2019 Table 2 (16% RSE)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lclef</code> (CTX CLef)</td>
+<code>lcl_efflux_ecf</code> (CTX CLef)</td>
 <td>log(2.4e-3) L/h/kg</td>
 <td>Campagne 2019 Table 2 (7.0% RSE)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lclin_4ohctx</code> (4OH-CTX CLin)</td>
+<code>lcl_influx_ecf_4ohctx</code> (4OH-CTX CLin)</td>
 <td>log(2.3e-4) L/h/kg</td>
 <td>Campagne 2019 Table 2 (25% RSE)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lclef_4ohctx</code> (4OH-CTX CLef)</td>
+<code>lcl_efflux_ecf_4ohctx</code> (4OH-CTX CLef)</td>
 <td>log(3.3e-3) L/h/kg</td>
 <td>Campagne 2019 Table 2 (4.9% RSE)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lclin_cepm</code> (CEPM CLin)</td>
+<code>lcl_influx_ecf_cepm</code> (CEPM CLin)</td>
 <td>log(8.8e-5) L/h/kg</td>
 <td>Campagne 2019 Table 2 (17% RSE)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lclef_cepm</code> (CEPM CLef)</td>
+<code>lcl_efflux_ecf_cepm</code> (CEPM CLef)</td>
 <td>log(1.5e-3) L/h/kg</td>
 <td>Campagne 2019 Table 2 (7.2% RSE)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lvecf</code> (ECF volume, FIXED)</td>
+<code>lv_ecf</code> (ECF volume, FIXED)</td>
 <td>log(0.001) L/kg</td>
 <td>Campagne 2019 Methods, citing Stewart 2010 (ref 26)</td>
 </tr>
@@ -403,31 +403,31 @@ range 0.24-0.28)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>etalclin</code> (eta-CLin_CTX)</td>
+<code>etalcl_influx_ecf</code> (eta-CLin_CTX)</td>
 <td>SD = 0.31 -&gt; var = 0.0961</td>
 <td>Campagne 2019 Table 2 (51% RSE)</td>
 </tr>
 <tr class="even">
 <td>
-<code>etalclef</code> (eta-CLef_CTX)</td>
+<code>etalcl_efflux_ecf</code> (eta-CLef_CTX)</td>
 <td>SD = 0.23 -&gt; var = 0.0529</td>
 <td>Campagne 2019 Table 2 (22% RSE)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>etalclin_4ohctx</code> (eta-CLin_4OH-CTX)</td>
+<code>etalcl_influx_ecf_4ohctx</code> (eta-CLin_4OH-CTX)</td>
 <td>SD = 0.86 -&gt; var = 0.7396</td>
 <td>Campagne 2019 Table 2 (19% RSE)</td>
 </tr>
 <tr class="even">
 <td>
-<code>etalclin_cepm</code> (eta-CLin_CEPM)</td>
+<code>etalcl_influx_ecf_cepm</code> (eta-CLin_CEPM)</td>
 <td>SD = 0.62 -&gt; var = 0.3844</td>
 <td>Campagne 2019 Table 2 (19% RSE)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>etalclef_cepm</code> (eta-CLef_CEPM)</td>
+<code>etalcl_efflux_ecf_cepm</code> (eta-CLef_CEPM)</td>
 <td>SD = 0.20 -&gt; var = 0.04</td>
 <td>Campagne 2019 Table 2 (38% RSE)</td>
 </tr>
@@ -559,7 +559,7 @@ summaries against the paper’s Table 3 entries.</p>
 <span><span class="op">)</span></span>
 <span><span class="va">typical</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, events <span class="op">=</span> <span class="va">typical_events</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalcl_4ohctx', 'etalcl_cepm', 'etalvc_cepm', 'etalclin', 'etalclef', 'etalclin_4ohctx', 'etalclin_cepm', 'etalclef_cepm'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalcl_4ohctx', 'etalcl_cepm', 'etalvc_cepm', 'etalcl_influx_ecf', 'etalcl_efflux_ecf', 'etalcl_influx_ecf_4ohctx', 'etalcl_influx_ecf_cepm', 'etalcl_efflux_ecf_cepm'</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="replicate-published-figures">Replicate published figures<a class="anchor" aria-label="anchor" href="#replicate-published-figures"></a>

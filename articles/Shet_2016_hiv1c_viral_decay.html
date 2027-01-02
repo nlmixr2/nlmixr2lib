@@ -225,9 +225,9 @@ states. The efficacy-scaled slopes
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ε</mi><mi>M</mi></msub><msub><mi>δ</mi><mi>M</mi></msub></mrow><annotation encoding="application/x-tex">\varepsilon_M\delta_M</annotation></semantics></math>
 of the paper’s sensitivity analysis (after Wein et al.) are kept as the
-fixed parameters <code>eps</code> and <code>eps_long_lived</code>, both
-1. The model also returns the baseline infected-cell counts
-<code>infected0</code>
+fixed parameters <code>efficacy</code> and
+<code>efficacy_long_lived</code>, both 1. The model also returns the
+baseline infected-cell counts <code>infected0</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>T</mi><mn>0</mn><mo>*</mo></msubsup><annotation encoding="application/x-tex">T_0^*</annotation></semantics></math>)
 and <code>infected0_long_lived</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>M</mi><mn>0</mn><mo>*</mo></msubsup><annotation encoding="application/x-tex">M_0^*</annotation></semantics></math>)
@@ -419,7 +419,7 @@ the check below confirms the transcription.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lvirus0_productive"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="va">two_stage</span><span class="op">$</span><span class="va">mean</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-3</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lvirus0_long_lived"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="va">two_stage</span><span class="op">$</span><span class="va">mean</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-3</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"ldelta_long_lived"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="va">two_stage</span><span class="op">$</span><span class="va">mean</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-3</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkdeath_infected_long_lived"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="va">two_stage</span><span class="op">$</span><span class="va">mean</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-3</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">om</span> <span class="op">-</span> <span class="va">two_stage</span><span class="op">$</span><span class="va">cov</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">two_stage</span><span class="op">$</span><span class="va">cov</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-3</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -476,14 +476,14 @@ the check below confirms the transcription.</p>
 </tr>
 <tr class="even">
 <td>
-<code>ldelta</code>
+<code>lkdeath_infected</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math>)</td>
 <td>1 /day, fixed</td>
 <td>Methods, “Model Fitting to Patient Data” (Refs 23-24)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>ldelta_long_lived</code>
+<code>lkdeath_infected_long_lived</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>δ</mi><mi>M</mi></msub><annotation encoding="application/x-tex">\delta_M</annotation></semantics></math>)</td>
 <td>0.02716 /day</td>
 <td>Table S6 column deltaM, geometric mean (maintainers’ summary);
@@ -491,7 +491,7 @@ Results print 0.030 +/- 0.014 /day</td>
 </tr>
 <tr class="even">
 <td>
-<code>eps</code>, <code>eps_long_lived</code>
+<code>efficacy</code>, <code>efficacy_long_lived</code>
 </td>
 <td>1, fixed</td>
 <td>Methods, “Viral Load Decline During Therapy”; Results, Wein et
@@ -558,7 +558,7 @@ zeroed.</p>
 <span>    pid <span class="op">=</span> <span class="va">pid</span>,</span>
 <span>    lvirus0_productive <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span>,</span>
 <span>    lvirus0_long_lived <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">b</span><span class="op">)</span>,</span>
-<span>    ldelta_long_lived <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">delta_m</span><span class="op">)</span></span>
+<span>    lkdeath_infected_long_lived <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">delta_m</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="va">ev_ind</span> <span class="op">&lt;-</span> <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/expand.html" class="external-link">crossing</a></span><span class="op">(</span>id <span class="op">=</span> <span class="va">ind_params</span><span class="op">$</span><span class="va">id</span>, time <span class="op">=</span> <span class="va">times</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>evid <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
@@ -570,7 +570,7 @@ zeroed.</p>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">left_join</span><span class="op">(</span><span class="va">ind_params</span> <span class="op">|&gt;</span> <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">pid</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvirus0_productive', 'etalvirus0_long_lived', 'etaldelta_long_lived'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvirus0_productive', 'etalvirus0_long_lived', 'etalkdeath_infected_long_lived'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_ind</span><span class="op">$</span><span class="va">viral_load</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -834,7 +834,7 @@ used. The median is compared instead.</p>
 <span>  <span class="op">)</span>,</span>
 <span>  Simulated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">pop_b</span><span class="op">$</span><span class="va">log10_viral_load</span><span class="op">)</span>,</span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">pop_b</span><span class="op">$</span><span class="va">delta_long_lived</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">pop_b</span><span class="op">$</span><span class="va">kdeath_infected_long_lived</span><span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">pop_w12</span><span class="op">$</span><span class="va">log10_viral_load</span><span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">pop_w12</span><span class="op">$</span><span class="va">viral_load</span> <span class="op">&lt;</span> <span class="fl">150</span><span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">pop_w24</span><span class="op">$</span><span class="va">viral_load</span> <span class="op">&lt;</span> <span class="fl">150</span><span class="op">)</span></span>
@@ -942,14 +942,14 @@ first viral load after baseline was at week 4. The paper reports that
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mn>0</mn></msub><annotation encoding="application/x-tex">R_0</annotation></semantics></math>
 unchanged.</li>
 <li>
-<strong>Efficacy.</strong> <code>eps</code> and
-<code>eps_long_lived</code> are fixed to 1 (maximal efficacy under &gt;
-95% adherence). In the paper’s sensitivity analysis
+<strong>Efficacy.</strong> <code>efficacy</code> and
+<code>efficacy_long_lived</code> are fixed to 1 (maximal efficacy under
+&gt; 95% adherence). In the paper’s sensitivity analysis
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><msub><mi>ε</mi><mi>M</mi></msub></mrow><annotation encoding="application/x-tex">\varepsilon = \varepsilon_M</annotation></semantics></math>
 = 0.7)
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>δ</mi><mi>M</mi></msub><annotation encoding="application/x-tex">\delta_M</annotation></semantics></math>
-was re-estimated; setting <code>eps_long_lived = 0.7</code> with the
-packaged
+was re-estimated; setting <code>efficacy_long_lived = 0.7</code> with
+the packaged
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>δ</mi><mi>M</mi></msub><annotation encoding="application/x-tex">\delta_M</annotation></semantics></math>
 changes the second-phase slope and does not reproduce that re-fit.</li>
 <li>

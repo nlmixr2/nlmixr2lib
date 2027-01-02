@@ -241,78 +241,83 @@ one place.</p>
 </tr>
 <tr class="even">
 <td>
-<code>kf</code> (FGFR3 association)</td>
+<code>kon_fgfr3_dimer</code> (FGFR3 association)</td>
 <td>4.16e11 1/(nmol*day)</td>
 <td>Table 2, ref [22]</td>
 </tr>
 <tr class="odd">
 <td>
-<code>kr</code> (dimer dissociation)</td>
+<code>koff_fgfr3_dimer</code> (dimer dissociation)</td>
 <td>864 1/day</td>
 <td>Table 2, ref [22]</td>
 </tr>
 <tr class="even">
 <td>
-<code>kp</code> (internalization/recycling)</td>
+<code>kint_fgfr3_dimer</code> (internalization/recycling)</td>
 <td>112.32 1/day</td>
 <td>Table 2, ref [22]</td>
 </tr>
 <tr class="odd">
 <td>
-<code>rtotal_fgfr3</code> (total FGFR3 per cell)</td>
+<code>receptor_fgfr3_total</code> (total FGFR3 per cell)</td>
 <td>1.66e-11 nmol/cell</td>
 <td>Table 2, ref [23]</td>
 </tr>
 <tr class="even">
 <td>
-<code>alpha1</code> (intrinsic proliferation)</td>
+<code>kgrow</code> (intrinsic proliferation)</td>
 <td>0.337 1/day</td>
 <td>Table 2, best fit</td>
 </tr>
 <tr class="odd">
 <td>
-<code>alpha2</code> (FGFR3-mediated proliferation)</td>
+<code>kgrow_fgfr3</code> (FGFR3-mediated proliferation)</td>
 <td>0.00774 1/day</td>
 <td>Table 2, best fit</td>
 </tr>
 <tr class="even">
 <td>
-<code>delta1</code> (CTL-mediated death)</td>
+<code>kkill_ctl</code> (CTL-mediated death)</td>
 <td>1.1e-7 1/(cell*day)</td>
 <td>Table 2, ref [19]</td>
 </tr>
 <tr class="odd">
 <td>
-<code>gammaT</code> (survival sensitivity)</td>
+<code>slope_inhibition_kkill_ctl_fgfr3</code> (survival
+sensitivity)</td>
 <td>0.3018</td>
 <td>Table 2, best fit</td>
 </tr>
 <tr class="even">
 <td>
-<code>mu</code>, <code>alphaY</code>, <code>kappa</code>,
-<code>delta2</code>, <code>deltaY</code>
+<code>kin_ctl</code>, <code>kgrow_ctl_max</code>,
+<code>ec50_tumor_ctl_prolif</code>, <code>kdeath_ctl_tumor</code>,
+<code>kdeath_ctl</code>
 </td>
 <td>see file</td>
 <td>Table 2, refs [18-24]</td>
 </tr>
 <tr class="odd">
 <td>
-<code>rhoP</code>, <code>rhoL</code>,
-<code>ratio_pdl1_upregulation</code>, <code>kyq</code>
+<code>receptor_pd1_per_ctl</code>,
+<code>receptor_pdl1_per_cell</code>,
+<code>ratio_pdl1_upregulation</code>,
+<code>ic50_pd1_pdl1_product</code>
 </td>
 <td>see file</td>
 <td>Table 2, refs [18-24]</td>
 </tr>
 <tr class="even">
 <td>
-<code>muLA</code>, <code>deltaA</code>, <code>kd</code>
-(anti-PD-L1)</td>
+<code>kdeg_antipdl1_target_mediated</code>,
+<code>kdeg_antipdl1</code>, <code>kd</code> (anti-PD-L1)</td>
 <td>2.66e-5, 0.3466, 0.1005</td>
 <td>Table 3</td>
 </tr>
 <tr class="odd">
 <td>
-<code>tumor0</code>, <code>ctl0</code> (initial conditions)</td>
+<code>tumor0</code>, <code>rbase_ctl</code> (initial
+conditions)</td>
 <td>1e6, 3.2e5 cells</td>
 <td>Section 3.3</td>
 </tr>
@@ -366,7 +371,7 @@ a small increment to growth – as the paper observes in both data and
 simulation.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">grow_mut</span> <span class="op">&lt;-</span> <span class="fu">solve_qsp</span><span class="op">(</span><span class="op">)</span>                                    <span class="co"># FGFR3 mutation on</span></span>
-<span><span class="va">grow_nomut</span> <span class="op">&lt;-</span> <span class="fu">solve_qsp</span><span class="op">(</span>params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>alpha2 <span class="op">=</span> <span class="fl">0</span>, gammaT <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span> <span class="co"># mutation off</span></span>
+<span><span class="va">grow_nomut</span> <span class="op">&lt;-</span> <span class="fu">solve_qsp</span><span class="op">(</span>params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kgrow_fgfr3 <span class="op">=</span> <span class="fl">0</span>, slope_inhibition_kkill_ctl_fgfr3 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span> <span class="co"># mutation off</span></span>
 <span></span>
 <span><span class="fu">bind_rows</span><span class="op">(</span></span>
 <span>  <span class="fu">transmute</span><span class="op">(</span><span class="va">grow_mut</span>, <span class="va">time</span>, <span class="va">tumorVolume</span>, arm <span class="op">=</span> <span class="st">"FGFR3 mutant"</span><span class="op">)</span>,</span>
@@ -440,9 +445,9 @@ Both results are reproduced below.</p>
 <span></span>
 <span><span class="va">mut_notx</span> <span class="op">&lt;-</span> <span class="fu">v25</span><span class="op">(</span><span class="fu">solve_qsp</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">mut_pdl1</span> <span class="op">&lt;-</span> <span class="fu">v25</span><span class="op">(</span><span class="fu">solve_qsp</span><span class="op">(</span>dose_days <span class="op">=</span> <span class="va">pdl1_days</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">nomut_notx</span> <span class="op">&lt;-</span> <span class="fu">v25</span><span class="op">(</span><span class="fu">solve_qsp</span><span class="op">(</span>params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>alpha2 <span class="op">=</span> <span class="fl">0</span>, gammaT <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">nomut_notx</span> <span class="op">&lt;-</span> <span class="fu">v25</span><span class="op">(</span><span class="fu">solve_qsp</span><span class="op">(</span>params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kgrow_fgfr3 <span class="op">=</span> <span class="fl">0</span>, slope_inhibition_kkill_ctl_fgfr3 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">nomut_pdl1</span> <span class="op">&lt;-</span> <span class="fu">v25</span><span class="op">(</span><span class="fu">solve_qsp</span><span class="op">(</span>dose_days <span class="op">=</span> <span class="va">pdl1_days</span>,</span>
-<span>                            params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>alpha2 <span class="op">=</span> <span class="fl">0</span>, gammaT <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>                            params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kgrow_fgfr3 <span class="op">=</span> <span class="fl">0</span>, slope_inhibition_kkill_ctl_fgfr3 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">red_mut</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">mut_notx</span> <span class="op">-</span> <span class="va">mut_pdl1</span><span class="op">)</span> <span class="op">/</span> <span class="va">mut_notx</span></span>
 <span><span class="va">red_nomut</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">nomut_notx</span> <span class="op">-</span> <span class="va">nomut_pdl1</span><span class="op">)</span> <span class="op">/</span> <span class="va">nomut_notx</span></span>
@@ -629,10 +634,10 @@ R, D, T, Y, A are renamed to <code>receptor</code>, <code>dimer</code>,
 file, because <code>T</code> collides with R’s <code>TRUE</code> and the
 longer names self-document the molecule each state holds.</p></li>
 <li><p><strong>T cell recruitment units.</strong> Table 2 prints the
-recruitment/activation rate <code>mu</code> with units cell^-1 day^-1,
-but dimensional consistency of Equation 4 (which produces d(CTL)/dt in
-cells/day) requires cell*day^-1; the printed value 1.3e4 is used
-unchanged.</p></li>
+recruitment/activation rate <code>kin_ctl</code> with units cell^-1
+day^-1, but dimensional consistency of Equation 4 (which produces
+d(CTL)/dt in cells/day) requires cell*day^-1; the printed value 1.3e4 is
+used unchanged.</p></li>
 <li><p><strong>Anti-PD-L1 dosing as a concentration bolus.</strong> The
 anti-PD-L1 antibody state is a concentration (nmol/L). A 100 ug
 intraperitoneal dose is converted to 166.67 nmol/L using the Appendix A

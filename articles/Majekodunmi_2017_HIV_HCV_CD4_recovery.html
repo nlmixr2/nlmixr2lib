@@ -224,10 +224,10 @@ is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><msub><mi>c</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\ln(2)/c_{i}</annotation></semantics></math>.
 In the packaged model the symbol
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
-is renamed <code>krec</code> to avoid shadowing R’s built-in
+is renamed <code>k_recovery_cd4</code> to avoid shadowing R’s built-in
 <code><a href="https://rdrr.io/r/base/c.html" class="external-link">c()</a></code> combine function; the symbol
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow><annotation encoding="application/x-tex">\mathrm{int}</annotation></semantics></math>
-is renamed <code>intercept</code> to avoid the C reserved word
+is renamed <code>e0_cd4</code> to avoid the C reserved word
 <code>int</code> (rxode2 transpiles to C).</p>
 <p>The per-parameter origin is recorded as an in-file comment next to
 each <code>ini()</code> entry. The table below collects them in one
@@ -246,72 +246,72 @@ place.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>asy</code> (typical long-term z score, Ukraine ref, AGE = 4.3
-y)</td>
+<code>asymptote_cd4</code> (typical long-term z score, Ukraine ref,
+AGE = 4.3 y)</td>
 <td align="right">-1.07 (0.08)</td>
 <td>Table 2 row Asy</td>
 </tr>
 <tr class="even">
-<td><code>cov_age_asy</code></td>
+<td><code>cov_age_asymptote_cd4</code></td>
 <td align="right">-0.11 (0.03)</td>
 <td>Table 2 row Asy:age</td>
 </tr>
 <tr class="odd">
 <td>
-<code>intercept</code> (typical pre-ART z score, Ukraine ref, AGE =
-4.3 y)</td>
+<code>e0_cd4</code> (typical pre-ART z score, Ukraine ref, AGE = 4.3
+y)</td>
 <td align="right">-2.42 (0.28)</td>
 <td>Table 2 row Int</td>
 </tr>
 <tr class="even">
-<td><code>cov_age_intercept</code></td>
+<td><code>cov_age_e0_cd4</code></td>
 <td align="right">-0.29 (0.09)</td>
 <td>Table 2 row Int:age</td>
 </tr>
 <tr class="odd">
-<td><code>cov_region_poland_intercept</code></td>
+<td><code>cov_region_poland_e0_cd4</code></td>
 <td align="right">+0.44 (0.29)</td>
 <td>Table 2 row Int:Poland</td>
 </tr>
 <tr class="even">
-<td><code>cov_region_russia_intercept</code></td>
+<td><code>cov_region_russia_e0_cd4</code></td>
 <td align="right">+0.69 (0.57)</td>
 <td>Table 2 row Int:Russia</td>
 </tr>
 <tr class="odd">
-<td><code>cov_region_switzerland_intercept</code></td>
+<td><code>cov_region_switzerland_e0_cd4</code></td>
 <td align="right">+0.02 (0.77)</td>
 <td>Table 2 row Int:Switzerland</td>
 </tr>
 <tr class="even">
-<td><code>cov_region_uk_intercept</code></td>
+<td><code>cov_region_uk_e0_cd4</code></td>
 <td align="right">-17.5 (0.93)</td>
 <td>Table 2 row Int: United Kingdom</td>
 </tr>
 <tr class="odd">
-<td><code>cov_region_spain_intercept</code></td>
+<td><code>cov_region_spain_e0_cd4</code></td>
 <td align="right">+2.89 (0.71)</td>
 <td>Table 2 row Int:Spain</td>
 </tr>
 <tr class="even">
-<td><code>cov_region_germany_intercept</code></td>
+<td><code>cov_region_germany_e0_cd4</code></td>
 <td align="right">+0.34 (0.29)</td>
 <td>Table 2 row Int:Germany</td>
 </tr>
 <tr class="odd">
-<td><code>cov_region_italy_intercept</code></td>
+<td><code>cov_region_italy_e0_cd4</code></td>
 <td align="right">-3.63 (1.50)</td>
 <td>Table 2 row Int:Italy</td>
 </tr>
 <tr class="even">
 <td>
-<code>krec</code> (typical recovery rate, 1/y; paper’s
+<code>k_recovery_cd4</code> (typical recovery rate, 1/y; paper’s
 <code>c</code>)</td>
 <td align="right">1.55 (0.63)</td>
 <td>Table 2 row c</td>
 </tr>
 <tr class="odd">
-<td><code>cov_hcv_pos_krec</code></td>
+<td><code>cov_hcv_pos_k_recovery_cd4</code></td>
 <td align="right">-0.77 (0.09)</td>
 <td>Table 2 row C:Coinf</td>
 </tr>
@@ -354,10 +354,11 @@ y)</td>
 </tbody>
 </table>
 <p>Variances of random effects are encoded as <strong>additive
-normal</strong> on the natural (z-score) scale for <code>asy</code> and
-<code>intercept</code>, and additive normal on the linear (1/year) scale
-for <code>krec</code>, matching the source paper’s “Variance of REs”
-column (which reports raw variances, not %CV).</p>
+normal</strong> on the natural (z-score) scale for
+<code>asymptote_cd4</code> and <code>e0_cd4</code>, and additive normal
+on the linear (1/year) scale for <code>k_recovery_cd4</code>, matching
+the source paper’s “Variance of REs” column (which reports raw
+variances, not %CV).</p>
 </div>
 <div class="section level2">
 <h2 id="errata">Errata<a class="anchor" aria-label="anchor" href="#errata"></a>
@@ -399,55 +400,55 @@ parameters back from the model.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">asy</td>
+<td align="left">asymptote_cd4</td>
 <td align="right">-1.07</td>
 </tr>
 <tr class="even">
-<td align="left">cov_age_asy</td>
+<td align="left">cov_age_asymptote_cd4</td>
 <td align="right">-0.11</td>
 </tr>
 <tr class="odd">
-<td align="left">intercept</td>
+<td align="left">e0_cd4</td>
 <td align="right">-2.42</td>
 </tr>
 <tr class="even">
-<td align="left">cov_age_intercept</td>
+<td align="left">cov_age_e0_cd4</td>
 <td align="right">-0.29</td>
 </tr>
 <tr class="odd">
-<td align="left">cov_region_poland_intercept</td>
+<td align="left">cov_region_poland_e0_cd4</td>
 <td align="right">0.44</td>
 </tr>
 <tr class="even">
-<td align="left">cov_region_russia_intercept</td>
+<td align="left">cov_region_russia_e0_cd4</td>
 <td align="right">0.69</td>
 </tr>
 <tr class="odd">
-<td align="left">cov_region_switzerland_intercept</td>
+<td align="left">cov_region_switzerland_e0_cd4</td>
 <td align="right">0.02</td>
 </tr>
 <tr class="even">
-<td align="left">cov_region_uk_intercept</td>
+<td align="left">cov_region_uk_e0_cd4</td>
 <td align="right">-17.50</td>
 </tr>
 <tr class="odd">
-<td align="left">cov_region_spain_intercept</td>
+<td align="left">cov_region_spain_e0_cd4</td>
 <td align="right">2.89</td>
 </tr>
 <tr class="even">
-<td align="left">cov_region_germany_intercept</td>
+<td align="left">cov_region_germany_e0_cd4</td>
 <td align="right">0.34</td>
 </tr>
 <tr class="odd">
-<td align="left">cov_region_italy_intercept</td>
+<td align="left">cov_region_italy_e0_cd4</td>
 <td align="right">-3.63</td>
 </tr>
 <tr class="even">
-<td align="left">krec</td>
+<td align="left">k_recovery_cd4</td>
 <td align="right">1.55</td>
 </tr>
 <tr class="odd">
-<td align="left">cov_hcv_pos_krec</td>
+<td align="left">cov_hcv_pos_k_recovery_cd4</td>
 <td align="right">-0.77</td>
 </tr>
 <tr class="even">
@@ -501,7 +502,7 @@ above 4.3 y respectively).</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim_3a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">ev_3a</span>, keep <span class="op">=</span> <span class="st">"age_label"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaasy', 'etaintercept', 'etakrec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaasymptote_cd4', 'etae0_cd4', 'etak_recovery_cd4'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_3a</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">time</span>, y <span class="op">=</span> <span class="va">Cc</span>, colour <span class="op">=</span> <span class="va">age_label</span>, linetype <span class="op">=</span> <span class="va">age_label</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -543,10 +544,10 @@ children starting ART at ages 2, 4, and 8 years (reproducing Majekodunmi
 <p>Figure 3B compares the typical-value trajectories for an 8-year-old
 monoinfected child (solid line) versus an 8-year-old HIV/HCV coinfected
 child (long-dashed line). Both share the same intercept and asymptote
-(HCV coinfection does not affect <code>intercept</code> or
-<code>asy</code>), but coinfection slows the recovery rate by a factor
-of <code>1 + cov_hcv_pos_krec = 0.23</code>, taking ~2 years to reach
-half-recovery instead of ~5 months.</p>
+(HCV coinfection does not affect <code>e0_cd4</code> or
+<code>asymptote_cd4</code>), but coinfection slows the recovery rate by
+a factor of <code>1 + cov_hcv_pos_krec = 0.23</code>, taking ~2 years to
+reach half-recovery instead of ~5 months.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ev_3b</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span></span>
 <span>  <span class="fu">build_events</span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1L</span>, age <span class="op">=</span> <span class="fl">8</span>, hcv_pos <span class="op">=</span> <span class="fl">0L</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>group <span class="op">=</span> <span class="st">"Monoinfected (8 y)"</span><span class="op">)</span>,</span>
@@ -554,7 +555,7 @@ half-recovery instead of ~5 months.</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim_3b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">ev_3b</span>, keep <span class="op">=</span> <span class="st">"group"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaasy', 'etaintercept', 'etakrec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaasymptote_cd4', 'etae0_cd4', 'etak_recovery_cd4'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_3b</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">time</span>, y <span class="op">=</span> <span class="va">Cc</span>, colour <span class="op">=</span> <span class="va">group</span>, linetype <span class="op">=</span> <span class="va">group</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -598,14 +599,14 @@ at four canonical times for both monoinfected and coinfected
 <span><span class="va">int_pop</span>  <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">2.42</span></span>
 <span><span class="va">krec_pop</span> <span class="op">&lt;-</span> <span class="fl">1.55</span></span>
 <span><span class="va">ref_age</span>  <span class="op">&lt;-</span> <span class="fl">4.3</span></span>
-<span><span class="va">cov_age_asy</span>       <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">0.11</span></span>
-<span><span class="va">cov_age_intercept</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">0.29</span></span>
-<span><span class="va">cov_hcv_pos_krec</span>  <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">0.77</span></span>
+<span><span class="va">cov_age_asymptote_cd4</span>       <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">0.11</span></span>
+<span><span class="va">cov_age_e0_cd4</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">0.29</span></span>
+<span><span class="va">cov_hcv_pos_k_recovery_cd4</span>  <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">0.77</span></span>
 <span></span>
 <span><span class="va">closed_form</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">t</span>, <span class="va">age</span>, <span class="va">hcv</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">asy_i</span> <span class="op">&lt;-</span> <span class="va">asy_pop</span> <span class="op">+</span> <span class="va">cov_age_asy</span>       <span class="op">*</span> <span class="op">(</span><span class="va">age</span> <span class="op">-</span> <span class="va">ref_age</span><span class="op">)</span></span>
-<span>  <span class="va">int_i</span> <span class="op">&lt;-</span> <span class="va">int_pop</span> <span class="op">+</span> <span class="va">cov_age_intercept</span> <span class="op">*</span> <span class="op">(</span><span class="va">age</span> <span class="op">-</span> <span class="va">ref_age</span><span class="op">)</span></span>
-<span>  <span class="va">k_i</span>   <span class="op">&lt;-</span> <span class="va">krec_pop</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">cov_hcv_pos_krec</span> <span class="op">*</span> <span class="va">hcv</span><span class="op">)</span></span>
+<span>  <span class="va">asy_i</span> <span class="op">&lt;-</span> <span class="va">asy_pop</span> <span class="op">+</span> <span class="va">cov_age_asymptote_cd4</span>       <span class="op">*</span> <span class="op">(</span><span class="va">age</span> <span class="op">-</span> <span class="va">ref_age</span><span class="op">)</span></span>
+<span>  <span class="va">int_i</span> <span class="op">&lt;-</span> <span class="va">int_pop</span> <span class="op">+</span> <span class="va">cov_age_e0_cd4</span> <span class="op">*</span> <span class="op">(</span><span class="va">age</span> <span class="op">-</span> <span class="va">ref_age</span><span class="op">)</span></span>
+<span>  <span class="va">k_i</span>   <span class="op">&lt;-</span> <span class="va">krec_pop</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">cov_hcv_pos_k_recovery_cd4</span> <span class="op">*</span> <span class="va">hcv</span><span class="op">)</span></span>
 <span>  <span class="va">asy_i</span> <span class="op">+</span> <span class="op">(</span><span class="va">int_i</span> <span class="op">-</span> <span class="va">asy_i</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">k_i</span> <span class="op">*</span> <span class="va">t</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
@@ -631,7 +632,7 @@ at four canonical times for both monoinfected and coinfected
 <span></span>
 <span><span class="va">sim_chk</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">ev_chk</span>,</span>
 <span>                                         keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"hcv"</span>, <span class="st">"expected"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaasy', 'etaintercept', 'etakrec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaasymptote_cd4', 'etae0_cd4', 'etak_recovery_cd4'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="co">#&gt; Warning: Cannot keep missing columns:</span></span>
 <span></span>
@@ -865,12 +866,12 @@ half-recovery time is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>c</mi></mrow><annotation encoding="application/x-tex">\ln(2)/c</annotation></semantics></math>.
 The packaged model reproduces both numbers.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">half_time</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">hcv</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">krec_pop</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">cov_hcv_pos_krec</span> <span class="op">*</span> <span class="va">hcv</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">half_time</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">hcv</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">krec_pop</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">cov_hcv_pos_k_recovery_cd4</span> <span class="op">*</span> <span class="va">hcv</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"Mono  krec   = %.3f /year, half-recovery = %.3f years (%.2f months)\n"</span>,</span>
 <span>            <span class="va">krec_pop</span>, <span class="fu">half_time</span><span class="op">(</span><span class="fl">0L</span><span class="op">)</span>, <span class="fu">half_time</span><span class="op">(</span><span class="fl">0L</span><span class="op">)</span> <span class="op">*</span> <span class="fl">12</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Mono  krec   = 1.550 /year, half-recovery = 0.447 years (5.37 months)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"Coinf krec   = %.3f /year, half-recovery = %.3f years (%.2f months)\n"</span>,</span>
-<span>            <span class="va">krec_pop</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">cov_hcv_pos_krec</span><span class="op">)</span>, <span class="fu">half_time</span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span>, <span class="fu">half_time</span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span> <span class="op">*</span> <span class="fl">12</span><span class="op">)</span><span class="op">)</span></span>
+<span>            <span class="va">krec_pop</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">cov_hcv_pos_k_recovery_cd4</span><span class="op">)</span>, <span class="fu">half_time</span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span>, <span class="fu">half_time</span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span> <span class="op">*</span> <span class="fl">12</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Coinf krec   = 0.356 /year, half-recovery = 1.944 years (23.33 months)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"Ratio (coinf / mono half-time) = %.2f (paper text: 'more than 4 times')\n"</span>,</span>
 <span>            <span class="fu">half_time</span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span> <span class="op">/</span> <span class="fu">half_time</span><span class="op">(</span><span class="fl">0L</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -994,7 +995,7 @@ pre-ART intercept. Switching them on one at a time (with Ukraine as the
 reference) shows the country-stratified typical-value pre-ART z scores
 reported in Table 2; the long-term z score and recovery rate are
 unaffected because the country effects act only on
-<code>intercept</code>.</p>
+<code>e0_cd4</code>.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">country_specs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  Ukraine     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">)</span>,</span>
@@ -1022,14 +1023,14 @@ unaffected because the country effects act only on
 <span>  <span class="fu">country_t0</span><span class="op">(</span><span class="va">nm</span>, <span class="va">country_specs</span><span class="op">[[</span><span class="va">nm</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>shift_from_ukraine_at_t0 <span class="op">=</span> <span class="va">t0</span> <span class="op">-</span> <span class="va">t0</span><span class="op">[</span><span class="va">country</span> <span class="op">==</span> <span class="st">"Ukraine"</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaasy', 'etaintercept', 'etakrec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaasy', 'etaintercept', 'etakrec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaasy', 'etaintercept', 'etakrec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaasy', 'etaintercept', 'etakrec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaasy', 'etaintercept', 'etakrec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaasy', 'etaintercept', 'etakrec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaasy', 'etaintercept', 'etakrec'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaasy', 'etaintercept', 'etakrec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaasymptote_cd4', 'etae0_cd4', 'etak_recovery_cd4'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaasymptote_cd4', 'etae0_cd4', 'etak_recovery_cd4'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaasymptote_cd4', 'etae0_cd4', 'etak_recovery_cd4'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaasymptote_cd4', 'etae0_cd4', 'etak_recovery_cd4'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaasymptote_cd4', 'etae0_cd4', 'etak_recovery_cd4'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaasymptote_cd4', 'etae0_cd4', 'etak_recovery_cd4'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaasymptote_cd4', 'etae0_cd4', 'etak_recovery_cd4'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaasymptote_cd4', 'etae0_cd4', 'etak_recovery_cd4'</span></span>
 <span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">country_table</span>, digits <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>             caption <span class="op">=</span> <span class="st">"Typical-value pre-ART (t = 0) and 6-year-on-ART (t = 6) CD4 z-score for a 4.3-y-old monoinfected child, by EPPICC enrollment country."</span><span class="op">)</span></span></code></pre></div>
@@ -1127,41 +1128,41 @@ Spanish HIV-monoinfected child. This is a known limitation of the source
 data and is preserved in the packaged model.</p></li>
 <li><p><strong>Additive normal IIV on krec (the recovery-rate
 constant).</strong> Table 2’s “Variance of REs” column reports raw
-variances (not %CV), so the random effects on <code>asy</code>,
-<code>intercept</code>, and <code>krec</code> are encoded as additive
-normal etas on the natural (z-score) scale for <code>asy</code> and
-<code>intercept</code>, and additive normal on the linear (1/year) scale
-for <code>krec</code>. The latter is unusual for a positive rate
-constant – with SD = 0.62 around a typical value of 1.55 (mono) or 0.357
-(coinf), occasional simulated subjects will have
+variances (not %CV), so the random effects on
+<code>asymptote_cd4</code>, <code>e0_cd4</code>, and
+<code>k_recovery_cd4</code> are encoded as additive normal etas on the
+natural (z-score) scale for <code>asymptote_cd4</code> and
+<code>e0_cd4</code>, and additive normal on the linear (1/year) scale
+for <code>k_recovery_cd4</code>. The latter is unusual for a positive
+rate constant – with SD = 0.62 around a typical value of 1.55 (mono) or
+0.357 (coinf), occasional simulated subjects will have
 <code>krec &lt; 0</code>, which is biologically meaningless (CD4 going
 backwards). The typical-value trajectory is unaffected; consumers
 wanting purely positive simulated rates should truncate
-<code>krec</code> at a small positive value (e.g., 0.05 /year) after
-<code>rxSolve</code>, or rederive the model with a log-normal IIV on
-<code>krec</code>. The packaged encoding reproduces the paper’s reported
-variance scale faithfully.</p></li>
+<code>k_recovery_cd4</code> at a small positive value (e.g., 0.05 /year)
+after <code>rxSolve</code>, or rederive the model with a log-normal IIV
+on <code>k_recovery_cd4</code>. The packaged encoding reproduces the
+paper’s reported variance scale faithfully.</p></li>
 <li><p><strong>Recovery-rate parameter renamed <code>c</code> to
-<code>krec</code>.</strong> The paper uses the symbol
+<code>k_recovery_cd4</code>.</strong> The paper uses the symbol
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
 for the recovery-rate constant. In R, <code>c</code> is the built-in
 combine function; shadowing it inside <code>ini()</code> and
 <code>model()</code> is technically permitted but risks confusion for
 any downstream code that uses <code><a href="https://rdrr.io/r/base/c.html" class="external-link">c()</a></code> in proximity to the model
-block. The packaged model renames the parameter to <code>krec</code>
-(recovery rate constant), consistent with the endogenous-model
-rate-constant convention (<code>kpro</code>, <code>kdeg</code>,
-<code>kcat</code>, etc.). The covariate effect symbol is renamed
-accordingly to <code>cov_hcv_pos_krec</code>; the eta is
-<code>etakrec</code>.</p></li>
+block. The packaged model renames the parameter to
+<code>k_recovery_cd4</code> (recovery rate constant), consistent with
+the endogenous-model rate-constant convention (<code>kpro</code>,
+<code>kdeg</code>, <code>kcat</code>, etc.). The covariate effect symbol
+is renamed accordingly to <code>cov_hcv_pos_k_recovery_cd4</code>; the
+eta is <code>etak_recovery_cd4</code>.</p></li>
 <li><p><strong>Intercept parameter renamed <code>int</code> to
-<code>intercept</code>.</strong> rxode2 transpiles the
-<code>model()</code> block to C, and <code>int</code> is a C reserved
-word. The packaged model renames the typical-value intercept to
-<code>intercept</code> (matching the existing
-<code>Hamuro_2017_DMD_6MWT.R</code> intercept naming). The eta and
-covariate-effect names follow: <code>etaintercept</code>,
-<code>cov_age_intercept</code>,
+<code>e0_cd4</code>.</strong> rxode2 transpiles the <code>model()</code>
+block to C, and <code>int</code> is a C reserved word. The packaged
+model renames the typical-value intercept to <code>e0_cd4</code>
+(matching the existing <code>Hamuro_2017_DMD_6MWT.R</code> intercept
+naming). The eta and covariate-effect names follow:
+<code>etae0_cd4</code>, <code>cov_age_e0_cd4</code>,
 <code>cov_region_&lt;country&gt;_intercept</code>.</p></li>
 <li><p><strong>Observation variable <code>Cc</code> denotes a CD4
 z-score, not a drug concentration.</strong> The single observation
@@ -1185,9 +1186,9 @@ trajectories in Figures 3A and 3B.</p></li>
 <li><p><strong>Age covariate is time-fixed at ART initiation.</strong>
 Although a child ages during the follow-up window, the source model uses
 the age at ART initiation as a time-fixed baseline covariate on
-<code>intercept</code> and <code>asy</code>. The packaged model expects
-the same AGE column on every observation row for a given subject; the
-rxode2 <code>time</code> column carries duration on ART (in
+<code>e0_cd4</code> and <code>asymptote_cd4</code>. The packaged model
+expects the same AGE column on every observation row for a given
+subject; the rxode2 <code>time</code> column carries duration on ART (in
 years).</p></li>
 <li><p><strong>Pre-ART HIV viral load, AIDS status, and sex were tested
 but not retained</strong> in the final multivariate model (Methods

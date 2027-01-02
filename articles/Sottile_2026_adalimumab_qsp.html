@@ -211,7 +211,7 @@ visits (ADA-low 13-100 AU/mL, ADA-high &gt; 100 AU/mL).</p>
 <li>
 <strong>Adalimumab PK</strong> <code>depotAda</code> -&gt;
 <code>central</code> (observable <code>Cc</code>, ug/mL); ADA binds and
-clears adalimumab (<code>k101</code>).</li>
+clears adalimumab (<code>kon_ada_adalimumab</code>).</li>
 <li>
 <strong>Methotrexate PK</strong> <code>depotMtx</code> -&gt;
 <code>mtx</code> (ug/mL); the dilution coefficient is
@@ -292,15 +292,17 @@ the deposited <code>model1</code> function
 <td>Table H</td>
 </tr>
 <tr class="even">
-<td>adalimumab/ADA binding <code>k100</code>, <code>k101</code>; ADA
-clearance <code>dA</code>; production <code>pA</code>
+<td>adalimumab/ADA binding <code>kon_adalimumab_tnfa</code>,
+<code>kon_ada_adalimumab</code>; ADA clearance <code>dA</code>;
+production <code>pA</code>
 </td>
 <td>1010; 0.166; 2.07; 2.69e-3</td>
 <td>Tables H, A</td>
 </tr>
 <tr class="odd">
-<td>APC <code>mD</code>, <code>mD1</code>, <code>alpha1</code>,
-<code>KD0</code>, <code>aapc_u</code>
+<td>APC <code>mD</code>, <code>mD1</code>,
+<code>k_maturation_apc</code>, <code>KD0</code>,
+<code>aapc_adalimumab</code>
 </td>
 <td>0.2, 0.75, 0.5, 50000, 0.025</td>
 <td>Table G</td>
@@ -314,19 +316,23 @@ clearance <code>dA</code>; production <code>pA</code>
 </tr>
 <tr class="odd">
 <td>T-cell activation <code>at_apc</code>, <code>atm_apc</code>,
-thresholds <code>h_n</code>, <code>h_m</code> (ADA-high)</td>
+thresholds <code>km_ratio_mature_apc_activation_naive_t_cell</code>,
+<code>km_ratio_mature_apc_activation_memory_t_cell</code>
+(ADA-high)</td>
 <td>0.0044, 0.0039, 0.0063, 0.0062</td>
 <td>ADAhighVP.xlsx mean; Table I points 0.004/0.01/0.0093</td>
 </tr>
 <tr class="even">
 <td>NK <code>mNK</code>, <code>K_NK</code>, <code>NK1_0</code>,
-<code>alpha2</code> (MTX+)</td>
+<code>k_maturation_nk</code> (MTX+)</td>
 <td>0.05, 1.2e5, 84000, 0.1167</td>
 <td>Tables I, F</td>
 </tr>
 <tr class="odd">
-<td>B-cell <code>aB_T</code>, <code>aBm_T</code>, <code>b_n</code>,
-<code>b_m</code> (ADA-high)</td>
+<td>B-cell <code>aB_T</code>, <code>aBm_T</code>,
+<code>km_ratio_effector_t_activation_naive_b_cell</code>,
+<code>km_ratio_effector_t_activation_memory_b_cell</code>
+(ADA-high)</td>
 <td>0.97, 0.57, 0.58, 0.36</td>
 <td>ADAhighVP.xlsx mean; Table J points 0.1/1.25/0.54/0.36</td>
 </tr>
@@ -339,14 +345,17 @@ thresholds <code>h_n</code>, <code>h_m</code> (ADA-high)</td>
 </tr>
 <tr class="odd">
 <td>plasma <code>mPs</code>, <code>mP</code>; B10 <code>K10</code>,
-<code>mu10</code>
+<code>kdeath_b10</code>
 </td>
 <td>0.13, 0.01; 1, 0.032</td>
 <td>Table J</td>
 </tr>
 <tr class="even">
-<td>MTX effects <code>gamma1-4</code>, <code>c4</code>,
-<code>a10</code>, <code>c40</code>, <code>c41</code>
+<td>MTX effects <code>gamma1-4</code>,
+<code>ec50_apoptosis_tcell_methotrexate</code>,
+<code>slope_stimulation_b10_methotrexate</code>,
+<code>kkill_ba_methotrexate</code>,
+<code>kkill_bma_methotrexate</code>
 </td>
 <td>209.4, 0.323, 0.423, 0.704, 0.015, 9.393, 0.133, 0.893</td>
 <td>Tables C-F; Section C.5</td>
@@ -402,14 +411,14 @@ Calendar week <code>w</code> corresponds to
 <span><span class="co"># Cohort-varying structural parameters (deposited LH-sample means).</span></span>
 <span><span class="va">cohort_params</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  `ADA-high` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    ab_t <span class="op">=</span> <span class="fl">0.9717</span>, abm_t <span class="op">=</span> <span class="fl">0.5724</span>, at_apc <span class="op">=</span> <span class="fl">0.0044</span>, atm_apc <span class="op">=</span> <span class="fl">0.0039</span>,</span>
-<span>    h_n <span class="op">=</span> <span class="fl">0.0063</span>, h_m <span class="op">=</span> <span class="fl">0.0062</span>, b_n <span class="op">=</span> <span class="fl">0.5763</span>, b_m <span class="op">=</span> <span class="fl">0.3635</span>,</span>
-<span>    vu <span class="op">=</span> <span class="fl">10</span>, rps <span class="op">=</span> <span class="fl">0.25</span>, capacity_memory_b_cell <span class="op">=</span> <span class="fl">100</span>, khm <span class="op">=</span> <span class="fl">100</span></span>
+<span>    k_activation_naive_b_cell <span class="op">=</span> <span class="fl">0.9717</span>, abm_t <span class="op">=</span> <span class="fl">0.5724</span>, at_apc <span class="op">=</span> <span class="fl">0.0044</span>, atm_apc <span class="op">=</span> <span class="fl">0.0039</span>,</span>
+<span>    km_ratio_mature_apc_activation_naive_t_cell <span class="op">=</span> <span class="fl">0.0063</span>, km_ratio_mature_apc_activation_memory_t_cell <span class="op">=</span> <span class="fl">0.0062</span>, km_ratio_effector_t_activation_naive_b_cell <span class="op">=</span> <span class="fl">0.5763</span>, km_ratio_effector_t_activation_memory_b_cell <span class="op">=</span> <span class="fl">0.3635</span>,</span>
+<span>    v_adalimumab <span class="op">=</span> <span class="fl">10</span>, k_Ba_Ps <span class="op">=</span> <span class="fl">0.25</span>, capacity_memory_b_cell <span class="op">=</span> <span class="fl">100</span>, popmax_memory_cd4_t_cell <span class="op">=</span> <span class="fl">100</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  `ADA-low` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    ab_t <span class="op">=</span> <span class="fl">0.0949</span>, abm_t <span class="op">=</span> <span class="fl">0.1455</span>, at_apc <span class="op">=</span> <span class="fl">0.0032</span>, atm_apc <span class="op">=</span> <span class="fl">0.0040</span>,</span>
-<span>    h_n <span class="op">=</span> <span class="fl">0.0010</span>, h_m <span class="op">=</span> <span class="fl">0.0010</span>, b_n <span class="op">=</span> <span class="fl">0.7891</span>, b_m <span class="op">=</span> <span class="fl">1.1765</span>,</span>
-<span>    vu <span class="op">=</span> <span class="fl">10.69</span>, rps <span class="op">=</span> <span class="fl">0.934</span>, capacity_memory_b_cell <span class="op">=</span> <span class="fl">69</span>, khm <span class="op">=</span> <span class="fl">78</span></span>
+<span>    k_activation_naive_b_cell <span class="op">=</span> <span class="fl">0.0949</span>, abm_t <span class="op">=</span> <span class="fl">0.1455</span>, at_apc <span class="op">=</span> <span class="fl">0.0032</span>, atm_apc <span class="op">=</span> <span class="fl">0.0040</span>,</span>
+<span>    km_ratio_mature_apc_activation_naive_t_cell <span class="op">=</span> <span class="fl">0.0010</span>, km_ratio_mature_apc_activation_memory_t_cell <span class="op">=</span> <span class="fl">0.0010</span>, km_ratio_effector_t_activation_naive_b_cell <span class="op">=</span> <span class="fl">0.7891</span>, km_ratio_effector_t_activation_memory_b_cell <span class="op">=</span> <span class="fl">1.1765</span>,</span>
+<span>    v_adalimumab <span class="op">=</span> <span class="fl">10.69</span>, k_Ba_Ps <span class="op">=</span> <span class="fl">0.934</span>, capacity_memory_b_cell <span class="op">=</span> <span class="fl">69</span>, popmax_memory_cd4_t_cell <span class="op">=</span> <span class="fl">78</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -435,30 +444,34 @@ immune response: the ADA titre climbs well above the 100 AU/mL threshold
 and adalimumab exposure collapses.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">hi_noMtx</span> <span class="op">&lt;-</span> <span class="fu">solve_scn</span><span class="op">(</span><span class="st">"ADA-high"</span>, mtx <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'ab_t', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `ab_t` to `0.9717`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'k_activation_naive_b_cell', but already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_activation_naive_b_cell` to `0.9717`</span></span>
 <span><span class="co">#&gt; Warning: trying to fix 'abm_t', but already fixed</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `abm_t` to `0.5724`</span></span>
 <span><span class="co">#&gt; Warning: trying to fix 'at_apc', but already fixed</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `at_apc` to `0.0044`</span></span>
 <span><span class="co">#&gt; Warning: trying to fix 'atm_apc', but already fixed</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `atm_apc` to `0.0039`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'h_n', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `h_n` to `0.0063`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'h_m', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `h_m` to `0.0062`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'b_n', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `b_n` to `0.5763`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'b_m', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `b_m` to `0.3635`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'vu', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `vu` to `10`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'rps', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `rps` to `0.25`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'km_ratio_mature_apc_activation_naive_t_cell', but</span></span>
+<span><span class="co">#&gt; already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `km_ratio_mature_apc_activation_naive_t_cell` to `0.0063`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'km_ratio_mature_apc_activation_memory_t_cell', but</span></span>
+<span><span class="co">#&gt; already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `km_ratio_mature_apc_activation_memory_t_cell` to `0.0062`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'km_ratio_effector_t_activation_naive_b_cell', but</span></span>
+<span><span class="co">#&gt; already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `km_ratio_effector_t_activation_naive_b_cell` to `0.5763`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'km_ratio_effector_t_activation_memory_b_cell', but</span></span>
+<span><span class="co">#&gt; already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `km_ratio_effector_t_activation_memory_b_cell` to `0.3635`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'v_adalimumab', but already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `v_adalimumab` to `10`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'k_Ba_Ps', but already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_Ba_Ps` to `0.25`</span></span>
 <span><span class="co">#&gt; Warning: trying to fix 'capacity_memory_b_cell', but already fixed</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `capacity_memory_b_cell` to `100`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'khm', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `khm` to `100`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'popmax_memory_cd4_t_cell', but already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `popmax_memory_cd4_t_cell` to `100`</span></span>
 <span><span class="co">#&gt; Warning: trying to fix 'mtx_on_act_t', but already fixed</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mtx_on_act_t` to `1`</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">w</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">8</span>, <span class="fl">12</span>, <span class="fl">26</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
@@ -493,30 +506,34 @@ and adalimumab exposure collapses.</p>
 maintains adalimumab exposure.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lo_noMtx</span> <span class="op">&lt;-</span> <span class="fu">solve_scn</span><span class="op">(</span><span class="st">"ADA-low"</span>, mtx <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'ab_t', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `ab_t` to `0.0949`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'k_activation_naive_b_cell', but already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_activation_naive_b_cell` to `0.0949`</span></span>
 <span><span class="co">#&gt; Warning: trying to fix 'abm_t', but already fixed</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `abm_t` to `0.1455`</span></span>
 <span><span class="co">#&gt; Warning: trying to fix 'at_apc', but already fixed</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `at_apc` to `0.0032`</span></span>
 <span><span class="co">#&gt; Warning: trying to fix 'atm_apc', but already fixed</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `atm_apc` to `0.004`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'h_n', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `h_n` to `0.001`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'h_m', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `h_m` to `0.001`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'b_n', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `b_n` to `0.7891`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'b_m', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `b_m` to `1.1765`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'vu', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `vu` to `10.69`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'rps', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `rps` to `0.934`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'km_ratio_mature_apc_activation_naive_t_cell', but</span></span>
+<span><span class="co">#&gt; already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `km_ratio_mature_apc_activation_naive_t_cell` to `0.001`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'km_ratio_mature_apc_activation_memory_t_cell', but</span></span>
+<span><span class="co">#&gt; already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `km_ratio_mature_apc_activation_memory_t_cell` to `0.001`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'km_ratio_effector_t_activation_naive_b_cell', but</span></span>
+<span><span class="co">#&gt; already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `km_ratio_effector_t_activation_naive_b_cell` to `0.7891`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'km_ratio_effector_t_activation_memory_b_cell', but</span></span>
+<span><span class="co">#&gt; already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `km_ratio_effector_t_activation_memory_b_cell` to `1.1765`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'v_adalimumab', but already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `v_adalimumab` to `10.69`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'k_Ba_Ps', but already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_Ba_Ps` to `0.934`</span></span>
 <span><span class="co">#&gt; Warning: trying to fix 'capacity_memory_b_cell', but already fixed</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `capacity_memory_b_cell` to `69`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'khm', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `khm` to `78`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'popmax_memory_cd4_t_cell', but already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `popmax_memory_cd4_t_cell` to `78`</span></span>
 <span><span class="co">#&gt; Warning: trying to fix 'mtx_on_act_t', but already fixed</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mtx_on_act_t` to `1`</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">w</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">8</span>, <span class="fl">12</span>, <span class="fl">26</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
@@ -538,57 +555,65 @@ ADA titre is held far lower and adalimumab exposure is largely
 preserved.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">hi_mtx</span> <span class="op">&lt;-</span> <span class="fu">solve_scn</span><span class="op">(</span><span class="st">"ADA-high"</span>, mtx <span class="op">=</span> <span class="cn">TRUE</span>, mtx_on_act_t <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'ab_t', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `ab_t` to `0.9717`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'k_activation_naive_b_cell', but already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_activation_naive_b_cell` to `0.9717`</span></span>
 <span><span class="co">#&gt; Warning: trying to fix 'abm_t', but already fixed</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `abm_t` to `0.5724`</span></span>
 <span><span class="co">#&gt; Warning: trying to fix 'at_apc', but already fixed</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `at_apc` to `0.0044`</span></span>
 <span><span class="co">#&gt; Warning: trying to fix 'atm_apc', but already fixed</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `atm_apc` to `0.0039`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'h_n', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `h_n` to `0.0063`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'h_m', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `h_m` to `0.0062`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'b_n', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `b_n` to `0.5763`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'b_m', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `b_m` to `0.3635`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'vu', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `vu` to `10`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'rps', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `rps` to `0.25`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'km_ratio_mature_apc_activation_naive_t_cell', but</span></span>
+<span><span class="co">#&gt; already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `km_ratio_mature_apc_activation_naive_t_cell` to `0.0063`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'km_ratio_mature_apc_activation_memory_t_cell', but</span></span>
+<span><span class="co">#&gt; already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `km_ratio_mature_apc_activation_memory_t_cell` to `0.0062`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'km_ratio_effector_t_activation_naive_b_cell', but</span></span>
+<span><span class="co">#&gt; already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `km_ratio_effector_t_activation_naive_b_cell` to `0.5763`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'km_ratio_effector_t_activation_memory_b_cell', but</span></span>
+<span><span class="co">#&gt; already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `km_ratio_effector_t_activation_memory_b_cell` to `0.3635`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'v_adalimumab', but already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `v_adalimumab` to `10`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'k_Ba_Ps', but already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_Ba_Ps` to `0.25`</span></span>
 <span><span class="co">#&gt; Warning: trying to fix 'capacity_memory_b_cell', but already fixed</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `capacity_memory_b_cell` to `100`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'khm', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `khm` to `100`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'popmax_memory_cd4_t_cell', but already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `popmax_memory_cd4_t_cell` to `100`</span></span>
 <span><span class="co">#&gt; Warning: trying to fix 'mtx_on_act_t', but already fixed</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mtx_on_act_t` to `1`</span></span>
 <span><span class="va">hi_mtx_off</span> <span class="op">&lt;-</span> <span class="fu">solve_scn</span><span class="op">(</span><span class="st">"ADA-high"</span>, mtx <span class="op">=</span> <span class="cn">TRUE</span>, mtx_on_act_t <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="co"># MTX present but mechanism off</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'ab_t', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `ab_t` to `0.9717`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'k_activation_naive_b_cell', but already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_activation_naive_b_cell` to `0.9717`</span></span>
 <span><span class="co">#&gt; Warning: trying to fix 'abm_t', but already fixed</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `abm_t` to `0.5724`</span></span>
 <span><span class="co">#&gt; Warning: trying to fix 'at_apc', but already fixed</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `at_apc` to `0.0044`</span></span>
 <span><span class="co">#&gt; Warning: trying to fix 'atm_apc', but already fixed</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `atm_apc` to `0.0039`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'h_n', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `h_n` to `0.0063`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'h_m', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `h_m` to `0.0062`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'b_n', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `b_n` to `0.5763`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'b_m', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `b_m` to `0.3635`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'vu', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `vu` to `10`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'rps', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `rps` to `0.25`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'km_ratio_mature_apc_activation_naive_t_cell', but</span></span>
+<span><span class="co">#&gt; already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `km_ratio_mature_apc_activation_naive_t_cell` to `0.0063`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'km_ratio_mature_apc_activation_memory_t_cell', but</span></span>
+<span><span class="co">#&gt; already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `km_ratio_mature_apc_activation_memory_t_cell` to `0.0062`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'km_ratio_effector_t_activation_naive_b_cell', but</span></span>
+<span><span class="co">#&gt; already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `km_ratio_effector_t_activation_naive_b_cell` to `0.5763`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'km_ratio_effector_t_activation_memory_b_cell', but</span></span>
+<span><span class="co">#&gt; already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `km_ratio_effector_t_activation_memory_b_cell` to `0.3635`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'v_adalimumab', but already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `v_adalimumab` to `10`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'k_Ba_Ps', but already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_Ba_Ps` to `0.25`</span></span>
 <span><span class="co">#&gt; Warning: trying to fix 'capacity_memory_b_cell', but already fixed</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `capacity_memory_b_cell` to `100`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'khm', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `khm` to `100`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'popmax_memory_cd4_t_cell', but already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `popmax_memory_cd4_t_cell` to `100`</span></span>
 <span><span class="co">#&gt; Warning: trying to fix 'mtx_on_act_t', but already fixed</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mtx_on_act_t` to `0`</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"ADA-high patient, week 26:\n"</span><span class="op">)</span></span>
@@ -629,30 +654,34 @@ and ADA production.</p>
 <span><span class="va">base</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">set_params</span><span class="op">(</span><span class="va">mod</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">as.list</a></span><span class="op">(</span><span class="va">cohort_params</span><span class="op">[[</span><span class="st">"ADA-high"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>                        <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">60</span>, by <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, cmt <span class="op">=</span> <span class="st">"central"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>                        atol <span class="op">=</span> <span class="fl">1e-9</span>, rtol <span class="op">=</span> <span class="fl">1e-9</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'ab_t', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `ab_t` to `0.9717`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'k_activation_naive_b_cell', but already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_activation_naive_b_cell` to `0.9717`</span></span>
 <span><span class="co">#&gt; Warning: trying to fix 'abm_t', but already fixed</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `abm_t` to `0.5724`</span></span>
 <span><span class="co">#&gt; Warning: trying to fix 'at_apc', but already fixed</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `at_apc` to `0.0044`</span></span>
 <span><span class="co">#&gt; Warning: trying to fix 'atm_apc', but already fixed</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `atm_apc` to `0.0039`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'h_n', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `h_n` to `0.0063`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'h_m', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `h_m` to `0.0062`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'b_n', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `b_n` to `0.5763`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'b_m', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `b_m` to `0.3635`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'vu', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `vu` to `10`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'rps', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `rps` to `0.25`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'km_ratio_mature_apc_activation_naive_t_cell', but</span></span>
+<span><span class="co">#&gt; already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `km_ratio_mature_apc_activation_naive_t_cell` to `0.0063`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'km_ratio_mature_apc_activation_memory_t_cell', but</span></span>
+<span><span class="co">#&gt; already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `km_ratio_mature_apc_activation_memory_t_cell` to `0.0062`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'km_ratio_effector_t_activation_naive_b_cell', but</span></span>
+<span><span class="co">#&gt; already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `km_ratio_effector_t_activation_naive_b_cell` to `0.5763`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'km_ratio_effector_t_activation_memory_b_cell', but</span></span>
+<span><span class="co">#&gt; already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `km_ratio_effector_t_activation_memory_b_cell` to `0.3635`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'v_adalimumab', but already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `v_adalimumab` to `10`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'k_Ba_Ps', but already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_Ba_Ps` to `0.25`</span></span>
 <span><span class="co">#&gt; Warning: trying to fix 'capacity_memory_b_cell', but already fixed</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `capacity_memory_b_cell` to `100`</span></span>
-<span><span class="co">#&gt; Warning: trying to fix 'khm', but already fixed</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `khm` to `100`</span></span>
+<span><span class="co">#&gt; Warning: trying to fix 'popmax_memory_cd4_t_cell', but already fixed</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `popmax_memory_cd4_t_cell` to `100`</span></span>
 <span></span>
 <span><span class="co"># Deterministic solves; floor tiny negative integrator undershoot relative to scale.</span></span>
 <span><span class="va">neg_floor</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">s</span><span class="op">)</span> <span class="op">{</span></span>

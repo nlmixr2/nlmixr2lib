@@ -233,7 +233,7 @@ concentrations.</li>
 </tr>
 <tr class="even">
 <td>
-<code>lbm0</code> (BM0, nM)</td>
+<code>lrbase_vegfa</code> (BM0, nM)</td>
 <td>log(0.0137)</td>
 <td>Papachristos 2020 Table 2, BM0pop = 0.0137 nM (= 616.5 ng/L)</td>
 </tr>
@@ -260,7 +260,7 @@ concentrations.</li>
 <td>Papachristos 2020 Table 2, “VEGF-A rs699947 mutant on KSS”</td>
 </tr>
 <tr class="odd">
-<td><code>cov_vegfa_rs699947_bm0</code></td>
+<td><code>cov_vegfa_rs699947_rbase_vegfa</code></td>
 <td>-0.851</td>
 <td>Papachristos 2020 Table 2, “VEGF-A rs699947 mutant on BM0”</td>
 </tr>
@@ -295,7 +295,7 @@ concentrations.</li>
 </tr>
 <tr class="odd">
 <td>
-<code>etalbm0</code> variance</td>
+<code>etalrbase_vegfa</code> variance</td>
 <td>0.05760</td>
 <td>Papachristos 2020 Table 2, ω_BM0 = 0.24</td>
 </tr>
@@ -382,7 +382,7 @@ affect the binding QSS model presented here.</p>
 <span>                  treatment <span class="op">=</span> <span class="va">regimen_label</span><span class="op">)</span></span>
 <span>  <span class="va">d_obs_cv</span> <span class="op">&lt;-</span> <span class="va">pop</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/expand.html" class="external-link">crossing</a></span><span class="op">(</span>time <span class="op">=</span> <span class="va">obs_times</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>amt <span class="op">=</span> <span class="fl">0</span>, evid <span class="op">=</span> <span class="fl">0L</span>, cmt <span class="op">=</span> <span class="st">"total_target"</span>, dvid <span class="op">=</span> <span class="fl">2L</span>, dur <span class="op">=</span> <span class="cn">NA_real_</span>,</span>
+<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>amt <span class="op">=</span> <span class="fl">0</span>, evid <span class="op">=</span> <span class="fl">0L</span>, cmt <span class="op">=</span> <span class="st">"target_total"</span>, dvid <span class="op">=</span> <span class="fl">2L</span>, dur <span class="op">=</span> <span class="cn">NA_real_</span>,</span>
 <span>                  treatment <span class="op">=</span> <span class="va">regimen_label</span><span class="op">)</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="va">d_dose</span>, <span class="va">d_obs_cc</span>, <span class="va">d_obs_cv</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span>id <span class="op">=</span> <span class="va">ID</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -499,7 +499,7 @@ subject.</p>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>amt <span class="op">=</span> <span class="fl">0</span>, evid <span class="op">=</span> <span class="fl">0L</span>, cmt <span class="op">=</span> <span class="st">"central"</span>, dvid <span class="op">=</span> <span class="fl">1L</span>, dur <span class="op">=</span> <span class="cn">NA_real_</span><span class="op">)</span></span>
 <span>  <span class="va">d_obs_cv</span> <span class="op">&lt;-</span> <span class="va">typ_grid</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/expand.html" class="external-link">crossing</a></span><span class="op">(</span>time <span class="op">=</span> <span class="va">obs_times</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>amt <span class="op">=</span> <span class="fl">0</span>, evid <span class="op">=</span> <span class="fl">0L</span>, cmt <span class="op">=</span> <span class="st">"total_target"</span>, dvid <span class="op">=</span> <span class="fl">2L</span>, dur <span class="op">=</span> <span class="cn">NA_real_</span><span class="op">)</span></span>
+<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>amt <span class="op">=</span> <span class="fl">0</span>, evid <span class="op">=</span> <span class="fl">0L</span>, cmt <span class="op">=</span> <span class="st">"target_total"</span>, dvid <span class="op">=</span> <span class="fl">2L</span>, dur <span class="op">=</span> <span class="cn">NA_real_</span><span class="op">)</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="va">d_dose</span>, <span class="va">d_obs_cc</span>, <span class="va">d_obs_cv</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/desc.html" class="external-link">desc</a></span><span class="op">(</span><span class="va">evid</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -512,7 +512,7 @@ subject.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    geno <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">SNP_VEGFA_RS699947</span> <span class="op">==</span> <span class="fl">1</span>, <span class="st">"rs699947 mutant"</span>, <span class="st">"rs699947 wild-type"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalq', 'etalvc', 'etalvp', 'etalbm0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalq', 'etalvc', 'etalvp', 'etalrbase_vegfa'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_typ</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">CMT</span> <span class="op">==</span> <span class="fl">5</span><span class="op">)</span>,</span>

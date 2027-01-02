@@ -255,13 +255,11 @@ authoritative.</p>
 <span><span class="co">#&gt;   paper_specific_parameters &lt;- c(</span></span>
 <span><span class="co">#&gt;     "autologous_like",</span></span>
 <span><span class="co">#&gt;     "baseline_il7",</span></span>
-<span><span class="co">#&gt;     "deltak_cmem",</span></span>
+<span><span class="co">#&gt;     "kcmem_increment",</span></span>
 <span><span class="co">#&gt;     "elim_emfold",</span></span>
 <span><span class="co">#&gt;     "elim_scmfold",</span></span>
 <span><span class="co">#&gt;     "expansion_cm_from_scm",</span></span>
 <span><span class="co">#&gt;     "expansion_em_from_scm",</span></span>
-<span><span class="co">#&gt;     "gamma_feedback_host_nk",</span></span>
-<span><span class="co">#&gt;     "gamma_feedback_host_t",</span></span>
 <span><span class="co">#&gt;     "host_nk2_expansion_t_start",</span></span>
 <span><span class="co">#&gt;     "host_t2_expansion_duration",</span></span>
 <span><span class="co">#&gt;     "host_t2_expansion_t_start",</span></span>
@@ -272,7 +270,6 @@ authoritative.</p>
 <span><span class="co">#&gt;     "k_elim_blood",</span></span>
 <span><span class="co">#&gt;     "k_host_t_vs_ucart19",</span></span>
 <span><span class="co">#&gt;     "kcmem_low",</span></span>
-<span><span class="co">#&gt;     "kefc",</span></span>
 <span><span class="co">#&gt;     "keff_al_host_nk",</span></span>
 <span><span class="co">#&gt;     "keff_al_host_t",</span></span>
 <span><span class="co">#&gt;     "keff_fc_host_nk",</span></span>
@@ -406,7 +403,7 @@ authoritative.</p>
 <span><span class="co">#&gt;     # ================================================================</span></span>
 <span><span class="co">#&gt;     # Lymphodepletion effects (Supplementary Table S1).</span></span>
 <span><span class="co">#&gt;     # ================================================================</span></span>
-<span><span class="co">#&gt;     kefc &lt;- fixed(0.5)</span></span>
+<span><span class="co">#&gt;     kel_fludarabine_cyclophosphamide &lt;- fixed(0.5)</span></span>
 <span><span class="co">#&gt;     label("First-order elimination rate of the FC K-PD compartment (1/day)") # Table S1 (fixed)</span></span>
 <span><span class="co">#&gt;     keff_fc_host_nk &lt;- fixed(2)</span></span>
 <span><span class="co">#&gt;     label("Second-order FC elimination factor on host NK, tissue (1/day)") # Table S1 (fixed)</span></span>
@@ -422,7 +419,7 @@ authoritative.</p>
 <span><span class="co">#&gt;     # ================================================================</span></span>
 <span><span class="co">#&gt;     ktr_host_t &lt;- 4.538</span></span>
 <span><span class="co">#&gt;     label("Host T HemTox transfer/elimination rate (1/day)") # Table S1 (estimated)</span></span>
-<span><span class="co">#&gt;     gamma_feedback_host_t &lt;- 0.08</span></span>
+<span><span class="co">#&gt;     pow_feedback_host_t &lt;- 0.08</span></span>
 <span><span class="co">#&gt;     label("Host T recovery feedback intensity (unitless)") # Table S1 (estimated)</span></span>
 <span><span class="co">#&gt;     ref_host_t_last &lt;- 0.111</span></span>
 <span><span class="co">#&gt;     label("Host T final reference value after recovery (1e9 cells/L)") # Table S1 (estimated)</span></span>
@@ -442,7 +439,7 @@ authoritative.</p>
 <span><span class="co">#&gt;     # ================================================================</span></span>
 <span><span class="co">#&gt;     ktr_host_nk &lt;- 1.361</span></span>
 <span><span class="co">#&gt;     label("Host NK HemTox transfer/elimination rate (1/day)") # Table S1 (estimated)</span></span>
-<span><span class="co">#&gt;     gamma_feedback_host_nk &lt;- 0.0592</span></span>
+<span><span class="co">#&gt;     pow_feedback_host_nk &lt;- 0.0592</span></span>
 <span><span class="co">#&gt;     label("Host NK recovery feedback intensity (unitless)") # Table S1 (estimated)</span></span>
 <span><span class="co">#&gt;     ref_nk_variation &lt;- fixed(1)</span></span>
 <span><span class="co">#&gt;     label("Host NK reference-value multiplying factor to final value (unitless)") # Table S1 (fixed)</span></span>
@@ -494,7 +491,7 @@ authoritative.</p>
 <span><span class="co">#&gt;     label("Complement of first-order SCM-to-CM transformation (1/day)") # Table S1 (fixed)</span></span>
 <span><span class="co">#&gt;     kcmem_low &lt;- fixed(0.002)</span></span>
 <span><span class="co">#&gt;     label("Basal TCM-to-TEM transformation rate (1/day)") # Table S1 (fixed)</span></span>
-<span><span class="co">#&gt;     deltak_cmem &lt;- fixed(0.2)</span></span>
+<span><span class="co">#&gt;     kcmem_increment &lt;- fixed(0.2)</span></span>
 <span><span class="co">#&gt;     label("Added TCM-to-TEM rate during expansion and contraction (1/day)") # Table S1 (fixed)</span></span>
 <span><span class="co">#&gt;     tend_cmemhigh &lt;- fixed(15)</span></span>
 <span><span class="co">#&gt;     label("Time after expansion end when high TCM-to-TEM transformation stops (day)") # Table S1 (fixed)</span></span>
@@ -573,7 +570,7 @@ authoritative.</p>
 <span><span class="co">#&gt;     deltaRefHostT &lt;- ref_host_t0 - ref_host_t_last</span></span>
 <span><span class="co">#&gt;     refHostT &lt;- ref_host_t0 -</span></span>
 <span><span class="co">#&gt;       deltaRefHostT * t^hill_ref_host_t / (tendexpand^hill_ref_host_t + t^hill_ref_host_t)</span></span>
-<span><span class="co">#&gt;     feedbackHostT &lt;- (refHostT / HostT1Blood)^gamma_feedback_host_t</span></span>
+<span><span class="co">#&gt;     feedbackHostT &lt;- (refHostT / HostT1Blood)^pow_feedback_host_t</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # ---- Host T transient-expansion time switch ----</span></span>
 <span><span class="co">#&gt;     if (t &lt; host_t2_expansion_t_start) {</span></span>
@@ -591,7 +588,7 @@ authoritative.</p>
 <span><span class="co">#&gt;     # ---- Host NK reference value and recovery feedback ----</span></span>
 <span><span class="co">#&gt;     deltaRefHostNK &lt;- ref_host_nk0 * ref_nk_variation - ref_host_nk0</span></span>
 <span><span class="co">#&gt;     refHostNK &lt;- ref_host_nk0 + deltaRefHostNK * t / (tendexpand + t)</span></span>
-<span><span class="co">#&gt;     feedbackHostNK &lt;- (refHostNK / HostNK1Blood)^gamma_feedback_host_nk</span></span>
+<span><span class="co">#&gt;     feedbackHostNK &lt;- (refHostNK / HostNK1Blood)^pow_feedback_host_nk</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # ---- Host NK transient-expansion time switch ----</span></span>
 <span><span class="co">#&gt;     if (t &lt; host_nk2_expansion_t_start) {</span></span>
@@ -641,7 +638,7 @@ authoritative.</p>
 <span><span class="co">#&gt;     if (t &lt; 14 + texpanstart) {</span></span>
 <span><span class="co">#&gt;       kCMEM &lt;- kcmem_low</span></span>
 <span><span class="co">#&gt;     } else if (t &lt; 14 + texpanstart + durationexpansion + tend_cmemhigh) {</span></span>
-<span><span class="co">#&gt;       kCMEM &lt;- kcmem_low + deltak_cmem</span></span>
+<span><span class="co">#&gt;       kCMEM &lt;- kcmem_low + kcmem_increment</span></span>
 <span><span class="co">#&gt;     } else {</span></span>
 <span><span class="co">#&gt;       kCMEM &lt;- kcmem_low</span></span>
 <span><span class="co">#&gt;     }</span></span>
@@ -679,7 +676,7 @@ authoritative.</p>
 <span><span class="co">#&gt;     # ---- Lymphodepletion PK ----</span></span>
 <span><span class="co">#&gt;     d/dt(AlCentral) &lt;- -AlCentral * (K12 + KE) + AlPeriph * K21</span></span>
 <span><span class="co">#&gt;     d/dt(AlPeriph) &lt;- -AlPeriph * K21 + AlCentral * K12</span></span>
-<span><span class="co">#&gt;     d/dt(FC) &lt;- -FC * kefc</span></span>
+<span><span class="co">#&gt;     d/dt(FC) &lt;- -FC * kel_fludarabine_cyclophosphamide</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # ---- Host T lymphocytes ----</span></span>
 <span><span class="co">#&gt;     d/dt(HostT1TISSUE) &lt;-</span></span>
@@ -742,11 +739,11 @@ authoritative.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # ---- Observations (deposited code OUTPUT block) ----</span></span>
 <span><span class="co">#&gt;     UCART19Blood_obs &lt;- (CM_BLOOD + EM_BLOOD + SCM_BLOOD) / 5e9 # 1e9 cells/L, 5 L of blood</span></span>
-<span><span class="co">#&gt;     LymphTotal_obs &lt;- HostT_obs + HostNK_obs + UCART19Blood_obs</span></span>
+<span><span class="co">#&gt;     Lymph_obs_total &lt;- HostT_obs + HostNK_obs + UCART19Blood_obs</span></span>
 <span><span class="co">#&gt;     IL7_obs &lt;- IL7</span></span>
 <span><span class="co">#&gt;   })</span></span>
 <span><span class="co">#&gt; }</span></span>
-<span><span class="co">#&gt; &lt;environment: 0x561b3ffa0238&gt;</span></span></code></pre></div>
+<span><span class="co">#&gt; &lt;environment: 0x55de9e3edb88&gt;</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="population">Population<a class="anchor" aria-label="anchor" href="#population"></a>
@@ -894,7 +891,7 @@ expansion safeguard.</p>
 <span>    `Host T (G/L)` <span class="op">=</span> <span class="va">HostT_obs</span>,</span>
 <span>    `Host NK (G/L)` <span class="op">=</span> <span class="va">HostNK_obs</span>,</span>
 <span>    `IL-7 (ng/L)` <span class="op">=</span> <span class="va">IL7_obs</span>,</span>
-<span>    `Total lymphocytes (G/L)` <span class="op">=</span> <span class="va">LymphTotal_obs</span>,</span>
+<span>    `Total lymphocytes (G/L)` <span class="op">=</span> <span class="va">Lymph_obs_total</span>,</span>
 <span>    `UCART19 (G/L)` <span class="op">=</span> <span class="va">UCART19Blood_obs</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="op">-</span><span class="va">time</span>, names_to <span class="op">=</span> <span class="st">"output"</span>, values_to <span class="op">=</span> <span class="st">"value"</span><span class="op">)</span></span></code></pre></div>

@@ -355,7 +355,7 @@ output.</p>
 <td>Figure 3c (digitised); P &lt; 0.00001</td>
 </tr>
 <tr class="odd">
-<td><code>cfu0</code></td>
+<td><code>inoculum</code></td>
 <td>fixed(5e4)</td>
 <td>Methods (Growth curves): inoculum ~5 x 10^4 CFU/mL</td>
 </tr>
@@ -816,9 +816,9 @@ residual SD is fixed at zero for typical-value simulation.</li>
 <li>
 <strong>OD taken proportional to CFU.</strong> The paper assumes a
 linear OD-to-CFU relation below OD 0.1 (the fitted exponential-growth
-window); the packaged <code>cfu</code> state and <code>cfu0</code> (5 x
-10^4 CFU/mL inoculum) inherit that assumption, and the net growth rate
-<code>alpha</code> is the quantity actually validated against the
+window); the packaged <code>cfu</code> state and <code>inoculum</code>
+(5 x 10^4 CFU/mL inoculum) inherit that assumption, and the net growth
+rate <code>alpha</code> is the quantity actually validated against the
 figures.</li>
 </ul>
 </div>

@@ -385,8 +385,9 @@ residual)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>b0</code>, <code>b1</code>, <code>b2</code>,
-<code>b3</code>
+<code>lhaz_base</code>, <code>cov_tclock_hazard</code>,
+<code>cov_tclock_squared_hazard</code>,
+<code>cov_tclock_cubed_hazard</code>
 </td>
 <td>-1.67, 0.15, 0.048, -0.0065</td>
 <td>Table III, rows <code>b0 log</code>-<code>b3 log</code>
@@ -411,7 +412,7 @@ residual)</td>
 </td>
 </tr>
 <tr class="odd">
-<td><code>etab0</code></td>
+<td><code>etalhaz_base</code></td>
 <td>variance 0.77</td>
 <td>Table III, <code>sigma_eta^2 log</code>
 </td>
@@ -529,11 +530,11 @@ contrast.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>tad <span class="op">=</span> <span class="va">time</span> <span class="op">-</span> <span class="va">t_last_dose</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalvc', 'etab0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalvc', 'etalhaz_base'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalvc', 'etab0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalvc', 'etalhaz_base'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalvc', 'etab0'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalvc', 'etalhaz_base'</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="replicate-published-figures">Replicate published figures<a class="anchor" aria-label="anchor" href="#replicate-published-figures"></a>

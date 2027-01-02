@@ -186,25 +186,25 @@ The table below collects them.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>lcl_l</code></td>
+<td><code>lcl_l_enantiomer</code></td>
 <td>log(0.2523) L/h</td>
 <td>CL_L = 14.5 mL/min/kg</td>
 <td>Table 2</td>
 </tr>
 <tr class="even">
-<td><code>lcl_d</code></td>
+<td><code>lcl_d_enantiomer</code></td>
 <td>log(0.2192) L/h</td>
 <td>CL_D = 12.6 mL/min/kg</td>
 <td>Table 2</td>
 </tr>
 <tr class="odd">
-<td><code>lvc_l</code></td>
+<td><code>lvc_l_enantiomer</code></td>
 <td>log(0.1172) L</td>
 <td>Vc_L = 0.404 L/kg</td>
 <td>Table 2</td>
 </tr>
 <tr class="even">
-<td><code>lvc_d</code></td>
+<td><code>lvc_d_enantiomer</code></td>
 <td>log(0.1163) L</td>
 <td>Vc_D = 0.401 L/kg</td>
 <td>Table 2</td>
@@ -282,13 +282,13 @@ The table below collects them.</p>
 <td>Table 3 + Results</td>
 </tr>
 <tr class="odd">
-<td><code>etalcl_l</code></td>
+<td><code>etalcl_l_enantiomer</code></td>
 <td>0.02196</td>
 <td>IIV CL_L = 14.9% CV</td>
 <td>Table 2</td>
 </tr>
 <tr class="even">
-<td><code>etalcl_d</code></td>
+<td><code>etalcl_d_enantiomer</code></td>
 <td>0.03259</td>
 <td>IIV CL_D = 18.2% CV</td>
 <td>Table 2</td>
@@ -416,10 +416,10 @@ dose level reported in the paper:</p>
 <span>      <span class="fu">mutate</span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
 <span>  <span class="op">}</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl_l', 'etalcl_d', 'etalmtt', 'etalfdepot'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl_l', 'etalcl_d', 'etalmtt', 'etalfdepot'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl_l', 'etalcl_d', 'etalmtt', 'etalfdepot'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl_l', 'etalcl_d', 'etalmtt', 'etalfdepot'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl_l_enantiomer', 'etalcl_d_enantiomer', 'etalmtt', 'etalfdepot'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl_l_enantiomer', 'etalcl_d_enantiomer', 'etalmtt', 'etalfdepot'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl_l_enantiomer', 'etalcl_d_enantiomer', 'etalmtt', 'etalfdepot'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl_l_enantiomer', 'etalcl_d_enantiomer', 'etalmtt', 'etalfdepot'</span></span>
 <span></span>
 <span><span class="va">sim_iv</span> <span class="op">&lt;-</span> <span class="fu">purrr</span><span class="fu">::</span><span class="fu"><a href="https://purrr.tidyverse.org/reference/map_dfr.html" class="external-link">map2_dfr</a></span><span class="op">(</span><span class="va">iv_doses</span><span class="op">$</span><span class="va">dose_mgkg</span>, <span class="va">iv_doses</span><span class="op">$</span><span class="va">DOSE_HIGH_EFL</span>,</span>
 <span>  <span class="kw">function</span><span class="op">(</span><span class="va">d</span>, <span class="va">hi</span><span class="op">)</span> <span class="op">{</span></span>
@@ -430,8 +430,8 @@ dose level reported in the paper:</p>
 <span>      <span class="fu">mutate</span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
 <span>  <span class="op">}</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl_l', 'etalcl_d', 'etalmtt', 'etalfdepot'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl_l', 'etalcl_d', 'etalmtt', 'etalfdepot'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl_l_enantiomer', 'etalcl_d_enantiomer', 'etalmtt', 'etalfdepot'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl_l_enantiomer', 'etalcl_d_enantiomer', 'etalmtt', 'etalfdepot'</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="replicate-published-figures">Replicate published figures<a class="anchor" aria-label="anchor" href="#replicate-published-figures"></a>

@@ -220,10 +220,11 @@ variability (IIV) or residual error:</p>
 7 equal small intestinal compartments
 (<code>k_small_intestine_transit = 2.069 1/h</code>, Yu &amp; Amidon
 1999) followed by 3 colonic compartments
-(<code>k_ct = 3 / 35 h = 0.086 1/h</code>) fitted to healthy human
-radiopaque marker excretion data (Metcalf et al. 1987, mean colonic
-transit time 35 h). Colonic luminal fluid volumes are 50, 30, and 20 mL
-for the ascending, transverse, and descending colon, respectively.</li>
+(<code>k_colon_transit = 3 / 35 h = 0.086 1/h</code>) fitted to healthy
+human radiopaque marker excretion data (Metcalf et al. 1987, mean
+colonic transit time 35 h). Colonic luminal fluid volumes are 50, 30,
+and 20 mL for the ascending, transverse, and descending colon,
+respectively.</li>
 <li>
 <strong>Native microbiome validation (TMAU model)</strong>:
 Simulated without probiotic (<code>p0 = 0</code>) against three human
@@ -286,7 +287,7 @@ and
 <td>Table 1, <code>Kt</code> (ref 33, Yu &amp; Amidon 1999)</td>
 </tr>
 <tr class="odd">
-<td><code>k_ct</code></td>
+<td><code>k_colon_transit</code></td>
 <td><code>0.086</code></td>
 <td><code>1/h</code></td>
 <td>Table 1 &amp; Methods, <code>Kct = 3 / 35 h</code> (ref 64, Metcalf
@@ -423,7 +424,8 @@ L)</td>
 <tr class="odd">
 <td>
 <code>k_gastric_emptying</code>,
-<code>k_small_intestine_transit</code>, <code>k_ct</code>
+<code>k_small_intestine_transit</code>,
+<code>k_colon_transit</code>
 </td>
 <td>
 <code>0.984</code>, <code>2.069</code>, <code>0.086</code>
@@ -465,8 +467,8 @@ al. 2021)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>ju_ap_max</code>, <code>km_ap</code>, <code>fu_ap</code>,
-<code>fe_ap</code>
+<code>j_uptake_ap_max</code>, <code>km_ap</code>,
+<code>k_uptake_ap</code>, <code>fe_ap</code>
 </td>
 <td>
 <code>16.1</code>, <code>2.7</code>, <code>0.2</code>,
@@ -481,8 +483,8 @@ al. 2021)</td>
 </tr>
 <tr class="even">
 <td>
-<code>ju_bl_max</code>, <code>km_bl</code>, <code>fu_bl</code>,
-<code>fe_bl</code>
+<code>j_uptake_bl_max</code>, <code>km_bl</code>,
+<code>k_uptake_bl</code>, <code>fe_bl</code>
 </td>
 <td>
 <code>1.07</code>, <code>0.18</code>, <code>0.2</code>,
@@ -1359,16 +1361,16 @@ Karamched (2026) lists <code>beta = [dynamic]</code> computed as
 <code>J_BL / J_AP</code> per Hu and Borchardt (1992) as adapted by Mays
 and Nair (2021), without tabulating the ten transport constants or
 fasting blood Phe concentration. All ten carrier-mediated transport
-constants (<code>ju_ap_max</code>, <code>km_ap</code>,
-<code>fu_ap</code>, <code>fe_ap</code>, <code>ju_bl_max</code>,
-<code>km_bl</code>, <code>fu_bl</code>, <code>fe_bl</code>,
-<code>ci_max</code>, <code>km_ci</code>) are taken verbatim from Mays
-and Nair (2021, Table 1 and published <code>ALT-CAT/aCAT.m</code> code),
-and the healthy fasting blood Phe concentration
-(<code>c_phe_blood = 0.06 mM</code>) and standardized meal Phe load
-(<code>1.017 g = 6156.5 umol</code>) are taken from Charbonneau et
-al. (2021). When luminal Phe approaches zero, <code>beta</code> is
-clamped to <code>0</code>
+constants (<code>j_uptake_ap_max</code>, <code>km_ap</code>,
+<code>k_uptake_ap</code>, <code>fe_ap</code>,
+<code>j_uptake_bl_max</code>, <code>km_bl</code>,
+<code>k_uptake_bl</code>, <code>fe_bl</code>, <code>ci_max</code>,
+<code>km_ci</code>) are taken verbatim from Mays and Nair (2021, Table 1
+and published <code>ALT-CAT/aCAT.m</code> code), and the healthy fasting
+blood Phe concentration (<code>c_phe_blood = 0.06 mM</code>) and
+standardized meal Phe load (<code>1.017 g = 6156.5 umol</code>) are
+taken from Charbonneau et al. (2021). When luminal Phe approaches zero,
+<code>beta</code> is clamped to <code>0</code>
 (<code>ifelse(jap &gt; 1e-12, max(jbl / jap, 0), 0)</code>) to avoid
 <code>0/0</code> singularities in the absence of an explicit plasma Phe
 state.</li>

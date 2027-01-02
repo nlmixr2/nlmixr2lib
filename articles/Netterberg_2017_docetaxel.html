@@ -269,69 +269,69 @@ significant figures.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>lba</code></td>
+<td><code>lrbase_anc</code></td>
 <td>log(5.21965)</td>
 <td>
 <code>.mod</code> $THETA(1) “BA”; <code>.lst</code> TH 1 = 5.22</td>
 </tr>
 <tr class="even">
-<td><code>lmt</code></td>
+<td><code>lmtt</code></td>
 <td>log(84.1791)</td>
 <td>
 <code>.mod</code> $THETA(2) “MT”; <code>.lst</code> TH 2 = 84.2</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lsl</code> (post-MW conversion)</td>
+<code>lslope</code> (post-MW conversion)</td>
 <td>log(15.5711/808*1000) = log(19.27)</td>
 <td>
 <code>.mod</code> $THETA(3) “SL” = 15.5711 L/umol; <code>.mod</code>
 $PK <code>SL = THETA(3)/808*1000</code>; docetaxel MW 808 g/mol</td>
 </tr>
 <tr class="even">
-<td><code>lpo</code></td>
+<td><code>lpow_feedback</code></td>
 <td>log(0.144543)</td>
 <td>
 <code>.mod</code> $THETA(4) “PO”; <code>.lst</code> TH 4 =
 0.145</td>
 </tr>
 <tr class="odd">
-<td><code>cov_aag_sl</code></td>
+<td><code>cov_aag_slope</code></td>
 <td>-0.350693</td>
 <td>
 <code>.mod</code> $THETA(6) “SLAAG”; <code>.lst</code> TH 6 =
 -0.351</td>
 </tr>
 <tr class="even">
-<td><code>cov_pc_ba</code></td>
+<td><code>cov_pc_rbase_anc</code></td>
 <td>-0.146837</td>
 <td>
 <code>.mod</code> $THETA(7) “BAPC”; <code>.lst</code> TH 7 =
 -0.147</td>
 </tr>
 <tr class="odd">
-<td><code>cov_ecogge1_ba</code></td>
+<td><code>cov_ecogge1_rbase_anc</code></td>
 <td>0.130406</td>
 <td>
 <code>.mod</code> $THETA(8) “BAPERF”; <code>.lst</code> TH 8 =
 0.130</td>
 </tr>
 <tr class="even">
-<td><code>cov_aag_low_ba</code></td>
+<td><code>cov_aag_low_rbase_anc</code></td>
 <td>0.174677</td>
 <td>
 <code>.mod</code> $THETA(9) “BAAAG LE medAAG”; <code>.lst</code> TH
 9 = 0.175</td>
 </tr>
 <tr class="odd">
-<td><code>cov_aag_high_ba</code></td>
+<td><code>cov_aag_high_rbase_anc</code></td>
 <td>0.494618</td>
 <td>
 <code>.mod</code> $THETA(10) “BAAAG GT medAAG”; <code>.lst</code>
 TH10 = 0.495</td>
 </tr>
 <tr class="even">
-<td><code>cov_sexf_ba</code></td>
+<td><code>cov_sexf_rbase_anc</code></td>
 <td>-0.121451</td>
 <td>
 <code>.mod</code> $THETA(11) “BASEX”; <code>.lst</code> TH11 =
@@ -344,7 +344,7 @@ TH10 = 0.495</td>
 <code>.mod</code> <span class="math inline">$THETA(5) "res err";
 `.lst` TH 5 = 0.424; with `$</span>SIGMA 1 FIX<code>and $ERROR</code>Y =
 LOG(F) +
-W<em>EPS(1)<code>, this is the SD on log-scale (lnorm) | |</code>etalba<code>| 0.0639703 |</code>.mod<code>$OMEGA(1,1);</code>.lst<code>ETA1 = 6.40e-2 | |</code>etalmt<code>| 0.0191785 |</code>.mod<code>$OMEGA(2,2);</code>.lst<code>ETA2 = 1.92e-2 | |</code>etalsl<code>| 0.128412 |</code>.mod<code>$OMEGA(3,3);</code>.lst<code>ETA3 = 1.28e-1 | | Friberg ODE chain (5 cmts: circ + precursor1..4) | n/a |</code>.mod<code>$DES DADT(1)..DADT(5) | | Initial conditions A(i)(0) = BA, i=1..5 | n/a |</code>.mod<code>$PK F1=BA..F5=BA combined with TIME=0 AMT=1 records on CMT=1..5 in the bundle CSV | | Linear drug effect</code>(1
+W<em>EPS(1)<code>, this is the SD on log-scale (lnorm) | |</code>etalrbase_anc<code>| 0.0639703 |</code>.mod<code>$OMEGA(1,1);</code>.lst<code>ETA1 = 6.40e-2 | |</code>etalmtt<code>| 0.0191785 |</code>.mod<code>$OMEGA(2,2);</code>.lst<code>ETA2 = 1.92e-2 | |</code>etalslope<code>| 0.128412 |</code>.mod<code>$OMEGA(3,3);</code>.lst<code>ETA3 = 1.28e-1 | | Friberg ODE chain (5 cmts: circ + precursor1..4) | n/a |</code>.mod<code>$DES DADT(1)..DADT(5) | | Initial conditions A(i)(0) = BA, i=1..5 | n/a |</code>.mod<code>$PK F1=BA..F5=BA combined with TIME=0 AMT=1 records on CMT=1..5 in the bundle CSV | | Linear drug effect</code>(1
 - SL </em> CP_MGL)<code>| n/a |</code>.mod<code>$DES</code>DRUG =
 SL<em>CP<code>and</code>DADT(2) =
 K</em>A(2)<em>(1-DRUG)</em>(BA/A(1))**PO -
@@ -688,8 +688,8 @@ performed.</p></li>
 to zero.</strong> Per <code>Model_Accommodations.txt</code>: “the OMEGA
 related to the gamma parameter was set to 0 here (estimated to 0.0216452
 in the original publication)”. The model file therefore omits any IIV
-term on <code>lpo</code>, matching the bundle. This makes the feedback
-exponent strictly population-level in the nlmixr2
+term on <code>lpow_feedback</code>, matching the bundle. This makes the
+feedback exponent strictly population-level in the nlmixr2
 implementation.</p></li>
 <li><p><strong>Bundle deviation: docetaxel-only.</strong> Per
 <code>Model_Accommodations.txt</code>: “Only docetaxel is used”. The

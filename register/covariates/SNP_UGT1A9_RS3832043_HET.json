@@ -1,1 +1,0 @@
-{"names":["SNP_UGT1A9_RS3832043_HET"],"notes":"Paired with `SNP_UGT1A9_RS3832043_HOM`; at most one of the two is 1.","aliases":["`RS43` -- three-level column in `Marshall_2021_ertugliflozin_ugt1a9_auc.R` coded 0 = 9/9, 1 = 10/10, 2 = 9/10; `SNP_UGT1A9_RS3832043_HET = (RS43 == 2)`."],"models":[{"n":"Marshall_2021_ertugliflozin_ugt1a9_auc","v":"Marshall_2021_ertugliflozin"}]}

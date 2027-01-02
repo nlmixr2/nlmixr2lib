@@ -295,7 +295,7 @@ TVVM</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lkdiss</code> (kN)</td>
+<code>lk_central_np_central</code> (kN)</td>
 <td>4.62 /h, fixed</td>
 <td>Methods, “Population pharmacokinetic analysis”; control stream
 <code>$PK KN = 4.62</code>
@@ -856,7 +856,7 @@ to 1.</li>
 <span>               <span class="st">"AUCtau(hydroxy-itraconazole)"</span><span class="op">)</span>,</span>
 <span>  `Closed form`  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Dose / CL_P"</span>, <span class="st">"Dose / (kN * V_P1)"</span>, <span class="st">"Dose / CL_M"</span><span class="op">)</span>,</span>
 <span>  Predicted <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">dose_mmol</span> <span class="op">/</span> <span class="va">p</span><span class="op">$</span><span class="va">cl</span>,</span>
-<span>                <span class="va">dose_mmol</span> <span class="op">/</span> <span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">kdiss</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">vc</span><span class="op">)</span>,</span>
+<span>                <span class="va">dose_mmol</span> <span class="op">/</span> <span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">k_central_np_central</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">vc</span><span class="op">)</span>,</span>
 <span>                <span class="va">dose_mmol</span> <span class="op">/</span> <span class="va">p</span><span class="op">$</span><span class="va">cl_ohi</span><span class="op">)</span>,</span>
 <span>  `PKNCA AUCtau` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">auc_ss</span><span class="op">(</span><span class="st">"Cc_free"</span><span class="op">)</span>, <span class="fu">auc_ss</span><span class="op">(</span><span class="st">"Cc_np"</span><span class="op">)</span>, <span class="fu">auc_ss</span><span class="op">(</span><span class="st">"Cc_ohi"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>

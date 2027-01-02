@@ -587,7 +587,7 @@ steeper if the coefficient were per ng/mL.</p>
 <span>  <span class="fu">arrange</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="fu">desc</span><span class="op">(</span><span class="va">evid</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">sim_typ</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">mod_typ</span>, <span class="va">ev_typ</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>dose <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">id</span> <span class="op">==</span> <span class="fl">1</span>, <span class="st">"150 mg"</span>, <span class="st">"200 mg"</span><span class="op">)</span>, time_h <span class="op">=</span> <span class="va">time</span> <span class="op">*</span> <span class="fl">168</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltmax_abs', 'etald1', 'etalmtt', 'etalvc', 'etalclint', 'etalogitfa', 'etalogitfdepot', 'etalkt_abs', 'etalq', 'etalvp', 'etaltlag', 'etalkgutex_m2', 'etalkgutex_m20', 'etalclint_form_m2', 'etalclint_form_m20', 'etalrbase', 'etalkgl', 'etalktr', 'etalkkill', 'etalkkill_slope', 'etalthalf_res', 'etalthalf_res_abemaciclib', 'etaltdelay_res'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltmax_abs', 'etald1', 'etalmtt', 'etalvc', 'etalclint', 'etalogitfa', 'etalogitfdepot', 'etalkt_abs', 'etalq', 'etalvp', 'etaltlag', 'etalkgutex_m2', 'etalkgutex_m20', 'etalclint_form_m2', 'etalclint_form_m20', 'etalrbase', 'etaltumor_lin_growth', 'etalktr', 'etalkkill', 'etalkkill_slope', 'etalthalf_res', 'etalthalf_res_abemaciclib', 'etaltdelay_res'</span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">sim_typ</span>, <span class="va">time_h</span> <span class="op">&lt;=</span> <span class="fl">96</span><span class="op">)</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time_h</span>, <span class="va">Cc</span>, colour <span class="op">=</span> <span class="va">dose</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Time after a single dose (h)"</span>, y <span class="op">=</span> <span class="st">"Abemaciclib (ng/mL)"</span>, colour <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
@@ -712,11 +712,10 @@ using the C3 capsule (the MONARCH 2 formulation).</p>
 <p>PFS event times are drawn from each subject’s simulated survival
 curve (event at the first weekly grid time where <code>surv</code> falls
 below a uniform draw), with administrative censoring at 130 weeks. Now
-and then the solver cannot integrate a subject (about 1 in 2,000): a
-dosed subject whose zero-order input lasts millions of hours, or one
-that fails where the model switches the hazard off at a cumulative
-hazard of 50 (see the numerical guard below), which most subjects that
-reach it pass without trouble. Such subjects are counted, bounded and
+and then the solver cannot integrate a subject (about 1 in 3,000): a
+dosed subject whose zero-order input lasts millions of hours, a PK cause
+unrelated to the hazard (see the numerical guard below for how the
+hazard itself is kept finite). Such subjects are counted, bounded and
 left out of the tumor-size and PFS summaries.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">horizon</span> <span class="op">&lt;-</span> <span class="fl">130</span></span>
@@ -756,14 +755,12 @@ left out of the tumor-size and PFS summaries.</p>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSetSeed.html" class="external-link">rxSetSeed</a></span><span class="op">(</span><span class="va">seed</span><span class="op">)</span></span>
 <span>  <span class="co"># 130 weeks of twice-daily dosing: some subjects need more than the default</span></span>
 <span>  <span class="co"># step budget. Even with 1e6 steps rxode2 now and then cannot solve a</span></span>
-<span>  <span class="co"># subject: 3 of 6,000 over ten seeds of all four arms (0 or 1 per arm), 1 for</span></span>
-<span>  <span class="co"># the seeds used here. They have two causes. Two are dosed subjects whose</span></span>
-<span>  <span class="co"># Box-Cox duration effect gives a zero-order input lasting 5e6 h or more, as</span></span>
-<span>  <span class="co"># in Chigutsa 2020. The third, a placebo subject, fails where the model</span></span>
-<span>  <span class="co"># switches the hazard off once the cumulative hazard passes 50; without that</span></span>
-<span>  <span class="co"># switch liblsoda solves it. Such failures are expected, so the render check</span></span>
-<span>  <span class="co"># for unsolved subjects is told to accept them; they are counted, bounded</span></span>
-<span>  <span class="co"># and dropped below.</span></span>
+<span>  <span class="co"># subject: 2 of 6,000 over ten seeds of all four arms (both 150 mg, from</span></span>
+<span>  <span class="co"># different seeds), none for the seeds used here. Both are dosed subjects</span></span>
+<span>  <span class="co"># whose Box-Cox duration effect gives a zero-order input lasting 5e6 h or</span></span>
+<span>  <span class="co"># more, as in Chigutsa 2020: a PK cause, not the hazard guard. Such failures</span></span>
+<span>  <span class="co"># are expected, so the render check for unsolved subjects is told to accept</span></span>
+<span>  <span class="co"># them; they are counted, bounded and dropped below.</span></span>
 <span>  <span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">withr</span><span class="fu">::</span><span class="fu"><a href="https://withr.r-lib.org/reference/with_options.html" class="external-link">with_options</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>nlmixr2lib.expectFailedSubjects <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>    <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">ev</span>, maxsteps <span class="op">=</span> <span class="fl">1e6</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
@@ -783,14 +780,12 @@ left out of the tumor-size and PFS summaries.</p>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/funprog.html" class="external-link">Map</a></span><span class="op">(</span><span class="va">simulate_arm</span>, <span class="va">arms</span><span class="op">$</span><span class="va">arm</span>, <span class="va">arms</span><span class="op">$</span><span class="va">dose</span>, <span class="va">arms</span><span class="op">$</span><span class="va">n</span>, seed <span class="op">=</span> <span class="fl">100</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">arms</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [IDID=-1, excess work done on this call (perhaps wrong jt).]: 1 warning(s) for subject(s): 31</span></span>
-<span><span class="co">#&gt; Warning: some ID(s) could not solve the ODEs correctly; These values are</span></span>
-<span><span class="co">#&gt; replaced with 'NA'</span></span>
 <span><span class="va">failed_subjects</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">res</span>, <span class="va">`[[`</span>, <span class="st">"failed"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">failed_subjects</span></span>
-<span><span class="co">#&gt;       arm id</span></span>
-<span><span class="co">#&gt; 1 Placebo 31</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">failed_subjects</span><span class="op">)</span> <span class="op">&lt;=</span> <span class="fl">2L</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] arm id </span></span>
+<span><span class="co">#&gt; &lt;0 rows&gt; (or 0-length row.names)</span></span>
+<span><span class="co"># Measured 0 for these seeds; the margin of 1 is for a zero-order PK outlier.</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">failed_subjects</span><span class="op">)</span> <span class="op">&lt;=</span> <span class="fl">1L</span><span class="op">)</span></span>
 <span><span class="va">pfs</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">res</span>, <span class="va">`[[`</span>, <span class="st">"pfs"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="fu">bind_rows</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">res</span>, <span class="va">`[[`</span>, <span class="st">"sim"</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">tumor_size</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
@@ -884,8 +879,8 @@ text.</caption>
 <td align="left">Placebo</td>
 <td align="right">0</td>
 <td align="right">7.6</td>
-<td align="right">171</td>
-<td align="right">199</td>
+<td align="right">172</td>
+<td align="right">200</td>
 <td align="left">observed 9.7 (Figure 5); simulated curve starts near 8
 at 0 mg</td>
 </tr>
@@ -977,11 +972,25 @@ from the hazard and the hazard drug effect does not wane, as in the
 control stream. Tumor size is still simulated for these subjects but has
 no meaning and is not observed.</li>
 <li>
-<strong>Numerical guard.</strong> The growth-rate variance is very
-large (11400 %CV), so a few simulated patients grow tens of mm per week
-and their hazard overflows. The file stops integrating the cumulative
-hazard once it exceeds 50 (survival below 2e-22), which leaves every
-reported survival value unchanged.</li>
+<strong>Numerical guard on the hazard.</strong> The published hazard
+is <code>h = hbase * exp(log_hr)</code>, with
+<code>log_hr = THAZ * CFB - SLOPE * CONC * exp(-DECAY * t)</code> and no
+cap. The growth-rate variance is very large (11400 %CV), so a few
+simulated patients grow tens of mm per week and that hazard overflows.
+For solver stability the file applies two smooth saturations: the hazard
+ratio saturates at <code>exp(25)</code>
+(<code>hazard = hbase * exp(log_hr) / (1 + exp(log_hr - 25))</code>),
+and the hazard integrated into the cumulative hazard is multiplied by
+<code>expit(70 - cumhaz)</code>, which bounds the cumulative hazard
+below about 100. The relative deviation from the published hazard is at
+most about 1.4e-11 for stable or shrinking tumors
+(<code>log_hr &lt;= 0</code>) and about 2.1e-9 from the
+cumulative-hazard damping at <code>cumhaz = 50</code> (survival
+1.9e-22). The guard replaces a discontinuous switch-off of the hazard at
+<code>cumhaz &gt; 50</code>, at which the solver could fail. Over 6,000
+simulated subjects (ten seeds of the four arms below) no
+progression-free-survival draw differs between the two forms in the
+5,997 subjects both solve.</li>
 <li>
 <strong>Diarrhea and formulation covariates</strong> of the PK layer
 are kept from Chigutsa 2020. The 2026 simulations do not describe

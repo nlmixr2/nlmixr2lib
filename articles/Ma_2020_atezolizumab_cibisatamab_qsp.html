@@ -278,7 +278,7 @@ baselines) where printed</td>
 </tr>
 <tr class="even">
 <td>
-<code>delta_pdl2</code> = 1</td>
+<code>sf_pd1_pdl2</code> = 1</td>
 <td>Supplementary Eqs 10-11 (sampled on 0-1); the export’s Hill rules
 carry no weight</td>
 </tr>
@@ -839,17 +839,17 @@ on 0-1 changed the atezolizumab ORR from 8.2 to 9.3 percent. For a
 single patient the weight can matter much more, because PD-L2 is the
 part of the checkpoint signal that atezolizumab leaves untouched:</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="fu">pct400</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>n_t1_clones <span class="op">=</span> <span class="fl">500</span>, delta_pdl2 <span class="op">=</span> <span class="va">d</span><span class="op">)</span>, arms <span class="op">=</span> <span class="st">"Atezolizumab"</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">dl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="fu">pct400</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>n_t1_clones <span class="op">=</span> <span class="fl">500</span>, sf_pd1_pdl2 <span class="op">=</span> <span class="va">d</span><span class="op">)</span>, arms <span class="op">=</span> <span class="st">"Atezolizumab"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>delta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, pct_end <span class="op">=</span> <span class="va">dl</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span><span class="st">"delta_pdl2"</span> <span class="op">=</span> <span class="va">delta</span>, <span class="st">"Change in diameter at day 400 under atezolizumab, TMB 500 (%)"</span> <span class="op">=</span> <span class="va">pct_end</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span><span class="st">"sf_pd1_pdl2"</span> <span class="op">=</span> <span class="va">delta</span>, <span class="st">"Change in diameter at day 400 under atezolizumab, TMB 500 (%)"</span> <span class="op">=</span> <span class="va">pct_end</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <colgroup>
-<col width="15%">
-<col width="84%">
+<col width="16%">
+<col width="83%">
 </colgroup>
 <thead><tr class="header">
-<th align="right">delta_pdl2</th>
+<th align="right">sf_pd1_pdl2</th>
 <th align="right">Change in diameter at day 400 under atezolizumab, TMB
 500 (%)</th>
 </tr></thead>
@@ -882,7 +882,7 @@ Figure 7B. This is why the printed baselines are packaged.</p>
 <code class="sourceCode R"><span><span class="va">deposit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  k_treg <span class="op">=</span> <span class="fl">2</span>, c_pdl1_total <span class="op">=</span> <span class="fl">4e5</span>, r_pdl2c <span class="op">=</span> <span class="fl">0.05</span>, r_pdl2apc <span class="op">=</span> <span class="fl">0.05</span>,</span>
 <span>  t1_cd3_total <span class="op">=</span> <span class="fl">62000</span>, t0_cd3_total <span class="op">=</span> <span class="fl">62000</span>,</span>
-<span>  chi_cea_cibis <span class="op">=</span> <span class="fl">0.333333330953227e8</span>, <span class="co"># 0.3333 1/nm in 1/dm</span></span>
+<span>  crossarm_efficiency_cea_cibis <span class="op">=</span> <span class="fl">0.333333330953227e8</span>, <span class="co"># 0.3333 1/nm in 1/dm</span></span>
 <span>  k_pd1_pdlx <span class="op">=</span> <span class="fl">6</span> <span class="op">*</span> <span class="fl">37.8</span> <span class="co"># PD1_50 = 6 molecule/um^2 over the 37.8 um^2 synapse</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">dep</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">80</span>, <span class="fl">500</span>, <span class="fl">1000</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">{</span></span>
@@ -996,7 +996,7 @@ The scenario above shows that the export’s values do not produce
 responders.</li>
 <li>
 <strong>PD-L2 weight.</strong> The export has no delta;
-<code>delta_pdl2</code> = 1 reproduces it, and the paper sampled delta
+<code>sf_pd1_pdl2</code> = 1 reproduces it, and the paper sampled delta
 on 0-1 only in a sensitivity rerun.</li>
 <li>
 <strong>Atezolizumab PK.</strong> Not changed, although it does not
@@ -1005,14 +1005,14 @@ reproduce Supplementary Figure S1 (see the PK section).</li>
 <strong>Exported formulas kept as they are.</strong> The
 atezolizumab concentration that binds PD-L1 in the Teff-APC (lymph node)
 synapse is the tumour concentration, divided by the lymph-node available
-fraction of cibisatamab (<code>gamma_ln_cibis</code>, numerically equal
-to <code>gamma_ln_atezolizumab</code> = 0.2); in the Teff-cancer cell
-synapse it is divided by the central available fraction
-<code>gamma_c_atezolizumab</code> rather than the tumour porosity of
-Supplementary Eq 3. TCE-driven killing through the Treg-cancer cell
-synapse multiplies the Teff count (<code>k_c_btreg</code> term of
-<code>v24</code>). These are the export’s rate laws and are reproduced
-exactly.</li>
+fraction of cibisatamab (<code>f_volume_available_ln_cibis</code>,
+numerically equal to <code>f_volume_available_ln_atezolizumab</code> =
+0.2); in the Teff-cancer cell synapse it is divided by the central
+available fraction <code>f_volume_available_c_atezolizumab</code> rather
+than the tumour porosity of Supplementary Eq 3. TCE-driven killing
+through the Treg-cancer cell synapse multiplies the Teff count
+(<code>k_c_btreg</code> term of <code>v24</code>). These are the
+export’s rate laws and are reproduced exactly.</li>
 <li>
 <strong>Anti-PD-1 states.</strong> The export carries anti-PD-1
 binding states and parameters from the backbone model with the anti-PD-1

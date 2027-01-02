@@ -265,22 +265,22 @@ to 3.98 (53.5 mm), which are taken here as the analysis medians.</p>
 <td>Table 2, Thetalog(KTR)</td>
 </tr>
 <tr class="even">
-<td><code>lalpha_haz</code></td>
+<td><code>lslope_haz_rate</code></td>
 <td>-15.2</td>
 <td>Table 2, Thetalog(alpha)</td>
 </tr>
 <tr class="odd">
-<td><code>lgam_haz</code></td>
+<td><code>lhaz_shape</code></td>
 <td>-0.959</td>
 <td>Table 2, Thetalog(gamma)</td>
 </tr>
 <tr class="even">
-<td><code>etalalpha_haz</code></td>
+<td><code>etalslope_haz_rate</code></td>
 <td>0.0205</td>
 <td>Table 2, omega2 log(alpha)</td>
 </tr>
 <tr class="odd">
-<td><code>lp</code></td>
+<td><code>lkgrow</code></td>
 <td>log(1.958e-5 1/h)</td>
 <td>Table 3, ThetaKG</td>
 </tr>
@@ -290,24 +290,24 @@ to 3.98 (53.5 mm), which are taken here as the analysis medians.</p>
 <td>Table 3, ThetaKD</td>
 </tr>
 <tr class="odd">
-<td><code>lres</code></td>
+<td><code>lkdecay_drug_effect</code></td>
 <td>log(0.0015 1/h)</td>
 <td>Table 3, Thetalambda</td>
 </tr>
 <tr class="even">
-<td><code>cov_wt_p</code></td>
+<td><code>cov_wt_kgrow</code></td>
 <td>5.097</td>
 <td>Table 3, ThetaKG-BWT</td>
 </tr>
 <tr class="odd">
-<td><code>cov_tum_sld_p</code></td>
+<td><code>cov_tum_sld_kgrow</code></td>
 <td>4.536</td>
 <td>Table 3, ThetaKG-BSLD</td>
 </tr>
 <tr class="even">
 <td>
-<code>etalp</code>, <code>etalkkill</code>,
-<code>etalres</code>
+<code>etalkgrow</code>, <code>etalkkill</code>,
+<code>etalkdecay_drug_effect</code>
 </td>
 <td>2.04, 0.894, 1.31</td>
 <td>Table 3, omega2</td>
@@ -653,9 +653,9 @@ objective response is a decrease of &gt;= 30% from baseline at any
 on-study week up to the cut-off. The simulated tumor size is the
 individual prediction, without residual error.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">tumor_status</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">res</span>, <span class="va">n_levels</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">t_disc</span> <span class="op">&lt;-</span> <span class="va">res</span><span class="op">$</span><span class="va">ev_t</span><span class="op">[</span>, <span class="va">n_levels</span><span class="op">]</span></span>
-<span>  <span class="va">res</span><span class="op">$</span><span class="va">sim</span> <span class="op">|&gt;</span></span>
+<code class="sourceCode R"><span><span class="va">tumor_status</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">kdecay_drug_effect</span>, <span class="va">n_levels</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">t_disc</span> <span class="op">&lt;-</span> <span class="va">kdecay_drug_effect</span><span class="op">$</span><span class="va">ev_t</span><span class="op">[</span>, <span class="va">n_levels</span><span class="op">]</span></span>
+<span>  <span class="va">kdecay_drug_effect</span><span class="op">$</span><span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%%</a></span> <span class="fl">168</span> <span class="op">==</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">group_by</span><span class="op">(</span><span class="va">id</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">arrange</span><span class="op">(</span><span class="va">time</span>, .by_group <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>

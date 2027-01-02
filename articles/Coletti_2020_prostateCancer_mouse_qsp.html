@@ -410,29 +410,44 @@ units of <code>1/day</code>.</p>
 </table>
 <p>Dimensional check across all 19 equations:</p>
 <ul>
-<li>Rate constants (<code>rp1</code>, <code>rp2</code>,
-<code>mu1</code>, <code>mu2</code>, <code>rM</code>, <code>kCX</code>,
-<code>kNX</code>, <code>aVD</code>, <code>mD</code>, <code>aDfDr</code>,
-<code>muD</code>, <code>aDC</code>, <code>aIC</code>, <code>mC</code>,
-<code>kRC</code>, <code>kMC</code>, <code>muC</code>, <code>rhoN</code>,
-<code>muN</code>, <code>kXN</code>, <code>aIN</code>, <code>aDR</code>,
-<code>aDrR</code>, <code>aIR</code>, <code>aXR</code>, <code>mR</code>,
-<code>muR</code>, <code>kantiRR</code>, <code>rhoM</code>,
-<code>muM</code>, <code>aXM</code>, <code>kantiMM</code>,
-<code>aCI</code>, <code>muI</code>, <code>kantiII</code>,
-<code>lamA</code>, <code>lamV</code>, <code>lamAI</code>,
-<code>lamAR</code>, <code>lamAM</code>, <code>lamICB</code>) all carry
-units of <code>1/day</code>.</li>
-<li>Multiplicative dimensionless factors (<code>dICB</code>,
-<code>kRN</code>, <code>kMN</code>, <code>aXD</code>, <code>pD</code>,
-<code>pC</code>, <code>pR</code>, <code>sI</code>, <code>sN</code>,
-<code>sM</code>) carry unitless / fractional values: exponents
-<code>-kRN * R2</code> and <code>-kMN * M</code> are dimensionless;
-Michaelis-Menten fractions <code>I2 / (sI + I2)</code>,
+<li>Rate constants (<code>kgrow_tumor_androgen_dependent</code>,
+<code>kgrow_tumor_androgen_independent</code>,
+<code>kdeath_tumor_androgen_dependent</code>,
+<code>kdeath_tumor_androgen_independent</code>,
+<code>k_tumor_androgen_dependent_independent</code>,
+<code>kkill_tumor_ctl</code>, <code>kkill_tumor_nk</code>,
+<code>kprod_dc_vaccine</code>, <code>kmigrate_dc</code>,
+<code>aDfDr</code>, <code>kdeath_dc_regulatory</code>,
+<code>kprod_ctl_dc</code>, <code>kgrow_ctl_il2</code>,
+<code>kmigrate_ctl</code>, <code>kdeath_ctl_treg</code>,
+<code>kdeath_ctl_mdsc</code>, <code>kdeath_ctl</code>,
+<code>kprod_nk</code>, <code>kdeath_nk</code>,
+<code>kdeath_nk_tumor</code>, <code>kgrow_nk_il2</code>,
+<code>kprod_treg_dc_mature</code>,
+<code>kprod_treg_dc_regulatory</code>, <code>kprod_treg_il2</code>,
+<code>kprod_treg_tumor</code>, <code>kmigrate_treg</code>,
+<code>kdeath_treg</code>, <code>kantiRR</code>, <code>kprod_mdsc</code>,
+<code>kdeath_mdsc</code>, <code>kprod_mdsc_tumor</code>,
+<code>kantiMM</code>, <code>kprod_il2_ctl</code>, <code>kdeg_il2</code>,
+<code>kantiII</code>, <code>kdeg_androgen</code>,
+<code>kel_vaccine</code>, <code>kel_anti_il2</code>,
+<code>kel_anti_treg</code>, <code>kel_anti_mdsc</code>,
+<code>kel_icb</code>) all carry units of <code>1/day</code>.</li>
+<li>Multiplicative dimensionless factors
+(<code>slope_kkill_ctl_icb</code>,
+<code>slope_inhibition_nk_kill_treg</code>,
+<code>slope_inhibition_nk_kill_mdsc</code>,
+<code>coef_dc_recruit_tumor_death</code>, <code>f_migrate_dc</code>,
+<code>f_migrate_ctl</code>, <code>f_migrate_treg</code>,
+<code>ec50_ctl_il2</code>, <code>ec50_nk_il2</code>,
+<code>ec50_mdsc_tumor</code>) carry unitless / fractional values:
+exponents <code>-kRN * R2</code> and <code>-kMN * M</code> are
+dimensionless; Michaelis-Menten fractions <code>I2 / (sI + I2)</code>,
 <code>I2 / (sN + I2)</code>, and <code>(X1 + X2) / (sM + X1 + X2)</code>
-are dimensionless; and <code>aXD</code> multiplies tumor-death fluxes
-(which already carry units of <code>1/day</code>), yielding
-<code>1/day</code> for <code>d/dt(Dm)</code>.</li>
+are dimensionless; and <code>coef_dc_recruit_tumor_death</code>
+multiplies tumor-death fluxes (which already carry units of
+<code>1/day</code>), yielding <code>1/day</code> for
+<code>d/dt(Dm)</code>.</li>
 </ul>
 </div>
 <div class="section level3">
@@ -442,10 +457,10 @@ are dimensionless; and <code>aXD</code> multiplies tumor-death fluxes
 <caption>All 51 parameters of Coletti_2020_prostateCancer_mouse_qsp (23
 fixed, 28 estimated; Supplementary File 1 Table S1).</caption>
 <colgroup>
-<col width="7%">
-<col width="7%">
-<col width="21%">
-<col width="63%">
+<col width="23%">
+<col width="5%">
+<col width="17%">
+<col width="52%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Parameter</th>
@@ -455,94 +470,94 @@ fixed, 28 estimated; Supplementary File 1 Table S1).</caption>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">rp1</td>
+<td align="left">kgrow_tumor_androgen_dependent</td>
 <td align="right">3.630e-02</td>
 <td align="left">Estimated (GA)</td>
 <td align="left">Proliferation rate of ADPC cells (1/day)</td>
 </tr>
 <tr class="even">
-<td align="left">rp2</td>
+<td align="left">kgrow_tumor_androgen_independent</td>
 <td align="right">1.700e-01</td>
 <td align="left">Estimated (GA)</td>
 <td align="left">Proliferation rate of AIPC cells (1/day)</td>
 </tr>
 <tr class="odd">
-<td align="left">mu1</td>
+<td align="left">kdeath_tumor_androgen_dependent</td>
 <td align="right">1.010e-02</td>
 <td align="left">Estimated (GA)</td>
 <td align="left">Death rate of ADPC cells under androgen deprivation
 (1/day)</td>
 </tr>
 <tr class="even">
-<td align="left">mu2</td>
+<td align="left">kdeath_tumor_androgen_independent</td>
 <td align="right">1.480e-01</td>
 <td align="left">Estimated (GA)</td>
 <td align="left">Death rate of AIPC cells (1/day)</td>
 </tr>
 <tr class="odd">
-<td align="left">rM</td>
+<td align="left">k_tumor_androgen_dependent_independent</td>
 <td align="right">8.110e-01</td>
 <td align="left">Estimated (GA)</td>
 <td align="left">Mutation rate of ADPC into AIPC under androgen
 deprivation (1/day)</td>
 </tr>
 <tr class="even">
-<td align="left">kCX</td>
+<td align="left">kkill_tumor_ctl</td>
 <td align="right">6.550e-04</td>
 <td align="left">Estimated (GA)</td>
 <td align="left">Killing rate of tumor cells by CTLs (1/day)</td>
 </tr>
 <tr class="odd">
-<td align="left">dICB</td>
+<td align="left">slope_kkill_ctl_icb</td>
 <td align="right">1.090e+01</td>
 <td align="left">Estimated (GA)</td>
 <td align="left">Effect of ICB drugs on CTL tumor-killing rate
 (unitless)</td>
 </tr>
 <tr class="even">
-<td align="left">kNX</td>
+<td align="left">kkill_tumor_nk</td>
 <td align="right">7.220e-03</td>
 <td align="left">Estimated (GA)</td>
 <td align="left">Maximal killing rate of tumor cells by NK cells
 (1/day)</td>
 </tr>
 <tr class="odd">
-<td align="left">kRN</td>
+<td align="left">slope_inhibition_nk_kill_treg</td>
 <td align="right">2.070e+00</td>
 <td align="left">Estimated (GA)</td>
 <td align="left">Treg-dependent inhibition coefficient on NK killing
 (unitless)</td>
 </tr>
 <tr class="even">
-<td align="left">kMN</td>
+<td align="left">slope_inhibition_nk_kill_mdsc</td>
 <td align="right">3.880e+00</td>
 <td align="left">Estimated (GA)</td>
 <td align="left">MDSC-dependent inhibition coefficient on NK killing
 (unitless)</td>
 </tr>
 <tr class="odd">
-<td align="left">aVD</td>
+<td align="left">kprod_dc_vaccine</td>
 <td align="right">8.080e-01</td>
 <td align="left">Estimated (GA)</td>
 <td align="left">Activation rate of mature dendritic cells by vaccine
 (1/day)</td>
 </tr>
 <tr class="even">
-<td align="left">aXD</td>
+<td align="left">coef_dc_recruit_tumor_death</td>
 <td align="right">1.911e+00</td>
 <td align="left">Estimated (GA)</td>
 <td align="left">Recruitment of mature dendritic cells by dying tumor
 cells (unitless)</td>
 </tr>
 <tr class="odd">
-<td align="left">mD</td>
+<td align="left">kmigrate_dc</td>
 <td align="right">9.360e-01</td>
 <td align="left">Estimated (GA)</td>
 <td align="left">Migration rate of mature dendritic cells out of
 prostate gland (1/day)</td>
 </tr>
 <tr class="even">
-<td align="left">pD</td>
+<td align="left">f_migrate_dc</td>
 <td align="right">5.000e-01</td>
 <td align="left">Fixed (literature / analytic)</td>
 <td align="left">Probability of migrating mature DCs reaching lymphoid
@@ -556,142 +571,142 @@ tissue, from Peng 2016 (fraction)</td>
 DCs, from Peng 2016 (1/day)</td>
 </tr>
 <tr class="even">
-<td align="left">muD</td>
+<td align="left">kdeath_dc_regulatory</td>
 <td align="right">9.290e-02</td>
 <td align="left">Fixed (literature / analytic)</td>
 <td align="left">Death rate of regulatory dendritic cells, from Peng
 2016 (1/day)</td>
 </tr>
 <tr class="odd">
-<td align="left">aDC</td>
+<td align="left">kprod_ctl_dc</td>
 <td align="right">4.240e-01</td>
 <td align="left">Estimated (GA)</td>
 <td align="left">Activation rate of CTLs by dendritic cells (1/day)</td>
 </tr>
 <tr class="even">
-<td align="left">aIC</td>
+<td align="left">kgrow_ctl_il2</td>
 <td align="right">7.700e+02</td>
 <td align="left">Estimated (GA)</td>
 <td align="left">Maximal activation rate of CTLs by IL-2 (1/day)</td>
 </tr>
 <tr class="odd">
-<td align="left">sI</td>
+<td align="left">ec50_ctl_il2</td>
 <td align="right">7.720e+04</td>
 <td align="left">Estimated (GA)</td>
 <td align="left">IL-2 saturation level for CTL clonal expansion
 (unitless)</td>
 </tr>
 <tr class="even">
-<td align="left">mC</td>
+<td align="left">kmigrate_ctl</td>
 <td align="right">4.290e-01</td>
 <td align="left">Estimated (GA)</td>
 <td align="left">Migration rate of CTLs out of lymphoid tissue
 (1/day)</td>
 </tr>
 <tr class="odd">
-<td align="left">pC</td>
+<td align="left">f_migrate_ctl</td>
 <td align="right">5.000e-01</td>
 <td align="left">Fixed (literature / analytic)</td>
 <td align="left">Probability of migrating CTLs reaching prostate gland,
 from Peng 2016 (fraction)</td>
 </tr>
 <tr class="even">
-<td align="left">kRC</td>
+<td align="left">kdeath_ctl_treg</td>
 <td align="right">1.000e-01</td>
 <td align="left">Estimated (GA)</td>
 <td align="left">Treg-dependent inhibition rate of CTLs (1/day)</td>
 </tr>
 <tr class="odd">
-<td align="left">kMC</td>
+<td align="left">kdeath_ctl_mdsc</td>
 <td align="right">9.620e-02</td>
 <td align="left">Estimated (GA)</td>
 <td align="left">MDSC-dependent inhibition rate of CTLs (1/day)</td>
 </tr>
 <tr class="even">
-<td align="left">muC</td>
+<td align="left">kdeath_ctl</td>
 <td align="right">1.460e-01</td>
 <td align="left">Estimated (GA)</td>
 <td align="left">Death rate of CTLs (1/day)</td>
 </tr>
 <tr class="odd">
-<td align="left">rhoN</td>
+<td align="left">kprod_nk</td>
 <td align="right">9.000e-02</td>
 <td align="left">Fixed (literature / analytic)</td>
 <td align="left">Constitutive source rate of NK cells, from tumor-free
 steady state (1/day)</td>
 </tr>
 <tr class="even">
-<td align="left">muN</td>
+<td align="left">kdeath_nk</td>
 <td align="right">9.000e-02</td>
 <td align="left">Fixed (literature / analytic)</td>
 <td align="left">Death rate of NK cells, scaled from de Pillis 2013
 (1/day)</td>
 </tr>
 <tr class="odd">
-<td align="left">kXN</td>
+<td align="left">kdeath_nk_tumor</td>
 <td align="right">1.600e-03</td>
 <td align="left">Estimated (GA)</td>
 <td align="left">Inactivation rate of NK cells by tumor cells
 (1/day)</td>
 </tr>
 <tr class="even">
-<td align="left">aIN</td>
+<td align="left">kgrow_nk_il2</td>
 <td align="right">7.430e-02</td>
 <td align="left">Estimated (GA)</td>
 <td align="left">Maximal activation rate of NK cells by IL-2
 (1/day)</td>
 </tr>
 <tr class="odd">
-<td align="left">sN</td>
+<td align="left">ec50_nk_il2</td>
 <td align="right">1.490e+02</td>
 <td align="left">Estimated (GA)</td>
 <td align="left">IL-2 saturation level for NK cell clonal expansion
 (unitless)</td>
 </tr>
 <tr class="even">
-<td align="left">aDR</td>
+<td align="left">kprod_treg_dc_mature</td>
 <td align="right">1.060e-01</td>
 <td align="left">Fixed (literature / analytic)</td>
 <td align="left">Activation rate of Tregs by mature dendritic cells,
 from Peng 2016 (1/day)</td>
 </tr>
 <tr class="odd">
-<td align="left">aDrR</td>
+<td align="left">kprod_treg_dc_regulatory</td>
 <td align="right">6.750e-02</td>
 <td align="left">Fixed (literature / analytic)</td>
 <td align="left">Activation rate of Tregs by regulatory dendritic cells,
 from Peng 2016 (1/day)</td>
 </tr>
 <tr class="even">
-<td align="left">aIR</td>
+<td align="left">kprod_treg_il2</td>
 <td align="right">5.060e-02</td>
 <td align="left">Fixed (literature / analytic)</td>
 <td align="left">Activation rate of Tregs by IL-2, from Peng 2016
 (1/day)</td>
 </tr>
 <tr class="odd">
-<td align="left">aXR</td>
+<td align="left">kprod_treg_tumor</td>
 <td align="right">2.060e-02</td>
 <td align="left">Fixed (literature / analytic)</td>
 <td align="left">Activation rate of Tregs by tumor cells, from Peng 2016
 (1/day)</td>
 </tr>
 <tr class="even">
-<td align="left">mR</td>
+<td align="left">kmigrate_treg</td>
 <td align="right">1.430e-02</td>
 <td align="left">Fixed (literature / analytic)</td>
 <td align="left">Migration rate of Tregs out of lymphoid tissue, from
 Peng 2016 (1/day)</td>
 </tr>
 <tr class="odd">
-<td align="left">pR</td>
+<td align="left">f_migrate_treg</td>
 <td align="right">5.000e-01</td>
 <td align="left">Fixed (literature / analytic)</td>
 <td align="left">Probability of migrating Tregs reaching prostate gland,
 from Peng 2016 (fraction)</td>
 </tr>
 <tr class="even">
-<td align="left">muR</td>
+<td align="left">kdeath_treg</td>
 <td align="right">8.070e-02</td>
 <td align="left">Fixed (literature / analytic)</td>
 <td align="left">Death rate of Tregs, from Peng 2016 (1/day)</td>
@@ -704,26 +719,26 @@ from Peng 2016 (fraction)</td>
 Peng 2016 (1/day)</td>
 </tr>
 <tr class="even">
-<td align="left">rhoM</td>
+<td align="left">kprod_mdsc</td>
 <td align="right">3.240e-01</td>
 <td align="left">Estimated (GA)</td>
 <td align="left">Constitutive source rate of MDSCs (1/day)</td>
 </tr>
 <tr class="odd">
-<td align="left">muM</td>
+<td align="left">kdeath_mdsc</td>
 <td align="right">2.940e-01</td>
 <td align="left">Estimated (GA)</td>
 <td align="left">Death rate of MDSCs (1/day)</td>
 </tr>
 <tr class="even">
-<td align="left">aXM</td>
+<td align="left">kprod_mdsc_tumor</td>
 <td align="right">6.700e+02</td>
 <td align="left">Estimated (GA)</td>
 <td align="left">Maximal activation rate of MDSCs by tumor cells
 (1/day)</td>
 </tr>
 <tr class="odd">
-<td align="left">sM</td>
+<td align="left">ec50_mdsc_tumor</td>
 <td align="right">1.820e+04</td>
 <td align="left">Estimated (GA)</td>
 <td align="left">Tumor cell saturation level for MDSC expansion
@@ -736,14 +751,14 @@ Peng 2016 (1/day)</td>
 <td align="left">Inhibition rate of MDSCs by cabozantinib (1/day)</td>
 </tr>
 <tr class="odd">
-<td align="left">aCI</td>
+<td align="left">kprod_il2_ctl</td>
 <td align="right">5.840e-02</td>
 <td align="left">Fixed (literature / analytic)</td>
 <td align="left">Production rate of IL-2 by CTLs, from Peng 2016
 (1/day)</td>
 </tr>
 <tr class="even">
-<td align="left">muI</td>
+<td align="left">kdeg_il2</td>
 <td align="right">3.050e-02</td>
 <td align="left">Fixed (literature / analytic)</td>
 <td align="left">Degradation rate of IL-2, from Peng 2016 (1/day)</td>
@@ -756,41 +771,41 @@ Peng 2016 (1/day)</td>
 Peng 2016 (1/day)</td>
 </tr>
 <tr class="even">
-<td align="left">lamA</td>
+<td align="left">kdeg_androgen</td>
 <td align="right">9.900e-02</td>
 <td align="left">Fixed (literature / analytic)</td>
 <td align="left">Androgen decay rate under castration, t1/2 = 7 day
 (1/day)</td>
 </tr>
 <tr class="odd">
-<td align="left">lamV</td>
+<td align="left">kel_vaccine</td>
 <td align="right">9.900e-02</td>
 <td align="left">Fixed (literature / analytic)</td>
 <td align="left">Vaccine decay rate, t1/2 = 7 day (1/day)</td>
 </tr>
 <tr class="even">
-<td align="left">lamAI</td>
+<td align="left">kel_anti_il2</td>
 <td align="right">9.900e-02</td>
 <td align="left">Fixed (literature / analytic)</td>
 <td align="left">Anti-IL-2 antibody decay rate, t1/2 = 7 day
 (1/day)</td>
 </tr>
 <tr class="odd">
-<td align="left">lamAR</td>
+<td align="left">kel_anti_treg</td>
 <td align="right">9.900e-02</td>
 <td align="left">Fixed (literature / analytic)</td>
 <td align="left">Anti-Treg antibody decay rate, t1/2 = 7 day
 (1/day)</td>
 </tr>
 <tr class="even">
-<td align="left">lamAM</td>
+<td align="left">kel_anti_mdsc</td>
 <td align="right">4.750e+00</td>
 <td align="left">Fixed (literature / analytic)</td>
 <td align="left">Cabozantinib (anti-MDSC) decay rate, t1/2 = 3.5 h
 (1/day)</td>
 </tr>
 <tr class="odd">
-<td align="left">lamICB</td>
+<td align="left">kel_icb</td>
 <td align="right">1.390e-01</td>
 <td align="left">Fixed (literature / analytic)</td>
 <td align="left">ICB antibody cocktail decay rate, t1/2 = 5 day
@@ -1048,12 +1063,12 @@ decline.</p>
 <code class="sourceCode R"><span><span class="co"># Replicates Figure 2 of Coletti et al. (2020): untreated 7-week dynamics.</span></span>
 <span><span class="va">s_unt</span> <span class="op">&lt;-</span> <span class="fu">sim_protocol</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="op">)</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">49</span>, by <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">s_unt</span><span class="op">$</span><span class="va">tumorTotal</span><span class="op">[</span><span class="va">s_unt</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">49</span><span class="op">]</span> <span class="op">-</span> <span class="fl">5.66</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.15</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">s_unt</span><span class="op">$</span><span class="va">tumor_total</span><span class="op">[</span><span class="va">s_unt</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">49</span><span class="op">]</span> <span class="op">-</span> <span class="fl">5.66</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.15</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">s_unt</span><span class="op">$</span><span class="va">R2</span><span class="op">[</span><span class="va">s_unt</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">49</span><span class="op">]</span> <span class="op">&gt;</span> <span class="fl">1.5</span> <span class="op">&amp;&amp;</span> <span class="va">s_unt</span><span class="op">$</span><span class="va">M</span><span class="op">[</span><span class="va">s_unt</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">49</span><span class="op">]</span> <span class="op">&gt;</span> <span class="fl">1.5</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">s_unt</span><span class="op">$</span><span class="va">C2</span><span class="op">[</span><span class="va">s_unt</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">49</span><span class="op">]</span> <span class="op">&lt;</span> <span class="fl">0.4</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">fig2_long</span> <span class="op">&lt;-</span> <span class="va">s_unt</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, Tumor <span class="op">=</span> <span class="va">tumorTotal</span>, AIPC <span class="op">=</span> <span class="va">X2</span>, CTL_prostate <span class="op">=</span> <span class="va">C2</span>,</span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, Tumor <span class="op">=</span> <span class="va">tumor_total</span>, AIPC <span class="op">=</span> <span class="va">X2</span>, CTL_prostate <span class="op">=</span> <span class="va">C2</span>,</span>
 <span>                IL2_prostate <span class="op">=</span> <span class="va">I2</span>, <span class="va">Dm</span>, Treg_prostate <span class="op">=</span> <span class="va">R2</span>, NK <span class="op">=</span> <span class="va">N</span>, MDSC <span class="op">=</span> <span class="va">M</span>,</span>
 <span>                <span class="va">Df</span>, <span class="va">Dr</span>, CTL_lymph <span class="op">=</span> <span class="va">C1</span>, IL2_lymph <span class="op">=</span> <span class="va">I1</span>, Treg_lymph <span class="op">=</span> <span class="va">R1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="op">-</span><span class="va">time</span>, names_to <span class="op">=</span> <span class="st">"variable"</span>, values_to <span class="op">=</span> <span class="st">"fold_change"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1094,7 +1109,7 @@ baseline.</p>
 <span><span class="va">s_cx</span> <span class="op">&lt;-</span> <span class="fu">sim_protocol</span><span class="op">(</span><span class="st">"CX"</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">49</span>, by <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">cx49</span> <span class="op">&lt;-</span> <span class="va">s_cx</span><span class="op">[</span><span class="va">s_cx</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">49</span>, <span class="op">]</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">cx49</span><span class="op">$</span><span class="va">tumorTotal</span> <span class="op">-</span> <span class="fl">2.78</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.15</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">cx49</span><span class="op">$</span><span class="va">tumor_total</span> <span class="op">-</span> <span class="fl">2.78</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.15</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">cx49</span><span class="op">$</span><span class="va">C2</span> <span class="op">-</span> <span class="fl">2.50</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.15</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">cx49</span><span class="op">$</span><span class="va">I2</span> <span class="op">-</span> <span class="fl">2.99</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.15</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">cx49</span><span class="op">$</span><span class="va">Df</span> <span class="op">-</span> <span class="fl">9.42</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.30</span><span class="op">)</span></span>
@@ -1103,7 +1118,7 @@ baseline.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">cx49</span><span class="op">$</span><span class="va">X1</span> <span class="op">&lt;</span> <span class="fl">1e-3</span> <span class="op">&amp;&amp;</span> <span class="va">cx49</span><span class="op">$</span><span class="va">X2</span> <span class="op">&gt;</span> <span class="fl">2.5</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">fig3_tumor</span> <span class="op">&lt;-</span> <span class="va">s_cx</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, Total <span class="op">=</span> <span class="va">tumorTotal</span>, ADPC <span class="op">=</span> <span class="va">X1</span>, AIPC <span class="op">=</span> <span class="va">X2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, Total <span class="op">=</span> <span class="va">tumor_total</span>, ADPC <span class="op">=</span> <span class="va">X1</span>, AIPC <span class="op">=</span> <span class="va">X2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="op">-</span><span class="va">time</span>, names_to <span class="op">=</span> <span class="st">"species"</span>, values_to <span class="op">=</span> <span class="st">"fold_change"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">p3_tumor</span> <span class="op">&lt;-</span> <span class="fu">ggplot</span><span class="op">(</span><span class="va">fig3_tumor</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">fold_change</span>, color <span class="op">=</span> <span class="va">species</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1149,13 +1164,13 @@ compared total tumor size at week 4 (day 28) against the untreated tumor
 size at week 4.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Replicates Figure 4a-c of Coletti et al. (2020): 4-week tumor inhibition.</span></span>
-<span><span class="va">unt28</span> <span class="op">&lt;-</span> <span class="fu">sim_protocol</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="op">)</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">28</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">tumorTotal</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span></span>
+<span><span class="va">unt28</span> <span class="op">&lt;-</span> <span class="fu">sim_protocol</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="op">)</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">28</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">tumor_total</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span></span>
 <span></span>
 <span><span class="va">all_trts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CX"</span>, <span class="st">"V"</span>, <span class="st">"AI"</span>, <span class="st">"AR"</span>, <span class="st">"NK"</span>, <span class="st">"ICB"</span>, <span class="st">"AM"</span><span class="op">)</span></span>
 <span><span class="va">eval_combos</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">k</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">cmbs</span> <span class="op">&lt;-</span> <span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/combn.html" class="external-link">combn</a></span><span class="op">(</span><span class="va">all_trts</span>, <span class="va">k</span>, simplify <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span>  <span class="va">purrr_rows</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">cmbs</span>, <span class="kw">function</span><span class="op">(</span><span class="va">trts</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="va">t28</span> <span class="op">&lt;-</span> <span class="fu">sim_protocol</span><span class="op">(</span><span class="va">trts</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">28</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">tumorTotal</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span></span>
+<span>    <span class="va">t28</span> <span class="op">&lt;-</span> <span class="fu">sim_protocol</span><span class="op">(</span><span class="va">trts</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">28</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">tumor_total</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span></span>
 <span>    <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>      n_drugs <span class="op">=</span> <span class="va">k</span>,</span>
 <span>      protocol <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">trts</span>, collapse <span class="op">=</span> <span class="st">"+"</span><span class="op">)</span>,</span>
@@ -1431,7 +1446,7 @@ indicates antagonism.</p>
 <span></span>
 <span><span class="co"># Figure 5b: half-dose (0.49x) ICB combined with CX matches non-interacting ICB U CX</span></span>
 <span><span class="va">ti_cx_icb_bliss</span> <span class="op">&lt;-</span> <span class="va">ti_single</span><span class="op">[[</span><span class="st">"CX"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">ti_single</span><span class="op">[[</span><span class="st">"ICB"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">ti_single</span><span class="op">[[</span><span class="st">"CX"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">ti_single</span><span class="op">[[</span><span class="st">"ICB"</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="va">t28_half_icb</span> <span class="op">&lt;-</span> <span class="fu">sim_protocol</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CX"</span>, <span class="st">"ICB"</span><span class="op">)</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">28</span><span class="op">)</span>, icb_dose <span class="op">=</span> <span class="fl">0.49</span><span class="op">)</span><span class="op">$</span><span class="va">tumorTotal</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span></span>
+<span><span class="va">t28_half_icb</span> <span class="op">&lt;-</span> <span class="fu">sim_protocol</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CX"</span>, <span class="st">"ICB"</span><span class="op">)</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">28</span><span class="op">)</span>, icb_dose <span class="op">=</span> <span class="fl">0.49</span><span class="op">)</span><span class="op">$</span><span class="va">tumor_total</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span></span>
 <span><span class="va">ti_half_icb</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">unt28</span> <span class="op">-</span> <span class="va">t28_half_icb</span><span class="op">)</span> <span class="op">/</span> <span class="va">unt28</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ti_half_icb</span> <span class="op">-</span> <span class="va">ti_cx_icb_bliss</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.01</span><span class="op">)</span></span>
 <span></span>
@@ -1474,8 +1489,8 @@ or <code>AM + ICB</code> starts at day 21 for 4 weeks through day
 <span><span class="va">s10_tab</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  arm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CX + ICB"</span>, <span class="st">"CX + AM"</span>, <span class="st">"CX + AM + ICB"</span><span class="op">)</span>,</span>
 <span>  tumor_ratio <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    <span class="va">s_lu_icb</span><span class="op">$</span><span class="va">tumorTotal</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, <span class="va">s_lu_am</span><span class="op">$</span><span class="va">tumorTotal</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, <span class="va">s_lu_both</span><span class="op">$</span><span class="va">tumorTotal</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span></span>
-<span>  <span class="op">)</span> <span class="op">/</span> <span class="va">s_lu_cx</span><span class="op">$</span><span class="va">tumorTotal</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>,</span>
+<span>    <span class="va">s_lu_icb</span><span class="op">$</span><span class="va">tumor_total</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, <span class="va">s_lu_am</span><span class="op">$</span><span class="va">tumor_total</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, <span class="va">s_lu_both</span><span class="op">$</span><span class="va">tumor_total</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span></span>
+<span>  <span class="op">)</span> <span class="op">/</span> <span class="va">s_lu_cx</span><span class="op">$</span><span class="va">tumor_total</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>,</span>
 <span>  mdsc_ratio <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    <span class="va">s_lu_icb</span><span class="op">$</span><span class="va">M</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, <span class="va">s_lu_am</span><span class="op">$</span><span class="va">M</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, <span class="va">s_lu_both</span><span class="op">$</span><span class="va">M</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span></span>
 <span>  <span class="op">)</span> <span class="op">/</span> <span class="va">s_lu_cx</span><span class="op">$</span><span class="va">M</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span></span>
@@ -1551,16 +1566,17 @@ code’s implementation is followed because it reflects the equations
 actually simulated and calibrated:
 <ol style="list-style-type: decimal">
 <li>
-<strong><code>aXD</code> unit-conversion typo in Table S1</strong>:
-Supplementary Table S1 (p. 10) prints <code>aXD = 2.73e-1</code> without
-a <code>day^-1</code> unit (“optimized around the value from Peng 2016
-+/- 30%”). In <code>ColettiPCa.m</code> (<code>f7</code>), Peng et al.’s
+<strong><code>coef_dc_recruit_tumor_death</code> unit-conversion
+typo in Table S1</strong>: Supplementary Table S1 (p. 10) prints
+<code>aXD = 2.73e-1</code> without a <code>day^-1</code> unit
+(“optimized around the value from Peng 2016 +/- 30%”). In
+<code>ColettiPCa.m</code> (<code>f7</code>), Peng et al.’s
 <code>week^-1</code> rate constants are converted to <code>day^-1</code>
 by multiplying the entire right-hand side by <code>1/teta</code>
 (<code>teta = 7</code> days/week), leaving the dimensionless recruitment
 factor <code>axd</code> unscaled by <code>1/teta</code>. When tabulating
 parameters in <code>day^-1</code>, Table S1 inadvertently applied
-<code>/7</code> to <code>aXD</code> as well
+<code>/7</code> to <code>coef_dc_recruit_tumor_death</code> as well
 (<code>1.911 / 7 = 0.273</code>). Using <code>aXD = 0.273</code>
 produces 70-86% errors in Figure 3 immune states (<code>Dm</code>,
 <code>Df</code>, <code>C1</code>, <code>C2</code>), an 11
@@ -1571,11 +1587,11 @@ restoring the unscaled value <code>aXD = 7 * 0.273 = 1.911</code>
 reproduces Figures 2, 3, 4, 5, 6, S10, and Supplementary File 3 LSA
 simultaneously.</li>
 <li>
-<strong>Shared CTL activation rate <code>aDC</code> in Eq.
+<strong>Shared CTL activation rate <code>kprod_ctl_dc</code> in Eq.
 (12)</strong>: Main text Eq. (12) prints <code>aDf * Df</code>, but
 <code>aDf</code> is absent from Table S1; <code>ColettiPCa.m</code>
-(<code>f8</code> and <code>f13</code>) uses <code>aDC</code> for both
-prostate (<code>Dm</code>) and lymphoid (<code>Df</code>) CTL
+(<code>f8</code> and <code>f13</code>) uses <code>kprod_ctl_dc</code>
+for both prostate (<code>Dm</code>) and lymphoid (<code>Df</code>) CTL
 activation.</li>
 <li>
 <strong>Printed equation symbol typos</strong>: Eq. (3) prints

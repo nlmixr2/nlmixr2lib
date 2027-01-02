@@ -252,14 +252,14 @@ them in one place for review.</p>
 </tr>
 <tr class="even">
 <td>
-<code>emba</code> (EM_BA)</td>
+<code>imax_time_rbase</code> (EM_BA)</td>
 <td>0.102</td>
 <td><code>0.102</code></td>
 <td>Table 2 (RSE 14.41%)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>emmx</code> (EM_MX)</td>
+<code>imax_time_emax</code> (EM_MX)</td>
 <td>0.463</td>
 <td><code>0.463</code></td>
 <td>Table 2 (RSE 12.68%)</td>
@@ -371,7 +371,7 @@ them in one place for review.</p>
 </tr>
 <tr class="even">
 <td>
-<code>emba</code> (EM_BA)</td>
+<code>imax_time_rbase</code> (EM_BA)</td>
 <td>0.175</td>
 <td><code>0.175</code></td>
 <td>Table 3 (RSE 6.46%)</td>
@@ -524,18 +524,18 @@ half-time ET50 = 1.62 days (Equation 4).</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Replicates Figure 3 of Liesenfeld 2006: Emax(T) for aPTT.</span></span>
 <span><span class="va">ema0</span>    <span class="op">&lt;-</span> <span class="fl">26.9</span>   <span class="co"># s</span></span>
-<span><span class="va">emmx</span>    <span class="op">&lt;-</span> <span class="fl">0.463</span></span>
+<span><span class="va">imax_time_emax</span>    <span class="op">&lt;-</span> <span class="fl">0.463</span></span>
 <span><span class="va">et50_d</span>  <span class="op">&lt;-</span> <span class="fl">1.62</span>   <span class="co"># days</span></span>
 <span><span class="va">times_d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">14</span>, length.out <span class="op">=</span> <span class="fl">200</span><span class="op">)</span></span>
 <span><span class="va">emax_curve</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  time_days <span class="op">=</span> <span class="va">times_d</span>,</span>
-<span>  emax <span class="op">=</span> <span class="va">ema0</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">emmx</span> <span class="op">*</span> <span class="va">times_d</span> <span class="op">/</span> <span class="op">(</span><span class="va">et50_d</span> <span class="op">+</span> <span class="va">times_d</span><span class="op">)</span><span class="op">)</span></span>
+<span>  emax <span class="op">=</span> <span class="va">ema0</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">imax_time_emax</span> <span class="op">*</span> <span class="va">times_d</span> <span class="op">/</span> <span class="op">(</span><span class="va">et50_d</span> <span class="op">+</span> <span class="va">times_d</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">emax_curve</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time_days</span>, <span class="va">emax</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_hline</span><span class="op">(</span>yintercept <span class="op">=</span> <span class="va">ema0</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">emmx</span><span class="op">)</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">annotate</span><span class="op">(</span><span class="st">"text"</span>, x <span class="op">=</span> <span class="fl">13</span>, y <span class="op">=</span> <span class="va">ema0</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">emmx</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0.5</span>,</span>
-<span>           label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"Asymptote = %.1f s"</span>, <span class="va">ema0</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">emmx</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu">geom_hline</span><span class="op">(</span>yintercept <span class="op">=</span> <span class="va">ema0</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">imax_time_emax</span><span class="op">)</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">annotate</span><span class="op">(</span><span class="st">"text"</span>, x <span class="op">=</span> <span class="fl">13</span>, y <span class="op">=</span> <span class="va">ema0</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">imax_time_emax</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0.5</span>,</span>
+<span>           label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"Asymptote = %.1f s"</span>, <span class="va">ema0</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">imax_time_emax</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>           hjust <span class="op">=</span> <span class="fl">1</span>, size <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Time after first dose (days)"</span>,</span>
 <span>       y <span class="op">=</span> <span class="st">"Emax (s)"</span>,</span>

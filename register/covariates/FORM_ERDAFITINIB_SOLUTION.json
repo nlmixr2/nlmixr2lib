@@ -1,1 +1,0 @@
-{"names":["FORM_ERDAFITINIB_SOLUTION"],"notes":"Auto-approved member of the `FORM_<drug>_<formulation>` family. Mutually exclusive with `FORM_ERDAFITINIB_CAPSULE`.","aliases":["`solution` -- US FDA NDA 212018 Multi-disciplinary Review Table 127 (`ka solution`, `tlag solution`); Dosne 2022 Table S1."],"models":[{"n":"Dosne_2022_erdafitinib","v":"Dosne_2022_erdafitinib"}]}

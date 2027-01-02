@@ -338,7 +338,7 @@ Fig 3 caption</td>
 <td>Short-lived pre-integration loss rate
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>δ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\delta_1</annotation></semantics></math>
 </td>
-<td><code>ldelta1</code></td>
+<td><code>lkdeath_preintegration_short</code></td>
 <td>
 <code>log(0.23)</code> (SE 0.04)</td>
 <td>1/day</td>
@@ -350,7 +350,7 @@ Fig 3 caption</td>
 <td>Productively infected cell death rate
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>δ</mi><mn>2</mn></msub><mo>=</mo><msub><mi>δ</mi><mrow><mi>M</mi><mn>2</mn></mrow></msub></mrow><annotation encoding="application/x-tex">\delta_2 = \delta_{M2}</annotation></semantics></math>
 </td>
-<td><code>ldelta2</code></td>
+<td><code>lkdeath_infected</code></td>
 <td>
 <code>log(0.85)</code> (SE 0.03)</td>
 <td>1/day</td>
@@ -374,7 +374,7 @@ Fig 3 caption</td>
 <td>Long-lived pre-integration loss rate
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>δ</mi><mrow><mi>M</mi><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">\delta_{M1}</annotation></semantics></math>
 </td>
-<td><code>ldelta_m1</code></td>
+<td><code>lkdeath_preintegration_long</code></td>
 <td><code>fixed(log(0.02))</code></td>
 <td>1/day</td>
 <td>S1 Text Table C (best AIC = 44.28); Fig 3 caption</td>
@@ -392,7 +392,7 @@ Fig 3 caption</td>
 <td>Free virion clearance rate
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
 </td>
-<td><code>lc</code></td>
+<td><code>lkel_virus</code></td>
 <td><code>fixed(log(23))</code></td>
 <td>1/day</td>
 <td>S1 Text Section 4.2; Table C; Fig 3 caption</td>
@@ -441,8 +441,9 @@ RAL-mono)</td>
 <tr class="odd">
 <td>Between-subject random-effect variances</td>
 <td>
-<code>etalrbase</code>, <code>etaldelta1</code>,
-<code>etaldelta2</code>, <code>etalk_int_slow</code>
+<code>etalrbase</code>,
+<code>etalkdeath_preintegration_short</code>,
+<code>etalkdeath_infected</code>, <code>etalk_int_slow</code>
 </td>
 <td><code>fixed(0)</code></td>
 <td>unitless</td>
@@ -781,7 +782,7 @@ consistent:</p>
 <td>Yes</td>
 </tr>
 <tr class="even">
-<td><code>m_hat = c * delta2 * (k1 + delta_m1) * f_long / k1</code></td>
+<td><code>m_hat = c * delta2 * (k1 + kdeath_preintegration_long) * f_long / k1</code></td>
 <td><code>(1/day) * (1/day) * (1/day) * 1 / (1/day)</code></td>
 <td><code>1/day^2</code></td>
 <td>Yes</td>
@@ -810,7 +811,7 @@ consistent:</p>
 <tr class="even">
 <td>
 <code>d/dt(m1_hat)</code> RHS:
-<code>(1-eta)*(1-eps)*m_hat*virus - delta_m1*m1_hat - k1*(1-omega)*m1_hat</code>
+<code>(1-eta)*(1-eps)*m_hat*virus - kdeath_preintegration_long*m1_hat - k1*(1-omega)*m1_hat</code>
 </td>
 <td><code>1 * (1/day^2) * (copies/mL) - (1/day)*(copies/mL/day)</code></td>
 <td><code>copies/mL/day^2</code></td>
@@ -1123,7 +1124,7 @@ published individual Mode estimates from S1 Text Table E, we replay all
 nine trajectories directly through the packaged model.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ind_fig4</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">patient</span>, <span class="op">~</span><span class="va">regimen</span>, <span class="op">~</span><span class="va">t_end</span>, <span class="op">~</span><span class="va">log10V0</span>, <span class="op">~</span><span class="va">delta1</span>, <span class="op">~</span><span class="va">k1</span>, <span class="op">~</span><span class="va">delta2</span>, <span class="op">~</span><span class="va">eff_rti</span>, <span class="op">~</span><span class="va">eff_pi</span>, <span class="op">~</span><span class="va">eff_insti</span>,</span>
+<span>  <span class="op">~</span><span class="va">patient</span>, <span class="op">~</span><span class="va">regimen</span>, <span class="op">~</span><span class="va">t_end</span>, <span class="op">~</span><span class="va">log10V0</span>, <span class="op">~</span><span class="va">kdeath_preintegration_short</span>, <span class="op">~</span><span class="va">k1</span>, <span class="op">~</span><span class="va">kdeath_infected</span>, <span class="op">~</span><span class="va">eff_rti</span>, <span class="op">~</span><span class="va">eff_pi</span>, <span class="op">~</span><span class="va">eff_insti</span>,</span>
 <span>  <span class="st">"P207"</span>,  <span class="st">"Quad therapy"</span>,            <span class="fl">30</span>, <span class="fl">4.66</span>, <span class="fl">0.25</span>, <span class="fl">0.003</span>, <span class="fl">1.00</span>, <span class="fl">0.95</span>, <span class="fl">0.95</span>, <span class="fl">0.000</span>,</span>
 <span>  <span class="st">"P210"</span>,  <span class="st">"Quad therapy"</span>,            <span class="fl">30</span>, <span class="fl">5.31</span>, <span class="fl">0.24</span>, <span class="fl">0.005</span>, <span class="fl">0.63</span>, <span class="fl">0.95</span>, <span class="fl">0.95</span>, <span class="fl">0.000</span>,</span>
 <span>  <span class="st">"P212"</span>,  <span class="st">"Quad therapy"</span>,            <span class="fl">30</span>, <span class="fl">4.46</span>, <span class="fl">0.28</span>, <span class="fl">0.006</span>, <span class="fl">0.93</span>, <span class="fl">0.95</span>, <span class="fl">0.95</span>, <span class="fl">0.000</span>,</span>
@@ -1143,9 +1144,9 @@ nine trajectories directly through the packaged model.</p>
 <span>  <span class="fu">transmute</span><span class="op">(</span></span>
 <span>    <span class="va">id</span>,</span>
 <span>    lrbase <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">^</span><span class="va">log10V0</span><span class="op">)</span>,</span>
-<span>    ldelta1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">delta1</span><span class="op">)</span>,</span>
+<span>    lkdeath_preintegration_short <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">kdeath_preintegration_short</span><span class="op">)</span>,</span>
 <span>    lk_int_slow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">k1</span><span class="op">)</span>,</span>
-<span>    ldelta2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">delta2</span><span class="op">)</span>,</span>
+<span>    lkdeath_infected <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">kdeath_infected</span><span class="op">)</span>,</span>
 <span>    <span class="va">eff_rti</span>,</span>
 <span>    <span class="va">eff_pi</span>,</span>
 <span>    <span class="va">eff_insti</span></span>
@@ -1311,8 +1312,8 @@ in Table C: 4 fixed effects + 4 random-effect variances + 1 residual
 error parameter, and by the 47 individual parameter estimates in S1 Text
 Table E). Neither the population random-effect variances nor the
 residual-error SD are printed in the article or S1 Text. All four etas
-(<code>etalrbase</code>, <code>etaldelta1</code>,
-<code>etaldelta2</code>, <code>etalk_int_slow</code>) and
+(<code>etalrbase</code>, <code>etalkdeath_preintegration_short</code>,
+<code>etalkdeath_infected</code>, <code>etalk_int_slow</code>) and
 <code>addSd_log10_viral_load</code> are therefore fixed to
 <code>0</code>, and simulations from the packaged model are
 typical-value unless individual parameters or custom variances are

@@ -188,45 +188,50 @@ the DDMORE RDF <code>model-has-description-long</code> field.</li>
 collects them in one place.</p>
 <div class="line-block">nlmixr2 parameter | NONMEM source | .mod $THETA
 / $OMEGA | .lst final estimate |</div>
-<p>|——————————|———————|———————-|———————| | <code>logitbas</code>
+<p>|——————————|———————|———————-|———————| | <code>logitrbase</code>
 (typical 6.21) | <code>THETA(1)</code> BASELINE | 6.20667 (bound 0-10) |
-TH 1 = 6.21E+00 | | <code>logitpef</code> (typical 0.190) |
+TH 1 = 6.21E+00 | | <code>logitemax_placebo</code> (typical 0.190) |
 <code>THETA(2)</code> PLACEBO_EFFECT | 0.18986 | TH 2 = 1.90E-01 | |
-<code>lpha</code> (typical 27.7) | <code>THETA(3)</code>
-PLACEBO_HALF_TIME | 27.7045 | TH 3 = 2.77E+01 | | <code>logitpi00</code>
-(typical 0.555) | <code>THETA(4)</code> PROBABILITY_OF_INFLATION_0/0 |
-0.554617 | TH 4 | | <code>logitpi09</code> (typical 0.120) |
+<code>lthalf_placebo</code> (typical 27.7) | <code>THETA(3)</code>
+PLACEBO_HALF_TIME | 27.7045 | TH 3 = 2.77E+01 | |
+<code>logitprob_stay_score0</code> (typical 0.555) |
+<code>THETA(4)</code> PROBABILITY_OF_INFLATION_0/0 | 0.554617 | TH 4 | |
+<code>logitprob_stay_score9</code> (typical 0.120) |
 <code>THETA(5)</code> PROBABILITY_OF_INFLATION_0/9 | 0.119517 | TH 5 | |
-<code>logitpi10</code> (typical 0.444) | <code>THETA(6)</code>
-PROBABILITY_OF_INFLATION_0/10 | 0.443759 | TH 6 | |
-<code>logitpi1</code> (typical 0.359) | <code>THETA(7)</code>
-PROBABILITY_OF_INFLATION_1 | 0.359302 | TH 7 | | <code>logitpi2</code>
-(typical 0.00473)| <code>THETA(8)</code> PROBABILITY_OF_INFLATION_2 |
-0.00472972 | TH 8 | | <code>logitpi3</code> (typical 0.000403)|
+<code>logitprob_stay_score10</code> (typical 0.444) |
+<code>THETA(6)</code> PROBABILITY_OF_INFLATION_0/10 | 0.443759 | TH 6 |
+| <code>logitprob_inflation_step1</code> (typical 0.359) |
+<code>THETA(7)</code> PROBABILITY_OF_INFLATION_1 | 0.359302 | TH 7 | |
+<code>logitprob_inflation_step2</code> (typical 0.00473)|
+<code>THETA(8)</code> PROBABILITY_OF_INFLATION_2 | 0.00472972 | TH 8 | |
+<code>logitprob_inflation_step3</code> (typical 0.000403)|
 <code>THETA(9)</code> PROBABILITY_OF_INFLATION_3 | 0.000403033 | TH 9 |
-| <code>logitdis</code> (typical 0.993) | <code>THETA(10)</code> DIS |
-0.99286 | TH 10 | | <code>lte0</code> (typical 0.00644)|
+| <code>logitunderdispersion</code> (typical 0.993) |
+<code>THETA(10)</code> DIS | 0.99286 | TH 10 | |
+<code>lslope_time_prob_stay</code> (typical 0.00644)|
 <code>THETA(11)</code> TE0 | 0.00643534 | TH 11 | |
 <code>cov_conmed_para</code> (0.364) | <code>THETA(12)</code> COV (PCM
-effect) | 0.36374 | TH 12 | | <code>etalogitbas</code> |
+effect) | 0.36374 | TH 12 | | <code>etalogitrbase</code> |
 <code>$OMEGA</code> ETA(1) | 0.568985 | OMEGA ETA1 | |
-<code>etalogitpef</code> | <code>$OMEGA</code> ETA(2) | 3.77567 | OMEGA
-ETA2 | | <code>etalpha</code> | <code>$OMEGA</code> ETA(3) | 0.352913 |
-OMEGA ETA3 | | <code>etalogitpi00 + etalogitpi1 + etalogitpi2</code>
-block | <code>$OMEGA BLOCK(3)</code> ETA(4..6) | (2.70, 2.45, 3.57;
--0.755, 0.806, 1.92) | OM44/55/66 | | <code>etalogitpi3</code> |
-<code>$OMEGA(7)</code> FIX 0 | 0 | (fixed) | | <code>etalogitdis</code>
-| <code>$OMEGA(8)</code> ETA(8) | 24.3896 | OMEGA ETA8 | |
-<code>etalte0</code> | <code>$OMEGA(9)</code> ETA(9) | 1.33918 | OMEGA
-ETA9 | | Placebo equation | <code>.mod $PRED</code> lines 17-26 (TVBAS /
-PHI / BAS / PEF / PHA / PLC) | | | | Lambda equation |
-<code>.mod $PRED</code> lines 31-34 (TVLAM / PHL / LAM) | | | | Markov
-inflation | <code>.mod $PRED</code> lines 37-72 (PIN0..PIN3,
-PIN0/00/09/10, PIN1D/2D/3D, PTOT) | | | | Underdispersion |
-<code>.mod $PRED</code> lines 79-82 (PH / TH / DIS) | | | | Truncated
-Poisson normaliser | <code>.mod $PRED</code> lines 85-96 (SUM0..SUM10,
-SUM) | | | | Likelihood YY = -2*log(Y) | <code>.mod $PRED</code> lines
-98-118 | | |</p>
+<code>etalogitemax_placebo</code> | <code>$OMEGA</code> ETA(2) | 3.77567
+| OMEGA ETA2 | | <code>etalthalf_placebo</code> | <code>$OMEGA</code>
+ETA(3) | 0.352913 | OMEGA ETA3 | |
+<code>etalogitpi00 + etalogitpi1 + etalogitpi2</code> block |
+<code>$OMEGA BLOCK(3)</code> ETA(4..6) | (2.70, 2.45, 3.57; -0.755,
+0.806, 1.92) | OM44/55/66 | | <code>etalogitprob_inflation_step3</code>
+| <code>$OMEGA(7)</code> FIX 0 | 0 | (fixed) | |
+<code>etalogitunderdispersion</code> | <code>$OMEGA(8)</code> ETA(8) |
+24.3896 | OMEGA ETA8 | | <code>etalslope_time_prob_stay</code> |
+<code>$OMEGA(9)</code> ETA(9) | 1.33918 | OMEGA ETA9 | | Placebo
+equation | <code>.mod $PRED</code> lines 17-26 (TVBAS / PHI / BAS / PEF
+/ PHA / PLC) | | | | Lambda equation | <code>.mod $PRED</code> lines
+31-34 (TVLAM / PHL / LAM) | | | | Markov inflation |
+<code>.mod $PRED</code> lines 37-72 (PIN0..PIN3, PIN0/00/09/10,
+PIN1D/2D/3D, PTOT) | | | | Underdispersion | <code>.mod $PRED</code>
+lines 79-82 (PH / TH / DIS) | | | | Truncated Poisson normaliser |
+<code>.mod $PRED</code> lines 85-96 (SUM0..SUM10, SUM) | | | |
+Likelihood YY = -2*log(Y) | <code>.mod $PRED</code> lines 98-118 | |
+|</p>
 <p>The .mod was run with <code>$ESTIMATION MAXEVAL=0</code> — i.e.,
 NONMEM evaluates the objective at the supplied <code>$THETA</code> /
 <code>$OMEGA</code> without estimating. The
@@ -243,7 +248,7 @@ The <code>.lst</code> MAXEVAL=0 echo confirms (line 722).</p>
 paracetamol), the mean pain score
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\lambda(t)</annotation></semantics></math>
 is governed by a placebo-effect time course with half-time
-<code>pha</code>:</p>
+<code>thalf_placebo</code>:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">S</mi></mrow><mo>⋅</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo>−</mo><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">E</mi><mi mathvariant="normal">F</mi></mrow><mo>⋅</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mn>2</mn><mrow><mi>−</mi><mi>t</mi><mi>/</mi><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">H</mi><mi mathvariant="normal">A</mi></mrow></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
 \lambda(t) = \mathrm{BAS} \cdot \left[1 - \mathrm{PEF} \cdot \left(1 - 2^{-t / \mathrm{PHA}}\right)\right]
 </annotation></semantics></math></p>
@@ -295,7 +300,7 @@ placebo subject without concomitant paracetamol over the 126-day
 <code class="sourceCode R"><span><span class="va">mod_typical</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode2</a></span><span class="op">(</span><span class="va">mod_fn</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
 <span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, events <span class="op">=</span> <span class="va">events</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitbas', 'etalogitpef', 'etalpha', 'etalogitpi00', 'etalogitpi1', 'etalogitpi2', 'etalogitpi3', 'etalogitdis', 'etalte0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitrbase', 'etalogitemax_placebo', 'etalthalf_placebo', 'etalogitprob_stay_score0', 'etalogitprob_inflation_step1', 'etalogitprob_inflation_step2', 'etalogitprob_inflation_step3', 'etalogitunderdispersion', 'etalslope_time_prob_stay'</span></span>
 <span></span>
 <span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">sim</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">lam</span>, <span class="va">score</span><span class="op">)</span></span>
@@ -402,7 +407,7 @@ turning on paracetamol gives logit ≈ 0.376, lambda ≈ 5.93.</p>
 <code class="sourceCode R"><span><span class="va">events_para</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span>time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">28</span>, <span class="fl">56</span>, <span class="fl">84</span>, <span class="fl">126</span><span class="op">)</span>, evid <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="va">events_para</span><span class="op">$</span><span class="va">CONMED_PARA</span> <span class="op">&lt;-</span> <span class="fl">1</span></span>
 <span><span class="va">sim_para</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, events <span class="op">=</span> <span class="va">events_para</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitbas', 'etalogitpef', 'etalpha', 'etalogitpi00', 'etalogitpi1', 'etalogitpi2', 'etalogitpi3', 'etalogitdis', 'etalte0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitrbase', 'etalogitemax_placebo', 'etalthalf_placebo', 'etalogitprob_stay_score0', 'etalogitprob_inflation_step1', 'etalogitprob_inflation_step2', 'etalogitprob_inflation_step3', 'etalogitunderdispersion', 'etalslope_time_prob_stay'</span></span>
 <span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -468,21 +473,23 @@ against its tables is recommended.</li>
 <strong>Simplified observation likelihood.</strong> The
 publication’s full observation model is a truncated (0-10) Poisson with
 underdispersion <code>DIS</code> and Markov inflations <code>pi0</code>
-/ <code>pi1</code> / <code>pi2</code> / <code>pi3</code> conditional on
-the previous Likert score (see <code>.mod $PRED</code> lines 84-118).
-nlmixr2 / rxode2 do not natively express that joint distribution. The
-model file therefore declares the observation as a plain Poisson on
-<code>lam</code> (<code>score ~ pois(lam)</code>), retaining the
-typical-value mean-count trajectory but dropping the Markov /
-underdispersion / inflation variance structure. The full likelihood
-expressions (<code>pi00</code>, <code>pi09</code>, <code>pi10</code>,
-<code>pi1</code>, <code>pi2</code>, <code>pi3</code>, <code>dis</code>)
-are still computed in <code>model()</code> for source-trace fidelity.
-<strong>Mechanistic-sanity validation is therefore restricted to the
-typical-value <code>lam(t)</code> trajectory</strong> (which the
-simplified Poisson reproduces exactly). VPC-style validation of the
-Markov / underdispersion structure is out of scope of this nlmixr2lib
-model.</li>
+/ <code>prob_inflation_step1</code> / <code>prob_inflation_step2</code>
+/ <code>prob_inflation_step3</code> conditional on the previous Likert
+score (see <code>.mod $PRED</code> lines 84-118). nlmixr2 / rxode2 do
+not natively express that joint distribution. The model file therefore
+declares the observation as a plain Poisson on <code>lam</code>
+(<code>score ~ pois(lam)</code>), retaining the typical-value mean-count
+trajectory but dropping the Markov / underdispersion / inflation
+variance structure. The full likelihood expressions
+(<code>prob_stay_score0</code>, <code>prob_stay_score9</code>,
+<code>prob_stay_score10</code>, <code>prob_inflation_step1</code>,
+<code>prob_inflation_step2</code>, <code>prob_inflation_step3</code>,
+<code>underdispersion</code>) are still computed in <code>model()</code>
+for source-trace fidelity. <strong>Mechanistic-sanity validation is
+therefore restricted to the typical-value <code>lam(t)</code>
+trajectory</strong> (which the simplified Poisson reproduces exactly).
+VPC-style validation of the Markov / underdispersion structure is out of
+scope of this nlmixr2lib model.</li>
 <li>
 <strong><code>score</code> observation name (vs. <code>Cc</code>
 convention).</strong> The naming conventions reserve <code>Cc</code> for
@@ -498,15 +505,16 @@ concentration.
 is paper-faithful but the convention check expects mass/volume; flagged
 as a warning, justified deviation.</li>
 <li>
-<strong><code>ETA(4)</code> shared across <code>pi00</code> /
-<code>pi09</code> / <code>pi10</code> in the source.</strong> In the
-.mod, NONMEM <code>ETA(4)</code> is added to all three logits
-<code>logitpi00</code>, <code>logitpi09</code>, <code>logitpi10</code>.
-The nlmixr2 model attaches the shared eta to <code>etalogitpi00</code>
-and replicates it onto the other two within <code>model()</code>.
-Because the simplified observation does not exercise the
-Markov-inflation arms, this only matters for full-likelihood fitting
-(out of scope here).</li>
+<strong><code>ETA(4)</code> shared across
+<code>prob_stay_score0</code> / <code>prob_stay_score9</code> /
+<code>prob_stay_score10</code> in the source.</strong> In the .mod,
+NONMEM <code>ETA(4)</code> is added to all three logits
+<code>logitprob_stay_score0</code>, <code>logitprob_stay_score9</code>,
+<code>logitprob_stay_score10</code>. The nlmixr2 model attaches the
+shared eta to <code>etalogitprob_stay_score0</code> and replicates it
+onto the other two within <code>model()</code>. Because the simplified
+observation does not exercise the Markov-inflation arms, this only
+matters for full-likelihood fitting (out of scope here).</li>
 <li>
 <strong><code>MAXEVAL = 0</code> in the .mod.</strong> NONMEM did
 not estimate; the .mod’s <code>$THETA</code> / <code>$OMEGA</code> slots

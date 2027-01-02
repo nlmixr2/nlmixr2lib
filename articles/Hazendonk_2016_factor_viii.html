@@ -176,8 +176,8 @@ V_{2}\,(\mathrm{mL}) &amp;= 1900 \cdot \bigl(\mathrm{WT}/68\bigr)
 <p>with <code>blood_group = 1</code> for ABO group O (0 otherwise) and
 <code>severity = 1</code> for a major surgical procedure (0 for minor).
 The predicted plasma concentration is multiplied by
-<code>(1 - theta_bdp * FORM_FVIII_BDD)</code> with
-<code>theta_bdp = 0.34</code> to account for the
+<code>(1 - f_underread_bdd * FORM_FVIII_BDD)</code> with
+<code>f_underread_bdd = 0.34</code> to account for the
 one-stage-clotting-assay under-detection of B-domain-deleted FVIII
 (Refacto AF).</p>
 </div>
@@ -261,7 +261,7 @@ The table below collects them in one place.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>theta_bdp</code> (BDP fractional under-prediction)</td>
+<code>f_underread_bdd</code> (BDP fractional under-prediction)</td>
 <td>0.34</td>
 <td>Hazendonk 2016 Table 4: theta B-domain deleted product = 0.34 (RSE
 13%)</td>
@@ -351,7 +351,7 @@ terms)</td>
 <td>B-domain-deleted correction on observed Cc</td>
 <td><code>Cc = (central/vc/1000) * (1 - 0.34 * FORM_FVIII_BDD)</code></td>
 <td>Hazendonk 2016 Methods:
-<code>C_pred,bdp = C_pred * (1 - theta_bdp)</code>
+<code>C_pred,bdp = C_pred * (1 - f_underread_bdd)</code>
 </td>
 </tr>
 </tbody>
@@ -908,7 +908,7 @@ power-form <code>(AGE/40)^-0.17</code> and <code>(AGE/40)^-0.09</code>
 <li>
 <strong>B-domain-deleted assay correction encoded as an
 observation-level multiplier.</strong> The paper writes
-<code>C_pred,bdp = C_pred * (1 - theta_bdp)</code> (Hazendonk 2016
+<code>C_pred,bdp = C_pred * (1 - f_underread_bdd)</code> (Hazendonk 2016
 Methods; theta_bdp = 0.34). The packaged model implements this as
 <code>Cc = (central / vc / 1000) * (1 - 0.34 * FORM_FVIII_BDD)</code>,
 so observations from BDD-product occasions (Refacto AF) show 66% of the

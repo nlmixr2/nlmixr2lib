@@ -374,7 +374,7 @@ feedback; cites Wallin 2009 [33]</td>
 </tr>
 <tr class="even">
 <td>
-<code>etalgamma_anc</code> ~ log(1+0.394^2)</td>
+<code>etalpow_feedback_anc</code> ~ log(1+0.394^2)</td>
 <td>0.144</td>
 <td>Table 3, BSV GAMMA_N = 39.4% CV</td>
 </tr>
@@ -392,7 +392,7 @@ feedback; cites Wallin 2009 [33]</td>
 </tr>
 <tr class="odd">
 <td>
-<code>etalimp</code> ~ log(1+0.783^2)</td>
+<code>etalemax_recovery_plt</code> ~ log(1+0.783^2)</td>
 <td>0.478</td>
 <td>Table 3, BSV IMP = 78.3% CV</td>
 </tr>
@@ -507,7 +507,7 @@ ug/mL = 1000 ng/mL).</p>
 <span>  events <span class="op">=</span> <span class="va">events</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">id</span> <span class="op">==</span> <span class="fl">1L</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalslope_anc', 'etalrbase_anc', 'etalgamma_anc', 'etalslope_plt', 'etalrbase_plt', 'etalimp'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalslope_anc', 'etalrbase_anc', 'etalpow_feedback_anc', 'etalslope_plt', 'etalrbase_plt', 'etalemax_recovery_plt'</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="replicate-published-figures">Replicate published figures<a class="anchor" aria-label="anchor" href="#replicate-published-figures"></a>

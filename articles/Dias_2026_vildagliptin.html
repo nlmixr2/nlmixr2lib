@@ -289,7 +289,8 @@ Qin,l)/V1 A1</td>
 </tr>
 <tr class="odd">
 <td>
-<code>Cu</code>, <code>Cmuscle</code>, <code>Cliver</code>
+<code>Cc_unbound</code>, <code>Cmuscle</code>,
+<code>Cliver</code>
 </td>
 <td>A1/V1, A3/V3, A4/V4</td>
 <td>Figure 2</td>
@@ -441,8 +442,8 @@ concentrations are multiplied by 1000 to give ng/mL, the unit of Figure
 </h2>
 <p>There are 100 virtual rats per group. Every model variable is
 returned at the observation rows, so the unbound plasma
-(<code>Cu</code>) and the total plasma (<code>Cc</code>) are both
-available.</p>
+(<code>Cc_unbound</code>) and the total plasma (<code>Cc</code>) are
+both available.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">n_per_group</span> <span class="op">&lt;-</span> <span class="fl">100L</span></span>
 <span><span class="va">rat_times</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">6</span>, by <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">60</span><span class="op">)</span>, <span class="fl">0.083</span>, <span class="fl">0.166</span>, <span class="fl">0.2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -1239,12 +1240,12 @@ plotted the fifth day (96-120 h).</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">96</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">long_human</span> <span class="op">&lt;-</span> <span class="va">human_sim</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">regimen</span>, <span class="va">dose</span>, <span class="va">tau</span>, <span class="va">time</span>, <span class="va">Cu</span>, <span class="va">Cmuscle</span>, <span class="va">Cliver</span>, <span class="va">inh_plasma</span>, <span class="va">inh_muscle</span>, <span class="va">inh_liver</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cu</span>, <span class="va">Cmuscle</span>, <span class="va">Cliver</span>, <span class="va">inh_plasma</span>, <span class="va">inh_muscle</span>, <span class="va">inh_liver</span><span class="op">)</span>,</span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">regimen</span>, <span class="va">dose</span>, <span class="va">tau</span>, <span class="va">time</span>, <span class="va">Cc_unbound</span>, <span class="va">Cmuscle</span>, <span class="va">Cliver</span>, <span class="va">inh_plasma</span>, <span class="va">inh_muscle</span>, <span class="va">inh_liver</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc_unbound</span>, <span class="va">Cmuscle</span>, <span class="va">Cliver</span>, <span class="va">inh_plasma</span>, <span class="va">inh_muscle</span>, <span class="va">inh_liver</span><span class="op">)</span>,</span>
 <span>               names_to <span class="op">=</span> <span class="st">"var"</span>, values_to <span class="op">=</span> <span class="st">"value"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
 <span>    quantity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"^inh"</span>, <span class="va">var</span><span class="op">)</span>, <span class="st">"DPP-4 inhibition (%)"</span>, <span class="st">"Unbound concentration (ng/mL)"</span><span class="op">)</span>,</span>
-<span>    matrix <span class="op">=</span> <span class="fu">case_when</span><span class="op">(</span><span class="va">var</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cu"</span>, <span class="st">"inh_plasma"</span><span class="op">)</span> <span class="op">~</span> <span class="st">"Plasma"</span>,</span>
+<span>    matrix <span class="op">=</span> <span class="fu">case_when</span><span class="op">(</span><span class="va">var</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cc_unbound"</span>, <span class="st">"inh_plasma"</span><span class="op">)</span> <span class="op">~</span> <span class="st">"Plasma"</span>,</span>
 <span>                       <span class="va">var</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cmuscle"</span>, <span class="st">"inh_muscle"</span><span class="op">)</span> <span class="op">~</span> <span class="st">"Muscle"</span>,</span>
 <span>                       <span class="cn">TRUE</span> <span class="op">~</span> <span class="st">"Liver"</span><span class="op">)</span>,</span>
 <span>    matrix <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">matrix</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Plasma"</span>, <span class="st">"Muscle"</span>, <span class="st">"Liver"</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -1802,11 +1803,11 @@ values replaced so that the model reproduces Table S2 exactly (CL =
 <span>  <span class="va">printed_sim</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>parameters <span class="op">=</span> <span class="st">"Table S2 as printed"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">time</span> <span class="op">-</span> <span class="fl">120</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">parameters</span>, <span class="va">regimen</span>, <span class="va">Cu</span>, <span class="va">Cmuscle</span>, <span class="va">Cliver</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">mutate</span><span class="op">(</span><span class="fu">across</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cu</span>, <span class="va">Cmuscle</span>, <span class="va">Cliver</span><span class="op">)</span>, \<span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">x</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">parameters</span>, <span class="va">regimen</span>, <span class="va">Cc_unbound</span>, <span class="va">Cmuscle</span>, <span class="va">Cliver</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span><span class="fu">across</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc_unbound</span>, <span class="va">Cmuscle</span>, <span class="va">Cliver</span><span class="op">)</span>, \<span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">x</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">trough_cmp</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rename</span><span class="op">(</span>Parameters <span class="op">=</span> <span class="va">parameters</span>, Regimen <span class="op">=</span> <span class="va">regimen</span>,</span>
-<span>         `Plasma trough (ng/mL)` <span class="op">=</span> <span class="va">Cu</span>, `Muscle trough (ng/mL)` <span class="op">=</span> <span class="va">Cmuscle</span>,</span>
+<span>         `Plasma trough (ng/mL)` <span class="op">=</span> <span class="va">Cc_unbound</span>, `Muscle trough (ng/mL)` <span class="op">=</span> <span class="va">Cmuscle</span>,</span>
 <span>         `Liver trough (ng/mL)` <span class="op">=</span> <span class="va">Cliver</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -1926,8 +1927,8 @@ ng/mL, but it is much closer.</p>
 </h3>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">human_conc</span> <span class="op">&lt;-</span> <span class="va">human_sim</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">regimen</span>, <span class="va">time</span>, <span class="va">Cu</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cu</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">regimen</span>, <span class="va">time</span>, <span class="va">Cc_unbound</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cc_unbound</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rename</span><span class="op">(</span>treatment <span class="op">=</span> <span class="va">regimen</span><span class="op">)</span></span>
 <span><span class="va">human_dose</span> <span class="op">&lt;-</span> <span class="va">human_ev</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">evid</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1938,7 +1939,7 @@ ng/mL, but it is much closer.</p>
 <span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">treatment</span>, <span class="va">time</span>, <span class="va">amt</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">human_nca</span> <span class="op">&lt;-</span> <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/pk.nca.html" class="external-link">pk.nca</a></span><span class="op">(</span><span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAdata.html" class="external-link">PKNCAdata</a></span><span class="op">(</span></span>
-<span>  <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAconc.html" class="external-link">PKNCAconc</a></span><span class="op">(</span><span class="va">human_conc</span>, <span class="va">Cu</span> <span class="op">~</span> <span class="va">time</span> <span class="op">|</span> <span class="va">treatment</span> <span class="op">+</span> <span class="va">id</span><span class="op">)</span>,</span>
+<span>  <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAconc.html" class="external-link">PKNCAconc</a></span><span class="op">(</span><span class="va">human_conc</span>, <span class="va">Cc_unbound</span> <span class="op">~</span> <span class="va">time</span> <span class="op">|</span> <span class="va">treatment</span> <span class="op">+</span> <span class="va">id</span><span class="op">)</span>,</span>
 <span>  <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAdose.html" class="external-link">PKNCAdose</a></span><span class="op">(</span><span class="va">human_dose</span>, <span class="va">amt</span> <span class="op">~</span> <span class="va">time</span> <span class="op">|</span> <span class="va">treatment</span> <span class="op">+</span> <span class="va">id</span>, route <span class="op">=</span> <span class="st">"extravascular"</span><span class="op">)</span>,</span>
 <span>  intervals <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>start <span class="op">=</span> <span class="fl">96</span>, end <span class="op">=</span> <span class="fl">120</span>, cmax <span class="op">=</span> <span class="cn">TRUE</span>, cmin <span class="op">=</span> <span class="cn">TRUE</span>, auclast <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
@@ -2038,10 +2039,10 @@ and diabetic Q1 share one eta, as do the two Qout,liver values.</li>
 <li>
 <strong>Plasma output.</strong> The model was fit to unbound plasma
 concentrations derived from the measured totals with 9% protein binding.
-The rat model returns both: <code>Cu</code> (unbound, the fitted
-quantity) and <code>Cc</code> = <code>Cu</code> / 0.91 (total, what
-Figure 1 shows and what the assay measures). With log-additive error the
-residual is the same on either scale.</li>
+The rat model returns both: <code>Cc_unbound</code> (unbound, the fitted
+quantity) and <code>Cc</code> = <code>Cc_unbound</code> / 0.91 (total,
+what Figure 1 shows and what the assay measures). With log-additive
+error the residual is the same on either scale.</li>
 <li>
 <strong>Microdialysis.</strong> The paper fit the average tissue
 concentration over each 40-minute collection interval. The model returns

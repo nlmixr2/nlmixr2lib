@@ -209,6 +209,11 @@ source location. The tables below collect them.</p>
 <h3 id="pk-model-table-2">PK model (Table 2)<a class="anchor" aria-label="anchor" href="#pk-model-table-2"></a>
 </h3>
 <table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
 <thead><tr class="header">
 <th>Parameter</th>
 <th>Value</th>
@@ -253,19 +258,19 @@ source location. The tables below collect them.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lka1</code> (slow pathway)</td>
+<code>lktr</code> (slow pathway)</td>
 <td>0.212 1/h</td>
 <td>Table 2</td>
 </tr>
 <tr class="even">
 <td>
-<code>lka2</code> (fast pathway)</td>
+<code>lktr_depot2</code> (fast pathway)</td>
 <td>14.9 1/h</td>
 <td>Table 2</td>
 </tr>
 <tr class="odd">
 <td>
-<code>logitffo</code> (FR1)</td>
+<code>logitf_absorption_slow</code> (FR1)</td>
 <td>0.692 -&gt; qlogis = 0.8095</td>
 <td>Table 2</td>
 </tr>
@@ -300,7 +305,7 @@ source location. The tables below collect them.</p>
 <td>Table 2, Vc.EGFR</td>
 </tr>
 <tr class="even">
-<td><code>cov_ph1_ka1</code></td>
+<td><code>cov_ph1_ktr</code></td>
 <td>1.32</td>
 <td>Table 2, Ka1.PH</td>
 </tr>
@@ -311,13 +316,13 @@ source location. The tables below collect them.</p>
 <td>Table 2</td>
 </tr>
 <tr class="even">
-<td>IIV <code>etalka1</code>
+<td>IIV <code>etalktr</code>
 </td>
 <td>49.3 CV% -&gt; 0.21757</td>
 <td>Table 2</td>
 </tr>
 <tr class="odd">
-<td>IIV <code>etalka2</code>
+<td>IIV <code>etalktr_depot2</code>
 </td>
 <td>53.4 CV% -&gt; 0.25088</td>
 <td>Table 2</td>
@@ -329,7 +334,7 @@ source location. The tables below collect them.</p>
 <td>Table 2</td>
 </tr>
 <tr class="odd">
-<td>IIV <code>etalogitffo</code>
+<td>IIV <code>etalogitf_absorption_slow</code>
 </td>
 <td>0.342 SD (logit) -&gt; 0.11696</td>
 <td>Table 2</td>
@@ -848,7 +853,7 @@ zeroed.</p>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">ref</span> <span class="op">&lt;-</span> <span class="fu">exposure_at</span><span class="op">(</span><span class="fl">75</span>, <span class="fl">100</span>, <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalka1', 'etalka2', 'etalvmax', 'etalogitffo'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalktr', 'etalktr_depot2', 'etalvmax', 'etalogitf_absorption_slow'</span></span></code></pre></div>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">scenarios</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">label</span>,                                   <span class="op">~</span><span class="va">wt</span>, <span class="op">~</span><span class="va">egfr</span>, <span class="op">~</span><span class="va">ph1</span>, <span class="op">~</span><span class="va">pub_auc</span>, <span class="op">~</span><span class="va">pub_cmax</span>,</span>
@@ -863,10 +868,10 @@ zeroed.</p>
 <span>  <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="fu">exposure_at</span><span class="op">(</span><span class="va">scenarios</span><span class="op">$</span><span class="va">wt</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="va">scenarios</span><span class="op">$</span><span class="va">egfr</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="va">scenarios</span><span class="op">$</span><span class="va">ph1</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalka1', 'etalka2', 'etalvmax', 'etalogitffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalka1', 'etalka2', 'etalvmax', 'etalogitffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalka1', 'etalka2', 'etalvmax', 'etalogitffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalka1', 'etalka2', 'etalvmax', 'etalogitffo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalktr', 'etalktr_depot2', 'etalvmax', 'etalogitf_absorption_slow'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalktr', 'etalktr_depot2', 'etalvmax', 'etalogitf_absorption_slow'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalktr', 'etalktr_depot2', 'etalvmax', 'etalogitf_absorption_slow'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalktr', 'etalktr_depot2', 'etalvmax', 'etalogitf_absorption_slow'</span></span>
 <span></span>
 <span><span class="va">fold</span> <span class="op">&lt;-</span> <span class="va">scenarios</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>`AUCtau,ss fold` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">exp_mat</span><span class="op">[</span><span class="st">"auc"</span>, <span class="op">]</span> <span class="op">/</span> <span class="va">ref</span><span class="op">[[</span><span class="st">"auc"</span><span class="op">]</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span>,</span>
@@ -950,24 +955,24 @@ the full relationship.</p>
 <span>  <span class="va">e</span> <span class="op">&lt;-</span> <span class="fu">exposure_at</span><span class="op">(</span><span class="va">w</span>, <span class="fl">100</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>WT <span class="op">=</span> <span class="va">w</span>, AUC <span class="op">=</span> <span class="va">e</span><span class="op">[</span><span class="st">"auc"</span><span class="op">]</span> <span class="op">/</span> <span class="va">ref</span><span class="op">[</span><span class="st">"auc"</span><span class="op">]</span>, Cmax <span class="op">=</span> <span class="va">e</span><span class="op">[</span><span class="st">"cmax"</span><span class="op">]</span> <span class="op">/</span> <span class="va">ref</span><span class="op">[</span><span class="st">"cmax"</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalka1', 'etalka2', 'etalvmax', 'etalogitffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalka1', 'etalka2', 'etalvmax', 'etalogitffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalka1', 'etalka2', 'etalvmax', 'etalogitffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalka1', 'etalka2', 'etalvmax', 'etalogitffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalka1', 'etalka2', 'etalvmax', 'etalogitffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalka1', 'etalka2', 'etalvmax', 'etalogitffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalka1', 'etalka2', 'etalvmax', 'etalogitffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalka1', 'etalka2', 'etalvmax', 'etalogitffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalka1', 'etalka2', 'etalvmax', 'etalogitffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalka1', 'etalka2', 'etalvmax', 'etalogitffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalka1', 'etalka2', 'etalvmax', 'etalogitffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalka1', 'etalka2', 'etalvmax', 'etalogitffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalka1', 'etalka2', 'etalvmax', 'etalogitffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalka1', 'etalka2', 'etalvmax', 'etalogitffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalka1', 'etalka2', 'etalvmax', 'etalogitffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalka1', 'etalka2', 'etalvmax', 'etalogitffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalka1', 'etalka2', 'etalvmax', 'etalogitffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalka1', 'etalka2', 'etalvmax', 'etalogitffo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalktr', 'etalktr_depot2', 'etalvmax', 'etalogitf_absorption_slow'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalktr', 'etalktr_depot2', 'etalvmax', 'etalogitf_absorption_slow'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalktr', 'etalktr_depot2', 'etalvmax', 'etalogitf_absorption_slow'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalktr', 'etalktr_depot2', 'etalvmax', 'etalogitf_absorption_slow'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalktr', 'etalktr_depot2', 'etalvmax', 'etalogitf_absorption_slow'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalktr', 'etalktr_depot2', 'etalvmax', 'etalogitf_absorption_slow'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalktr', 'etalktr_depot2', 'etalvmax', 'etalogitf_absorption_slow'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalktr', 'etalktr_depot2', 'etalvmax', 'etalogitf_absorption_slow'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalktr', 'etalktr_depot2', 'etalvmax', 'etalogitf_absorption_slow'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalktr', 'etalktr_depot2', 'etalvmax', 'etalogitf_absorption_slow'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalktr', 'etalktr_depot2', 'etalvmax', 'etalogitf_absorption_slow'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalktr', 'etalktr_depot2', 'etalvmax', 'etalogitf_absorption_slow'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalktr', 'etalktr_depot2', 'etalvmax', 'etalogitf_absorption_slow'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalktr', 'etalktr_depot2', 'etalvmax', 'etalogitf_absorption_slow'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalktr', 'etalktr_depot2', 'etalvmax', 'etalogitf_absorption_slow'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalktr', 'etalktr_depot2', 'etalvmax', 'etalogitf_absorption_slow'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalktr', 'etalktr_depot2', 'etalvmax', 'etalogitf_absorption_slow'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalktr', 'etalktr_depot2', 'etalvmax', 'etalogitf_absorption_slow'</span></span>
 <span></span>
 <span><span class="va">wt_curve</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">AUC</span>, <span class="va">Cmax</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"Metric"</span>, values_to <span class="op">=</span> <span class="st">"Fold"</span><span class="op">)</span> <span class="op">|&gt;</span></span>

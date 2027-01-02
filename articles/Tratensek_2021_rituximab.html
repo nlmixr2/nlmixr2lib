@@ -283,14 +283,14 @@ variances not reported)</td>
 error; magnitudes not reported)</td>
 </tr>
 <tr class="even">
-<td>QSS algebra (<code>cfree</code>, <code>cplx</code>)</td>
+<td>QSS algebra (<code>Cc_unbound</code>, <code>cplx</code>)</td>
 <td>n/a</td>
 <td>Gibiansky et al. (2008) J Pharmacokinet Pharmacodyn 35(5):573-591,
 Eq. 7 (Ref. 5)</td>
 </tr>
 <tr class="odd">
 <td>ODE system (<code>central</code>, <code>peripheral1</code>,
-<code>total_target</code>)</td>
+<code>target_total</code>)</td>
 <td>n/a</td>
 <td>PAGE 29 (2021) Abstr 9852 Objectives / Results + Gibiansky (2008,
 2009)</td>
@@ -398,9 +398,9 @@ is called with <code>maxsteps = 1e6</code> and tight tolerances
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>,</span>
-<span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">total_target</span><span class="op">)</span>,</span>
+<span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">target_total</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cc</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">total_target</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">total_target</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">target_total</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">target_total</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Verify baseline target steady state (R0 = ksyn / kdeg) and the +63.7%</span></span>
@@ -414,20 +414,20 @@ is called with <code>maxsteps = 1e6</code> and tight tolerances
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">t0_rows</span><span class="op">)</span> <span class="op">==</span> <span class="fl">2L</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">t0_rows</span><span class="op">$</span><span class="va">ksyn</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="fl">4.656</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">t0_rows</span><span class="op">$</span><span class="va">ksyn</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">/</span> <span class="va">t0_rows</span><span class="op">$</span><span class="va">ksyn</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="fl">1.637</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">t0_rows</span><span class="op">$</span><span class="va">total_target</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="fl">4.656</span> <span class="op">/</span> <span class="fl">5736</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-10</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">t0_rows</span><span class="op">$</span><span class="va">total_target</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">-</span> <span class="fl">4.656</span> <span class="op">*</span> <span class="fl">1.637</span> <span class="op">/</span> <span class="fl">5736</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-10</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">t0_rows</span><span class="op">$</span><span class="va">target_total</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="fl">4.656</span> <span class="op">/</span> <span class="fl">5736</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-10</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">t0_rows</span><span class="op">$</span><span class="va">target_total</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">-</span> <span class="fl">4.656</span> <span class="op">*</span> <span class="fl">1.637</span> <span class="op">/</span> <span class="fl">5736</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-10</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Verify QSS binding algebra across the entire trajectory:</span></span>
 <span><span class="co"># ctot = cfree + cplx and cplx = total_target * cfree / (kss + cfree).</span></span>
-<span><span class="va">qss_resid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">ctot</span> <span class="op">-</span> <span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">cfree</span> <span class="op">+</span> <span class="va">sim</span><span class="op">$</span><span class="va">cplx</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">qss_resid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cc_total</span> <span class="op">-</span> <span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cc_unbound</span> <span class="op">+</span> <span class="va">sim</span><span class="op">$</span><span class="va">cplx</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">qss_resid</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
 <span>    Cc_mgL           <span class="op">=</span> <span class="fu">nmolL_to_mgL</span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span>,</span>
 <span>    cplx_mgL         <span class="op">=</span> <span class="fu">nmolL_to_mgL</span><span class="op">(</span><span class="va">cplx</span><span class="op">)</span>,</span>
-<span>    total_target_mgL <span class="op">=</span> <span class="fu">nmolL_to_mgL</span><span class="op">(</span><span class="va">total_target</span><span class="op">)</span></span>
+<span>    total_target_mgL <span class="op">=</span> <span class="fu">nmolL_to_mgL</span><span class="op">(</span><span class="va">target_total</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -462,7 +462,7 @@ doses.</p>
 <span>  <span class="fu">theme</span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="Tratensek_2021_rituximab_files/figure-html/figure-conc-1.png" class="r-plt" alt="" width="672"></p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">time</span>, y <span class="op">=</span> <span class="va">total_target</span>, colour <span class="op">=</span> <span class="va">cohort</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<code class="sourceCode R"><span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">time</span>, y <span class="op">=</span> <span class="va">target_total</span>, colour <span class="op">=</span> <span class="va">cohort</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_vline</span><span class="op">(</span>xintercept <span class="op">=</span> <span class="va">dose_times</span>, colour <span class="op">=</span> <span class="st">"grey75"</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>,</span>
 <span>             linewidth <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span></span>
@@ -832,7 +832,7 @@ pass <code>maxsteps = 1e6</code>.</li>
 <strong>Errata – observation variable
 (<code>Cc &lt;- cfree</code>).</strong> The abstract does not explicitly
 state whether the residual error was applied to free
-(<code>cfree</code>) or total (<code>ctot</code>) rituximab
+(<code>Cc_unbound</code>) or total (<code>Cc_total</code>) rituximab
 concentration. The packaged model sets <code>Cc &lt;- cfree</code>,
 matching the standard Gibiansky et al. (2008) Eq. 7 QSS observation
 <code>C</code> and the biology of the underlying Rozman 2017 serum
@@ -840,12 +840,12 @@ assay: CD20 is a B-cell surface membrane antigen removed upon serum
 separation, and Rozman 2017 assayed serum rituximab with an
 anti-idiotype ELISA (MB2A4). Furthermore, because
 <code>kint &lt;&lt; kdeg</code>, drug-target complex accumulates to
-~230-370 nmol/L (~33-53 mg/L) by cycle 8; observing <code>cfree</code>
-preserves both the washout concentration scale and the expected clinical
-direction of the <code>PFS_EVENT</code> effect (progressors with higher
-<code>ksyn</code> have lower free rituximab exposure), whereas
-<code>ctot = cfree + cplx</code> would paradoxically predict higher
-total concentrations in progressors.</li>
+~230-370 nmol/L (~33-53 mg/L) by cycle 8; observing
+<code>Cc_unbound</code> preserves both the washout concentration scale
+and the expected clinical direction of the <code>PFS_EVENT</code> effect
+(progressors with higher <code>ksyn</code> have lower free rituximab
+exposure), whereas <code>ctot = cfree + cplx</code> would paradoxically
+predict higher total concentrations in progressors.</li>
 <li>
 <strong>Molar dosing conversion (non-paper-derived molecular
 weight).</strong> The abstract reports <code>ksyn</code> in nmol/(L*day)

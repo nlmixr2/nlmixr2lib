@@ -266,7 +266,7 @@ turnover)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>dc</code> (<code>delta_C</code>)</td>
+<code>rate_intake_toxic_particles</code> (<code>delta_C</code>)</td>
 <td>1 / 9 / 34</td>
 <td>Figs. 1 / 2 / 3 (low / moderate / high toxicity)</td>
 </tr>
@@ -373,7 +373,7 @@ scenarios keep <code>dc / N &lt;= 1</code>.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   paper_specific_parameters &lt;- c(</span></span>
 <span><span class="co">#&gt;     "brate",</span></span>
-<span><span class="co">#&gt;     "dc",</span></span>
+<span><span class="co">#&gt;     "rate_intake_toxic_particles",</span></span>
 <span><span class="co">#&gt;     "ddeath1",</span></span>
 <span><span class="co">#&gt;     "ddeath2",</span></span>
 <span><span class="co">#&gt;     "ddeath3",</span></span>
@@ -488,7 +488,7 @@ scenarios keep <code>dc / N &lt;= 1</code>.</p>
 <span><span class="co">#&gt;     #     run. Default is the validated high-toxicity scenario (Fig. 3); the</span></span>
 <span><span class="co">#&gt;     #     vignette also runs dc = 1 (Fig. 1) and dc = 9 (Fig. 2). Biologically</span></span>
 <span><span class="co">#&gt;     #     sensible scenarios keep the per-cell absorption probability dc/N &lt;= 1.</span></span>
-<span><span class="co">#&gt;     dc &lt;- fixed(34) ; label("Toxic particles presented to the gut per time unit; high-toxicity scenario (count/time_unit)") # Methods / Fig. 3: delta_C(t) = 34 (Fig. 1 uses 1, Fig. 2 uses 9)</span></span>
+<span><span class="co">#&gt;     rate_intake_toxic_particles &lt;- fixed(34) ; label("Toxic particles presented to the gut per time unit; high-toxicity scenario (count/time_unit)") # Methods / Fig. 3: delta_C(t) = 34 (Fig. 1 uses 1, Fig. 2 uses 9)</span></span>
 <span><span class="co">#&gt;   })</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   model({</span></span>
@@ -498,7 +498,7 @@ scenarios keep <code>dc / N &lt;= 1</code>.</p>
 <span><span class="co">#&gt;     # also the percentage of the uncontaminated gut epithelium that survives.</span></span>
 <span><span class="co">#&gt;     # ===================================================================</span></span>
 <span><span class="co">#&gt;     N &lt;- nclass1 + nclass2 + nclass3 + nclass4 + nclass5</span></span>
-<span><span class="co">#&gt;     absorp &lt;- dc / N # delta_C(t) / N(t): probability a surviving cell absorbs a toxic particle (&lt;= 1 for sensible scenarios)</span></span>
+<span><span class="co">#&gt;     absorp &lt;- rate_intake_toxic_particles / N # delta_C(t) / N(t): probability a surviving cell absorbs a toxic particle (&lt;= 1 for sensible scenarios)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # ===================================================================</span></span>
 <span><span class="co">#&gt;     # Contamination-class ODE system (Methods, simplified forms). For each</span></span>
@@ -546,15 +546,15 @@ scenarios keep <code>dc / N &lt;= 1</code>.</p>
 <span><span class="co">#&gt;       3 * ddeath4 * nclass4 + 4 * ddeath5 * nclass5) / Cint</span></span>
 <span><span class="co">#&gt;   })</span></span>
 <span><span class="co">#&gt; }</span></span>
-<span><span class="co">#&gt; &lt;environment: 0x559358e4d920&gt;</span></span></code></pre></div>
+<span><span class="co">#&gt; &lt;environment: 0x5573e2a90300&gt;</span></span></code></pre></div>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Solve one exposure scenario. `dc` (the number of toxic particles presented to</span></span>
 <span><span class="co"># the gut per time unit) is the only input that changes between the paper's</span></span>
 <span><span class="co"># three figures; override it per run. The model is deterministic, so a single</span></span>
 <span><span class="co"># solve is the whole prediction -- no cohort, no random effects.</span></span>
-<span><span class="va">run_scenario</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">dc</span>, <span class="va">tmax</span> <span class="op">=</span> <span class="fl">100</span>, <span class="va">by</span> <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">{</span></span>
+<span><span class="va">run_scenario</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">rate_intake_toxic_particles</span>, <span class="va">tmax</span> <span class="op">=</span> <span class="fl">100</span>, <span class="va">by</span> <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">tmax</span>, by <span class="op">=</span> <span class="va">by</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>dc <span class="op">=</span> <span class="va">dc</span><span class="op">)</span>, events <span class="op">=</span> <span class="va">ev</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
+<span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>rate_intake_toxic_particles <span class="op">=</span> <span class="va">rate_intake_toxic_particles</span><span class="op">)</span>, events <span class="op">=</span> <span class="va">ev</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -567,7 +567,7 @@ indefinitely. This confirms the initial condition
 <code>nclass1(0) = brate/ddeath1</code> and the sign of every turnover
 term.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ss</span> <span class="op">&lt;-</span> <span class="fu">run_scenario</span><span class="op">(</span>dc <span class="op">=</span> <span class="fl">0</span>, tmax <span class="op">=</span> <span class="fl">200</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">ss</span> <span class="op">&lt;-</span> <span class="fu">run_scenario</span><span class="op">(</span>rate_intake_toxic_particles <span class="op">=</span> <span class="fl">0</span>, tmax <span class="op">=</span> <span class="fl">200</span><span class="op">)</span></span>
 <span><span class="va">ss_end</span> <span class="op">&lt;-</span> <span class="va">ss</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">ss</span><span class="op">)</span>, <span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ss_end</span><span class="op">$</span><span class="va">Cint</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span>,</span>
@@ -729,24 +729,27 @@ published Figs. 1-4; the <code>N_1</code> form does not.</li>
 <li>
 <strong>Dimensionless time.</strong> The model has no physical time
 unit; <code>units$time</code> is the generic placeholder
-<code>time_unit</code>. The exposure <code>dc</code>, the birth rate and
-the death probabilities are all per this arbitrary step.</li>
+<code>time_unit</code>. The exposure
+<code>rate_intake_toxic_particles</code>, the birth rate and the death
+probabilities are all per this arbitrary step.</li>
 <li>
 <strong>Exposure as a parameter, not a dose.</strong> No drug is
-administered. Metal exposure enters through the constant <code>dc</code>
-parameter (toxic particles presented to the gut per time unit), so the
-model has no dosing compartment and every state starts at its
-uncontaminated steady state. The three figures correspond to
-<code>dc = 1</code>, <code>9</code> and <code>34</code>; the model
-defaults to the validated high-toxicity value <code>dc = 34</code>.</li>
+administered. Metal exposure enters through the constant
+<code>rate_intake_toxic_particles</code> parameter (toxic particles
+presented to the gut per time unit), so the model has no dosing
+compartment and every state starts at its uncontaminated steady state.
+The three figures correspond to <code>dc = 1</code>, <code>9</code> and
+<code>34</code>; the model defaults to the validated high-toxicity value
+<code>dc = 34</code>.</li>
 <li>
 <strong><code>dc / N &lt;= 1</code> validity.</strong> The per-cell
 absorption term <code>dc / N</code> is a probability, so the model is
 only biologically sensible while <code>dc / N &lt;= 1</code>. For the
 three published scenarios this holds throughout (<code>N</code> falls
-toward <code>dc</code> only in the high-toxicity case, where it
-approaches but does not cross 1). A user choosing a much larger
-<code>dc</code> leaves the regime the authors validated.</li>
+toward <code>rate_intake_toxic_particles</code> only in the
+high-toxicity case, where it approaches but does not cross 1). A user
+choosing a much larger <code>rate_intake_toxic_particles</code> leaves
+the regime the authors validated.</li>
 <li>
 <strong>Nickel comparison is qualitative.</strong> Figure 3’s lower
 panel overlays measured nickel concentrations in <em>Pterostichus

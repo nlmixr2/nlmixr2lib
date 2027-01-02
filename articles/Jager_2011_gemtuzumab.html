@@ -218,7 +218,7 @@ bundle ships no <code>Output_real_*.lst</code> listing.</p>
 <td><code>parObj$STRUCTURAL$POP_v1</code></td>
 </tr>
 <tr class="even">
-<td><code>lk</code></td>
+<td><code>lkel_central</code></td>
 <td>log(0.0135)</td>
 <td><code>parObj$STRUCTURAL$POP_k</code></td>
 </tr>
@@ -228,22 +228,22 @@ bundle ships no <code>Output_real_*.lst</code> listing.</p>
 <td><code>parObj$STRUCTURAL$POP_km</code></td>
 </tr>
 <tr class="even">
-<td><code>lkn</code></td>
+<td><code>lk21</code></td>
 <td>log(0.0185)</td>
 <td><code>parObj$STRUCTURAL$POP_kn</code></td>
 </tr>
 <tr class="odd">
-<td><code>lkb</code></td>
+<td><code>lkon</code></td>
 <td>log(9.24e5)</td>
 <td><code>parObj$STRUCTURAL$POP_kb</code></td>
 </tr>
 <tr class="even">
-<td><code>lku</code></td>
+<td><code>lkoff</code></td>
 <td>log(310)</td>
 <td><code>parObj$STRUCTURAL$POP_ku</code></td>
 </tr>
 <tr class="odd">
-<td><code>lki</code></td>
+<td><code>lkint</code></td>
 <td>log(0.624)</td>
 <td><code>parObj$STRUCTURAL$POP_ki</code></td>
 </tr>
@@ -253,22 +253,22 @@ bundle ships no <code>Output_real_*.lst</code> listing.</p>
 <td><code>parObj$STRUCTURAL$POP_ke</code></td>
 </tr>
 <tr class="odd">
-<td><code>lrp</code></td>
+<td><code>lksyn_target</code></td>
 <td>log(823)</td>
 <td><code>parObj$STRUCTURAL$POP_rp</code></td>
 </tr>
 <tr class="even">
-<td><code>lalph</code></td>
+<td><code>lkdeath_blast</code></td>
 <td>log(0.0755)</td>
 <td><code>parObj$STRUCTURAL$POP_alph</code></td>
 </tr>
 <tr class="odd">
-<td><code>ln0</code></td>
+<td><code>lrbase_cells</code></td>
 <td>log(1.32e-5)</td>
 <td><code>parObj$STRUCTURAL$POP_n0</code></td>
 </tr>
 <tr class="even">
-<td><code>etalki</code></td>
+<td><code>etalkint</code></td>
 <td>0.258^2</td>
 <td>
 <code>parObj$VARIABILITY$omega_ki</code> (sd, type is sd)</td>
@@ -280,7 +280,7 @@ bundle ships no <code>Output_real_*.lst</code> listing.</p>
 <code>parObj$VARIABILITY$omega_ke</code> (sd, type is sd)</td>
 </tr>
 <tr class="even">
-<td><code>etalrp</code></td>
+<td><code>etalksyn_target</code></td>
 <td>0.611^2</td>
 <td>
 <code>parObj$VARIABILITY$omega_rp</code> (sd, type is sd)</td>
@@ -383,7 +383,7 @@ clinically-grounded dosing regimen.</p>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="va">mod_typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span>
 <span><span class="va">sim</span>  <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">events</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalki', 'etalkel', 'etalrp'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkint', 'etalkel', 'etalksyn_target'</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="mechanistic-sanity-checks">Mechanistic sanity checks<a class="anchor" aria-label="anchor" href="#mechanistic-sanity-checks"></a>
@@ -450,8 +450,8 @@ that depletes free target by several orders of magnitude before
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">complex</span><span class="op">[</span><span class="va">final_idx</span><span class="op">]</span> <span class="op">&lt;</span> <span class="va">sim</span><span class="op">$</span><span class="va">complex</span><span class="op">[</span><span class="va">peak_idx</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="leukemic-blast-cells-decline-at-the-typical-population-rate-alph">Leukemic blast cells decline at the typical-population rate
-<code>alph</code><a class="anchor" aria-label="anchor" href="#leukemic-blast-cells-decline-at-the-typical-population-rate-alph"></a>
+<h3 id="leukemic-blast-cells-decline-at-the-typical-population-rate-kdeath_blast">Leukemic blast cells decline at the typical-population rate
+<code>kdeath_blast</code><a class="anchor" aria-label="anchor" href="#leukemic-blast-cells-decline-at-the-typical-population-rate-kdeath_blast"></a>
 </h3>
 <p>The cell ODE is <code>d/dt(cells) = -alph * cells</code>, so cells
 decay exponentially at typical-value rate <code>alph = 0.0755 1/h</code>
@@ -516,12 +516,13 @@ material differences from the publication:
 <li>The PK structure was extended from the published one-compartment
 drug PK (linear elimination only) to a two-compartment drug PK with
 linear elimination plus a peripheral compartment (rate constants
-<code>km</code>, <code>kn</code>).</li>
+<code>km</code>, <code>k21</code>).</li>
 <li>All parameters were estimated simultaneously in Monolix, in contrast
 with Jager 2011’s step-wise estimation. As a result, the parObj values
-for parameters that exist in both formulations (e.g., <code>kb</code>,
-<code>ku</code>, <code>ki</code>, <code>ke</code>, <code>rp</code>,
-<code>k</code>, <code>alph</code>, <code>n0</code>, <code>v1</code>)
+for parameters that exist in both formulations (e.g., <code>kon</code>,
+<code>koff</code>, <code>kint</code>, <code>ke</code>,
+<code>ksyn_target</code>, <code>kel_central</code>,
+<code>kdeath_blast</code>, <code>rbase_cells</code>, <code>v1</code>)
 differ from the values reported in the original publication.</li>
 </ol>
 The packaged model reproduces the DDMORE bundle’s Monolix-re-fit
@@ -549,14 +550,15 @@ declares <code>dosing = "mg"</code> and
 <code>Cc = amt / vc ~= 9.22</code>, which is consistent with a clinical
 mg-scale gemtuzumab ozogamicin bolus (typical adult IV ~6-18 mg) and a
 central volume <code>v1 = 5.42 L</code>. Receptor units
-(<code>target</code>, <code>complex</code>, <code>rp</code>) and
-cell-count units (<code>cells</code>, <code>n0</code>) are MDL-native
-and are mechanism-specific scalings rather than physical receptor or
-cell numbers; the inline constants <code>nav = 6.02214</code> (Avogadro
-/ 1e23) and <code>vblood = 4.8 L</code> in the <code>central</code> ODE
-convert the per-cell binding flux into a plasma-equivalent rate.
-Reviewers concerned about the exact unit interpretation should consult
-Jager 2011 directly.</li>
+(<code>target</code>, <code>complex</code>, <code>ksyn_target</code>)
+and cell-count units (<code>cells</code>, <code>rbase_cells</code>) are
+MDL-native and are mechanism-specific scalings rather than physical
+receptor or cell numbers; the inline constants
+<code>nav = 6.02214</code> (Avogadro / 1e23) and
+<code>vblood = 4.8 L</code> in the <code>central</code> ODE convert the
+per-cell binding flux into a plasma-equivalent rate. Reviewers concerned
+about the exact unit interpretation should consult Jager 2011
+directly.</li>
 <li>
 <strong>OMEGA correlation block is dropped as vestigial.</strong>
 The MDL parObj declares an <code>OMEGA</code> block with
@@ -567,8 +569,8 @@ The MDL parObj declares an <code>OMEGA</code> block with
 (<code>type is sd</code>). Mathematically, a correlation among
 zero-variance random effects has no effect on simulation; the packaged
 model omits the correlation block and applies IIV only to
-<code>ki</code>, <code>ke</code>, and <code>rp</code> (the three etas
-whose <code>omega_X</code> parObj sd is non-zero).</li>
+<code>kint</code>, <code>ke</code>, and <code>ksyn_target</code> (the
+three etas whose <code>omega_X</code> parObj sd is non-zero).</li>
 <li>
 <strong>Compartment name <code>cells</code> is
 non-canonical.</strong> <code><a href="../reference/checkModelConventions.html">nlmixr2lib::checkModelConventions()</a></code>

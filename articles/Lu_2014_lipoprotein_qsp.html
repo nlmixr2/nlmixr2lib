@@ -439,7 +439,7 @@ at 0</td>
 (<code>massFC</code>)</td>
 </tr>
 <tr class="odd">
-<td><code>v_ce</code></td>
+<td><code>molecular_volume_cholesteryl_ester</code></td>
 <td><code>1068</code></td>
 <td>
 <code>(0.1 nm)^3</code> (Angstrom^3)</td>
@@ -447,7 +447,7 @@ at 0</td>
 (<code>VCE</code>)</td>
 </tr>
 <tr class="even">
-<td><code>v_tg</code></td>
+<td><code>molecular_volume_triglyceride</code></td>
 <td><code>1556</code></td>
 <td>
 <code>(0.1 nm)^3</code> (Angstrom^3)</td>
@@ -561,8 +561,8 @@ authors’ MATLAB trajectories identically.</p>
 <span></span>
 <span><span class="va">param_cmp</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">ini_name</span>, <span class="op">~</span><span class="va">paper_symbol</span>, <span class="op">~</span><span class="va">units</span>, <span class="op">~</span><span class="va">table5_posterior</span>, <span class="op">~</span><span class="va">table5_sd</span>, <span class="op">~</span><span class="va">matlab_s1</span>, <span class="op">~</span><span class="va">is_log</span>, <span class="op">~</span><span class="va">source_note</span>,</span>
-<span>  <span class="st">"lgamma"</span>,      <span class="st">"gamma"</span>,        <span class="st">"unitless"</span>,     <span class="fl">10.17</span>,   <span class="fl">2.19</span>,   <span class="fl">10.17</span>,              <span class="cn">TRUE</span>,  <span class="st">"Table 5; run_LMK_Model.m param(1)"</span>,</span>
-<span>  <span class="st">"lr_in"</span>,       <span class="st">"r_in^lp"</span>,      <span class="st">"mg/dL/day"</span>,    <span class="fl">28.46</span>,   <span class="fl">1.13</span>,   <span class="fl">28.459157</span>,          <span class="cn">TRUE</span>,  <span class="st">"Table 5; run_LMK_Model.m param(2)"</span>,</span>
+<span>  <span class="st">"lstoichiometry_fc_apoa1"</span>,      <span class="st">"stoichiometry_fc_apoa1"</span>,        <span class="st">"unitless"</span>,     <span class="fl">10.17</span>,   <span class="fl">2.19</span>,   <span class="fl">10.17</span>,              <span class="cn">TRUE</span>,  <span class="st">"Table 5; run_LMK_Model.m param(1)"</span>,</span>
+<span>  <span class="st">"lksyn_apoa1"</span>,       <span class="st">"r_in^lp"</span>,      <span class="st">"mg/dL/day"</span>,    <span class="fl">28.46</span>,   <span class="fl">1.13</span>,   <span class="fl">28.459157</span>,          <span class="cn">TRUE</span>,  <span class="st">"Table 5; run_LMK_Model.m param(2)"</span>,</span>
 <span>  <span class="st">"lk_holo_c"</span>,   <span class="st">"k_holo^c"</span>,     <span class="st">"1/day"</span>,        <span class="fl">0.13</span>,    <span class="fl">0.022</span>,  <span class="fl">0.13435245</span>,         <span class="cn">TRUE</span>,  <span class="st">"Table 5; run_LMK_Model.m param(3)"</span>,</span>
 <span>  <span class="st">"lk_abca1"</span>,    <span class="st">"k_ABCA1"</span>,      <span class="st">"1/day"</span>,        <span class="fl">95.18</span>,   <span class="fl">15.73</span>,  <span class="fl">95.17932912596007</span>,  <span class="cn">TRUE</span>,  <span class="st">"Table 5; run_LMK_Model.m param(4)"</span>,</span>
 <span>  <span class="st">"lk_kidney"</span>,   <span class="st">"k_kidney"</span>,     <span class="st">"1/day"</span>,        <span class="fl">2.42</span>,    <span class="fl">0.78</span>,   <span class="fl">2.418164310790759</span>,  <span class="cn">TRUE</span>,  <span class="st">"Table 5; run_LMK_Model.m param(5)"</span>,</span>
@@ -571,7 +571,7 @@ authors’ MATLAB trajectories identically.</p>
 <span>  <span class="st">"lk_srb1"</span>,     <span class="st">"k_SRB1^HDL"</span>,   <span class="st">"1/day"</span>,        <span class="fl">0.60</span>,    <span class="fl">0.08</span>,   <span class="fl">0.595601042179105</span>,  <span class="cn">TRUE</span>,  <span class="st">"Table 5; run_LMK_Model.m param(8)"</span>,</span>
 <span>  <span class="st">"lr_in_vldl"</span>,  <span class="st">"r_in^VLDL"</span>,    <span class="st">"mg/dL/day"</span>,    <span class="fl">1.50</span>,    <span class="fl">0.45</span>,   <span class="fl">1.504162679013121</span>,  <span class="cn">TRUE</span>,  <span class="st">"Table 5; run_LMK_Model.m param(9)"</span>,</span>
 <span>  <span class="st">"lk_out_vldl"</span>, <span class="st">"k_out^VLDL"</span>,   <span class="st">"1/day"</span>,        <span class="fl">1.30</span>,    <span class="fl">0.35</span>,   <span class="fl">1.297809662065914</span>,  <span class="cn">TRUE</span>,  <span class="st">"Table 5; run_LMK_Model.m param(10)"</span>,</span>
-<span>  <span class="st">"lk_vl"</span>,       <span class="st">"k_VL"</span>,         <span class="st">"1/day"</span>,        <span class="fl">7.70</span>,    <span class="fl">0.84</span>,   <span class="fl">7.7032</span>,             <span class="cn">TRUE</span>,  <span class="st">"Table 5; run_LMK_Model.m param(11)"</span>,</span>
+<span>  <span class="st">"lk_ce_vldl_ce_ldl"</span>,       <span class="st">"k_VL"</span>,         <span class="st">"1/day"</span>,        <span class="fl">7.70</span>,    <span class="fl">0.84</span>,   <span class="fl">7.7032</span>,             <span class="cn">TRUE</span>,  <span class="st">"Table 5; run_LMK_Model.m param(11)"</span>,</span>
 <span>  <span class="st">"lk_cetp_lh"</span>,  <span class="st">"k_LH^CETP"</span>,    <span class="st">"1/day"</span>,        <span class="fl">2.89</span>,    <span class="fl">0.34</span>,   <span class="fl">2.88450252517575</span>,   <span class="cn">TRUE</span>,  <span class="st">"Table 5; run_LMK_Model.m param(12)"</span>,</span>
 <span>  <span class="st">"lk_cetp_hl"</span>,  <span class="st">"k_HL^CETP"</span>,    <span class="st">"1/day"</span>,        <span class="fl">6.92</span>,    <span class="fl">0.81</span>,   <span class="fl">6.923659948740105</span>,  <span class="cn">TRUE</span>,  <span class="st">"Table 5; run_LMK_Model.m param(13)"</span>,</span>
 <span>  <span class="st">"lk_out_ldl"</span>,  <span class="st">"k_out^LDL"</span>,    <span class="st">"1/day"</span>,        <span class="fl">0.64</span>,    <span class="fl">0.07</span>,   <span class="fl">0.644091339983471</span>,  <span class="cn">TRUE</span>,  <span class="st">"Table 5; run_LMK_Model.m param(14)"</span>,</span>
@@ -597,16 +597,16 @@ authors’ MATLAB trajectories identically.</p>
 <span>    `Source` <span class="op">=</span> <span class="va">source_note</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>caption <span class="op">=</span> <span class="st">"MAP-calibrated parameters: published Table 5 (with Erratum e1004001) versus packaged File S1 values."</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
+<table style="width:100%;" class="table">
 <caption>MAP-calibrated parameters: published Table 5 (with Erratum
 e1004001) versus packaged File S1 values.</caption>
 <colgroup>
+<col width="15%">
+<col width="14%">
+<col width="7%">
+<col width="20%">
 <col width="12%">
-<col width="11%">
-<col width="8%">
-<col width="22%">
-<col width="13%">
-<col width="30%">
+<col width="28%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">ini() parameter</th>
@@ -618,15 +618,15 @@ e1004001) versus packaged File S1 values.</caption>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">lgamma</td>
-<td align="left">gamma</td>
+<td align="left">lstoichiometry_fc_apoa1</td>
+<td align="left">stoichiometry_fc_apoa1</td>
 <td align="left">unitless</td>
 <td align="left">10.17 +/- 2.19</td>
 <td align="right">1.01700e+01</td>
 <td align="left">Table 5; run_LMK_Model.m param(1)</td>
 </tr>
 <tr class="even">
-<td align="left">lr_in</td>
+<td align="left">lksyn_apoa1</td>
 <td align="left">r_in^lp</td>
 <td align="left">mg/dL/day</td>
 <td align="left">28.46 +/- 1.13</td>
@@ -698,7 +698,7 @@ e1004001) versus packaged File S1 values.</caption>
 <td align="left">Table 5; run_LMK_Model.m param(10)</td>
 </tr>
 <tr class="odd">
-<td align="left">lk_vl</td>
+<td align="left">lk_ce_vldl_ce_ldl</td>
 <td align="left">k_VL</td>
 <td align="left">1/day</td>
 <td align="left">7.7 +/- 0.84</td>
@@ -956,8 +956,8 @@ right-hand-side flux term directly from the nominal parameters and
 verify that net rates sum to zero to within <code>1e-9</code>.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">th</span> <span class="op">&lt;-</span> <span class="va">ui</span><span class="op">$</span><span class="va">theta</span></span>
-<span><span class="va">gamma</span>      <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"lgamma"</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">r_in</span>       <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"lr_in"</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">stoichiometry_fc_apoa1</span>      <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"lstoichiometry_fc_apoa1"</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">ksyn_apoa1</span>       <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"lksyn_apoa1"</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">k_holo_c</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"lk_holo_c"</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">k_holo_l</span>   <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[</span><span class="st">"k_holo_l"</span><span class="op">]</span></span>
 <span><span class="va">k_abca1</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"lk_abca1"</span><span class="op">]</span><span class="op">)</span></span>
@@ -967,7 +967,7 @@ verify that net rates sum to zero to within <code>1e-9</code>.</p>
 <span><span class="va">k_srb1</span>     <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"lk_srb1"</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">r_in_vldl</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"lr_in_vldl"</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">k_out_vldl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"lk_out_vldl"</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">k_vl</span>       <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"lk_vl"</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">k_ce_vldl_ce_ldl</span>       <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"lk_ce_vldl_ce_ldl"</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">k_cetp_lh</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"lk_cetp_lh"</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">k_cetp_hl</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"lk_cetp_hl"</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">k_out_ldl</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"lk_out_ldl"</span><span class="op">]</span><span class="op">)</span></span>
@@ -986,32 +986,32 @@ verify that net rates sum to zero to within <code>1e-9</code>.</p>
 <span>  <span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">n_nascent</span><span class="op">)</span> <span class="op">*</span> <span class="va">k_abca1</span> <span class="op">*</span> <span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">a_lp</span> <span class="op">/</span> <span class="va">mw_apoa1</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">slope_hdl_fusion</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">n_alpha</span><span class="op">)</span>,</span>
 <span>  <span class="va">k_holo_ss</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">n_alpha</span>,</span>
 <span>  <span class="st">"a_lp"</span>,     <span class="st">"mg/dL/day"</span>,</span>
-<span>  <span class="va">r_in</span> <span class="op">+</span> <span class="va">s</span><span class="op">$</span><span class="va">remodel_flux</span>,</span>
+<span>  <span class="va">ksyn_apoa1</span> <span class="op">+</span> <span class="va">s</span><span class="op">$</span><span class="va">remodel_flux</span>,</span>
 <span>  <span class="op">(</span><span class="va">k_abca1</span> <span class="op">+</span> <span class="va">k_kidney</span><span class="op">)</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">a_lp</span>,</span>
 <span>  <span class="st">"a_alpha"</span>,  <span class="st">"mg/dL/day"</span>,</span>
 <span>  <span class="va">k_abca1</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">a_lp</span>,</span>
 <span>  <span class="va">s</span><span class="op">$</span><span class="va">remodel_flux</span> <span class="op">+</span> <span class="va">k_holo_ss</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">a_alpha</span>,</span>
 <span>  <span class="st">"ce_alpha"</span>, <span class="st">"mg/dL/day"</span>,</span>
-<span>  <span class="va">gamma</span> <span class="op">*</span> <span class="op">(</span><span class="va">mw_fc</span> <span class="op">/</span> <span class="va">mw_apoa1</span><span class="op">)</span> <span class="op">*</span> <span class="va">k_abca1</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">a_lp</span> <span class="op">+</span> <span class="va">k_cetp_lh</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">ce_ldl</span>,</span>
+<span>  <span class="va">stoichiometry_fc_apoa1</span> <span class="op">*</span> <span class="op">(</span><span class="va">mw_fc</span> <span class="op">/</span> <span class="va">mw_apoa1</span><span class="op">)</span> <span class="op">*</span> <span class="va">k_abca1</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">a_lp</span> <span class="op">+</span> <span class="va">k_cetp_lh</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">ce_ldl</span>,</span>
 <span>  <span class="op">(</span><span class="va">k_cetp_hv</span> <span class="op">+</span> <span class="va">k_cetp_hl</span> <span class="op">+</span> <span class="va">k_srb1</span> <span class="op">+</span> <span class="va">k_holo_ss</span><span class="op">)</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">ce_alpha</span>,</span>
 <span>  <span class="st">"ce_ldl"</span>,   <span class="st">"mg/dL/day"</span>,</span>
-<span>  <span class="va">k_vl</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">ce_vldl</span> <span class="op">+</span> <span class="va">k_cetp_hl</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">ce_alpha</span>,</span>
+<span>  <span class="va">k_ce_vldl_ce_ldl</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">ce_vldl</span> <span class="op">+</span> <span class="va">k_cetp_hl</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">ce_alpha</span>,</span>
 <span>  <span class="op">(</span><span class="va">k_cetp_lh</span> <span class="op">+</span> <span class="va">k_out_ldl</span><span class="op">)</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">ce_ldl</span>,</span>
 <span>  <span class="st">"ce_vldl"</span>,  <span class="st">"mg/dL/day"</span>,</span>
 <span>  <span class="va">r_in_vldl</span> <span class="op">+</span> <span class="va">k_cetp_hv</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">ce_alpha</span>,</span>
-<span>  <span class="op">(</span><span class="va">k_vl</span> <span class="op">+</span> <span class="va">k_out_vldl</span><span class="op">)</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">ce_vldl</span></span>
+<span>  <span class="op">(</span><span class="va">k_ce_vldl_ce_ldl</span> <span class="op">+</span> <span class="va">k_out_vldl</span><span class="op">)</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">ce_vldl</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>Net <span class="op">=</span> <span class="va">Influx</span> <span class="op">-</span> <span class="va">Outflux</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">mb</span><span class="op">$</span><span class="va">Net</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Whole-system ApoA-I mass balance: r_in = k_kidney * a_lp + k_holo * a_alpha</span></span>
-<span><span class="va">apoa1_in</span>  <span class="op">&lt;-</span> <span class="va">r_in</span></span>
+<span><span class="va">apoa1_in</span>  <span class="op">&lt;-</span> <span class="va">ksyn_apoa1</span></span>
 <span><span class="va">apoa1_out</span> <span class="op">&lt;-</span> <span class="va">k_kidney</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">a_lp</span> <span class="op">+</span> <span class="va">k_holo_ss</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">a_alpha</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">apoa1_in</span> <span class="op">-</span> <span class="va">apoa1_out</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Whole-system CE mass balance: RCT_ce_in + r_in_vldl = SRB1 + holo + LDL_out + VLDL_out</span></span>
-<span><span class="va">ce_in</span>  <span class="op">&lt;-</span> <span class="va">gamma</span> <span class="op">*</span> <span class="op">(</span><span class="va">mw_fc</span> <span class="op">/</span> <span class="va">mw_apoa1</span><span class="op">)</span> <span class="op">*</span> <span class="va">k_abca1</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">a_lp</span> <span class="op">+</span> <span class="va">r_in_vldl</span></span>
+<span><span class="va">ce_in</span>  <span class="op">&lt;-</span> <span class="va">stoichiometry_fc_apoa1</span> <span class="op">*</span> <span class="op">(</span><span class="va">mw_fc</span> <span class="op">/</span> <span class="va">mw_apoa1</span><span class="op">)</span> <span class="op">*</span> <span class="va">k_abca1</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">a_lp</span> <span class="op">+</span> <span class="va">r_in_vldl</span></span>
 <span><span class="va">ce_out</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">k_srb1</span> <span class="op">+</span> <span class="va">k_holo_ss</span><span class="op">)</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">ce_alpha</span> <span class="op">+</span> <span class="va">k_out_ldl</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">ce_ldl</span> <span class="op">+</span> <span class="va">k_out_vldl</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">ce_vldl</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ce_in</span> <span class="op">-</span> <span class="va">ce_out</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span><span class="op">)</span></span>
 <span></span>
@@ -1078,14 +1078,14 @@ six ODEs.</caption>
 </tbody>
 </table>
 <p>Note also the global plasma conservation laws at steady state: -
-Total ApoA-I input <code>r_in</code> = 28.4592 mg/dL/day equals renal
-clearance (<code>k_kidney * a_lp</code> = 15.3759 mg/dL/day, 54%) plus
-alpha-HDL holo-particle uptake (<code>k_holo * a_alpha</code> = 13.0832
-mg/dL/day, 46%). - Total CE input (<code>RCT_CE_in + r_in_vldl</code> =
-84.8649 mg/dL/day) equals total CE elimination
-(<code>SR-B1 + holo + LDL_out + VLDL_out</code> = 84.8649 mg/dL/day),
-confirming CETP transfer fluxes cancel exactly in the whole-plasma CE
-balance.</p>
+Total ApoA-I input <code>ksyn_apoa1</code> = 28.4592 mg/dL/day equals
+renal clearance (<code>k_kidney * a_lp</code> = 15.3759 mg/dL/day, 54%)
+plus alpha-HDL holo-particle uptake (<code>k_holo * a_alpha</code> =
+13.0832 mg/dL/day, 46%). - Total CE input
+(<code>RCT_CE_in + r_in_vldl</code> = 84.8649 mg/dL/day) equals total CE
+elimination (<code>SR-B1 + holo + LDL_out + VLDL_out</code> = 84.8649
+mg/dL/day), confirming CETP transfer fluxes cancel exactly in the
+whole-plasma CE balance.</p>
 </div>
 <div class="section level2">
 <h2 id="dimensional-analysis">Dimensional analysis<a class="anchor" aria-label="anchor" href="#dimensional-analysis"></a>
@@ -1123,7 +1123,7 @@ consistent without ad-hoc scaling factors (note
 <tr class="odd">
 <td><code>d/dt(a_lp)</code></td>
 <td>
-<code>r_in</code>, <code>k_abca1 * a_lp</code>,
+<code>ksyn_apoa1</code>, <code>k_abca1 * a_lp</code>,
 <code>k_kidney * a_lp</code>, <code>k_dissoc * f_remodel</code>
 </td>
 <td>
@@ -1158,7 +1158,8 @@ consistent without ad-hoc scaling factors (note
 <tr class="odd">
 <td><code>d/dt(ce_ldl)</code></td>
 <td>
-<code>k_vl * ce_vldl</code>, <code>k_cetp_hl * ce_alpha</code>,
+<code>k_ce_vldl_ce_ldl * ce_vldl</code>,
+<code>k_cetp_hl * ce_alpha</code>,
 <code>(k_cetp_lh + k_out_ldl) * ce_ldl</code>
 </td>
 <td><code>(1/day) * (mg/dL)</code></td>
@@ -1168,7 +1169,7 @@ consistent without ad-hoc scaling factors (note
 <td><code>d/dt(ce_vldl)</code></td>
 <td>
 <code>r_in_vldl</code>, <code>k_cetp_hv * ce_alpha</code>,
-<code>(k_vl + k_out_vldl) * ce_vldl</code>
+<code>(k_ce_vldl_ce_ldl + k_out_vldl) * ce_vldl</code>
 </td>
 <td>
 <code>mg/dL/day</code>, <code>(1/day)*(mg/dL)</code>
@@ -1184,7 +1185,7 @@ consistent without ad-hoc scaling factors (note
 </tr>
 <tr class="even">
 <td><code>r_core_ang</code></td>
-<td><code>[3/(4*pi) * ce_per_particle * (v_ce + r_tg_ce * v_tg)]^(1/3)</code></td>
+<td><code>[3/(4*pi) * ce_per_particle * (molecular_volume_cholesteryl_ester + r_tg_ce * molecular_volume_triglyceride)]^(1/3)</code></td>
 <td><code>[(0.1 nm)^3]^(1/3)</code></td>
 <td>
 <code>0.1 nm</code> (Angstrom)</td>
@@ -1580,8 +1581,8 @@ day 100.</p>
 <span><span class="va">n_vp</span> <span class="op">&lt;-</span> <span class="fl">200L</span></span>
 <span></span>
 <span><span class="va">pos_params</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  <span class="st">"lgamma"</span>, <span class="st">"lr_in"</span>, <span class="st">"lk_holo_c"</span>, <span class="st">"lk_abca1"</span>, <span class="st">"lk_kidney"</span>, <span class="st">"lk_dissoc"</span>,</span>
-<span>  <span class="st">"lk_cetp_hv"</span>, <span class="st">"lk_srb1"</span>, <span class="st">"lr_in_vldl"</span>, <span class="st">"lk_out_vldl"</span>, <span class="st">"lk_vl"</span>,</span>
+<span>  <span class="st">"lstoichiometry_fc_apoa1"</span>, <span class="st">"lksyn_apoa1"</span>, <span class="st">"lk_holo_c"</span>, <span class="st">"lk_abca1"</span>, <span class="st">"lk_kidney"</span>, <span class="st">"lk_dissoc"</span>,</span>
+<span>  <span class="st">"lk_cetp_hv"</span>, <span class="st">"lk_srb1"</span>, <span class="st">"lr_in_vldl"</span>, <span class="st">"lk_out_vldl"</span>, <span class="st">"lk_ce_vldl_ce_ldl"</span>,</span>
 <span>  <span class="st">"lk_cetp_lh"</span>, <span class="st">"lk_cetp_hl"</span>, <span class="st">"lk_out_ldl"</span>, <span class="st">"lslope_hdl_fusion"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -1749,7 +1750,7 @@ mean residence time (~4.4 days versus 4.2 days reported in the
 paper).</li>
 <li>
 <strong>Homozygous ABCA1 and ApoA-I deficiency.</strong> Setting
-<code>k_abca1 = 0</code> or <code>r_in = 0</code> drives
+<code>k_abca1 = 0</code> or <code>ksyn_apoa1 = 0</code> drives
 <code>n_alpha -&gt; 0</code>, where the ratio
 <code>(ce_alpha / mw_fc) / n_alpha</code> becomes <code>0 / 0</code>. In
 Figure 5, homozygous deficiencies are evaluated at

@@ -295,7 +295,7 @@ The table below collects all parameters and equations in one place.</p>
 <td>Section 2.3; Supplement S2/S3</td>
 </tr>
 <tr class="odd">
-<td><code>omega_oc</code></td>
+<td><code>sf_cc_oc</code></td>
 <td>omega</td>
 <td><code>4.63</code></td>
 <td><code>4.63</code></td>
@@ -337,7 +337,7 @@ The table below collects all parameters and equations in one place.</p>
 <td>Section 2.2; Supplement S2/S3</td>
 </tr>
 <tr class="even">
-<td><code>g_t</code></td>
+<td><code>kgrow_target</code></td>
 <td>gT</td>
 <td><code>0.8</code></td>
 <td><code>0.8</code></td>
@@ -345,7 +345,7 @@ The table below collects all parameters and equations in one place.</p>
 <td>Table 1; Supplement S2/S3</td>
 </tr>
 <tr class="odd">
-<td><code>p_v</code></td>
+<td><code>prod_virus</code></td>
 <td>pV</td>
 <td><code>210</code></td>
 <td><code>210</code></td>
@@ -353,7 +353,7 @@ The table below collects all parameters and equations in one place.</p>
 <td>Table 1; Supplement S2/S3</td>
 </tr>
 <tr class="even">
-<td><code>delta_v</code></td>
+<td><code>kel_virus</code></td>
 <td>deltaV</td>
 <td><code>5</code></td>
 <td><code>5</code></td>
@@ -361,7 +361,7 @@ The table below collects all parameters and equations in one place.</p>
 <td>Table 1; Supplement S2/S3</td>
 </tr>
 <tr class="odd">
-<td><code>delta_i</code></td>
+<td><code>kdeath_infected</code></td>
 <td>deltaI</td>
 <td><code>2</code></td>
 <td><code>2</code></td>
@@ -369,7 +369,7 @@ The table below collects all parameters and equations in one place.</p>
 <td>Table 1; Supplement S2/S3</td>
 </tr>
 <tr class="even">
-<td><code>beta_v</code></td>
+<td><code>kuptake_virus</code></td>
 <td>beta</td>
 <td><code>5e-7</code></td>
 <td><code>5e-7</code></td>
@@ -377,7 +377,7 @@ The table below collects all parameters and equations in one place.</p>
 <td>Table 1; Supplement S2/S3</td>
 </tr>
 <tr class="odd">
-<td><code>beta_t</code></td>
+<td><code>kinfect</code></td>
 <td>beta’</td>
 <td><code>3e-8</code></td>
 <td><code>3e-8</code></td>
@@ -385,7 +385,7 @@ The table below collects all parameters and equations in one place.</p>
 <td>Table 1; Supplement S2/S3</td>
 </tr>
 <tr class="even">
-<td><code>p_f</code></td>
+<td><code>kprod_ifn</code></td>
 <td>pF</td>
 <td>–</td>
 <td><code>1e-5</code></td>
@@ -393,7 +393,7 @@ The table below collects all parameters and equations in one place.</p>
 <td>Table 1; Supplement S3</td>
 </tr>
 <tr class="odd">
-<td><code>delta_f</code></td>
+<td><code>kdeg_ifn</code></td>
 <td>deltaF</td>
 <td>–</td>
 <td><code>2</code></td>
@@ -401,7 +401,7 @@ The table below collects all parameters and equations in one place.</p>
 <td>Table 1; Supplement S3</td>
 </tr>
 <tr class="even">
-<td><code>phi_r</code></td>
+<td><code>k_target_refractory</code></td>
 <td>phi</td>
 <td>–</td>
 <td><code>0.33</code></td>
@@ -409,7 +409,7 @@ The table below collects all parameters and equations in one place.</p>
 <td>Table 1; Supplement S3</td>
 </tr>
 <tr class="odd">
-<td><code>rho_r</code></td>
+<td><code>k_refractory_target</code></td>
 <td>rho</td>
 <td>–</td>
 <td><code>2.6</code></td>
@@ -417,7 +417,7 @@ The table below collects all parameters and equations in one place.</p>
 <td>Table 1; Supplement S3</td>
 </tr>
 <tr class="even">
-<td><code>kappa_n</code></td>
+<td><code>kkill_nk</code></td>
 <td>kappaN</td>
 <td>–</td>
 <td><code>2.5</code></td>
@@ -425,7 +425,7 @@ The table below collects all parameters and equations in one place.</p>
 <td>Table 1; Supplement S3</td>
 </tr>
 <tr class="odd">
-<td><code>kappa_e</code></td>
+<td><code>kkill_cd8_effector</code></td>
 <td>kappaE</td>
 <td>–</td>
 <td><code>5e-5</code></td>
@@ -433,7 +433,7 @@ The table below collects all parameters and equations in one place.</p>
 <td>Table 1; Supplement S3</td>
 </tr>
 <tr class="even">
-<td><code>kappa_s</code></td>
+<td><code>kneut_ab_short</code></td>
 <td>kappaS</td>
 <td>–</td>
 <td><code>0.8</code></td>
@@ -441,7 +441,7 @@ The table below collects all parameters and equations in one place.</p>
 <td>Table 1; Supplement S3</td>
 </tr>
 <tr class="odd">
-<td><code>kappa_l</code></td>
+<td><code>kneut_ab_long</code></td>
 <td>kappaL</td>
 <td>–</td>
 <td><code>0.4</code></td>
@@ -449,7 +449,7 @@ The table below collects all parameters and equations in one place.</p>
 <td>Table 1; Supplement S3</td>
 </tr>
 <tr class="even">
-<td><code>beta_cn</code></td>
+<td><code>kstim_cd8_naive</code></td>
 <td>betaCn</td>
 <td>–</td>
 <td><code>1</code></td>
@@ -457,7 +457,7 @@ The table below collects all parameters and equations in one place.</p>
 <td>Table 1; Supplement S3</td>
 </tr>
 <tr class="odd">
-<td><code>beta_bn</code></td>
+<td><code>kstim_bcell_naive</code></td>
 <td>betaBn</td>
 <td>–</td>
 <td><code>0.03</code></td>
@@ -465,7 +465,7 @@ The table below collects all parameters and equations in one place.</p>
 <td>Table 1; Supplement S3</td>
 </tr>
 <tr class="even">
-<td><code>h_c</code></td>
+<td><code>ec50_virus_cd8</code></td>
 <td>hC</td>
 <td>–</td>
 <td><code>1e4</code></td>
@@ -473,7 +473,7 @@ The table below collects all parameters and equations in one place.</p>
 <td>Table 1; Supplement S3</td>
 </tr>
 <tr class="odd">
-<td><code>h_b</code></td>
+<td><code>ec50_virus_bcell</code></td>
 <td>hB</td>
 <td>–</td>
 <td><code>1e4</code></td>
@@ -481,7 +481,7 @@ The table below collects all parameters and equations in one place.</p>
 <td>Table 1; Supplement S3</td>
 </tr>
 <tr class="even">
-<td><code>p_c</code></td>
+<td><code>pow_expansion_cd8</code></td>
 <td>pC</td>
 <td>–</td>
 <td><code>7.2</code></td>
@@ -489,7 +489,7 @@ The table below collects all parameters and equations in one place.</p>
 <td>Table 1; Eq. (10); Supplement S3</td>
 </tr>
 <tr class="odd">
-<td><code>p_b</code></td>
+<td><code>pow_expansion_bcell</code></td>
 <td>pB</td>
 <td>–</td>
 <td><code>2.08</code></td>
@@ -497,7 +497,7 @@ The table below collects all parameters and equations in one place.</p>
 <td>Table 1; Eq. (12)</td>
 </tr>
 <tr class="even">
-<td><code>delta_e</code></td>
+<td><code>kdeath_cd8_effector</code></td>
 <td>deltaE</td>
 <td>–</td>
 <td><code>0.57</code></td>
@@ -505,7 +505,7 @@ The table below collects all parameters and equations in one place.</p>
 <td>Table 1; Supplement S3</td>
 </tr>
 <tr class="odd">
-<td><code>delta_p</code></td>
+<td><code>kdeath_plasma_b</code></td>
 <td>deltaP</td>
 <td>–</td>
 <td><code>0.5</code></td>
@@ -513,7 +513,7 @@ The table below collects all parameters and equations in one place.</p>
 <td>Table 1; Supplement S3</td>
 </tr>
 <tr class="even">
-<td><code>p_s</code></td>
+<td><code>kprod_ab_short</code></td>
 <td>pS</td>
 <td>–</td>
 <td><code>12</code></td>
@@ -521,7 +521,7 @@ The table below collects all parameters and equations in one place.</p>
 <td>Table 1; Supplement S3</td>
 </tr>
 <tr class="odd">
-<td><code>p_l</code></td>
+<td><code>kprod_ab_long</code></td>
 <td>pL</td>
 <td>–</td>
 <td><code>4</code></td>
@@ -529,7 +529,7 @@ The table below collects all parameters and equations in one place.</p>
 <td>Table 1; Supplement S3</td>
 </tr>
 <tr class="even">
-<td><code>delta_s</code></td>
+<td><code>kdeg_ab_short</code></td>
 <td>deltaS</td>
 <td>–</td>
 <td><code>2</code></td>
@@ -537,7 +537,7 @@ The table below collects all parameters and equations in one place.</p>
 <td>Table 1; Supplement S3</td>
 </tr>
 <tr class="odd">
-<td><code>delta_l</code></td>
+<td><code>kdeg_ab_long</code></td>
 <td>deltaL</td>
 <td>–</td>
 <td><code>0.015</code></td>
@@ -545,7 +545,7 @@ The table below collects all parameters and equations in one place.</p>
 <td>Table 1; Supplement S3</td>
 </tr>
 <tr class="even">
-<td><code>tau_c</code></td>
+<td><code>tdelay_cd8</code></td>
 <td>tauC</td>
 <td>–</td>
 <td><code>6</code></td>
@@ -553,7 +553,7 @@ The table below collects all parameters and equations in one place.</p>
 <td>Table 1; Eq. (10); Supplement S3</td>
 </tr>
 <tr class="odd">
-<td><code>tau_b</code></td>
+<td><code>tdelay_bcell</code></td>
 <td>tauB</td>
 <td>–</td>
 <td><code>4</code></td>
@@ -646,7 +646,7 @@ in days:</p>
 <td>
 <code>ka * depot - kel * central</code>:
 <code>(1/day) * mg = mg/day</code>;
-<code>Cc = omega_oc * central</code>:
+<code>Cc = sf_cc_oc * central</code>:
 <code>(1/kL) * mg = mg/kL = ng/mL</code>
 </td>
 </tr>
@@ -655,11 +655,12 @@ in days:</p>
 <code>virus</code> (EID50/mL = [uV])</td>
 <td>[uV]/day</td>
 <td>
-<code>(1-eps)*p_v*I</code>: <code>([uV]/cell/day)*cell</code>;
-<code>delta_v*V</code>: <code>(1/day)*[uV]</code>;
-<code>kappa_s*V*AS</code> &amp; <code>kappa_l*V*AL</code>:
-<code>(1/(pg/mL)/day)*[uV]*(pg/mL)</code>; <code>beta_v*V*T</code>:
-<code>(1/cell/day)*[uV]*cell</code>
+<code>(1-eps)*prod_virus*I</code>:
+<code>([uV]/cell/day)*cell</code>; <code>kel_virus*V</code>:
+<code>(1/day)*[uV]</code>; <code>kneut_ab_short*V*AS</code> &amp;
+<code>kneut_ab_long*V*AL</code>:
+<code>(1/(pg/mL)/day)*[uV]*(pg/mL)</code>;
+<code>kuptake_virus*V*T</code>: <code>(1/cell/day)*[uV]*cell</code>
 </td>
 </tr>
 <tr class="even">
@@ -667,10 +668,11 @@ in days:</p>
 <code>target</code> (cells)</td>
 <td>cells/day</td>
 <td>
-<code>g_t*(T+R)*(1-(T+R+I)/T0)</code>: <code>(1/day)*cells</code>;
-<code>beta_t*V*T</code>: <code>(1/[uV]/day)*[uV]*cells</code>;
-<code>rho_r*R</code>: <code>(1/day)*cells</code>;
-<code>phi_r*F*T</code>: <code>(1/day)*1*cells</code>
+<code>kgrow_target*(T+R)*(1-(T+R+I)/T0)</code>:
+<code>(1/day)*cells</code>; <code>kinfect*V*T</code>:
+<code>(1/[uV]/day)*[uV]*cells</code>;
+<code>k_refractory_target*R</code>: <code>(1/day)*cells</code>;
+<code>k_target_refractory*F*T</code>: <code>(1/day)*1*cells</code>
 </td>
 </tr>
 <tr class="odd">
@@ -678,10 +680,11 @@ in days:</p>
 <code>infected</code> (cells)</td>
 <td>cells/day</td>
 <td>
-<code>beta_t*V*T</code>: <code>cells/day</code>;
+<code>kinfect*V*T</code>: <code>cells/day</code>;
 <code>delta_i*I</code>: <code>(1/day)*cells</code>;
-<code>kappa_n*I*F</code>: <code>(1/day)*cells*1</code>;
-<code>kappa_e*I*E</code>: <code>(1/cell/day)*cells*cells</code>
+<code>kkill_nk*I*F</code>: <code>(1/day)*cells*1</code>;
+<code>kkill_cd8_effector*I*E</code>:
+<code>(1/cell/day)*cells*cells</code>
 </td>
 </tr>
 <tr class="even">
@@ -689,7 +692,8 @@ in days:</p>
 <code>refractory</code> (cells)</td>
 <td>cells/day</td>
 <td>
-<code>phi_r*F*T - rho_r*R</code>: <code>(1/day)*cells</code>
+<code>k_target_refractory*F*T - k_refractory_target*R</code>:
+<code>(1/day)*cells</code>
 </td>
 </tr>
 <tr class="odd">
@@ -697,8 +701,8 @@ in days:</p>
 <code>ifn</code> (unitless)</td>
 <td>1/day</td>
 <td>
-<code>p_f*I</code>: <code>(1/cell/day)*cells = 1/day</code>;
-<code>delta_f*F</code>: <code>(1/day)*1</code>
+<code>kprod_ifn*I</code>: <code>(1/cell/day)*cells = 1/day</code>;
+<code>kdeg_ifn*F</code>: <code>(1/day)*1</code>
 </td>
 </tr>
 <tr class="even">
@@ -706,8 +710,8 @@ in days:</p>
 <code>cd8_naive</code>, <code>cd8_effector</code> (cells)</td>
 <td>cells/day</td>
 <td>
-<code>beta_cn*(V/(V+h_c))*Cn*exp(p_c)</code>:
-<code>(1/day)*1*cells*1</code>; <code>delta_e*E</code>:
+<code>kstim_cd8_naive*(V/(V+ec50_virus_cd8))*Cn*exp(pow_expansion_cd8)</code>:
+<code>(1/day)*1*cells*1</code>; <code>kdeath_cd8_effector*E</code>:
 <code>(1/day)*cells</code>
 </td>
 </tr>
@@ -716,7 +720,7 @@ in days:</p>
 <code>bcell_naive</code>, <code>plasma_b</code> (cells)</td>
 <td>cells/day</td>
 <td>
-<code>beta_bn*(V/(V+h_b))*Bn*exp(p_b)</code>:
+<code>kstim_bcell_naive*(V/(V+ec50_virus_bcell))*Bn*exp(pow_expansion_bcell)</code>:
 <code>(1/day)*1*cells*1</code>; <code>delta_p*P</code>:
 <code>(1/day)*cells</code>
 </td>
@@ -726,9 +730,9 @@ in days:</p>
 <code>ab_short</code>, <code>ab_long</code> (pg/mL)</td>
 <td>(pg/mL)/day</td>
 <td>
-<code>p_s*P</code>, <code>p_l*P</code>:
+<code>kprod_ab_short*P</code>, <code>kprod_ab_long*P</code>:
 <code>((pg/mL)/cell/day)*cells</code>; <code>delta_s*AS</code>,
-<code>delta_l*AL</code>: <code>(1/day)*(pg/mL)</code>
+<code>kdeg_ab_long*AL</code>: <code>(1/day)*(pg/mL)</code>
 </td>
 </tr>
 </tbody>
@@ -1555,7 +1559,7 @@ activate. Using Table 1’s <code>pB = 2.08</code> reproduces Figures 3B,
 <code>log10(V) = 7.01</code>, clearance at <code>9.00 day</code>, peak
 plasma B cells <code>~39</code>, peak <code>AS ~230 pg/mL</code>, peak
 <code>AL ~960 pg/mL</code>). <code>Cao_2017_oseltamivir_ir_qsp</code>
-therefore encodes <code>p_b = 2.08</code>.</li>
+therefore encodes <code>pow_expansion_bcell = 2.08</code>.</li>
 <li>
 <strong>Units of <code>pC</code> and <code>pB</code>.</strong> Table
 1 prints <code>7.2 d^-1</code> and <code>2.08 d^-1</code>, but both
@@ -1571,7 +1575,7 @@ Equation (15) omits the minus sign in
 absorption/elimination ODE pair <code>dDe/dt = -ka*De</code>,
 <code>dD/dt = omega*ka*De - ke*D</code>. Both packaged models follow the
 code using <code>depot</code> and <code>central</code> (amounts in mg)
-with <code>Cc = omega_oc * central</code> (mg * 1/kL = ng/mL), which is
+with <code>Cc = sf_cc_oc * central</code> (mg * 1/kL = ng/mL), which is
 algebraically identical.</li>
 <li>
 <strong>Delay implementation in the IR model.</strong> Equations

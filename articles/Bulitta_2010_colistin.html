@@ -192,12 +192,13 @@ susceptible, I = intermediate, R = least-susceptible) plus a lag
 compartment that initially holds the susceptible cells. The lag
 compartment has no growth and no natural death but IS subject to
 colistin killing and signal-molecule inhibition; a first-order rate
-constant <code>klag</code> transfers cells from the lag compartment into
-the replicating susceptible compartment. Each replicating subpopulation
-X (in S, I, R) grows via a saturable Michaelis-Menten-style function
-with maximal velocity VGmax_X and half-saturation density CFUm, dies
-first-order at kd = 0.3 /h, and is killed second-order by effective
-colistin at the target site with rate constant k2X.</p></li>
+constant <code>kgrow_lag</code> transfers cells from the lag compartment
+into the replicating susceptible compartment. Each replicating
+subpopulation X (in S, I, R) grows via a saturable
+Michaelis-Menten-style function with maximal velocity VGmax_X and
+half-saturation density CFUm, dies first-order at kd = 0.3 /h, and is
+killed second-order by effective colistin at the target site with rate
+constant k2X.</p></li>
 <li><p><strong>Receptor occupancy</strong> (Bulitta 2010 Eqs. 1-2;
 Figure 1B) – colistin must competitively displace Mg2+ and Ca2+ from LPS
 binding sites in the outer membrane to be active at the target site. The
@@ -289,7 +290,7 @@ from the S-ADAPT columns (the only fit reported for those strains).</p>
 </tr>
 <tr class="odd">
 <td>t1/2(klag)</td>
-<td><code>t12_klag</code></td>
+<td><code>thalf_grow_lag</code></td>
 <td align="right">1.31</td>
 <td align="right">1.36</td>
 <td align="right">0.967</td>
@@ -424,7 +425,7 @@ from the S-ADAPT columns (the only fit reported for those strains).</p>
 </tr>
 <tr class="even">
 <td>k2S</td>
-<td><code>lk2s</code></td>
+<td><code>lkkill_bact_s</code></td>
 <td align="right">5.72</td>
 <td align="right">7.88</td>
 <td align="right">10.4</td>
@@ -433,7 +434,7 @@ from the S-ADAPT columns (the only fit reported for those strains).</p>
 </tr>
 <tr class="odd">
 <td>k2I</td>
-<td><code>lk2i</code></td>
+<td><code>lkkill_bact_i</code></td>
 <td align="right">0.369</td>
 <td align="right">0.627</td>
 <td align="right">0.522</td>
@@ -442,7 +443,7 @@ from the S-ADAPT columns (the only fit reported for those strains).</p>
 </tr>
 <tr class="even">
 <td>k2R</td>
-<td><code>lk2r</code></td>
+<td><code>lkkill_bact_r</code></td>
 <td align="right">0.00210</td>
 <td align="right">0.00573</td>
 <td align="right">0.00312</td>

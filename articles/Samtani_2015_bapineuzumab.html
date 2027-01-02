@@ -246,49 +246,49 @@ source. Collected here:</p>
 </tr>
 <tr class="even">
 <td>
-<code>sl</code> (theta_alpha)</td>
+<code>kprog</code> (theta_alpha)</td>
 <td>0.219 /year</td>
 <td>Table 3</td>
 </tr>
 <tr class="odd">
 <td>
-<code>cov_t_diag_ad_sl</code> (theta_alpha_YSO)</td>
+<code>cov_t_diag_ad_kprog</code> (theta_alpha_YSO)</td>
 <td>0.0506 /year</td>
 <td>Table 3</td>
 </tr>
 <tr class="even">
 <td>
-<code>cov_age_sl</code> (theta_alpha_AGE)</td>
+<code>cov_age_kprog</code> (theta_alpha_AGE)</td>
 <td>1.08</td>
 <td>Table 3</td>
 </tr>
 <tr class="odd">
 <td>
-<code>cov_male_sl</code> (theta_alpha_SEX)</td>
+<code>cov_male_kprog</code> (theta_alpha_SEX)</td>
 <td>1.05</td>
 <td>Table 3</td>
 </tr>
 <tr class="even">
 <td>
-<code>cov_apoe4_non_sl</code> (theta_alpha_ApoE4_0)</td>
+<code>cov_apoe4_non_kprog</code> (theta_alpha_ApoE4_0)</td>
 <td>0.96</td>
 <td>Table 3</td>
 </tr>
 <tr class="odd">
 <td>
-<code>cov_apoe4_hom_sl</code> (theta_alpha_ApoE4_2)</td>
+<code>cov_apoe4_hom_kprog</code> (theta_alpha_ApoE4_2)</td>
 <td>1.00</td>
 <td>Table 3</td>
 </tr>
 <tr class="even">
 <td>
-<code>cov_conmed_ad_ge2_sl</code> (theta_alpha_Comed)</td>
+<code>cov_conmed_ad_ge2_kprog</code> (theta_alpha_Comed)</td>
 <td>1.11</td>
 <td>Table 3</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lshape</code> (beta)</td>
+<code>lshape_richards</code> (beta)</td>
 <td>log(6.03)</td>
 <td>Table 3</td>
 </tr>
@@ -318,19 +318,19 @@ source. Collected here:</p>
 </tr>
 <tr class="even">
 <td>
-<code>etasl</code> variance</td>
+<code>etakprog</code> variance</td>
 <td>0.171^2 = 0.029241</td>
 <td>Table 3 (SD of eta2)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>etalrbase</code>-<code>etasl</code> covariance</td>
+<code>etalrbase</code>-<code>etakprog</code> covariance</td>
 <td>0.00988</td>
 <td>Table 3 footnote</td>
 </tr>
 <tr class="even">
 <td>
-<code>ltau</code> (tau)</td>
+<code>lprecision_beta</code> (tau)</td>
 <td>log(76.0)</td>
 <td>Table 3</td>
 </tr>
@@ -424,8 +424,8 @@ which is intended here, so the solves go through this helper:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode2</a></span><span class="op">(</span><span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Samtani_2015_bapineuzumab_adascog"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">th</span> <span class="op">&lt;-</span> <span class="va">ui</span><span class="op">$</span><span class="va">theta</span></span>
-<span><span class="va">alpha</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"sl"</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="va">beta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lshape"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">alpha</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kprog"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">beta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lshape_richards"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Typical patient (Discussion): 74-year-old woman, one APOE-epsilon4 allele,</span></span>
 <span><span class="co"># one AD concomitant medication, recently diagnosed (YSO = 0), baseline</span></span>
@@ -486,8 +486,8 @@ which is intended here, so the solves go through this helper:</p>
 <span>                <span class="st">"Two AD comedications: progression rate 11% higher"</span><span class="op">)</span>,</span>
 <span>  Paper_pct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">6</span>, <span class="fl">19</span>, <span class="op">-</span><span class="fl">5</span>, <span class="fl">5</span>, <span class="fl">11</span><span class="op">)</span>,</span>
 <span>  Model_pct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"cov_male_rbase"</span><span class="op">]</span><span class="op">]</span>, <span class="va">th</span><span class="op">[[</span><span class="st">"cov_conmed_ad_ge2_rbase"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>                             <span class="va">th</span><span class="op">[[</span><span class="st">"cov_apoe4_non_rbase"</span><span class="op">]</span><span class="op">]</span>, <span class="va">th</span><span class="op">[[</span><span class="st">"cov_male_sl"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>                             <span class="va">th</span><span class="op">[[</span><span class="st">"cov_conmed_ad_ge2_sl"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span>                             <span class="va">th</span><span class="op">[[</span><span class="st">"cov_apoe4_non_rbase"</span><span class="op">]</span><span class="op">]</span>, <span class="va">th</span><span class="op">[[</span><span class="st">"cov_male_kprog"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>                             <span class="va">th</span><span class="op">[[</span><span class="st">"cov_conmed_ad_ge2_kprog"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">cov_tab</span> <span class="op">|&gt;</span> <span class="fu">rename</span><span class="op">(</span><span class="st">"Paper (%)"</span> <span class="op">=</span> <span class="va">Paper_pct</span>, <span class="st">"Model (%)"</span> <span class="op">=</span> <span class="va">Model_pct</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -544,14 +544,14 @@ parameters, so the bound is tight):</p>
 <span>                      SCORE_MMSE <span class="op">=</span> <span class="fl">21</span><span class="op">)</span></span>
 <span><span class="va">ode_ev</span> <span class="op">&lt;-</span> <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/expand.html" class="external-link">crossing</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, time <span class="op">=</span> <span class="va">tgrid</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>evid <span class="op">=</span> <span class="fl">0</span>, etalrbase <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.2</span>, <span class="op">-</span><span class="fl">0.3</span>, <span class="fl">0.5</span>, <span class="fl">1.0</span><span class="op">)</span><span class="op">[</span><span class="va">id</span><span class="op">]</span>,</span>
-<span>         etasl <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.3</span>, <span class="op">-</span><span class="fl">0.1</span>, <span class="fl">0.2</span><span class="op">)</span><span class="op">[</span><span class="va">id</span><span class="op">]</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>         etakprog <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.3</span>, <span class="op">-</span><span class="fl">0.1</span>, <span class="fl">0.2</span><span class="op">)</span><span class="op">[</span><span class="va">id</span><span class="op">]</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">bind_cols</span><span class="op">(</span><span class="va">ref_cov</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">4</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">tgrid</span><span class="op">)</span><span class="op">)</span>, <span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">ode_sim</span> <span class="op">&lt;-</span> <span class="fu">solve_no_omega</span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod_adas</span>, <span class="st">"omega"</span><span class="op">)</span>, <span class="va">ode_ev</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etasl'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etakprog'</span></span>
 <span><span class="va">ode_chk</span> <span class="op">&lt;-</span> <span class="va">ode_sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">id</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>dR <span class="op">=</span> <span class="op">(</span><span class="fu">lead</span><span class="op">(</span><span class="va">rich</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lag.html" class="external-link">lag</a></span><span class="op">(</span><span class="va">rich</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fu">lead</span><span class="op">(</span><span class="va">time</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lag.html" class="external-link">lag</a></span><span class="op">(</span><span class="va">time</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>         rhs <span class="op">=</span> <span class="va">sl_i</span> <span class="op">*</span> <span class="va">rich</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="op">(</span><span class="va">rich</span> <span class="op">/</span> <span class="fl">70</span><span class="op">)</span><span class="op">^</span><span class="va">shape</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>         rhs <span class="op">=</span> <span class="va">sl_i</span> <span class="op">*</span> <span class="va">rich</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="op">(</span><span class="va">rich</span> <span class="op">/</span> <span class="fl">70</span><span class="op">)</span><span class="op">^</span><span class="va">shape_richards</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">dR</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ungroup</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">max_rel</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ode_chk</span><span class="op">$</span><span class="va">dR</span> <span class="op">-</span> <span class="va">ode_chk</span><span class="op">$</span><span class="va">rhs</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ode_chk</span><span class="op">$</span><span class="va">rhs</span><span class="op">)</span>, <span class="fl">1e-3</span><span class="op">)</span><span class="op">)</span></span>
@@ -583,7 +583,7 @@ progression):</p>
 <span>  <span class="fu">left_join</span><span class="op">(</span><span class="va">profiles</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>evid <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="va">prof_sim</span> <span class="op">&lt;-</span> <span class="fu">solve_no_omega</span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod_adas</span>, <span class="st">"omega"</span><span class="op">)</span>, <span class="va">prof_ev</span>, keep <span class="op">=</span> <span class="st">"profile"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etasl'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etakprog'</span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">prof_sim</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span> <span class="op">*</span> <span class="fl">52.18</span>, <span class="va">ADAS_cog</span>, colour <span class="op">=</span> <span class="va">profile</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Time (week)"</span>, y <span class="op">=</span> <span class="st">"Typical ADAS-cog/11 score"</span>, colour <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
@@ -667,7 +667,7 @@ period.</p>
 <span>  <span class="va">th</span><span class="op">[[</span><span class="st">"cov_apoe4_non_rbase"</span><span class="op">]</span><span class="op">]</span><span class="op">^</span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">APOE4_HET</span> <span class="op">-</span> <span class="va">APOE4_HOM</span><span class="op">)</span> <span class="op">*</span></span>
 <span>  <span class="va">th</span><span class="op">[[</span><span class="st">"cov_conmed_ad_ge2_rbase"</span><span class="op">]</span><span class="op">]</span><span class="op">^</span><span class="va">CONMED_AD_GE2</span><span class="op">)</span></span>
 <span><span class="va">cohort</span><span class="op">$</span><span class="va">etalrbase</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">cohort</span><span class="op">$</span><span class="va">R0</span> <span class="op">/</span> <span class="va">typ_r0</span><span class="op">)</span></span>
-<span><span class="va">cohort</span><span class="op">$</span><span class="va">etasl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">cohort</span><span class="op">)</span>, <span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">ui</span><span class="op">$</span><span class="va">omega</span><span class="op">[</span><span class="st">"etasl"</span>, <span class="st">"etasl"</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">cohort</span><span class="op">$</span><span class="va">etakprog</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">cohort</span><span class="op">)</span>, <span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">ui</span><span class="op">$</span><span class="va">omega</span><span class="op">[</span><span class="st">"etakprog"</span>, <span class="st">"etakprog"</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">vpc_ev</span> <span class="op">&lt;-</span> <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/expand.html" class="external-link">crossing</a></span><span class="op">(</span>id <span class="op">=</span> <span class="va">cohort</span><span class="op">$</span><span class="va">id</span>, week <span class="op">=</span> <span class="va">weeks</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">left_join</span><span class="op">(</span><span class="va">cohort</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -676,12 +676,12 @@ period.</p>
 <span><span class="va">vpc_sim</span> <span class="op">&lt;-</span> <span class="fu">solve_no_omega</span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod_adas</span>, <span class="st">"omega"</span><span class="op">)</span>, <span class="va">vpc_ev</span>,</span>
 <span>                          keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"stratum"</span>, <span class="st">"week"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>adas_obs <span class="op">=</span> <span class="fl">70</span> <span class="op">*</span> <span class="va">sim</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etasl'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etakprog'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">vpc_sim</span><span class="op">$</span><span class="va">adas_obs</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><code>zeroRe(mod, "omega")</code> only switches off the model’s own
 eta draws (both etas are supplied per patient); the beta residual is
-driven by the fixed effect <code>tau</code> and is still drawn in the
-<code>sim</code> column.</p>
+driven by the fixed effect <code>precision_beta</code> and is still
+drawn in the <code>sim</code> column.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod_drop</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Samtani_2015_bapineuzumab_dropout"</span><span class="op">)</span></span>
 <span><span class="va">drop_ev</span> <span class="op">&lt;-</span> <span class="va">vpc_sim</span> <span class="op">|&gt;</span></span>
@@ -710,12 +710,14 @@ driven by the fixed effect <code>tau</code> and is still drawn in the
 <span><span class="va">sim_long</span> <span class="op">&lt;-</span> <span class="va">vpc_q</span> <span class="op">|&gt;</span> <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">p05</span>, <span class="va">p50</span>, <span class="va">p95</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"pct"</span>, values_to <span class="op">=</span> <span class="st">"score"</span><span class="op">)</span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>data <span class="op">=</span> <span class="va">sim_long</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">week</span> <span class="op">/</span> <span class="fl">52.18</span>, <span class="va">score</span>, group <span class="op">=</span> <span class="va">pct</span><span class="op">)</span>, colour <span class="op">=</span> <span class="st">"steelblue"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_point</span><span class="op">(</span>data <span class="op">=</span> <span class="va">obs_long</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">week</span> <span class="op">/</span> <span class="fl">52.18</span>, <span class="va">score</span><span class="op">)</span>, shape <span class="op">=</span> <span class="fl">1</span>, colour <span class="op">=</span> <span class="st">"firebrick"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_point</span><span class="op">(</span>data <span class="op">=</span> <span class="va">obs_long</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">week</span> <span class="op">/</span> <span class="fl">52.18</span>, <span class="va">score</span><span class="op">)</span>, shape_richards <span class="op">=</span> <span class="fl">1</span>, colour <span class="op">=</span> <span class="st">"firebrick"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span><span class="va">stratum</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">coord_cartesian</span><span class="op">(</span>ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">70</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Time (yr)"</span>, y <span class="op">=</span> <span class="st">"ADAS-cog/11 score"</span>,</span>
 <span>       caption <span class="op">=</span> <span class="st">"Lines: 5th, 50th, 95th percentiles of the simulation. Circles: observed (placebo panels)."</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme_bw</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu">theme_bw</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning in geom_point(data = obs_long, aes(week/52.18, score), shape_richards =</span></span>
+<span><span class="co">#&gt; 1, : Ignoring unknown parameters: `shape_richards`</span></span></code></pre></div>
 <p><img src="Samtani_2015_bapineuzumab_files/figure-html/fig3-plot-1.png" class="r-plt" alt="" width="672"></p>
 <p>Replicates Figure 3 of Samtani 2015 (placebo panels; the bapineuzumab
 panels are the same model, since the final model has no drug effect).

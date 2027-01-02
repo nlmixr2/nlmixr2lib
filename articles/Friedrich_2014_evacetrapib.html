@@ -301,7 +301,7 @@ of Tables 1-3.</p>
 </tr>
 <tr class="odd">
 <td>HDL</td>
-<td><code>plac</code></td>
+<td><code>emax_placebo</code></td>
 <td>0 (held constant)</td>
 <td>Table 2; THETA(4)</td>
 </tr>
@@ -313,15 +313,15 @@ of Tables 1-3.</p>
 </tr>
 <tr class="odd">
 <td>HDL</td>
-<td><code>lkhdl</code></td>
+<td><code>lkonset_hdlc</code></td>
 <td>log(0.00684) /h</td>
 <td>Table 2; THETA(5)</td>
 </tr>
 <tr class="even">
 <td>HDL</td>
 <td>
-<code>etaemax</code>, <code>etalkhdl</code>,
-<code>etaplac</code>
+<code>etaemax</code>, <code>etalkonset_hdlc</code>,
+<code>etaemax_placebo</code>
 </td>
 <td>3680, 0.281, 59.7</td>
 <td>NONMEM $OMEGA; Table 2 (34.3%, 57%, 7.7)</td>
@@ -358,19 +358,19 @@ of Tables 1-3.</p>
 </tr>
 <tr class="even">
 <td>LDL</td>
-<td><code>plac</code></td>
+<td><code>emax_placebo</code></td>
 <td>0 (held constant)</td>
 <td>Table 3; NONMEM TVPLAC</td>
 </tr>
 <tr class="odd">
 <td>LDL</td>
-<td><code>cov_ldlc_plac</code></td>
+<td><code>cov_ldlc_emax_placebo</code></td>
 <td>-0.119, centred at 146.56 mg/dL</td>
 <td>Table 3 and footnote e; THETA(6); NONMEM $PRED</td>
 </tr>
 <tr class="even">
 <td>LDL</td>
-<td><code>cov_trig_plac</code></td>
+<td><code>cov_trig_emax_placebo</code></td>
 <td>1.87, reference 120.01 mg/dL</td>
 <td>Table 3 and footnote e; THETA(7); NONMEM $PRED</td>
 </tr>
@@ -388,7 +388,7 @@ of Tables 1-3.</p>
 </tr>
 <tr class="odd">
 <td>LDL</td>
-<td><code>etaplac</code></td>
+<td><code>etaemax_placebo</code></td>
 <td>140</td>
 <td>NONMEM OMEGA(1); Table 3 (11.8)</td>
 </tr>
@@ -456,19 +456,19 @@ typical-value model and can be checked exactly.</p>
 <span><span class="co"># Discussion: an AUC giving +110% at baseline HDL-C 55 mg/dL gives +127% at</span></span>
 <span><span class="co"># 40 mg/dL (the DEFINE study's mean baseline).</span></span>
 <span><span class="va">auc_110</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/uniroot.html" class="external-link">uniroot</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">a</span><span class="op">)</span> <span class="fu">hdl_at</span><span class="op">(</span><span class="va">a</span>, <span class="fl">55</span><span class="op">)</span> <span class="op">-</span> <span class="fl">110</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">50000</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">root</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaemax', 'etalkhdl', 'etaplac'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaemax', 'etalkhdl', 'etaplac'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaemax', 'etalkhdl', 'etaplac'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaemax', 'etalkhdl', 'etaplac'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaemax', 'etalkhdl', 'etaplac'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaemax', 'etalkhdl', 'etaplac'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaemax', 'etalkhdl', 'etaplac'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaemax', 'etalkhdl', 'etaplac'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaemax', 'etalkhdl', 'etaplac'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaemax', 'etalkhdl', 'etaplac'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaemax', 'etalkhdl', 'etaplac'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaemax', 'etalkonset_hdlc', 'etaemax_placebo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaemax', 'etalkonset_hdlc', 'etaemax_placebo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaemax', 'etalkonset_hdlc', 'etaemax_placebo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaemax', 'etalkonset_hdlc', 'etaemax_placebo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaemax', 'etalkonset_hdlc', 'etaemax_placebo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaemax', 'etalkonset_hdlc', 'etaemax_placebo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaemax', 'etalkonset_hdlc', 'etaemax_placebo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaemax', 'etalkonset_hdlc', 'etaemax_placebo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaemax', 'etalkonset_hdlc', 'etaemax_placebo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaemax', 'etalkonset_hdlc', 'etaemax_placebo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaemax', 'etalkonset_hdlc', 'etaemax_placebo'</span></span>
 <span><span class="va">hdl_define</span> <span class="op">&lt;-</span> <span class="fu">hdl_at</span><span class="op">(</span><span class="va">auc_110</span>, <span class="fl">40</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaemax', 'etalkhdl', 'etaplac'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaemax', 'etalkonset_hdlc', 'etaemax_placebo'</span></span>
 <span></span>
 <span><span class="va">checks</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="op">(</span></span>
 <span>  Claim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -940,7 +940,7 @@ are evaluated at the week 2, 4, 8 and 12 visits.</p>
 <span><span class="co"># an AUC of 9,500 ng*h/mL.</span></span>
 <span><span class="va">fig2</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="op">(</span>HDLC <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">35</span>, <span class="fl">65</span>, by <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>hdlcfb <span class="op">=</span> <span class="fu">hdl_at</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">9500</span>, <span class="fu">n</span><span class="op">(</span><span class="op">)</span><span class="op">)</span>, <span class="va">HDLC</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaemax', 'etalkhdl', 'etaplac'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaemax', 'etalkonset_hdlc', 'etaemax_placebo'</span></span>
 <span><span class="va">fig2_digitised</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="op">(</span>HDLC <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">35</span>, <span class="fl">50</span>, <span class="fl">65</span><span class="op">)</span>, paper <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">130</span>, <span class="fl">114</span>, <span class="fl">98</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">fig2_chk</span> <span class="op">&lt;-</span> <span class="fu">inner_join</span><span class="op">(</span><span class="va">fig2</span>, <span class="va">fig2_digitised</span>, by <span class="op">=</span> <span class="st">"HDLC"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">fig2_chk</span><span class="op">)</span> <span class="op">==</span> <span class="fl">3</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">fig2_chk</span><span class="op">$</span><span class="va">hdlcfb</span> <span class="op">-</span> <span class="va">fig2_chk</span><span class="op">$</span><span class="va">paper</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
@@ -970,8 +970,8 @@ are evaluated at the week 2, 4, 8 and 12 visits.</p>
 <span>  <span class="fu">tibble</span><span class="op">(</span>AUC <span class="op">=</span> <span class="va">auc_grid</span>, value <span class="op">=</span> <span class="fu">hdl_at</span><span class="op">(</span><span class="va">auc_grid</span>, <span class="fl">52.2</span><span class="op">)</span>, endpoint <span class="op">=</span> <span class="st">"HDL-C (week 12)"</span><span class="op">)</span>,</span>
 <span>  <span class="fu">tibble</span><span class="op">(</span>AUC <span class="op">=</span> <span class="va">auc_grid</span>, value <span class="op">=</span> <span class="fu">ldl_at</span><span class="op">(</span><span class="va">auc_grid</span><span class="op">)</span>, endpoint <span class="op">=</span> <span class="st">"LDL-C (steady state)"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaemax', 'etalkhdl', 'etaplac'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaplac'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaemax', 'etalkonset_hdlc', 'etaemax_placebo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaemax_placebo'</span></span>
 <span><span class="va">fig3_digitised</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">AUC</span>, <span class="op">~</span><span class="va">paper</span>, <span class="op">~</span><span class="va">endpoint</span>,</span>
 <span>  <span class="fl">5000</span>, <span class="fl">81</span>, <span class="st">"HDL-C (week 12)"</span>,</span>
@@ -1008,7 +1008,7 @@ of pharmacologic independence:</p>
 <span>  APOA1 <span class="op">=</span> <span class="fl">153</span>, LDLC <span class="op">=</span> <span class="fl">146.56</span>, TRIG <span class="op">=</span> <span class="fl">120.01</span>, CONMED_STATIN <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">ldl_int</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">ldl_typ</span>, <span class="va">d_int</span><span class="op">)</span><span class="op">$</span><span class="va">ldlcfb</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaplac'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaemax_placebo'</span></span>
 <span><span class="va">independent</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">ldl_int</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">/</span> <span class="fl">100</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">ldl_int</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">/</span> <span class="fl">100</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu">tibble</span><span class="op">(</span></span>
 <span>  Arm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Statin alone"</span>, <span class="st">"Evacetrapib 100 mg alone (AUC 5,900)"</span>, <span class="st">"Combination"</span>, <span class="st">"Independent-action prediction"</span><span class="op">)</span>,</span>

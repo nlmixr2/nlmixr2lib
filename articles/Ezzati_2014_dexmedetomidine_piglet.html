@@ -220,7 +220,8 @@ The table below collects the entries for review.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lfaed</code> (= <code>log(FAED)</code>)</td>
+<code>lsf_cl_post_hypoxia_ischemia</code> (=
+<code>log(FAED)</code>)</td>
 <td>log(0.558)</td>
 <td>Table 2: FAED = 0.558 (95% CI 0.329-1.21)</td>
 </tr>
@@ -357,7 +358,7 @@ no cooling for the control regimen vii).</p>
 <span><span class="va">sim_typical</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, events <span class="op">=</span> <span class="va">events</span>,</span>
 <span>                               keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"regimen"</span>, <span class="st">"BODYTEMP"</span>, <span class="st">"HIE_POST"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfaed', 'etaRUV'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalsf_cl_post_hypoxia_ischemia', 'etaRUV'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="replicate-figure-1-typical-dexmedetomidine-concentration-over-48-h">Replicate Figure 1: typical dexmedetomidine concentration over 48

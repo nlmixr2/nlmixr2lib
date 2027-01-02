@@ -293,7 +293,7 @@ p. 7644)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lfpc</code> (BPA / BPAF / BPF / BPS)</td>
+<code>lsf_kp</code> (BPA / BPAF / BPF / BPS)</td>
 <td>
 <code>log(0.365)</code> / <code>log(1.64e-2)</code> /
 <code>log(1.70)</code> / <code>log(0.114)</code>
@@ -383,7 +383,8 @@ priors)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>tau_liver</code> .. <code>tau_other</code> (9 organs)</td>
+<code>tdelay_growth_liver</code> .. <code>tdelay_growth_other</code>
+(9 organs)</td>
 <td>16, 10, 48, 11, 9, 30, 24, 60, 0 h</td>
 <td>ESM 1 Table S2 &amp; Section 8 MCSim code</td>
 </tr>
@@ -1162,7 +1163,7 @@ S8 prints BPAF corrected partition coefficients (e.g.,
 <code>yolk / water = 1300</code>) roughly 14-fold higher than
 <code>Table S6 x Table 2 fpc</code> (<code>5640 * 0.0164 = 92.5</code>).
 Following the MCSim <code>Initialize</code> block (scaling Table S6 VIVD
-priors dynamically by the calibrated <code>fpc</code> from Table 2)
+priors dynamically by the calibrated <code>sf_kp</code> from Table 2)
 reproduces BPAF Figure 8 and Table S10 within 2.6%, whereas Table S8’s
 <code>1300</code> yields a 4.5-fold overprediction
 (<code>Cmax = 228.6</code>).</li>

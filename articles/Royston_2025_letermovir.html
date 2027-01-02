@@ -988,7 +988,7 @@ body at the end.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">mass_balance</span><span class="op">)</span> <span class="op">==</span> <span class="fl">2L</span> <span class="op">*</span> <span class="va">n_per_arm</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mass_balance</span><span class="op">$</span><span class="va">pct_diff</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      Min.   1st Qu.    Median      Mean   3rd Qu.      Max. </span></span>
-<span><span class="co">#&gt; 0.0006417 0.0096128 0.0204971 0.0372972 0.0429433 0.4472457</span></span>
+<span><span class="co">#&gt; 0.0006417 0.0096128 0.0204971 0.0372973 0.0429430 0.4472457</span></span>
 <span></span>
 <span><span class="co"># Exact up to trapezoidal error on the 0.5 h grid.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">mass_balance</span><span class="op">$</span><span class="va">pct_diff</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.1</span><span class="op">)</span></span>
@@ -1005,9 +1005,9 @@ the carry-over invalidates:</p>
 <span>  naive_max_abs_pct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">naive</span><span class="op">$</span><span class="va">pct_naive</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; massbalance_median_abs_pct       naive_median_abs_pct </span></span>
-<span><span class="co">#&gt;                 0.02049707                 0.15515781 </span></span>
+<span><span class="co">#&gt;                 0.02049707                 0.15515662 </span></span>
 <span><span class="co">#&gt;          naive_max_abs_pct </span></span>
-<span><span class="co">#&gt;                46.22451999</span></span></code></pre></div>
+<span><span class="co">#&gt;                46.22440050</span></span></code></pre></div>
 <div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cl_by_id</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">in_last</span>, <span class="va">OCC</span> <span class="op">==</span> <span class="va">n_occ</span><span class="op">)</span> <span class="op">|&gt;</span></span>

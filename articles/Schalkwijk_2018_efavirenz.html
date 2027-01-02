@@ -341,7 +341,8 @@ article.</p>
 </tr>
 <tr class="even">
 <td>
-<code>Cfree = fu * Ctot</code> (model output <code>Cu</code>)</td>
+<code>Cfree = fu * Ctot</code> (model output
+<code>Cc_unbound</code>)</td>
 <td>n/a</td>
 <td>Eq 9</td>
 </tr>
@@ -458,8 +459,8 @@ sharp test of the structural model and of every value in Table 2.</p>
 <span>  <span class="fu">summarise</span><span class="op">(</span></span>
 <span>    auc24 <span class="op">=</span> <span class="fu">trap</span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc</span><span class="op">)</span>,</span>
 <span>    c12 <span class="op">=</span> <span class="va">Cc</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">time</span> <span class="op">-</span> <span class="fl">708</span><span class="op">)</span><span class="op">)</span><span class="op">]</span>,</span>
-<span>    auc24_free <span class="op">=</span> <span class="fu">trap</span><span class="op">(</span><span class="va">time</span>, <span class="va">Cu</span><span class="op">)</span>,</span>
-<span>    c12_free <span class="op">=</span> <span class="va">Cu</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">time</span> <span class="op">-</span> <span class="fl">708</span><span class="op">)</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>    auc24_free <span class="op">=</span> <span class="fu">trap</span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc_unbound</span><span class="op">)</span>,</span>
+<span>    c12_free <span class="op">=</span> <span class="va">Cc_unbound</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">time</span> <span class="op">-</span> <span class="fl">708</span><span class="op">)</span><span class="op">)</span><span class="op">]</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
@@ -1174,7 +1175,7 @@ inter-occasion variability on F (one occasion per subject).</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="fl">708</span>, <span class="va">dose_mg</span> <span class="op">==</span> <span class="fl">400</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">preg_state</span>, <span class="va">phenotype</span>, Total <span class="op">=</span> <span class="va">Cc</span>, Free <span class="op">=</span> <span class="va">Cu</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">preg_state</span>, <span class="va">phenotype</span>, Total <span class="op">=</span> <span class="va">Cc</span>, Free <span class="op">=</span> <span class="va">Cc_unbound</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Total</span>, <span class="va">Free</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"measure"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
 <span>    phenotype <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">phenotype</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PM"</span>, <span class="st">"IM"</span>, <span class="st">"EM"</span><span class="op">)</span><span class="op">)</span>,</span>

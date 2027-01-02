@@ -165,7 +165,7 @@ plausible mAb-scale defaults.</p>
 <td>Gibiansky et al. 2008</td>
 <td>depot + central</td>
 <td>
-<code>total_target</code> (QSS algebraic)</td>
+<code>target_total</code> (QSS algebraic)</td>
 </tr>
 <tr class="odd">
 <td><code>PK_1cmt_tmdd_mm</code></td>
@@ -178,7 +178,7 @@ plausible mAb-scale defaults.</p>
 <td>Gibiansky et al. 2008</td>
 <td>depot + central + peripheral1</td>
 <td>
-<code>total_target</code> (QSS algebraic)</td>
+<code>target_total</code> (QSS algebraic)</td>
 </tr>
 <tr class="odd">
 <td><code>PK_2cmt_tmdd_mm</code></td>
@@ -356,7 +356,7 @@ SC dose and after repeated SC dosing.</p>
 </h3>
 <p>The full model carries <code>target</code> (free) and
 <code>complex</code> as explicit ODE states. The QSS model carries
-<code>total_target = free + complex</code> as a single state and derives
+<code>target_total = free + complex</code> as a single state and derives
 the split algebraically. The MM model collapses target into a saturable
 elimination pathway and does not expose target state variables.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
@@ -371,7 +371,7 @@ elimination pathway and does not expose target state variables.</p>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>time <span class="op">=</span> <span class="va">sim_full</span><span class="op">$</span><span class="va">time</span>, value <span class="op">=</span> <span class="va">sim_full</span><span class="op">$</span><span class="va">complex</span>,</span>
 <span>                 species <span class="op">=</span> <span class="st">"drug-target complex"</span>,  model <span class="op">=</span> <span class="st">"full"</span><span class="op">)</span>,</span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>time <span class="op">=</span> <span class="va">sim_qss</span><span class="op">$</span><span class="va">time</span>,</span>
-<span>                 value <span class="op">=</span> <span class="va">sim_qss</span><span class="op">$</span><span class="va">total_target</span> <span class="op">-</span> <span class="va">sim_qss</span><span class="op">$</span><span class="va">complex</span>,</span>
+<span>                 value <span class="op">=</span> <span class="va">sim_qss</span><span class="op">$</span><span class="va">target_total</span> <span class="op">-</span> <span class="va">sim_qss</span><span class="op">$</span><span class="va">complex</span>,</span>
 <span>                 species <span class="op">=</span> <span class="st">"free target"</span>,          model <span class="op">=</span> <span class="st">"QSS"</span><span class="op">)</span>,</span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>time <span class="op">=</span> <span class="va">sim_qss</span><span class="op">$</span><span class="va">time</span>, value <span class="op">=</span> <span class="va">sim_qss</span><span class="op">$</span><span class="va">complex</span>,</span>
 <span>                 species <span class="op">=</span> <span class="st">"drug-target complex"</span>,  model <span class="op">=</span> <span class="st">"QSS"</span><span class="op">)</span></span>

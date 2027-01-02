@@ -267,7 +267,7 @@ three significant figures.</p>
 <code>THETA(1)</code> FIX = 1.00E+00</td>
 </tr>
 <tr class="even">
-<td><code>lk1</code></td>
+<td><code>lkel_chemo</code></td>
 <td>
 <code>Kc</code> (chemo K-PD elimination)</td>
 <td>0.248 (1/day)</td>
@@ -275,7 +275,7 @@ three significant figures.</p>
 <code>THETA(2)</code> = 2.48E-01</td>
 </tr>
 <tr class="odd">
-<td><code>lk2</code></td>
+<td><code>lkel_hormonotherapy</code></td>
 <td>
 <code>Kh</code> (hormo K-PD elimination)</td>
 <td>0.449 (1/day)</td>
@@ -283,7 +283,7 @@ three significant figures.</p>
 <code>THETA(3)</code> = 4.49E-01</td>
 </tr>
 <tr class="even">
-<td><code>lq501</code></td>
+<td><code>lec50_chemo</code></td>
 <td>
 <code>A50c</code> (chemo half-max)</td>
 <td>2.61e-4 (AU)</td>
@@ -291,7 +291,7 @@ three significant figures.</p>
 <code>THETA(4)</code> = 2.61E-04</td>
 </tr>
 <tr class="odd">
-<td><code>lq502</code></td>
+<td><code>lec50_hormo</code></td>
 <td>
 <code>A50h</code> (hormo half-max)</td>
 <td>3.97e-3 (AU)</td>
@@ -307,7 +307,7 @@ three significant figures.</p>
 <code>THETA(6)</code> = 5.13E-03</td>
 </tr>
 <tr class="odd">
-<td><code>lsflv</code></td>
+<td><code>lsf_steady_state_latent_tumor</code></td>
 <td>
 <code>SFLV</code> (steady-state scaling)</td>
 <td>6.33 (log scale)</td>
@@ -331,7 +331,7 @@ three significant figures.</p>
 <code>THETA(9)</code> = 8.13E-03</td>
 </tr>
 <tr class="even">
-<td><code>lpsa0</code></td>
+<td><code>lrbase_psa</code></td>
 <td>
 <code>PSA0</code> (baseline PSA)</td>
 <td>153 (ng/mL)</td>
@@ -340,7 +340,7 @@ three significant figures.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>k0</code> (linear)</td>
+<code>kin_ctc</code> (linear)</td>
 <td>
 <code>K0</code> (CTC zero-order production)</td>
 <td>308 (CTC/day/AU)</td>
@@ -349,7 +349,7 @@ three significant figures.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lag5</code> (linear)</td>
+<code>tlag_ctc_lifespan</code> (linear)</td>
 <td>
 <code>LS</code> (CTC cell lifespan)</td>
 <td>57.7 (day)</td>
@@ -357,7 +357,7 @@ three significant figures.</p>
 <code>THETA(12)</code> = 5.77E+01</td>
 </tr>
 <tr class="odd">
-<td><code>lovdp</code></td>
+<td><code>loverdispersion</code></td>
 <td>
 <code>OVDP</code> (NB overdispersion)</td>
 <td>4.89 (unitless)</td>
@@ -365,7 +365,7 @@ three significant figures.</p>
 <code>THETA(13)</code> = 4.89E+00</td>
 </tr>
 <tr class="even">
-<td><code>lw1</code></td>
+<td><code>lsd_log_psa</code></td>
 <td>
 <code>W1</code> (PSA log-residual SD)</td>
 <td>0.300 (log scale)</td>
@@ -379,7 +379,7 @@ three significant figures.</p>
 <td>9-element correlated <span class="math inline">$OMEGA |
 `$</span>OMEGA BLOCK(9)<code>rows OMEGA(2..10) | |</code>etak0 +
 etalag5<code>block | BLOCK(2) on K0 / LS (linear-scale additive) | (1430, 294, 61.9) |</code>$OMEGA
-BLOCK(2)<code>rows OMEGA(11..12) | |</code>etalovdp<code>| Diagonal $OMEGA on OVDP        | 2.25 |</code>$OMEGA(13,13)`</td>
+BLOCK(2)<code>rows OMEGA(11..12) | |</code>etaloverdispersion<code>| Diagonal $OMEGA on OVDP        | 2.25 |</code>$OMEGA(13,13)`</td>
 <td></td>
 </tr>
 </tbody>
@@ -607,7 +607,7 @@ treatment.</li>
 <span>                               <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">300</span>, by <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>, cmt <span class="op">=</span> <span class="st">"ctc"</span><span class="op">)</span></span>
 <span><span class="va">events_untreated</span><span class="op">$</span><span class="va">dvid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">events_untreated</span><span class="op">$</span><span class="va">evid</span> <span class="op">==</span> <span class="fl">0L</span>, <span class="fl">1L</span>, <span class="cn">NA_integer_</span><span class="op">)</span></span>
 <span><span class="va">sim_untreated</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">events_untreated</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk1', 'etalk2', 'etalq501', 'etalq502', 'etalkoutts', 'etalsflv', 'etalkinpsa', 'etalkoutpsa', 'etalpsa0', 'etak0', 'etalag5', 'etalovdp'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel_chemo', 'etalkel_hormonotherapy', 'etalec50_chemo', 'etalec50_hormo', 'etalkoutts', 'etalsf_steady_state_latent_tumor', 'etalkinpsa', 'etalkoutpsa', 'etalrbase_psa', 'etakin_ctc', 'etatlag_ctc_lifespan', 'etaloverdispersion'</span></span>
 <span></span>
 <span><span class="va">target_NCTC</span> <span class="op">&lt;-</span> <span class="fl">308</span> <span class="op">*</span> <span class="fl">1</span> <span class="op">*</span> <span class="fl">57.7</span> <span class="op">*</span> <span class="fl">0.0015</span></span>
 <span><span class="va">target_LV</span>   <span class="op">&lt;-</span> <span class="fl">1</span></span>
@@ -616,8 +616,8 @@ treatment.</li>
 <span><span class="co"># d/dt(psa) = kinpsa - koutpsa * psa with psa(0) = psa0):</span></span>
 <span><span class="va">analytic_psa</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">t</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">psa_ss</span> <span class="op">&lt;-</span> <span class="fl">1.40</span> <span class="op">/</span> <span class="fl">0.00813</span></span>
-<span>  <span class="va">psa0</span>   <span class="op">&lt;-</span> <span class="fl">153</span></span>
-<span>  <span class="va">psa_ss</span> <span class="op">+</span> <span class="op">(</span><span class="va">psa0</span> <span class="op">-</span> <span class="va">psa_ss</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.00813</span> <span class="op">*</span> <span class="va">t</span><span class="op">)</span></span>
+<span>  <span class="va">rbase_psa</span>   <span class="op">&lt;-</span> <span class="fl">153</span></span>
+<span>  <span class="va">psa_ss</span> <span class="op">+</span> <span class="op">(</span><span class="va">rbase_psa</span> <span class="op">-</span> <span class="va">psa_ss</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.00813</span> <span class="op">*</span> <span class="va">t</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
@@ -735,7 +735,7 @@ PSA dynamics are all wired correctly.</p>
 hormo doses are administered in parallel.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim_combo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">events_combo</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk1', 'etalk2', 'etalq501', 'etalq502', 'etalkoutts', 'etalsflv', 'etalkinpsa', 'etalkoutpsa', 'etalpsa0', 'etak0', 'etalag5', 'etalovdp'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel_chemo', 'etalkel_hormonotherapy', 'etalec50_chemo', 'etalec50_hormo', 'etalkoutts', 'etalsf_steady_state_latent_tumor', 'etalkinpsa', 'etalkoutpsa', 'etalrbase_psa', 'etakin_ctc', 'etatlag_ctc_lifespan', 'etaloverdispersion'</span></span>
 <span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>  <span class="va">sim_combo</span> <span class="op">|&gt;</span></span>
@@ -893,10 +893,10 @@ doses).</p>
 <span></span>
 <span><span class="va">sim_chemo_only</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>,</span>
 <span>                                                <span class="va">events_chemo_only</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk1', 'etalk2', 'etalq501', 'etalq502', 'etalkoutts', 'etalsflv', 'etalkinpsa', 'etalkoutpsa', 'etalpsa0', 'etak0', 'etalag5', 'etalovdp'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel_chemo', 'etalkel_hormonotherapy', 'etalec50_chemo', 'etalec50_hormo', 'etalkoutts', 'etalsf_steady_state_latent_tumor', 'etalkinpsa', 'etalkoutpsa', 'etalrbase_psa', 'etakin_ctc', 'etatlag_ctc_lifespan', 'etaloverdispersion'</span></span>
 <span><span class="va">sim_hormo_only</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>,</span>
 <span>                                                <span class="va">events_hormo_only</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk1', 'etalk2', 'etalq501', 'etalq502', 'etalkoutts', 'etalsflv', 'etalkinpsa', 'etalkoutpsa', 'etalpsa0', 'etak0', 'etalag5', 'etalovdp'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel_chemo', 'etalkel_hormonotherapy', 'etalec50_chemo', 'etalec50_hormo', 'etalkoutts', 'etalsf_steady_state_latent_tumor', 'etalkinpsa', 'etalkoutpsa', 'etalrbase_psa', 'etakin_ctc', 'etatlag_ctc_lifespan', 'etaloverdispersion'</span></span>
 <span></span>
 <span><span class="va">monotherapy_compare</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="va">sim_combo</span>       <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">time</span>, regimen <span class="op">=</span> <span class="st">"chemo + hormo"</span>,</span>
@@ -1095,7 +1095,7 @@ overall trend are the right comparison.</p>
 <span>                                                       <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">200</span>, by <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim_subj1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">events_subj1</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk1', 'etalk2', 'etalq501', 'etalq502', 'etalkoutts', 'etalsflv', 'etalkinpsa', 'etalkoutpsa', 'etalpsa0', 'etak0', 'etalag5', 'etalovdp'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel_chemo', 'etalkel_hormonotherapy', 'etalec50_chemo', 'etalec50_hormo', 'etalkoutts', 'etalsf_steady_state_latent_tumor', 'etalkinpsa', 'etalkoutpsa', 'etalrbase_psa', 'etakin_ctc', 'etatlag_ctc_lifespan', 'etaloverdispersion'</span></span>
 <span></span>
 <span><span class="va">bundle_obs</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>time <span class="op">=</span> <span class="va">subj1_nctc_times</span>, value <span class="op">=</span> <span class="va">subj1_obs_NCTC</span>,</span>
@@ -1261,7 +1261,7 @@ source-trace table above and in the <code>.mod</code> for users who want
 to re-implement the exact likelihood via a custom
 <code>nlmixr2est</code> user-defined error function. The OVDP parameter
 is retained in <code>ini()</code> (<code>lovdp &lt;- log(4.89)</code>)
-and exposed as <code>ovdp</code> in <code>model()</code> – its
+and exposed as <code>overdispersion</code> in <code>model()</code> – its
 log-normal IIV (<code>etalovdp ~ 2.25</code>) is also preserved verbatim
 – so the parameter round-trip is maintained even though the residual
 model does not consume it.</li>
@@ -1279,8 +1279,8 @@ MU-reference for THETA(11) (K0) and THETA(12) (LS) is
 added linearly: <code>K0 = THETA(11) + ETA(11)</code>,
 <code>LS = THETA(12) + ETA(12)</code>. This is unusual for nlmixr2 – the
 dominant pattern is log-multiplicative (<code>exp(lparam + eta)</code>).
-The model preserves the source convention: <code>k0</code> and
-<code>lag5</code> are plain (non-log) ini parameters, and
+The model preserves the source convention: <code>kin_ctc</code> and
+<code>tlag_ctc_lifespan</code> are plain (non-log) ini parameters, and
 <code>k0_ind = k0 + etak0</code>, <code>lag5_ind = lag5 + etalag5</code>
 in <code>model()</code>. The variances 1430 (CTC*day/AU)^2 and 61.9
 day^2 reproduce the paper’s CV% = SD/mean column (12% and 14%), not the

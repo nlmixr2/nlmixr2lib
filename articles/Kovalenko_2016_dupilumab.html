@@ -203,14 +203,14 @@ analysis).</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lk23</code> (k23, central-to-peripheral rate)</td>
+<code>lk12</code> (k23, central-to-peripheral rate)</td>
 <td>
 <code>log(0.0652)</code> 1/day</td>
 <td>Table 2 row “k23 (1/d)”</td>
 </tr>
 <tr class="even">
 <td>
-<code>lk32</code> (k32, peripheral-to-central rate)</td>
+<code>lk21</code> (k32, peripheral-to-central rate)</td>
 <td>
 <code>log(0.129)</code> 1/day</td>
 <td>Table 2 row “k32 (1/d)”</td>
@@ -310,7 +310,7 @@ stores.</p>
 <h3 id="parameterization-notes">Parameterization notes<a class="anchor" aria-label="anchor" href="#parameterization-notes"></a>
 </h3>
 <p>Kovalenko 2016 uses a rate-based parameterization (<code>ke</code>,
-<code>k23</code>, <code>k32</code>) rather than the
+<code>k12</code>, <code>k21</code>) rather than the
 <code>CL</code>/<code>Q</code>/<code>Vp</code> parameterization that is
 canonical in nlmixr2lib. The model file preserves the paper’s
 parameterization verbatim. Derived quantities agree with Table 2’s
@@ -597,9 +597,9 @@ sensitivity analysis with BLQ data excluded. This model uses the
 presents as primary (diagnostic plots, Results narrative, and abstract
 all reference the BLQ-included estimates).</li>
 <li>The model preserves the paper’s rate-based parameterization
-(<code>ke</code>, <code>k23</code>, <code>k32</code>) rather than
+(<code>ke</code>, <code>k12</code>, <code>k21</code>) rather than
 reparameterizing to <code>CL</code>/<code>Q</code>/<code>Vp</code>. The
-<code>lke</code>/<code>lk23</code>/<code>lk32</code> rate names deviate
+<code>lke</code>/<code>lk12</code>/<code>lk21</code> rate names deviate
 from the nlmixr2lib canonical <code>lcl</code>/<code>lq</code> naming;
 the sister model <code>Kovalenko_2020_dupilumab.R</code> adopts the same
 convention because IIV in the source is defined on the rates, not on

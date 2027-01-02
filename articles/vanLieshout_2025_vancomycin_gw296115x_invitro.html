@@ -384,7 +384,7 @@ or poster. The table below summarizes the full source mapping.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>ltdelay</code> (<code>t_delay</code>)</td>
+<code>ltlag_growth_intracellular</code> (<code>t_delay</code>)</td>
 <td>
 <code>2.92 h</code> (95% CI <code>2.827-3.013</code>)</td>
 <td>Poster Figure 6B</td>
@@ -405,14 +405,14 @@ or poster. The table below summarizes the full source mapping.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lbeta</code> (<code>beta</code>)</td>
+<code>lkinfect</code> (<code>kinfect</code>)</td>
 <td>
 <code>1.5e-6 1/(CFU*h)</code> (fixed)</td>
 <td>Poster Figure 6B (printed as <code>h^-1</code>)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>ldelta</code> (<code>delta</code>)</td>
+<code>lkdeath_infected</code> (<code>kdeath_infected</code>)</td>
 <td>
 <code>10^0.942 = 8.75 1/h</code> (<code>0.942 log10(h^-1)</code>,
 95% CI <code>0.258-1.626</code>)</td>
@@ -516,10 +516,10 @@ CI <code>3.619-3.881</code>)</td>
 <table class="table">
 <caption>Model parameters as encoded in ini().</caption>
 <colgroup>
-<col width="17%">
+<col width="19%">
 <col width="6%">
 <col width="4%">
-<col width="70%">
+<col width="69%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Parameter</th>
@@ -557,7 +557,7 @@ bacterial growth rate, kg,lysis^e (unitless)</td>
 (log10 CFU)</td>
 </tr>
 <tr class="odd">
-<td align="left">ltdelay</td>
+<td align="left">ltlag_growth_intracellular</td>
 <td align="right">1.0716</td>
 <td align="left">FALSE</td>
 <td align="left">Delay from infection onset before intracellular
@@ -578,14 +578,14 @@ Be(t=0) (CFU)</td>
 T(t=0) (cells)</td>
 </tr>
 <tr class="even">
-<td align="left">lbeta</td>
+<td align="left">lkinfect</td>
 <td align="right">-13.4100</td>
 <td align="left">TRUE</td>
 <td align="left">Second-order host-cell infection rate constant, beta
 (1/(CFU*h))</td>
 </tr>
 <tr class="odd">
-<td align="left">ldelta</td>
+<td align="left">lkdeath_infected</td>
 <td align="right">2.1690</td>
 <td align="left">FALSE</td>
 <td align="left">First-order lysis rate constant of terminal infected
@@ -613,7 +613,7 @@ cell, N0 (CFU)</td>
 (unitless)</td>
 </tr>
 <tr class="odd">
-<td align="left">tdose</td>
+<td align="left">t_drug_start</td>
 <td align="right">1.2500</td>
 <td align="left">TRUE</td>
 <td align="left">Time of drug administration relative to infection
@@ -760,7 +760,7 @@ Hill_AB (unitless)</td>
 </tr>
 </tbody>
 </table>
-<p>Poster Figure 6B prints <code>beta</code> with unit
+<p>Poster Figure 6B prints <code>kinfect</code> with unit
 <code>h^-1</code>; as shown above, dimensional consistency of
 <code>beta * Be * target</code> (<code>cells/h</code>) requires
 <code>1/(CFU*h)</code> (the numeric value <code>1.5e-6</code> is
@@ -1349,9 +1349,9 @@ encoded as a step delay on the intracellular growth transit rate
 (<code>sg = 0</code> for <code>t &lt;= t_delay</code>,
 <code>sg = k_g^i / rg</code> for <code>t &gt; t_delay</code>).</li>
 <li>
-<strong>Units of <code>beta</code></strong>: Poster Figure 6B prints
-<code>beta = 1.5e-6</code> with unit <code>h^-1</code>. Dimensional
-consistency of the infection flux <code>beta * Be * T</code>
+<strong>Units of <code>kinfect</code></strong>: Poster Figure 6B
+prints <code>beta = 1.5e-6</code> with unit <code>h^-1</code>.
+Dimensional consistency of the infection flux <code>beta * Be * T</code>
 (<code>cells/h</code>) requires <code>1/(CFU*h)</code>; the numeric
 value is unchanged and the corrected unit is recorded in
 <code>label()</code>.</li>

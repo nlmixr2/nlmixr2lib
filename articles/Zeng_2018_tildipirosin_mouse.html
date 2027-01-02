@@ -162,7 +162,7 @@ model.</p>
 the plasma concentrations non-compartmentally in Phoenix WinNonlin 7.0
 (Table 1) and predicted the exposure of the fractionated regimens by
 non-parametric superposition. Drug exposure therefore enters as the
-externally supplied covariate <code>AUCU_TILDIPIROSIN</code>, the
+externally supplied covariate <code>AUC_TILDIPIROSIN_UNBOUND</code>, the
 <strong>unbound</strong> plasma AUC over the 24 h treatment window
 (h*ug/mL), which the model divides by the fixed serum MIC of the
 challenge strain (<code>mic = 0.25</code> ug/mL). Because there is no
@@ -275,7 +275,7 @@ in serum (CLSI broth microdilution, mean of triplicates)</td>
 </tr>
 <tr class="even">
 <td>PK/PD index</td>
-<td><code>fauc_mic &lt;- AUCU_TILDIPIROSIN / mic</code></td>
+<td><code>fauc_mic &lt;- AUC_TILDIPIROSIN_UNBOUND / mic</code></td>
 <td>Methods, “Data Analysis” (X expressed as fAUC0-24 h/MIC); Table
 2</td>
 </tr>
@@ -306,7 +306,7 @@ in serum (CLSI broth microdilution, mean of triplicates)</td>
 </tr>
 <tr class="even">
 <td>Unbound exposure covariate</td>
-<td><code>AUCU_TILDIPIROSIN</code></td>
+<td><code>AUC_TILDIPIROSIN_UNBOUND</code></td>
 <td>Table 1, row <code>fAUC0-24 h</code>; Methods, “Pharmacokinetics of
 Tildipirosin in Neutropenic Infected Mice”</td>
 </tr>
@@ -374,7 +374,7 @@ no ODE state, so the observation rows carry no compartment.</p>
 <code class="sourceCode R"><span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode</a></span><span class="op">(</span><span class="va">mod_fn</span><span class="op">)</span></span>
 <span><span class="va">predict_change</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">fauc</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">fauc</span><span class="op">)</span>, time <span class="op">=</span> <span class="fl">24</span>, evid <span class="op">=</span> <span class="fl">0</span>, amt <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>                   AUCU_TILDIPIROSIN <span class="op">=</span> <span class="va">fauc</span><span class="op">)</span></span>
+<span>                   AUC_TILDIPIROSIN_UNBOUND <span class="op">=</span> <span class="va">fauc</span><span class="op">)</span></span>
 <span>  <span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, events <span class="op">=</span> <span class="va">ev</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">out</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">fauc</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">out</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">out</span><span class="op">$</span><span class="va">Cc</span></span>
@@ -624,11 +624,12 @@ the reported maximal reduction.</p>
 <li>
 <strong>No PK model.</strong> Zeng 2018 reports only
 non-compartmental PK, so exposure is a covariate.
-<code>AUCU_TILDIPIROSIN</code> is the unbound plasma AUC over the 24 h
-treatment window; set it to 0 for untreated controls. For fractionated
-regimens the paper obtained it by non-parametric superposition of the
-single-dose profiles, which are shown only graphically (Figure 1), so
-the fractionated-regimen exposures are not reproduced here.</li>
+<code>AUC_TILDIPIROSIN_UNBOUND</code> is the unbound plasma AUC over the
+24 h treatment window; set it to 0 for untreated controls. For
+fractionated regimens the paper obtained it by non-parametric
+superposition of the single-dose profiles, which are shown only
+graphically (Figure 1), so the fractionated-regimen exposures are not
+reproduced here.</li>
 <li>
 <strong>Serum MIC.</strong> The MIC measured in serum (0.25 ug/mL)
 is the denominator of the paper’s index. Change <code>mic</code> to

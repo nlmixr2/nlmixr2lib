@@ -343,48 +343,90 @@ plasma model and its own set of drug-specific CNS parameters.</p>
 <span><span class="co">#&gt;  ── rxode2-based free-form 10-cmt ODE model ───────────────────────────────────── </span></span>
 <span><span class="co">#&gt;  ── Initalization: ──  </span></span>
 <span><span class="co">#&gt; Fixed Effects ($theta): </span></span>
-<span><span class="co">#&gt;                        lcl                        lvc </span></span>
-<span><span class="co">#&gt;                   5.087596                   6.507278 </span></span>
-<span><span class="co">#&gt;                         lq                        lvp </span></span>
-<span><span class="co">#&gt;                   6.720220                   9.332558 </span></span>
-<span><span class="co">#&gt;                     propSd permeability_transmembrane </span></span>
-<span><span class="co">#&gt;                   0.245000                   0.058000 </span></span>
-<span><span class="co">#&gt;                        daq                      afin1 </span></span>
-<span><span class="co">#&gt;                   0.000320                   1.200000 </span></span>
-<span><span class="co">#&gt;                      afin2                      afin3 </span></span>
-<span><span class="co">#&gt;                   1.400000                   1.400000 </span></span>
-<span><span class="co">#&gt;                     afout1                     afout2 </span></span>
-<span><span class="co">#&gt;                   1.000000                   1.000000 </span></span>
-<span><span class="co">#&gt;                     afout3                       phf1 </span></span>
-<span><span class="co">#&gt;                   1.000000                   0.800000 </span></span>
-<span><span class="co">#&gt;                       phf2                       phf3 </span></span>
-<span><span class="co">#&gt;                   0.800000                   0.800000 </span></span>
-<span><span class="co">#&gt;                       phf4                       phf5 </span></span>
-<span><span class="co">#&gt;                   0.800000                   0.400000 </span></span>
-<span><span class="co">#&gt;                       phf6                       phf7 </span></span>
-<span><span class="co">#&gt;                   0.400000                   0.004100 </span></span>
-<span><span class="co">#&gt;                         bf                    v_brain </span></span>
-<span><span class="co">#&gt;                   7.200000                   1.880000 </span></span>
-<span><span class="co">#&gt;                      v_ecf                      v_icf </span></span>
-<span><span class="co">#&gt;                   0.290000                   1.440000 </span></span>
-<span><span class="co">#&gt;                      v_lys        v_lateral_ventricle </span></span>
-<span><span class="co">#&gt;                   0.018000                   0.050000 </span></span>
-<span><span class="co">#&gt;   v_third_fourth_ventricle           v_cisterna_magna </span></span>
-<span><span class="co">#&gt;                   0.050000                   0.017000 </span></span>
-<span><span class="co">#&gt;       v_subarachnoid_space      v_brain_microvascular </span></span>
-<span><span class="co">#&gt;                   0.180000                   0.060000 </span></span>
-<span><span class="co">#&gt;                    q_brain                      q_ecf </span></span>
-<span><span class="co">#&gt;                   1.200000                   0.000200 </span></span>
-<span><span class="co">#&gt;                      q_csf                     sa_bbb </span></span>
-<span><span class="co">#&gt;                   0.002200                 263.000000 </span></span>
-<span><span class="co">#&gt;                  sa_bcsfb1                  sa_bcsfb2 </span></span>
-<span><span class="co">#&gt;                  12.500000                  12.500000 </span></span>
-<span><span class="co">#&gt;                     sa_bcm                    sa_lyso </span></span>
-<span><span class="co">#&gt;                3000.000000                1440.000000 </span></span>
-<span><span class="co">#&gt;                    f_trans                 f_para_bbb </span></span>
-<span><span class="co">#&gt;                   0.998000                   0.000060 </span></span>
-<span><span class="co">#&gt;               f_para_bcsfb                      w_bbb </span></span>
-<span><span class="co">#&gt;                   0.000160                   0.000050 </span></span>
+<span><span class="co">#&gt;                                               lcl </span></span>
+<span><span class="co">#&gt;                                          5.087596 </span></span>
+<span><span class="co">#&gt;                                               lvc </span></span>
+<span><span class="co">#&gt;                                          6.507278 </span></span>
+<span><span class="co">#&gt;                                                lq </span></span>
+<span><span class="co">#&gt;                                          6.720220 </span></span>
+<span><span class="co">#&gt;                                               lvp </span></span>
+<span><span class="co">#&gt;                                          9.332558 </span></span>
+<span><span class="co">#&gt;                                            propSd </span></span>
+<span><span class="co">#&gt;                                          0.245000 </span></span>
+<span><span class="co">#&gt;                        permeability_transmembrane </span></span>
+<span><span class="co">#&gt;                                          0.058000 </span></span>
+<span><span class="co">#&gt;                               diffusivity_aqueous </span></span>
+<span><span class="co">#&gt;                                          0.000320 </span></span>
+<span><span class="co">#&gt;                                             afin1 </span></span>
+<span><span class="co">#&gt;                                          1.200000 </span></span>
+<span><span class="co">#&gt;                                             afin2 </span></span>
+<span><span class="co">#&gt;                                          1.400000 </span></span>
+<span><span class="co">#&gt;                                             afin3 </span></span>
+<span><span class="co">#&gt;                                          1.400000 </span></span>
+<span><span class="co">#&gt;                                            afout1 </span></span>
+<span><span class="co">#&gt;                                          1.000000 </span></span>
+<span><span class="co">#&gt;                                            afout2 </span></span>
+<span><span class="co">#&gt;                                          1.000000 </span></span>
+<span><span class="co">#&gt;                                            afout3 </span></span>
+<span><span class="co">#&gt;                                          1.000000 </span></span>
+<span><span class="co">#&gt;                  sf_ph_brain_ecf_microvasculature </span></span>
+<span><span class="co">#&gt;                                          0.800000 </span></span>
+<span><span class="co">#&gt;      sf_ph_csf_lateral_ventricle_microvasculature </span></span>
+<span><span class="co">#&gt;                                          0.800000 </span></span>
+<span><span class="co">#&gt; sf_ph_csf_third_fourth_ventricle_microvasculature </span></span>
+<span><span class="co">#&gt;                                          0.800000 </span></span>
+<span><span class="co">#&gt;                               sf_ph_brain_ecf_icf </span></span>
+<span><span class="co">#&gt;                                          0.800000 </span></span>
+<span><span class="co">#&gt;                               sf_ph_brain_icf_ecf </span></span>
+<span><span class="co">#&gt;                                          0.400000 </span></span>
+<span><span class="co">#&gt;                          sf_ph_brain_icf_lysosome </span></span>
+<span><span class="co">#&gt;                                          0.400000 </span></span>
+<span><span class="co">#&gt;                          sf_ph_brain_lysosome_icf </span></span>
+<span><span class="co">#&gt;                                          0.004100 </span></span>
+<span><span class="co">#&gt;                        ratio_bound_free_brain_ecf </span></span>
+<span><span class="co">#&gt;                                          7.200000 </span></span>
+<span><span class="co">#&gt;                                           v_brain </span></span>
+<span><span class="co">#&gt;                                          1.880000 </span></span>
+<span><span class="co">#&gt;                                             v_ecf </span></span>
+<span><span class="co">#&gt;                                          0.290000 </span></span>
+<span><span class="co">#&gt;                                             v_icf </span></span>
+<span><span class="co">#&gt;                                          1.440000 </span></span>
+<span><span class="co">#&gt;                                             v_lys </span></span>
+<span><span class="co">#&gt;                                          0.018000 </span></span>
+<span><span class="co">#&gt;                               v_lateral_ventricle </span></span>
+<span><span class="co">#&gt;                                          0.050000 </span></span>
+<span><span class="co">#&gt;                          v_third_fourth_ventricle </span></span>
+<span><span class="co">#&gt;                                          0.050000 </span></span>
+<span><span class="co">#&gt;                                  v_cisterna_magna </span></span>
+<span><span class="co">#&gt;                                          0.017000 </span></span>
+<span><span class="co">#&gt;                              v_subarachnoid_space </span></span>
+<span><span class="co">#&gt;                                          0.180000 </span></span>
+<span><span class="co">#&gt;                             v_brain_microvascular </span></span>
+<span><span class="co">#&gt;                                          0.060000 </span></span>
+<span><span class="co">#&gt;                                           q_brain </span></span>
+<span><span class="co">#&gt;                                          1.200000 </span></span>
+<span><span class="co">#&gt;                                             q_ecf </span></span>
+<span><span class="co">#&gt;                                          0.000200 </span></span>
+<span><span class="co">#&gt;                                             q_csf </span></span>
+<span><span class="co">#&gt;                                          0.002200 </span></span>
+<span><span class="co">#&gt;                                            sa_bbb </span></span>
+<span><span class="co">#&gt;                                        263.000000 </span></span>
+<span><span class="co">#&gt;                                         sa_bcsfb1 </span></span>
+<span><span class="co">#&gt;                                         12.500000 </span></span>
+<span><span class="co">#&gt;                                         sa_bcsfb2 </span></span>
+<span><span class="co">#&gt;                                         12.500000 </span></span>
+<span><span class="co">#&gt;                                            sa_bcm </span></span>
+<span><span class="co">#&gt;                                       3000.000000 </span></span>
+<span><span class="co">#&gt;                                           sa_lyso </span></span>
+<span><span class="co">#&gt;                                       1440.000000 </span></span>
+<span><span class="co">#&gt;                                           f_trans </span></span>
+<span><span class="co">#&gt;                                          0.998000 </span></span>
+<span><span class="co">#&gt;                                        f_para_bbb </span></span>
+<span><span class="co">#&gt;                                          0.000060 </span></span>
+<span><span class="co">#&gt;                                      f_para_bcsfb </span></span>
+<span><span class="co">#&gt;                                          0.000160 </span></span>
+<span><span class="co">#&gt;                                             w_bbb </span></span>
+<span><span class="co">#&gt;                                          0.000050 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Omega ($omega): </span></span>
 <span><span class="co">#&gt;        etalcl etalq etalvp</span></span>
@@ -437,6 +479,13 @@ plasma model and its own set of drug-specific CNS parameters.</p>
 <span><span class="co">#&gt;         brain_csf_sas = list(analyte = "quinidine", units = "ng", </span></span>
 <span><span class="co">#&gt;             specimen = "CSF", verified = TRUE))</span></span>
 <span><span class="co">#&gt;     description &lt;- "PBPK (LeiCNS-PK1.0 comprehensive CNS physiologically-based model). Preclinical (rat, male Wistar). Quinidine disposition in plasma and nine CNS compartments: brain microvasculature, brain extracellular fluid, brain intracellular fluid, lysosomes, and the four cerebrospinal-fluid spaces (lateral ventricle, third + fourth ventricle, cisterna magna, subarachnoid space) draining in series back to the brain microvasculature. Transport across the blood-brain barrier and the blood-CSF barrier is the sum of a paracellular clearance (aqueous diffusivity over barrier width, on the 0.006-0.016 percent of surface area left open by tight junctions) and a transcellular clearance (transmembrane permeability on the remaining 99.8 percent), with net active transport carried by asymmetry factors and pH partitioning by pH-dependent factors. The plasma side is the empirical two-compartment model of Table 2, fitted by the authors in NONMEM 7.3; every CNS parameter is fixed to rat physiology (Table 3) or to the compound's physicochemical properties (Tables 4 and 5) and none was fitted to the CNS data, so the CNS profiles are genuine predictions. The most lipophilic compound in the set and the one the paper uses to illustrate cerebral-blood-flow-limited transport: its BBB clearances exceed Q_CBF = 1.2 mL/min, so brain uptake is perfusion- rather than permeability-limited. The only compound with net active influx (Kp,uu &gt; 1), so its asymmetry factors sit on the influx side."</span></span>
+<span><span class="co">#&gt;     paper_specific_parameters &lt;- c("permeability_transmembrane", </span></span>
+<span><span class="co">#&gt;         "diffusivity_aqueous", "afin1", "afin2", "afin3", "afout1", </span></span>
+<span><span class="co">#&gt;         "afout2", "afout3", "sf_ph_brain_ecf_microvasculature", </span></span>
+<span><span class="co">#&gt;         "sf_ph_csf_lateral_ventricle_microvasculature", "sf_ph_csf_third_fourth_ventricle_microvasculature", </span></span>
+<span><span class="co">#&gt;         "sf_ph_brain_ecf_icf", "sf_ph_brain_icf_ecf", "sf_ph_brain_icf_lysosome", </span></span>
+<span><span class="co">#&gt;         "sf_ph_brain_lysosome_icf", "ratio_bound_free_brain_ecf", </span></span>
+<span><span class="co">#&gt;         "sa_bcsfb1", "sa_bcsfb2")</span></span>
 <span><span class="co">#&gt;     population &lt;- list(species = "rat (male Wistar)", n_subjects = 41, </span></span>
 <span><span class="co">#&gt;         weight_range = "225-275 g (Supplementary Material S2)", </span></span>
 <span><span class="co">#&gt;         disease_state = "healthy", dose_range = "10 and 20 mg/kg (10 min infusion), intravenous", </span></span>
@@ -457,7 +506,7 @@ plasma model and its own set of drug-specific CNS parameters.</p>
 <span><span class="co">#&gt;         label("Proportional residual error (fraction)")</span></span>
 <span><span class="co">#&gt;         permeability_transmembrane &lt;- fix(0.058)</span></span>
 <span><span class="co">#&gt;         label("Transmembrane permeability (cm/min)")</span></span>
-<span><span class="co">#&gt;         daq &lt;- fix(0.00032)</span></span>
+<span><span class="co">#&gt;         diffusivity_aqueous &lt;- fix(0.00032)</span></span>
 <span><span class="co">#&gt;         label("Aqueous diffusivity coefficient (cm^2/min)")</span></span>
 <span><span class="co">#&gt;         afin1 &lt;- fix(1.2)</span></span>
 <span><span class="co">#&gt;         label("Asymmetry factor into brain extracellular fluid (unitless)")</span></span>
@@ -471,21 +520,21 @@ plasma model and its own set of drug-specific CNS parameters.</p>
 <span><span class="co">#&gt;         label("Asymmetry factor out of lateral-ventricle CSF (unitless)")</span></span>
 <span><span class="co">#&gt;         afout3 &lt;- fix(1)</span></span>
 <span><span class="co">#&gt;         label("Asymmetry factor out of third + fourth ventricle CSF (unitless)")</span></span>
-<span><span class="co">#&gt;         phf1 &lt;- fix(0.8)</span></span>
+<span><span class="co">#&gt;         sf_ph_brain_ecf_microvasculature &lt;- fix(0.8)</span></span>
 <span><span class="co">#&gt;         label("pH-dependent factor, brain extracellular fluid to microvasculature (unitless)")</span></span>
-<span><span class="co">#&gt;         phf2 &lt;- fix(0.8)</span></span>
+<span><span class="co">#&gt;         sf_ph_csf_lateral_ventricle_microvasculature &lt;- fix(0.8)</span></span>
 <span><span class="co">#&gt;         label("pH-dependent factor, lateral-ventricle CSF to microvasculature (unitless)")</span></span>
-<span><span class="co">#&gt;         phf3 &lt;- fix(0.8)</span></span>
+<span><span class="co">#&gt;         sf_ph_csf_third_fourth_ventricle_microvasculature &lt;- fix(0.8)</span></span>
 <span><span class="co">#&gt;         label("pH-dependent factor, third + fourth ventricle CSF to microvasculature (unitless)")</span></span>
-<span><span class="co">#&gt;         phf4 &lt;- fix(0.8)</span></span>
+<span><span class="co">#&gt;         sf_ph_brain_ecf_icf &lt;- fix(0.8)</span></span>
 <span><span class="co">#&gt;         label("pH-dependent factor, brain extracellular to intracellular fluid (unitless)")</span></span>
-<span><span class="co">#&gt;         phf5 &lt;- fix(0.4)</span></span>
+<span><span class="co">#&gt;         sf_ph_brain_icf_ecf &lt;- fix(0.4)</span></span>
 <span><span class="co">#&gt;         label("pH-dependent factor, brain intracellular to extracellular fluid (unitless)")</span></span>
-<span><span class="co">#&gt;         phf6 &lt;- fix(0.4)</span></span>
+<span><span class="co">#&gt;         sf_ph_brain_icf_lysosome &lt;- fix(0.4)</span></span>
 <span><span class="co">#&gt;         label("pH-dependent factor, brain intracellular fluid to lysosome (unitless)")</span></span>
-<span><span class="co">#&gt;         phf7 &lt;- fix(0.0041)</span></span>
+<span><span class="co">#&gt;         sf_ph_brain_lysosome_icf &lt;- fix(0.0041)</span></span>
 <span><span class="co">#&gt;         label("pH-dependent factor, lysosome to brain intracellular fluid (unitless)")</span></span>
-<span><span class="co">#&gt;         bf &lt;- fix(7.2)</span></span>
+<span><span class="co">#&gt;         ratio_bound_free_brain_ecf &lt;- fix(7.2)</span></span>
 <span><span class="co">#&gt;         label("Brain-tissue binding factor (unitless)")</span></span>
 <span><span class="co">#&gt;         v_brain &lt;- fix(1.88)</span></span>
 <span><span class="co">#&gt;         label("Total brain volume (mL)")</span></span>
@@ -541,23 +590,25 @@ plasma model and its own set of drug-specific CNS parameters.</p>
 <span><span class="co">#&gt;         vc &lt;- exp(lvc)</span></span>
 <span><span class="co">#&gt;         q &lt;- exp(lq + etalq)</span></span>
 <span><span class="co">#&gt;         vp &lt;- exp(lvp + etalvp)</span></span>
-<span><span class="co">#&gt;         Qp_BBB &lt;- (daq/w_bbb) * sa_bbb * f_para_bbb</span></span>
+<span><span class="co">#&gt;         Qp_BBB &lt;- (diffusivity_aqueous/w_bbb) * sa_bbb * f_para_bbb</span></span>
 <span><span class="co">#&gt;         Qt_BBB &lt;- 0.5 * permeability_transmembrane * sa_bbb * </span></span>
 <span><span class="co">#&gt;             f_trans</span></span>
-<span><span class="co">#&gt;         Qp_BCSFB1 &lt;- (daq/w_bbb) * sa_bcsfb1 * f_para_bcsfb</span></span>
+<span><span class="co">#&gt;         Qp_BCSFB1 &lt;- (diffusivity_aqueous/w_bbb) * sa_bcsfb1 * </span></span>
+<span><span class="co">#&gt;             f_para_bcsfb</span></span>
 <span><span class="co">#&gt;         Qt_BCSFB1 &lt;- 0.5 * permeability_transmembrane * sa_bcsfb1 * </span></span>
 <span><span class="co">#&gt;             f_trans</span></span>
-<span><span class="co">#&gt;         Qp_BCSFB2 &lt;- (daq/w_bbb) * sa_bcsfb2 * f_para_bcsfb</span></span>
+<span><span class="co">#&gt;         Qp_BCSFB2 &lt;- (diffusivity_aqueous/w_bbb) * sa_bcsfb2 * </span></span>
+<span><span class="co">#&gt;             f_para_bcsfb</span></span>
 <span><span class="co">#&gt;         Qt_BCSFB2 &lt;- 0.5 * permeability_transmembrane * sa_bcsfb2 * </span></span>
 <span><span class="co">#&gt;             f_trans</span></span>
 <span><span class="co">#&gt;         Q_BCM &lt;- permeability_transmembrane * sa_bcm</span></span>
 <span><span class="co">#&gt;         Q_LYSO &lt;- permeability_transmembrane * sa_lyso</span></span>
 <span><span class="co">#&gt;         Q_BBB_in &lt;- Qp_BBB + Qt_BBB * afin1</span></span>
-<span><span class="co">#&gt;         Q_BBB_out &lt;- (Qp_BBB + Qt_BBB * afout1) * phf1</span></span>
+<span><span class="co">#&gt;         Q_BBB_out &lt;- (Qp_BBB + Qt_BBB * afout1) * sf_ph_brain_ecf_microvasculature</span></span>
 <span><span class="co">#&gt;         Q_BCSFB1_in &lt;- Qp_BCSFB1 + Qt_BCSFB1 * afin2</span></span>
-<span><span class="co">#&gt;         Q_BCSFB1_out &lt;- (Qp_BCSFB1 + Qt_BCSFB1 * afout2) * phf2</span></span>
+<span><span class="co">#&gt;         Q_BCSFB1_out &lt;- (Qp_BCSFB1 + Qt_BCSFB1 * afout2) * sf_ph_csf_lateral_ventricle_microvasculature</span></span>
 <span><span class="co">#&gt;         Q_BCSFB2_in &lt;- Qp_BCSFB2 + Qt_BCSFB2 * afin3</span></span>
-<span><span class="co">#&gt;         Q_BCSFB2_out &lt;- (Qp_BCSFB2 + Qt_BCSFB2 * afout3) * phf3</span></span>
+<span><span class="co">#&gt;         Q_BCSFB2_out &lt;- (Qp_BCSFB2 + Qt_BCSFB2 * afout3) * sf_ph_csf_third_fourth_ventricle_microvasculature</span></span>
 <span><span class="co">#&gt;         C_PL &lt;- central/vc</span></span>
 <span><span class="co">#&gt;         C_MV &lt;- brain_vascular/v_brain_microvascular</span></span>
 <span><span class="co">#&gt;         C_ECF &lt;- brain_ecf/v_ecf</span></span>
@@ -576,12 +627,13 @@ plasma model and its own set of drug-specific CNS parameters.</p>
 <span><span class="co">#&gt;             C_MV + Q_BCSFB1_out * C_LV - Q_BCSFB2_in * C_MV + </span></span>
 <span><span class="co">#&gt;             Q_BCSFB2_out * C_TFV + q_csf * C_SAS</span></span>
 <span><span class="co">#&gt;         d/dt(brain_ecf) &lt;- Q_BBB_in * C_MV - Q_BBB_out * C_ECF - </span></span>
-<span><span class="co">#&gt;             Q_BCM * phf4 * C_ECF + Q_BCM * phf5 * C_ICF - q_ecf * </span></span>
-<span><span class="co">#&gt;             C_ECF</span></span>
-<span><span class="co">#&gt;         d/dt(brain_icf) &lt;- Q_BCM * phf4 * C_ECF - Q_BCM * phf5 * </span></span>
-<span><span class="co">#&gt;             C_ICF - Q_LYSO * phf6 * C_ICF + Q_LYSO * phf7 * C_LYS</span></span>
-<span><span class="co">#&gt;         d/dt(brain_lysosome) &lt;- Q_LYSO * phf6 * C_ICF - Q_LYSO * </span></span>
-<span><span class="co">#&gt;             phf7 * C_LYS</span></span>
+<span><span class="co">#&gt;             Q_BCM * sf_ph_brain_ecf_icf * C_ECF + Q_BCM * sf_ph_brain_icf_ecf * </span></span>
+<span><span class="co">#&gt;             C_ICF - q_ecf * C_ECF</span></span>
+<span><span class="co">#&gt;         d/dt(brain_icf) &lt;- Q_BCM * sf_ph_brain_ecf_icf * C_ECF - </span></span>
+<span><span class="co">#&gt;             Q_BCM * sf_ph_brain_icf_ecf * C_ICF - Q_LYSO * sf_ph_brain_icf_lysosome * </span></span>
+<span><span class="co">#&gt;             C_ICF + Q_LYSO * sf_ph_brain_lysosome_icf * C_LYS</span></span>
+<span><span class="co">#&gt;         d/dt(brain_lysosome) &lt;- Q_LYSO * sf_ph_brain_icf_lysosome * </span></span>
+<span><span class="co">#&gt;             C_ICF - Q_LYSO * sf_ph_brain_lysosome_icf * C_LYS</span></span>
 <span><span class="co">#&gt;         d/dt(brain_csf_lv) &lt;- Q_BCSFB1_in * C_MV - Q_BCSFB1_out * </span></span>
 <span><span class="co">#&gt;             C_LV + q_ecf * C_ECF - q_csf * C_LV</span></span>
 <span><span class="co">#&gt;         d/dt(brain_csf_tfv) &lt;- Q_BCSFB2_in * C_MV - Q_BCSFB2_out * </span></span>
@@ -593,8 +645,8 @@ plasma model and its own set of drug-specific CNS parameters.</p>
 <span><span class="co">#&gt;         Cbrain_icf &lt;- C_ICF</span></span>
 <span><span class="co">#&gt;         Cbrain_csf_lv &lt;- C_LV</span></span>
 <span><span class="co">#&gt;         Cbrain_csf_cm &lt;- C_CM</span></span>
-<span><span class="co">#&gt;         Cbrain_total &lt;- (brain_ecf * bf + brain_ecf + brain_icf + </span></span>
-<span><span class="co">#&gt;             brain_lysosome)/v_brain</span></span>
+<span><span class="co">#&gt;         Cbrain_total &lt;- (brain_ecf * ratio_bound_free_brain_ecf + </span></span>
+<span><span class="co">#&gt;             brain_ecf + brain_icf + brain_lysosome)/v_brain</span></span>
 <span><span class="co">#&gt;         Cc ~ prop(propSd)</span></span>
 <span><span class="co">#&gt;     })</span></span>
 <span><span class="co">#&gt; }</span></span></code></pre></div>
@@ -827,21 +879,21 @@ genuine end-to-end check of the parameter block and of Eqs. 3-9.</p>
 <span></span>
 <span><span class="va">derived</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">as.list</a></span><span class="op">(</span><span class="va">m</span><span class="op">$</span><span class="va">theta</span><span class="op">)</span></span>
-<span>  <span class="va">QpB</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">daq</span> <span class="op">/</span> <span class="va">p</span><span class="op">$</span><span class="va">w_bbb</span><span class="op">)</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">sa_bbb</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">f_para_bbb</span></span>
+<span>  <span class="va">QpB</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">diffusivity_aqueous</span> <span class="op">/</span> <span class="va">p</span><span class="op">$</span><span class="va">w_bbb</span><span class="op">)</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">sa_bbb</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">f_para_bbb</span></span>
 <span>  <span class="va">QtB</span> <span class="op">&lt;-</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">permeability_transmembrane</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">sa_bbb</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">f_trans</span></span>
-<span>  <span class="va">Qp1</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">daq</span> <span class="op">/</span> <span class="va">p</span><span class="op">$</span><span class="va">w_bbb</span><span class="op">)</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">sa_bcsfb1</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">f_para_bcsfb</span></span>
+<span>  <span class="va">Qp1</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">diffusivity_aqueous</span> <span class="op">/</span> <span class="va">p</span><span class="op">$</span><span class="va">w_bbb</span><span class="op">)</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">sa_bcsfb1</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">f_para_bcsfb</span></span>
 <span>  <span class="va">Qt1</span> <span class="op">&lt;-</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">permeability_transmembrane</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">sa_bcsfb1</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">f_trans</span></span>
-<span>  <span class="va">Qp2</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">daq</span> <span class="op">/</span> <span class="va">p</span><span class="op">$</span><span class="va">w_bbb</span><span class="op">)</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">sa_bcsfb2</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">f_para_bcsfb</span></span>
+<span>  <span class="va">Qp2</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">diffusivity_aqueous</span> <span class="op">/</span> <span class="va">p</span><span class="op">$</span><span class="va">w_bbb</span><span class="op">)</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">sa_bcsfb2</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">f_para_bcsfb</span></span>
 <span>  <span class="va">Qt2</span> <span class="op">&lt;-</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">permeability_transmembrane</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">sa_bcsfb2</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">f_trans</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    QBBB_in <span class="op">=</span> <span class="va">QpB</span> <span class="op">+</span> <span class="va">QtB</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">afin1</span>, QBBB_out <span class="op">=</span> <span class="op">(</span><span class="va">QpB</span> <span class="op">+</span> <span class="va">QtB</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">afout1</span><span class="op">)</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">phf1</span>,</span>
+<span>    QBBB_in <span class="op">=</span> <span class="va">QpB</span> <span class="op">+</span> <span class="va">QtB</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">afin1</span>, QBBB_out <span class="op">=</span> <span class="op">(</span><span class="va">QpB</span> <span class="op">+</span> <span class="va">QtB</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">afout1</span><span class="op">)</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">sf_ph_brain_ecf_microvasculature</span>,</span>
 <span>    QtBBB <span class="op">=</span> <span class="va">QtB</span>, QpBBB <span class="op">=</span> <span class="va">QpB</span>,</span>
-<span>    QBCSFB1_in <span class="op">=</span> <span class="va">Qp1</span> <span class="op">+</span> <span class="va">Qt1</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">afin2</span>, QBCSFB1_out <span class="op">=</span> <span class="op">(</span><span class="va">Qp1</span> <span class="op">+</span> <span class="va">Qt1</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">afout2</span><span class="op">)</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">phf2</span>,</span>
+<span>    QBCSFB1_in <span class="op">=</span> <span class="va">Qp1</span> <span class="op">+</span> <span class="va">Qt1</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">afin2</span>, QBCSFB1_out <span class="op">=</span> <span class="op">(</span><span class="va">Qp1</span> <span class="op">+</span> <span class="va">Qt1</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">afout2</span><span class="op">)</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">sf_ph_csf_lateral_ventricle_microvasculature</span>,</span>
 <span>    QtBCSFB1 <span class="op">=</span> <span class="va">Qt1</span>, QpBCSFB1 <span class="op">=</span> <span class="va">Qp1</span>,</span>
-<span>    QBCSFB2_in <span class="op">=</span> <span class="va">Qp2</span> <span class="op">+</span> <span class="va">Qt2</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">afin3</span>, QBCSFB2_out <span class="op">=</span> <span class="op">(</span><span class="va">Qp2</span> <span class="op">+</span> <span class="va">Qt2</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">afout3</span><span class="op">)</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">phf3</span>,</span>
+<span>    QBCSFB2_in <span class="op">=</span> <span class="va">Qp2</span> <span class="op">+</span> <span class="va">Qt2</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">afin3</span>, QBCSFB2_out <span class="op">=</span> <span class="op">(</span><span class="va">Qp2</span> <span class="op">+</span> <span class="va">Qt2</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">afout3</span><span class="op">)</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">sf_ph_csf_third_fourth_ventricle_microvasculature</span>,</span>
 <span>    QtBCSFB2 <span class="op">=</span> <span class="va">Qt2</span>, QpBCSFB2 <span class="op">=</span> <span class="va">Qp2</span>,</span>
-<span>    QBCM_in <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">permeability_transmembrane</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">sa_bcm</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">phf4</span>, QBCM_out <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">permeability_transmembrane</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">sa_bcm</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">phf5</span>,</span>
-<span>    QLYSO_in <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">permeability_transmembrane</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">sa_lyso</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">phf6</span>, QLYSO_out <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">permeability_transmembrane</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">sa_lyso</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">phf7</span></span>
+<span>    QBCM_in <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">permeability_transmembrane</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">sa_bcm</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">sf_ph_brain_ecf_icf</span>, QBCM_out <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">permeability_transmembrane</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">sa_bcm</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">sf_ph_brain_icf_ecf</span>,</span>
+<span>    QLYSO_in <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">permeability_transmembrane</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">sa_lyso</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">sf_ph_brain_icf_lysosome</span>, QLYSO_out <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">permeability_transmembrane</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">sa_lyso</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">sf_ph_brain_lysosome_icf</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>

@@ -157,9 +157,9 @@ rest-of-body) linking three submodels:</p>
 <ul>
 <li>
 <strong>Intestine.</strong> Oral drug dissolves from the dose
-compartment into the gut lumen at <code>ka_dis_dap</code>; 84% of what
-leaves the lumen is absorbed into gut plasma and 16% is excreted in
-feces.</li>
+compartment into the gut lumen at
+<code>kdissolution_dapagliflozin</code>; 84% of what leaves the lumen is
+absorbed into gut plasma and 16% is excreted in feces.</li>
 <li>
 <strong>Liver.</strong> Carrier-mediated uptake (OAT3-like,
 reversible Michaelis-Menten), irreversible UGT1A9 glucuronidation to
@@ -302,7 +302,7 @@ source.</p>
 <td>Fractional blood-pool volumes</td>
 <td>
 <code>fvol_arterial</code>, <code>fvol_venous</code>,
-<code>fvpo</code>, <code>fvol_hepatic_vein</code>
+<code>fvol_portal</code>, <code>fvol_hepatic_vein</code>
 </td>
 <td>Archived SBML
 <code>FVar</code>/<code>FVve</code>/<code>FVpo</code>/<code>FVhv</code>
@@ -346,7 +346,7 @@ source.</p>
 <tr class="odd">
 <td>Dissolution, absorption, absorbed fraction</td>
 <td>
-<code>ka_dis_dap</code>, <code>dapabs_k</code>,
+<code>kdissolution_dapagliflozin</code>, <code>dapabs_k</code>,
 <code>f_dap_abs</code>
 </td>
 <td>Table S2 (0.84842; 0.05946); Figure 1B / Section S2 (84% absorbed,

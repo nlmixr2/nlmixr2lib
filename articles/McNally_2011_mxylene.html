@@ -337,13 +337,13 @@ volunteers.</p>
 </tr>
 <tr class="odd">
 <td>Cardiac output</td>
-<td><code>qc_per_kg</code></td>
+<td><code>q_cardiac_output_per_kg</code></td>
 <td>12 L/h/kg^0.75</td>
 <td>Table 1, QCC</td>
 </tr>
 <tr class="even">
 <td>Respiratory rate</td>
-<td><code>qp_per_kg</code></td>
+<td><code>q_alveolar_ventilation_per_kg</code></td>
 <td>12 L/h/kg^0.75</td>
 <td>Table 1, QPC</td>
 </tr>
@@ -872,11 +872,11 @@ Errata).</p>
 <code class="sourceCode R"><span><span class="va">ranges</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">parameter</span>, <span class="op">~</span><span class="va">name</span>, <span class="op">~</span><span class="va">low</span>, <span class="op">~</span><span class="va">high</span>,</span>
 <span>  <span class="st">"BW"</span>, <span class="st">"WT"</span>, <span class="fl">49</span>, <span class="fl">92</span>,</span>
-<span>  <span class="st">"QCC"</span>, <span class="st">"qc_per_kg"</span>, <span class="fl">10</span>, <span class="fl">20</span>,</span>
+<span>  <span class="st">"QCC"</span>, <span class="st">"q_cardiac_output_per_kg"</span>, <span class="fl">10</span>, <span class="fl">20</span>,</span>
 <span>  <span class="st">"KM"</span>, <span class="st">"km_umol"</span>, <span class="fl">9.1</span>, <span class="fl">14.6</span>,</span>
 <span>  <span class="st">"Vmax"</span>, <span class="st">"vmax_invitro"</span>, <span class="fl">761</span>, <span class="fl">1028</span>,</span>
 <span>  <span class="st">"MPY"</span>, <span class="st">"mppgl"</span>, <span class="fl">18</span>, <span class="fl">75</span>,</span>
-<span>  <span class="st">"QPC"</span>, <span class="st">"qp_per_kg"</span>, <span class="fl">10</span>, <span class="fl">20</span>,</span>
+<span>  <span class="st">"QPC"</span>, <span class="st">"q_alveolar_ventilation_per_kg"</span>, <span class="fl">10</span>, <span class="fl">20</span>,</span>
 <span>  <span class="st">"Pba"</span>, <span class="st">"pc_blood_air"</span>, <span class="fl">12</span>, <span class="fl">26</span>,</span>
 <span>  <span class="st">"Pfaa"</span>, <span class="st">"pc_fat_air"</span>, <span class="fl">1400</span>, <span class="fl">2200</span>,</span>
 <span>  <span class="st">"Plia"</span>, <span class="st">"pc_liver_air"</span>, <span class="fl">150</span>, <span class="fl">350</span>,</span>

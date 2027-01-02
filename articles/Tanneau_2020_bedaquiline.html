@@ -300,24 +300,24 @@ IIV)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lmbl0</code> (N0)</td>
+<code>lrbase_mbl</code> (N0)</td>
 <td>522 bacteria</td>
 <td>Table 2</td>
 </tr>
 <tr class="even">
-<td><code>cov_ttp_mbl0</code></td>
+<td><code>cov_ttp_rbase_mbl</code></td>
 <td>-3.65</td>
 <td>Table 2</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lhl</code> (HL)</td>
+<code>lthalf_mbl</code> (HL)</td>
 <td>0.90 week</td>
 <td>Table 2</td>
 </tr>
 <tr class="even">
 <td>
-<code>etalhl</code> (IIV HL, variance)</td>
+<code>etalthalf_mbl</code> (IIV HL, variance)</td>
 <td>0.57</td>
 <td>Table 2</td>
 </tr>
@@ -339,17 +339,17 @@ IIV)</td>
 <td>Methods, ‘Exposure-response relationship evaluation’</td>
 </tr>
 <tr class="even">
-<td><code>cov_prexdr_hl</code></td>
+<td><code>cov_prexdr_thalf_mbl</code></td>
 <td>0.216</td>
 <td>Table 2 (21.6%)</td>
 </tr>
 <tr class="odd">
-<td><code>cov_xdr_hl</code></td>
+<td><code>cov_xdr_thalf_mbl</code></td>
 <td>0.856</td>
 <td>Table 2 (85.6%)</td>
 </tr>
 <tr class="even">
-<td><code>cov_prior_antituberculosis_hl</code></td>
+<td><code>cov_prior_antituberculosis_thalf_mbl</code></td>
 <td>0.276</td>
 <td>Table 2 (27.6%)</td>
 </tr>
@@ -656,7 +656,7 @@ time-to-positivity is drawn by inverting the closed-form survival
 <span><span class="va">typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">ui</span><span class="op">)</span>, <span class="va">typ_events</span>, keep <span class="op">=</span> <span class="st">"tb"</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_mbl_1, etaiov_mbl_2, etaiov_mbl_3, etaiov_mbl_4, etaiov_mbl_5, etaiov_mbl_6, etaiov_mbl_7</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhl', 'etaiov_mbl_1', 'etaiov_mbl_2', 'etaiov_mbl_3', 'etaiov_mbl_4', 'etaiov_mbl_5', 'etaiov_mbl_6', 'etaiov_mbl_7'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalthalf_mbl', 'etaiov_mbl_1', 'etaiov_mbl_2', 'etaiov_mbl_3', 'etaiov_mbl_4', 'etaiov_mbl_5', 'etaiov_mbl_6', 'etaiov_mbl_7'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">typ</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">mbl</span>, colour <span class="op">=</span> <span class="va">tb</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -671,11 +671,11 @@ time-to-positivity is drawn by inverting the closed-form survival
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="co"># Half-lives at 1.6 mg/L: 0.90 * (1 - 1.6/(1.57 + 1.6)) * (1 + effect)</span></span>
-<span><span class="va">hl_typ</span> <span class="op">&lt;-</span> <span class="va">typ</span> <span class="op">|&gt;</span> <span class="fu">group_by</span><span class="op">(</span><span class="va">tb</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">summarise</span><span class="op">(</span>hl <span class="op">=</span> <span class="fu">first</span><span class="op">(</span><span class="va">hl</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">hl_typ</span> <span class="op">&lt;-</span> <span class="va">typ</span> <span class="op">|&gt;</span> <span class="fu">group_by</span><span class="op">(</span><span class="va">tb</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">summarise</span><span class="op">(</span>thalf_mbl <span class="op">=</span> <span class="fu">first</span><span class="op">(</span><span class="va">thalf_mbl</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">hl_expected</span> <span class="op">&lt;-</span> <span class="fl">0.90</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">1.6</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1.57</span> <span class="op">+</span> <span class="fl">1.6</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1.216</span>, <span class="fl">1.856</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">hl_typ</span><span class="op">$</span><span class="va">hl</span> <span class="op">-</span> <span class="va">hl_expected</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">hl_typ</span><span class="op">$</span><span class="va">thalf_mbl</span> <span class="op">-</span> <span class="va">hl_expected</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">hl_typ</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span><span class="st">"TB type"</span> <span class="op">=</span> <span class="va">tb</span>, <span class="st">"Half-life (weeks)"</span> <span class="op">=</span> <span class="va">hl</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span><span class="st">"TB type"</span> <span class="op">=</span> <span class="va">tb</span>, <span class="st">"Half-life (weeks)"</span> <span class="op">=</span> <span class="va">thalf_mbl</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">3</span>, caption <span class="op">=</span> <span class="st">"Typical half-life (weeks) by TB type at CAV = 1.6 mg/L."</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <caption>Typical half-life (weeks) by TB type at CAV = 1.6

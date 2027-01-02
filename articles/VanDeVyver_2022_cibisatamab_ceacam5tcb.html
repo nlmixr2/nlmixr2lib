@@ -234,7 +234,7 @@ nM. Inside <code>model()</code> it is converted to pM
 <p>The killing rate (Eq. 4) is a sigmoidal function of the drug
 concentration, <code>kel = kmax * C / (EC50 + C)</code>. It is passed
 through three transit compartments (Eqs. 5-7, transit time
-<code>tau</code>; <code>effect1</code>, <code>effect2</code>,
+<code>mtt_effect</code>; <code>effect1</code>, <code>effect2</code>,
 <code>effect3</code>) to give a delayed drug effect, and the delayed
 signal <code>effect3</code> acts as a first-order kill rate on a
 logistically growing tumor-cell pool (Eq. 8):</p>
@@ -294,7 +294,7 @@ parameters were reported).</p>
 </tr>
 <tr class="odd">
 <td>
-<code>tau</code> (h)</td>
+<code>mtt_effect</code> (h)</td>
 <td align="right">15</td>
 <td align="right">22.8</td>
 <td align="right">12.5</td>

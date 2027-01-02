@@ -246,7 +246,8 @@ elimination, 1/h)</td>
 </tr>
 <tr class="even">
 <td>
-<code>vc_r</code>, <code>vc_s</code> (VP/F = VM/F, L)</td>
+<code>vc_r_enant</code>, <code>vc_s_enant</code> (VP/F = VM/F,
+L)</td>
 <td>424, 528</td>
 <td>Mangas-Sanjuan 2016 Table 2; F fixed at 1 (Methods)</td>
 </tr>
@@ -263,7 +264,7 @@ elimination, 1/h)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>pd0</code> (baseline pupil, mm)</td>
+<code>rbase_pupil_diameter</code> (baseline pupil, mm)</td>
 <td>5.45</td>
 <td>Mangas-Sanjuan 2016 Table 4</td>
 </tr>
@@ -281,7 +282,8 @@ elimination, 1/h)</td>
 </tr>
 <tr class="even">
 <td>
-<code>slp2</code> (RR-metab effect-site slope, mm/(ng/mL))</td>
+<code>slope_pupil_metab_r</code> (RR-metab effect-site slope,
+mm/(ng/mL))</td>
 <td>9.67e-3</td>
 <td>Mangas-Sanjuan 2016 Table 4</td>
 </tr>
@@ -298,13 +300,15 @@ elimination, 1/h)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>slp3</code> (RR-metab effect on AUC)</td>
+<code>slope_cold_pressor_metab_r</code> (RR-metab effect on
+AUC)</td>
 <td>0.0939</td>
 <td>Mangas-Sanjuan 2016 Table 5</td>
 </tr>
 <tr class="even">
 <td>
-<code>slp4</code> (SS-parent effect on AUC)</td>
+<code>slope_cold_pressor_parent_s</code> (SS-parent effect on
+AUC)</td>
 <td>0.23</td>
 <td>Mangas-Sanjuan 2016 Table 5</td>
 </tr>
@@ -418,7 +422,7 @@ enantiomer-specific PK and the joint PD structure.</p>
 <span>                               events    <span class="op">=</span> <span class="va">events_ss</span></span>
 <span>                               <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgl_r', 'etalkgl_s', 'etalkp0_r', 'etalkp0_s', 'etalkm0_r', 'etalkm0_s', 'etalklm_r', 'etalklm_s', 'etalvc_r', 'etalvc_s', 'etaltlag_r', 'etaltlag_s', 'etalpd0', 'etalslp2', 'etalec50', 'etalaucbase', 'etaltotal'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgl_r', 'etalkgl_s', 'etalkp0_r', 'etalkp0_s', 'etalkm0_r', 'etalkm0_s', 'etalklm_r', 'etalklm_s', 'etalvc_r_enant', 'etalvc_s_enant', 'etaltlag_r', 'etaltlag_s', 'etalrbase_pupil_diameter', 'etalslope_pupil_metab_r', 'etalec50', 'etalaucbase', 'etaltotal'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="co"># Stochastic simulation overlays inter-subject variability.</span></span>
@@ -470,10 +474,10 @@ baseline as the metabolite effect dominates at steady state.</p>
 <code class="sourceCode R"><span><span class="va">fig5b</span> <span class="op">&lt;-</span> <span class="va">sim_typical</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">id</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
-<span>    `Baseline`                      <span class="op">=</span> <span class="va">pd0</span>,</span>
+<span>    `Baseline`                      <span class="op">=</span> <span class="va">rbase_pupil_diameter</span>,</span>
 <span>    `Net pupil diameter`            <span class="op">=</span> <span class="va">pdiameter</span>,</span>
-<span>    `SS-parent contribution (+)`    <span class="op">=</span> <span class="va">pd0</span> <span class="op">+</span> <span class="va">e_parent_s</span>,</span>
-<span>    `RR-metabolite contribution (-)` <span class="op">=</span> <span class="va">pd0</span> <span class="op">-</span> <span class="va">e_metab_r</span></span>
+<span>    `SS-parent contribution (+)`    <span class="op">=</span> <span class="va">rbase_pupil_diameter</span> <span class="op">+</span> <span class="va">e_parent_s</span>,</span>
+<span>    `RR-metabolite contribution (-)` <span class="op">=</span> <span class="va">rbase_pupil_diameter</span> <span class="op">-</span> <span class="va">e_metab_r</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">`Baseline`</span>, <span class="va">`SS-parent contribution (+)`</span>,</span>
 <span>                <span class="va">`RR-metabolite contribution (-)`</span>, <span class="va">`Net pupil diameter`</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -503,8 +507,8 @@ weeks of dosing.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">id</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    rel_AUC_total  <span class="op">=</span> <span class="va">coldPressorAUC</span>                       <span class="op">/</span> <span class="va">aucbase</span> <span class="op">*</span> <span class="fl">100</span>,</span>
-<span>    rel_AUC_parent <span class="op">=</span> <span class="op">(</span><span class="va">aucbase</span> <span class="op">-</span> <span class="va">slp4</span> <span class="op">*</span> <span class="va">e_parent_s</span><span class="op">)</span>        <span class="op">/</span> <span class="va">aucbase</span> <span class="op">*</span> <span class="fl">100</span>,</span>
-<span>    rel_AUC_metab  <span class="op">=</span> <span class="op">(</span><span class="va">aucbase</span> <span class="op">-</span> <span class="va">slp3</span> <span class="op">*</span> <span class="va">e_metab_r</span><span class="op">)</span>         <span class="op">/</span> <span class="va">aucbase</span> <span class="op">*</span> <span class="fl">100</span></span>
+<span>    rel_AUC_parent <span class="op">=</span> <span class="op">(</span><span class="va">aucbase</span> <span class="op">-</span> <span class="va">slope_cold_pressor_parent_s</span> <span class="op">*</span> <span class="va">e_parent_s</span><span class="op">)</span>        <span class="op">/</span> <span class="va">aucbase</span> <span class="op">*</span> <span class="fl">100</span>,</span>
+<span>    rel_AUC_metab  <span class="op">=</span> <span class="op">(</span><span class="va">aucbase</span> <span class="op">-</span> <span class="va">slope_cold_pressor_metab_r</span> <span class="op">*</span> <span class="va">e_metab_r</span><span class="op">)</span>         <span class="op">/</span> <span class="va">aucbase</span> <span class="op">*</span> <span class="fl">100</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>,</span>
 <span>                `Net cold-pressor AUC (% of baseline)` <span class="op">=</span> <span class="va">rel_AUC_total</span>,</span>
@@ -1672,8 +1676,8 @@ all model parameters except […] Relative Bioavailability parameter
 metabolite volumes of distribution of the same enantiomer are
 constrained equal (<code>VP = VM</code>; Methods) to avoid
 non-identifiability. Within each enantiomer the parent and metabolite
-share <code>vc_r</code> (RR) or <code>vc_s</code> (SS); across
-enantiomers the volumes differ (RR 424 L, SS 528 L).</li>
+share <code>vc_r_enant</code> (RR) or <code>vc_s_enant</code> (SS);
+across enantiomers the volumes differ (RR 424 L, SS 528 L).</li>
 <li>
 <strong>Elimination-rate constraint</strong>. The parent and
 metabolite typical elimination rates within each enantiomer are
@@ -1690,8 +1694,9 @@ the <code>paper_specific_etas</code> metadata field.</li>
 reports a single 93%-CV IIV on the joint cold-pressor term
 <code>[SLP3 * E_RR-m + SLP4 * E_SS-p]</code> rather than two separate
 IIVs. The model file encodes this as <code>etaltotal</code>, applied
-multiplicatively to both <code>slp3</code> and <code>slp4</code> per the
-paper’s parameterisation.</li>
+multiplicatively to both <code>slope_cold_pressor_metab_r</code> and
+<code>slope_cold_pressor_parent_s</code> per the paper’s
+parameterisation.</li>
 <li>
 <strong>Plasma residual SDs</strong>. Each analyte (RR-parent,
 SS-parent, RR-metabolite, SS-metabolite) was fit with study-specific

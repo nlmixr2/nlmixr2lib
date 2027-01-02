@@ -228,13 +228,13 @@ Table 5; every value rounds to the Table 5 entry.</p>
 </tr>
 <tr class="even">
 <td>
-<code>llam_haz</code> (lambda)</td>
+<code>lhaz_rate</code> (lambda)</td>
 <td>log(0.002172) 1/week</td>
 <td>Control stream <code>$THETA(1)</code>; Table 5 theta1 = 0.0022</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lgam_haz</code> (gamma)</td>
+<code>lhaz_shape</code> (gamma)</td>
 <td>log(0.8526)</td>
 <td>Control stream <code>$THETA(2)</code>; Table 5 theta2 = 0.853</td>
 </tr>
@@ -257,7 +257,7 @@ theta3 = -0.0438 (aHR 0.96)</td>
 theta5 = 0.0183 (aHR 1.02)</td>
 </tr>
 <tr class="odd">
-<td><code>etallam_haz</code></td>
+<td><code>etalhaz_rate</code></td>
 <td>variance 1.0236</td>
 <td>Control stream <code>$OMEGA</code>; Table 5 IIV 101%</td>
 </tr>
@@ -272,9 +272,9 @@ theta5 = 0.0183 (aHR 1.02)</td>
 <code class="sourceCode R"><span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode</a></span><span class="op">(</span><span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Albitar_2021_clozapine"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="va">th</span> <span class="op">&lt;-</span> <span class="va">mod</span><span class="op">$</span><span class="va">theta</span></span>
-<span><span class="va">lam_typ</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"llam_haz"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">gam_typ</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lgam_haz"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">omega</span> <span class="op">&lt;-</span> <span class="va">mod</span><span class="op">$</span><span class="va">omega</span><span class="op">[[</span><span class="st">"etallam_haz"</span>, <span class="st">"etallam_haz"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">lam_typ</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lhaz_rate"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">gam_typ</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lhaz_shape"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">omega</span> <span class="op">&lt;-</span> <span class="va">mod</span><span class="op">$</span><span class="va">omega</span><span class="op">[[</span><span class="st">"etalhaz_rate"</span>, <span class="st">"etalhaz_rate"</span><span class="op">]</span><span class="op">]</span></span>
 <span></span>
 <span><span class="co"># Typical-value model; the random effect is supplied as a data column where</span></span>
 <span><span class="co"># needed, so every random number in this article comes from base R.</span></span>
@@ -318,7 +318,7 @@ aHR column of Table 5.</p>
 <span><span class="va">hz</span> <span class="op">&lt;-</span> <span class="fu">solve_typ</span><span class="op">(</span><span class="va">ev_hr</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="fl">52</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">arrange</span><span class="op">(</span><span class="va">id</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
 <span><span class="va">hr_tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  Covariate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Age (+1 year)"</span>, <span class="st">"Concomitant atypical antipsychotic"</span>, <span class="st">"Six-month cumulative dose (+1 g)"</span><span class="op">)</span>,</span>
 <span>  `Model aHR` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">hz</span><span class="op">$</span><span class="va">hazard</span><span class="op">[</span><span class="fl">2</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span> <span class="op">/</span> <span class="va">hz</span><span class="op">$</span><span class="va">hazard</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="fl">4</span><span class="op">)</span>,</span>
@@ -377,7 +377,7 @@ held fixed here so the closed form applies.</p>
 <span>    evid <span class="op">=</span> <span class="fl">0</span>, cmt <span class="op">=</span> <span class="st">"cumhaz"</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="va">cf</span> <span class="op">&lt;-</span> <span class="fu">solve_typ</span><span class="op">(</span><span class="va">ev_cf</span>, atol <span class="op">=</span> <span class="fl">1e-12</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
 <span><span class="va">del</span> <span class="op">&lt;-</span> <span class="fl">1e-6</span></span>
 <span><span class="va">Hcf</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">s</span><span class="op">)</span> <span class="op">(</span><span class="va">lam_typ</span> <span class="op">*</span> <span class="va">s</span> <span class="op">+</span> <span class="va">del</span><span class="op">)</span><span class="op">^</span><span class="va">gam_typ</span> <span class="op">-</span> <span class="va">del</span><span class="op">^</span><span class="va">gam_typ</span></span>
 <span><span class="va">cf_chk</span> <span class="op">&lt;-</span> <span class="va">cf</span> <span class="op">|&gt;</span></span>
@@ -472,7 +472,7 @@ falls as the patient ages.</p>
 <span>    DOSE_CLOZAPINE_CUM6MO_G <span class="op">=</span> <span class="fl">34.15</span>, T_PREVEVENT <span class="op">=</span> <span class="fl">0</span>, evid <span class="op">=</span> <span class="fl">0</span>, cmt <span class="op">=</span> <span class="st">"cumhaz"</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="va">hzt</span> <span class="op">&lt;-</span> <span class="fu">solve_typ</span><span class="op">(</span><span class="va">ev_h</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">hzt</span>, <span class="va">time</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">hazard</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Weeks after onset of clozapine treatment"</span>, y <span class="op">=</span> <span class="st">"Hazard (1/week)"</span><span class="op">)</span> <span class="op">+</span></span>
@@ -558,14 +558,14 @@ carries no simulation noise.</p>
 <span>  <span class="fu">select</span><span class="op">(</span><span class="op">-</span><span class="va">eta</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/expand.html" class="external-link">crossing</a></span><span class="op">(</span>node <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n_node</span><span class="op">)</span>, time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">800</span>, by <span class="op">=</span> <span class="fl">4</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
-<span>    etallam_haz <span class="op">=</span> <span class="va">nodes</span><span class="op">[</span><span class="va">node</span><span class="op">]</span>,</span>
+<span>    etalhaz_rate <span class="op">=</span> <span class="va">nodes</span><span class="op">[</span><span class="va">node</span><span class="op">]</span>,</span>
 <span>    id <span class="op">=</span> <span class="op">(</span><span class="va">id</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="va">n_node</span> <span class="op">+</span> <span class="va">node</span>,</span>
 <span>    AGE <span class="op">=</span> <span class="va">AGE0</span> <span class="op">+</span> <span class="va">time</span> <span class="op">/</span> <span class="fl">52.1786</span>,</span>
 <span>    T_PREVEVENT <span class="op">=</span> <span class="fl">0</span>, evid <span class="op">=</span> <span class="fl">0</span>, cmt <span class="op">=</span> <span class="st">"cumhaz"</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">arrange</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span><span class="op">)</span></span>
 <span><span class="va">pop</span> <span class="op">&lt;-</span> <span class="fu">solve_typ</span><span class="op">(</span><span class="va">ev_pop</span>, keep <span class="op">=</span> <span class="st">"DOSE_CLOZAPINE_CUM6MO_G"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
 <span><span class="va">pop_all</span> <span class="op">&lt;-</span> <span class="va">pop</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">time</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">summarise</span><span class="op">(</span>S <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">sur</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span></code></pre></div>
@@ -729,7 +729,7 @@ event within 800 weeks.</p>
 <span>      AGE <span class="op">=</span> <span class="va">cohort</span><span class="op">$</span><span class="va">AGE0</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">+</span> <span class="va">tm</span> <span class="op">/</span> <span class="fl">52.1786</span>,</span>
 <span>      CONMED_ATYPICAL_ANTIPSYCHOTIC <span class="op">=</span> <span class="va">cohort</span><span class="op">$</span><span class="va">CONMED_ATYPICAL_ANTIPSYCHOTIC</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>,</span>
 <span>      DOSE_CLOZAPINE_CUM6MO_G <span class="op">=</span> <span class="va">cohort</span><span class="op">$</span><span class="va">DOSE_CLOZAPINE_CUM6MO_G</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>,</span>
-<span>      etallam_haz <span class="op">=</span> <span class="va">cohort</span><span class="op">$</span><span class="va">eta</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, evid <span class="op">=</span> <span class="fl">0</span>, cmt <span class="op">=</span> <span class="st">"cumhaz"</span></span>
+<span>      etalhaz_rate <span class="op">=</span> <span class="va">cohort</span><span class="op">$</span><span class="va">eta</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, evid <span class="op">=</span> <span class="fl">0</span>, cmt <span class="op">=</span> <span class="st">"cumhaz"</span></span>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
@@ -759,100 +759,100 @@ event within 800 weeks.</p>
 <span>    <span class="op">}</span></span>
 <span>  <span class="op">}</span></span>
 <span><span class="op">}</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_haz'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate'</span></span>
 <span><span class="va">n_ev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lengths.html" class="external-link">lengths</a></span><span class="op">(</span><span class="va">events</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">n_ev</span> <span class="op">&lt;</span> <span class="va">max_events</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">first_ev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">events</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span> <span class="va">x</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="kw">else</span> <span class="fl">800</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -882,7 +882,7 @@ event within 800 weeks.</p>
 <td align="left">Patients with at least one improvement by week 800
 (%)</td>
 <td align="right">76.50</td>
-<td align="right">72.58</td>
+<td align="right">72.57</td>
 </tr>
 <tr class="even">
 <td align="left">Improvement events per patient over 800 weeks

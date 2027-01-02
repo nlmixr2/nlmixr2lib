@@ -198,14 +198,20 @@ parameters)</li>
 <span><span class="co">#&gt;  ── rxode2-based free-form 9-cmt ODE model ────────────────────────────────────── </span></span>
 <span><span class="co">#&gt;  ── Initalization: ──  </span></span>
 <span><span class="co">#&gt; Fixed Effects ($theta): </span></span>
-<span><span class="co">#&gt;             lcl             lvc            lmtt             ntr          lvbmax </span></span>
-<span><span class="co">#&gt;       2.1424163       6.3368257      -1.0023934       5.8100000      -0.2169130 </span></span>
-<span><span class="co">#&gt;          lvba50         lkgutex           lkout           lsmod       cov_wt_vc </span></span>
-<span><span class="co">#&gt;       1.2119410       0.6365768      -6.1899155       3.0910425       1.0000000 </span></span>
-<span><span class="co">#&gt;     cov_fed_mtt      cov_age_cl        age50_cl          lkd_fu    propSd_early </span></span>
-<span><span class="co">#&gt;       3.3900000       0.2670000       5.3400000       1.1505720       1.2000000 </span></span>
-<span><span class="co">#&gt;     propSd_late propSd_exp_kdes           addSd        addSd_RO </span></span>
-<span><span class="co">#&gt;       0.2160000       1.3200000       0.0250000       0.0000000 </span></span>
+<span><span class="co">#&gt;                     lcl                     lvc                    lmtt </span></span>
+<span><span class="co">#&gt;               2.1424163               6.3368257              -1.0023934 </span></span>
+<span><span class="co">#&gt;                     ntr                  lvbmax                  lvba50 </span></span>
+<span><span class="co">#&gt;               5.8100000              -0.2169130               1.2119410 </span></span>
+<span><span class="co">#&gt;                 lkgutex                   lkout lslope_stimulation_kout </span></span>
+<span><span class="co">#&gt;               0.6365768              -6.1899155               3.0910425 </span></span>
+<span><span class="co">#&gt;               cov_wt_vc             cov_fed_mtt              cov_age_cl </span></span>
+<span><span class="co">#&gt;               1.0000000               3.3900000               0.2670000 </span></span>
+<span><span class="co">#&gt;                age50_cl                  lkd_fu            propSd_early </span></span>
+<span><span class="co">#&gt;               5.3400000               1.1505720               1.2000000 </span></span>
+<span><span class="co">#&gt;             propSd_late         propSd_exp_kdes                   addSd </span></span>
+<span><span class="co">#&gt;               0.2160000               1.3200000               0.0250000 </span></span>
+<span><span class="co">#&gt;                addSd_RO </span></span>
+<span><span class="co">#&gt;               0.0000000 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Omega ($omega): </span></span>
 <span><span class="co">#&gt;         etalcl etalvc etalmtt</span></span>
@@ -295,7 +301,7 @@ parameters)</li>
 <span><span class="co">#&gt;         label("Gut extraction rate constant from the absorption compartment (1/h)")</span></span>
 <span><span class="co">#&gt;         lkout &lt;- fix(-6.18991548583182)</span></span>
 <span><span class="co">#&gt;         label("Gut-extraction turnover pool loss rate constant (1/h)")</span></span>
-<span><span class="co">#&gt;         lsmod &lt;- 3.09104245335832</span></span>
+<span><span class="co">#&gt;         lslope_stimulation_kout &lt;- 3.09104245335832</span></span>
 <span><span class="co">#&gt;         label("Scaling factor for the depot-amount stimulation of the turnover loss rate (1/mg)")</span></span>
 <span><span class="co">#&gt;         cov_wt_vc &lt;- fix(1)</span></span>
 <span><span class="co">#&gt;         label("Body-weight exponent on the baseline central volume; 76 kg reference (unitless)")</span></span>
@@ -334,7 +340,7 @@ parameters)</li>
 <span><span class="co">#&gt;         kgutex &lt;- exp(lkgutex)</span></span>
 <span><span class="co">#&gt;         kout &lt;- exp(lkout)</span></span>
 <span><span class="co">#&gt;         kin &lt;- kout</span></span>
-<span><span class="co">#&gt;         smod &lt;- exp(lsmod)</span></span>
+<span><span class="co">#&gt;         slope_stimulation_kout &lt;- exp(lslope_stimulation_kout)</span></span>
 <span><span class="co">#&gt;         moderator1(0) &lt;- 1</span></span>
 <span><span class="co">#&gt;         d/dt(depot) &lt;- -ktr * depot - kgutex * moderator1 * depot</span></span>
 <span><span class="co">#&gt;         d/dt(transit1) &lt;- ktr * depot - ktr * transit1</span></span>
@@ -344,7 +350,7 @@ parameters)</li>
 <span><span class="co">#&gt;         d/dt(transit5) &lt;- ktr * transit4 - ktr * transit5</span></span>
 <span><span class="co">#&gt;         d/dt(transit6) &lt;- ktr * transit5 - ktr * transit6</span></span>
 <span><span class="co">#&gt;         d/dt(central) &lt;- ktr * transit6 - ke * central</span></span>
-<span><span class="co">#&gt;         d/dt(moderator1) &lt;- kin - kout * moderator1 * (1 + smod * </span></span>
+<span><span class="co">#&gt;         d/dt(moderator1) &lt;- kin - kout * moderator1 * (1 + slope_stimulation_kout * </span></span>
 <span><span class="co">#&gt;             depot)</span></span>
 <span><span class="co">#&gt;         Cc &lt;- 1000 * central/vc</span></span>
 <span><span class="co">#&gt;         kd_fu &lt;- exp(lkd_fu)</span></span>
@@ -414,13 +420,14 @@ central volume</strong> shrinks by up to 80.5% as the central amount
 rises, which makes both Cmax and Cmin more than dose-proportional. The
 <strong>gut extraction</strong> term competes with absorption out of the
 depot; the turnover pool <code>moderator1</code> starts at 1, is
-suppressed by the amount in the depot (via <code>smod</code>), and
-recovers only slowly (<code>kout</code> = 0.00205 1/h, a 338 h
-half-life). Extraction is therefore large on the first dose and small at
-steady state, and – because a <em>small</em> dose suppresses the pool
-less – it removes proportionally more drug at low doses. That is the
-mechanism behind the source’s statement of “lower oral bioavailability
-at low balovaptan doses”.</p>
+suppressed by the amount in the depot (via
+<code>slope_stimulation_kout</code>), and recovers only slowly
+(<code>kout</code> = 0.00205 1/h, a 338 h half-life). Extraction is
+therefore large on the first dose and small at steady state, and –
+because a <em>small</em> dose suppresses the pool less – it removes
+proportionally more drug at low doses. That is the mechanism behind the
+source’s statement of “lower oral bioavailability at low balovaptan
+doses”.</p>
 </div>
 <div class="section level2">
 <h2 id="source-trace">Source trace<a class="anchor" aria-label="anchor" href="#source-trace"></a>
@@ -488,7 +495,7 @@ at low balovaptan doses”.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lsmod</code> (S)</td>
+<code>lslope_stimulation_kout</code> (S)</td>
 <td>22.0 1/mg</td>
 <td>Table 2, row “S”</td>
 </tr>

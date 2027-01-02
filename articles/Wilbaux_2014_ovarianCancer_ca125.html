@@ -334,7 +334,7 @@ hold.</p>
 <span><span class="va">ev_baseline</span> <span class="op">&lt;-</span> <span class="fu">et</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">4000</span>, by <span class="op">=</span> <span class="fl">100</span><span class="op">)</span>, cmt <span class="op">=</span> <span class="st">"tumor_size"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">et</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">4000</span>, by <span class="op">=</span> <span class="fl">100</span><span class="op">)</span>, cmt <span class="op">=</span> <span class="st">"ca125"</span><span class="op">)</span></span>
 <span><span class="va">sim_baseline</span> <span class="op">&lt;-</span> <span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod_typ</span>, <span class="va">ev_baseline</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalkprol', 'etala50', 'etalkreduc', 'etalkprod1', 'etalkprod2', 'etalk2', 'etalkout', 'etalrbase_tumor_size', 'etalrbase_ca125'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalkprol', 'etala50', 'etalkreduc', 'etalkprod1', 'etalkprod2', 'etalcoef_kprod_tumor_growth_rate', 'etalkout', 'etalrbase_tumor_size', 'etalrbase_ca125'</span></span>
 <span><span class="va">last</span> <span class="op">&lt;-</span> <span class="va">sim_baseline</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">sim_baseline</span><span class="op">)</span>, <span class="op">]</span></span>
 <span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
@@ -405,7 +405,7 @@ Matches <code>d/dt(ca125)</code>. ok.</li>
 <span></span>
 <span><span class="va">sim_typ</span> <span class="op">&lt;-</span> <span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod_typ</span>, <span class="va">ev_chemo</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">time</span>, .keep_all <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalkprol', 'etala50', 'etalkreduc', 'etalkprod1', 'etalkprod2', 'etalk2', 'etalkout', 'etalrbase_tumor_size', 'etalrbase_ca125'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalkprol', 'etala50', 'etalkreduc', 'etalkprod1', 'etalkprod2', 'etalcoef_kprod_tumor_growth_rate', 'etalkout', 'etalrbase_tumor_size', 'etalrbase_ca125'</span></span>
 <span></span>
 <span><span class="va">p1</span> <span class="op">&lt;-</span> <span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_typ</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">tumor_size</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
@@ -643,10 +643,10 @@ triggering “declared but not referenced” convention warnings.</li>
 <strong>Box-Cox residual for CA-125.</strong> The paper fits CA-125
 on the Box-Cox scale with lambda = -0.16 (estimated outside NONMEM with
 R’s <code>car::powerTransform</code>). The model encodes this as
-<code>ca125 ~ add(addSd_ca125) + boxCox(lambda_ca125)</code> with
-<code>lambda_ca125</code> fixed at -0.16. Simulations from the model in
-the vignette show medians on the linear scale; predictive percentiles
-inherit the Box-Cox tail behaviour automatically.</li>
+<code>ca125 ~ add(addSd_ca125) + boxCox(boxcox_resid_ca125)</code> with
+<code>boxcox_resid_ca125</code> fixed at -0.16. Simulations from the
+model in the vignette show medians on the linear scale; predictive
+percentiles inherit the Box-Cox tail behaviour automatically.</li>
 <li>
 <strong>Below-LOQ tumour residual.</strong> The paper handles tumour
 sizes below the 10-mm RECIST LOQ with the M5 method (BLQ value set to

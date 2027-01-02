@@ -488,7 +488,7 @@ run525)<a class="anchor" aria-label="anchor" href="#sirolimus-fda_2012_temsiroli
 </tr>
 <tr class="odd">
 <td>
-<code>lka</code> (Ka, theta5)</td>
+<code>lkmet_temsirolimus_sirolimus</code> (Ka, theta5)</td>
 <td>
 <code>log(1.60)</code> 1/h (RSE 23.8%)</td>
 <td>Table 11, p. 27</td>
@@ -531,7 +531,7 @@ run525)<a class="anchor" aria-label="anchor" href="#sirolimus-fda_2012_temsiroli
 </tr>
 <tr class="odd">
 <td>
-<code>etalka</code> (BSV Ka/F, eta5)</td>
+<code>etalkmet_temsirolimus_sirolimus</code> (BSV Ka/F, eta5)</td>
 <td>
 <code>0.409142</code> (71.1% CV, RSE 20.4%)</td>
 <td>Table 11, p. 27; <code>log(0.711^2 + 1)</code>
@@ -539,7 +539,8 @@ run525)<a class="anchor" aria-label="anchor" href="#sirolimus-fda_2012_temsiroli
 </tr>
 <tr class="even">
 <td>
-<code>etaiov_ka_1</code>, <code>etaiov_ka_2</code> (eta6, eta7)</td>
+<code>etaiov_kmet_temsirolimus_sirolimus_1</code>,
+<code>etaiov_kmet_temsirolimus_sirolimus_2</code> (eta6, eta7)</td>
 <td>
 <code>fixed(0.409142)</code> (‘same as above’)</td>
 <td>Table 11, p. 27 (NONMEM SAME with eta5)</td>
@@ -734,7 +735,7 @@ h), solved with <code>covsInterpolation = "locf"</code>.</p>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>tad <span class="op">=</span> <span class="va">time</span> <span class="op">-</span> <span class="fl">504</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_ka_1, etaiov_ka_2, etaiov_vc_1, etaiov_vc_2, etaiov_cl_1, etaiov_cl_2</span></span>
+<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_kmet_temsirolimus_sirolimus_1, etaiov_kmet_temsirolimus_sirolimus_2, etaiov_vc_1, etaiov_vc_2, etaiov_cl_1, etaiov_cl_2</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
 <span></span>
 <span><span class="va">sim_tem_p2</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
@@ -1145,11 +1146,11 @@ relationships across all thread counts:</p>
 <span><span class="va">s_sir_typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod_sir</span><span class="op">)</span>, <span class="va">ev_sir_typ</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_ka_1, etaiov_ka_2, etaiov_vc_1, etaiov_vc_2, etaiov_cl_1, etaiov_cl_2</span></span>
+<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_kmet_temsirolimus_sirolimus_1, etaiov_kmet_temsirolimus_sirolimus_2, etaiov_vc_1, etaiov_vc_2, etaiov_cl_1, etaiov_cl_2</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_ka_1, etaiov_ka_2, etaiov_vc_1, etaiov_vc_2, etaiov_cl_1, etaiov_cl_2</span></span>
+<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_kmet_temsirolimus_sirolimus_1, etaiov_kmet_temsirolimus_sirolimus_2, etaiov_vc_1, etaiov_vc_2, etaiov_cl_1, etaiov_cl_2</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalka', 'etaiov_ka_1', 'etaiov_ka_2', 'etaiov_vc_1', 'etaiov_vc_2', 'etaiov_cl_1', 'etaiov_cl_2'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalkmet_temsirolimus_sirolimus', 'etaiov_kmet_temsirolimus_sirolimus_1', 'etaiov_kmet_temsirolimus_sirolimus_2', 'etaiov_vc_1', 'etaiov_vc_2', 'etaiov_cl_1', 'etaiov_cl_2'</span></span>
 <span></span>
 <span><span class="co"># Exact theoretical CL from Table 10 and Table 11 footnotes</span></span>
 <span><span class="va">cl_tem_exact</span> <span class="op">&lt;-</span> <span class="fl">20.3</span> <span class="op">*</span> <span class="op">(</span><span class="fl">34</span> <span class="op">/</span> <span class="fl">70</span><span class="op">)</span><span class="op">^</span><span class="fl">0.413</span> <span class="op">*</span> <span class="op">(</span><span class="fl">87.75</span> <span class="op">/</span> <span class="fl">75</span><span class="op">)</span><span class="op">^</span><span class="fl">0.505</span></span>
@@ -1196,10 +1197,12 @@ simulation.</li>
 <code>BSV of Ka/F (eta5) = 71.1%</code> and
 <code>BOV of Ka/F (eta6, eta7) = same as above</code>, reflecting a
 NONMEM <code>$OMEGA SAME</code> constraint sharing the 71.1% CV variance
-(<code>0.409142</code>). Both occasion etas (<code>etaiov_ka_1</code>,
-<code>etaiov_ka_2</code>) are fixed to <code>0.409142</code>, and the
-two-occasion BOVs on V2/F (8.1% CV) and CL/F (7.7% CV) are encoded via
-<code>OCC = 1</code> (Cycle 1) and <code>OCC = 2</code> (Cycle 2) with
+(<code>0.409142</code>). Both occasion etas
+(<code>etaiov_kmet_temsirolimus_sirolimus_1</code>,
+<code>etaiov_kmet_temsirolimus_sirolimus_2</code>) are fixed to
+<code>0.409142</code>, and the two-occasion BOVs on V2/F (8.1% CV) and
+CL/F (7.7% CV) are encoded via <code>OCC = 1</code> (Cycle 1) and
+<code>OCC = 2</code> (Cycle 2) with
 <code>covsInterpolation = "locf"</code>.</li>
 <li>
 <strong>Log-transformed residual error:</strong> Section 6.2.2

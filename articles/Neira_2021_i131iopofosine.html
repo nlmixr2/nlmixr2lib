@@ -221,7 +221,7 @@ fractions.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>lambda_phy</code></td>
+<td><code>kdecay_physical</code></td>
 <td>ln(2) / (8.0252 d x 24 h/d) = 0.003599 1/h, fixed</td>
 <td>Eq. 5 and Eqs. SM1-SM9 (symbol only); 131I half-life from ICRP
 Publication 107 (not printed in the paper)</td>
@@ -445,7 +445,7 @@ spleen-to-blood removed by the Sobol analysis)</td>
 </td>
 </tr>
 <tr class="even">
-<td>every rate constant, <code>lambda_phy</code>
+<td>every rate constant, <code>kdecay_physical</code>
 </td>
 <td>1/h</td>
 <td>each term <code>k * y</code> is %IA/h, matching
@@ -892,8 +892,8 @@ which is what the urine data of Grudzinski 2017 measure (Figure
 <li>
 <strong>Isotope.</strong> The model is the 131I form. The same rate
 constants describe 124I-CLR1404 biokinetics, but with a different
-<code>lambda_phy</code> (124I half-life 4.18 days); a user simulating
-124I PET imaging would replace that one fixed value.</li>
+<code>kdecay_physical</code> (124I half-life 4.18 days); a user
+simulating 124I PET imaging would replace that one fixed value.</li>
 <li>
 <strong>Models not extracted.</strong> The paper also fits the same
 structure to 124I-CLR1404 PET data in four xenograft mouse lines (Figure

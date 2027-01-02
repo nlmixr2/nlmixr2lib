@@ -233,28 +233,31 @@ table below collects the same provenance for review.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lka1</code>, <code>lka2</code>, <code>lka3</code>
+<code>lka_depot1</code>, <code>lka_depot2</code>,
+<code>lka_depot3</code>
 </td>
 <td>log(0.00126, 0.964, 0.179 1/h)</td>
 <td>Jin 2014 Table III</td>
 </tr>
 <tr class="even">
 <td>
-<code>lba1</code>, <code>lba2</code>
+<code>lratio_f_depot2_depot1</code>,
+<code>lratio_f_depot3_depot1</code>
 </td>
 <td>log(0.636, 0.662)</td>
 <td>Jin 2014 Table III (see Errata)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>llag2</code>, <code>llag3d</code>
+<code>ltlag_depot2</code>, <code>llag3d</code>
 </td>
 <td>log(0.142, 0.787 h)</td>
 <td>Jin 2014 Table III</td>
 </tr>
 <tr class="even">
 <td>
-<code>ldur1</code>, <code>ld2</code>, <code>ldur3</code>
+<code>ldur_depot1</code>, <code>ld2</code>,
+<code>ldur_depot3</code>
 </td>
 <td>log(0.102, 0.502, 1.38 h)</td>
 <td>Jin 2014 Table III</td>
@@ -267,7 +270,8 @@ table below collects the same provenance for review.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lq64</code> (acid -&gt; parent reverse clearance)</td>
+<code>lcl_acid_to_parent</code> (acid -&gt; parent reverse
+clearance)</td>
 <td>log(112 L/h)</td>
 <td>Jin 2014 Table III</td>
 </tr>
@@ -453,7 +457,7 @@ fit the data in molar units (Methods, Modeling Strategy).</p>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="va">sim_typical</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, events <span class="op">=</span> <span class="va">events</span>,</span>
 <span>                               keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"treatment"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl', 'etalq', 'etalka1', 'etalka2', 'etalka3', 'etalba1', 'etalba2', 'etallag2', 'etallag3d', 'etaldur1', 'etald2', 'etaldur3', 'etalq64', 'etalk12_acid', 'etalk21_acid', 'etalcl_acid'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl', 'etalq', 'etalka_depot1', 'etalka_depot2', 'etalka_depot3', 'etalratio_f_depot2_depot1', 'etalratio_f_depot3_depot1', 'etaltlag_depot2', 'etallag3d', 'etaldur_depot1', 'etald2', 'etaldur_depot3', 'etalcl_acid_to_parent', 'etalk12_acid', 'etalk21_acid', 'etalcl_acid'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="co">#&gt; Warning: bolus doses into compartments with a modeled 'rate()'/'dur()' ignore</span></span>
 <span><span class="co">#&gt; the model value: 'depot1' (dur(), 120 doses), 'depot2' (dur(), 120 doses),</span></span>

@@ -171,9 +171,10 @@ Rather than driving the cell-protective effect directly from daily mg/kg
 dose, Kleist et al. (2022) express ribavirin efficacy as a
 plasma-concentration Emax function, <code>E = Cc / (Cc + EC50)</code>,
 reducing the death rate of infected cells and re-estimating
-<code>EC50</code>, the AST release factor <code>alpha</code>, and the
-baseline AST source <code>Sx</code> against the mouse infection data of
-Oestereich et al. (2016).</p>
+<code>EC50</code>, the AST release factor
+<code>yield_ast_infected</code>, and the baseline AST source
+<code>Sx</code> against the mouse infection data of Oestereich et
+al. (2016).</p>
 </div>
 <div class="section level2">
 <h2 id="population">Population<a class="anchor" aria-label="anchor" href="#population"></a>
@@ -280,7 +281,7 @@ baseline</td>
 </tr>
 <tr class="even">
 <td><code>d/dt(ast)</code></td>
-<td><code>kin_ast + alpha_ast * delta * (1 - eff) * infected - kout_ast * ast</code></td>
+<td><code>kin_ast + prod_ast * delta * (1 - eff) * infected - kout_ast * ast</code></td>
 <td>Poster Figure 1 (Model C sketch)</td>
 </tr>
 <tr class="odd">
@@ -379,7 +380,7 @@ baseline (~80 U/L)</td>
 </tr>
 <tr class="even">
 <td><code>lkout_ast</code></td>
-<td><code>cA</code></td>
+<td><code>kel_ast</code></td>
 <td>
 <code>log(0.0417)</code> 1/h</td>
 <td>Fixed</td>
@@ -394,7 +395,7 @@ baseline (~80 U/L)</td>
 <td>Poster Table 1 (<code>R0* = 4.96</code>)</td>
 </tr>
 <tr class="even">
-<td><code>ldelta</code></td>
+<td><code>lkdeath_infected</code></td>
 <td><code>deltaI</code></td>
 <td>
 <code>log(0.025)</code> 1/h</td>
@@ -402,16 +403,16 @@ baseline (~80 U/L)</td>
 <td>Poster Table 1 (<code>deltaI [h-1]* = 0.025</code>)</td>
 </tr>
 <tr class="odd">
-<td><code>lp</code></td>
-<td><code>p</code></td>
+<td><code>lprod_virus</code></td>
+<td><code>prod_virus</code></td>
 <td>
 <code>log(0.0758)</code> FFU/cell/h</td>
 <td>Fixed</td>
 <td>Poster Table 1 (<code>p [FFU/mL]* = 0.0758</code>; see Errata)</td>
 </tr>
 <tr class="even">
-<td><code>lalpha_ast</code></td>
-<td><code>alpha</code></td>
+<td><code>lprod_ast</code></td>
+<td><code>yield_ast_infected</code></td>
 <td>
 <code>log(0.00141)</code> U*mL/L/cells (16%)</td>
 <td>Estimated</td>
@@ -436,7 +437,7 @@ baseline (~80 U/L)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>etalalpha_ast</code>, <code>etalrbase_ast</code>,
+<code>etalprod_ast</code>, <code>etalrbase_ast</code>,
 <code>etalec50</code>
 </td>
 <td>IIV</td>
@@ -523,7 +524,7 @@ baseline (~80 U/L)</td>
 <td>Yes (<code>ast</code> in <code>U/L</code>)</td>
 </tr>
 <tr class="even">
-<td><code>alpha_ast * delta * (1 - eff) * infected</code></td>
+<td><code>prod_ast * delta * (1 - eff) * infected</code></td>
 <td><code>(U*mL/L/cells) * (1/h) * (cells/mL)</code></td>
 <td><code>U/L/h</code></td>
 <td>Yes (<code>ast</code> in <code>U/L</code>)</td>
@@ -561,7 +562,7 @@ baseline (~80 U/L)</td>
 <span><span class="op">)</span></span>
 <span><span class="va">sim_ss</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_uninf</span>, <span class="va">ev_ss</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span>,</span>
 <span>                          returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha_ast', 'etalrbase_ast', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalprod_ast', 'etalrbase_ast', 'etalec50'</span></span>
 <span><span class="va">rbase_ast</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lrbase_ast"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">kout_ast</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkout_ast"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">kin_ast</span> <span class="op">&lt;-</span> <span class="va">kout_ast</span> <span class="op">*</span> <span class="va">rbase_ast</span></span>
@@ -579,12 +580,12 @@ baseline (~80 U/L)</td>
 <span><span class="co"># 2. Viral-dynamics derived constants</span></span>
 <span><span class="va">R0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lreproduction_basic"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">c_vir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkel_virus"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">delta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"ldelta"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">p_vir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lp"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">kdeath_infected</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkdeath_infected"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">p_vir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lprod_virus"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">T0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"ltarget0"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">beta</span> <span class="op">&lt;-</span> <span class="va">R0</span> <span class="op">*</span> <span class="va">c_vir</span> <span class="op">*</span> <span class="va">delta</span> <span class="op">/</span> <span class="op">(</span><span class="va">p_vir</span> <span class="op">*</span> <span class="va">T0</span><span class="op">)</span></span>
-<span><span class="va">R0_back</span> <span class="op">&lt;-</span> <span class="va">beta</span> <span class="op">*</span> <span class="va">p_vir</span> <span class="op">*</span> <span class="va">T0</span> <span class="op">/</span> <span class="op">(</span><span class="va">c_vir</span> <span class="op">*</span> <span class="va">delta</span><span class="op">)</span></span>
-<span><span class="va">t_half_inf_h</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="va">delta</span></span>
+<span><span class="va">beta</span> <span class="op">&lt;-</span> <span class="va">R0</span> <span class="op">*</span> <span class="va">c_vir</span> <span class="op">*</span> <span class="va">kdeath_infected</span> <span class="op">/</span> <span class="op">(</span><span class="va">p_vir</span> <span class="op">*</span> <span class="va">T0</span><span class="op">)</span></span>
+<span><span class="va">R0_back</span> <span class="op">&lt;-</span> <span class="va">beta</span> <span class="op">*</span> <span class="va">p_vir</span> <span class="op">*</span> <span class="va">T0</span> <span class="op">/</span> <span class="op">(</span><span class="va">c_vir</span> <span class="op">*</span> <span class="va">kdeath_infected</span><span class="op">)</span></span>
+<span><span class="va">t_half_inf_h</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="va">kdeath_infected</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">R0_back</span>, <span class="va">R0</span>, tolerance <span class="op">=</span> <span class="fl">1e-10</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -741,7 +742,7 @@ assumed, so 80 mg/kg corresponds to a 1.6 mg bolus into
 <span>  atol <span class="op">=</span> <span class="fl">1e-10</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha_ast', 'etalrbase_ast', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalprod_ast', 'etalrbase_ast', 'etalec50'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
@@ -975,7 +976,7 @@ against the exact closed-form two-compartment analytical values
 <span>  atol <span class="op">=</span> <span class="fl">1e-12</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha_ast', 'etalrbase_ast', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalprod_ast', 'etalrbase_ast', 'etalec50'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
@@ -1156,7 +1157,7 @@ reports inter-individual variability (<code>omega</code>) or residual
 unexplained variability (<code>sigma</code>); Poster Figures 2 and 3
 display population <code>PRED</code> curves across the five mouse
 groups. Rather than substituting class-typical placeholder values,
-<code>etalalpha_ast</code>, <code>etalrbase_ast</code>,
+<code>etalprod_ast</code>, <code>etalrbase_ast</code>,
 <code>etalec50</code>, <code>propSd</code>,
 <code>addSd_log10_viral_load</code>, and <code>propSd_ast</code> are all
 encoded as <code>fixed(0)</code> (adopting the Carrillo-Bustamante 2017
@@ -1196,7 +1197,7 @@ consistency and reproduces the Poster Figure 3 baseline and rebound
 peaks (~393-435 U/L).</li>
 <li>
 <strong>Printed unit typo for viral production rate
-<code>p</code>.</strong> Poster Table 1 prints
+<code>prod_virus</code>.</strong> Poster Table 1 prints
 <code>production rate new infectious virions (p) [FFU/mL]* = 0.0758</code>.
 Because <code>p = 1.82 / 24 = 0.0758</code> is the hourly conversion of
 Carrillo-Bustamante et al. (2017) <code>p = 1.82 FFU/day</code> per

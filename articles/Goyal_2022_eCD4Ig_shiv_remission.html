@@ -187,8 +187,9 @@ in the Supplementary Materials (Tables S5, S7, S9, S10, S11).</li>
 <code>Cc = central / fb</code>, where <code>fb = 60 * WT</code> mL is
 the blood volume (WT in kg). The ADA-production and
 ADA-mediated-clearance terms saturate in the eCD4Ig concentration
-(half-saturations <code>ec50_ada_feedback</code>, <code>b50</code>), and
-ADA expands only after a delay <code>tau</code>.</p>
+(half-saturations <code>ec50_ada_feedback</code>,
+<code>km_ada_elimination</code>), and ADA expands only after a delay
+<code>tlag_ada</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="population">Population<a class="anchor" aria-label="anchor" href="#population"></a>
@@ -247,9 +248,9 @@ M9</td>
 <tr class="even">
 <td>SHIV viral dynamics:
 <code>d/dt(T) = lambdaT - dT T - beta V T</code>; eclipse
-<code>M</code>; productive <code>I</code> (with <code>aL</code>,
-<code>dI</code>, <code>delIE I E</code>);
-<code>d/dt(V) = p I - c V</code>; effector
+<code>M</code>; productive <code>I</code> (with
+<code>kprod_infected_reactivation</code>, <code>kdeath_infected</code>,
+<code>delIE I E</code>); <code>d/dt(V) = p I - c V</code>; effector
 <code>d/dt(E) = lambdaE + Omega I E/(I+I50) - dE E</code>
 </td>
 <td>Methods “Viral dynamics model”; Table S8 model MP6</td>
@@ -291,8 +292,8 @@ MA1</td>
 <td>Table S5</td>
 </tr>
 <tr class="even">
-<td>eCD4Ig PK, infected-animal typical values (higher <code>cb</code>,
-lower <code>ktb</code>)</td>
+<td>eCD4Ig PK, infected-animal typical values (higher <code>kel</code>,
+lower <code>k21</code>)</td>
 <td>Table S7</td>
 </tr>
 <tr class="odd">
@@ -348,7 +349,7 @@ three-phase decline the authors describe.</p>
 <span>  WT <span class="op">=</span> <span class="va">WT</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkbt', 'etalcb', 'etalkbd', 'etallambdad', 'etalktb', 'etalb50', 'etalrd', 'etaltau', 'etalec50_ada_feedback'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk12', 'etalkel', 'etalkel_ada_mediated', 'etalkprod_ada_baseline', 'etalk21', 'etalkm_ada_elimination', 'etalkprod_ada_max', 'etaltlag_ada', 'etalec50_ada_feedback'</span></span>
 <span></span>
 <span><span class="va">peak_cc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">s1</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span></span>
 <span><span class="va">cc_d21</span> <span class="op">&lt;-</span> <span class="va">s1</span><span class="op">$</span><span class="va">Cc</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">s1</span><span class="op">$</span><span class="va">time</span> <span class="op">-</span> <span class="fl">21</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span>
@@ -371,14 +372,14 @@ three-phase decline the authors describe.</p>
 <code>t_half = ln(2) / [0.5 ((kbt+ktb+cb) - sqrt((kbt+ktb+cb)^2 - 4 ktb cb))]</code>
 (Methods). With the uninfected typical values it reproduces the reported
 median terminal half-life of 5.2 days, confirming the transcription of
-<code>kbt</code>, <code>ktb</code> and <code>cb</code>.</p>
+<code>k12</code>, <code>k21</code> and <code>kel</code>.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode</a></span><span class="op">(</span><span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Goyal_2022_eCD4Ig_pkada"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="va">th</span> <span class="op">&lt;-</span> <span class="va">ui</span><span class="op">$</span><span class="va">theta</span></span>
-<span><span class="va">kbt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkbt"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>; <span class="va">ktb</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lktb"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>; <span class="va">cb</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lcb"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">ssum</span> <span class="op">&lt;-</span> <span class="va">kbt</span> <span class="op">+</span> <span class="va">ktb</span> <span class="op">+</span> <span class="va">cb</span></span>
-<span><span class="va">lambda_terminal</span> <span class="op">&lt;-</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="op">(</span><span class="va">ssum</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">ssum</span><span class="op">^</span><span class="fl">2</span> <span class="op">-</span> <span class="fl">4</span> <span class="op">*</span> <span class="va">ktb</span> <span class="op">*</span> <span class="va">cb</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">k12</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lk12"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>; <span class="va">k21</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lk21"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>; <span class="va">kel</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkel"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">ssum</span> <span class="op">&lt;-</span> <span class="va">k12</span> <span class="op">+</span> <span class="va">k21</span> <span class="op">+</span> <span class="va">kel</span></span>
+<span><span class="va">lambda_terminal</span> <span class="op">&lt;-</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="op">(</span><span class="va">ssum</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">ssum</span><span class="op">^</span><span class="fl">2</span> <span class="op">-</span> <span class="fl">4</span> <span class="op">*</span> <span class="va">k21</span> <span class="op">*</span> <span class="va">kel</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">t_half</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="va">lambda_terminal</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">t_half</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 5.11</span></span>
@@ -489,7 +490,7 @@ mis-transcribed.</p>
 PK fit (Table S5, with IIV and the two estimated correlations) is
 <code>Goyal_2022_eCD4Ig_pkada</code>. The SHIV model fixes the eCD4Ig PK
 to the <em>infected</em>-animal typical values of Table S7 (clearance
-<code>cb</code> higher, tissue-to-blood <code>ktb</code> lower), which
+<code>kel</code> higher, tissue-to-blood <code>k21</code> lower), which
 is how the paper encodes its infection-status covariate; that covariate
 effect is therefore represented by the fixed PK layer of
 <code>Goyal_2022_eCD4Ig_shiv</code> rather than as a separate data
@@ -512,9 +513,10 @@ VPC.</li>
 to untreated primary infection (group 2). The group-1 ART-then-ATI
 animals are reproduced by setting the <code>artflag</code> /
 <code>atiflag</code> parameters to 1, which apply the reported ART
-efficacy (<code>epsart = 0.99</code>) and the post-interruption
-multipliers (<code>betastar = 8.0</code>, <code>diestar = 14.6</code>).
-The ADA induction delay <code>tau</code> is referenced to the simulation
+efficacy (<code>efficacy_art = 0.99</code>) and the post-interruption
+multipliers (<code>scale_kinfect_ati = 8.0</code>,
+<code>scale_kkill_infected_effector_ati = 14.6</code>). The ADA
+induction delay <code>tlag_ada</code> is referenced to the simulation
 origin; for a single-exposure scenario set the origin at the first
 eCD4Ig infusion.</li>
 <li>

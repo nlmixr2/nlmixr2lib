@@ -299,32 +299,32 @@ cells/L)</td>
 <td align="left">Plasma unbound fraction of prednisone (unitless)</td>
 </tr>
 <tr class="odd">
-<td align="left">gam_afnb</td>
+<td align="left">hill_afnb</td>
 <td align="right">1.18770e+01</td>
 <td align="left">fixed</td>
 <td align="left">Hill coefficient of NB-to-PB feedback (unitless)</td>
 </tr>
 <tr class="even">
-<td align="left">gam_afpc</td>
+<td align="left">pow_feedback_plasma_cell</td>
 <td align="right">1.91650e+00</td>
 <td align="left">fixed</td>
 <td align="left">Hill coefficient of PC auto-feedback (unitless)</td>
 </tr>
 <tr class="odd">
-<td align="left">gam_b</td>
+<td align="left">pow_feedback_b_cell</td>
 <td align="right">2.00000e-01</td>
 <td align="left">fixed</td>
 <td align="left">Hill coefficient of CD20+ B-cell feedback
 (unitless)</td>
 </tr>
 <tr class="even">
-<td align="left">gam_gcb</td>
+<td align="left">pow_gcb_transduction</td>
 <td align="right">1.00000e+00</td>
 <td align="left">fixed</td>
 <td align="left">Hill coefficient of GCB transduction (unitless)</td>
 </tr>
 <tr class="odd">
-<td align="left">gam_mb</td>
+<td align="left">pow_feedback_memory_b_cell</td>
 <td align="right">2.00000e-01</td>
 <td align="left">fixed</td>
 <td align="left">Hill coefficient of MB feedback (unitless)</td>
@@ -460,7 +460,7 @@ cells/L)</td>
 (unitless)</td>
 </tr>
 <tr class="odd">
-<td align="left">kls</td>
+<td align="left">k_migration_b_cell</td>
 <td align="right">6.66670e+00</td>
 <td align="left">fixed</td>
 <td align="left">B-cell/ASC migration rate constant between compartments
@@ -493,13 +493,13 @@ cells/L)</td>
 <td align="left">GCB transduction transit rate constant (1/h)</td>
 </tr>
 <tr class="even">
-<td align="left">l1</td>
+<td align="left">q_lymph_tight</td>
 <td align="right">4.02800e-02</td>
 <td align="left">fixed</td>
 <td align="left">One-third of total lymph flow (L/h)</td>
 </tr>
 <tr class="odd">
-<td align="left">l2</td>
+<td align="left">q_lymph_leaky</td>
 <td align="right">8.05600e-02</td>
 <td align="left">fixed</td>
 <td align="left">Two-thirds of total lymph flow (L/h)</td>
@@ -535,13 +535,13 @@ cells/L)</td>
 <td align="left">Peripheral steroid distribution flow (L/h)</td>
 </tr>
 <tr class="odd">
-<td align="left">rd20</td>
+<td align="left">cd20_per_cell</td>
 <td align="right">5.63340e+04</td>
 <td align="left">fixed</td>
 <td align="left">Surface CD20 receptor density (molecules/cell)</td>
 </tr>
 <tr class="even">
-<td align="left">sbw</td>
+<td align="left">wt_ref</td>
 <td align="right">7.00000e+01</td>
 <td align="left">fixed</td>
 <td align="left">Reference body weight (kg)</td>
@@ -554,35 +554,35 @@ cells/L)</td>
 (unitless)</td>
 </tr>
 <tr class="even">
-<td align="left">sigma1_ineb</td>
+<td align="left">reflection_vascular_leaky_ineb</td>
 <td align="right">8.40840e-01</td>
 <td align="left">fixed</td>
 <td align="left">Vascular reflection coefficient, leaky tissues, INEB
 (unitless)</td>
 </tr>
 <tr class="odd">
-<td align="left">sigma1_rtx</td>
+<td align="left">reflection_vascular_leaky_rtx</td>
 <td align="right">8.17230e-01</td>
 <td align="left">fixed</td>
 <td align="left">Vascular reflection coefficient, leaky tissues, RTX
 (unitless)</td>
 </tr>
 <tr class="even">
-<td align="left">sigma2_ineb</td>
+<td align="left">reflection_vascular_tight_ineb</td>
 <td align="right">9.17120e-01</td>
 <td align="left">fixed</td>
 <td align="left">Vascular reflection coefficient, tight tissues, INEB
 (unitless)</td>
 </tr>
 <tr class="odd">
-<td align="left">sigma2_rtx</td>
+<td align="left">reflection_vascular_tight_rtx</td>
 <td align="right">1.00000e+00</td>
 <td align="left">fixed</td>
 <td align="left">Vascular reflection coefficient, tight tissues, RTX
 (unitless)</td>
 </tr>
 <tr class="even">
-<td align="left">sigma_l</td>
+<td align="left">reflection_lymph</td>
 <td align="right">2.00000e-01</td>
 <td align="left">fixed</td>
 <td align="left">Lymphatic capillary reflection coefficient
@@ -609,7 +609,7 @@ differentiation (unitless)</td>
 <td align="left">Bone-marrow volume (L)</td>
 </tr>
 <tr class="even">
-<td align="left">v_le</td>
+<td align="left">v_tissue_leaky</td>
 <td align="right">4.36800e+00</td>
 <td align="left">fixed</td>
 <td align="left">Leaky (fenestrated-endothelium) tissue volume (L)</td>
@@ -645,7 +645,7 @@ differentiation (unitless)</td>
 <td align="left">Systemic circulation (peripheral blood) volume (L)</td>
 </tr>
 <tr class="even">
-<td align="left">v_ti</td>
+<td align="left">v_tissue_tight</td>
 <td align="right">8.11200e+00</td>
 <td align="left">fixed</td>
 <td align="left">Tight (continuous-endothelium) tissue volume (L)</td>
@@ -987,11 +987,11 @@ retained.</li>
 <li>
 <strong>Naive-B-to-plasmablast feedback Hill made
 real-valued.</strong> The deposited PB differentiation rate writes the
-feedback as <code>(log(1) - log(AF_NB))^gam_afnb</code> in the numerator
-while the denominator uses <code>abs(...)</code>. With a non-integer
-Hill coefficient the numerator is complex (NaN) whenever naive B cells
-rise above baseline (<code>AF_NB</code> &gt; 1), which happens during
-the repopulation overshoot. The numerator is wrapped in
+feedback as <code>(log(1) - log(AF_NB))^hill_afnb</code> in the
+numerator while the denominator uses <code>abs(...)</code>. With a
+non-integer Hill coefficient the numerator is complex (NaN) whenever
+naive B cells rise above baseline (<code>AF_NB</code> &gt; 1), which
+happens during the repopulation overshoot. The numerator is wrapped in
 <code><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs()</a></code> to match the denominator; this is identical to the
 deposited model wherever <code>AF_NB &lt;= 1</code> (the entire
 depletion phase) and keeps the Hill well defined on the overshoot.</li>

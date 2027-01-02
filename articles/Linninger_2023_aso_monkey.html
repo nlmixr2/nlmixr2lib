@@ -191,10 +191,10 @@ or <code>dur</code>), and</li>
 </ul>
 <p>Both depots empty into the spinal CSF at the injection site, spread
 over a raised-cosine point-spread function, at a fast fixed rate
-(<code>ka</code> = 100/min). The fluid volume sets the bulk-flow
-velocity, so infusion volume and duration change the spinal and cranial
-distribution even at a fixed drug dose. A drug-free flush is a
-volume-only dose into <code>infusate_volume</code>. Time is in minutes
+(<code>k_depot_csf</code> = 100/min). The fluid volume sets the
+bulk-flow velocity, so infusion volume and duration change the spinal
+and cranial distribution even at a fixed drug dose. A drug-free flush is
+a volume-only dose into <code>infusate_volume</code>. Time is in minutes
 and concentrations are reported in ng/mL.</p>
 <p>The model has no between-animal variability and no residual error:
 the authors calibrated it by hand (“simulation-based trial-and-error
@@ -284,7 +284,7 @@ each <code>ini()</code> entry in
 </tr>
 <tr class="odd">
 <td>
-<code>k1</code>..<code>k6</code>
+<code>kel_brain_csf_sas_spinal</code>..<code>kel_peripheral1</code>
 </td>
 <td>1e-9, 8e-6, 1e-9, 1.3e-5, 1.5e-2, 1e-9 /min</td>
 <td>Table S1</td>
@@ -306,23 +306,27 @@ each <code>ini()</code> entry in
 </tr>
 <tr class="even">
 <td>
-<code>beta12</code>, <code>beta25</code>, <code>beta45</code>,
-<code>beta56</code>
+<code>stickiness_csf_spinal_spinal_cord</code>,
+<code>stickiness_spinal_cord_blood</code>,
+<code>stickiness_brain_blood</code>,
+<code>stickiness_blood_peripheral</code>
 </td>
 <td>0.004, 1e-9, 1, 2e-3</td>
 <td>Table S1</td>
 </tr>
 <tr class="odd">
 <td>
-<code>beta15</code>, <code>beta34</code>
+<code>stickiness_csf_spinal_blood</code>,
+<code>stickiness_csf_cranial_brain</code>
 </td>
 <td>1, 0 (fixed)</td>
 <td>Not reported; set by the maintainers (see Assumptions)</td>
 </tr>
 <tr class="even">
 <td>
-<code>phi_pons</code>, <code>phi_hippocampus</code>,
-<code>phi_cerebellum</code>
+<code>f_brain_amount_pons</code>,
+<code>f_brain_amount_hippocampus</code>,
+<code>f_brain_amount_cerebellum</code>
 </td>
 <td>0.008, 0.01, 0.123</td>
 <td>Table S1; phi_cort = 1 minus their sum (0.859)</td>
@@ -341,7 +345,7 @@ each <code>ini()</code> entry in
 Assumptions)</td>
 </tr>
 <tr class="odd">
-<td><code>lka</code></td>
+<td><code>lk_depot_csf</code></td>
 <td>log(100) /min (fixed)</td>
 <td>Numerical device of this implementation, not a model parameter</td>
 </tr>
@@ -1038,13 +1042,13 @@ rise with infusion volume and fall with infusion time.</p>
 dose, because all exchange terms are written as fluxes that leave one
 compartment and enter another.</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">mod0</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>k1 <span class="op">=</span> <span class="fl">0</span>, k2 <span class="op">=</span> <span class="fl">0</span>, k3 <span class="op">=</span> <span class="fl">0</span>, k4 <span class="op">=</span> <span class="fl">0</span>, k5 <span class="op">=</span> <span class="fl">0</span>, k6 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `k1` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `k2` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `k3` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `k4` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `k5` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `k6` to `0`</span></span>
+<code class="sourceCode R"><span><span class="va">mod0</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>kel_brain_csf_sas_spinal <span class="op">=</span> <span class="fl">0</span>, kel_spinal_cord <span class="op">=</span> <span class="fl">0</span>, kel_brain_csf <span class="op">=</span> <span class="fl">0</span>, kel_brain <span class="op">=</span> <span class="fl">0</span>, kel_central <span class="op">=</span> <span class="fl">0</span>, kel_peripheral1 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kel_brain_csf_sas_spinal` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kel_spinal_cord` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kel_brain_csf` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kel_brain` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kel_central` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kel_peripheral1` to `0`</span></span>
 <span><span class="va">s0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="va">mod0</span>, events <span class="op">=</span> <span class="fu">it_events</span><span class="op">(</span><span class="fl">1</span>, vol <span class="op">=</span> <span class="fl">4</span>, obs_times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">30</span>, <span class="va">day</span>, <span class="fl">30</span> <span class="op">*</span> <span class="va">day</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  atol <span class="op">=</span> <span class="fl">1e-10</span>, rtol <span class="op">=</span> <span class="fl">1e-8</span>, maxsteps <span class="op">=</span> <span class="fl">1e6</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
@@ -1194,12 +1198,12 @@ U25 (C2 - beta25 C5). With U25 = beta25 = 1e-9 the flux is negligible
 either way.</li>
 <li>
 <strong>Infusion mechanics.</strong> The drug and the infusate
-volume are dosed into two depots that empty at <code>ka</code> = 100/min
-(time constant 0.01 min, against the shortest 1-min infusion), so the
-drug and the bulk flow enter the spinal CSF with the infusion profile.
-<code>ka</code> is a numerical device of this implementation. The
-cranial CSF is rigid, as in the paper (deformation switched off), so the
-infused volume does not accumulate there.</li>
+volume are dosed into two depots that empty at <code>k_depot_csf</code>
+= 100/min (time constant 0.01 min, against the shortest 1-min infusion),
+so the drug and the bulk flow enter the spinal CSF with the infusion
+profile. <code>k_depot_csf</code> is a numerical device of this
+implementation. The cranial CSF is rigid, as in the paper (deformation
+switched off), so the infused volume does not accumulate there.</li>
 <li>
 <strong>Flush.</strong> All simulations here follow each dose with
 the 0.25 mL, 1-min drug-free flush of the Monine 2021 protocol, which

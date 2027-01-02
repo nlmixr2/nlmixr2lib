@@ -229,7 +229,7 @@ Table 2 row in
 </tr>
 <tr class="even">
 <td>
-<code>lk23</code>, <code>lk32</code>
+<code>lk12</code>, <code>lk21</code>
 </td>
 <td>0.803, 0.583 1/h</td>
 <td>Table 2 k23, k32</td>
@@ -270,7 +270,7 @@ Table 2 row in
 </tr>
 <tr class="odd">
 <td>
-<code>lk56</code>, <code>lk65</code>
+<code>lk12_mpa</code>, <code>lk21_mpa</code>
 </td>
 <td>1.75, 0.0089 1/h</td>
 <td>Table 2 k56, k65</td>
@@ -282,7 +282,7 @@ Table 2 row in
 <td>Table 2 f MPA (FIX)</td>
 </tr>
 <tr class="odd">
-<td><code>cov_ugt2b7_k59</code></td>
+<td><code>cov_ugt2b7_kmet_mpa_acmpag</code></td>
 <td>0.812</td>
 <td>Table 2 UGT2B7 on k59</td>
 </tr>
@@ -297,20 +297,20 @@ Table 2 row in
 <td>Table 2 SLCO1B3 on V MPAG</td>
 </tr>
 <tr class="even">
-<td><code>lk70</code></td>
+<td><code>lkel_mpag</code></td>
 <td>0.103 1/h</td>
 <td>Table 2 k70</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lehc</code>, <code>lkehc</code>, <code>lmtime1</code>,
+<code>lf_ehc</code>, <code>lkehc</code>, <code>lmtime1</code>,
 <code>lmtime2</code> (fixed)</td>
 <td>0.367, 18.4 1/h, 7.96 h, 1 h</td>
 <td>Table 2 EHC, k84, MTIME1, MTIME2 (FIX)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lvc_acmpag</code>, <code>lk90</code> (fixed)</td>
+<code>lvc_acmpag</code>, <code>lkel_acmpag</code> (fixed)</td>
 <td>13.9 L, 0.407 1/h</td>
 <td>Table 2 V AcMPAG, k90 (FIX)</td>
 </tr>
@@ -973,11 +973,11 @@ to the most recent MMF dose, so the gallbladder empties from 7.96 to
 8.96 h after every dose. The paper does not describe how the meal time
 was handled for repeated dosing.</li>
 <li>
-<strong>Derived rate constants.</strong> <code>k57</code>,
-<code>k59</code> and <code>k78</code> are not tabulated. MPA leaves the
-central compartment only by metabolism (Figure 2), so
-<code>k57 + k59 = CL/F MPA / V/F MPA</code>, split by fMPA = 0.85, and
-EHC is the biliary share of MPAG elimination,
+<strong>Derived rate constants.</strong> <code>kmet_mpa_mpag</code>,
+<code>kmet_mpa_acmpag</code> and <code>k_central_mpag_gallbladder</code>
+are not tabulated. MPA leaves the central compartment only by metabolism
+(Figure 2), so <code>k57 + k59 = CL/F MPA / V/F MPA</code>, split by
+fMPA = 0.85, and EHC is the biliary share of MPAG elimination,
 <code>EHC = k78 / (k70 + k78)</code>. The same derivations are used in
 <code>Kim_2018_tacrolimus</code>.</li>
 <li>

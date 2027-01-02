@@ -190,8 +190,8 @@ directly:</p>
 <ul>
 <li>encapsulated drug falls linearly along the capillary (Eq 10), so the
 fraction released over the full transit is <code>min(1, TT/trel)</code>,
-where <code>TT</code> is the tissue transit time and <code>trel</code>
-the IV-DDS release time;</li>
+where <code>mtt_tumor</code> is the tissue transit time and
+<code>release_time_liposome</code> the IV-DDS release time;</li>
 <li>free (released) drug follows a linear ODE in <code>x</code> with a
 constant release source (Eq 9); its outlet concentration
 <code>cpt_out = cpT(x=1)</code> has a two-region exponential closed
@@ -245,13 +245,13 @@ its source; the table collects them.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>PS</code> (permeability-surface area product)</td>
+<code>ps_tumor</code> (permeability-surface area product)</td>
 <td>0.012 1/s</td>
 <td>Table 1 / Table S2; SD Table S4 (0.012 +/- 0.005)</td>
 </tr>
 <tr class="even">
 <td>
-<code>TT</code> (tissue transit time)</td>
+<code>mtt_tumor</code> (tissue transit time)</td>
 <td>5.0 s</td>
 <td>Table 1 / Table S2; SD Table S4 (5.0 +/- 0.5)</td>
 </tr>
@@ -263,7 +263,8 @@ its source; the table collects them.</p>
 </tr>
 <tr class="even">
 <td>
-<code>ve</code> (tumour extravascular volume fraction)</td>
+<code>f_volume_extravascular_tumor</code> (tumour extravascular
+volume fraction)</td>
 <td>0.71</td>
 <td>Table S2; SD Table S4 (0.71 +/- 0.09)</td>
 </tr>
@@ -275,37 +276,41 @@ its source; the table collects them.</p>
 </tr>
 <tr class="even">
 <td>
-<code>kp</code> (plasma -&gt; tissue rate constant)</td>
+<code>k_cp_sys_ct_sys</code> (plasma -&gt; tissue rate
+constant)</td>
 <td>1.29e-3 1/s</td>
 <td>Table 1 / Table S2; SD Table S4</td>
 </tr>
 <tr class="odd">
 <td>
-<code>kt</code> (tissue -&gt; plasma rate constant)</td>
+<code>k_ct_sys_cp_sys</code> (tissue -&gt; plasma rate
+constant)</td>
 <td>0.90e-3 1/s</td>
 <td>Table 1 / Table S2; SD Table S4</td>
 </tr>
 <tr class="even">
 <td>
-<code>ke</code> (elimination rate constant)</td>
+<code>kel</code> (elimination rate constant)</td>
 <td>0.80e-3 1/s</td>
 <td>Table 1 / Table S2; SD Table S4</td>
 </tr>
 <tr class="odd">
 <td>
-<code>trel</code> (IV-DDS release time at 42 C)</td>
+<code>release_time_liposome</code> (IV-DDS release time at 42
+C)</td>
 <td>8.2 s (fTSL) / 63.0 s (sTSL)</td>
 <td>Table 2 / Table S2 / Table S3; SD Table S4</td>
 </tr>
 <tr class="even">
 <td>
-<code>VpS</code> (systemic plasma volume = IV-DDS Vd)</td>
+<code>v_plasma_systemic</code> (systemic plasma volume = IV-DDS
+Vd)</td>
 <td>1120 uL</td>
 <td>Table S2 (20 g animal)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>VpT</code> (tumour plasma volume)</td>
+<code>v_plasma_tumor</code> (tumour plasma volume)</td>
 <td>0.16 uL</td>
 <td>Table S2 (= VT * vp^T)</td>
 </tr>
@@ -346,7 +351,7 @@ its source; the table collects them.</p>
 <span></span>
 <span><span class="va">ID</span> <span class="op">&lt;-</span> <span class="fl">60</span> <span class="co"># ug injected dye (Table S2)</span></span>
 <span><span class="va">VD</span> <span class="op">&lt;-</span> <span class="fl">8.99</span> <span class="co"># mL, free-drug initial Vd</span></span>
-<span><span class="va">VpS</span> <span class="op">&lt;-</span> <span class="fl">1.120</span> <span class="co"># mL, systemic plasma volume = IV-DDS Vd</span></span></code></pre></div>
+<span><span class="va">v_plasma_systemic</span> <span class="op">&lt;-</span> <span class="fl">1.120</span> <span class="co"># mL, systemic plasma volume = IV-DDS Vd</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="free-unencapsulated-drug---replicates-figure-2">Free (unencapsulated) drug - replicates Figure 2<a class="anchor" aria-label="anchor" href="#free-unencapsulated-drug---replicates-figure-2"></a>
@@ -360,7 +365,7 @@ delivery kinetics of Figure 2c, d.</p>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1200</span>, by <span class="op">=</span> <span class="fl">4</span><span class="op">)</span><span class="op">)</span> <span class="co"># 0-20 min, 4 s grid (imaging cadence)</span></span>
 <span></span>
 <span><span class="va">sim_free</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, <span class="va">ev_free</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalPS', 'etalTT', 'etalvp', 'etalve', 'etalvd', 'etalkp', 'etalkt', 'etalke', 'etaltrel'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalps_tumor', 'etalmtt_tumor', 'etalvp', 'etalf_volume_extravascular_tumor', 'etalvd', 'etalk_cp_sys_ct_sys', 'etalk_ct_sys_cp_sys', 'etalkel', 'etalrelease_time_liposome'</span></span>
 <span></span>
 <span><span class="va">sim_free</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, `Tumour EES` <span class="op">=</span> <span class="va">ce_ees</span>, `Systemic plasma` <span class="op">=</span> <span class="va">cp_sys</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -421,23 +426,23 @@ reproduce the paper’s computer-model and in vivo values (Table S1,
 </h2>
 <p>For the TSL studies the encapsulated dye is distributed in systemic
 plasma (<code>cpdds_sys(0) = ID/VpS</code>) before triggered release.
-During hyperthermia the release time <code>trel</code> controls how much
-drug is released during each microvascular transit; the faster fTSL
-(<code>trel = 8.2 s</code>) achieves a much higher EES plateau than the
-slower sTSL (<code>trel = 63 s</code>). This reproduces Figure 4c,
-d.</p>
+During hyperthermia the release time <code>release_time_liposome</code>
+controls how much drug is released during each microvascular transit;
+the faster fTSL (<code>trel = 8.2 s</code>) achieves a much higher EES
+plateau than the slower sTSL (<code>trel = 63 s</code>). This reproduces
+Figure 4c, d.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ev_tsl</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span>amt <span class="op">=</span> <span class="va">ID</span> <span class="op">/</span> <span class="va">VpS</span>, cmt <span class="op">=</span> <span class="st">"cpdds_sys"</span>, time <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<code class="sourceCode R"><span><span class="va">ev_tsl</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span>amt <span class="op">=</span> <span class="va">ID</span> <span class="op">/</span> <span class="va">v_plasma_systemic</span>, cmt <span class="op">=</span> <span class="st">"cpdds_sys"</span>, time <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1200</span>, by <span class="op">=</span> <span class="fl">10</span><span class="op">)</span><span class="op">)</span> <span class="co"># 0-20 min, 10 s grid (TSL imaging cadence)</span></span>
 <span></span>
 <span><span class="va">sim_ftsl</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, <span class="va">ev_tsl</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>formulation <span class="op">=</span> <span class="st">"fTSL (trel = 8.2 s)"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalPS', 'etalTT', 'etalvp', 'etalve', 'etalvd', 'etalkp', 'etalkt', 'etalke', 'etaltrel'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalps_tumor', 'etalmtt_tumor', 'etalvp', 'etalf_volume_extravascular_tumor', 'etalvd', 'etalk_cp_sys_ct_sys', 'etalk_ct_sys_cp_sys', 'etalkel', 'etalrelease_time_liposome'</span></span>
 <span><span class="va">sim_stsl</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, <span class="va">ev_tsl</span>,</span>
-<span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>ltrel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">63</span><span class="op">)</span><span class="op">)</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
+<span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lrelease_time_liposome <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">63</span><span class="op">)</span><span class="op">)</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>formulation <span class="op">=</span> <span class="st">"sTSL (trel = 63 s)"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalPS', 'etalTT', 'etalvp', 'etalve', 'etalvd', 'etalkp', 'etalkt', 'etalke', 'etaltrel'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalps_tumor', 'etalmtt_tumor', 'etalvp', 'etalf_volume_extravascular_tumor', 'etalvd', 'etalk_cp_sys_ct_sys', 'etalk_ct_sys_cp_sys', 'etalkel', 'etalrelease_time_liposome'</span></span>
 <span></span>
 <span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="va">sim_ftsl</span>, <span class="va">sim_stsl</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">time</span> <span class="op">/</span> <span class="fl">60</span>, <span class="va">ce_ees</span>, colour <span class="op">=</span> <span class="va">formulation</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -490,9 +495,9 @@ delivers an order of magnitude more drug to the tumour EES than the
 slow-releasing sTSL. The plateau magnitudes are slightly below the
 paper’s values because the published simulations used the measured
 time-varying tumour temperature (Figure 4a), under which
-<code>trel</code> ramps down as the tumour heats, whereas the
-replication here holds <code>trel</code> at its 42 C value throughout
-(see Assumptions and deviations).</p>
+<code>release_time_liposome</code> ramps down as the tumour heats,
+whereas the replication here holds <code>release_time_liposome</code> at
+its 42 C value throughout (see Assumptions and deviations).</p>
 </div>
 <div class="section level2">
 <h2 id="parameter-uncertainty-reproduces-the-figure-2d-error-bands">Parameter uncertainty (reproduces the Figure 2d error bands)<a class="anchor" aria-label="anchor" href="#parameter-uncertainty-reproduces-the-figure-2d-error-bands"></a>
@@ -572,21 +577,22 @@ the whole-tumour fraction, but that would give
 imaging-window <code>vp</code> is used because it reproduces the
 table.</li>
 <li>
-<strong><code>ve</code> in the EES equation.</strong> Eq 12 (image
-Equ14) divides by the total tumour extravascular volume fraction
-<code>ve = 0.71</code> as written; the available fraction
-<code>ve,av = 0.28</code> and <code>kav</code> appear only in the
-fluorescence-to-concentration calibration (Eq 4), not in the forward
-concentration ODEs, and so are not used here.</li>
+<strong><code>f_volume_extravascular_tumor</code> in the EES
+equation.</strong> Eq 12 (image Equ14) divides by the total tumour
+extravascular volume fraction <code>ve = 0.71</code> as written; the
+available fraction <code>ve,av = 0.28</code> and <code>kav</code> appear
+only in the fluorescence-to-concentration calibration (Eq 4), not in the
+forward concentration ODEs, and so are not used here.</li>
 <li>
 <strong>TSL release time held constant.</strong> The published TSL
 simulations use the measured time-varying tumour temperature (Figure 4a)
 mapped through the in vitro temperature-release relationship (Table S3)
-to a time-varying <code>trel</code>. The replication here holds
-<code>trel</code> at its 42 C value (8.2 s for fTSL, 63 s for sTSL),
-which gives EES plateaus slightly below the paper’s (fTSL ~17 vs 18.2;
-sTSL ~2.2 vs 2.5) and a fast/slow ratio of ~8 rather than ~10. A user
-can supply any <code>trel</code> (constant per solve) to explore other
+to a time-varying <code>release_time_liposome</code>. The replication
+here holds <code>release_time_liposome</code> at its 42 C value (8.2 s
+for fTSL, 63 s for sTSL), which gives EES plateaus slightly below the
+paper’s (fTSL ~17 vs 18.2; sTSL ~2.2 vs 2.5) and a fast/slow ratio of ~8
+rather than ~10. A user can supply any
+<code>release_time_liposome</code> (constant per solve) to explore other
 temperatures or formulations.</li>
 <li>
 <strong>Multiple IV-DDS passes neglected.</strong> The main-text
@@ -603,7 +609,7 @@ distributions; they represent measurement uncertainty in the fixed in
 vivo parameters, <strong>not</strong> between-subject variability.
 <code>zeroRe()</code> gives the deterministic typical-value model used
 for the figure replications. Derived parameters (<code>Fp</code>,
-<code>VpT</code>, <code>ve,av</code>) are not given their own
+<code>v_plasma_tumor</code>, <code>ve,av</code>) are not given their own
 uncertainty, matching the paper’s exclusion of derived quantities from
 the Monte-Carlo set.</li>
 <li>

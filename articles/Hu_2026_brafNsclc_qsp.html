@@ -231,13 +231,15 @@ II: <code>BRAF_II/km15</code>)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>kon_MEK</code>, <code>koff_MEK</code>, <code>km7</code>,
-<code>n2</code>, <code>koff_ERK</code> (class-specific)</td>
+<code>kon_MEK</code>, <code>koff_MEK</code>,
+<code>km_erk_activation</code>, <code>hill_erk_activation</code>,
+<code>koff_ERK</code> (class-specific)</td>
 <td>deposited run script; Table S1 class I / II columns</td>
 </tr>
 <tr class="even">
-<td>Tumour growth <code>umax</code>, death <code>dmax</code>,
-<code>km23</code>, <code>w1</code>, <code>w2</code>,
+<td>Tumour growth <code>kgrow_tumor_max</code>, death
+<code>kdeath_tumor</code>, <code>km_tumor_growth</code>,
+<code>coef_tumor_growth_erk</code>, <code>coef_tumor_growth_mtor</code>,
 <code>maxcell</code>
 </td>
 <td>deposited run script (mouse CDX calibration)</td>
@@ -421,18 +423,20 @@ clinical parameter columns for users who wish to extend the models.</li>
 <strong>In-vivo vs clinical calibration.</strong> The paper states
 that tumour growth and death rates differ between scales. The packaged
 values are the mouse-CDX in-vivo calibration from the deposited run
-scripts (e.g. class I <code>umax</code> 0.125 1/day), which differ from
-the clinical values in Table S1 (e.g. class I <code>umax</code> 9.8e-3
-1/day). The signaling rate constants are shared. This is why several
-growth and drug-sensitivity parameters trace to the deposited code
-rather than to a number printed in the supplement.</li>
+scripts (e.g. class I <code>kgrow_tumor_max</code> 0.125 1/day), which
+differ from the clinical values in Table S1 (e.g. class I
+<code>kgrow_tumor_max</code> 9.8e-3 1/day). The signaling rate constants
+are shared. This is why several growth and drug-sensitivity parameters
+trace to the deposited code rather than to a number printed in the
+supplement.</li>
 <li>
 <strong>Deposited code precedence.</strong> Where the deposited run
 scripts and Table S1 disagree, the as-run script value is used (for
-example class I vemurafenib <code>km25</code> is 3333.3 in the script
-versus 200 in Table S1, and <code>km20</code> is 0.952 in the script
-versus 0.67 in Table S1). The script is the calibration that produced
-the published figures.</li>
+example class I vemurafenib <code>ic50_vemurafenib_mek</code> is 3333.3
+in the script versus 200 in Table S1, and
+<code>coef_shp2_activation_frs2</code> is 0.952 in the script versus
+0.67 in Table S1). The script is the calibration that produced the
+published figures.</li>
 <li>
 <strong>Intratumoural exposure.</strong> The drug concentration
 driving pathway inhibition is a fixed fraction (partition

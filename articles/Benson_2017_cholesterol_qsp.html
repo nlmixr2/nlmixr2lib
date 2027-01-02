@@ -275,7 +275,7 @@ and unit check.</p>
 <tr class="odd">
 <td>Pathway input &amp; competing fraction</td>
 <td>
-<code>j_in</code>, <code>f_comp</code>
+<code>ksyn_acoa</code>, <code>f_comp</code>
 </td>
 <td>
 <code>0.5</code>, <code>0.01</code>
@@ -284,7 +284,7 @@ and unit check.</p>
 <code>1/s</code>, <code>fraction</code>
 </td>
 <td>Benson 2017 Fig 2A cone 1 &amp; Fig S1 rosuvastatin IC10-IC90
-(<code>j_in</code>); Watterson 2013 Sec 2.2
+(<code>ksyn_acoa</code>); Watterson 2013 Sec 2.2
 (<code>f_comp = 1/100</code>)</td>
 </tr>
 <tr class="even">
@@ -1329,20 +1329,21 @@ both SBML files verbatim and reproduces the wild-type on-target flux
 (<code>0.1408 1/s</code> vs. <code>0.140 1/s</code> in Figure 2B) and
 all nine zaragozic acid A IC10-IC90 concentrations in Figure S1.</li>
 <li>
-<strong>Input flux (<code>j_in = 0.5 1/s</code>) and unmeasured
+<strong>Input flux (<code>ksyn_acoa = 0.5 1/s</code>) and unmeasured
 <code>IDI2</code> level (<code>2707</code>)</strong>: Neither the input
 flux nor the <code>IDI2</code> enzyme level is printed as a standalone
 number in the main text (<code>Table 2</code> lists
-<code>IDI2 = -</code>). <code>j_in = 0.5 1/s</code> is uniquely pinned
-by Figure 2A cone 1 (<code>~0.5 1/s</code>), Figure 2B wild-type
+<code>IDI2 = -</code>). <code>ksyn_acoa = 0.5 1/s</code> is uniquely
+pinned by Figure 2A cone 1 (<code>~0.5 1/s</code>), Figure 2B wild-type
 on-target flux (<code>0.140 1/s</code>), and all nine rosuvastatin
 IC10-IC90 values in Figure S1 (which depend nonlinearly on
-<code>j_in / Vmax_HMGCR</code> and match to <code>0.001</code>). Setting
-<code>enz_idi2 = 2707</code> (equal to its paralogue <code>IDI1</code>,
-which shares <code>re10</code> in both SBML deposits) reproduces Figure
-2B wild-type off-target flux (<code>1.092e-6 1/s</code>
-vs. <code>1.09e-6 1/s</code>) and rosuvastatin 362 nM off-target flux
-(<code>4.88e-8 1/s</code> vs. <code>4.6e-8 1/s</code>).</li>
+<code>ksyn_acoa / Vmax_HMGCR</code> and match to <code>0.001</code>).
+Setting <code>enz_idi2 = 2707</code> (equal to its paralogue
+<code>IDI1</code>, which shares <code>re10</code> in both SBML deposits)
+reproduces Figure 2B wild-type off-target flux
+(<code>1.092e-6 1/s</code> vs. <code>1.09e-6 1/s</code>) and
+rosuvastatin 362 nM off-target flux (<code>4.88e-8 1/s</code>
+vs. <code>4.6e-8 1/s</code>).</li>
 <li>
 <strong>Dimensional note on normalized enzyme levels</strong>: As
 detailed in the dimensional analysis table, Benson et al. (2017) used

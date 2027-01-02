@@ -242,7 +242,7 @@ its source. The table collects them, together with the equations.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lphi</code> (phi)</td>
+<code>lprecision_pasi</code> (phi)</td>
 <td>log(31.25)</td>
 <td>Table 2</td>
 </tr>
@@ -444,8 +444,8 @@ distribution: PASI = 0 with probability <code>p0_pasi</code>, otherwise
 exactly as the paper’s control stream does, including the Nemes
 approximation to the log gamma function. Solving the model with a
 <code>DV</code> column and comparing against a closed form computed in R
-from the same <code>mu</code>, <code>phi</code> and <code>p0</code>
-confirms the encoding.</p>
+from the same <code>mu</code>, <code>precision_pasi</code> and
+<code>p0</code> confirms the encoding.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">nemes</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">x</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="fl">3.1415</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -465,7 +465,7 @@ confirms the encoding.</p>
 <span><span class="va">ll_ref</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">ll_sim</span>, <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span></span>
 <span>  <span class="va">DV</span> <span class="op">==</span> <span class="fl">0</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">p0_pasi</span><span class="op">)</span>,</span>
-<span>  <span class="fu">nemes</span><span class="op">(</span><span class="va">phi</span><span class="op">)</span> <span class="op">-</span> <span class="fu">nemes</span><span class="op">(</span><span class="va">alpha_pasi</span><span class="op">)</span> <span class="op">-</span> <span class="fu">nemes</span><span class="op">(</span><span class="va">beta_pasi</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">nemes</span><span class="op">(</span><span class="va">precision_pasi</span><span class="op">)</span> <span class="op">-</span> <span class="fu">nemes</span><span class="op">(</span><span class="va">alpha_pasi</span><span class="op">)</span> <span class="op">-</span> <span class="fu">nemes</span><span class="op">(</span><span class="va">beta_pasi</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="op">(</span><span class="va">alpha_pasi</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">DV</span> <span class="op">/</span> <span class="fl">72</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="va">beta_pasi</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">DV</span> <span class="op">/</span> <span class="fl">72</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">p0_pasi</span><span class="op">)</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
@@ -899,7 +899,7 @@ induction:</p>
 <span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">conv</span></span>
 <span><span class="co">#&gt;           ten        thirty </span></span>
-<span><span class="co">#&gt; -0.0015376611 -0.0008804706</span></span>
+<span><span class="co">#&gt; -0.0015376676 -0.0008804801</span></span>
 <span><span class="co"># Same participants and parameters in both regimens, so the difference is the</span></span>
 <span><span class="co"># residual induction effect alone: exp(-0.067 * 84) is about 0.4%.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">conv</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.01</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>

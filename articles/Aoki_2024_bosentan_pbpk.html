@@ -297,7 +297,7 @@ file <code>PSP4-13-54-s003.docx</code>.</p>
 </td>
 </tr>
 <tr class="odd">
-<td><code>lrtot</code></td>
+<td><code>ltarget_total</code></td>
 <td>20.1 umol</td>
 <td>Table S2, <code>X_TotalR</code>
 </td>
@@ -355,14 +355,14 @@ file <code>PSP4-13-54-s003.docx</code>.</p>
 </tr>
 <tr class="even">
 <td>
-<code>fu_b</code>, <code>fu_liver</code>
+<code>fu_plasma</code>, <code>fu_liver</code>
 </td>
 <td>0.033, 0.0696 (fixed)</td>
 <td>s004.r parameter block, <code>fb</code>, <code>fh</code>
 </td>
 </tr>
 <tr class="odd">
-<td><code>gamma_dif</code></td>
+<td><code>ps_dif_ratio_liver</code></td>
 <td>0.243 (fixed)</td>
 <td>s004.r ODEs: the literal <code>0.243</code> in
 <code>PSdif_inf/0.243</code>
@@ -639,8 +639,8 @@ merely displayed.</p>
 <span><span class="co">#     d/dt(occupancy) = d/dt(complex) / rtot with both starting at zero. It is</span></span>
 <span><span class="co">#     retained because the published code carries it; the identity is a free</span></span>
 <span><span class="co">#     check on the integration.</span></span>
-<span><span class="va">rtot</span> <span class="op">&lt;-</span> <span class="fl">20.1</span></span>
-<span><span class="va">occ_err</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">occupancy</span> <span class="op">-</span> <span class="va">sim</span><span class="op">$</span><span class="va">complex</span> <span class="op">/</span> <span class="va">rtot</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">target_total</span> <span class="op">&lt;-</span> <span class="fl">20.1</span></span>
+<span><span class="va">occ_err</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">occupancy</span> <span class="op">-</span> <span class="va">sim</span><span class="op">$</span><span class="va">complex</span> <span class="op">/</span> <span class="va">target_total</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># (2) An IV bolus into a concentration state means Cmax is reached at the dose</span></span>
 <span><span class="co">#     instant and equals dose / vc exactly, for every arm.</span></span>
@@ -652,7 +652,7 @@ merely displayed.</p>
 <span>         implied_vc <span class="op">=</span> <span class="va">dose_umol</span> <span class="op">/</span> <span class="va">cmax</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># (3) Total receptor is conserved: free + bound = rtot at all times.</span></span>
-<span><span class="va">receptor_err</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">target</span> <span class="op">+</span> <span class="va">sim</span><span class="op">$</span><span class="va">complex</span> <span class="op">-</span> <span class="va">rtot</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">receptor_err</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">target</span> <span class="op">+</span> <span class="va">sim</span><span class="op">$</span><span class="va">complex</span> <span class="op">-</span> <span class="va">target_total</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">occ_err</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">receptor_err</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span></span>

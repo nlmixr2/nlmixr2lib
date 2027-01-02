@@ -354,7 +354,7 @@ convention</td>
 <tr class="even">
 <td>Rat</td>
 <td>
-<code>lvbr1</code> (<code>Vbr1</code>)</td>
+<code>lv_brain_csf</code> (<code>Vbr1</code>)</td>
 <td>
 <code>log(0.132)</code> mL (RSE 11.3%)</td>
 <td>Table 4 (Rat <code>WB</code>)</td>
@@ -362,7 +362,8 @@ convention</td>
 <tr class="odd">
 <td>Rat</td>
 <td>
-<code>lvbr2</code> (<code>Vbr2</code>, total rat brain volume)</td>
+<code>lv_brain_deep</code> (<code>Vbr2</code>, total rat brain
+volume)</td>
 <td>
 <code>fixed(log(2))</code> mL</td>
 <td>Table 4 (Rat <code>WB</code>); Results text (ref [38])</td>
@@ -370,7 +371,7 @@ convention</td>
 <tr class="even">
 <td>Rat</td>
 <td>
-<code>lqin</code> (<code>Qin</code>)</td>
+<code>lcl_brain_influx</code> (<code>Qin</code>)</td>
 <td>
 <code>log(5.62)</code> mL/min (RSE 12.5%)</td>
 <td>Table 4 (Rat <code>WB</code>)</td>
@@ -378,7 +379,7 @@ convention</td>
 <tr class="odd">
 <td>Rat</td>
 <td>
-<code>lqout</code> (<code>Qout</code>)</td>
+<code>lcl_brain_efflux</code> (<code>Qout</code>)</td>
 <td>
 <code>log(3.60)</code> mL/min (RSE 12.5%)</td>
 <td>Table 4 (Rat <code>WB</code>)</td>
@@ -394,7 +395,7 @@ convention</td>
 <tr class="odd">
 <td>Rat</td>
 <td>
-<code>cov_dis_postse_pilocarpine_vbr1</code>
+<code>cov_dis_postse_pilocarpine_v_brain_csf</code>
 (<code>EffSE</code>)</td>
 <td>
 <code>log(1.84)</code> (RSE 11.7%)</td>
@@ -403,8 +404,8 @@ convention</td>
 <tr class="even">
 <td>Rat</td>
 <td>
-<code>cov_conmed_tariquidar_qout</code> (<code>Efftariquidar</code>,
-3 mg/kg)</td>
+<code>cov_conmed_tariquidar_cl_brain_efflux</code>
+(<code>Efftariquidar</code>, 3 mg/kg)</td>
 <td>
 <code>log(0.161)</code> (RSE 4.16%)</td>
 <td>Table 4 (Rat <code>WB</code>); Equation 5a</td>
@@ -412,8 +413,8 @@ convention</td>
 <tr class="odd">
 <td>Rat</td>
 <td>
-<code>cov_dose_high_qout</code> (<code>Efftariquidar</code>, 15
-mg/kg)</td>
+<code>cov_dose_high_cl_brain_efflux</code>
+(<code>Efftariquidar</code>, 15 mg/kg)</td>
 <td>
 <code>log(0.135)</code> (RSE 6.94%)</td>
 <td>Table 4 (Rat <code>WB</code>); Equation 5b</td>
@@ -421,7 +422,7 @@ mg/kg)</td>
 <tr class="even">
 <td>Rat</td>
 <td>
-<code>cov_occ_qout</code> (<code>Effscan</code>)</td>
+<code>cov_occ_cl_brain_efflux</code> (<code>Effscan</code>)</td>
 <td>
 <code>log(1.33)</code> (RSE 5.67%)</td>
 <td>Table 4 (Rat <code>WB</code>); Equations 5a and 5b</td>
@@ -511,7 +512,7 @@ mg/kg)</td>
 <tr class="odd">
 <td>Human</td>
 <td>
-<code>lvbr1</code> (<code>Vbr1</code>)</td>
+<code>lv_brain_csf</code> (<code>Vbr1</code>)</td>
 <td>
 <code>log(3.17)</code> mL</td>
 <td>Table 4 (Human <code>WB</code>)</td>
@@ -519,7 +520,7 @@ mg/kg)</td>
 <tr class="even">
 <td>Human</td>
 <td>
-<code>lvbr2</code> (<code>Vbr2</code>, estimated freely in
+<code>lv_brain_deep</code> (<code>Vbr2</code>, estimated freely in
 humans)</td>
 <td>
 <code>log(18.4)</code> mL</td>
@@ -528,7 +529,7 @@ humans)</td>
 <tr class="odd">
 <td>Human</td>
 <td>
-<code>lqin</code> (<code>Qin</code>)</td>
+<code>lcl_brain_influx</code> (<code>Qin</code>)</td>
 <td>
 <code>log(588)</code> mL/min</td>
 <td>Table 4 (Human <code>WB</code>)</td>
@@ -536,7 +537,7 @@ humans)</td>
 <tr class="even">
 <td>Human</td>
 <td>
-<code>lqout</code> (<code>Qout</code>)</td>
+<code>lcl_brain_efflux</code> (<code>Qout</code>)</td>
 <td>
 <code>log(1080)</code> mL/min</td>
 <td>Table 4 (Human <code>WB</code>)</td>
@@ -552,15 +553,15 @@ humans)</td>
 <tr class="even">
 <td>Human</td>
 <td>
-<code>cov_conmed_tariquidar_qout</code> (<code>Efftariquidar</code>,
-2 mg/kg)</td>
+<code>cov_conmed_tariquidar_cl_brain_efflux</code>
+(<code>Efftariquidar</code>, 2 mg/kg)</td>
 <td><code>log(0.483)</code></td>
 <td>Table 4 (Human <code>WB</code>)</td>
 </tr>
 <tr class="odd">
 <td>Human</td>
 <td>
-<code>cov_occ_qout</code> (<code>Effscan</code>)</td>
+<code>cov_occ_cl_brain_efflux</code> (<code>Effscan</code>)</td>
 <td><code>log(2.28)</code></td>
 <td>Table 4 (Human <code>WB</code>)</td>
 </tr>
@@ -1142,15 +1143,15 @@ agreement with Table 5 and Figure 8.</p>
 <code class="sourceCode R"><span><span class="va">rat_th</span>   <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">ui_rat</span><span class="op">$</span><span class="va">iniDf</span><span class="op">$</span><span class="va">est</span>,   <span class="va">ui_rat</span><span class="op">$</span><span class="va">iniDf</span><span class="op">$</span><span class="va">name</span><span class="op">)</span></span>
 <span><span class="va">human_th</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">ui_human</span><span class="op">$</span><span class="va">iniDf</span><span class="op">$</span><span class="va">est</span>, <span class="va">ui_human</span><span class="op">$</span><span class="va">iniDf</span><span class="op">$</span><span class="va">name</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">vt_rat_base</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">rat_th</span><span class="op">[[</span><span class="st">"lqin"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">rat_th</span><span class="op">[[</span><span class="st">"lqout"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">vt_rat_tqd3</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">rat_th</span><span class="op">[[</span><span class="st">"lqin"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="op">(</span><span class="va">rat_th</span><span class="op">[[</span><span class="st">"lqout"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">rat_th</span><span class="op">[[</span><span class="st">"cov_conmed_tariquidar_qout"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">vt_rat_tqd3_s2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">rat_th</span><span class="op">[[</span><span class="st">"lqin"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="op">(</span><span class="va">rat_th</span><span class="op">[[</span><span class="st">"lqout"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">rat_th</span><span class="op">[[</span><span class="st">"cov_conmed_tariquidar_qout"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">rat_th</span><span class="op">[[</span><span class="st">"cov_occ_qout"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">vt_rat_tqd15</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">rat_th</span><span class="op">[[</span><span class="st">"lqin"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="op">(</span><span class="va">rat_th</span><span class="op">[[</span><span class="st">"lqout"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">rat_th</span><span class="op">[[</span><span class="st">"cov_dose_high_qout"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">vt_rat_tqd15_s2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">rat_th</span><span class="op">[[</span><span class="st">"lqin"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="op">(</span><span class="va">rat_th</span><span class="op">[[</span><span class="st">"lqout"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">rat_th</span><span class="op">[[</span><span class="st">"cov_dose_high_qout"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">rat_th</span><span class="op">[[</span><span class="st">"cov_occ_qout"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">vt_rat_base</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">rat_th</span><span class="op">[[</span><span class="st">"lcl_brain_influx"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">rat_th</span><span class="op">[[</span><span class="st">"lcl_brain_efflux"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">vt_rat_tqd3</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">rat_th</span><span class="op">[[</span><span class="st">"lcl_brain_influx"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="op">(</span><span class="va">rat_th</span><span class="op">[[</span><span class="st">"lcl_brain_efflux"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">rat_th</span><span class="op">[[</span><span class="st">"cov_conmed_tariquidar_cl_brain_efflux"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">vt_rat_tqd3_s2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">rat_th</span><span class="op">[[</span><span class="st">"lcl_brain_influx"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="op">(</span><span class="va">rat_th</span><span class="op">[[</span><span class="st">"lcl_brain_efflux"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">rat_th</span><span class="op">[[</span><span class="st">"cov_conmed_tariquidar_cl_brain_efflux"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">rat_th</span><span class="op">[[</span><span class="st">"cov_occ_cl_brain_efflux"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">vt_rat_tqd15</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">rat_th</span><span class="op">[[</span><span class="st">"lcl_brain_influx"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="op">(</span><span class="va">rat_th</span><span class="op">[[</span><span class="st">"lcl_brain_efflux"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">rat_th</span><span class="op">[[</span><span class="st">"cov_dose_high_cl_brain_efflux"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">vt_rat_tqd15_s2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">rat_th</span><span class="op">[[</span><span class="st">"lcl_brain_influx"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="op">(</span><span class="va">rat_th</span><span class="op">[[</span><span class="st">"lcl_brain_efflux"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">rat_th</span><span class="op">[[</span><span class="st">"cov_dose_high_cl_brain_efflux"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">rat_th</span><span class="op">[[</span><span class="st">"cov_occ_cl_brain_efflux"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">vt_hum_base</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">human_th</span><span class="op">[[</span><span class="st">"lqin"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">human_th</span><span class="op">[[</span><span class="st">"lqout"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">vt_hum_tqd2</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">human_th</span><span class="op">[[</span><span class="st">"lqin"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="op">(</span><span class="va">human_th</span><span class="op">[[</span><span class="st">"lqout"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">human_th</span><span class="op">[[</span><span class="st">"cov_conmed_tariquidar_qout"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">vt_hum_tqd2_s2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">human_th</span><span class="op">[[</span><span class="st">"lqin"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="op">(</span><span class="va">human_th</span><span class="op">[[</span><span class="st">"lqout"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">human_th</span><span class="op">[[</span><span class="st">"cov_conmed_tariquidar_qout"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">human_th</span><span class="op">[[</span><span class="st">"cov_occ_qout"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">vt_hum_base</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">human_th</span><span class="op">[[</span><span class="st">"lcl_brain_influx"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">human_th</span><span class="op">[[</span><span class="st">"lcl_brain_efflux"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">vt_hum_tqd2</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">human_th</span><span class="op">[[</span><span class="st">"lcl_brain_influx"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="op">(</span><span class="va">human_th</span><span class="op">[[</span><span class="st">"lcl_brain_efflux"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">human_th</span><span class="op">[[</span><span class="st">"cov_conmed_tariquidar_cl_brain_efflux"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">vt_hum_tqd2_s2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">human_th</span><span class="op">[[</span><span class="st">"lcl_brain_influx"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="op">(</span><span class="va">human_th</span><span class="op">[[</span><span class="st">"lcl_brain_efflux"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">human_th</span><span class="op">[[</span><span class="st">"cov_conmed_tariquidar_cl_brain_efflux"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">human_th</span><span class="op">[[</span><span class="st">"cov_occ_cl_brain_efflux"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">vt_cmp</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">Species</span>, <span class="op">~</span><span class="va">Condition</span>,                                <span class="op">~</span><span class="va">Published_VT</span>, <span class="op">~</span><span class="va">Model_VT</span>,</span>

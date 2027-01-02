@@ -332,7 +332,7 @@ verified directly against the authors’ deposited MATLAB code
 </tr>
 <tr class="odd">
 <td>
-<code>kc</code>
+<code>tsmax_bacteria</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mi>C</mi></msub><annotation encoding="application/x-tex">K_C</annotation></semantics></math>)</td>
 <td><code>1e10</code></td>
 <td><code>CFU/g</code></td>
@@ -342,7 +342,7 @@ verified directly against the authors’ deposited MATLAB code
 </tr>
 <tr class="even">
 <td>
-<code>mu1</code>
+<code>f_mutation_bp_ba</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\mu_1</annotation></semantics></math>)</td>
 <td><code>2.85e-8</code></td>
 <td><code>fraction</code></td>
@@ -352,7 +352,7 @@ verified directly against the authors’ deposited MATLAB code
 </tr>
 <tr class="odd">
 <td>
-<code>mu2</code>
+<code>f_mutation_ba_bp</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\mu_2</annotation></semantics></math>)</td>
 <td><code>2.85e-8</code></td>
 <td><code>fraction</code></td>
@@ -362,7 +362,7 @@ verified directly against the authors’ deposited MATLAB code
 </tr>
 <tr class="even">
 <td>
-<code>phi</code>
+<code>k_adsorption_phage</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>ϕ</mi><mo accent="true">̃</mo></mover><annotation encoding="application/x-tex">\tilde{\phi}</annotation></semantics></math>,
 HM)</td>
 <td><code>5.4e-8</code></td>
@@ -373,7 +373,7 @@ HM)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>gamma</code>
+<code>pow_phage_infection</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math>,
 HM)</td>
 <td><code>0.6</code></td>
@@ -384,7 +384,7 @@ HM)</td>
 </tr>
 <tr class="even">
 <td>
-<code>phi</code>
+<code>k_adsorption_phage</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϕ</mi><annotation encoding="application/x-tex">\phi</annotation></semantics></math>,
 PS/LI)</td>
 <td><code>5.4e-8</code></td>
@@ -396,7 +396,7 @@ PS/LI)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>pc</code>
+<code>ec50_phage_infection</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>C</mi></msub><annotation encoding="application/x-tex">P_C</annotation></semantics></math>,
 PS)</td>
 <td><code>1.5e7</code></td>
@@ -407,7 +407,7 @@ PS)</td>
 </tr>
 <tr class="even">
 <td>
-<code>beta</code>
+<code>n_burst</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>)</td>
 <td><code>100</code></td>
 <td><code>unitless</code></td>
@@ -447,7 +447,7 @@ directly</td>
 </tr>
 <tr class="even">
 <td>
-<code>alpha</code>
+<code>kgrow_immune</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>)</td>
 <td><code>0.97</code></td>
 <td><code>1/h</code></td>
@@ -457,7 +457,7 @@ directly</td>
 </tr>
 <tr class="odd">
 <td>
-<code>ki</code>
+<code>tsmax_immune</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mi>I</mi></msub><annotation encoding="application/x-tex">K_I</annotation></semantics></math>)</td>
 <td><code>2.4e7</code></td>
 <td><code>cell/g</code></td>
@@ -467,7 +467,7 @@ directly</td>
 </tr>
 <tr class="even">
 <td>
-<code>kn</code>
+<code>ec50_activation_immune</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mi>N</mi></msub><annotation encoding="application/x-tex">K_N</annotation></semantics></math>)</td>
 <td><code>1e7</code></td>
 <td><code>CFU/g</code></td>
@@ -508,7 +508,7 @@ directly</td>
 </tr>
 <tr class="even">
 <td>
-<code>delta_p</code>
+<code>f_adsorption_bact_a</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>δ</mi><mi>P</mi></msub><annotation encoding="application/x-tex">\delta_P</annotation></semantics></math>)</td>
 <td><code>0.1</code></td>
 <td><code>fraction</code></td>
@@ -539,7 +539,8 @@ directly</td>
 </tr>
 <tr class="odd">
 <td>
-<code>bp0</code>, <code>ba0</code>, <code>i0</code>
+<code>rbase_bact_p</code>, <code>rbase_bact_a</code>,
+<code>immune0</code>
 </td>
 <td>
 <code>7.4e7</code>, <code>0</code>, <code>2.7e6</code>
@@ -733,7 +734,7 @@ for
 <span>  <span class="va">ev</span></span>
 <span><span class="op">}</span></span>
 <span></span>
-<span><span class="va">solve_scenario</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">mod</span>, <span class="va">bp0</span>, <span class="va">ba0</span>, <span class="va">i0</span>, <span class="va">phage_dose</span> <span class="op">=</span> <span class="fl">7.4e8</span>, <span class="va">ab_conc</span> <span class="op">=</span> <span class="fl">0.0350</span>,</span>
+<span><span class="va">solve_scenario</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">mod</span>, <span class="va">rbase_bact_p</span>, <span class="va">rbase_bact_a</span>, <span class="va">immune0</span>, <span class="va">phage_dose</span> <span class="op">=</span> <span class="fl">7.4e8</span>, <span class="va">ab_conc</span> <span class="op">=</span> <span class="fl">0.0350</span>,</span>
 <span>                           <span class="va">t_end</span> <span class="op">=</span> <span class="fl">96</span>, <span class="va">t_treat</span> <span class="op">=</span> <span class="fl">2</span>, <span class="va">dt</span> <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">make_regimen_ev</span><span class="op">(</span></span>
 <span>    t_end <span class="op">=</span> <span class="va">t_end</span>, t_treat <span class="op">=</span> <span class="va">t_treat</span>,</span>
@@ -742,7 +743,7 @@ for
 <span>  <span class="va">out</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>    <span class="va">mod</span>,</span>
 <span>    events <span class="op">=</span> <span class="va">ev</span>,</span>
-<span>    params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>bp0 <span class="op">=</span> <span class="va">bp0</span>, ba0 <span class="op">=</span> <span class="va">ba0</span>, i0 <span class="op">=</span> <span class="va">i0</span><span class="op">)</span>,</span>
+<span>    params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>rbase_bact_p <span class="op">=</span> <span class="va">rbase_bact_p</span>, rbase_bact_a <span class="op">=</span> <span class="va">rbase_bact_a</span>, immune0 <span class="op">=</span> <span class="va">immune0</span><span class="op">)</span>,</span>
 <span>    rtol <span class="op">=</span> <span class="fl">1e-8</span>,</span>
 <span>    atol <span class="op">=</span> <span class="fl">1e-10</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -792,26 +793,26 @@ and a ciprofloxacin bolus decays as
 </ol>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># 1. Uninfected baseline steady-state hold</span></span>
-<span><span class="va">ss_uninf</span> <span class="op">&lt;-</span> <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_hm</span>, bp0 <span class="op">=</span> <span class="fl">0</span>, ba0 <span class="op">=</span> <span class="fl">0</span>, i0 <span class="op">=</span> <span class="fl">2.7e6</span>, phage_dose <span class="op">=</span> <span class="fl">0</span>, ab_conc <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="va">ss_uninf</span> <span class="op">&lt;-</span> <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_hm</span>, rbase_bact_p <span class="op">=</span> <span class="fl">0</span>, rbase_bact_a <span class="op">=</span> <span class="fl">0</span>, immune0 <span class="op">=</span> <span class="fl">2.7e6</span>, phage_dose <span class="op">=</span> <span class="fl">0</span>, ab_conc <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="va">max_imm_drift</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ss_uninf</span><span class="op">$</span><span class="va">immune</span> <span class="op">-</span> <span class="fl">2.7e6</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">max_imm_drift</span> <span class="op">&lt;</span> <span class="fl">1e-6</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ss_uninf</span><span class="op">$</span><span class="va">bact_p</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-10</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ss_uninf</span><span class="op">$</span><span class="va">bact_a</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-10</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 2. Antibiotic QSS equilibrium hold (A* = 0.0350 ug/mL from t = 2 to 96 h)</span></span>
-<span><span class="va">ss_ab</span> <span class="op">&lt;-</span> <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_hm</span>, bp0 <span class="op">=</span> <span class="fl">0</span>, ba0 <span class="op">=</span> <span class="fl">0</span>, i0 <span class="op">=</span> <span class="fl">0</span>, phage_dose <span class="op">=</span> <span class="fl">0</span>, ab_conc <span class="op">=</span> <span class="fl">0.0350</span><span class="op">)</span></span>
+<span><span class="va">ss_ab</span> <span class="op">&lt;-</span> <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_hm</span>, rbase_bact_p <span class="op">=</span> <span class="fl">0</span>, rbase_bact_a <span class="op">=</span> <span class="fl">0</span>, immune0 <span class="op">=</span> <span class="fl">0</span>, phage_dose <span class="op">=</span> <span class="fl">0</span>, ab_conc <span class="op">=</span> <span class="fl">0.0350</span><span class="op">)</span></span>
 <span><span class="va">ab_post</span> <span class="op">&lt;-</span> <span class="va">ss_ab</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">max_ab_err</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ab_post</span><span class="op">$</span><span class="va">Cc</span> <span class="op">-</span> <span class="fl">0.0350</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">max_ab_err</span> <span class="op">&lt;</span> <span class="fl">1e-6</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 3. Carrying-capacity steady-state hold (bp0 = kc, i0 = 0, no treatment)</span></span>
-<span><span class="va">ss_kc</span> <span class="op">&lt;-</span> <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_hm</span>, bp0 <span class="op">=</span> <span class="fl">1e10</span>, ba0 <span class="op">=</span> <span class="fl">0</span>, i0 <span class="op">=</span> <span class="fl">0</span>, phage_dose <span class="op">=</span> <span class="fl">0</span>, ab_conc <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="va">ss_kc</span> <span class="op">&lt;-</span> <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_hm</span>, rbase_bact_p <span class="op">=</span> <span class="fl">1e10</span>, rbase_bact_a <span class="op">=</span> <span class="fl">0</span>, immune0 <span class="op">=</span> <span class="fl">0</span>, phage_dose <span class="op">=</span> <span class="fl">0</span>, ab_conc <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="va">max_kc_rel_err</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="op">(</span><span class="va">ss_kc</span><span class="op">$</span><span class="va">bact_p</span> <span class="op">+</span> <span class="va">ss_kc</span><span class="op">$</span><span class="va">bact_a</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1e10</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">max_kc_rel_err</span> <span class="op">&lt;</span> <span class="fl">1e-6</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 4. Phage-only exponential decay check</span></span>
 <span><span class="va">ev_phage</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span>time <span class="op">=</span> <span class="fl">0</span>, amt <span class="op">=</span> <span class="fl">7.4e8</span>, cmt <span class="op">=</span> <span class="st">"phage"</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">96</span>, by <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">sim_phage</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
-<span>  <span class="va">mod_hm</span>, events <span class="op">=</span> <span class="va">ev_phage</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>bp0 <span class="op">=</span> <span class="fl">0</span>, ba0 <span class="op">=</span> <span class="fl">0</span>, i0 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
+<span>  <span class="va">mod_hm</span>, events <span class="op">=</span> <span class="va">ev_phage</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>rbase_bact_p <span class="op">=</span> <span class="fl">0</span>, rbase_bact_a <span class="op">=</span> <span class="fl">0</span>, immune0 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
 <span>  rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">phage_exact</span> <span class="op">&lt;-</span> <span class="fl">7.4e8</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.07</span> <span class="op">*</span> <span class="va">sim_phage</span><span class="op">$</span><span class="va">time</span><span class="op">)</span></span>
@@ -927,7 +928,7 @@ and
 <span><span class="va">sim_pk</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="va">mod_hm</span>,</span>
 <span>  events <span class="op">=</span> <span class="va">ev_pk</span>,</span>
-<span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>bp0 <span class="op">=</span> <span class="fl">0</span>, ba0 <span class="op">=</span> <span class="fl">0</span>, i0 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
+<span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>rbase_bact_p <span class="op">=</span> <span class="fl">0</span>, rbase_bact_a <span class="op">=</span> <span class="fl">0</span>, immune0 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
 <span>  keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"treatment"</span><span class="op">)</span>,</span>
 <span>  rtol <span class="op">=</span> <span class="fl">1e-10</span>,</span>
 <span>  atol <span class="op">=</span> <span class="fl">1e-12</span></span>
@@ -1126,9 +1127,9 @@ which reaches carrying capacity
 within 12 h (panel b).</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Replicates Figure 2 of Rodriguez-Gonzalez et al. (2020)</span></span>
-<span><span class="va">fig2a</span> <span class="op">&lt;-</span> <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_hm</span>, bp0 <span class="op">=</span> <span class="fl">7.4e7</span>, ba0 <span class="op">=</span> <span class="fl">0</span>, i0 <span class="op">=</span> <span class="fl">2.7e6</span>, phage_dose <span class="op">=</span> <span class="fl">7.4e8</span>, ab_conc <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span><span class="va">fig2a</span> <span class="op">&lt;-</span> <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_hm</span>, rbase_bact_p <span class="op">=</span> <span class="fl">7.4e7</span>, rbase_bact_a <span class="op">=</span> <span class="fl">0</span>, immune0 <span class="op">=</span> <span class="fl">2.7e6</span>, phage_dose <span class="op">=</span> <span class="fl">7.4e8</span>, ab_conc <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>panel <span class="op">=</span> <span class="st">"a) BP inoculum + phage + immunity"</span><span class="op">)</span></span>
-<span><span class="va">fig2b</span> <span class="op">&lt;-</span> <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_hm</span>, bp0 <span class="op">=</span> <span class="fl">0</span>, ba0 <span class="op">=</span> <span class="fl">7.4e7</span>, i0 <span class="op">=</span> <span class="fl">2.7e6</span>, phage_dose <span class="op">=</span> <span class="fl">7.4e8</span>, ab_conc <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span><span class="va">fig2b</span> <span class="op">&lt;-</span> <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_hm</span>, rbase_bact_p <span class="op">=</span> <span class="fl">0</span>, rbase_bact_a <span class="op">=</span> <span class="fl">7.4e7</span>, immune0 <span class="op">=</span> <span class="fl">2.7e6</span>, phage_dose <span class="op">=</span> <span class="fl">7.4e8</span>, ab_conc <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>panel <span class="op">=</span> <span class="st">"b) BA inoculum + phage + immunity"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Quantitative assertions matching Fig. 2 Results text</span></span>
@@ -1158,9 +1159,9 @@ inoculum is cleared before 36 h (panel a) and the
 inoculum is cleared before 12 h (panel b).</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Replicates Figure 3 of Rodriguez-Gonzalez et al. (2020)</span></span>
-<span><span class="va">fig3a</span> <span class="op">&lt;-</span> <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_hm</span>, bp0 <span class="op">=</span> <span class="fl">7.4e7</span>, ba0 <span class="op">=</span> <span class="fl">0</span>, i0 <span class="op">=</span> <span class="fl">2.7e6</span>, phage_dose <span class="op">=</span> <span class="fl">7.4e8</span>, ab_conc <span class="op">=</span> <span class="fl">0.0350</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span><span class="va">fig3a</span> <span class="op">&lt;-</span> <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_hm</span>, rbase_bact_p <span class="op">=</span> <span class="fl">7.4e7</span>, rbase_bact_a <span class="op">=</span> <span class="fl">0</span>, immune0 <span class="op">=</span> <span class="fl">2.7e6</span>, phage_dose <span class="op">=</span> <span class="fl">7.4e8</span>, ab_conc <span class="op">=</span> <span class="fl">0.0350</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>panel <span class="op">=</span> <span class="st">"a) BP inoculum + phage + ciprofloxacin + immunity"</span><span class="op">)</span></span>
-<span><span class="va">fig3b</span> <span class="op">&lt;-</span> <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_hm</span>, bp0 <span class="op">=</span> <span class="fl">0</span>, ba0 <span class="op">=</span> <span class="fl">7.4e7</span>, i0 <span class="op">=</span> <span class="fl">2.7e6</span>, phage_dose <span class="op">=</span> <span class="fl">7.4e8</span>, ab_conc <span class="op">=</span> <span class="fl">0.0350</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span><span class="va">fig3b</span> <span class="op">&lt;-</span> <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_hm</span>, rbase_bact_p <span class="op">=</span> <span class="fl">0</span>, rbase_bact_a <span class="op">=</span> <span class="fl">7.4e7</span>, immune0 <span class="op">=</span> <span class="fl">2.7e6</span>, phage_dose <span class="op">=</span> <span class="fl">7.4e8</span>, ab_conc <span class="op">=</span> <span class="fl">0.0350</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>panel <span class="op">=</span> <span class="st">"b) BA inoculum + phage + ciprofloxacin + immunity"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Quantitative assertions matching Fig. 3 Results text</span></span>
@@ -1188,12 +1189,12 @@ inocula.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Replicates Figure 4 of Rodriguez-Gonzalez et al. (2020)</span></span>
 <span><span class="va">fig4</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
-<span>  <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_hm</span>, bp0 <span class="op">=</span> <span class="fl">7.4e7</span>, ba0 <span class="op">=</span> <span class="fl">0</span>, i0 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>panel <span class="op">=</span> <span class="st">"a) BP inoculum - HM"</span><span class="op">)</span>,</span>
-<span>  <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_ps</span>, bp0 <span class="op">=</span> <span class="fl">7.4e7</span>, ba0 <span class="op">=</span> <span class="fl">0</span>, i0 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>panel <span class="op">=</span> <span class="st">"b) BP inoculum - PS"</span><span class="op">)</span>,</span>
-<span>  <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_li</span>, bp0 <span class="op">=</span> <span class="fl">7.4e7</span>, ba0 <span class="op">=</span> <span class="fl">0</span>, i0 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>panel <span class="op">=</span> <span class="st">"c) BP inoculum - LI"</span><span class="op">)</span>,</span>
-<span>  <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_hm</span>, bp0 <span class="op">=</span> <span class="fl">0</span>, ba0 <span class="op">=</span> <span class="fl">7.4e7</span>, i0 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>panel <span class="op">=</span> <span class="st">"d) BA inoculum - HM"</span><span class="op">)</span>,</span>
-<span>  <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_ps</span>, bp0 <span class="op">=</span> <span class="fl">0</span>, ba0 <span class="op">=</span> <span class="fl">7.4e7</span>, i0 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>panel <span class="op">=</span> <span class="st">"e) BA inoculum - PS"</span><span class="op">)</span>,</span>
-<span>  <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_li</span>, bp0 <span class="op">=</span> <span class="fl">0</span>, ba0 <span class="op">=</span> <span class="fl">7.4e7</span>, i0 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>panel <span class="op">=</span> <span class="st">"f) BA inoculum - LI"</span><span class="op">)</span></span>
+<span>  <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_hm</span>, rbase_bact_p <span class="op">=</span> <span class="fl">7.4e7</span>, rbase_bact_a <span class="op">=</span> <span class="fl">0</span>, immune0 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>panel <span class="op">=</span> <span class="st">"a) BP inoculum - HM"</span><span class="op">)</span>,</span>
+<span>  <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_ps</span>, rbase_bact_p <span class="op">=</span> <span class="fl">7.4e7</span>, rbase_bact_a <span class="op">=</span> <span class="fl">0</span>, immune0 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>panel <span class="op">=</span> <span class="st">"b) BP inoculum - PS"</span><span class="op">)</span>,</span>
+<span>  <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_li</span>, rbase_bact_p <span class="op">=</span> <span class="fl">7.4e7</span>, rbase_bact_a <span class="op">=</span> <span class="fl">0</span>, immune0 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>panel <span class="op">=</span> <span class="st">"c) BP inoculum - LI"</span><span class="op">)</span>,</span>
+<span>  <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_hm</span>, rbase_bact_p <span class="op">=</span> <span class="fl">0</span>, rbase_bact_a <span class="op">=</span> <span class="fl">7.4e7</span>, immune0 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>panel <span class="op">=</span> <span class="st">"d) BA inoculum - HM"</span><span class="op">)</span>,</span>
+<span>  <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_ps</span>, rbase_bact_p <span class="op">=</span> <span class="fl">0</span>, rbase_bact_a <span class="op">=</span> <span class="fl">7.4e7</span>, immune0 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>panel <span class="op">=</span> <span class="st">"e) BA inoculum - PS"</span><span class="op">)</span>,</span>
+<span>  <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_li</span>, rbase_bact_p <span class="op">=</span> <span class="fl">0</span>, rbase_bact_a <span class="op">=</span> <span class="fl">7.4e7</span>, immune0 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>panel <span class="op">=</span> <span class="st">"f) BA inoculum - LI"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    panel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">panel</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -1249,7 +1250,7 @@ antibiotic only, (b) antibiotic + immunity, (c) phage + antibiotic, and
 <span><span class="va">mic_mults</span> <span class="op">&lt;-</span> <span class="fl">10</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">1</span>, length.out <span class="op">=</span> <span class="fl">11</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">regimes</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">regime</span>, <span class="op">~</span><span class="va">A</span>, <span class="op">~</span><span class="va">P</span>, <span class="op">~</span><span class="va">I</span>, <span class="op">~</span><span class="va">phage_dose</span>, <span class="op">~</span><span class="va">i0</span>,</span>
+<span>  <span class="op">~</span><span class="va">regime</span>, <span class="op">~</span><span class="va">A</span>, <span class="op">~</span><span class="va">P</span>, <span class="op">~</span><span class="va">I</span>, <span class="op">~</span><span class="va">phage_dose</span>, <span class="op">~</span><span class="va">immune0</span>,</span>
 <span>  <span class="st">"a) Antibiotic only (A)"</span>,             <span class="fl">1L</span>, <span class="fl">0L</span>, <span class="fl">0L</span>, <span class="fl">0</span>,     <span class="fl">0</span>,</span>
 <span>  <span class="st">"b) Antibiotic + immunity (A+I)"</span>,     <span class="fl">1L</span>, <span class="fl">0L</span>, <span class="fl">1L</span>, <span class="fl">0</span>,     <span class="fl">2.7e6</span>,</span>
 <span>  <span class="st">"c) Phage + antibiotic (A+P)"</span>,        <span class="fl">1L</span>, <span class="fl">1L</span>, <span class="fl">0L</span>, <span class="fl">7.4e8</span>, <span class="fl">0</span>,</span>
@@ -1267,9 +1268,9 @@ antibiotic only, (b) antibiotic + immunity, (c) phage + antibiotic, and
 <span>    btot_96 <span class="op">=</span> <span class="op">{</span></span>
 <span>      <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">solve_scenario</span><span class="op">(</span></span>
 <span>        <span class="va">mod_hm</span>,</span>
-<span>        bp0 <span class="op">=</span> <span class="fl">7.4e7</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">ba_frac</span><span class="op">)</span>,</span>
-<span>        ba0 <span class="op">=</span> <span class="fl">7.4e7</span> <span class="op">*</span> <span class="va">ba_frac</span>,</span>
-<span>        i0 <span class="op">=</span> <span class="va">i0</span>,</span>
+<span>        rbase_bact_p <span class="op">=</span> <span class="fl">7.4e7</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">ba_frac</span><span class="op">)</span>,</span>
+<span>        rbase_bact_a <span class="op">=</span> <span class="fl">7.4e7</span> <span class="op">*</span> <span class="va">ba_frac</span>,</span>
+<span>        immune0 <span class="op">=</span> <span class="va">immune0</span>,</span>
 <span>        phage_dose <span class="op">=</span> <span class="va">phage_dose</span>,</span>
 <span>        ab_conc <span class="op">=</span> <span class="va">mic_ba</span> <span class="op">*</span> <span class="va">mic_mult</span>,</span>
 <span>        dt <span class="op">=</span> <span class="fl">24</span></span>
@@ -1396,13 +1397,13 @@ immunocompetent hosts (panels c-d).</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Replicates Figure S8 of Rodriguez-Gonzalez et al. (2020)</span></span>
 <span><span class="va">figs8</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
-<span>  <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_partial</span>, bp0 <span class="op">=</span> <span class="fl">7.4e7</span>, ba0 <span class="op">=</span> <span class="fl">0</span>, i0 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_partial</span>, rbase_bact_p <span class="op">=</span> <span class="fl">7.4e7</span>, rbase_bact_a <span class="op">=</span> <span class="fl">0</span>, immune0 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>panel <span class="op">=</span> <span class="st">"a) BP inoculum, no immunity"</span><span class="op">)</span>,</span>
-<span>  <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_partial</span>, bp0 <span class="op">=</span> <span class="fl">0</span>, ba0 <span class="op">=</span> <span class="fl">7.4e7</span>, i0 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_partial</span>, rbase_bact_p <span class="op">=</span> <span class="fl">0</span>, rbase_bact_a <span class="op">=</span> <span class="fl">7.4e7</span>, immune0 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>panel <span class="op">=</span> <span class="st">"b) BA inoculum, no immunity"</span><span class="op">)</span>,</span>
-<span>  <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_partial</span>, bp0 <span class="op">=</span> <span class="fl">7.4e7</span>, ba0 <span class="op">=</span> <span class="fl">0</span>, i0 <span class="op">=</span> <span class="fl">2.7e6</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_partial</span>, rbase_bact_p <span class="op">=</span> <span class="fl">7.4e7</span>, rbase_bact_a <span class="op">=</span> <span class="fl">0</span>, immune0 <span class="op">=</span> <span class="fl">2.7e6</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>panel <span class="op">=</span> <span class="st">"c) BP inoculum + immunity"</span><span class="op">)</span>,</span>
-<span>  <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_partial</span>, bp0 <span class="op">=</span> <span class="fl">0</span>, ba0 <span class="op">=</span> <span class="fl">7.4e7</span>, i0 <span class="op">=</span> <span class="fl">2.7e6</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">solve_scenario</span><span class="op">(</span><span class="va">mod_partial</span>, rbase_bact_p <span class="op">=</span> <span class="fl">0</span>, rbase_bact_a <span class="op">=</span> <span class="fl">7.4e7</span>, immune0 <span class="op">=</span> <span class="fl">2.7e6</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>panel <span class="op">=</span> <span class="st">"d) BA inoculum + immunity"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>

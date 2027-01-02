@@ -154,9 +154,9 @@ progression linked to eGFR CysC and body surface area. sCr and uCr are
 algebraic functions of eGFR CysC and urine volume respectively; UACR is
 derived from AER, uCr, and urine volume. Drug effects (all driven by the
 time-varying unbound ASP8232 plasma concentration Cu supplied externally
-via CU_ASP8232, with treatment gating by ON_TREATMENT): acute additive
-decline of eGFR CysC linear in Cu; chronic protective effect on the eGFR
-progression rate active only for treated subjects; sigmoid Imax
+via CONC_ASP8232_UNBOUND, with treatment gating by ON_TREATMENT): acute
+additive decline of eGFR CysC linear in Cu; chronic protective effect on
+the eGFR progression rate active only for treated subjects; sigmoid Imax
 albuminuria-lowering effect on AER driven by log-transformed Cu; cease
 of AER progression under treatment; proportional Emax
 creatinine-transporter-inhibition effect on sCr driven by Cu. The
@@ -174,11 +174,11 @@ typical DKD subject.</li>
 (PD-only)</strong> model. The unbound ASP8232 plasma concentration Cu
 that drives every drug effect is <strong>not</strong> modelled in this
 file; it must be supplied by the user as a time-varying covariate
-<code>CU_ASP8232</code> on the event table. The companion population
-TMDD PK-PD paper (Snelder et al. 2021) provides Cu(t) for arbitrary dose
-regimens; this vignette uses the paper’s stated steady-state value Cu =
-125.58 nM for a typical DKD subject on 40 mg qd oral ASP8232 (Methods,
-Simulations).</p>
+<code>CONC_ASP8232_UNBOUND</code> on the event table. The companion
+population TMDD PK-PD paper (Snelder et al. 2021) provides Cu(t) for
+arbitrary dose regimens; this vignette uses the paper’s stated
+steady-state value Cu = 125.58 nM for a typical DKD subject on 40 mg qd
+oral ASP8232 (Methods, Simulations).</p>
 </div>
 <div class="section level2">
 <h2 id="population">Population<a class="anchor" aria-label="anchor" href="#population"></a>
@@ -230,7 +230,7 @@ programmatically:</p>
 <span><span class="co">#&gt; [1] "not reported (multi-site parallel-group Phase 2)"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $notes</span></span>
-<span><span class="co">#&gt; [1] "60 ASP8232-treated + 60 placebo DKD patients. Data pooled from the 12-week ALBUM Phase 2 trial and its 24-week follow-up. Typical simulated subject (Methods Simulations): 69-year-old male, BSA 2.034 m^2, serum albumin 42 g/L, baseline eGFR CysC 37.1 mL/min/1.73m^2, baseline AER 983 mg/24h, baseline sCr 146 uM. IMPORTANT: this model represents the PD/exposure-response layer only. The unbound ASP8232 plasma concentration Cu that drives every drug effect is not modelled here; it must be supplied by the user as a time-varying covariate (CU_ASP8232). The companion multi-target TMDD PK-PD paper (Snelder et al. 2021, doi:10.1007/s10928-020-09717-w) provides the Cu(t) profile for arbitrary dose regimens. For steady-state Cu at 40 mg qd, use 125.58 nM (Methods Simulations)."</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "60 ASP8232-treated + 60 placebo DKD patients. Data pooled from the 12-week ALBUM Phase 2 trial and its 24-week follow-up. Typical simulated subject (Methods Simulations): 69-year-old male, BSA 2.034 m^2, serum albumin 42 g/L, baseline eGFR CysC 37.1 mL/min/1.73m^2, baseline AER 983 mg/24h, baseline sCr 146 uM. IMPORTANT: this model represents the PD/exposure-response layer only. The unbound ASP8232 plasma concentration Cu that drives every drug effect is not modelled here; it must be supplied by the user as a time-varying covariate (CONC_ASP8232_UNBOUND). The companion multi-target TMDD PK-PD paper (Snelder et al. 2021, doi:10.1007/s10928-020-09717-w) provides the Cu(t) profile for arbitrary dose regimens. For steady-state Cu at 40 mg qd, use 125.58 nM (Methods Simulations)."</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="source-trace">Source trace<a class="anchor" aria-label="anchor" href="#source-trace"></a>
@@ -456,7 +456,7 @@ is well under the 200-per-arm ceiling.</p>
 <span>    AGE          <span class="op">=</span> <span class="fl">69</span>,</span>
 <span>    ALB          <span class="op">=</span> <span class="fl">42</span>,</span>
 <span>    ON_TREATMENT <span class="op">=</span> <span class="va">on_treatment</span>,</span>
-<span>    CU_ASP8232   <span class="op">=</span> <span class="va">cu</span>,</span>
+<span>    CONC_ASP8232_UNBOUND   <span class="op">=</span> <span class="va">cu</span>,</span>
 <span>    TCLOCK       <span class="op">=</span> <span class="fl">10.5</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span>
@@ -641,8 +641,8 @@ theta_32) = 34.2. This is the intended behaviour of Eq. 3.</p>
 <li>
 <strong>PK is external</strong>. This model does not embed ASP8232
 PK. Users who want full-fidelity time-course simulations must supply
-Cu(t) via <code>CU_ASP8232</code> from the companion Snelder 2021
-multi-target TMDD PK-PD model (<a href="doi:10.1007/s10928-020-09717-w" class="uri">doi:10.1007/s10928-020-09717-w</a>). The vignette uses the
+Cu(t) via <code>CONC_ASP8232_UNBOUND</code> from the companion Snelder
+2021 multi-target TMDD PK-PD model (<a href="doi:10.1007/s10928-020-09717-w" class="uri">doi:10.1007/s10928-020-09717-w</a>). The vignette uses the
 constant Cu = 125.58 nM steady-state value stated in Methods Simulations
 for a typical DKD subject on 40 mg qd oral ASP8232. Transient PK
 (loading / washout) is therefore approximated as instantaneous at t = 0.

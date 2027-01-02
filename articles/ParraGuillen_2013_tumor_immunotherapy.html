@@ -213,7 +213,7 @@ dREG/dt        = k4 * Ts - k4 * REG                               (Eq. 5)</code>
 <code>VAC</code> is reset to 1 at the time of vaccine injection (paper
 Methods p. 799: “VAC0 was set to an arbitrary value of 1 due to the
 absence of pharmacokinetic data”). The mixture covariate
-<code>MIX_VAC_RELAPSE</code> gates <code>k2</code>:</p>
+<code>MIX_VAC_RELAPSE</code> gates <code>kdeg_svac</code>:</p>
 <ul>
 <li>
 <code>MIX_VAC_RELAPSE = 0</code> (responder / cure, P(1) = 0.844):
@@ -224,7 +224,7 @@ is eradicated permanently.</li>
 <code>k2 = k1</code>, so SVAC decays at the same rate as the vaccine
 virtual drug, and the tumor regrows after vaccine clearance.</li>
 </ul>
-<p>The shared <code>k1</code> between vaccine elimination and SVAC
+<p>The shared <code>ktr</code> between vaccine elimination and SVAC
 degradation is forced by identifiability (Methods last paragraph
 p. 799).</p>
 </div>
@@ -270,10 +270,10 @@ p. 799).</p>
 </tr>
 <tr class="even">
 <td>
-<code>k1</code> (vaccine kinetics)</td>
+<code>ktr</code> (vaccine kinetics)</td>
 <td>0.0907 / day</td>
 <td>0.189 / day</td>
-<td>Table I row <code>k1</code>
+<td>Table I row <code>ktr</code>
 </td>
 </tr>
 <tr class="odd">
@@ -295,24 +295,24 @@ p. 799).</p>
 <tr class="odd">
 <td>
 <code>k2_pop2</code> (relapse)</td>
-<td>= <code>k1</code> = 0.0907</td>
-<td>= <code>k1</code> = 0.189</td>
+<td>= <code>ktr</code> = 0.0907</td>
+<td>= <code>ktr</code> = 0.189</td>
 <td>Table I row <code>k2_pop2</code>; Methods p. 799</td>
 </tr>
 <tr class="even">
 <td>
-<code>k3</code> (vaccine efficacy)</td>
+<code>kkill</code> (vaccine efficacy)</td>
 <td>1.08 / day</td>
 <td>1.08 FIX</td>
-<td>Table I row <code>k3</code>
+<td>Table I row <code>kkill</code>
 </td>
 </tr>
 <tr class="odd">
 <td>
-<code>k4</code> (REG dynamics)</td>
+<code>k_turnover_reg</code> (REG dynamics)</td>
 <td>0.0390 / day</td>
 <td>0.0390 FIX</td>
-<td>Table I row <code>k4</code>
+<td>Table I row <code>k_turnover_reg</code>
 </td>
 </tr>
 <tr class="even">
@@ -430,17 +430,17 @@ while relapser trajectories regrow after the vaccine signal decays.</p>
 <span>  <span class="va">s</span><span class="op">$</span><span class="va">class</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">MIX_VAC_RELAPSE</span> <span class="op">==</span> <span class="fl">1L</span>, <span class="st">"relapse"</span>, <span class="st">"cure"</span><span class="op">)</span></span>
 <span>  <span class="va">s</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam', 'etalreg50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltumor_lin_growth', 'etalreg50'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam', 'etalreg50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltumor_lin_growth', 'etalreg50'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam', 'etalreg50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltumor_lin_growth', 'etalreg50'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam', 'etalreg50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltumor_lin_growth', 'etalreg50'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam', 'etalreg50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltumor_lin_growth', 'etalreg50'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam', 'etalreg50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltumor_lin_growth', 'etalreg50'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">typ_traj</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">tumor_size</span>, colour <span class="op">=</span> <span class="va">class</span>, group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/interaction.html" class="external-link">interaction</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">dose_day</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -620,8 +620,8 @@ pattern in Figure 4 lower-right panel of the source.</p>
 <span>  <span class="va">s</span><span class="op">$</span><span class="va">class</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">m</span> <span class="op">==</span> <span class="fl">1L</span>, <span class="st">"relapse"</span>, <span class="st">"cure"</span><span class="op">)</span></span>
 <span>  <span class="va">s</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam', 'etalreg50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam', 'etalreg50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltumor_lin_growth', 'etalreg50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltumor_lin_growth', 'etalreg50'</span></span>
 <span></span>
 <span><span class="co"># Population VPC</span></span>
 <span><span class="va">il12_vpc</span> <span class="op">&lt;-</span> <span class="fu">sim_one_day</span><span class="op">(</span><span class="va">mod_il12</span>, dose_day <span class="op">=</span> <span class="fl">23</span>, n <span class="op">=</span> <span class="fl">200</span>, tmax <span class="op">=</span> <span class="fl">60</span>,</span>

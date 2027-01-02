@@ -381,7 +381,7 @@ source. Collected:</p>
 </tr>
 <tr class="even">
 <td>tak_500_cyno</td>
-<td><code>lgamma</code></td>
+<td><code>lpow_receptor_occupancy</code></td>
 <td>log(1.24)</td>
 <td>Table 2 TV(r)</td>
 </tr>
@@ -519,7 +519,7 @@ source. Collected:</p>
 <tr class="odd">
 <td>plozalizumab_human</td>
 <td>
-<code>propSd</code>, <code>propSd_freeCCR2</code>
+<code>propSd</code>, <code>propSd_CCR2_unbound</code>
 </td>
 <td>0.16, 0.23</td>
 <td>Table S5 proportional errors</td>
@@ -1213,7 +1213,7 @@ in the paper.</p>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span></code></pre></div>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim_hploz</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">dose</span>, <span class="va">time</span>, `Plozalizumab (nM)` <span class="op">=</span> <span class="va">Cc</span>, `Unbound CCR2 (MESF)` <span class="op">=</span> <span class="va">freeCCR2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">dose</span>, <span class="va">time</span>, `Plozalizumab (nM)` <span class="op">=</span> <span class="va">Cc</span>, `Unbound CCR2 (MESF)` <span class="op">=</span> <span class="va">CCR2_unbound</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">dose</span>, <span class="va">time</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">dose</span>, <span class="va">time</span>, <span class="va">name</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">summarise</span><span class="op">(</span>lo <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">value</span>, <span class="fl">0.025</span><span class="op">)</span>, med <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">value</span><span class="op">)</span>, hi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">value</span>, <span class="fl">0.975</span><span class="op">)</span>,</span>

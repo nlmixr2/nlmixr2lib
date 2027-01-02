@@ -329,7 +329,7 @@ for estimates; Supplementary Method 5 for the NONMEM structure).</p>
 <td align="left">-0.00588 mg/dL/%, centered 66%</td>
 </tr>
 <tr class="odd">
-<td align="left">lkel (Ca)</td>
+<td align="left">lkonset (Ca)</td>
 <td align="left">Table 1, K</td>
 <td align="left">log(4.64) /month (RSE 13.9%)</td>
 </tr>
@@ -354,7 +354,7 @@ for estimates; Supplementary Method 5 for the NONMEM structure).</p>
 <td align="left">0.524 mg/dL (RSE 14.1%)</td>
 </tr>
 <tr class="even">
-<td align="left">lkel (P)</td>
+<td align="left">lkonset (P)</td>
 <td align="left">Table 1, K</td>
 <td align="left">log(2.4) /month (RSE 22.4%)</td>
 </tr>
@@ -478,14 +478,14 @@ giving Emax = 0.811).</p>
 <span></span>
 <span><span class="co"># Calcium: E(0)=0; E(ln2/k) = -Emax/2; E(large) -&gt; -Emax</span></span>
 <span><span class="va">emax_ca</span> <span class="op">&lt;-</span> <span class="va">mod_ca</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"emax"</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="va">k_ca</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mod_ca</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkel"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">k_ca</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mod_ca</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkonset"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">y_ca</span> <span class="op">&lt;-</span> <span class="fu">solve_typ</span><span class="op">(</span><span class="st">"Calcium"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="va">k_ca</span>, <span class="fl">1e6</span><span class="op">)</span>,</span>
 <span>                  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>CONMED_VITAMIN_D_PCT <span class="op">=</span> <span class="fl">66</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_emax'</span></span>
 <span></span>
 <span><span class="co"># Phosphorus: E(0)=0; E(ln2/k) = -Emax/2; E(large) -&gt; -Emax</span></span>
 <span><span class="va">emax_p</span> <span class="op">&lt;-</span> <span class="va">mod_p</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"emax"</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="va">k_p</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mod_p</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkel"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">k_p</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mod_p</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkonset"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">y_p</span> <span class="op">&lt;-</span> <span class="fu">solve_typ</span><span class="op">(</span><span class="st">"Phosphorus"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="va">k_p</span>, <span class="fl">1e6</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_emax', 'eta_study_kel'</span></span>
 <span></span>
@@ -1218,7 +1218,7 @@ degrades the match, so 4 weeks/month is used.</li>
 <strong>Additive random effect on the phosphorus onset rate
 <code>k</code>.</strong> Faithful to the P <code>$PRED</code>
 (<code>k = TVk + ETA(2)</code>, variance 0.763). The typical value is
-stored log-transformed (<code>lkel</code>) for convention, and the
+stored log-transformed (<code>lkonset</code>) for convention, and the
 additive effect is applied to the back-transformed value in
 <code>model()</code>
 (<code>kelArm &lt;- exp(lkel) + eta_study_kel</code>) so

@@ -543,7 +543,7 @@ structural ODE errors that numerical agreement alone would hide.</p>
 <span><span class="va">mab_cols</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">org</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"plasma"</span>, <span class="st">"bcc"</span>, <span class="st">"lnode"</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"vp_"</span>, <span class="va">org</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"bc_"</span>, <span class="va">org</span><span class="op">)</span>,</span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"eu_"</span>, <span class="va">org</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"eb_"</span>, <span class="va">org</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"is_"</span>, <span class="va">org</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">org</span>, <span class="st">"_endosome_unbound"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">org</span>, <span class="st">"_endosome_bound"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"is_"</span>, <span class="va">org</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">dose_nmol</span> <span class="op">&lt;-</span> <span class="fu">mg_to_nmol</span><span class="op">(</span><span class="fl">5</span> <span class="op">*</span> <span class="fl">71</span><span class="op">)</span>   <span class="co"># 5 mg/kg in a 71 kg adult</span></span>
@@ -553,17 +553,17 @@ structural ODE errors that numerical agreement alone would hide.</p>
 <span><span class="va">ev_iv</span> <span class="op">&lt;-</span> <span class="fu">et</span><span class="op">(</span>amt <span class="op">=</span> <span class="va">dose_nmol</span>, cmt <span class="op">=</span> <span class="st">"plasma"</span>, time <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">et</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">336</span>, by <span class="op">=</span> <span class="fl">8</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">sim_closed_iv</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxSolve</span><span class="op">(</span><span class="fu">zeroRe</span><span class="op">(</span><span class="va">closed_iv</span><span class="op">)</span>, <span class="va">ev_iv</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclup', 'etalkdeg'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclup_norm', 'etalkdeg'</span></span>
 <span><span class="va">tot_iv</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">sim_closed_iv</span><span class="op">[</span>, <span class="fu">mab_cols</span><span class="op">(</span><span class="va">organs</span><span class="op">)</span>, drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">closed_sc</span> <span class="op">&lt;-</span> <span class="va">mod_sc</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>lkdeg <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span>, lksc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">closed_sc</span> <span class="op">&lt;-</span> <span class="va">mod_sc</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>lkdeg <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span>, lkdeg_subcutaneous <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lkdeg` to `-27.6310211159285`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lksc` to `-27.6310211159285`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkdeg_subcutaneous` to `-27.6310211159285`</span></span>
 <span><span class="va">ev_sc</span> <span class="op">&lt;-</span> <span class="fu">et</span><span class="op">(</span>amt <span class="op">=</span> <span class="va">dose_nmol</span>, cmt <span class="op">=</span> <span class="st">"is_subcutaneous"</span>, time <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">et</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">336</span>, by <span class="op">=</span> <span class="fl">8</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">sim_closed_sc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxSolve</span><span class="op">(</span><span class="fu">zeroRe</span><span class="op">(</span><span class="va">closed_sc</span><span class="op">)</span>, <span class="va">ev_sc</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclup', 'etalkdeg', 'etalksc', 'etalslu'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclup_norm', 'etalkdeg', 'etalkdeg_subcutaneous', 'etalfold_uptake_subcutaneous_lymph'</span></span>
 <span><span class="va">tot_sc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">sim_closed_sc</span><span class="op">[</span>, <span class="fu">mab_cols</span><span class="op">(</span><span class="va">organs_sc</span><span class="op">)</span>, drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -584,7 +584,7 @@ terms.</p>
 <code class="sourceCode R"><span><span class="va">fcrn_M</span> <span class="op">&lt;-</span> <span class="fl">4.98e-5</span></span>
 <span><span class="va">v_e</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>heart <span class="op">=</span> <span class="fl">0.00171</span>, muscle <span class="op">=</span> <span class="fl">0.150</span>, liver <span class="op">=</span> <span class="fl">0.0107</span><span class="op">)</span></span>
 <span><span class="va">chk</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">v_e</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">o</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">tot</span> <span class="op">&lt;-</span> <span class="va">sim_closed_iv</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"fr_"</span>, <span class="va">o</span><span class="op">)</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">sim_closed_iv</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"eb_"</span>, <span class="va">o</span><span class="op">)</span><span class="op">]</span><span class="op">]</span></span>
+<span>  <span class="va">tot</span> <span class="op">&lt;-</span> <span class="va">sim_closed_iv</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">o</span>, <span class="st">"_fcrn_unbound"</span><span class="op">)</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">sim_closed_iv</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">o</span>, <span class="st">"_endosome_bound"</span><span class="op">)</span><span class="op">]</span><span class="op">]</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">tot</span> <span class="op">/</span> <span class="op">(</span><span class="va">fcrn_M</span> <span class="op">*</span> <span class="fl">1e9</span> <span class="op">*</span> <span class="va">v_e</span><span class="op">[[</span><span class="va">o</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">chk</span>, <span class="fl">3</span><span class="op">)</span></span>
@@ -604,13 +604,13 @@ are zeroed so these are the population-typical antibody.</p>
 <span>  <span class="fu">et</span><span class="op">(</span>amt <span class="op">=</span> <span class="va">dose_nmol</span>, cmt <span class="op">=</span> <span class="st">"plasma"</span>, time <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">et</span><span class="op">(</span><span class="va">tgrid</span><span class="op">)</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclup', 'etalkdeg'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclup_norm', 'etalkdeg'</span></span>
 <span><span class="va">sim_sc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxSolve</span><span class="op">(</span></span>
 <span>  <span class="fu">zeroRe</span><span class="op">(</span><span class="va">mod_sc</span><span class="op">)</span>,</span>
 <span>  <span class="fu">et</span><span class="op">(</span>amt <span class="op">=</span> <span class="va">dose_nmol</span>, cmt <span class="op">=</span> <span class="st">"is_subcutaneous"</span>, time <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">et</span><span class="op">(</span><span class="va">tgrid</span><span class="op">)</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclup', 'etalkdeg', 'etalksc', 'etalslu'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclup_norm', 'etalkdeg', 'etalkdeg_subcutaneous', 'etalfold_uptake_subcutaneous_lymph'</span></span>
 <span></span>
 <span><span class="va">typical</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span></span>
 <span>  <span class="va">sim_iv</span> <span class="op">|&gt;</span> <span class="fu">transmute</span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc</span>, route <span class="op">=</span> <span class="st">"IV"</span><span class="op">)</span>,</span>
@@ -816,7 +816,7 @@ This is the paper’s only quantitative, digit-level result for the SC
 layer, so it is the primary validation target.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">auc_sc_for</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">ksc_mult</span> <span class="op">=</span> <span class="fl">1</span>, <span class="va">slu_mult</span> <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lksc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0015</span> <span class="op">*</span> <span class="va">ksc_mult</span><span class="op">)</span>, lslu <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.54</span> <span class="op">*</span> <span class="va">slu_mult</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lkdeg_subcutaneous <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0015</span> <span class="op">*</span> <span class="va">ksc_mult</span><span class="op">)</span>, lfold_uptake_subcutaneous_lymph <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.54</span> <span class="op">*</span> <span class="va">slu_mult</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxSolve</span><span class="op">(</span></span>
 <span>    <span class="fu">zeroRe</span><span class="op">(</span><span class="va">mod_sc</span><span class="op">)</span>,</span>
 <span>    <span class="fu">et</span><span class="op">(</span>amt <span class="op">=</span> <span class="va">dose_nmol</span>, cmt <span class="op">=</span> <span class="st">"is_subcutaneous"</span>, time <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">et</span><span class="op">(</span><span class="va">tgrid</span><span class="op">)</span>,</span>
@@ -827,7 +827,7 @@ layer, so it is the primary validation target.</p>
 <span></span>
 <span><span class="va">auc_base</span> <span class="op">&lt;-</span> <span class="fu">auc_sc_for</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclup', 'etalkdeg', 'etalksc', 'etalslu'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclup_norm', 'etalkdeg', 'etalkdeg_subcutaneous', 'etalfold_uptake_subcutaneous_lymph'</span></span>
 <span><span class="va">pct</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">(</span><span class="va">x</span> <span class="op">/</span> <span class="va">auc_base</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="fl">100</span></span>
 <span></span>
 <span><span class="va">fig7</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -839,13 +839,13 @@ layer, so it is the primary validation target.</p>
 <span>  Published <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5.4</span>, <span class="op">-</span><span class="fl">4.9</span>, <span class="op">-</span><span class="fl">15.8</span>, <span class="fl">8.6</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclup', 'etalkdeg', 'etalksc', 'etalslu'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclup_norm', 'etalkdeg', 'etalkdeg_subcutaneous', 'etalfold_uptake_subcutaneous_lymph'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclup', 'etalkdeg', 'etalksc', 'etalslu'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclup_norm', 'etalkdeg', 'etalkdeg_subcutaneous', 'etalfold_uptake_subcutaneous_lymph'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclup', 'etalkdeg', 'etalksc', 'etalslu'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclup_norm', 'etalkdeg', 'etalkdeg_subcutaneous', 'etalfold_uptake_subcutaneous_lymph'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclup', 'etalkdeg', 'etalksc', 'etalslu'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclup_norm', 'etalkdeg', 'etalkdeg_subcutaneous', 'etalfold_uptake_subcutaneous_lymph'</span></span>
 <span><span class="va">fig7</span><span class="op">$</span><span class="va">Difference</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">fig7</span><span class="op">$</span><span class="va">Simulated</span> <span class="op">-</span> <span class="va">fig7</span><span class="op">$</span><span class="va">Published</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
@@ -1024,7 +1024,7 @@ two forms differ only in that term.</p>
 <span><span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">v_e</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">mod_iv</span><span class="op">$</span><span class="va">lstExpr</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"^v_[a-z]{2}_e$"</span>, <span class="va">iv_lhs</span><span class="op">)</span><span class="op">]</span>,</span>
 <span>              <span class="kw">function</span><span class="op">(</span><span class="va">e</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/eval.html" class="external-link">eval</a></span><span class="op">(</span><span class="va">e</span><span class="op">[[</span><span class="fl">3</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">clu_names</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="st">"^clu_[a-z]{2}$"</span>, <span class="va">iv_lhs</span>, value <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">clu_names</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="st">"^cl_uptake_[a-z]{2}$"</span>, <span class="va">iv_lhs</span>, value <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">v_e</span><span class="op">)</span> <span class="op">==</span> <span class="fl">15</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">clu_names</span><span class="op">)</span> <span class="op">==</span> <span class="fl">15</span><span class="op">)</span></span>
 <span><span class="va">clu_wb</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">clu_names</span>, <span class="kw">function</span><span class="op">(</span><span class="va">nm</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/parse.html" class="external-link">str2lang</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%s &lt;- clup_pv * %.10g"</span>, <span class="va">nm</span>, <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">v_e</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -1036,7 +1036,7 @@ two forms differ only in that term.</p>
 <code class="sourceCode R"><span><span class="va">s1_times</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">6</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">720</span>, by <span class="op">=</span> <span class="fl">12</span><span class="op">)</span>, <span class="va">s1_median</span><span class="op">$</span><span class="va">time</span>,</span>
 <span>                          <span class="va">s1_p95</span><span class="op">$</span><span class="va">time</span>, <span class="va">s1_p05</span><span class="op">$</span><span class="va">time</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">dose_s1</span> <span class="op">&lt;-</span> <span class="fu">mg_to_nmol</span><span class="op">(</span><span class="fl">71</span><span class="op">)</span>  <span class="co"># 1 mg/kg in the 71 kg reference adult</span></span>
-<span><span class="va">iv_eta</span> <span class="op">&lt;-</span> <span class="va">cohort</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"etalclup"</span>, <span class="st">"etalkdeg"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">iv_eta</span> <span class="op">&lt;-</span> <span class="va">cohort</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"etalclup_norm"</span>, <span class="st">"etalkdeg"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">st_s1</span> <span class="op">&lt;-</span> <span class="fu">cohort_stats</span><span class="op">(</span><span class="fu">sim_cohort</span><span class="op">(</span><span class="va">typ_iv</span>, <span class="va">dose_s1</span>, <span class="st">"plasma"</span>, <span class="va">s1_times</span>, <span class="va">iv_eta</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">st_s1_wb</span> <span class="op">&lt;-</span> <span class="fu">cohort_stats</span><span class="op">(</span></span>
 <span>  <span class="fu">sim_cohort</span><span class="op">(</span><span class="fu">zeroRe</span><span class="op">(</span><span class="va">mod_iv_wb</span><span class="op">)</span>, <span class="va">dose_s1</span>, <span class="st">"plasma"</span>, <span class="va">s1_times</span>, <span class="va">iv_eta</span><span class="op">)</span></span>
@@ -1447,7 +1447,7 @@ the band come from the 200-antibody cohort above.</p>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="co"># More nodes on kdeg and kSC, whose spread drives the late concentrations.</span></span>
-<span><span class="va">fig8_nodes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>etalclup <span class="op">=</span> <span class="fl">3</span>, etalkdeg <span class="op">=</span> <span class="fl">5</span>, etalksc <span class="op">=</span> <span class="fl">5</span>, etalslu <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">fig8_nodes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>etalclup_norm <span class="op">=</span> <span class="fl">3</span>, etalkdeg <span class="op">=</span> <span class="fl">5</span>, etalkdeg_subcutaneous <span class="op">=</span> <span class="fl">5</span>, etalfold_uptake_subcutaneous_lymph <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">fig8_nodes</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">mod_sc</span><span class="op">$</span><span class="va">omega</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># The rule integrates polynomials up to degree 2n - 1 exactly, so the grid</span></span>
@@ -1545,14 +1545,14 @@ mean by less than 1% at every time compared with the figure.</p>
 <span>                   <span class="fu"><a href="https://rdrr.io/r/base/prod.html" class="external-link">prod</a></span><span class="op">(</span><span class="va">fig8_nodes</span><span class="op">)</span>, <span class="st">"-node grid ("</span>,</span>
 <span>                   <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">fig8_nodes</span>, collapse <span class="op">=</span> <span class="st">" x "</span><span class="op">)</span>, <span class="st">")."</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<table style="width:100%;" class="table">
+<table class="table">
 <caption>Convergence of the quadrature mean from the 225-node grid (3 x
 5 x 5 x 3).</caption>
 <colgroup>
 <col width="12%">
-<col width="40%">
+<col width="42%">
 <col width="7%">
-<col width="39%">
+<col width="37%">
 </colgroup>
 <thead><tr class="header">
 <th align="right">Dose (mg)</th>
@@ -1563,7 +1563,7 @@ mean by less than 1% at every time compared with the figure.</p>
 <tbody>
 <tr class="odd">
 <td align="right">70</td>
-<td align="left">etalclup</td>
+<td align="left">etalclup_norm</td>
 <td align="right">375</td>
 <td align="right">0.0710</td>
 </tr>
@@ -1575,19 +1575,19 @@ mean by less than 1% at every time compared with the figure.</p>
 </tr>
 <tr class="odd">
 <td align="right">70</td>
-<td align="left">etalksc</td>
+<td align="left">etalkdeg_subcutaneous</td>
 <td align="right">315</td>
 <td align="right">0.0160</td>
 </tr>
 <tr class="even">
 <td align="right">70</td>
-<td align="left">etalslu</td>
+<td align="left">etalfold_uptake_subcutaneous_lymph</td>
 <td align="right">375</td>
 <td align="right">0.0100</td>
 </tr>
 <tr class="odd">
 <td align="right">900</td>
-<td align="left">etalclup</td>
+<td align="left">etalclup_norm</td>
 <td align="right">375</td>
 <td align="right">0.1600</td>
 </tr>
@@ -1599,13 +1599,13 @@ mean by less than 1% at every time compared with the figure.</p>
 </tr>
 <tr class="odd">
 <td align="right">900</td>
-<td align="left">etalksc</td>
+<td align="left">etalkdeg_subcutaneous</td>
 <td align="right">315</td>
 <td align="right">0.2300</td>
 </tr>
 <tr class="even">
 <td align="right">900</td>
-<td align="left">etalslu</td>
+<td align="left">etalfold_uptake_subcutaneous_lymph</td>
 <td align="right">375</td>
 <td align="right">0.0390</td>
 </tr>

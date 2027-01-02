@@ -195,12 +195,13 @@ parameters.</li>
 linear elimination for three ADC species distinguished by their number
 of active payloads (<code>dar2</code>, <code>dar1</code>,
 <code>dar0</code>), with each active payload inactivating at rate
-<code>kdec</code> (the paper’s ki.a.) in both compartments. Because the
-authors’ Monolix code splits every dose between the three species (1 -
-fr into <code>dar2</code>, (1 - xfr) * fr into <code>dar1</code>, xfr *
-fr into <code>dar0</code>), a dose is entered here as three records of
-the same amount, one into each central compartment; <code>f()</code> in
-the model does the split. Amounts are nmol of antibody.</p>
+<code>kdeg_payload</code> (the paper’s ki.a.) in both compartments.
+Because the authors’ Monolix code splits every dose between the three
+species (1 - fr into <code>dar2</code>, (1 - xfr) * fr into
+<code>dar1</code>, xfr * fr into <code>dar0</code>), a dose is entered
+here as three records of the same amount, one into each central
+compartment; <code>f()</code> in the model does the split. Amounts are
+nmol of antibody.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Nominal masses used only to convert mg/kg doses to nmol and nM to ug/mL.</span></span>
 <span><span class="co"># The paper does not state the ADC molecular weight or the animals' weights;</span></span>
@@ -294,14 +295,14 @@ structure files (EQUATION blocks)</td>
 </tr>
 <tr class="odd">
 <td>Mouse <code>kel</code>, <code>k12</code>, <code>k21</code>,
-<code>kdec</code>, <code>Vc</code>
+<code>kdeg_payload</code>, <code>Vc</code>
 </td>
 <td>0.0161, 0.0355, 0.0356, 0.0125 1/h; 1.53 mL</td>
 <td>Table 1; Monolix output</td>
 </tr>
 <tr class="even">
-<td>Mouse <code>fr</code>, <code>xfr</code>, <code>pinact</code>,
-<code>pinact2</code>
+<td>Mouse <code>f_inactive_adc</code>, <code>f_dar0_inactive_adc</code>,
+<code>pinact</code>, <code>pinact2</code>
 </td>
 <td>0.0274, 0.99 (fixed), 0.793, 0.161</td>
 <td>Table 1; Monolix output</td>
@@ -322,14 +323,15 @@ structure files (EQUATION blocks)</td>
 <td>Table 1; Monolix output</td>
 </tr>
 <tr class="even">
-<td>FcRn-mut <code>Vc</code>, <code>kel</code>, <code>fr</code>
-(estimated)</td>
+<td>FcRn-mut <code>Vc</code>, <code>kel</code>,
+<code>f_inactive_adc</code> (estimated)</td>
 <td>1.04 mL, 0.2709 1/h, 0.0082</td>
 <td>Supplementary Table 2</td>
 </tr>
 <tr class="odd">
-<td>FcRn-mut <code>k12</code>, <code>k21</code>, <code>kdec</code>,
-<code>xfr</code>, <code>pinact</code>, <code>pinact2</code> (fixed)</td>
+<td>FcRn-mut <code>k12</code>, <code>k21</code>,
+<code>kdeg_payload</code>, <code>f_dar0_inactive_adc</code>,
+<code>pinact</code>, <code>pinact2</code> (fixed)</td>
 <td>0.035, 0.036, 0.013, 0.99, 0.83, 0.18</td>
 <td>Supplementary Table 2</td>
 </tr>
@@ -344,7 +346,7 @@ structure files (EQUATION blocks)</td>
 <td>Monolix PK-TGI output</td>
 </tr>
 <tr class="even">
-<td>TGI <code>beta</code>, <code>TSmax</code> (fixed)</td>
+<td>TGI <code>kgrow</code>, <code>TSmax</code> (fixed)</td>
 <td>0.0059 1/h, 929 mm^3</td>
 <td>Table 3 (vehicle fit); Monolix PK-TGI output</td>
 </tr>
@@ -354,7 +356,7 @@ structure files (EQUATION blocks)</td>
 <td>Table 3; Monolix PK-TGI output</td>
 </tr>
 <tr class="even">
-<td>TGI <code>tau</code>
+<td>TGI <code>mtt_effect</code>
 </td>
 <td>699 h</td>
 <td>Table 3; Monolix PK-TGI output</td>
@@ -376,15 +378,15 @@ structure files (EQUATION blocks)</td>
 structure file</td>
 </tr>
 <tr class="even">
-<td>Cyno <code>k12</code>, <code>k21</code>, <code>kdec</code>,
+<td>Cyno <code>k12</code>, <code>k21</code>, <code>kdeg_payload</code>,
 <code>Vc</code>
 </td>
 <td>0.0637, 0.0386, 0.0114 1/h; 0.0829 L</td>
 <td>Table 2; Monolix output</td>
 </tr>
 <tr class="odd">
-<td>Cyno <code>kel</code>, <code>fr</code>, <code>xfr</code>
-(fixed)</td>
+<td>Cyno <code>kel</code>, <code>f_inactive_adc</code>,
+<code>f_dar0_inactive_adc</code> (fixed)</td>
 <td>0.0129 1/h, 0.01, 0.99</td>
 <td>Table 2 and footnote; Monolix output</td>
 </tr>
@@ -406,7 +408,7 @@ structure file</td>
 </tr>
 <tr class="odd">
 <td>Human <code>k12</code>, <code>k21</code>, inactivation t1/2,
-<code>fr</code>
+<code>f_inactive_adc</code>
 </td>
 <td>0.064, 0.039 1/h, 61 h, 1%</td>
 <td>Table 5</td>
@@ -438,7 +440,7 @@ conditions”</td>
 <code class="sourceCode R"><span><span class="va">mod_mouse</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Khera_2024_dyp688_mouse"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">regimens</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">regimen</span>,           <span class="op">~</span><span class="va">mgkg</span>, <span class="op">~</span><span class="va">tau</span>, <span class="op">~</span><span class="va">n_dose</span>,</span>
+<span>  <span class="op">~</span><span class="va">regimen</span>,           <span class="op">~</span><span class="va">mgkg</span>, <span class="op">~</span><span class="va">mtt_effect</span>, <span class="op">~</span><span class="va">n_dose</span>,</span>
 <span>  <span class="st">"3 mg/kg SD"</span>,       <span class="fl">3</span>,     <span class="cn">NA</span>,   <span class="fl">1</span>,</span>
 <span>  <span class="st">"6 mg/kg SD"</span>,       <span class="fl">6</span>,     <span class="cn">NA</span>,   <span class="fl">1</span>,</span>
 <span>  <span class="st">"1.5 mg/kg Q2W"</span>,    <span class="fl">1.5</span>,   <span class="fl">336</span>,  <span class="fl">3</span>,</span>
@@ -452,7 +454,7 @@ conditions”</td>
 <span><span class="va">make_mouse_events</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">r</span> <span class="op">&lt;-</span> <span class="va">regimens</span><span class="op">[</span><span class="va">i</span>, <span class="op">]</span></span>
 <span>  <span class="va">ids</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">i</span> <span class="op">-</span> <span class="fl">1L</span><span class="op">)</span> <span class="op">*</span> <span class="va">n_per_group</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n_per_group</span><span class="op">)</span></span>
-<span>  <span class="va">times</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">tau</span><span class="op">)</span><span class="op">)</span> <span class="fl">0</span> <span class="kw">else</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, by <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">tau</span>, length.out <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">n_dose</span><span class="op">)</span></span>
+<span>  <span class="va">times</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">mtt_effect</span><span class="op">)</span><span class="op">)</span> <span class="fl">0</span> <span class="kw">else</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, by <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">mtt_effect</span>, length.out <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">n_dose</span><span class="op">)</span></span>
 <span>  <span class="fu">bind_rows</span><span class="op">(</span></span>
 <span>    <span class="fu">dose_rows</span><span class="op">(</span><span class="va">ids</span>, <span class="va">times</span>, <span class="fu">mgkg_to_nmol</span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">mgkg</span>, <span class="va">wt_mouse</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    <span class="fu">obs_rows</span><span class="op">(</span><span class="va">ids</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">720</span>, by <span class="op">=</span> <span class="fl">6</span><span class="op">)</span><span class="op">)</span></span>
@@ -509,7 +511,7 @@ Figure 2A.</p>
 <span>  events <span class="op">=</span> <span class="va">ev_mouse</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">id</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span>, useLinCmt <span class="op">=</span> <span class="cn">FALSE</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalk12', 'etalk21', 'etalkdec', 'etalvc'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalk12', 'etalk21', 'etalkdeg_payload', 'etalvc'</span></span>
 <span><span class="va">total_p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">typ_mouse</span>, <span class="fl">2</span> <span class="op">*</span> <span class="op">(</span><span class="va">c_dar2</span> <span class="op">+</span> <span class="va">c_dar1</span> <span class="op">+</span> <span class="va">c_dar0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="co"># Total antibody is the sum of the three species.</span></span>
@@ -519,10 +521,10 @@ Figure 2A.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">typ_mouse</span><span class="op">$</span><span class="va">active_payload_pct</span> <span class="op">&gt;=</span> <span class="fl">0</span> <span class="op">&amp;</span> <span class="va">typ_mouse</span><span class="op">$</span><span class="va">active_payload_pct</span> <span class="op">&lt;=</span> <span class="fl">100</span> <span class="op">+</span> <span class="fl">1e-8</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">typ_mouse</span><span class="op">$</span><span class="va">active_payload_pct</span><span class="op">[</span><span class="va">typ_mouse</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">0</span><span class="op">]</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">0.0274</span> <span class="op">+</span> <span class="fl">0.01</span> <span class="op">*</span> <span class="fl">0.0274</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>The in vivo inactivation half-life implied by <code>kdec</code> is
-55.5 h in the mouse and 60.8 h in the monkey; the paper quotes “~52 h”
-and “~61 h” (Results, after Table 2), with the in vitro mouse plasma
-value at 39-42 h.</p>
+<p>The in vivo inactivation half-life implied by
+<code>kdeg_payload</code> is 55.5 h in the mouse and 60.8 h in the
+monkey; the paper quotes “~52 h” and “~61 h” (Results, after Table 2),
+with the in vitro mouse plasma value at 39-42 h.</p>
 <div class="section level3">
 <h3 id="fcrn-mut-variant">FcRn-mut variant<a class="anchor" aria-label="anchor" href="#fcrn-mut-variant"></a>
 </h3>
@@ -539,9 +541,9 @@ value at 39-42 h.</p>
 <span>    <span class="fu">mutate</span><span class="op">(</span>molecule <span class="op">=</span> <span class="st">"DYP688 FcRn-mut"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalk12', 'etalk21', 'etalkdec', 'etalvc'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalk12', 'etalk21', 'etalkdeg_payload', 'etalvc'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalkel', 'etalk12', 'etalk21', 'etalkdec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalkel', 'etalk12', 'etalk21', 'etalkdeg_payload'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">cmp_fcrn</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">active_payload</span>, colour <span class="op">=</span> <span class="va">molecule</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -591,7 +593,7 @@ value at 39-42 h.</p>
 <code class="sourceCode R"><span><span class="va">mod_tgi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Khera_2024_dyp688_mouse_tgi"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">tgi_regimens</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">regimen</span>,         <span class="op">~</span><span class="va">mgkg</span>, <span class="op">~</span><span class="va">tau</span>, <span class="op">~</span><span class="va">n_dose</span>,</span>
+<span>  <span class="op">~</span><span class="va">regimen</span>,         <span class="op">~</span><span class="va">mgkg</span>, <span class="op">~</span><span class="va">mtt_effect</span>, <span class="op">~</span><span class="va">n_dose</span>,</span>
 <span>  <span class="st">"Vehicle"</span>,        <span class="fl">0</span>,     <span class="cn">NA</span>,   <span class="fl">0</span>,</span>
 <span>  <span class="st">"1.5 mg/kg Q2W"</span>,  <span class="fl">1.5</span>,   <span class="fl">336</span>,  <span class="fl">4</span>,</span>
 <span>  <span class="st">"3 mg/kg Q4W"</span>,    <span class="fl">3</span>,     <span class="fl">672</span>,  <span class="fl">2</span>,</span>
@@ -604,7 +606,7 @@ value at 39-42 h.</p>
 <span>  <span class="va">r</span> <span class="op">&lt;-</span> <span class="va">tgi_regimens</span><span class="op">[</span><span class="va">i</span>, <span class="op">]</span></span>
 <span>  <span class="va">obs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="va">i</span>, time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1500</span>, by <span class="op">=</span> <span class="fl">12</span><span class="op">)</span>, evid <span class="op">=</span> <span class="fl">0L</span>, cmt <span class="op">=</span> <span class="st">"tumor_size"</span><span class="op">)</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">n_dose</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="fu">bind_rows</span><span class="op">(</span><span class="fu">dose_rows</span><span class="op">(</span><span class="va">i</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, by <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">tau</span>, length.out <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">n_dose</span><span class="op">)</span>, <span class="fu">mgkg_to_nmol</span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">mgkg</span>, <span class="va">wt_mouse</span><span class="op">)</span><span class="op">)</span>, <span class="va">obs</span><span class="op">)</span></span>
+<span>    <span class="fu">bind_rows</span><span class="op">(</span><span class="fu">dose_rows</span><span class="op">(</span><span class="va">i</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, by <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">mtt_effect</span>, length.out <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">n_dose</span><span class="op">)</span>, <span class="fu">mgkg_to_nmol</span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">mgkg</span>, <span class="va">wt_mouse</span><span class="op">)</span><span class="op">)</span>, <span class="va">obs</span><span class="op">)</span></span>
 <span>  <span class="op">}</span> <span class="kw">else</span> <span class="op">{</span></span>
 <span>    <span class="va">obs</span></span>
 <span>  <span class="op">}</span></span>
@@ -619,7 +621,7 @@ value at 39-42 h.</p>
 <span>  events <span class="op">=</span> <span class="va">ev_tgi</span>, keep <span class="op">=</span> <span class="st">"regimen"</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalk12', 'etalk21', 'etalkdec', 'etalvc', 'etalkkill', 'etaltau'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalk12', 'etalk21', 'etalkdeg_payload', 'etalvc', 'etalkkill', 'etalmtt_effect'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_tgi</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">tumor_size</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -750,7 +752,7 @@ typical value.</p>
 <span>  events <span class="op">=</span> <span class="va">ev_cyno</span>, keep <span class="op">=</span> <span class="st">"dose"</span>, useLinCmt <span class="op">=</span> <span class="cn">FALSE</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk21', 'etalkdec', 'etalvc'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk21', 'etalkdeg_payload', 'etalvc'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">sim_cyno</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">dose</span>, `Total antibody` <span class="op">=</span> <span class="va">Cc</span>, `Conjugated active payload` <span class="op">=</span> <span class="va">Cc_active_payload</span>, `Conjugated inactive payload` <span class="op">=</span> <span class="va">Cc_inactive_payload</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -837,7 +839,7 @@ model.</p>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>tab_ugml <span class="op">=</span> <span class="va">Cc</span> <span class="op">*</span> <span class="va">mw_adc</span> <span class="op">/</span> <span class="fl">1e6</span>, payload_ugml <span class="op">=</span> <span class="va">Cc_active_payload</span> <span class="op">*</span> <span class="va">mw_payload</span> <span class="op">/</span> <span class="fl">1e6</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalk21', 'etalkdec'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalk21', 'etalkdeg_payload'</span></span>
 <span></span>
 <span><span class="co"># Arithmetic means of the interim clinical data at 8 mg/kg, cycle 1, read by</span></span>
 <span><span class="co"># the maintainers from Figure 6 of Khera 2024 (approximate).</span></span>
@@ -1100,11 +1102,11 @@ changed by at most 0.5% between 10 and 40 shells:</p>
 <span><span class="co"># tolerance is numerical.</span></span>
 <span><span class="va">veh</span> <span class="op">&lt;-</span> <span class="va">sim_krogh</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">dose</span> <span class="op">==</span> <span class="st">"Vehicle"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">veh</span><span class="op">$</span><span class="va">gq_free_frac</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">veh</span><span class="op">$</span><span class="va">target_free_slab5</span> <span class="op">-</span> <span class="fl">83.3</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">veh</span><span class="op">$</span><span class="va">gq_frac_unbound</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">veh</span><span class="op">$</span><span class="va">target_slab5_unbound</span> <span class="op">-</span> <span class="fl">83.3</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_krogh</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span> <span class="op">/</span> <span class="fl">24</span>, <span class="va">gq_free_frac</span>, colour <span class="op">=</span> <span class="va">dose</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_krogh</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span> <span class="op">/</span> <span class="fl">24</span>, <span class="va">gq_frac_unbound</span>, colour <span class="op">=</span> <span class="va">dose</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">coord_cartesian</span><span class="op">(</span>ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span></span>
@@ -1118,8 +1120,8 @@ changed by at most 0.5% between 10 and 40 shells:</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">dose</span> <span class="op">!=</span> <span class="st">"Vehicle"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">dose</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">summarise</span><span class="op">(</span></span>
-<span>    `Minimum Galpha-q/11 free` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">gq_free_frac</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>,</span>
-<span>    `Time of minimum (h)` <span class="op">=</span> <span class="va">time</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="va">gq_free_frac</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>    `Minimum Galpha-q/11 free` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">gq_frac_unbound</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>    `Time of minimum (h)` <span class="op">=</span> <span class="va">time</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="va">gq_frac_unbound</span><span class="op">)</span><span class="op">]</span>,</span>
 <span>    `Peak PMEL17 occupancy` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">pmel17_occupancy</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1184,15 +1186,15 @@ for these simulations. The packaged parameters are kept as
 published.</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim_krogh_p10</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.5</span>, <span class="fl">6</span>, <span class="fl">12.5</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_krogh</span>, events <span class="op">=</span> <span class="fu">krogh_ev</span><span class="op">(</span><span class="va">d</span><span class="op">)</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>p_ab <span class="op">=</span> <span class="fl">3e-8</span><span class="op">)</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_krogh</span>, events <span class="op">=</span> <span class="fu">krogh_ev</span><span class="op">(</span><span class="va">d</span><span class="op">)</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>permeability_vascular_antibody <span class="op">=</span> <span class="fl">3e-8</span><span class="op">)</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">mutate</span><span class="op">(</span>dose <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"mg/kg"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>dose <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">dose</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1.5 mg/kg"</span>, <span class="st">"6 mg/kg"</span>, <span class="st">"12.5 mg/kg"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">sim_krogh_p10</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">dose</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">summarise</span><span class="op">(</span></span>
-<span>    `Minimum Galpha-q/11 free` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">gq_free_frac</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>,</span>
-<span>    `Time of minimum (h)` <span class="op">=</span> <span class="va">time</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="va">gq_free_frac</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>    `Minimum Galpha-q/11 free` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">gq_frac_unbound</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>    `Time of minimum (h)` <span class="op">=</span> <span class="va">time</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="va">gq_frac_unbound</span><span class="op">)</span><span class="op">]</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>caption <span class="op">=</span> <span class="st">"Diagnostic only: Krogh model with P_ADC = 3 x 10^-8 m/s (10-fold the published value)."</span><span class="op">)</span></span></code></pre></div>

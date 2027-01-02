@@ -446,7 +446,7 @@ prints 67.6)</td>
 <td>Supp 2 (<code>PS</code>; Supp 1 Table 2 rounds to 1.1 and 0.86)</td>
 </tr>
 <tr class="odd">
-<td><code>s9p</code></td>
+<td><code>s9pgl</code></td>
 <td>87000</td>
 <td>87000</td>
 <td>mg/kg</td>
@@ -888,7 +888,7 @@ all 20 bars of Figure 4 closely.</p>
 <span>    <span class="st">"kin"</span>,          <span class="st">"lktr"</span>,                <span class="cn">TRUE</span>,</span>
 <span>    <span class="st">"PS"</span>,           <span class="st">"lkp_slowly_perfused"</span>, <span class="cn">TRUE</span>,</span>
 <span>    <span class="st">"CLint"</span>,        <span class="st">"clint_s9_female"</span>,     <span class="cn">FALSE</span>,</span>
-<span>    <span class="st">"S9P"</span>,          <span class="st">"s9p"</span>,                 <span class="cn">FALSE</span></span>
+<span>    <span class="st">"S9P"</span>,          <span class="st">"s9pgl"</span>,                 <span class="cn">FALSE</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
 <span>  <span class="va">sc_vals</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">param_spec</span><span class="op">)</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
@@ -1180,7 +1180,7 @@ are linear.</p>
 <span>    SEXF <span class="op">=</span> <span class="fl">1</span></span>
 <span>  <span class="op">)</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">ui</span>, <span class="va">ev</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>cmax_total <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>, cmax_free <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Cc_free</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>cmax_total <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>, cmax_free <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">rd_e2</span>  <span class="op">&lt;-</span> <span class="fu">rd_unit_dose</span><span class="op">(</span><span class="va">ui_e2</span>,  <span class="va">mw_e2</span><span class="op">)</span></span>

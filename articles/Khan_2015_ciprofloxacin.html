@@ -335,7 +335,7 @@ shipped in <code>cipro_simulated.csv</code>)</td>
 </td>
 </tr>
 <tr class="even">
-<td><code>lgam</code></td>
+<td><code>lhill</code></td>
 <td>log(1.98)</td>
 <td>
 <code>.mod</code> <code>$THETA(10) = (0.5, 1.98)</code>
@@ -350,7 +350,7 @@ by <code>1e-7</code> in <code>model()</code>
 </td>
 </tr>
 <tr class="even">
-<td><code>lkgs2</code></td>
+<td><code>lkgrow_resistant_preexisting</code></td>
 <td>log(0.344)</td>
 <td>
 <code>.mod</code> <code>$THETA(12) = (0.18, 0.344)</code>
@@ -386,7 +386,7 @@ by <code>1e-7</code> in <code>model()</code>
 </td>
 </tr>
 <tr class="odd">
-<td><code>lgam_nc</code></td>
+<td><code>lhill_nc</code></td>
 <td>fixed(log(20))</td>
 <td>
 <code>.mod</code> <code>$THETA(17) = (0, 20) FIX</code>
@@ -452,7 +452,7 @@ sensitive subpopulation)</td>
 pre-existing resistant subpop)</td>
 </tr>
 <tr class="even">
-<td><code>ksnc_1 = ksnc_max * (CAB/ec50)^gam_nc / ((CAB/ec50)^gam_nc + ratio50_ec50^gam_nc)</code></td>
+<td><code>ksnc_1 = ksnc_max * (CAB/ec50)^hill_nc / ((CAB/ec50)^hill_nc + ratio50_ec50^hill_nc)</code></td>
 <td>n/a</td>
 <td>
 <code>.mod</code> <code>$PK</code> line 82 (drug-induced active
@@ -827,8 +827,8 @@ methotrexate on cancer cells), where <code>tumorVol</code> and
 <li><p><strong>Observation variable is <code>log_cfu</code>, not
 <code>Cc</code>.</strong> Following the conventions doc’s exemption for
 non-PK paper-named outputs (e.g., <code>tumorSize</code>,
-<code>freeIgE</code>, <code>Cbrain_cerebellum</code>), the colony count
-observation is named <code>log_cfu</code> (natural-log of CFU/mL).
+<code>IgE_unbound</code>, <code>Cbrain_cerebellum</code>), the colony
+count observation is named <code>log_cfu</code> (natural-log of CFU/mL).
 <code><a href="../reference/checkModelConventions.html">checkModelConventions()</a></code> flags this – it is the documented
 exemption that applies.</p></li>
 <li><p><strong>Covariates <code>STR</code>, <code>CAB</code>,

@@ -298,7 +298,7 @@ Supplement Table</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lffo</code> (<code>F1st order</code>, SC)</td>
+<code>lf_first_order</code> (<code>F1st order</code>, SC)</td>
 <td><code>log(0.33)</code></td>
 <td>fraction</td>
 <td>Table 1 (95% CI <code>0.28</code> to <code>0.42</code>; Results text
@@ -336,21 +336,21 @@ Supplement Table</td>
 </tr>
 <tr class="even">
 <td>
-<code>lkenz</code> (<code>Kenz</code>)</td>
+<code>lk_heme_pathway_turnover</code> (<code>Kenz</code>)</td>
 <td><code>log(0.47)</code></td>
 <td>1/h</td>
 <td>Table 2 (95% CI <code>0.37</code> to <code>0.59</code>); Eqs.
 1-4</td>
 </tr>
 <tr class="odd">
-<td><code>gamma_heme</code></td>
+<td><code>pow_feedback_heme</code></td>
 <td><code>8.08e-2</code></td>
 <td>unitless</td>
 <td>Table 2 (95% CI <code>2.42e-2</code> to <code>0.16</code>); Eq.
 5</td>
 </tr>
 <tr class="even">
-<td><code>gamma_pbgd</code></td>
+<td><code>pow_feedback_pbgd</code></td>
 <td><code>0.73</code></td>
 <td>unitless</td>
 <td>Table 2 (95% CI <code>0.64</code> to <code>0.85</code>); Eq. 6</td>
@@ -364,7 +364,7 @@ Supplement Table</td>
 </tr>
 <tr class="even">
 <td>
-<code>lku_ala</code> (<code>Ku,ALA</code>)</td>
+<code>lk_urine_ala</code> (<code>Ku,ALA</code>)</td>
 <td><code>log(12200)</code></td>
 <td>1/h</td>
 <td>Table 2 (95% CI <code>10845</code> to <code>13655</code>); Eq.
@@ -372,59 +372,59 @@ Supplement Table</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lku_pbg</code> (<code>Ku,PBG</code>)</td>
+<code>lk_urine_pbg</code> (<code>Ku,PBG</code>)</td>
 <td><code>log(1190)</code></td>
 <td>1/h</td>
 <td>Table 2 (95% CI <code>815</code> to <code>1554</code>); Eq. 8</td>
 </tr>
 <tr class="even">
 <td>
-<code>lku_tpor</code> (<code>Ku,tPOR</code>)</td>
+<code>lk_urine_tpor</code> (<code>Ku,tPOR</code>)</td>
 <td><code>log(0.23)</code></td>
 <td>1/h</td>
 <td>Table 2 (95% CI <code>0.20</code> to <code>0.26</code>); Eq. 8</td>
 </tr>
 <tr class="odd">
-<td><code>gamma_ala</code></td>
+<td><code>pow_ala</code></td>
 <td><code>1.11</code></td>
 <td>unitless</td>
 <td>Table 2 (95% CI <code>1.02</code> to <code>1.23</code>); Eq. 8</td>
 </tr>
 <tr class="even">
-<td><code>gamma_pbg</code></td>
+<td><code>pow_pbg</code></td>
 <td><code>2.08</code></td>
 <td>unitless</td>
 <td>Table 2 (95% CI <code>1.91</code> to <code>2.30</code>); Eq. 8</td>
 </tr>
 <tr class="odd">
-<td><code>gamma_tpor</code></td>
+<td><code>pow_tpor</code></td>
 <td><code>1.45</code></td>
 <td>unitless</td>
 <td>Table 2 (95% CI <code>1.25</code> to <code>1.70</code>); Eq. 8</td>
 </tr>
 <tr class="even">
-<td><code>theta_phe_ala</code></td>
+<td><code>slope_phe_ala</code></td>
 <td><code>2.99e-2</code></td>
 <td>L/mg</td>
 <td>Table 2 (95% CI <code>1.91e-2</code> to <code>4.03e-2</code>); Eq.
 9</td>
 </tr>
 <tr class="odd">
-<td><code>theta_phe_heme</code></td>
+<td><code>slope_phe_heme</code></td>
 <td><code>7.23e-2</code></td>
 <td>L/mg</td>
 <td>Table 2 (95% CI <code>1.00e-2</code> to <code>4.19e-1</code>); Eq.
 10</td>
 </tr>
 <tr class="even">
-<td><code>theta_pbgd_s</code></td>
+<td><code>slope_conversion_pbgd_serum</code></td>
 <td><code>1.38e-4</code></td>
 <td>uL*h/pmol</td>
 <td>Table 2 (95% CI <code>5.70e-5</code> to <code>2.38e-4</code>); Eq.
 11</td>
 </tr>
 <tr class="odd">
-<td><code>theta_pbgd_l</code></td>
+<td><code>slope_conversion_pbgd_liver</code></td>
 <td><code>1.03e-4</code></td>
 <td>uL*h/pmol</td>
 <td>Table 2 (95% CI <code>4.24e-5</code> to <code>1.63e-4</code>); Eq.
@@ -432,7 +432,7 @@ Supplement Table</td>
 </tr>
 <tr class="even">
 <td>
-<code>theta_por1_0</code> (fixed)</td>
+<code>offset_por1_baseline</code> (fixed)</td>
 <td><code>0.10</code></td>
 <td>unitless</td>
 <td>Table 2 (no CI; baseline <code>FPOR1 = 1/1.10 = 0.909</code>); Eq.
@@ -449,7 +449,7 @@ Supplement Table</td>
 <tr class="even">
 <td>
 <code>etalkel</code>, <code>etalvc</code>, <code>etalk21</code>,
-<code>etalka</code>, <code>etalffo</code>
+<code>etalka</code>, <code>etalf_first_order</code>
 </td>
 <td>10.1%, 40.2%, 61.3%, 50.1%, 60.3% CV</td>
 <td>variance <code>log(CV^2 + 1)</code>
@@ -459,8 +459,8 @@ non-significant</td>
 </tr>
 <tr class="odd">
 <td>
-<code>expSd</code>, <code>expSd_u_ala</code>,
-<code>expSd_u_pbg</code>, <code>expSd_u_tpor</code>
+<code>expSd</code>, <code>expSd_urine_ala</code>,
+<code>expSd_urine_pbg</code>, <code>expSd_urine_tpor</code>
 </td>
 <td>
 <code>0.329</code>, <code>0.748</code>, <code>0.751</code>,
@@ -537,7 +537,7 @@ non-significant</td>
 <tr class="even">
 <td><code>h_ala</code></td>
 <td><code>arb. units</code></td>
-<td><code>kenz * fdbk_heme * (1 + theta_phe_ala * Cc_phe) - kenz * fdbk_pbg * h_ala</code></td>
+<td><code>kenz * fdbk_heme * (1 + slope_phe_ala * Cc_phe) - kenz * fdbk_pbg * h_ala</code></td>
 <td><code>(1/h) * 1 * (1 + (L/mg)*(mg/L)) = arb. units/h</code></td>
 <td>Yes</td>
 </tr>
@@ -558,13 +558,14 @@ non-significant</td>
 <tr class="odd">
 <td><code>h_heme</code></td>
 <td><code>arb. units</code></td>
-<td><code>kenz * h_tpor * (1 - f_por1) - kenz * (1 + theta_phe_heme * Cc_phe) * h_heme</code></td>
+<td><code>kenz * h_tpor * (1 - f_por1) - kenz * (1 + slope_phe_heme * Cc_phe) * h_heme</code></td>
 <td><code>(1/h) * arb. units = arb. units/h</code></td>
 <td>Yes</td>
 </tr>
 <tr class="even">
 <td>
-<code>u_ala</code>, <code>u_pbg</code>, <code>u_tpor</code>
+<code>urine_ala</code>, <code>urine_pbg</code>,
+<code>urine_tpor</code>
 </td>
 <td><code>pmol/mg creatinine</code></td>
 <td>
@@ -586,9 +587,9 @@ urinary amount units)</td>
 <p>In the absence of phenobarbital (<code>Cc_phe = 0</code>) and
 exogenous PBGD (<code>Cc = effect = 0</code>),
 <code>e_pbgd_l = 1</code>,
-<code>f_por1 = 1 / (1 + theta_por1_0) = 1 / 1.10 = 0.90909</code>, and
-<code>km = vmax / kenz = 1.5 / 0.47 = 3.19149</code>. At the Figure S2
-initial conditions:</p>
+<code>f_por1 = 1 / (1 + offset_por1_baseline) = 1 / 1.10 = 0.90909</code>,
+and <code>km = vmax / kenz = 1.5 / 0.47 = 3.19149</code>. At the Figure
+S2 initial conditions:</p>
 <ul>
 <li>
 <code>h_ala(0) = 1</code>: inflow
@@ -632,7 +633,7 @@ inflow <code>0.47/h</code>, outflow
 <span>  checkModeledRateDur <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
 <span></span>
 <span><span class="va">kenz_val</span> <span class="op">&lt;-</span> <span class="fl">0.47</span></span>
 <span><span class="va">vmax_val</span> <span class="op">&lt;-</span> <span class="fl">1.5</span></span>
@@ -763,7 +764,7 @@ convergence back to the unique stable equilibrium.</p>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>perturbation <span class="op">=</span> <span class="st">"0.5x baseline"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
 <span></span>
 <span><span class="va">sim_high</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="va">mod_typ</span>,</span>
@@ -775,7 +776,7 @@ convergence back to the unique stable equilibrium.</p>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>perturbation <span class="op">=</span> <span class="st">"2.0x baseline"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
 <span></span>
 <span><span class="va">rec_end_low</span> <span class="op">&lt;-</span> <span class="va">sim_low</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">time</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">rec_end_high</span> <span class="op">&lt;-</span> <span class="va">sim_high</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">time</span><span class="op">)</span><span class="op">)</span></span>
@@ -988,7 +989,7 @@ ID = 74) within 0.1 log units across all time points.</p>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>log_Cc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="co"># Typical-value 24 h and 144 h log(activity) match Figure 3b ID=74 (6.7, 3.6) and ID=84 (6.0, 3.0)</span></span>
@@ -1058,7 +1059,7 @@ elimination half-lives.</p>
 <span>  checkModeledRateDur <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">sim_nca_raw</span><span class="op">$</span><span class="va">Cc</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_nca_raw</span><span class="op">$</span><span class="va">Cc</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
@@ -1288,7 +1289,7 @@ heights of Figure 5b and Supplementary Figure S4).</p>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>day <span class="op">=</span> <span class="va">time</span> <span class="op">/</span> <span class="fl">24</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
 <span></span>
 <span><span class="co"># Verify paper claims (Results): ~85% heme reduction, ~16.7% increase in Kenz via heme feedback</span></span>
 <span><span class="va">heme_reduction_pct</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">sim_5a</span><span class="op">$</span><span class="va">h_heme</span><span class="op">)</span> <span class="op">/</span> <span class="va">h_heme_bl</span><span class="op">)</span></span>
@@ -1360,7 +1361,7 @@ heights of Figure 5b and Supplementary Figure S4).</p>
 <span>    hepatic_pbgd <span class="op">=</span> <span class="va">s_sl</span> <span class="op">*</span> <span class="op">(</span><span class="va">Cc</span> <span class="op">+</span> <span class="va">effect</span><span class="op">)</span>,</span>
 <span>    log_hepatic_pbgd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">hepatic_pbgd</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">p5b</span> <span class="op">&lt;-</span> <span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_5b</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">day</span>, y <span class="op">=</span> <span class="va">log_hepatic_pbgd</span>, colour <span class="op">=</span> <span class="va">formulation</span>, linetype <span class="op">=</span> <span class="va">formulation</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1444,7 +1445,7 @@ with the Table 2 log-scale residual SD (<code>0.751</code>).</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">arm</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
-<span>    u_pbg_24h <span class="op">=</span> <span class="va">u_pbg</span> <span class="op">-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/lead-lag.html" class="external-link">lag</a></span><span class="op">(</span><span class="va">u_pbg</span><span class="op">)</span>,</span>
+<span>    u_pbg_24h <span class="op">=</span> <span class="va">urine_pbg</span> <span class="op">-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/lead-lag.html" class="external-link">lag</a></span><span class="op">(</span><span class="va">urine_pbg</span><span class="op">)</span>,</span>
 <span>    day_since_phe <span class="op">=</span> <span class="op">(</span><span class="va">time</span> <span class="op">-</span> <span class="fl">24</span><span class="op">)</span> <span class="op">/</span> <span class="fl">24</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">ungroup</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1537,9 +1538,9 @@ in 24-hour urinary PBG on day 4 relative to untreated control.</p>
 <span>  checkModeledRateDur <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="va">ctrl_pbg6</span> <span class="op">&lt;-</span> <span class="va">s_ctrl6</span><span class="op">$</span><span class="va">u_pbg</span><span class="op">[</span><span class="va">s_ctrl6</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="va">t0_h</span> <span class="op">+</span> <span class="fl">72</span><span class="op">]</span> <span class="op">-</span></span>
-<span>  <span class="va">s_ctrl6</span><span class="op">$</span><span class="va">u_pbg</span><span class="op">[</span><span class="va">s_ctrl6</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="va">t0_h</span> <span class="op">+</span> <span class="fl">48</span><span class="op">]</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="va">ctrl_pbg6</span> <span class="op">&lt;-</span> <span class="va">s_ctrl6</span><span class="op">$</span><span class="va">urine_pbg</span><span class="op">[</span><span class="va">s_ctrl6</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="va">t0_h</span> <span class="op">+</span> <span class="fl">72</span><span class="op">]</span> <span class="op">-</span></span>
+<span>  <span class="va">s_ctrl6</span><span class="op">$</span><span class="va">urine_pbg</span><span class="op">[</span><span class="va">s_ctrl6</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="va">t0_h</span> <span class="op">+</span> <span class="fl">48</span><span class="op">]</span></span>
 <span></span>
 <span><span class="va">dose_days</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">8</span>, <span class="op">-</span><span class="fl">7</span>, <span class="op">-</span><span class="fl">6</span>, <span class="op">-</span><span class="fl">5</span>, <span class="op">-</span><span class="fl">4</span>, <span class="op">-</span><span class="fl">3</span>, <span class="op">-</span><span class="fl">2</span>, <span class="op">-</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">regimens</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
@@ -1585,7 +1586,7 @@ in 24-hour urinary PBG on day 4 relative to untreated control.</p>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="va">ev</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="va">time</span>, <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/desc.html" class="external-link">desc</a></span><span class="op">(</span><span class="va">evid</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">ev</span>, checkModeledRateDur <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span>  <span class="va">trt_pbg</span> <span class="op">&lt;-</span> <span class="va">s</span><span class="op">$</span><span class="va">u_pbg</span><span class="op">[</span><span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="va">t0_h</span> <span class="op">+</span> <span class="fl">72</span><span class="op">]</span> <span class="op">-</span> <span class="va">s</span><span class="op">$</span><span class="va">u_pbg</span><span class="op">[</span><span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="va">t0_h</span> <span class="op">+</span> <span class="fl">48</span><span class="op">]</span></span>
+<span>  <span class="va">trt_pbg</span> <span class="op">&lt;-</span> <span class="va">s</span><span class="op">$</span><span class="va">urine_pbg</span><span class="op">[</span><span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="va">t0_h</span> <span class="op">+</span> <span class="fl">72</span><span class="op">]</span> <span class="op">-</span> <span class="va">s</span><span class="op">$</span><span class="va">urine_pbg</span><span class="op">[</span><span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="va">t0_h</span> <span class="op">+</span> <span class="fl">48</span><span class="op">]</span></span>
 <span>  <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">trt_pbg</span> <span class="op">/</span> <span class="va">ctrl_pbg6</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
@@ -1593,50 +1594,50 @@ in 24-hour urinary PBG on day 4 relative to untreated control.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rowwise.html" class="external-link">rowwise</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>pct_reduction <span class="op">=</span> <span class="fu">eval_one</span><span class="op">(</span><span class="va">dose_day</span>, <span class="va">dose_kg</span>, <span class="va">n_doses</span>, <span class="va">is_iv</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">ungroup</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalffo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalvc', 'etalk21', 'etalka', 'etalf_first_order'</span></span>
 <span></span>
 <span><span class="co"># Verify IV regimen benchmarks against Figure 6 (300 IV day -8 ~ 73%, day +2 ~ 99%; 60x3 IV day -8 ~ 61%, day +2 ~ 85%)</span></span>
 <span><span class="va">iv300_m8</span> <span class="op">&lt;-</span> <span class="va">fig6_df</span><span class="op">$</span><span class="va">pct_reduction</span><span class="op">[</span><span class="va">fig6_df</span><span class="op">$</span><span class="va">regimen</span> <span class="op">==</span> <span class="st">"300 nmol/kg IV"</span> <span class="op">&amp;</span> <span class="va">fig6_df</span><span class="op">$</span><span class="va">dose_day</span> <span class="op">==</span> <span class="op">-</span><span class="fl">8</span><span class="op">]</span></span>
@@ -1684,8 +1685,8 @@ body-weight normalised, so phenobarbital challenge doses are entered
 directly in <code>mg/kg</code> into <code>central_phe</code>.</li>
 <li>
 <strong>Exponential IAV upper-tail guard on
-<code>ffo</code>:</strong> Vera-Yunca et al. (2022) modelled all
-inter-animal variability exponentially (<code>CV = 60.3%</code> on
+<code>f_first_order</code>:</strong> Vera-Yunca et al. (2022) modelled
+all inter-animal variability exponentially (<code>CV = 60.3%</code> on
 <code>F1st order = 0.33</code>). Without clamping, ~2.3% of random draws
 exceed 1, which would yield a negative zero-order fraction
 <code>1 - ffo</code>. The implementation clamps
@@ -1709,8 +1710,8 @@ packaged model faithfully encodes the Table 1 parallel absorption
 structure verified against Figure 3a and 3b.</li>
 <li>
 <strong>24-hour urinary excretion:</strong> The urinary states
-<code>u_ala</code>, <code>u_pbg</code>, and <code>u_tpor</code>
-integrate Equations (8) continuously from zero
+<code>urine_ala</code>, <code>urine_pbg</code>, and
+<code>urine_tpor</code> integrate Equations (8) continuously from zero
 (<code>U_i(0) = 0</code>), as written in Supplementary Figure S2. Daily
 24-hour excreted amounts are obtained by differencing each cumulative
 state over 24-hour windows (<code>u_i(t) - u_i(t - 24)</code>), which is

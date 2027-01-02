@@ -327,7 +327,7 @@ Berkeley Madonna code.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lkdiss</code> (Kdiss)</td>
+<code>lk_depot2_depot</code> (Kdiss)</td>
 <td>0.05 /h</td>
 <td>Table 3; Discussion</td>
 </tr>
@@ -394,7 +394,7 @@ Berkeley Madonna code.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lfb_lung</code> (PT)</td>
+<code>lf_lung_bound</code> (PT)</td>
 <td>0.30</td>
 <td>Table 3; Discussion “PT was defined as 0.3”</td>
 </tr>
@@ -727,7 +727,7 @@ comparison), within the 200-per-arm cap.</p>
 <span>    lk_isf_tissue <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">rtrunclnorm</span><span class="op">(</span><span class="va">n</span>, <span class="fl">3.56</span>, <span class="fl">0.30</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    lk_tissue_isf <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">rtrunclnorm</span><span class="op">(</span><span class="va">n</span>, <span class="fl">2.60</span>, <span class="fl">0.30</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    lcl_renal     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">rtrunclnorm</span><span class="op">(</span><span class="va">n</span>, <span class="fl">0.30</span>, <span class="fl">0.30</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    lfb_lung      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">rtrunclnorm</span><span class="op">(</span><span class="va">n</span>, <span class="fl">0.30</span>, <span class="fl">0.30</span><span class="op">)</span><span class="op">)</span></span>
+<span>    lf_lung_bound      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">rtrunclnorm</span><span class="op">(</span><span class="va">n</span>, <span class="fl">0.30</span>, <span class="fl">0.30</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
@@ -1403,9 +1403,9 @@ ug/mL (<em>P. multocida</em>, APP) and 1 ug/mL (<em>H. parasuis</em>,
 <span>    <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span>, <span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">ii</span>, <span class="va">time</span> <span class="op">&lt;=</span> <span class="fl">3</span> <span class="op">*</span> <span class="va">ii</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">group_by</span><span class="op">(</span><span class="va">id</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">group_modify</span><span class="op">(</span><span class="op">~</span> <span class="fu">tibble</span><span class="op">(</span></span>
-<span>      `Plasma, MIC 0.25` <span class="op">=</span> <span class="fu">mic_window</span><span class="op">(</span><span class="va">.x</span>, <span class="st">"Cfree"</span>, <span class="fl">0.25</span>, <span class="va">ii</span><span class="op">)</span>,</span>
+<span>      `Plasma, MIC 0.25` <span class="op">=</span> <span class="fu">mic_window</span><span class="op">(</span><span class="va">.x</span>, <span class="st">"Carterial_unbound"</span>, <span class="fl">0.25</span>, <span class="va">ii</span><span class="op">)</span>,</span>
 <span>      `PELF, MIC 0.25`   <span class="op">=</span> <span class="fu">mic_window</span><span class="op">(</span><span class="va">.x</span>, <span class="st">"Cisf_lung"</span>, <span class="fl">0.25</span>, <span class="va">ii</span><span class="op">)</span>,</span>
-<span>      `Plasma, MIC 1`    <span class="op">=</span> <span class="fu">mic_window</span><span class="op">(</span><span class="va">.x</span>, <span class="st">"Cfree"</span>, <span class="fl">1</span>, <span class="va">ii</span><span class="op">)</span>,</span>
+<span>      `Plasma, MIC 1`    <span class="op">=</span> <span class="fu">mic_window</span><span class="op">(</span><span class="va">.x</span>, <span class="st">"Carterial_unbound"</span>, <span class="fl">1</span>, <span class="va">ii</span><span class="op">)</span>,</span>
 <span>      `PELF, MIC 1`      <span class="op">=</span> <span class="fu">mic_window</span><span class="op">(</span><span class="va">.x</span>, <span class="st">"Cisf_lung"</span>, <span class="fl">1</span>, <span class="va">ii</span><span class="op">)</span></span>
 <span>    <span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">ungroup</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1950,7 +1950,7 @@ S1 Text use a symbol <code>PBtissue</code> that is never assigned
 anywhere in the listing. It is <code>PT</code>, the lung-tissue bound
 fraction of Table 3 (0.3): it appears exactly where a lung-tissue
 binding term belongs, and the Discussion states “PT was defined as 0.3
-for the final model”. Encoded as <code>lfb_lung</code>.</p>
+for the final model”. Encoded as <code>lf_lung_bound</code>.</p>
 <p><strong>E4 – Table 3 point estimate vs Table 4 lognormal
 mean.</strong> Table 4 parameterises each lognormal so its
 <em>arithmetic mean</em> equals the Table 3 value, which places the

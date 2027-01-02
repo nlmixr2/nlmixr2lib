@@ -224,14 +224,14 @@ table below collects them in one place for review.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>lce50</code> -&gt; typical Ce50 (ng/mL)</td>
+<code>lec50</code> -&gt; typical Ce50 (ng/mL)</td>
 <td>log(1.28)</td>
 <td>Results / Figure 1: Ce50 = 1.28 ng/mL (50% probability of MOAA/S =
 3)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lgamma</code> -&gt; Hill steepness gamma</td>
+<code>lhill</code> -&gt; Hill steepness gamma</td>
 <td>log(4.372349)</td>
 <td>Back-solved from Ce50 = 1.28 and Ce95 = 2.51: gamma = ln(19) /
 ln(2.51 / 1.28)</td>
@@ -261,7 +261,7 @@ regression’</td>
 </tr>
 </tbody>
 </table>
-<p>The steepness <code>gamma</code> is the only parameter not printed as
+<p>The steepness <code>hill</code> is the only parameter not printed as
 a number in the paper. It is fixed <em>exactly</em> by the two reported
 quantiles: at <code>Ce = Ce95</code>,
 <code>0.95 = Ce95^gamma / (Ce50^gamma + Ce95^gamma)</code> rearranges to
@@ -292,7 +292,7 @@ analgesia / sedation).</li>
 construction.</li>
 <li>
 <code>Ce = Ce95 = 2.51</code> -&gt; <code>P = 0.95</code> by
-construction of <code>gamma</code>.</li>
+construction of <code>hill</code>.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -325,10 +325,10 @@ of Park 2018 Figure 1 (0 to 3 ng/mL).</p>
 <span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, events <span class="op">=</span> <span class="va">events</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">sim</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">CEFFECT</span>, <span class="va">ce50</span>, <span class="va">gamma</span>, <span class="va">prob_sedation</span><span class="op">)</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">CEFFECT</span>, <span class="va">ec50</span>, <span class="va">hill</span>, <span class="va">prob_sedation</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">sim_df</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   CEFFECT ce50    gamma prob_sedation</span></span>
+<span><span class="co">#&gt;   CEFFECT ec50     hill prob_sedation</span></span>
 <span><span class="co">#&gt; 1    0.00 1.28 4.372349  0.000000e+00</span></span>
 <span><span class="co">#&gt; 2    0.02 1.28 4.372349  1.266925e-08</span></span>
 <span><span class="co">#&gt; 3    0.04 1.28 4.372349  2.623970e-07</span></span>
@@ -532,12 +532,12 @@ layer of <code>modellib('Vellinga_2025_remimazolam')</code>), or from
 observed plasma concentrations equilibrated with an effect-site rate
 constant.</li>
 <li>
-<strong><code>gamma</code> back-solved from the two reported
+<strong><code>hill</code> back-solved from the two reported
 quantiles.</strong> Park 2018 prints <code>Ce50 = 1.28</code> ng/mL and
 <code>Ce95 = 2.51</code> ng/mL but does not print the Hill steepness
-<code>gamma</code> numerically. For the sigmoid
+<code>hill</code> numerically. For the sigmoid
 <code>P = Ce^gamma / (Ce50^gamma + Ce^gamma)</code>, the Ce95 quantile
-fixes <code>gamma</code> exactly: <code>(Ce95 / Ce50)^gamma = 19</code>,
+fixes <code>hill</code> exactly: <code>(Ce95 / Ce50)^gamma = 19</code>,
 so <code>gamma = ln(19) / ln(2.51 / 1.28) = 4.372349</code>. This is an
 exact algebraic identity between the two reported numbers, not a
 digitisation or an independent fit; the Ce95-identity check above

@@ -504,7 +504,7 @@ bacterial population dynamics evolve simultaneously.</p>
 <code>mi_*</code>)</td>
 <td><code>cells/mL</code></td>
 <td>
-<code>sM</code> (<code>cells/(mL*day)</code>),
+<code>ksyn_mr</code> (<code>cells/(mL*day)</code>),
 <code>a4, k2, k3, k4, k14, k17, mu_*</code> (<code>1/day</code>)</td>
 <td><code>cells/(mL*day)</code></td>
 </tr>
@@ -523,8 +523,8 @@ bacterial population dynamics evolve simultaneously.</p>
 <code>t2</code>)</td>
 <td><code>cells/mL</code></td>
 <td>
-<code>theta_ln, a2, k7, mu_*</code> (<code>1/day</code>),
-<code>k6</code> (<code>mL/(pg*day)</code>)</td>
+<code>k_tp_ln_tp, a2, k7, mu_*</code> (<code>1/day</code>),
+<code>k_tp_t1</code> (<code>mL/(pg*day)</code>)</td>
 <td><code>cells/(mL*day)</code></td>
 </tr>
 <tr class="even">
@@ -557,10 +557,10 @@ bacterial population dynamics evolve simultaneously.</p>
 (<code>inf_init = 0</code>), the host immune system must remain at the
 uninfected homeostatic equilibrium with zero bacteria and zero
 activated/infected macrophages
-(<code>mr_lung = sM / mu_r = 5e5 cells/mL</code>,
-<code>idc = sIDC / mu_idc = 5e4 cells/cm^3</code>, and <code>t_ln</code>
-relaxing to
-<code>sT / (lambda1 + mu_tln) = 9803.9 cells/cm^3</code>).</p>
+(<code>mr_lung = sM / kdeath_mr = 5e5 cells/mL</code>,
+<code>idc = sIDC / kdeath_idc = 5e4 cells/cm^3</code>, and
+<code>t_ln</code> relaxing to
+<code>sT / (lambda1 + kdeath_tln) = 9803.9 cells/cm^3</code>).</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod_uninf</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/warning.html" class="external-link">suppressWarnings</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod_ui</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>inf_init <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>

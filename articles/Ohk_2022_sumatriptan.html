@@ -221,13 +221,14 @@ concentrations for the population analysis.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lka1</code> (first-order absorption rate)</td>
+<code>lka</code> (first-order absorption rate)</td>
 <td>log(0.568)</td>
 <td>Table 4 ka1 = 0.568 1/h (RSE 12%)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lka2</code> (final transit compartment -&gt; central)</td>
+<code>lka_depot2</code> (final transit compartment -&gt;
+central)</td>
 <td>log(0.295)</td>
 <td>Table 4 ka2 = 0.295 1/h (RSE 5%)</td>
 </tr>
@@ -251,7 +252,7 @@ concentrations for the population analysis.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lfr</code> (fraction through the transit arm)</td>
+<code>lf_transit</code> (fraction through the transit arm)</td>
 <td>log(0.558)</td>
 <td>Table 4 f = 0.558 (RSE 7%)</td>
 </tr>
@@ -266,7 +267,7 @@ concentrations for the population analysis.</p>
 <td>Table 4 BSV V3/F = 99.9 CV%; log(1 + 0.999^2)</td>
 </tr>
 <tr class="even">
-<td><code>etalka2</code></td>
+<td><code>etalka_depot2</code></td>
 <td>0.05172</td>
 <td>Table 4 BSV ka2 = 23.04 CV%; log(1 + 0.2304^2)</td>
 </tr>
@@ -363,13 +364,13 @@ the typical-value AUC from 0 to infinity must equal Dose / (CL/F) in
 each sex: 50 mg / 444 L/h = 112.6 ng.h/mL for males and 50 mg / 281 L/h
 = 177.9 ng.h/mL for females. Integrating the typical profile to 72 h
 checks both the <code>transit()</code> input scaling (the arm with
-fraction <code>fr</code>) and the sex covariate in one step.</p>
+fraction <code>f_transit</code>) and the sex covariate in one step.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">typ_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">12</span>, by <span class="op">=</span> <span class="fl">0.02</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">12.5</span>, <span class="fl">72</span>, by <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">typ_events</span> <span class="op">&lt;-</span> <span class="fu">make_events</span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0L</span>, <span class="fl">1L</span><span class="op">)</span>, <span class="va">typ_grid</span><span class="op">)</span></span>
 <span><span class="va">typ</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span>, events <span class="op">=</span> <span class="va">typ_events</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka2', 'etalmtt'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka_depot2', 'etalmtt'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">typ</span><span class="op">$</span><span class="va">sex</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">typ</span><span class="op">$</span><span class="va">id</span> <span class="op">==</span> <span class="fl">2</span>, <span class="st">"Female"</span>, <span class="st">"Male"</span><span class="op">)</span></span>
 <span></span>

@@ -217,31 +217,31 @@ table below collects them in one place.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lk1</code> (k1 1.8)</td>
+<code>llocation_gpois_low</code> (k1 1.8)</td>
 <td>log(1.8)</td>
 <td>Table 2 2GP column, RSE 2.1%</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lk2</code> (k2 75)</td>
+<code>llocation_gpois_high</code> (k2 75)</td>
 <td>log(75)</td>
 <td>Table 2 2GP column, RSE 0.9%</td>
 </tr>
 <tr class="even">
 <td>
-<code>d1</code> (d1 0.693)</td>
+<code>dispersion_gpois_low</code> (d1 0.693)</td>
 <td>0.693</td>
 <td>Table 2 2GP column, RSE 2.8%</td>
 </tr>
 <tr class="odd">
 <td>
-<code>d2</code> (d2 -0.479)</td>
+<code>dispersion_gpois_high</code> (d2 -0.479)</td>
 <td>-0.479</td>
 <td>Table 2 2GP column, RSE 3.9%</td>
 </tr>
 <tr class="even">
 <td>
-<code>lc</code> (c 0.701)</td>
+<code>lhill</code> (c 0.701)</td>
 <td>log(0.701)</td>
 <td>Table 2 2GP column, RSE 1.2%; no IIV per Methods</td>
 </tr>
@@ -265,25 +265,25 @@ table below collects them in one place.</p>
 </tr>
 <tr class="even">
 <td>
-<code>etalk1</code> 42.9% CV</td>
+<code>etallocation_gpois_low</code> 42.9% CV</td>
 <td>0.169</td>
 <td>Table 2 2GP omega^2 on k1</td>
 </tr>
 <tr class="odd">
 <td>
-<code>etalk2</code> 18.4% CV</td>
+<code>etallocation_gpois_high</code> 18.4% CV</td>
 <td>0.0335</td>
 <td>Table 2 2GP omega^2 on k2</td>
 </tr>
 <tr class="even">
 <td>
-<code>etad1</code> 11.4% CV</td>
+<code>etadispersion_gpois_low</code> 11.4% CV</td>
 <td>0.0129</td>
 <td>Table 2 2GP omega^2 on d1</td>
 </tr>
 <tr class="odd">
 <td>
-<code>etad2</code> 56.3% CV</td>
+<code>etadispersion_gpois_high</code> 56.3% CV</td>
 <td>0.270</td>
 <td>Table 2 2GP omega^2 on d2</td>
 </tr>
@@ -397,7 +397,7 @@ vs quinine concentration) at the typical value.</p>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
 <span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, events <span class="op">=</span> <span class="va">events</span>,</span>
 <span>                       keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"STIM_QUININE_MM"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalemax', 'etalric50', 'etae0', 'etalk1', 'etalk2', 'etad1', 'etad2', 'etae'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalemax', 'etalric50', 'etae0', 'etallocation_gpois_low', 'etallocation_gpois_high', 'etadispersion_gpois_low', 'etadispersion_gpois_high', 'etae'</span></span>
 <span></span>
 <span><span class="va">sim_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">sim</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">STIM_QUININE_MM</span>, <span class="va">drugEmax</span>, <span class="va">E</span>, <span class="va">p_low</span>, <span class="va">p_high</span>,</span>
@@ -587,7 +587,7 @@ for reference.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bootstrap</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  parameter <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Emax"</span>, <span class="st">"RIC50 (mM)"</span>, <span class="st">"E0"</span>, <span class="st">"k1"</span>, <span class="st">"k2"</span>,</span>
-<span>                <span class="st">"d1"</span>, <span class="st">"d2"</span>, <span class="st">"c"</span><span class="op">)</span>,</span>
+<span>                <span class="st">"dispersion_gpois_low"</span>, <span class="st">"dispersion_gpois_high"</span>, <span class="st">"c"</span><span class="op">)</span>,</span>
 <span>  point     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">21.7</span>, <span class="fl">0.0423</span>, <span class="op">-</span><span class="fl">1.57</span>, <span class="fl">1.8</span>, <span class="fl">75</span>,</span>
 <span>                <span class="fl">0.693</span>, <span class="op">-</span><span class="fl">0.479</span>, <span class="fl">0.701</span><span class="op">)</span>,</span>
 <span>  ci_lo     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">16.9</span>, <span class="fl">0.0358</span>, <span class="op">-</span><span class="fl">1.60</span>, <span class="fl">1.4</span>, <span class="fl">65.6</span>,</span>
@@ -639,13 +639,13 @@ bootstrap CIs (1,000 bootstrap datasets).</caption>
 <td align="right">85.4000</td>
 </tr>
 <tr class="even">
-<td align="left">d1</td>
+<td align="left">dispersion_gpois_low</td>
 <td align="right">0.6930</td>
 <td align="right">0.6550</td>
 <td align="right">0.7420</td>
 </tr>
 <tr class="odd">
-<td align="left">d2</td>
+<td align="left">dispersion_gpois_high</td>
 <td align="right">-0.4790</td>
 <td align="right">-0.6970</td>
 <td align="right">-0.3030</td>
@@ -678,10 +678,10 @@ Markov-inflated Poisson -&gt; plain Poisson on lambda) and by
 probability <code>p_low</code> is exposed as a model variable so a
 downstream user can post-process Poisson samples through the bimodal
 mixture externally; the per-distribution dispersion parameters
-<code>d1</code> and <code>d2</code> are likewise exposed so a downstream
-user can convert each <code>~ pois(mu)</code> draw into a
-generalized-Poisson draw if they need the full source-paper residual
-variance.</li>
+<code>dispersion_gpois_low</code> and <code>dispersion_gpois_high</code>
+are likewise exposed so a downstream user can convert each
+<code>~ pois(mu)</code> draw into a generalized-Poisson draw if they
+need the full source-paper residual variance.</li>
 <li>
 <strong>Right-truncation correction on
 <code>mu_high</code>.</strong> The Sheng 2016 GP2 is right-truncated at
@@ -700,13 +700,14 @@ water-group raw mean of 43.8 within ~2%.</li>
 Sheng 2016 Methods states that IIV on every structural parameter except
 <code>c</code> is “log-normal” without specifying the link function for
 the parameters whose typical value is negative (<code>E0</code>,
-<code>d2</code>) or bounded in
+<code>dispersion_gpois_high</code>) or bounded in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-1, 1]</annotation></semantics></math>
-(<code>d1</code>, <code>d2</code>). The source NONMEM control stream,
-which would settle the encoding unambiguously, was not available when
-this model was built. The packaged model uses the strict-NONMEM idiom
-<code>P_i = TVP * exp(eta_P)</code> for every IIV including the negative
-typical values (<code>e0_i = e0 * exp(etae0)</code>,
+(<code>dispersion_gpois_low</code>, <code>dispersion_gpois_high</code>).
+The source NONMEM control stream, which would settle the encoding
+unambiguously, was not available when this model was built. The packaged
+model uses the strict-NONMEM idiom <code>P_i = TVP * exp(eta_P)</code>
+for every IIV including the negative typical values
+(<code>e0_i = e0 * exp(etae0)</code>,
 <code>d2_i = d2 * exp(etad2)</code>) – this preserves the sign through
 the multiplicative scaling and matches the
 multiplicative-on-negative-typical-value precedent established in
@@ -715,14 +716,16 @@ multiplicative-on-negative-typical-value precedent established in
 composite drug effect <code>E</code>, which can change sign across the
 concentration range, the extra IIV term is added additively
 (<code>E &lt;- ... + etaE</code>) per the source’s “added to E” wording.
-With the reported <code>omega^2 = 0.270</code> for <code>d2</code> the
-multiplicative encoding can push a small fraction (approximately 2.5%)
-of simulated <code>d2</code> samples below <code>-1</code> (the lower
-bound of the GP-validity range); a downstream user simulating with IIV
-should consider clipping <code>d2</code> to <code>[-1, 1]</code>
-post-hoc. The same does not apply to <code>d1</code>
-(<code>omega^2 = 0.0129</code> keeps individual <code>d1</code> values
-comfortably below 1).</li>
+With the reported <code>omega^2 = 0.270</code> for
+<code>dispersion_gpois_high</code> the multiplicative encoding can push
+a small fraction (approximately 2.5%) of simulated
+<code>dispersion_gpois_high</code> samples below <code>-1</code> (the
+lower bound of the GP-validity range); a downstream user simulating with
+IIV should consider clipping <code>dispersion_gpois_high</code> to
+<code>[-1, 1]</code> post-hoc. The same does not apply to
+<code>dispersion_gpois_low</code> (<code>omega^2 = 0.0129</code> keeps
+individual <code>dispersion_gpois_low</code> values comfortably below
+1).</li>
 <li>
 <strong>No PK component.</strong> Sheng 2016 is a static
 dose-response PD model: each record is a single 8-second sipper-tube

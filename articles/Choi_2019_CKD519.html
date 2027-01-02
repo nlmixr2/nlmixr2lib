@@ -282,14 +282,14 @@ are not reported for these fits):</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lra</code> (1/alpha; alpha in h)</td>
+<code>lrate_weibull</code> (1/alpha; alpha in h)</td>
 <td>1/4.20</td>
 <td>1/3.86</td>
 <td>1/5.44</td>
 </tr>
 <tr class="even">
 <td>
-<code>lgam1</code> (beta)</td>
+<code>lshape_weibull</code> (beta)</td>
 <td>2.62</td>
 <td>2.59</td>
 <td>3.54</td>
@@ -366,13 +366,13 @@ are not reported for these fits):</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lra</code> (1/alpha)</td>
+<code>lrate_weibull</code> (1/alpha)</td>
 <td>1/4.50</td>
 <td>1/4.51</td>
 </tr>
 <tr class="even">
 <td>
-<code>lgam1</code> (beta)</td>
+<code>lshape_weibull</code> (beta)</td>
 <td>3.01</td>
 <td>3.11</td>
 </tr>
@@ -414,7 +414,7 @@ are not reported for these fits):</p>
 </tr>
 <tr class="even">
 <td>
-<code>lra</code>, <code>lgam1</code>
+<code>lrate_weibull</code>, <code>lshape_weibull</code>
 </td>
 <td>1/4.51, 3.11</td>
 <td>1/4.51, 3.11</td>
@@ -1132,9 +1132,9 @@ Figures 4 and 5 were simulated with it (see below).</p>
 <span>  <span class="fu">solve_typical</span><span class="op">(</span><span class="st">"Choi_2019_CKD519_interspecies_brw"</span>, <span class="va">oral_ev</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>fit <span class="op">=</span> <span class="st">"Interspecies, BrW-corrected"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalq', 'etalra', 'etalgam1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalq', 'etalrate_weibull', 'etalshape_weibull'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalq', 'etalra', 'etalgam1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalq', 'etalrate_weibull', 'etalshape_weibull'</span></span>
 <span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="va">per_species</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"oral"</span>, <span class="va">treatment</span><span class="op">)</span><span class="op">)</span>, <span class="va">inter</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc</span>, colour <span class="op">=</span> <span class="va">fit</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1203,9 +1203,9 @@ oral group, brain-weight corrected model):</p>
 <span>    inh_22nM <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">Cc</span> <span class="op">/</span> <span class="op">(</span><span class="fl">13.22</span> <span class="op">+</span> <span class="va">Cc</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalq', 'etalra', 'etalgam1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalq', 'etalrate_weibull', 'etalshape_weibull'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalq', 'etalra', 'etalgam1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalq', 'etalrate_weibull', 'etalshape_weibull'</span></span>
 <span></span>
 <span><span class="va">human_typ</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>

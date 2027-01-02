@@ -215,7 +215,7 @@ concentration enters as the time-varying covariate
 system and no dosing.</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">rr</mtext><mo>=</mo><msub><mi>e</mi><mn>0</mn></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>r</mi><mtext mathvariant="normal">max</mtext></msub><mo>−</mo><msub><mi>e</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mfrac><msup><mi>C</mi><mrow><mspace width="0.167em"></mspace><mtext mathvariant="normal">hill</mtext></mrow></msup><mrow><msup><mtext mathvariant="normal">ec50</mtext><mrow><mspace width="0.167em"></mspace><mtext mathvariant="normal">hill</mtext></mrow></msup><mo>+</mo><msup><mi>C</mi><mrow><mspace width="0.167em"></mspace><mtext mathvariant="normal">hill</mtext></mrow></msup></mrow></mfrac></mrow><annotation encoding="application/x-tex">\text{rr} = e_0 + (r_\text{max} - e_0)\,
   \frac{C^{\,\text{hill}}}{\text{ec50}^{\,\text{hill}} + C^{\,\text{hill}}}</annotation></semantics></math></p>
-<p>Because amitriptyline <em>speeds</em> the heart, <code>rmax</code>
+<p>Because amitriptyline <em>speeds</em> the heart, <code>rmax_rr</code>
 (500.8 ms, about 120 beats/min) lies <strong>below</strong>
 <code>e0</code> (995.3 ms, about 60 beats/min) and the curve falls
 monotonically. The maximal attainable effect is <code>e0 - rmax</code> =
@@ -433,7 +433,7 @@ monotonically. The maximal attainable effect is <code>e0 - rmax</code> =
 <span><span class="co">#&gt;     # drug-free heart rate of 60000/995.3 = 60.3 beats/min. Anchors the</span></span>
 <span><span class="co">#&gt;     # curve at C = 0.</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     lrmax &lt;- log(500.8)</span></span>
+<span><span class="co">#&gt;     lrmax_rr &lt;- log(500.8)</span></span>
 <span><span class="co">#&gt;     label("Asymptotic R-R interval length at maximal amitriptyline effect (ms)")</span></span>
 <span><span class="co">#&gt;     # Tylutki 2018 Results 'Emax model': RRmax = 500.8 ms. This is the</span></span>
 <span><span class="co">#&gt;     # PLATEAU of the curve, not an amplitude, and it lies BELOW the</span></span>
@@ -489,7 +489,7 @@ monotonically. The maximal attainable effect is <code>e0 - rmax</code> =
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   model({</span></span>
 <span><span class="co">#&gt;     e0 &lt;- exp(le0)</span></span>
-<span><span class="co">#&gt;     rmax &lt;- exp(lrmax)</span></span>
+<span><span class="co">#&gt;     rmax_rr &lt;- exp(lrmax_rr)</span></span>
 <span><span class="co">#&gt;     ec50 &lt;- exp(lec50)</span></span>
 <span><span class="co">#&gt;     hill &lt;- exp(lhill)</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -507,13 +507,13 @@ monotonically. The maximal attainable effect is <code>e0 - rmax</code> =
 <span><span class="co">#&gt;     # driven by an external concentration column, so rxSolve() must NOT</span></span>
 <span><span class="co">#&gt;     # be given omega = NA (there are no etas to suppress).</span></span>
 <span><span class="co">#&gt;     # ==================================================================</span></span>
-<span><span class="co">#&gt;     rr &lt;- e0 + (rmax - e0) * CP_AMITRIPTYLINE_UM^hill /</span></span>
+<span><span class="co">#&gt;     rr &lt;- e0 + (rmax_rr - e0) * CP_AMITRIPTYLINE_UM^hill /</span></span>
 <span><span class="co">#&gt;       (ec50^hill + CP_AMITRIPTYLINE_UM^hill)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     rr ~ add(addSd)</span></span>
 <span><span class="co">#&gt;   })</span></span>
 <span><span class="co">#&gt; }</span></span>
-<span><span class="co">#&gt; &lt;environment: 0x562b9c2ab730&gt;</span></span></code></pre></div>
+<span><span class="co">#&gt; &lt;environment: 0x558f1a51f110&gt;</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="population">Population<a class="anchor" aria-label="anchor" href="#population"></a>

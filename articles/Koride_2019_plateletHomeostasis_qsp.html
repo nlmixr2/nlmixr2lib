@@ -273,21 +273,25 @@ table below collects the key origins.</p>
 <td>Main text Eq. 2</td>
 </tr>
 <tr class="odd">
-<td>Systems parameters (<code>basalT</code>, <code>kPJ1</code>,
-<code>kPJ2</code>, <code>kMB</code>, <code>gMK</code>, <code>kd</code>,
-<code>PMK</code>, <code>dPaging</code>, …)</td>
+<td>Systems parameters (<code>basalT</code>,
+<code>kprod_tpo_il6_jak1</code>, <code>kprod_tpo_platelet_jak2</code>,
+<code>ktr_megakaryoblast</code>, <code>kgrow_megakaryocyte</code>,
+<code>k_differentiation_megakaryocyte</code>,
+<code>yield_platelet_megakaryocyte</code>, <code>dPaging</code>, …)</td>
 <td>Table S1 values</td>
 <td>Supplementary Table S1</td>
 </tr>
 <tr class="even">
-<td>Fixed Hill coefficients <code>beta</code>, <code>gamma</code>,
-<code>delta</code>, <code>eps</code> = 2</td>
+<td>Fixed Hill coefficients
+<code>hill_thrombopoietin_consumption</code>,
+<code>hill_platelet_uptake_ashwell_morell</code>,
+<code>hill_megakaryocyte_proliferation</code>, <code>eps</code> = 2</td>
 <td>2</td>
 <td>Table S1 (“Fixed”); Supplement</td>
 </tr>
 <tr class="odd">
 <td>
-<code>alpha</code> (MB-via-TPO Hill)</td>
+<code>hill_tpo_jak2_megakaryoblast</code> (MB-via-TPO Hill)</td>
 <td>1</td>
 <td>Table S1 (“Fit”); = 6 gives the oscillatory regime</td>
 </tr>
@@ -353,7 +357,7 @@ production (<code>gJ2 = 0</code>) and on megakaryocyte differentiation
 drop (the paper notes the magnitude matches mouse data only
 qualitatively).</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">mpl</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">ev0</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>gJ2 <span class="op">=</span> <span class="fl">0</span>, emax_megakaryocyte_differentiation <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">mpl</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">ev0</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kprod_megakaryoblast_tpo_jak2 <span class="op">=</span> <span class="fl">0</span>, emax_megakaryocyte_differentiation <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">plt_mpl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">mpl</span><span class="op">$</span><span class="va">PLT</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">tpo_mpl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">mpl</span><span class="op">$</span><span class="va">TPOblood</span>, <span class="fl">1</span><span class="op">)</span></span>
@@ -696,22 +700,23 @@ driver column carries whichever JAK inhibitor is being simulated.</li>
 <li>
 <strong>Non-oscillatory steady state is shipped.</strong> The model
 can also show low-amplitude platelet oscillations (Figure 4) when the
-Hill coefficient <code>alpha</code> of the TPO effect on megakaryoblast
-production is raised and the companion periodicity parameters are
-shifted. The full oscillatory parameter set is published only as
-Supplementary Table S3 (a plotted figure, not a numeric table), so it is
-not transcribed here; the shipped model uses the non-oscillatory steady
-state (<code>alpha = 1</code>) that the authors used for all drug
-analysis, and exposes <code>alpha</code> so users can explore the
+Hill coefficient <code>hill_tpo_jak2_megakaryoblast</code> of the TPO
+effect on megakaryoblast production is raised and the companion
+periodicity parameters are shifted. The full oscillatory parameter set
+is published only as Supplementary Table S3 (a plotted figure, not a
+numeric table), so it is not transcribed here; the shipped model uses
+the non-oscillatory steady state (<code>alpha = 1</code>) that the
+authors used for all drug analysis, and exposes
+<code>hill_tpo_jak2_megakaryoblast</code> so users can explore the
 oscillatory regime.</li>
 <li>
 <strong>Species silencing for Figure 2.</strong> The mpl/JAK2
 deletion was represented by zeroing the TPO drive on megakaryoblast
-production (<code>gJ2</code>) and megakaryocyte differentiation
-(<code>Emax</code>). This reproduces the ~50% platelet decrease and the
-directional TPO rise; the authors state the nine-fold TPO increase is
-mouse data that matches their human-parameterised model only
-qualitatively.</li>
+production (<code>kprod_megakaryoblast_tpo_jak2</code>) and
+megakaryocyte differentiation (<code>Emax</code>). This reproduces the
+~50% platelet decrease and the directional TPO rise; the authors state
+the nine-fold TPO increase is mouse data that matches their
+human-parameterised model only qualitatively.</li>
 <li>
 <strong>No IIV or residual error.</strong> The paper fit drug
 parameters to mean platelet data by nonweighted least squares and

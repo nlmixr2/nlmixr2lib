@@ -159,10 +159,10 @@ Supplementary Figure S2):</p>
 <ul>
 <li>
 <strong>Intestine.</strong> Oral glimepiride dissolves from the dose
-compartment into the gut lumen (<code>ka_dis_gli</code>) and is absorbed
-first order into gut plasma (<code>gliabs_k</code>). M1 and M2 pass from
-gut plasma back into the lumen (<code>mreabs_k</code>) and leave in
-feces (<code>mexc_k</code>).</li>
+compartment into the gut lumen (<code>kdissolution_glimepiride</code>)
+and is absorbed first order into gut plasma (<code>gliabs_k</code>). M1
+and M2 pass from gut plasma back into the lumen (<code>mreabs_k</code>)
+and leave in feces (<code>mexc_k</code>).</li>
 <li>
 <strong>Liver.</strong> Glimepiride equilibrates rapidly between
 liver plasma and tissue (<code>gliim_k</code>), is converted to M1 by
@@ -295,8 +295,8 @@ manuscript names as the definitive model source.</p>
 <td>
 <code>fvol_arterial</code>, <code>fvol_gut</code>,
 <code>fvol_hepatic_vein</code>, <code>fvol_kidney</code>,
-<code>fvol_liver</code>, <code>fvol_lung</code>, <code>fvpo</code>,
-<code>fvol_venous</code>
+<code>fvol_liver</code>, <code>fvol_lung</code>,
+<code>fvol_portal</code>, <code>fvol_venous</code>
 </td>
 <td>Archived SBML <code>FV*</code> (not printed in the paper)</td>
 </tr>
@@ -337,7 +337,7 @@ manuscript names as the definitive model source.</p>
 </tr>
 <tr class="even">
 <td>Dissolution</td>
-<td><code>ka_dis_gli</code></td>
+<td><code>kdissolution_glimepiride</code></td>
 <td>Section S3 names it; value 2 /h from the archived SBML</td>
 </tr>
 <tr class="odd">

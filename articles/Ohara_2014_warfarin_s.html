@@ -342,12 +342,12 @@ ref 26)</td>
 <td>O Table 2 row “INR Max (fixed)”; O Methods, PD-2 paragraph</td>
 </tr>
 <tr class="even">
-<td><code>llambda</code></td>
+<td><code>lpow_inr</code></td>
 <td><code>log(3.48)</code></td>
 <td>O Table 2 (95% CI 3.30, 3.66)</td>
 </tr>
 <tr class="odd">
-<td><code>cov_npt0_lambda</code></td>
+<td><code>cov_npt0_pow_inr</code></td>
 <td>0.00588</td>
 <td>O Table 2 (95% CI 0.00304, 0.00872)</td>
 </tr>
@@ -377,7 +377,7 @@ ref 26)</td>
 <td>O Table 2: omega Kout 45.6% -&gt; 0.456^2</td>
 </tr>
 <tr class="odd">
-<td><code>etallambda</code></td>
+<td><code>etalpow_inr</code></td>
 <td>0.05808</td>
 <td>O Table 2: omega lambda 24.1% -&gt; 0.241^2</td>
 </tr>
@@ -464,7 +464,7 @@ row regardless.</p>
 <span></span>
 <span><span class="co"># Deterministic (typical-value) solve: supply zero eta columns and omega = NA</span></span>
 <span><span class="co"># rather than zeroRe(), which mutates shared model state.</span></span>
-<span><span class="va">ZERO_ETAS</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>etalcl <span class="op">=</span> <span class="fl">0</span>, etalic50 <span class="op">=</span> <span class="fl">0</span>, etalkout <span class="op">=</span> <span class="fl">0</span>, etallambda <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="va">ZERO_ETAS</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>etalcl <span class="op">=</span> <span class="fl">0</span>, etalic50 <span class="op">=</span> <span class="fl">0</span>, etalkout <span class="op">=</span> <span class="fl">0</span>, etalpow_inr <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">solveTypical</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">events</span>, <span class="va">keep</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="kw">for</span> <span class="op">(</span><span class="va">nm</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">ZERO_ETAS</span><span class="op">)</span><span class="op">)</span> <span class="va">events</span><span class="op">[[</span><span class="va">nm</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">ZERO_ETAS</span><span class="op">[[</span><span class="va">nm</span><span class="op">]</span><span class="op">]</span></span>
@@ -577,7 +577,7 @@ heterozygote.</p>
 <span>    `CYP4F2*3 carrier` <span class="op">=</span> <span class="va">SNP_CYP4F2_RS2108622_T_COUNT</span>,</span>
 <span>    `CL(S) (L/h)` <span class="op">=</span> <span class="va">cl</span>,</span>
 <span>    `IC50 (mg/L)` <span class="op">=</span> <span class="va">ic50</span>,</span>
-<span>    `lambda` <span class="op">=</span> <span class="va">lambda</span></span>
+<span>    `lambda` <span class="op">=</span> <span class="va">pow_inr</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">5</span>, caption <span class="op">=</span> <span class="st">"Gate 2. Derived CL(S) and IC50 at the reference BSA of 1.74 m^2, matching Ohara 2014 Table 2 multipliers (0.543x for CYP2C9*3, 2.07x for VKORC1 -1639G, 1.30x for CYP4F2*3) to machine precision."</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -668,7 +668,7 @@ precision.</caption>
 </tr>
 </tbody>
 </table>
-<p>The <code>lambda</code> column is constant at 3.4637 because every
+<p>The <code>pow_inr</code> column is constant at 3.4637 because every
 row uses the same <code>NPT_BASE</code> of 118.2 mg/L; Shi 2024 Table 3
 footnote d gives
 <code>lambda = 3.48 * exp(0.00588 * (NPT0 - 119))</code>, so at the
@@ -959,13 +959,13 @@ sit above the reference.</p>
 <span><span class="va">fig4d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">npt0Levels</span>, <span class="kw">function</span><span class="op">(</span><span class="va">n0</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">lam</span> <span class="op">&lt;-</span> <span class="fl">3.48</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">0.00588</span> <span class="op">*</span> <span class="op">(</span><span class="va">n0</span> <span class="op">-</span> <span class="fl">119</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>    npt0 <span class="op">=</span> <span class="va">n0</span>, lambda <span class="op">=</span> <span class="va">lam</span>,</span>
+<span>    npt0 <span class="op">=</span> <span class="va">n0</span>, pow_inr <span class="op">=</span> <span class="va">lam</span>,</span>
 <span>    fracRemaining <span class="op">=</span> <span class="va">nptSeq</span> <span class="op">/</span> <span class="va">NPT0_REF</span>,</span>
 <span>    INR <span class="op">=</span> <span class="va">INR0_REF</span> <span class="op">+</span> <span class="fl">5</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">nptSeq</span> <span class="op">/</span> <span class="va">NPT0_REF</span><span class="op">)</span><span class="op">^</span><span class="va">lam</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>npt0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"NPT0 = %.1f mg/L (lambda %.2f)"</span>, <span class="va">npt0</span>, <span class="va">lambda</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>npt0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"NPT0 = %.1f mg/L (lambda %.2f)"</span>, <span class="va">npt0</span>, <span class="va">pow_inr</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">fig4d</span>, <span class="fu">aes</span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="va">fracRemaining</span>, <span class="va">INR</span>, colour <span class="op">=</span> <span class="va">npt0</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>

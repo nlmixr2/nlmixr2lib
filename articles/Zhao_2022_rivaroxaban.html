@@ -338,7 +338,7 @@ source. Table 2 columns are “Healthy volunteers model” (HV) and
 </tr>
 <tr class="even">
 <td>
-<code>lgamma_PT</code> (P1)</td>
+<code>lpow_drug_effect_PT</code> (P1)</td>
 <td>1.37</td>
 <td>FIX</td>
 <td>Table 2</td>
@@ -360,7 +360,7 @@ source. Table 2 columns are “Healthy volunteers model” (HV) and
 </tr>
 <tr class="odd">
 <td>
-<code>lgamma_antiFXa</code> (P2)</td>
+<code>lpow_drug_effect_antiFXa</code> (P2)</td>
 <td>1.10</td>
 <td>FIX</td>
 <td>Table 2</td>
@@ -439,8 +439,8 @@ the printed rounding.</p>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="va">p</span> <span class="op">&lt;-</span> <span class="va">ui</span><span class="op">$</span><span class="va">theta</span></span>
 <span><span class="va">conc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>peak_lo <span class="op">=</span> <span class="fl">178</span>, peak_hi <span class="op">=</span> <span class="fl">343</span>, trough_lo <span class="op">=</span> <span class="fl">12</span>, trough_hi <span class="op">=</span> <span class="fl">137</span><span class="op">)</span></span>
-<span><span class="va">pt_ref</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lrbase_PT"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lslope_PT"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">conc</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lgamma_PT"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">axa_ref</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lslope_antiFXa"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">conc</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lgamma_antiFXa"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">pt_ref</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lrbase_PT"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lslope_PT"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">conc</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lpow_drug_effect_PT"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">axa_ref</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lslope_antiFXa"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">conc</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lpow_drug_effect_antiFXa"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">expected</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  bound <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">conc</span><span class="op">)</span>,</span>
 <span>  `Cc (ng/mL)` <span class="op">=</span> <span class="va">conc</span>,</span>

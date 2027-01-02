@@ -168,8 +168,8 @@ they selected a <strong>dual-depot parallel first-order absorption
 model</strong>: fraction <code>F1</code> of the dose is absorbed from a
 first depot at rate <code>ka1</code> after a lag <code>Tlag1</code>, and
 the remaining <code>1 - F1</code> from a second depot at rate
-<code>ka2</code> after a lag <code>Tlag2</code>. Both depots feed a
-two-compartment disposition model with first-order elimination. The
+<code>ka_depot2</code> after a lag <code>Tlag2</code>. Both depots feed
+a two-compartment disposition model with first-order elimination. The
 final model improved the objective function by 187 points over the base
 model (OFV 30082.76 to 29895.08, Supplementary Information section
 2).</p>
@@ -238,7 +238,7 @@ review.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lka2</code> (ka2)</td>
+<code>lka_depot2</code> (ka2)</td>
 <td>4.34 1/h</td>
 <td>Table 3, “ka2 (h-1)”, RSE 15.6%</td>
 </tr>
@@ -290,7 +290,7 @@ review.</p>
 <td>Table 3, “Food_ka1”, RSE 8%</td>
 </tr>
 <tr class="odd">
-<td><code>cov_fed_highfat_ka2</code></td>
+<td><code>cov_fed_highfat_ka_depot2</code></td>
 <td>-1.08</td>
 <td>Table 3, “Food_ka2”, RSE 19.9%</td>
 </tr>
@@ -929,8 +929,8 @@ the transcription, and no parameter was adjusted to improve any
 comparison.</p>
 <p><strong>The 20 mg fed AUC stars are a deliberate feature of the
 published model.</strong> Stepwise covariate modelling retained food
-only on <code>ka1</code>, <code>ka2</code> and <code>Tlag1</code> –
-never on <code>CL/F</code> and never on bioavailability – so the model
+only on <code>ka1</code>, <code>ka_depot2</code> and <code>Tlag1</code>
+– never on <code>CL/F</code> and never on bioavailability – so the model
 predicts <em>identical</em> AUC fasted and fed by construction, whereas
 the observed 20 mg data showed a significant food effect on AUC (p =
 0.0021 in Table 2). That the mismatch is structural rather than a

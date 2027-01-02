@@ -151,9 +151,9 @@ continuous IV norepinephrine in hypotensive critically ill children. It
 combines:</p>
 <ul>
 <li>a one-compartment open PK sub-model with first-order elimination and
-an endogenous zero-order norepinephrine production rate <code>q0</code>
-(Methods PK/PD modelling),</li>
-<li>allometric weight scaling on CL and <code>q0</code> with the
+an endogenous zero-order norepinephrine production rate
+<code>ksyn</code> (Methods PK/PD modelling),</li>
+<li>allometric weight scaling on CL and <code>ksyn</code> with the
 exponent FIXED to 3/4 (Table 2; Results paragraph 1 of “Norepinephrine
 pharmacokinetics”),</li>
 <li>a circulating-volume formula Vc = 0.08 * BW (Methods, cited from
@@ -385,7 +385,7 @@ paper’s Figure 8 simulation.</p>
 <span>    <span class="va">cohort</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">scenario</span>, <span class="va">org_fail_high</span>, <span class="va">dose_ug_kg_min</span><span class="op">)</span>,</span>
 <span>    by <span class="op">=</span> <span class="st">"id"</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalq0', 'etalmap0', 'etaldmap'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalksyn', 'etalrbase_map', 'etalemax_map'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span></code></pre></div>
 </div>
 <div class="section level2">

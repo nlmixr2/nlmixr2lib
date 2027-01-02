@@ -220,12 +220,20 @@ is Hayashi N, Tsukamoto Y, Sallas WM, Lowe PJ. Br J Clin Pharmacol.
 <span><span class="co">#&gt;  ── rxode2-based free-form 3-cmt ODE model ────────────────────────────────────── </span></span>
 <span><span class="co">#&gt;  ── Initalization: ──  </span></span>
 <span><span class="co">#&gt; Fixed Effects ($theta): </span></span>
-<span><span class="co">#&gt;            lka            lcl            lvc        lcl_ige         lv_ige </span></span>
-<span><span class="co">#&gt;    -0.73396918    -1.73909112     1.77495235     0.53297843     1.77495235 </span></span>
-<span><span class="co">#&gt;    lcl_complex    lvc_complex          lksyn           lkd0          alpha </span></span>
-<span><span class="co">#&gt;    -1.96155185     1.28923265     1.33289358     0.06765865     0.15700000 </span></span>
-<span><span class="co">#&gt;          expSd expSd_totalIgE  expSd_freeIgE </span></span>
-<span><span class="co">#&gt;     0.17000000     0.21000000     0.22000000 </span></span>
+<span><span class="co">#&gt;                         lka                         lcl </span></span>
+<span><span class="co">#&gt;                 -0.73396918                 -1.73909112 </span></span>
+<span><span class="co">#&gt;                         lvc                     lcl_ige </span></span>
+<span><span class="co">#&gt;                  1.77495235                  0.53297843 </span></span>
+<span><span class="co">#&gt;                      lv_ige                 lcl_complex </span></span>
+<span><span class="co">#&gt;                  1.77495235                 -1.96155185 </span></span>
+<span><span class="co">#&gt;                 lvc_complex                       lksyn </span></span>
+<span><span class="co">#&gt;                  1.28923265                  1.33289358 </span></span>
+<span><span class="co">#&gt;               lkd_equimolar pow_kd_omalizumab_ige_ratio </span></span>
+<span><span class="co">#&gt;                  0.06765865                  0.15700000 </span></span>
+<span><span class="co">#&gt;                       expSd             expSd_IgE_total </span></span>
+<span><span class="co">#&gt;                  0.17000000                  0.21000000 </span></span>
+<span><span class="co">#&gt;           expSd_IgE_unbound </span></span>
+<span><span class="co">#&gt;                  0.22000000 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Omega ($omega): </span></span>
 <span><span class="co">#&gt;                 etalka    etalcl    etalvc etalcl_ige  etalksyn etalcl_complex</span></span>
@@ -274,12 +282,12 @@ is Hayashi N, Tsukamoto Y, Sallas WM, Lowe PJ. Br J Clin Pharmacol.
 <span><span class="co">#&gt;   Compartment Number Compartment Name</span></span>
 <span><span class="co">#&gt; 1                  1            depot</span></span>
 <span><span class="co">#&gt; 2                  2          central</span></span>
-<span><span class="co">#&gt; 3                  3     total_target</span></span>
+<span><span class="co">#&gt; 3                  3     target_total</span></span>
 <span><span class="co">#&gt;  ── Multiple Endpoint Model ($multipleEndpoint): ──  </span></span>
-<span><span class="co">#&gt;       variable                     cmt                     dvid*</span></span>
-<span><span class="co">#&gt; 1       Cc ~ …       cmt='Cc' or cmt=4       dvid='Cc' or dvid=1</span></span>
-<span><span class="co">#&gt; 2 totalIgE ~ … cmt='totalIgE' or cmt=5 dvid='totalIgE' or dvid=2</span></span>
-<span><span class="co">#&gt; 3  freeIgE ~ …  cmt='freeIgE' or cmt=6  dvid='freeIgE' or dvid=3</span></span>
+<span><span class="co">#&gt;          variable                        cmt                        dvid*</span></span>
+<span><span class="co">#&gt; 1          Cc ~ …          cmt='Cc' or cmt=4          dvid='Cc' or dvid=1</span></span>
+<span><span class="co">#&gt; 2   IgE_total ~ …   cmt='IgE_total' or cmt=5   dvid='IgE_total' or dvid=2</span></span>
+<span><span class="co">#&gt; 3 IgE_unbound ~ … cmt='IgE_unbound' or cmt=6 dvid='IgE_unbound' or dvid=3</span></span>
 <span><span class="co">#&gt;   * If dvids are outside this range, all dvids are re-numered sequentially, ie 1,7, 10 becomes 1,2,3 etc</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  ── μ-referencing ($muRefTable): ──  </span></span>
@@ -297,7 +305,7 @@ is Hayashi N, Tsukamoto Y, Sallas WM, Lowe PJ. Br J Clin Pharmacol.
 <span><span class="co">#&gt;     compartmentData &lt;- list(depot = list(analyte = "omalizumab", </span></span>
 <span><span class="co">#&gt;         units = "nmol", specimen = "administration site", verified = TRUE), </span></span>
 <span><span class="co">#&gt;         central = list(analyte = "omalizumab", units = "nmol", </span></span>
-<span><span class="co">#&gt;             specimen = "serum", verified = TRUE), total_target = list(analyte = "IgE", </span></span>
+<span><span class="co">#&gt;             specimen = "serum", verified = TRUE), target_total = list(analyte = "IgE", </span></span>
 <span><span class="co">#&gt;             units = "nmol", specimen = "serum", verified = TRUE))</span></span>
 <span><span class="co">#&gt;     covariatesDataExcluded &lt;- list(WT = list(description = "Body weight", </span></span>
 <span><span class="co">#&gt;         units = "kg", type = "continuous", notes = "Power covariate on omalizumab CL and on the omalizumab / IgE volume in the parent Hayashi 2007 model. Removed in Brekkan 2018 ('The model was simplified by removing covariate relationships (body weight and baseline IgE levels) and correlation between parameters', Methods 'Population model'). Retained in modellib('Hayashi_2007_omalizumab').", </span></span>
@@ -334,15 +342,15 @@ is Hayashi N, Tsukamoto Y, Sallas WM, Lowe PJ. Br J Clin Pharmacol.
 <span><span class="co">#&gt;         label("Central volume of the omalizumab-IgE complex; source: 3630 mL (L)")</span></span>
 <span><span class="co">#&gt;         lksyn &lt;- 1.33289358439278</span></span>
 <span><span class="co">#&gt;         label("Zero-order IgE synthesis rate; source: 0.158 nmol/h (nmol/day)")</span></span>
-<span><span class="co">#&gt;         lkd0 &lt;- 0.0676586484738149</span></span>
+<span><span class="co">#&gt;         lkd_equimolar &lt;- 0.0676586484738149</span></span>
 <span><span class="co">#&gt;         label("Equilibrium dissociation constant when total omalizumab equals total IgE; source: 0.00107 nmol/mL (nM)")</span></span>
-<span><span class="co">#&gt;         alpha &lt;- 0.157</span></span>
+<span><span class="co">#&gt;         pow_kd_omalizumab_ige_ratio &lt;- 0.157</span></span>
 <span><span class="co">#&gt;         label("Exponent scaling Kd by the ratio of total omalizumab to total IgE (unitless)")</span></span>
 <span><span class="co">#&gt;         expSd &lt;- c(0, 0.17)</span></span>
 <span><span class="co">#&gt;         label("Residual SD on the log scale, total omalizumab (unitless)")</span></span>
-<span><span class="co">#&gt;         expSd_totalIgE &lt;- c(0, 0.21)</span></span>
+<span><span class="co">#&gt;         expSd_IgE_total &lt;- c(0, 0.21)</span></span>
 <span><span class="co">#&gt;         label("Residual SD on the log scale, total IgE (unitless)")</span></span>
-<span><span class="co">#&gt;         expSd_freeIgE &lt;- c(0, 0.22)</span></span>
+<span><span class="co">#&gt;         expSd_IgE_unbound &lt;- c(0, 0.22)</span></span>
 <span><span class="co">#&gt;         label("Residual SD on the log scale, free IgE (unitless)")</span></span>
 <span><span class="co">#&gt;         etalka ~ 0.14842</span></span>
 <span><span class="co">#&gt;         label("Supplement Table 1A, 'omega Ka' CV 0.40")</span></span>
@@ -370,25 +378,25 @@ is Hayashi N, Tsukamoto Y, Sallas WM, Lowe PJ. Br J Clin Pharmacol.
 <span><span class="co">#&gt;         cl_complex &lt;- exp(lcl_complex + etalcl_complex)</span></span>
 <span><span class="co">#&gt;         vc_complex &lt;- exp(lvc_complex + etalvc_complex)</span></span>
 <span><span class="co">#&gt;         ksyn &lt;- exp(lksyn + etalksyn)</span></span>
-<span><span class="co">#&gt;         kd0 &lt;- exp(lkd0)</span></span>
-<span><span class="co">#&gt;         kd &lt;- kd0 * (central/total_target)^alpha</span></span>
-<span><span class="co">#&gt;         S &lt;- kd * vc * v_ige/vc_complex + central + total_target</span></span>
-<span><span class="co">#&gt;         COMP &lt;- 0.5 * (S - sqrt(S * S - 4 * central * total_target))</span></span>
+<span><span class="co">#&gt;         kd_equimolar &lt;- exp(lkd_equimolar)</span></span>
+<span><span class="co">#&gt;         kd &lt;- kd_equimolar * (central/target_total)^pow_kd_omalizumab_ige_ratio</span></span>
+<span><span class="co">#&gt;         S &lt;- kd * vc * v_ige/vc_complex + central + target_total</span></span>
+<span><span class="co">#&gt;         COMP &lt;- 0.5 * (S - sqrt(S * S - 4 * central * target_total))</span></span>
 <span><span class="co">#&gt;         C_COMP &lt;- COMP/vc_complex</span></span>
-<span><span class="co">#&gt;         C_OMA_F &lt;- (central - COMP)/vc</span></span>
-<span><span class="co">#&gt;         C_IGE_F &lt;- (total_target - COMP)/v_ige</span></span>
+<span><span class="co">#&gt;         C_OMA_unbound &lt;- (central - COMP)/vc</span></span>
+<span><span class="co">#&gt;         C_IGE_unbound &lt;- (target_total - COMP)/v_ige</span></span>
 <span><span class="co">#&gt;         d/dt(depot) &lt;- -ka * depot</span></span>
-<span><span class="co">#&gt;         d/dt(central) &lt;- ka * depot * (1000/MWX) - cl * C_OMA_F - </span></span>
+<span><span class="co">#&gt;         d/dt(central) &lt;- ka * depot * (1000/MWX) - cl * C_OMA_unbound - </span></span>
 <span><span class="co">#&gt;             cl_complex * C_COMP</span></span>
-<span><span class="co">#&gt;         d/dt(total_target) &lt;- ksyn - cl_ige * C_IGE_F - cl_complex * </span></span>
-<span><span class="co">#&gt;             C_COMP</span></span>
-<span><span class="co">#&gt;         total_target(0) &lt;- ksyn * v_ige/cl_ige</span></span>
-<span><span class="co">#&gt;         Cc &lt;- (C_OMA_F + C_COMP) * MWX/1000</span></span>
-<span><span class="co">#&gt;         totalIgE &lt;- (C_IGE_F + C_COMP) * MWE</span></span>
-<span><span class="co">#&gt;         freeIgE &lt;- C_IGE_F * MWE</span></span>
+<span><span class="co">#&gt;         d/dt(target_total) &lt;- ksyn - cl_ige * C_IGE_unbound - </span></span>
+<span><span class="co">#&gt;             cl_complex * C_COMP</span></span>
+<span><span class="co">#&gt;         target_total(0) &lt;- ksyn * v_ige/cl_ige</span></span>
+<span><span class="co">#&gt;         Cc &lt;- (C_OMA_unbound + C_COMP) * MWX/1000</span></span>
+<span><span class="co">#&gt;         IgE_total &lt;- (C_IGE_unbound + C_COMP) * MWE</span></span>
+<span><span class="co">#&gt;         IgE_unbound &lt;- C_IGE_unbound * MWE</span></span>
 <span><span class="co">#&gt;         Cc ~ lnorm(expSd)</span></span>
-<span><span class="co">#&gt;         totalIgE ~ lnorm(expSd_totalIgE)</span></span>
-<span><span class="co">#&gt;         freeIgE ~ lnorm(expSd_freeIgE)</span></span>
+<span><span class="co">#&gt;         IgE_total ~ lnorm(expSd_IgE_total)</span></span>
+<span><span class="co">#&gt;         IgE_unbound ~ lnorm(expSd_IgE_unbound)</span></span>
 <span><span class="co">#&gt;     })</span></span>
 <span><span class="co">#&gt; }</span></span></code></pre></div>
 </div>
@@ -546,16 +554,16 @@ them to the nlmixr2lib day / L convention
 </tr>
 <tr class="odd">
 <td>Dissociation constant at ratio 1</td>
-<td><code>lkd0</code></td>
+<td><code>lkd_equimolar</code></td>
 <td>0.00107 nmol/mL = 1.07 nM</td>
 <td>Appendix 1 Table 1A, <code>Kd0</code>
 </td>
 </tr>
 <tr class="even">
 <td>Kd ratio exponent</td>
-<td><code>alpha</code></td>
+<td><code>pow_kd_omalizumab_ige_ratio</code></td>
 <td>0.157</td>
-<td>Appendix 1 Table 1A, <code>alpha</code>
+<td>Appendix 1 Table 1A, <code>pow_kd_omalizumab_ige_ratio</code>
 </td>
 </tr>
 <tr class="odd">
@@ -585,8 +593,8 @@ them to the nlmixr2lib day / L convention
 <tr class="even">
 <td>Residual error, 3 analytes</td>
 <td>
-<code>expSd</code>, <code>expSd_totalIgE</code>,
-<code>expSd_freeIgE</code>
+<code>expSd</code>, <code>expSd_IgE_total</code>,
+<code>expSd_IgE_unbound</code>
 </td>
 <td>CV 0.17 / 0.21 / 0.22</td>
 <td>Appendix 1 Table 1A, footnote c</td>
@@ -624,7 +632,8 @@ them to the nlmixr2lib day / L convention
 <tr class="even">
 <td>Complex / free concentrations</td>
 <td>
-<code>C_COMP</code>, <code>C_OMA_F</code>, <code>C_IGE_F</code>
+<code>C_COMP</code>, <code>C_OMA_unbound</code>,
+<code>C_IGE_unbound</code>
 </td>
 <td>equations 6-8</td>
 <td>Appendix 1</td>
@@ -632,7 +641,7 @@ them to the nlmixr2lib day / L convention
 <tr class="odd">
 <td>Observed total OMA / total IgE</td>
 <td>
-<code>Cc</code>, <code>totalIgE</code>
+<code>Cc</code>, <code>IgE_total</code>
 </td>
 <td>equations 9-10</td>
 <td>Appendix 1</td>
@@ -694,8 +703,8 @@ which Appendix 1 itself does not tabulate.</p>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>closed_form <span class="op">=</span> <span class="va">baseline_closed_form</span>,</span>
-<span>  solved_t0 <span class="op">=</span> <span class="va">sim_nodose</span><span class="op">$</span><span class="va">freeIgE</span><span class="op">[</span><span class="va">sim_nodose</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">0</span><span class="op">]</span>,</span>
-<span>  solved_t84 <span class="op">=</span> <span class="va">sim_nodose</span><span class="op">$</span><span class="va">freeIgE</span><span class="op">[</span><span class="va">sim_nodose</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">84</span><span class="op">]</span>,</span>
+<span>  solved_t0 <span class="op">=</span> <span class="va">sim_nodose</span><span class="op">$</span><span class="va">IgE_unbound</span><span class="op">[</span><span class="va">sim_nodose</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">0</span><span class="op">]</span>,</span>
+<span>  solved_t84 <span class="op">=</span> <span class="va">sim_nodose</span><span class="op">$</span><span class="va">IgE_unbound</span><span class="op">[</span><span class="va">sim_nodose</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">84</span><span class="op">]</span>,</span>
 <span>  paper <span class="op">=</span> <span class="fl">422.82</span><span class="op">)</span></span>
 <span><span class="co">#&gt; closed_form   solved_t0  solved_t84       paper </span></span>
 <span><span class="co">#&gt;    422.8169    422.8169    422.8169    422.8200</span></span></code></pre></div>
@@ -708,9 +717,9 @@ statistic, so the assertion is tight.</p>
 <span>  <span class="co"># Closed form vs the paper's printed 422.82 ng/mL.</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">baseline_closed_form</span> <span class="op">-</span> <span class="fl">422.82</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.01</span>,</span>
 <span>  <span class="co"># The solved initial condition agrees with the closed form.</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_nodose</span><span class="op">$</span><span class="va">freeIgE</span><span class="op">[</span><span class="va">sim_nodose</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">0</span><span class="op">]</span> <span class="op">-</span> <span class="va">baseline_closed_form</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_nodose</span><span class="op">$</span><span class="va">IgE_unbound</span><span class="op">[</span><span class="va">sim_nodose</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">0</span><span class="op">]</span> <span class="op">-</span> <span class="va">baseline_closed_form</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span>,</span>
 <span>  <span class="co"># Undosed, the state does not drift.</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_nodose</span><span class="op">$</span><span class="va">freeIgE</span> <span class="op">-</span> <span class="va">baseline_closed_form</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_nodose</span><span class="op">$</span><span class="va">IgE_unbound</span> <span class="op">-</span> <span class="va">baseline_closed_form</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -741,7 +750,7 @@ section.</p>
 <span>  <span class="op">)</span></span>
 <span>  <span class="co"># rxSolve() returns observation rows only (there is no evid column in the</span></span>
 <span>  <span class="co"># output), so no filtering is needed here.</span></span>
-<span>  <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/approxfun.html" class="external-link">approx</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">time</span>, <span class="va">s</span><span class="op">$</span><span class="va">freeIgE</span>, xout <span class="op">=</span> <span class="fl">14</span><span class="op">)</span><span class="op">$</span><span class="va">y</span></span>
+<span>  <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/approxfun.html" class="external-link">approx</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">time</span>, <span class="va">s</span><span class="op">$</span><span class="va">IgE_unbound</span>, xout <span class="op">=</span> <span class="fl">14</span><span class="op">)</span><span class="op">$</span><span class="va">y</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">target_95</span> <span class="op">&lt;-</span> <span class="fl">0.05</span> <span class="op">*</span> <span class="va">baseline_closed_form</span></span>
@@ -771,9 +780,9 @@ section.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dose_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">1.5</span>, <span class="fl">450</span>, length.out <span class="op">=</span> <span class="fl">60</span><span class="op">)</span></span>
 <span><span class="va">dr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>dose <span class="op">=</span> <span class="va">dose_grid</span>,</span>
-<span>                 freeIgE <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">dose_grid</span>, <span class="va">free_ige_d14</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>                 IgE_unbound <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">dose_grid</span>, <span class="va">free_ige_d14</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">dr</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">dose</span>, <span class="va">freeIgE</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">dr</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">dose</span>, <span class="va">IgE_unbound</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">21</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, colour <span class="op">=</span> <span class="st">"grey40"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_vline</a></span><span class="op">(</span>xintercept <span class="op">=</span> <span class="fl">277.5</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, colour <span class="op">=</span> <span class="st">"firebrick"</span><span class="op">)</span> <span class="op">+</span></span>
@@ -880,9 +889,9 @@ optimal-design work is reasoning about.</p>
 given on the ODE state <code>depot</code>, and observation rows carry
 <code>cmt = "central"</code> <strong>plus</strong>
 <code>dvid = 1L</code>. Both halves are needed. This model declares
-three <em>endpoints</em> – <code>Cc</code>, <code>totalIgE</code> and
-<code>freeIgE</code> each carry their own error model – so rxode2 maps
-<code>dvid</code> onto endpoint slots that sit after the three ODE
+three <em>endpoints</em> – <code>Cc</code>, <code>IgE_total</code> and
+<code>IgE_unbound</code> each carry their own error model – so rxode2
+maps <code>dvid</code> onto endpoint slots that sit after the three ODE
 states, and an observation row has to say which endpoint it belongs to.
 A bare <code>cmt = "central"</code> with no <code>dvid</code> fails with
 <code>'dvid'-&gt;'cmt' or 'cmt' on observation record</code>. Naming the
@@ -936,25 +945,27 @@ below.</p>
 <span>  <span class="co"># giving the 39 observations per individual that Table 1 counts.</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">sim</span><span class="op">)</span> <span class="op">==</span> <span class="fl">48L</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">design_times</span><span class="op">)</span>,</span>
 <span>  <span class="fl">3L</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">sim</span><span class="op">)</span> <span class="op">==</span> <span class="fl">1872L</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">totalIgE</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">freeIgE</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">IgE_total</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">IgE_unbound</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">dose_lab</span>,</span>
 <span>         `Total omalizumab (ug/mL)` <span class="op">=</span> <span class="va">Cc</span>,</span>
-<span>         `Total IgE (ng/mL)` <span class="op">=</span> <span class="va">totalIgE</span>,</span>
-<span>         `Free IgE (ng/mL)` <span class="op">=</span> <span class="va">freeIgE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>         `Total IgE (ng/mL)` <span class="op">=</span> <span class="va">IgE_total</span>,</span>
+<span>         `Free IgE (ng/mL)` <span class="op">=</span> <span class="va">IgE_unbound</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">dose_lab</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"analyte"</span>, values_to <span class="op">=</span> <span class="st">"value"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>analyte <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">analyte</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Total omalizumab (ug/mL)"</span>,</span>
 <span>                                              <span class="st">"Total IgE (ng/mL)"</span>,</span>
 <span>                                              <span class="st">"Free IgE (ng/mL)"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">value</span>, group <span class="op">=</span> <span class="va">id</span>, colour <span class="op">=</span> <span class="va">dose_lab</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>alpha <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>pow_kd_omalizumab_ige_ratio <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_grid.html" class="external-link">facet_grid</a></span><span class="op">(</span><span class="va">analyte</span> <span class="op">~</span> <span class="va">dose_lab</span>, scales <span class="op">=</span> <span class="st">"free_y"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_log10</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Time (days)"</span>, y <span class="op">=</span> <span class="cn">NULL</span>, colour <span class="op">=</span> <span class="st">"Dose"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_bw</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning in geom_line(pow_kd_omalizumab_ige_ratio = 0.5): Ignoring unknown</span></span>
+<span><span class="co">#&gt; parameters: `pow_kd_omalizumab_ige_ratio`</span></span>
 <span><span class="co">#&gt; Warning in scale_y_log10(): log-10 transformation introduced infinite values.</span></span></code></pre></div>
 <div class="figure">
 <img src="Brekkan_2018_omalizumab_files/figure-html/fig-profiles-1.png" class="r-plt" alt="The three measured analytes over the reference design's 84-day window, by dose group. Lines are individual profiles from the 48-subject reference design." width="672"><p class="caption">
@@ -980,7 +991,7 @@ linear”.</p>
 <span>  <span class="va">mod</span>, <span class="va">ev150</span>, omega <span class="op">=</span> <span class="cn">NA</span>, sigma <span class="op">=</span> <span class="cn">NA</span>, useLinCmt <span class="op">=</span> <span class="cn">FALSE</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">typ150</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">freeIgE</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">typ150</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">IgE_unbound</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="va">baseline_closed_form</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, colour <span class="op">=</span> <span class="st">"grey40"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">21</span>, linetype <span class="op">=</span> <span class="st">"dotted"</span>, colour <span class="op">=</span> <span class="st">"firebrick"</span><span class="op">)</span> <span class="op">+</span></span>

@@ -266,7 +266,7 @@ growth)</td>
 <td>Eq (17)</td>
 </tr>
 <tr class="odd">
-<td><code>v0_lh, v1_lh, km_lh, ki_lh_p, k_lh, c_lh_papp, c_lh_e, a_lh</code></td>
+<td><code>v0_lh, v1_lh, km_lh, ki_lh_p, krelease_lh, c_lh_papp, c_lh_e, kel_lh</code></td>
 <td>Table 1 (Hypothalamus/Pituitary)</td>
 </tr>
 <tr class="even">
@@ -630,9 +630,9 @@ is used to place the treatment window, as in the paper.</li>
 blood concentrations and carries no between-subject variability or
 residual error; it is a qualitative, population-level description
 (Wright 2020, Abstract and Discussion), not a patient-level PK/PD model.
-The <code>d1</code>/<code>d2</code> luteal/ovulation transition-rate
-constants are plain first-order rates on the linear scale, not log-scale
-PK parameters.</li>
+The <code>k_sc1_sc2</code>/<code>k_sc2_lut1</code> luteal/ovulation
+transition-rate constants are plain first-order rates on the linear
+scale, not log-scale PK parameters.</li>
 <li>
 <strong>FSH over-prediction under contraception.</strong> As Wright
 2020 notes (Figs 4-7 discussion), FSH is over-predicted in the

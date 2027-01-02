@@ -274,8 +274,9 @@ source location; the table collects them.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>lka1</code>, <code>lka2</code>, <code>lcl</code>,
-<code>lvc</code>, <code>lvp</code>, <code>lq</code>
+<code>lk_depot_transit1</code>, <code>lk_transit1_central</code>,
+<code>lcl</code>, <code>lvc</code>, <code>lvp</code>,
+<code>lq</code>
 </td>
 <td>1.26, 1.05 /h; 36.4 L/h; 22.2, 97.3 L; 40.1 L/h</td>
 <td>Companion (04108.x) Table 1</td>
@@ -287,15 +288,16 @@ source location; the table collects them.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lkd</code>, <code>lk2</code>, <code>lkoff</code>,
-<code>lkdeg</code>
+<code>lkd</code>, <code>lkform_complex_high_affinity</code>,
+<code>lkoff</code>, <code>lkdeg</code>
 </td>
 <td>71.9 nmol/L; 23.4, 0.612, 0.110 /h</td>
 <td>Companion Table 1</td>
 </tr>
 <tr class="even">
 <td>
-<code>lrmaxc</code>, <code>lrmaxp</code>, <code>lcf1</code>
+<code>lrmaxc</code>, <code>lrmaxp</code>,
+<code>lsf_activity_dpp4</code>
 </td>
 <td>5.0, 13000 nmol; 2.80</td>
 <td>Companion Table 1 (<code>R_maxP</code> printed “13.0 mmol”; see
@@ -303,8 +305,8 @@ below)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lkout_glp_lin</code>, <code>ls1</code>, <code>lcf2</code>,
-<code>lrbase_glp</code>
+<code>lkout_glp_lin</code>, <code>lslope_glc_gut_glp1</code>,
+<code>lkdeg_glp1_dpp4</code>, <code>lrbase_glp</code>
 </td>
 <td>2.07 /h; 0.049 /g; 0.641; 1.68 pmol/L</td>
 <td>Table 1, p. 380</td>
@@ -323,8 +325,9 @@ below)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lrbase_glc</code>, <code>lkout_glc</code>, <code>ls5</code>,
-<code>ls4</code>
+<code>lrbase_glc</code>, <code>lkout_glc</code>,
+<code>lslope_insulin_glucose</code>,
+<code>lslope_glp1_insulin_glucose</code>
 </td>
 <td>133 mg/dL; 0.334 /h; 0.584 mL/mIU; 1.90 L/pmol</td>
 <td>Table 1 (<code>S5</code> prefix per Figure 7B)</td>
@@ -337,8 +340,9 @@ below)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lrbase_ins</code>, <code>lkout_ins</code>, <code>ls3</code>,
-<code>ls2</code>
+<code>lrbase_ins</code>, <code>lkout_ins</code>,
+<code>lslope_glucose_insulin</code>,
+<code>lslope_glp1_glucose_insulin</code>
 </td>
 <td>9.75 mIU/L; 14.0 /h; 0.0185 dL/mg; 0.0701 L/pmol</td>
 <td>Table 1</td>
@@ -478,7 +482,7 @@ zeroed.</p>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>trel <span class="op">=</span> <span class="va">time</span> <span class="op">-</span> <span class="fl">24</span> <span class="op">*</span> <span class="op">(</span><span class="va">N_DAY</span> <span class="op">-</span> <span class="fl">1L</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka1', 'etalka2', 'etalcl', 'etalvc', 'etalvp', 'etalq', 'etalkd', 'etalk2', 'etalkoff', 'etalkdeg', 'etalrmaxc', 'etalrmaxp', 'etalcf1', 'etalkout_glp_lin', 'etals1', 'etalcf2', 'etalrbase_glp', 'etalfdepot_breakfast', 'etalfdepot_lunch', 'etalfdepot_dinner', 'etalfdepot_snack', 'etalka_breakfast', 'etalka_lunch', 'etalka_dinner', 'etalka_snack', 'etalrbase_glc', 'etalkout_glc', 'etals5', 'etals4', 'etalrbase_ins', 'etalkout_ins', 'etals3', 'etals2'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_depot_transit1', 'etalk_transit1_central', 'etalcl', 'etalvc', 'etalvp', 'etalq', 'etalkd', 'etalkform_complex_high_affinity', 'etalkoff', 'etalkdeg', 'etalrmaxc', 'etalrmaxp', 'etalsf_activity_dpp4', 'etalkout_glp_lin', 'etalslope_glc_gut_glp1', 'etalkdeg_glp1_dpp4', 'etalrbase_glp', 'etalfdepot_breakfast', 'etalfdepot_lunch', 'etalfdepot_dinner', 'etalfdepot_snack', 'etalka_breakfast', 'etalka_lunch', 'etalka_dinner', 'etalka_snack', 'etalrbase_glc', 'etalkout_glc', 'etalslope_insulin_glucose', 'etalslope_glp1_insulin_glucose', 'etalrbase_ins', 'etalkout_ins', 'etalslope_glucose_insulin', 'etalslope_glp1_glucose_insulin'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">sim</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cglc</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cglp</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cins</span><span class="op">)</span><span class="op">)</span></span>
@@ -505,7 +509,7 @@ zeroed.</p>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span>, useLinCmt <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka1', 'etalka2', 'etalcl', 'etalvc', 'etalvp', 'etalq', 'etalkd', 'etalk2', 'etalkoff', 'etalkdeg', 'etalrmaxc', 'etalrmaxp', 'etalcf1', 'etalkout_glp_lin', 'etals1', 'etalcf2', 'etalrbase_glp', 'etalfdepot_breakfast', 'etalfdepot_lunch', 'etalfdepot_dinner', 'etalfdepot_snack', 'etalka_breakfast', 'etalka_lunch', 'etalka_dinner', 'etalka_snack', 'etalrbase_glc', 'etalkout_glc', 'etals5', 'etals4', 'etalrbase_ins', 'etalkout_ins', 'etals3', 'etals2'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_depot_transit1', 'etalk_transit1_central', 'etalcl', 'etalvc', 'etalvp', 'etalq', 'etalkd', 'etalkform_complex_high_affinity', 'etalkoff', 'etalkdeg', 'etalrmaxc', 'etalrmaxp', 'etalsf_activity_dpp4', 'etalkout_glp_lin', 'etalslope_glc_gut_glp1', 'etalkdeg_glp1_dpp4', 'etalrbase_glp', 'etalfdepot_breakfast', 'etalfdepot_lunch', 'etalfdepot_dinner', 'etalfdepot_snack', 'etalka_breakfast', 'etalka_lunch', 'etalka_dinner', 'etalka_snack', 'etalrbase_glc', 'etalkout_glc', 'etalslope_insulin_glucose', 'etalslope_glp1_insulin_glucose', 'etalrbase_ins', 'etalkout_ins', 'etalslope_glucose_insulin', 'etalslope_glp1_glucose_insulin'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">dose_check</span><span class="op">$</span><span class="va">depot</span><span class="op">)</span> <span class="op">-</span> <span class="fl">100</span> <span class="op">*</span> <span class="fl">0.772</span> <span class="op">*</span> <span class="fl">1e6</span> <span class="op">/</span> <span class="fl">303.40</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Day-to-day stability: the observed day must be at steady state. The</span></span>
@@ -518,7 +522,7 @@ zeroed.</p>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span>, useLinCmt <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka1', 'etalka2', 'etalcl', 'etalvc', 'etalvp', 'etalq', 'etalkd', 'etalk2', 'etalkoff', 'etalkdeg', 'etalrmaxc', 'etalrmaxp', 'etalcf1', 'etalkout_glp_lin', 'etals1', 'etalcf2', 'etalrbase_glp', 'etalfdepot_breakfast', 'etalfdepot_lunch', 'etalfdepot_dinner', 'etalfdepot_snack', 'etalka_breakfast', 'etalka_lunch', 'etalka_dinner', 'etalka_snack', 'etalrbase_glc', 'etalkout_glc', 'etals5', 'etals4', 'etalrbase_ins', 'etalkout_ins', 'etals3', 'etals2'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_depot_transit1', 'etalk_transit1_central', 'etalcl', 'etalvc', 'etalvp', 'etalq', 'etalkd', 'etalkform_complex_high_affinity', 'etalkoff', 'etalkdeg', 'etalrmaxc', 'etalrmaxp', 'etalsf_activity_dpp4', 'etalkout_glp_lin', 'etalslope_glc_gut_glp1', 'etalkdeg_glp1_dpp4', 'etalrbase_glp', 'etalfdepot_breakfast', 'etalfdepot_lunch', 'etalfdepot_dinner', 'etalfdepot_snack', 'etalka_breakfast', 'etalka_lunch', 'etalka_dinner', 'etalka_snack', 'etalrbase_glc', 'etalkout_glc', 'etalslope_insulin_glucose', 'etalslope_glp1_insulin_glucose', 'etalrbase_ins', 'etalkout_ins', 'etalslope_glucose_insulin', 'etalslope_glp1_glucose_insulin'</span></span>
 <span><span class="co"># 06:00 on each of days 1..5.</span></span>
 <span><span class="va">ss_t</span> <span class="op">&lt;-</span> <span class="fl">24</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">N_DAY</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1L</span><span class="op">)</span> <span class="op">+</span> <span class="fl">6</span></span>
 <span><span class="va">ss_i</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">ss_t</span>, <span class="kw">function</span><span class="op">(</span><span class="va">tt</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ss</span><span class="op">$</span><span class="va">time</span> <span class="op">-</span> <span class="va">tt</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">integer</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
@@ -985,9 +989,9 @@ value</td>
 <span><span class="va">claims</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">claim</span>, <span class="op">~</span><span class="va">published</span>, <span class="op">~</span><span class="va">reproduced</span>,</span>
 <span>  <span class="st">"S2 implies a 35% rise in insulin secretion per 5 pmol/L rise in GLP-1 (Discussion, p. 385)"</span>,</span>
-<span>    <span class="fl">35</span>,   <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fu">th</span><span class="op">(</span><span class="st">"ls2"</span><span class="op">)</span> <span class="op">*</span> <span class="fl">5</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>,</span>
+<span>    <span class="fl">35</span>,   <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fu">th</span><span class="op">(</span><span class="st">"lslope_glp1_glucose_insulin"</span><span class="op">)</span> <span class="op">*</span> <span class="fl">5</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>,</span>
 <span>  <span class="st">"Complete DPP-4 inhibition raises the active GLP-1 half-life about 2.5-fold (Results, p. 377)"</span>,</span>
-<span>    <span class="fl">2.5</span>,  <span class="op">(</span><span class="fu">th</span><span class="op">(</span><span class="st">"lkout_glp_lin"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">th</span><span class="op">(</span><span class="st">"lrmaxc"</span><span class="op">)</span> <span class="op">*</span> <span class="fu">th</span><span class="op">(</span><span class="st">"lcf2"</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fu">th</span><span class="op">(</span><span class="st">"lkout_glp_lin"</span><span class="op">)</span>,</span>
+<span>    <span class="fl">2.5</span>,  <span class="op">(</span><span class="fu">th</span><span class="op">(</span><span class="st">"lkout_glp_lin"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">th</span><span class="op">(</span><span class="st">"lrmaxc"</span><span class="op">)</span> <span class="op">*</span> <span class="fu">th</span><span class="op">(</span><span class="st">"lkdeg_glp1_dpp4"</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fu">th</span><span class="op">(</span><span class="st">"lkout_glp_lin"</span><span class="op">)</span>,</span>
 <span>  <span class="st">"Half-life of vildagliptin dissociation from DPP-4 = 1.1 h (companion Abstract)"</span>,</span>
 <span>    <span class="fl">1.1</span>,  <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="fu">th</span><span class="op">(</span><span class="st">"lkoff"</span><span class="op">)</span>,</span>
 <span>  <span class="st">"Half-life of vildagliptin hydrolysis by DPP-4 = 6.3 h (companion Abstract)"</span>,</span>

@@ -247,7 +247,7 @@ printed the equation is defective; see Errata</strong>
 </tr>
 <tr class="even">
 <td>Log-linear (“exponential”) covariate model on
-<code>lambda</code>
+<code>haz_time</code>
 </td>
 <td>n/a</td>
 <td>Supplemental Content, Model Description (“Exponential model centered
@@ -262,75 +262,75 @@ by median covariate value”; reference population = rituximab only / MCL
 </tr>
 <tr class="even">
 <td>
-<code>lk</code> (shape <code>k</code>)</td>
+<code>lhaz_shape</code> (shape <code>haz_shape</code>)</td>
 <td>0.79</td>
 <td>Table S1, Final Model, row <em>k</em> (RSE 4.3%, 95% CI 0.72,
 0.85)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>llambda</code> (scale <code>lambda</code>, months)</td>
+<code>lhaz_time</code> (scale <code>haz_time</code>, months)</td>
 <td>110</td>
 <td>Table S1, Final Model, row lambda (RSE 26.5%, 95% CI 52.8,
 167.2)</td>
 </tr>
 <tr class="even">
-<td><code>cov_norituximab_llambda</code></td>
+<td><code>cov_norituximab_lhaz_time</code></td>
 <td>-1.13</td>
 <td>Table S1, Final Model, row “No rituximab on lambda” (RSE 9.4%, 95%
 CI -1.34, -0.92)</td>
 </tr>
 <tr class="odd">
-<td><code>cov_chop_llambda</code></td>
+<td><code>cov_chop_lhaz_time</code></td>
 <td>0.819</td>
 <td>Table S1, Final Model, row “CHOP/CHOP-like on lambda” (RSE 26.7%,
 95% CI 0.39, 1.25)</td>
 </tr>
 <tr class="even">
-<td><code>cov_nonchemoother_llambda</code></td>
+<td><code>cov_nonchemoother_lhaz_time</code></td>
 <td>0.813</td>
 <td>Table S1, Final Model, row “Other drugs on lambda” (RSE 8%, 95% CI
 0.69, 0.94)</td>
 </tr>
 <tr class="odd">
-<td><code>cov_bendamustine_llambda</code></td>
+<td><code>cov_bendamustine_lhaz_time</code></td>
 <td>1.39</td>
 <td>Table S1, Final Model, row “Bendamustine on lambda” (RSE 15.7%, 95%
 CI 0.96, 1.82)</td>
 </tr>
 <tr class="even">
-<td><code>cov_fl_llambda</code></td>
+<td><code>cov_fl_lhaz_time</code></td>
 <td>0.46</td>
 <td>Table S1, Final Model, row “Follicular lymphoma on lambda” (RSE 25%,
 95% CI 0.23, 0.68)</td>
 </tr>
 <tr class="odd">
-<td><code>cov_dlbcl_llambda</code></td>
+<td><code>cov_dlbcl_lhaz_time</code></td>
 <td>-1.41</td>
 <td>Table S1, Final Model, row “DLBCL on lambda” (RSE 8.5%, 95% CI
 -1.64, -1.18)</td>
 </tr>
 <tr class="even">
-<td><code>cov_othernhl_llambda</code></td>
+<td><code>cov_othernhl_lhaz_time</code></td>
 <td>-0.17</td>
 <td>Table S1, Final Model, row “Other lymphomas on lambda” (RSE 113%,
 95% CI -0.54, 0.21)</td>
 </tr>
 <tr class="odd">
-<td><code>cov_experienced_llambda</code></td>
+<td><code>cov_experienced_lhaz_time</code></td>
 <td>-1.85</td>
 <td>Table S1, Final Model, row “% experienced patients on lambda” (RSE
 12.8%, 95% CI -2.32, -1.39)</td>
 </tr>
 <tr class="even">
 <td>
-<code>eta_study_lk</code> (variance)</td>
+<code>eta_study_lhaz_shape</code> (variance)</td>
 <td>0.17</td>
 <td>Table S1, Final Model, row omega^2_k (RSE 13.4%, shrinkage 5%)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>eta_study_llambda</code> (variance)</td>
+<code>eta_study_lhaz_time</code> (variance)</td>
 <td>1.4</td>
 <td>Table S1, Final Model, row omega^2_lambda (RSE 14.5%, shrinkage
 2.3%)</td>
@@ -366,16 +366,16 @@ transcription slip fails the render rather than shipping.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">theta</span> <span class="op">&lt;-</span> <span class="va">mod</span><span class="op">$</span><span class="va">theta</span></span>
 <span><span class="va">published</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  lk                      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.79</span><span class="op">)</span>,</span>
-<span>  llambda                 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">110</span><span class="op">)</span>,</span>
-<span>  cov_norituximab_llambda   <span class="op">=</span> <span class="op">-</span><span class="fl">1.13</span>,</span>
-<span>  cov_chop_llambda          <span class="op">=</span> <span class="fl">0.819</span>,</span>
-<span>  cov_nonchemoother_llambda <span class="op">=</span> <span class="fl">0.813</span>,</span>
-<span>  cov_bendamustine_llambda  <span class="op">=</span> <span class="fl">1.39</span>,</span>
-<span>  cov_fl_llambda            <span class="op">=</span> <span class="fl">0.46</span>,</span>
-<span>  cov_dlbcl_llambda         <span class="op">=</span> <span class="op">-</span><span class="fl">1.41</span>,</span>
-<span>  cov_othernhl_llambda      <span class="op">=</span> <span class="op">-</span><span class="fl">0.17</span>,</span>
-<span>  cov_experienced_llambda   <span class="op">=</span> <span class="op">-</span><span class="fl">1.85</span>,</span>
+<span>  lhaz_shape                      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.79</span><span class="op">)</span>,</span>
+<span>  lhaz_time                 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">110</span><span class="op">)</span>,</span>
+<span>  cov_norituximab_lhaz_time   <span class="op">=</span> <span class="op">-</span><span class="fl">1.13</span>,</span>
+<span>  cov_chop_lhaz_time          <span class="op">=</span> <span class="fl">0.819</span>,</span>
+<span>  cov_nonchemoother_lhaz_time <span class="op">=</span> <span class="fl">0.813</span>,</span>
+<span>  cov_bendamustine_lhaz_time  <span class="op">=</span> <span class="fl">1.39</span>,</span>
+<span>  cov_fl_lhaz_time            <span class="op">=</span> <span class="fl">0.46</span>,</span>
+<span>  cov_dlbcl_lhaz_time         <span class="op">=</span> <span class="op">-</span><span class="fl">1.41</span>,</span>
+<span>  cov_othernhl_lhaz_time      <span class="op">=</span> <span class="op">-</span><span class="fl">0.17</span>,</span>
+<span>  cov_experienced_lhaz_time   <span class="op">=</span> <span class="op">-</span><span class="fl">1.85</span>,</span>
 <span>  expSd                   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">1.2</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
@@ -387,8 +387,8 @@ transcription slip fails the render rather than shipping.</p>
 <span><span class="co"># omega is used as tabulated and expSd is the square root of sigma^2.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="va">mod</span><span class="op">$</span><span class="va">omega</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"eta_study_lk"</span>, <span class="st">"eta_study_llambda"</span><span class="op">)</span><span class="op">]</span>,</span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>eta_study_lk <span class="op">=</span> <span class="fl">0.17</span>, eta_study_llambda <span class="op">=</span> <span class="fl">1.4</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="va">mod</span><span class="op">$</span><span class="va">omega</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"eta_study_lhaz_shape"</span>, <span class="st">"eta_study_lhaz_time"</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>eta_study_lhaz_shape <span class="op">=</span> <span class="fl">0.17</span>, eta_study_lhaz_time <span class="op">=</span> <span class="fl">1.4</span><span class="op">)</span>,</span>
 <span>    tolerance <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span>  <span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"expSd"</span><span class="op">]</span><span class="op">]</span><span class="op">^</span><span class="fl">2</span> <span class="op">-</span> <span class="fl">1.2</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-7</span></span>
@@ -399,32 +399,32 @@ transcription slip fails the render rather than shipping.</p>
 </h2>
 <p>PFS time follows a two-parameter Weibull distribution. In the scale /
 shape parameterisation the Supplemental Content defines
-(<code>lambda</code> the scale, <code>k</code> the shape, “also known as
-the Weibull slope”):</p>
+(<code>haz_time</code> the scale, <code>haz_shape</code> the shape,
+“also known as the Weibull slope”):</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">F</mi><mi mathvariant="normal">S</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">exp</mi><mo>⁡</mo></mrow><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mi>t</mi><mi>λ</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>k</mi></msup><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mi mathvariant="normal">ln</mi><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">F</mi><mi mathvariant="normal">S</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>k</mi><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><mi>t</mi><mo>−</mo><mi>k</mi><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><mi>λ</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathrm{PFS}(t) = \exp\!\left[-\left(\frac{t}{\lambda}\right)^{k}\right],
 \qquad
 \ln\!\left(-\ln \mathrm{PFS}(t)\right) = k\ln t - k\ln\lambda .</annotation></semantics></math></p>
 <p>The second form is the Weibull probability-plot linearisation, in
-which <code>k</code> is literally the slope against <code>ln t</code> –
-which is what the phrase “Weibull slope” names, and which is the scale
-the residual error was entered on. The model exposes the cumulative
-hazard <code>cumhaz</code>
+which <code>haz_shape</code> is literally the slope against
+<code>ln t</code> – which is what the phrase “Weibull slope” names, and
+which is the scale the residual error was entered on. The model exposes
+the cumulative hazard <code>cumhaz</code>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mi>/</mi><mi>λ</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>k</mi></msup></mrow><annotation encoding="application/x-tex">= (t/\lambda)^k</annotation></semantics></math>,
 the progression-free probability <code>sur</code>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mrow><mi mathvariant="normal">exp</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mrow><mi>𝚌</mi><mi>𝚞</mi><mi>𝚖</mi><mi>𝚑</mi><mi>𝚊</mi><mi>𝚣</mi></mrow><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">= \exp(-\mathtt{cumhaz})</annotation></semantics></math>,
 and the median PFS time</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mtext mathvariant="normal">med</mtext></msub><mo>=</mo><mi>λ</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><mn>2</mn><msup><mo stretchy="false" form="postfix">)</mo><mrow><mn>1</mn><mi>/</mi><mi>k</mi></mrow></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">t_{\text{med}} = \lambda \,(\ln 2)^{1/k},</annotation></semantics></math></p>
 <p>which is <strong>directly proportional to
-<code>lambda</code></strong>. That proportionality is why every
+<code>haz_time</code></strong>. That proportionality is why every
 covariate coefficient in Table S1 exponentiates to a <em>median-PFS-time
 ratio</em>, and it is what makes the Li 2017 Figure 3 panels an exact
 arithmetic check on the transcription rather than a visual one.</p>
-<p>Three covariate blocks act log-linearly on <code>lambda</code>;
-<strong>none</strong> was retained on <code>k</code> (Table S1 prints
-<code>---</code> for every “on <em>k</em>” row of the final model). Two
-of the coefficients are tabulated with the <em>opposite</em> polarity to
-the canonical covariate columns, which is the easiest thing to get wrong
-in this model:</p>
+<p>Three covariate blocks act log-linearly on <code>haz_time</code>;
+<strong>none</strong> was retained on <code>haz_shape</code> (Table S1
+prints <code>---</code> for every “on <em>k</em>” row of the final
+model). Two of the coefficients are tabulated with the <em>opposite</em>
+polarity to the canonical covariate columns, which is the easiest thing
+to get wrong in this model:</p>
 <ul>
 <li>Table S1 gives “<strong>No</strong> rituximab on lambda”, so the
 coefficient is applied to <code>1 - CONMED_RITUX</code>.</li>
@@ -486,25 +486,25 @@ correct assertion.</p>
 <span></span>
 <span><span class="co"># The drawn between-study etas live in $params, keyed by id; join them back so</span></span>
 <span><span class="co"># the closed form is evaluated at exactly the values the solver used.</span></span>
-<span><span class="va">etas</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">params</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"eta_study_lk"</span>, <span class="st">"eta_study_llambda"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">etas</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">params</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"eta_study_lhaz_shape"</span>, <span class="st">"eta_study_lhaz_time"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">etas</span><span class="op">$</span><span class="va">id</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">etas</span><span class="op">$</span><span class="va">id</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">closed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">sim</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">id</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">left_join</span><span class="op">(</span><span class="va">etas</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
-<span>    k_ref <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">published</span><span class="op">[[</span><span class="st">"lk"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">eta_study_lk</span><span class="op">)</span>,</span>
+<span>    k_ref <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">published</span><span class="op">[[</span><span class="st">"lhaz_shape"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">eta_study_lhaz_shape</span><span class="op">)</span>,</span>
 <span>    lam_ref <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span></span>
-<span>      <span class="va">published</span><span class="op">[[</span><span class="st">"llambda"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span></span>
-<span>        <span class="va">published</span><span class="op">[[</span><span class="st">"cov_norituximab_llambda"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">CONMED_RITUX</span><span class="op">)</span> <span class="op">+</span></span>
-<span>        <span class="va">published</span><span class="op">[[</span><span class="st">"cov_chop_llambda"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">CONMED_CHOP</span> <span class="op">+</span></span>
-<span>        <span class="va">published</span><span class="op">[[</span><span class="st">"cov_bendamustine_llambda"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">CONMED_BENDAMUSTINE</span> <span class="op">+</span></span>
-<span>        <span class="va">published</span><span class="op">[[</span><span class="st">"cov_nonchemoother_llambda"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">CONMED_NONCHEMO_OTHER</span> <span class="op">+</span></span>
-<span>        <span class="va">published</span><span class="op">[[</span><span class="st">"cov_fl_llambda"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="va">TUMTP_FL_PCT</span> <span class="op">/</span> <span class="fl">100</span><span class="op">)</span> <span class="op">+</span></span>
-<span>        <span class="va">published</span><span class="op">[[</span><span class="st">"cov_dlbcl_llambda"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="va">TUMTP_DLBCL_PCT</span> <span class="op">/</span> <span class="fl">100</span><span class="op">)</span> <span class="op">+</span></span>
-<span>        <span class="va">published</span><span class="op">[[</span><span class="st">"cov_othernhl_llambda"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="va">TUMTP_OTHER_NHL_PCT</span> <span class="op">/</span> <span class="fl">100</span><span class="op">)</span> <span class="op">+</span></span>
-<span>        <span class="va">published</span><span class="op">[[</span><span class="st">"cov_experienced_llambda"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="op">(</span><span class="fl">100</span> <span class="op">-</span> <span class="va">LINE_1L_PCT</span><span class="op">)</span> <span class="op">/</span> <span class="fl">100</span><span class="op">)</span> <span class="op">+</span></span>
-<span>        <span class="va">eta_study_llambda</span></span>
+<span>      <span class="va">published</span><span class="op">[[</span><span class="st">"lhaz_time"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span></span>
+<span>        <span class="va">published</span><span class="op">[[</span><span class="st">"cov_norituximab_lhaz_time"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">CONMED_RITUX</span><span class="op">)</span> <span class="op">+</span></span>
+<span>        <span class="va">published</span><span class="op">[[</span><span class="st">"cov_chop_lhaz_time"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">CONMED_CHOP</span> <span class="op">+</span></span>
+<span>        <span class="va">published</span><span class="op">[[</span><span class="st">"cov_bendamustine_lhaz_time"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">CONMED_BENDAMUSTINE</span> <span class="op">+</span></span>
+<span>        <span class="va">published</span><span class="op">[[</span><span class="st">"cov_nonchemoother_lhaz_time"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">CONMED_NONCHEMO_OTHER</span> <span class="op">+</span></span>
+<span>        <span class="va">published</span><span class="op">[[</span><span class="st">"cov_fl_lhaz_time"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="va">TUMTP_FL_PCT</span> <span class="op">/</span> <span class="fl">100</span><span class="op">)</span> <span class="op">+</span></span>
+<span>        <span class="va">published</span><span class="op">[[</span><span class="st">"cov_dlbcl_lhaz_time"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="va">TUMTP_DLBCL_PCT</span> <span class="op">/</span> <span class="fl">100</span><span class="op">)</span> <span class="op">+</span></span>
+<span>        <span class="va">published</span><span class="op">[[</span><span class="st">"cov_othernhl_lhaz_time"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="va">TUMTP_OTHER_NHL_PCT</span> <span class="op">/</span> <span class="fl">100</span><span class="op">)</span> <span class="op">+</span></span>
+<span>        <span class="va">published</span><span class="op">[[</span><span class="st">"cov_experienced_lhaz_time"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="op">(</span><span class="fl">100</span> <span class="op">-</span> <span class="va">LINE_1L_PCT</span><span class="op">)</span> <span class="op">/</span> <span class="fl">100</span><span class="op">)</span> <span class="op">+</span></span>
+<span>        <span class="va">eta_study_lhaz_time</span></span>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
@@ -517,14 +517,14 @@ correct assertion.</p>
 <span><span class="co"># and a column typo would otherwise make every assertion below trivially true.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">closed</span><span class="op">)</span> <span class="op">==</span> <span class="va">n_cohort</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">grid_t</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"k"</span>, <span class="st">"lambda"</span>, <span class="st">"cumhaz"</span>, <span class="st">"sur"</span>, <span class="st">"tmed"</span>,</span>
-<span>        <span class="st">"eta_study_lk"</span>, <span class="st">"eta_study_llambda"</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">closed</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">closed</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"k"</span>, <span class="st">"lambda"</span>, <span class="st">"cumhaz"</span>, <span class="st">"sur"</span>, <span class="st">"tmed"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"haz_shape"</span>, <span class="st">"haz_time"</span>, <span class="st">"cumhaz"</span>, <span class="st">"sur"</span>, <span class="st">"tmed"</span>,</span>
+<span>        <span class="st">"eta_study_lhaz_shape"</span>, <span class="st">"eta_study_lhaz_time"</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">closed</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">closed</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"haz_shape"</span>, <span class="st">"haz_time"</span>, <span class="st">"cumhaz"</span>, <span class="st">"sur"</span>, <span class="st">"tmed"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">closed</span><span class="op">$</span><span class="va">k</span> <span class="op">-</span> <span class="va">closed</span><span class="op">$</span><span class="va">k_ref</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-12</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">closed</span><span class="op">$</span><span class="va">lambda</span> <span class="op">-</span> <span class="va">closed</span><span class="op">$</span><span class="va">lam_ref</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">closed</span><span class="op">$</span><span class="va">haz_shape</span> <span class="op">-</span> <span class="va">closed</span><span class="op">$</span><span class="va">k_ref</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-12</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">closed</span><span class="op">$</span><span class="va">haz_time</span> <span class="op">-</span> <span class="va">closed</span><span class="op">$</span><span class="va">lam_ref</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">closed</span><span class="op">$</span><span class="va">cumhaz</span> <span class="op">-</span> <span class="va">closed</span><span class="op">$</span><span class="va">cumhaz_ref</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-10</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">closed</span><span class="op">$</span><span class="va">sur</span> <span class="op">-</span> <span class="va">closed</span><span class="op">$</span><span class="va">sur_ref</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-12</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">closed</span><span class="op">$</span><span class="va">tmed</span> <span class="op">-</span> <span class="va">closed</span><span class="op">$</span><span class="va">tmed_ref</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span></span>
@@ -565,7 +565,7 @@ Assumptions section.</p>
 <span><span class="co">#&gt; [1] -1.053173e-66</span></span></code></pre></div>
 <p>The Weibull linearisation must hold exactly: regressing
 <code>log(-log(sur))</code> on <code>log(time)</code> within a cohort
-must return slope <code>k</code> and intercept
+must return slope <code>haz_shape</code> and intercept
 <code>-k log(lambda)</code>.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lin</span> <span class="op">&lt;-</span> <span class="va">closed</span> <span class="op">|&gt;</span></span>
@@ -574,17 +574,17 @@ must return slope <code>k</code> and intercept
 <span>  <span class="fu">summarise</span><span class="op">(</span></span>
 <span>    slope <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">cumhaz</span><span class="op">)</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">time</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>    intercept <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">cumhaz</span><span class="op">)</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">time</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    k <span class="op">=</span> <span class="fu">first</span><span class="op">(</span><span class="va">k</span><span class="op">)</span>,</span>
-<span>    lambda <span class="op">=</span> <span class="fu">first</span><span class="op">(</span><span class="va">lambda</span><span class="op">)</span>,</span>
+<span>    haz_shape <span class="op">=</span> <span class="fu">first</span><span class="op">(</span><span class="va">haz_shape</span><span class="op">)</span>,</span>
+<span>    haz_time <span class="op">=</span> <span class="fu">first</span><span class="op">(</span><span class="va">haz_time</span><span class="op">)</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">lin</span><span class="op">)</span> <span class="op">==</span> <span class="va">n_cohort</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">lin</span><span class="op">$</span><span class="va">slope</span> <span class="op">-</span> <span class="va">lin</span><span class="op">$</span><span class="va">k</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">lin</span><span class="op">$</span><span class="va">intercept</span> <span class="op">+</span> <span class="va">lin</span><span class="op">$</span><span class="va">k</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">lin</span><span class="op">$</span><span class="va">lambda</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-5</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">lin</span><span class="op">$</span><span class="va">slope</span> <span class="op">-</span> <span class="va">lin</span><span class="op">$</span><span class="va">haz_shape</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">lin</span><span class="op">$</span><span class="va">intercept</span> <span class="op">+</span> <span class="va">lin</span><span class="op">$</span><span class="va">haz_shape</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">lin</span><span class="op">$</span><span class="va">haz_time</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-5</span></span>
 <span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">lin</span><span class="op">$</span><span class="va">slope</span> <span class="op">-</span> <span class="va">lin</span><span class="op">$</span><span class="va">k</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 1.554312e-15</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">lin</span><span class="op">$</span><span class="va">slope</span> <span class="op">-</span> <span class="va">lin</span><span class="op">$</span><span class="va">haz_shape</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 1.110223e-15</span></span></code></pre></div>
 <p>The median PFS time must be the time at which <code>sur</code>
 crosses 0.5.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
@@ -604,10 +604,10 @@ crosses 0.5.</p>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">ref0</span> <span class="op">&lt;-</span> <span class="fu">solve_tv</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_lk', 'eta_study_llambda'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_lhaz_shape', 'eta_study_lhaz_time'</span></span>
 <span><span class="va">tmed_ref</span> <span class="op">&lt;-</span> <span class="va">ref0</span><span class="op">$</span><span class="va">tmed</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">at_median</span> <span class="op">&lt;-</span> <span class="fu">solve_tv</span><span class="op">(</span>times <span class="op">=</span> <span class="va">tmed_ref</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_lk', 'eta_study_llambda'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_lhaz_shape', 'eta_study_lhaz_time'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="co"># tmed = lambda * log(2)^(1/k).</span></span>
@@ -615,8 +615,8 @@ crosses 0.5.</p>
 <span>  <span class="co"># and sur(tmed) = 0.5.</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">at_median</span><span class="op">$</span><span class="va">sur</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span></span>
 <span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lambda <span class="op">=</span> <span class="va">ref0</span><span class="op">$</span><span class="va">lambda</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>, k <span class="op">=</span> <span class="va">ref0</span><span class="op">$</span><span class="va">k</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>, tmed_months <span class="op">=</span> <span class="va">tmed_ref</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      lambda           k tmed_months </span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>haz_time <span class="op">=</span> <span class="va">ref0</span><span class="op">$</span><span class="va">haz_time</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>, haz_shape <span class="op">=</span> <span class="va">ref0</span><span class="op">$</span><span class="va">haz_shape</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>, tmed_months <span class="op">=</span> <span class="va">tmed_ref</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    haz_time   haz_shape tmed_months </span></span>
 <span><span class="co">#&gt;   110.00000     0.79000    69.16811</span></span></code></pre></div>
 <p>The reference cohort – rituximab monotherapy, all mantle cell
 lymphoma, all treatment-naive – therefore has a median PFS time of 69.2
@@ -628,7 +628,7 @@ months.</p>
 <p>This is the strongest available check on the transcription. Li 2017
 Figure 3 plots each covariate’s effect as a “median PFS time ratio”
 against the reference population. Because <code>tmed</code> is
-proportional to <code>lambda</code>, each ratio must equal
+proportional to <code>haz_time</code>, each ratio must equal
 <code>exp(coefficient)</code> exactly, and the figure’s own printed
 values pin the sign and the covariate scale independently of Table
 S1.</p>
@@ -656,16 +656,16 @@ S1.</p>
 <span>    <span class="op">)</span>,</span>
 <span>    abs_diff <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">simulated</span> <span class="op">-</span> <span class="va">expected</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_lk', 'eta_study_llambda'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_lk', 'eta_study_llambda'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_lk', 'eta_study_llambda'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_lk', 'eta_study_llambda'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_lk', 'eta_study_llambda'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_lk', 'eta_study_llambda'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_lk', 'eta_study_llambda'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_lk', 'eta_study_llambda'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_lk', 'eta_study_llambda'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_lk', 'eta_study_llambda'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_lhaz_shape', 'eta_study_lhaz_time'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_lhaz_shape', 'eta_study_lhaz_time'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_lhaz_shape', 'eta_study_lhaz_time'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_lhaz_shape', 'eta_study_lhaz_time'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_lhaz_shape', 'eta_study_lhaz_time'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_lhaz_shape', 'eta_study_lhaz_time'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_lhaz_shape', 'eta_study_lhaz_time'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_lhaz_shape', 'eta_study_lhaz_time'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_lhaz_shape', 'eta_study_lhaz_time'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_lhaz_shape', 'eta_study_lhaz_time'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">ratios</span><span class="op">)</span> <span class="op">==</span> <span class="fl">10L</span>,</span>
@@ -899,7 +899,7 @@ between-cohort spread.</p>
 <p>The predicted spread is deliberately wide: the between-study variance
 on <code>log(lambda)</code> is 1.4, i.e. a standard deviation of 1.18 on
 the log scale, so the central 95% of cohorts span a 114-fold range in
-<code>lambda</code> after the covariates have been accounted for. That
+<code>haz_time</code> after the covariates have been accounted for. That
 is what the Figure 2 percentile bands look like in the published paper
 too.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
@@ -907,8 +907,8 @@ too.</p>
 <span><span class="co"># cohorts happened to be drawn, so it is asserted on the model object</span></span>
 <span><span class="co"># rather than on the simulated sample.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="va">mod</span><span class="op">$</span><span class="va">omega</span><span class="op">)</span><span class="op">[[</span><span class="st">"eta_study_llambda"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">1.4</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-12</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="va">mod</span><span class="op">$</span><span class="va">omega</span><span class="op">)</span><span class="op">[[</span><span class="st">"eta_study_lk"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">0.17</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-12</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="va">mod</span><span class="op">$</span><span class="va">omega</span><span class="op">)</span><span class="op">[[</span><span class="st">"eta_study_lhaz_time"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">1.4</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-12</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="va">mod</span><span class="op">$</span><span class="va">omega</span><span class="op">)</span><span class="op">[[</span><span class="st">"eta_study_lhaz_shape"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">0.17</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># The predicted median curve must be monotone and must stay inside the</span></span>
@@ -924,11 +924,11 @@ too.</p>
 <p>Li 2017 also validated the model against published hazard ratios
 (100% of cohorts within 0.5- to 2-fold of the observed HR, 75% within
 25%). Under a Weibull model two cohorts sharing the same shape
-<code>k</code> have a <em>time-constant</em> hazard ratio equal to
-<code>(lambda_1 / lambda_2)^(-k)</code>, so a between-arm HR is
-computable from this model directly. Because <code>k</code> itself
-carries between-study variability, that identity only holds within a
-study – which is exactly the comparison a randomised trial’s HR
+<code>haz_shape</code> have a <em>time-constant</em> hazard ratio equal
+to <code>(lambda_1 / lambda_2)^(-k)</code>, so a between-arm HR is
+computable from this model directly. Because <code>haz_shape</code>
+itself carries between-study variability, that identity only holds
+within a study – which is exactly the comparison a randomised trial’s HR
 makes.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">hr_arms</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -942,18 +942,18 @@ makes.</p>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span>, <span class="va">hr_arms</span> <span class="op">|&gt;</span> <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/expand_grid.html" class="external-link">expand_grid</a></span><span class="op">(</span>time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">12</span>, <span class="fl">24</span>, <span class="fl">48</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_lk', 'eta_study_llambda'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_lhaz_shape', 'eta_study_lhaz_time'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">hr</span> <span class="op">&lt;-</span> <span class="va">hr_sim</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">cumhaz</span>, <span class="va">k</span>, <span class="va">lambda</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">cumhaz</span>, <span class="va">haz_shape</span>, <span class="va">haz_time</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_wider.html" class="external-link">pivot_wider</a></span><span class="op">(</span></span>
-<span>    names_from <span class="op">=</span> <span class="va">id</span>, values_from <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">cumhaz</span>, <span class="va">k</span>, <span class="va">lambda</span><span class="op">)</span></span>
+<span>    names_from <span class="op">=</span> <span class="va">id</span>, values_from <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">cumhaz</span>, <span class="va">haz_shape</span>, <span class="va">haz_time</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
 <span>    <span class="co"># The cumulative-hazard ratio of two same-shape Weibulls is constant.</span></span>
 <span>    hr_cumhaz <span class="op">=</span> <span class="va">cumhaz_2</span> <span class="op">/</span> <span class="va">cumhaz_1</span>,</span>
-<span>    hr_closed <span class="op">=</span> <span class="op">(</span><span class="va">lambda_2</span> <span class="op">/</span> <span class="va">lambda_1</span><span class="op">)</span><span class="op">^</span><span class="op">(</span><span class="op">-</span><span class="va">k_1</span><span class="op">)</span></span>
+<span>    hr_closed <span class="op">=</span> <span class="op">(</span><span class="va">haz_time_2</span> <span class="op">/</span> <span class="va">haz_time_1</span><span class="op">)</span><span class="op">^</span><span class="op">(</span><span class="op">-</span><span class="va">haz_shape_1</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
@@ -1026,16 +1026,16 @@ exactly, not an approximation of it.</li>
 <li>
 <strong>Both between-study etas are encoded as exponential
 (log-scale).</strong> The source says only that “inter-study variability
-was included on <code>lambda</code> and <code>k</code>” and the Table S1
-footnote calls the numbers variances; it does not state the transform.
-The magnitudes force the log scale: an additive eta on
-<code>lambda</code> with SD <code>sqrt(1.4) = 1.18</code>
+was included on <code>haz_time</code> and <code>haz_shape</code>” and
+the Table S1 footnote calls the numbers variances; it does not state the
+transform. The magnitudes force the log scale: an additive eta on
+<code>haz_time</code> with SD <code>sqrt(1.4) = 1.18</code>
 <em>months</em> against a 110-month scale is a 1% between-study spread,
 which cannot coexist with the cohort spread in Figure 2, and an additive
-eta on <code>k</code> with SD <code>sqrt(0.17) = 0.41</code> against
-<code>k = 0.79</code> would put roughly 3% of studies at an inadmissible
-<code>k &lt; 0</code>. The log scale also matches the exponential
-covariate model these same parameters carry.</li>
+eta on <code>haz_shape</code> with SD <code>sqrt(0.17) = 0.41</code>
+against <code>k = 0.79</code> would put roughly 3% of studies at an
+inadmissible <code>k &lt; 0</code>. The log scale also matches the
+exponential covariate model these same parameters carry.</li>
 <li>
 <strong>Reference-population centering, not median
 centering.</strong> The Supplemental Content says the exponential
@@ -1094,12 +1094,12 @@ S1’s second block reports a complete-covariate sensitivity analysis on
 the 91 studies with no imputed covariates. Per the library’s policy of
 replicating the authors’ model structure, robustness checks the authors
 did not report as final are excluded. For reference, it moved
-<code>k</code> to 0.69 (95% CI 0.47, 0.91) and <code>lambda</code> to
-118 (95% CI 35.7, 200.3) – under 15%, as the paper states – but
-additionally retained treatment and tumor-subtype effects on
-<code>k</code> that the final model eliminated, and moved the
-bendamustine coefficient from 1.39 to 0.526 and the follicular- lymphoma
-coefficient from +0.46 to -0.142 (RSE 103%).</li>
+<code>haz_shape</code> to 0.69 (95% CI 0.47, 0.91) and
+<code>haz_time</code> to 118 (95% CI 35.7, 200.3) – under 15%, as the
+paper states – but additionally retained treatment and tumor-subtype
+effects on <code>haz_shape</code> that the final model eliminated, and
+moved the bendamustine coefficient from 1.39 to 0.526 and the
+follicular- lymphoma coefficient from +0.46 to -0.142 (RSE 103%).</li>
 <li>
 <strong>Bortezomib and other chemotherapy carry no
 coefficient.</strong> Both were screened as their own treatment levels
@@ -1142,8 +1142,8 @@ defective as published.</strong> The supplement ships the equation as a
 no MathType object, so no higher-resolution original exists). Magnified,
 that image reads</p>
 <pre><code><span><span class="fu">ln</span><span class="op">(</span><span class="op">-</span><span class="fu">ln</span><span class="op">(</span><span class="fu">PFS</span><span class="op">(</span><span class="va">t</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">=</span> <span class="va">k</span> <span class="op">*</span> <span class="fu">ln</span><span class="op">(</span><span class="va">t</span><span class="op">)</span> <span class="op">-</span> <span class="va">k</span> <span class="op">*</span> <span class="fu">ln</span><span class="op">(</span><span class="va">t</span><span class="op">)</span></span></code></pre>
-<p>whose right-hand side is identically zero. The <code>lambda</code> of
-the second term was lost in typesetting. The intended equation is the
+<p>whose right-hand side is identically zero. The <code>haz_time</code>
+of the second term was lost in typesetting. The intended equation is the
 standard Weibull probability-plot linearisation</p>
 <pre><code><span><span class="fu">ln</span><span class="op">(</span><span class="op">-</span><span class="fu">ln</span><span class="op">(</span><span class="fu">PFS</span><span class="op">(</span><span class="va">t</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">=</span> <span class="va">k</span> <span class="op">*</span> <span class="fu">ln</span><span class="op">(</span><span class="va">t</span><span class="op">)</span> <span class="op">-</span> <span class="va">k</span> <span class="op">*</span> <span class="fu">ln</span><span class="op">(</span><span class="va">lambda</span><span class="op">)</span></span></code></pre>
 <p>equivalently <code>PFS(t) = exp(-(t/lambda)^k)</code>, which is what
@@ -1155,17 +1155,17 @@ exclude the mirror image <code>k*ln(lambda) - k*ln(t)</code>:</p>
 as <code>t -&gt; infinity</code>), which is inadmissible and contradicts
 the monotone-decreasing visual predictive check in Li 2017 Figure 2. The
 monotonicity gate above is the assertion that would fail.</li>
-<li>The supplement’s own text defines <code>lambda</code> as “the scale
-parameter” and <code>k</code> as “the shape parameter (also known as the
-Weibull slope)”. “Weibull slope” names the coefficient of
-<code>ln t</code> in precisely this linearisation, so <code>k</code>
-must multiply <code>+ln(t)</code>.</li>
+<li>The supplement’s own text defines <code>haz_time</code> as “the
+scale parameter” and <code>haz_shape</code> as “the shape parameter
+(also known as the Weibull slope)”. “Weibull slope” names the
+coefficient of <code>ln t</code> in precisely this linearisation, so
+<code>haz_shape</code> must multiply <code>+ln(t)</code>.</li>
 <li>Under this reading the median PFS time is
-<code>lambda * ln(2)^(1/k)</code>, proportional to <code>lambda</code>,
-which is what makes every Table S1 coefficient exponentiate to the
-median-PFS-time ratio plotted in Figure 3. All ten Figure 3 entries
-reproduce to machine precision in the covariate gate above; under any
-other reading of the equation they would not.</li>
+<code>lambda * ln(2)^(1/k)</code>, proportional to
+<code>haz_time</code>, which is what makes every Table S1 coefficient
+exponentiate to the median-PFS-time ratio plotted in Figure 3. All ten
+Figure 3 entries reproduce to machine precision in the covariate gate
+above; under any other reading of the equation they would not.</li>
 </ol>
 <p>No parameter value was tuned or back-solved to reach this
 conclusion.</p>

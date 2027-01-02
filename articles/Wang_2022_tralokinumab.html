@@ -223,7 +223,7 @@ state before the dose.</p>
 equivalents: the molar amount times 150 kDa, the molecular weight
 implied by the paper’s conversion ‘21.6 nM or 3.24 ug/ml’. A 150 mg dose
 is therefore 150 mg in <code>central</code>, and <code>Cc</code>,
-<code>Cc_tab</code> and <code>total_igg4</code> come out in ug/mL. The
+<code>Cc_tab</code> and <code>igg4_total</code> come out in ug/mL. The
 association and dissociation terms are evaluated on the molar scale (nM)
 inside the model, as in the paper. Baseline IgG4 (<code>lbl_igg</code>)
 stays in nM, as in Table 2.</p>
@@ -236,7 +236,7 @@ immunoassay).</li>
 <code>Cc_tab</code> – total tralokinumab, (AA + A/2 + 0.685 * AX) /
 Vc (Supplement Eq. 12).</li>
 <li>
-<code>total_igg4</code> – total IgG4, (AA + XX + AX + A/2 + X/2) /
+<code>igg4_total</code> – total IgG4, (AA + XX + AX + A/2 + X/2) /
 Vc (Supplement Eq. 11).</li>
 </ul>
 </div>
@@ -309,13 +309,13 @@ set’). Covariate analysis was not done.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lk1</code> (kon)</td>
+<code>lkon_half_igg4</code> (kon)</td>
 <td>0.260 1/(nM*day)</td>
 <td>Table 2</td>
 </tr>
 <tr class="even">
 <td>
-<code>kd</code> (Kd)</td>
+<code>kd_half_igg4</code> (Kd)</td>
 <td>3.8 nM, fixed</td>
 <td>Table 2; Methods (in-vitro FRET value)</td>
 </tr>
@@ -336,7 +336,7 @@ set’). Covariate analysis was not done.</p>
 <tr class="odd">
 <td>
 <code>expSd</code>, <code>expSd_tab</code>,
-<code>expSd_total_igg4</code>
+<code>expSd_igg4_total</code>
 </td>
 <td>0.122, 0.150, 0.155</td>
 <td>Table 2 residual %CV; Methods ‘Data analysis’ (log-transformed data,
@@ -388,7 +388,7 @@ additive error)</td>
 <td>Supplement Eq. 9-10</td>
 </tr>
 <tr class="even">
-<td><code>total_igg4</code></td>
+<td><code>igg4_total</code></td>
 <td>–</td>
 <td>Supplement Eq. 11</td>
 </tr>
@@ -421,7 +421,7 @@ additive error)</td>
 <span><span class="va">theta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">ini_df</span><span class="op">$</span><span class="va">est</span>, <span class="va">ini_df</span><span class="op">$</span><span class="va">name</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># koff = kon * Kd (Discussion: 0.988 1/day)</span></span>
-<span><span class="va">koff</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lk1"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">theta</span><span class="op">[[</span><span class="st">"kd"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">koff</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkon_half_igg4"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">theta</span><span class="op">[[</span><span class="st">"kd_half_igg4"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">koff</span> <span class="op">-</span> <span class="fl">0.988</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Observation rows nominate the intact-drug endpoint; every endpoint comes</span></span>
@@ -446,12 +446,12 @@ parameters, so the tolerance is numerical.</p>
 <span><span class="op">)</span></span>
 <span><span class="va">ss</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">no_dose</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ss</span><span class="op">$</span><span class="va">total_igg4</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="fl">2330</span> <span class="op">*</span> <span class="fl">0.15</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ss</span><span class="op">$</span><span class="va">total_igg4</span> <span class="op">/</span> <span class="va">ss</span><span class="op">$</span><span class="va">total_igg4</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ss</span><span class="op">$</span><span class="va">igg4_total</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="fl">2330</span> <span class="op">*</span> <span class="fl">0.15</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ss</span><span class="op">$</span><span class="va">igg4_total</span> <span class="op">/</span> <span class="va">ss</span><span class="op">$</span><span class="va">igg4_total</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ss</span><span class="op">$</span><span class="va">central_half_igg</span> <span class="op">/</span> <span class="va">ss</span><span class="op">$</span><span class="va">central_half_igg</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">ss</span><span class="op">[</span><span class="va">ss</span><span class="op">$</span><span class="va">time</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">28</span>, <span class="fl">56</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"time"</span>, <span class="st">"total_igg4"</span>, <span class="st">"central_igg"</span>, <span class="st">"central_half_igg"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;    time total_igg4 central_igg central_half_igg</span></span>
+<span><span class="va">ss</span><span class="op">[</span><span class="va">ss</span><span class="op">$</span><span class="va">time</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">28</span>, <span class="fl">56</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"time"</span>, <span class="st">"igg4_total"</span>, <span class="st">"central_igg"</span>, <span class="st">"central_half_igg"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;    time igg4_total central_igg central_half_igg</span></span>
 <span><span class="co">#&gt; 1     0      349.5    1007.214         40.63128</span></span>
 <span><span class="co">#&gt; 29   28      349.5    1007.214         40.63128</span></span>
 <span><span class="co">#&gt; 57   56      349.5    1007.214         40.63128</span></span></code></pre></div>
@@ -704,7 +704,7 @@ read from Figure 4a by the maintainers.</p>
 <span><span class="op">)</span></span>
 <span><span class="va">vpc</span> <span class="op">&lt;-</span> <span class="va">sim_dense</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, `Intact tralokinumab` <span class="op">=</span> <span class="va">Cc</span>, `Total tralokinumab` <span class="op">=</span> <span class="va">Cc_tab</span>,</span>
-<span>         `Total IgG4` <span class="op">=</span> <span class="va">total_igg4</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>         `Total IgG4` <span class="op">=</span> <span class="va">igg4_total</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"assay"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">assay</span>, <span class="va">time</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">summarise</span><span class="op">(</span></span>
@@ -761,7 +761,7 @@ is what settles the %CV convention (see Assumptions).</p>
 <span><span class="co"># noise. Figure 4a shows log(1700 / 80) = 3.06; the log(1 + CV^2) reading of</span></span>
 <span><span class="co"># the 91.2 %CV would give 2.6.</span></span>
 <span><span class="va">omega_bl</span> <span class="op">&lt;-</span> <span class="va">ini_df</span><span class="op">$</span><span class="va">est</span><span class="op">[</span><span class="va">ini_df</span><span class="op">$</span><span class="va">name</span> <span class="op">==</span> <span class="st">"etalbl_igg"</span><span class="op">]</span></span>
-<span><span class="va">band_width</span> <span class="op">&lt;-</span> <span class="fl">2</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">qnorm</a></span><span class="op">(</span><span class="fl">0.95</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">omega_bl</span> <span class="op">+</span> <span class="va">theta</span><span class="op">[[</span><span class="st">"expSd_total_igg4"</span><span class="op">]</span><span class="op">]</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">band_width</span> <span class="op">&lt;-</span> <span class="fl">2</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">qnorm</a></span><span class="op">(</span><span class="fl">0.95</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">omega_bl</span> <span class="op">+</span> <span class="va">theta</span><span class="op">[[</span><span class="st">"expSd_igg4_total"</span><span class="op">]</span><span class="op">]</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">band_width_alt</span> <span class="op">&lt;-</span> <span class="fl">2</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">qnorm</a></span><span class="op">(</span><span class="fl">0.95</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fl">0.912</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0.155</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>model <span class="op">=</span> <span class="va">band_width</span>, alternative <span class="op">=</span> <span class="va">band_width_alt</span>, figure <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1700</span> <span class="op">/</span> <span class="fl">80</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;       model alternative      figure </span></span>
@@ -824,7 +824,7 @@ days.</p>
 <span></span>
 <span><span class="va">to_conc</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">d</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">treatment</span>, intact <span class="op">=</span> <span class="va">Cc</span>, total <span class="op">=</span> <span class="va">Cc_tab</span>, igg4 <span class="op">=</span> <span class="va">total_igg4</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">treatment</span>, intact <span class="op">=</span> <span class="va">Cc</span>, total <span class="op">=</span> <span class="va">Cc_tab</span>, igg4 <span class="op">=</span> <span class="va">igg4_total</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">intact</span>, <span class="va">total</span>, <span class="va">igg4</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"analyte"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="co"># Keep the pre-dose time-zero record (0 for the drug assays) as the AUC</span></span>
 <span>    <span class="co"># anchor; drop later records below the assay limit.</span></span>

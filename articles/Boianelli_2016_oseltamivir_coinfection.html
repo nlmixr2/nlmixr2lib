@@ -201,12 +201,13 @@ IAV-Sp coinfection parameters (Equations 5-12) are the adult-mouse
 medians estimated by Smith et al. 2013; the oseltamivir PK/PD parameters
 (Equations 1-4) are human adult values from Wattanagoon et al. 2009 and
 Canini et al. 2014; the resistant-strain appearance probability
-<code>mu</code> is from human data (Hayden 2001). Table 1 of Boianelli
-2016 gives each parameter as a median with a range equal to +/-30% of
-the median, and the paper drew 10,000 parameter / scenario combinations
-per treatment regimen (Section 2.2.2). The treatment regimens and the
-randomised simulation settings (influenza and pneumococcal inocula,
-therapy initiation time, coinfection time) are in Table 2.</p>
+<code>f_virus_resistant</code> is from human data (Hayden 2001). Table 1
+of Boianelli 2016 gives each parameter as a median with a range equal to
++/-30% of the median, and the paper drew 10,000 parameter / scenario
+combinations per treatment regimen (Section 2.2.2). The treatment
+regimens and the randomised simulation settings (influenza and
+pneumococcal inocula, therapy initiation time, coinfection time) are in
+Table 2.</p>
 <p>The same information is available programmatically via the model’s
 <code>population</code> metadata
 (<code>readModelDb("Boianelli_2016_oseltamivir_coinfection_qsp")()$population</code>).</p>
@@ -239,13 +240,13 @@ Smith et al. 2013 Table 1.</p>
 </tr>
 <tr class="even">
 <td>
-<code>kf</code> (OP-&gt;OC conversion)</td>
+<code>kmet_oselcarb</code> (OP-&gt;OC conversion)</td>
 <td>0.684 /h</td>
 <td>Table 1</td>
 </tr>
 <tr class="odd">
 <td>
-<code>ke</code> (OC elimination)</td>
+<code>kel_oselcarb</code> (OC elimination)</td>
 <td>0.136 /h</td>
 <td>Table 1</td>
 </tr>
@@ -263,25 +264,25 @@ Smith et al. 2013 Table 1.</p>
 </tr>
 <tr class="even">
 <td>
-<code>beta</code> (infectivity)</td>
+<code>kinfect</code> (infectivity)</td>
 <td>2.8e-6</td>
 <td>Table 1</td>
 </tr>
 <tr class="odd">
 <td>
-<code>k</code> (eclipse transition)</td>
+<code>k_eclipse_infected</code> (eclipse transition)</td>
 <td>4.0 /day</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
 <td>
-<code>delta</code> (infected-cell clearance)</td>
+<code>kdeath_infected</code> (infected-cell clearance)</td>
 <td>0.89 /day</td>
 <td>Table 1</td>
 </tr>
 <tr class="odd">
 <td>
-<code>p</code> (viral replication)</td>
+<code>prod_virus</code> (viral replication)</td>
 <td>25.1 /day</td>
 <td>Table 1</td>
 </tr>
@@ -293,25 +294,25 @@ Smith et al. 2013 Table 1.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>eta</code> (bacterial toxicity)</td>
+<code>kkill_infected_bacteria</code> (bacterial toxicity)</td>
 <td>5.2e-10</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
 <td>
-<code>mu</code> (resistance appearance)</td>
+<code>f_virus_resistant</code> (resistance appearance)</td>
 <td>2e-6</td>
 <td>Table 1 (Hayden 2001)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>phi</code> (carrying-capacity increase)</td>
+<code>slope_virus_popmax</code> (carrying-capacity increase)</td>
 <td>1.2e-8</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
 <td>
-<code>psi</code> (phagocytosis decrease)</td>
+<code>imax_virus_phagocytosis</code> (phagocytosis decrease)</td>
 <td>0.87</td>
 <td>Table 1</td>
 </tr>
@@ -323,7 +324,7 @@ Smith et al. 2013 Table 1.</p>
 </tr>
 <tr class="even">
 <td>
-<code>m</code> (bacterial growth)</td>
+<code>kgrow_bacteria</code> (bacterial growth)</td>
 <td>27 /day</td>
 <td>Table 1</td>
 </tr>
@@ -341,7 +342,7 @@ Smith et al. 2013 Table 1.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>gammaM</code> (phagocytosis rate)</td>
+<code>kphag_macrophage</code> (phagocytosis rate)</td>
 <td>1.35e-4</td>
 <td>Table 1</td>
 </tr>
@@ -459,7 +460,7 @@ without treatment.</p>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">dyn</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="fu">scenario</span><span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span>, <span class="fu">scenario</span><span class="op">(</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">dyn</span><span class="op">$</span><span class="va">vtot</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">dyn</span><span class="op">$</span><span class="va">bacteria</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">dyn</span><span class="op">$</span><span class="va">v_total</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">dyn</span><span class="op">$</span><span class="va">bacteria</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">dyn_long</span> <span class="op">&lt;-</span> <span class="va">dyn</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">transmute</span><span class="op">(</span><span class="va">time</span>, <span class="va">arm</span>,</span>
@@ -511,7 +512,7 @@ population approach.</p>
 <span>                    returnType <span class="op">=</span> <span class="st">"data.frame"</span>, atol <span class="op">=</span> <span class="fl">1e-8</span>, rtol <span class="op">=</span> <span class="fl">1e-8</span><span class="op">)</span></span>
 <span>  <span class="op">}</span></span>
 <span>  <span class="va">sT</span> <span class="op">&lt;-</span> <span class="fu">mk</span><span class="op">(</span><span class="cn">TRUE</span><span class="op">)</span>; <span class="va">sU</span> <span class="op">&lt;-</span> <span class="fu">mk</span><span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>VEFF <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="fu">auc</span><span class="op">(</span><span class="va">sT</span><span class="op">$</span><span class="va">time</span>, <span class="va">sT</span><span class="op">$</span><span class="va">vtot</span><span class="op">)</span> <span class="op">/</span> <span class="fu">auc</span><span class="op">(</span><span class="va">sU</span><span class="op">$</span><span class="va">time</span>, <span class="va">sU</span><span class="op">$</span><span class="va">vtot</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>VEFF <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="fu">auc</span><span class="op">(</span><span class="va">sT</span><span class="op">$</span><span class="va">time</span>, <span class="va">sT</span><span class="op">$</span><span class="va">v_total</span><span class="op">)</span> <span class="op">/</span> <span class="fu">auc</span><span class="op">(</span><span class="va">sU</span><span class="op">$</span><span class="va">time</span>, <span class="va">sU</span><span class="op">$</span><span class="va">v_total</span><span class="op">)</span>,</span>
 <span>    BEFF <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="fu">auc</span><span class="op">(</span><span class="va">sT</span><span class="op">$</span><span class="va">time</span>, <span class="va">sT</span><span class="op">$</span><span class="va">bacteria</span><span class="op">)</span> <span class="op">/</span> <span class="fu">auc</span><span class="op">(</span><span class="va">sU</span><span class="op">$</span><span class="va">time</span>, <span class="va">sU</span><span class="op">$</span><span class="va">bacteria</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
@@ -550,13 +551,13 @@ the 75 mg twice-daily curative regimen.</p>
 <span><span class="co"># regardless).</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">20160601</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">sampled</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lka"</span>, <span class="st">"lkf"</span>, <span class="st">"lke"</span>, <span class="st">"lbeta"</span>, <span class="st">"lk"</span>, <span class="st">"ldelta"</span>, <span class="st">"lp"</span>, <span class="st">"lc"</span>, <span class="st">"leta"</span>,</span>
-<span>             <span class="st">"lmu"</span>, <span class="st">"lphi"</span>, <span class="st">"lpsi"</span>, <span class="st">"lfeedback_bacteria_virus"</span>, <span class="st">"lm"</span>, <span class="st">"lkb"</span>, <span class="st">"lkpv"</span>, <span class="st">"lgammaM"</span>,</span>
+<span><span class="va">sampled</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lka"</span>, <span class="st">"lkmet_oselcarb"</span>, <span class="st">"lkel_oselcarb"</span>, <span class="st">"lkinfect"</span>, <span class="st">"lk_eclipse_infected"</span>, <span class="st">"lkdeath_infected"</span>, <span class="st">"lprod_virus"</span>, <span class="st">"lkel_virus"</span>, <span class="st">"lkkill_infected_bacteria"</span>,</span>
+<span>             <span class="st">"lf_virus_resistant"</span>, <span class="st">"lslope_virus_popmax"</span>, <span class="st">"limax_virus_phagocytosis"</span>, <span class="st">"lfeedback_bacteria_virus"</span>, <span class="st">"lkgrow_bacteria"</span>, <span class="st">"lpopmax"</span>, <span class="st">"lic50_virus_phagocytosis"</span>, <span class="st">"lkphag_macrophage"</span>,</span>
 <span>             <span class="st">"n_phago"</span>, <span class="st">"z_feedback"</span><span class="op">)</span></span>
-<span><span class="va">med</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lka <span class="op">=</span> <span class="fl">1.01</span> <span class="op">*</span> <span class="fl">24</span>, lkf <span class="op">=</span> <span class="fl">0.684</span> <span class="op">*</span> <span class="fl">24</span>, lke <span class="op">=</span> <span class="fl">0.136</span> <span class="op">*</span> <span class="fl">24</span>, lbeta <span class="op">=</span> <span class="fl">2.8e-6</span>,</span>
-<span>         lk <span class="op">=</span> <span class="fl">4.0</span>, ldelta <span class="op">=</span> <span class="fl">0.89</span>, lp <span class="op">=</span> <span class="fl">25.1</span>, lc <span class="op">=</span> <span class="fl">28.4</span>, leta <span class="op">=</span> <span class="fl">5.2e-10</span>,</span>
-<span>         lmu <span class="op">=</span> <span class="fl">2e-6</span>, lphi <span class="op">=</span> <span class="fl">1.2e-8</span>, lpsi <span class="op">=</span> <span class="fl">0.87</span>, lfeedback_bacteria_virus <span class="op">=</span> <span class="fl">1.2e-3</span>, lm <span class="op">=</span> <span class="fl">27</span>,</span>
-<span>         lkb <span class="op">=</span> <span class="fl">2.3e8</span>, lkpv <span class="op">=</span> <span class="fl">1.8e3</span>, lgammaM <span class="op">=</span> <span class="fl">1.35e-4</span>, n_phago <span class="op">=</span> <span class="fl">5.0</span>,</span>
+<span><span class="va">med</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lka <span class="op">=</span> <span class="fl">1.01</span> <span class="op">*</span> <span class="fl">24</span>, lkmet_oselcarb <span class="op">=</span> <span class="fl">0.684</span> <span class="op">*</span> <span class="fl">24</span>, lkel_oselcarb <span class="op">=</span> <span class="fl">0.136</span> <span class="op">*</span> <span class="fl">24</span>, lkinfect <span class="op">=</span> <span class="fl">2.8e-6</span>,</span>
+<span>         lk_eclipse_infected <span class="op">=</span> <span class="fl">4.0</span>, lkdeath_infected <span class="op">=</span> <span class="fl">0.89</span>, lprod_virus <span class="op">=</span> <span class="fl">25.1</span>, lkel_virus <span class="op">=</span> <span class="fl">28.4</span>, lkkill_infected_bacteria <span class="op">=</span> <span class="fl">5.2e-10</span>,</span>
+<span>         lf_virus_resistant <span class="op">=</span> <span class="fl">2e-6</span>, lslope_virus_popmax <span class="op">=</span> <span class="fl">1.2e-8</span>, limax_virus_phagocytosis <span class="op">=</span> <span class="fl">0.87</span>, lfeedback_bacteria_virus <span class="op">=</span> <span class="fl">1.2e-3</span>, lkgrow_bacteria <span class="op">=</span> <span class="fl">27</span>,</span>
+<span>         lpopmax <span class="op">=</span> <span class="fl">2.3e8</span>, lic50_virus_phagocytosis <span class="op">=</span> <span class="fl">1.8e3</span>, lkphag_macrophage <span class="op">=</span> <span class="fl">1.35e-4</span>, n_phago <span class="op">=</span> <span class="fl">5.0</span>,</span>
 <span>         z_feedback <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">ensemble</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">ec50s</span>, <span class="va">dose</span>, <span class="va">bid</span> <span class="op">=</span> <span class="cn">TRUE</span>, <span class="va">n</span> <span class="op">=</span> <span class="fl">80</span>, <span class="va">tend</span> <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">{</span></span>
@@ -590,7 +591,7 @@ the 75 mg twice-daily curative regimen.</p>
 <span>                                          returnType <span class="op">=</span> <span class="st">"data.frame"</span>, atol <span class="op">=</span> <span class="fl">1e-7</span>, rtol <span class="op">=</span> <span class="fl">1e-7</span><span class="op">)</span></span>
 <span>  <span class="va">sT</span> <span class="op">&lt;-</span> <span class="fu">sl</span><span class="op">(</span><span class="cn">TRUE</span><span class="op">)</span>; <span class="va">sU</span> <span class="op">&lt;-</span> <span class="fu">sl</span><span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span></span>
 <span>  <span class="va">per</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">df</span><span class="op">)</span> <span class="va">df</span> <span class="op">|&gt;</span> <span class="fu">group_by</span><span class="op">(</span><span class="va">id</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">summarise</span><span class="op">(</span>aV <span class="op">=</span> <span class="fu">auc</span><span class="op">(</span><span class="va">time</span>, <span class="va">vtot</span><span class="op">)</span>, aB <span class="op">=</span> <span class="fu">auc</span><span class="op">(</span><span class="va">time</span>, <span class="va">bacteria</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span>
+<span>    <span class="fu">summarise</span><span class="op">(</span>aV <span class="op">=</span> <span class="fu">auc</span><span class="op">(</span><span class="va">time</span>, <span class="va">v_total</span><span class="op">)</span>, aB <span class="op">=</span> <span class="fu">auc</span><span class="op">(</span><span class="va">time</span>, <span class="va">bacteria</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span>
 <span>  <span class="va">j</span> <span class="op">&lt;-</span> <span class="fu">inner_join</span><span class="op">(</span><span class="fu">per</span><span class="op">(</span><span class="va">sT</span><span class="op">)</span>, <span class="fu">per</span><span class="op">(</span><span class="va">sU</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"id"</span>, suffix <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"T"</span>, <span class="st">"U"</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>VEFF <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="va">j</span><span class="op">$</span><span class="va">aVT</span> <span class="op">/</span> <span class="va">j</span><span class="op">$</span><span class="va">aVU</span>, BEFF <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="va">j</span><span class="op">$</span><span class="va">aBT</span> <span class="op">/</span> <span class="va">j</span><span class="op">$</span><span class="va">aBU</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
@@ -698,9 +699,9 @@ direction holds only at the cohort median.</p>
 <strong>Time scale.</strong> The viral/bacterial parameters are in
 /day (Table 1) and the oseltamivir PK rate constants in /h. The coupled
 system is solved on a single time axis; we carry it in days and multiply
-<code>ka</code>, <code>kf</code>, <code>ke</code> by 24. The choice of
-unit is only a relabelling of the time axis and does not change any
-trajectory or efficacy.</li>
+<code>ka</code>, <code>kmet_oselcarb</code>, <code>kel_oselcarb</code>
+by 24. The choice of unit is only a relabelling of the time axis and
+does not change any trajectory or efficacy.</li>
 <li>
 <strong>Volume-free PK and the concentration scale.</strong>
 Equations 1-3 as printed have no distribution volume, so the OC state is
@@ -722,8 +723,8 @@ a target.</li>
 phagocytosis term of Equation 12 needs the quasi-steady-state macrophage
 number, which Boianelli 2016 does not tabulate. It is taken from the
 upstream Smith et al. 2013 Table 1 (<code>MA = 1e6</code> cells). It
-cannot be folded into <code>gammaM</code> because <code>B^2</code>
-appears alone in the denominator.</li>
+cannot be folded into <code>kphag_macrophage</code> because
+<code>B^2</code> appears alone in the denominator.</li>
 <li>
 <strong>Viral floor.</strong> Boianelli 2016 held the viral titre
 constant below a numerical floor of 2.8e-7 TCID50/mL (Section 2.2.2).

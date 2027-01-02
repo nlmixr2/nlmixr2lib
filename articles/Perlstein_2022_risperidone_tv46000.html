@@ -277,25 +277,25 @@ disposition</td>
 <tr class="odd">
 <td>
 <code>td</code> = 2.69 week</td>
-<td><code>lra = log(1/2.69)</code></td>
+<td><code>lrate_weibull = log(1/2.69)</code></td>
 <td>Table 2</td>
 </tr>
 <tr class="even">
 <td>
 <code>td1</code> = 3.32 week</td>
-<td><code>lra2 = log(1/3.32)</code></td>
+<td><code>lrate_weibull_depot2 = log(1/3.32)</code></td>
 <td>Table 2</td>
 </tr>
 <tr class="odd">
 <td>
 <code>ss</code> = 0.616</td>
-<td><code>lgam1 = log(0.616)</code></td>
+<td><code>lshape_weibull = log(0.616)</code></td>
 <td>Table 2</td>
 </tr>
 <tr class="even">
 <td>
 <code>ss1</code> = 3.66</td>
-<td><code>lgam2 = log(3.66)</code></td>
+<td><code>lshape_weibull_depot2 = log(3.66)</code></td>
 <td>Table 2</td>
 </tr>
 <tr class="odd">
@@ -337,7 +337,7 @@ V</td>
 <td>IIV variances td 0.163, td1 0.733, ss 0.0247, ss1 0.185, ff 0.115,
 CL/F 0.117, V/F 0.147, k23 1.41, k32 1.9</td>
 <td>
-<code>etalra</code> … <code>etalk21</code>
+<code>etalrate_weibull</code> … <code>etalk21</code>
 </td>
 <td>Table 2 Random effect</td>
 </tr>
@@ -370,8 +370,8 @@ exactly the unreleased dose, so their typical-value contents after a
 single injection must reproduce Equation 3.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">th</span> <span class="op">&lt;-</span> <span class="va">ui</span><span class="op">$</span><span class="va">theta</span></span>
-<span><span class="va">ra</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lra"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>; <span class="va">ra2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lra2"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">gam1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lgam1"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>; <span class="va">gam2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lgam2"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">rate_weibull</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lrate_weibull"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>; <span class="va">rate_weibull_depot2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lrate_weibull_depot2"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">shape_weibull</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lshape_weibull"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>; <span class="va">shape_weibull_depot2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lshape_weibull_depot2"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">frel</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"logitfrel"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">ev_rel</span> <span class="op">&lt;-</span> <span class="fu">et</span><span class="op">(</span>amt <span class="op">=</span> <span class="fl">100</span>, cmt <span class="op">=</span> <span class="st">"depot"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -381,11 +381,11 @@ single injection must reproduce Equation 3.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
 <span>    released_model <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="op">(</span><span class="va">depot</span> <span class="op">+</span> <span class="va">depot2</span><span class="op">)</span> <span class="op">/</span> <span class="fl">100</span>,</span>
-<span>    released_eq3 <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="op">(</span><span class="va">frel</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="op">(</span><span class="va">ra</span> <span class="op">*</span> <span class="va">time</span><span class="op">)</span><span class="op">^</span><span class="va">gam1</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">frel</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="op">(</span><span class="va">ra2</span> <span class="op">*</span> <span class="va">time</span><span class="op">)</span><span class="op">^</span><span class="va">gam2</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    released_eq3 <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="op">(</span><span class="va">frel</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="op">(</span><span class="va">rate_weibull</span> <span class="op">*</span> <span class="va">time</span><span class="op">)</span><span class="op">^</span><span class="va">shape_weibull</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">frel</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="op">(</span><span class="va">rate_weibull_depot2</span> <span class="op">*</span> <span class="va">time</span><span class="op">)</span><span class="op">^</span><span class="va">shape_weibull_depot2</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    released_paper <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.50</span>, <span class="fl">0.79</span>, <span class="fl">0.93</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalra', 'etalra2', 'etalgam1', 'etalgam2', 'etalogitfrel', 'etalcl', 'etalvc', 'etalk12', 'etalk21'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrate_weibull', 'etalrate_weibull_depot2', 'etalshape_weibull', 'etalshape_weibull_depot2', 'etalogitfrel', 'etalcl', 'etalvc', 'etalk12', 'etalk21'</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>  <span class="va">rel</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">released_model</span>, <span class="va">released_eq3</span>, <span class="va">released_paper</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1054,8 +1054,8 @@ for a 70 kg patient.</p>
 <code class="sourceCode R"><span><span class="va">n_ref</span> <span class="op">&lt;-</span> <span class="fl">8</span></span>
 <span><span class="va">depot_code</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n_ref</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">k</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span></span>
-<span>    <span class="st">"h1_%1$d &lt;- gam1 * ra * (ra * max(tad0(da_%1$d), 1e-6))^(gam1 - 1)"</span>,</span>
-<span>    <span class="st">"h2_%1$d &lt;- gam2 * ra2 * (ra2 * max(tad0(db_%1$d), 1e-6))^(gam2 - 1)"</span>,</span>
+<span>    <span class="st">"h1_%1$d &lt;- shape_weibull * rate_weibull * (rate_weibull * max(tad0(da_%1$d), 1e-6))^(shape_weibull - 1)"</span>,</span>
+<span>    <span class="st">"h2_%1$d &lt;- shape_weibull_depot2 * rate_weibull_depot2 * (rate_weibull_depot2 * max(tad0(db_%1$d), 1e-6))^(shape_weibull_depot2 - 1)"</span>,</span>
 <span>    <span class="st">"d/dt(da_%1$d) &lt;- -h1_%1$d * da_%1$d"</span>,</span>
 <span>    <span class="st">"d/dt(db_%1$d) &lt;- -h2_%1$d * db_%1$d"</span>,</span>
 <span>    <span class="st">"f(da_%1$d) &lt;- frel"</span>,</span>
@@ -1072,7 +1072,7 @@ for a 70 kg patient.</p>
 <span><span class="op">)</span>, collapse <span class="op">=</span> <span class="st">"\n"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">typ</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  ra <span class="op">=</span> <span class="va">ra</span>, ra2 <span class="op">=</span> <span class="va">ra2</span>, gam1 <span class="op">=</span> <span class="va">gam1</span>, gam2 <span class="op">=</span> <span class="va">gam2</span>, frel <span class="op">=</span> <span class="va">frel</span>,</span>
+<span>  rate_weibull <span class="op">=</span> <span class="va">rate_weibull</span>, rate_weibull_depot2 <span class="op">=</span> <span class="va">rate_weibull_depot2</span>, shape_weibull <span class="op">=</span> <span class="va">shape_weibull</span>, shape_weibull_depot2 <span class="op">=</span> <span class="va">shape_weibull_depot2</span>, frel <span class="op">=</span> <span class="va">frel</span>,</span>
 <span>  kel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lcl"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lvc"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, vc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lvc"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>  k12 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lk12"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, k21 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lk21"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
@@ -1099,9 +1099,9 @@ for a 70 kg patient.</p>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalra', 'etalra2', 'etalgam1', 'etalgam2', 'etalogitfrel', 'etalcl', 'etalvc', 'etalk12', 'etalk21'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrate_weibull', 'etalrate_weibull_depot2', 'etalshape_weibull', 'etalshape_weibull_depot2', 'etalogitfrel', 'etalcl', 'etalvc', 'etalk12', 'etalk21'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalra', 'etalra2', 'etalgam1', 'etalgam2', 'etalogitfrel', 'etalcl', 'etalvc', 'etalk12', 'etalk21'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrate_weibull', 'etalrate_weibull_depot2', 'etalshape_weibull', 'etalshape_weibull_depot2', 'etalogitfrel', 'etalcl', 'etalvc', 'etalk12', 'etalk21'</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>  <span class="va">approx_chk</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">rename</span><span class="op">(</span></span>
@@ -1263,13 +1263,14 @@ injections; see the multiple-dose approximation section for its
 size.</li>
 <li>
 <strong>Parameter names.</strong> The paper’s <code>ss</code> /
-<code>ss1</code> (sigmoidicity) are <code>gam1</code> /
-<code>gam2</code> and its <code>td</code> / <code>td1</code> are
-expressed as rates <code>ra = 1/td</code>, <code>ra2 = 1/td1</code>. The
-name <code>ss</code> cannot be used in an rxode2 model because it is the
-steady-state event flag. The paper’s peripheral rate constants
-<code>k23</code> / <code>k32</code> are <code>k12</code> /
-<code>k21</code>.</li>
+<code>ss1</code> (sigmoidicity) are <code>shape_weibull</code> /
+<code>shape_weibull_depot2</code> and its <code>td</code> /
+<code>td1</code> are expressed as rates
+<code>rate_weibull = 1/td</code>,
+<code>rate_weibull_depot2 = 1/td1</code>. The name <code>ss</code>
+cannot be used in an rxode2 model because it is the steady-state event
+flag. The paper’s peripheral rate constants <code>k23</code> /
+<code>k32</code> are <code>k12</code> / <code>k21</code>.</li>
 <li>
 <strong>Covariates screened but not retained</strong> (age,
 injection site, BMI, creatinine clearance, sex, race) are recorded in

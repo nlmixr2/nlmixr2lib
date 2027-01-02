@@ -451,7 +451,7 @@ growth-control fit)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lar50</code> (AS50)</td>
+<code>lec50_adaptive_resistance</code> (AS50)</td>
 <td>log(0.861)</td>
 <td>log(1.18)</td>
 <td>Table 1 <code>AS50</code>
@@ -489,7 +489,7 @@ growth-control fit)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>linoc</code>, <code>linoc_thigh</code>
+<code>linoculum</code>, <code>linoculum_thigh</code>
 </td>
 <td>log(1e6) FIXED</td>
 <td>log(1e6) FIXED</td>
@@ -709,7 +709,7 @@ unchanged.</p>
 <span>  <span class="fu">arrange</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="fu">desc</span><span class="op">(</span><span class="va">evid</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">params_fig2</span> <span class="op">&lt;-</span> <span class="va">fig2</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">transmute</span><span class="op">(</span><span class="va">id</span>, <span class="va">mic</span>, linoc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">^</span><span class="va">start_value</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu">transmute</span><span class="op">(</span><span class="va">id</span>, <span class="va">mic</span>, linoculum <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">^</span><span class="va">start_value</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim_fig2</span> <span class="op">&lt;-</span> <span class="fu">solve_df</span><span class="op">(</span><span class="va">mod_invitro_tv</span>, <span class="va">ev_fig2</span>, params <span class="op">=</span> <span class="va">params_fig2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">left_join</span><span class="op">(</span><span class="va">fig2</span> <span class="op">|&gt;</span> <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">panel</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span></span></code></pre></div>
@@ -1162,7 +1162,7 @@ line.</p>
 <span></span>
 <span><span class="va">sim_vpc</span> <span class="op">&lt;-</span> <span class="fu">solve_df</span><span class="op">(</span></span>
 <span>  <span class="va">mod_invitro</span>, <span class="va">ev_vpc</span>,</span>
-<span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mic <span class="op">=</span> <span class="fl">0.008</span>, linoc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">^</span><span class="fl">5.5</span><span class="op">)</span><span class="op">)</span></span>
+<span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mic <span class="op">=</span> <span class="fl">0.008</span>, linoculum <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">^</span><span class="fl">5.5</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">vpc_sum</span> <span class="op">&lt;-</span> <span class="va">sim_vpc</span> <span class="op">|&gt;</span></span>
@@ -1225,7 +1225,7 @@ mg/L, which is 0.26 mg/L in vivo and 0.46 mg/L in vitro.</p>
 <span><span class="co"># growth parameters, as in the source "Prediction of in vivo efficacy" step.</span></span>
 <span><span class="va">params_invitro_pred</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  lemax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">4.10</span><span class="op">)</span>, lec50_thigh <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>, cov_mic_ec50 <span class="op">=</span> <span class="fl">0.160</span>,</span>
-<span>  lhill <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.360</span><span class="op">)</span>, lkon <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.406</span><span class="op">)</span>, lar50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.861</span><span class="op">)</span></span>
+<span>  lhill <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.360</span><span class="op">)</span>, lkon <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.406</span><span class="op">)</span>, lec50_adaptive_resistance <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.861</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim_thigh</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span></span>
@@ -1436,8 +1436,8 @@ each experiment’s own inoculum and did not estimate a typical value.
 Both files default to 10^6 CFU (per mL in vitro, per g in the thigh).
 That is close to the median starting inoculum drawn in Figure 2, and
 within the 1.6e5 to 2.0e7 CFU/mL in vitro and 8.0e4 to 1.3e7 CFU per
-thigh in vivo ranges. Override <code>linoc</code> /
-<code>linoc_thigh</code>.</li>
+thigh in vivo ranges. Override <code>linoculum</code> /
+<code>linoculum_thigh</code>.</li>
 <li>
 <strong>MIC is a design input.</strong> EC50 depends on the strain
 MIC (Eq 6). The default is 0.008 mg/L (S. aureus ATCC 29213). Override

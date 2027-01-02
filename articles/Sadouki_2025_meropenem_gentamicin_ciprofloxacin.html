@@ -1092,7 +1092,7 @@ but the published figures are typical-value predictions.</p>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>log10_bact <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">bacteria</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalknet', 'etalemax_mer', 'etalic50_mer', 'etalhill_mer', 'etabeta_mer', 'etalemax_gen', 'etalhill_gen', 'etalemax_cip', 'etalic50_cip', 'etalhill_cip'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalknet', 'etalemax_mer', 'etalic50_mer', 'etalhill_mer', 'etaimax_effect_loss_mer', 'etalemax_gen', 'etalhill_gen', 'etalemax_cip', 'etalic50_cip', 'etalhill_cip'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -1388,10 +1388,10 @@ conventions.</strong> Drug-specific parameters use a
 <code>&lt;param&gt;_&lt;drug&gt;</code> suffix pattern (e.g.,
 <code>lemax_mer</code>, <code>ic50_cip_eff</code>) rather than the
 canonical <code>lcl</code> / <code>lvc</code> PK-parameter names.
-Parameter <code>etabeta_mer</code> is on the linear scale (matching the
-paper’s “additive eta on BETA” footnote in Table 1). These deviations
-match the structure of the published model and are mandatory for a
-faithful reproduction.</li>
+Parameter <code>etaimax_effect_loss_mer</code> is on the linear scale
+(matching the paper’s “additive eta on BETA” footnote in Table 1). These
+deviations match the structure of the published model and are mandatory
+for a faithful reproduction.</li>
 <li>
 <strong>Meropenem chemical degradation rate
 <code>kdeg_Mer = 0.01317 1/h</code> is derived, not directly

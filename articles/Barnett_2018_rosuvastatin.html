@@ -202,7 +202,7 @@ adapted from Tzeng TB et al. Curr Med Res Opin 2008;24(9):2575-2585.</p>
 <td>Barnett 2018 Table 1, RSV row ‘CL R,RSV (L/h)’ = 8.48</td>
 </tr>
 <tr class="odd">
-<td><code>lclb</code></td>
+<td><code>lcl_biliary</code></td>
 <td>log(124)</td>
 <td>Barnett 2018 Table 1, RSV row ‘CL b,RSV (L/h)’ = 124</td>
 </tr>
@@ -240,7 +240,7 @@ adapted from Tzeng TB et al. Curr Med Res Opin 2008;24(9):2575-2585.</p>
 <td>Barnett 2018 Table 1, RSV row ‘V2 RSV (RIF) b’ = 128</td>
 </tr>
 <tr class="even">
-<td><code>lki</code></td>
+<td><code>lki_oatp1b_rifampicin</code></td>
 <td>log(2.23)</td>
 <td>Barnett 2018 Table 1, RSV row ‘Ki RSV (uM) c’ = 2.23</td>
 </tr>
@@ -353,11 +353,11 @@ FIXED</td>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
 <span><span class="va">sim_alone_typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>,</span>
 <span>  events <span class="op">=</span> <span class="fu">make_rsv_events</span><span class="op">(</span><span class="fl">1L</span>, occ <span class="op">=</span> <span class="fl">2</span>, conmed_rif <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl_renal', 'etalclb', 'etalvc', 'etalq', 'etalki', 'etaiov_ka_1', 'etaiov_ka_2', 'etaiov_ka_3'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl_renal', 'etalcl_biliary', 'etalvc', 'etalq', 'etalki_oatp1b_rifampicin', 'etaiov_ka_1', 'etaiov_ka_2', 'etaiov_ka_3'</span></span>
 <span><span class="va">sim_rif_typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>,</span>
 <span>  events <span class="op">=</span> <span class="fu">make_rsv_events</span><span class="op">(</span><span class="fl">1L</span>, occ <span class="op">=</span> <span class="fl">3</span>, conmed_rif <span class="op">=</span> <span class="fl">1</span>, crif_fn <span class="op">=</span> <span class="va">crif_fn</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl_renal', 'etalclb', 'etalvc', 'etalq', 'etalki', 'etaiov_ka_1', 'etaiov_ka_2', 'etaiov_ka_3'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl_renal', 'etalcl_biliary', 'etalvc', 'etalq', 'etalki_oatp1b_rifampicin', 'etaiov_ka_1', 'etaiov_ka_2', 'etaiov_ka_3'</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="replicating-figure-3-lower-panel-rsv-alone-vs-rsv-rif">Replicating Figure 3 lower panel (RSV alone vs RSV + RIF)<a class="anchor" aria-label="anchor" href="#replicating-figure-3-lower-panel-rsv-alone-vs-rsv-rif"></a>

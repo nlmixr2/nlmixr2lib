@@ -593,7 +593,7 @@ clinical data and literature</td>
 [1] (Betts 2019)</td>
 </tr>
 <tr class="even">
-<td align="left">lbeta_prod</td>
+<td align="left">lkprod_cytokine</td>
 <td align="left">log(1)</td>
 <td align="left">Suppl Table 3 Sect 1.2: beta_prod, estimated from
 literature [14]</td>
@@ -629,25 +629,25 @@ clinical data and literature</td>
 [11,10]</td>
 </tr>
 <tr class="even">
-<td align="left">lkg0</td>
+<td align="left">ltumor_exp_growth</td>
 <td align="left">log(3.32e-4)</td>
 <td align="left">Suppl Table 3 Sect 2.2: kg0, calibrated with clinical
 data and literature</td>
 </tr>
 <tr class="odd">
-<td align="left">lkg1</td>
+<td align="left">ltumor_lin_growth</td>
 <td align="left">log(1500)</td>
 <td align="left">Suppl Table 3 Sect 2.2: kg1, calibrated with clinical
 data and literature</td>
 </tr>
 <tr class="even">
-<td align="left">psi_switch</td>
+<td align="left">pow_growth_switch</td>
 <td align="left">fixed(20)</td>
 <td align="left">Suppl Table 3 Sect 2.2: psi, fixed from literature [9]
 (Simeoni 2004)</td>
 </tr>
 <tr class="odd">
-<td align="left">lalpha_kill</td>
+<td align="left">lkkill_trimer</td>
 <td align="left">log(0.02)</td>
 <td align="left">Suppl Table 3 Sect 2.2: alpha_kill, calibrated with
 clinical data</td>
@@ -665,7 +665,7 @@ data and literature</td>
 clinical data</td>
 </tr>
 <tr class="even">
-<td align="left">ltau_mm</td>
+<td align="left">lmtt_mm</td>
 <td align="left">log(24)</td>
 <td align="left">Suppl Table 3 Sect 2.2: tau_M [tau TA], calibrated with
 clinical data and literature</td>
@@ -677,19 +677,19 @@ clinical data and literature</td>
 data</td>
 </tr>
 <tr class="even">
-<td align="left">lalpha_resis</td>
+<td align="left">lemax_resis</td>
 <td align="left">log(0.5)</td>
 <td align="left">Suppl Table 3 Sect 2.2: alpha_resis, calibrated with
 clinical data</td>
 </tr>
 <tr class="odd">
-<td align="left">lbeta_resis</td>
+<td align="left">lkonset_resis</td>
 <td align="left">log(0.1)</td>
 <td align="left">Suppl Table 3 Sect 2.2: beta_resis, calibrated with
 clinical data</td>
 </tr>
 <tr class="even">
-<td align="left">ltau_resis</td>
+<td align="left">ltlag_resis</td>
 <td align="left">log(600)</td>
 <td align="left">Suppl Table 3 Sect 2.2: tau_resis, estimated with
 clinical data</td>
@@ -734,7 +734,7 @@ clinical data and literature [5]</td>
 <td align="left">Suppl Table 3 Sect 2.3: EC50, from literature [2]</td>
 </tr>
 <tr class="even">
-<td align="left">cr_n</td>
+<td align="left">hill_cytokine_release</td>
 <td align="left">fixed(1)</td>
 <td align="left">Suppl Table 3 Sect 2.3: n2C, from literature [2]</td>
 </tr>
@@ -765,7 +765,7 @@ the bound)</td>
 <td align="left">Suppl Table 3 Sect 2.3: n_tri, estimated</td>
 </tr>
 <tr class="even">
-<td align="left">eps_kill</td>
+<td align="left">offset_ratio_denominator</td>
 <td align="left">fixed(1e-6)</td>
 <td align="left">Suppl Sect 1.2.2, value not reported</td>
 </tr>
@@ -782,7 +782,7 @@ midpoint, no point estimate published</td>
 midpoint, no point estimate published</td>
 </tr>
 <tr class="odd">
-<td align="left">lmm0</td>
+<td align="left">lrbase_myeloma_cells</td>
 <td align="left">log(2.25e5)</td>
 <td align="left">Suppl Table 2: MM range; default = arithmetic midpoint
 (range starts at 0, so no geometric midpoint exists)</td>
@@ -795,7 +795,7 @@ of 5-70 g/L, 5 g/L being the IMWG measurability floor the paper
 cites</td>
 </tr>
 <tr class="odd">
-<td align="left">lflc0</td>
+<td align="left">lrbase_flc</td>
 <td align="left">log(400.9)</td>
 <td align="left">Suppl Table 2: FLC range; default = geometric midpoint,
 no point estimate published</td>
@@ -1012,7 +1012,7 @@ the untreated model must satisfy all three.</p>
 <span></span>
 <span><span class="co">## (2) With no trimer there is no cytokine release, so circulating cytokine</span></span>
 <span><span class="co">##     relaxes to the basal balance beta_prod / kdeg_cyt.</span></span>
-<span><span class="va">cyt_ss_expected</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lbeta_prod"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkdeg_cyt"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">cyt_ss_expected</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkprod_cytokine"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkdeg_cyt"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">cyt_ss_observed</span> <span class="op">&lt;-</span> <span class="va">untreated</span><span class="op">$</span><span class="va">cytokineSerum</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">untreated</span><span class="op">)</span><span class="op">]</span></span>
 <span></span>
 <span><span class="co">## (3) Untreated myeloma grows at kg0 while burden is far below MMmax, so the</span></span>
@@ -1023,9 +1023,9 @@ the untreated model must satisfy all three.</p>
 <span>  <span class="va">late</span> <span class="op">&lt;-</span> <span class="va">sim</span><span class="op">[</span><span class="va">sim</span><span class="op">$</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">1000</span>, <span class="op">]</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">late</span><span class="op">$</span><span class="va">tumorBurden</span><span class="op">)</span> <span class="op">~</span> <span class="va">late</span><span class="op">$</span><span class="va">time</span><span class="op">)</span><span class="op">)</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="fl">24</span></span>
 <span><span class="op">}</span></span>
-<span><span class="va">dt_expected_days</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkg0"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fl">24</span></span>
+<span><span class="va">dt_expected_days</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"ltumor_exp_growth"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fl">24</span></span>
 <span><span class="va">untreated_low</span> <span class="op">&lt;-</span> <span class="fu">solve_untreated</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">3000</span>, by <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>,</span>
-<span>                                 params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lmm0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">4500</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>                                 params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lrbase_myeloma_cells <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">4500</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">dt_low_days</span> <span class="op">&lt;-</span> <span class="fu">doubling_time</span><span class="op">(</span><span class="va">untreated_low</span><span class="op">)</span></span>
 <span><span class="va">dt_ref_days</span> <span class="op">&lt;-</span> <span class="fu">doubling_time</span><span class="op">(</span><span class="va">untreated</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -1065,8 +1065,8 @@ the untreated model must satisfy all three.</p>
 </table>
 <p>Note that the baseline circulating cytokine value in Supplementary
 Table 2 (2.857 pg/mL) is <strong>not</strong> the model’s own basal
-steady state (<code>beta_prod / kdeg_cyt</code> = 2.00 pg/mL), so an
-untreated simulation relaxes from the tabulated initial condition to
+steady state (<code>kprod_cytokine / kdeg_cyt</code> = 2.00 pg/mL), so
+an untreated simulation relaxes from the tabulated initial condition to
 2.00 pg/mL within a few hours. Both values are transcribed exactly as
 published; the discrepancy is noted below.</p>
 </div>
@@ -1536,20 +1536,20 @@ response rates are expected to sit below the published ones.</p>
 <span>  <span class="co">## Sampled uniformly on the linear scale, as the paper states.</span></span>
 <span>  lcd3_density  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">runif_pct</span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">6e4</span>, <span class="fl">0.25</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  lbcma_density <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">runif_pct</span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">1.259e4</span>, <span class="fl">0.25</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  lbeta_resis   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">runif_fold</span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">0.1</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  lalpha_resis  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">runif_fold</span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">0.5</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  lkg0          <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">runif_fold</span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">3.32e-4</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  lkg1          <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">runif_fold</span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">1500</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  lalpha_kill   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">runif_fold</span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">0.02</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  ltau_mm       <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">24</span>, <span class="fl">30</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  lkonset_resis   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">runif_fold</span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">0.1</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  lemax_resis  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">runif_fold</span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">0.5</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  ltumor_exp_growth          <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">runif_fold</span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">3.32e-4</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  ltumor_lin_growth          <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">runif_fold</span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">1500</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  lkkill_trimer   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">runif_fold</span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">0.02</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  lmtt_mm       <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">24</span>, <span class="fl">30</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  lhill_kill       <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">0.5</span>, <span class="fl">1.5</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="co">## Five sampled baseline states, Supplementary Table 2, drawn LOG-uniformly</span></span>
 <span>  <span class="co">## over the published ranges (see Assumptions and deviations).</span></span>
 <span>  lsbcma0_central <span class="op">=</span> <span class="fu">runif_log</span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">185</span>, <span class="fl">153520</span><span class="op">)</span>,</span>
 <span>  ltcell0_central <span class="op">=</span> <span class="fu">runif_log</span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">16</span>, <span class="fl">2580</span><span class="op">)</span>,</span>
-<span>  lmm0            <span class="op">=</span> <span class="fu">runif_log</span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">450</span>, <span class="fl">450000</span><span class="op">)</span>,</span>
+<span>  lrbase_myeloma_cells            <span class="op">=</span> <span class="fu">runif_log</span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">450</span>, <span class="fl">450000</span><span class="op">)</span>,</span>
 <span>  lmprotein0      <span class="op">=</span> <span class="fu">runif_log</span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">5</span>, <span class="fl">70</span><span class="op">)</span>,</span>
-<span>  lflc0           <span class="op">=</span> <span class="fu">runif_log</span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">0.92</span>, <span class="fl">174680</span><span class="op">)</span></span>
+<span>  lrbase_flc           <span class="op">=</span> <span class="fu">runif_log</span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">0.92</span>, <span class="fl">174680</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">vp</span> <span class="op">&lt;-</span> <span class="fu">solve_qsp</span><span class="op">(</span><span class="va">mm3_dose_t</span>, <span class="va">mm3_dose_mg</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">mm3_end</span>, by <span class="op">=</span> <span class="fl">24</span><span class="op">)</span>,</span>
@@ -1565,7 +1565,7 @@ response rates are expected to sit below the published ones.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">id</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="va">time</span>, .by_group <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
-<span>    baseline_sbcma <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/nth.html" class="external-link">first</a></span><span class="op">(</span><span class="va">sbcmaFree</span><span class="op">)</span>,</span>
+<span>    baseline_sbcma <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/nth.html" class="external-link">first</a></span><span class="op">(</span><span class="va">sbcma_unbound</span><span class="op">)</span>,</span>
 <span>    baseline_mp <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/nth.html" class="external-link">first</a></span><span class="op">(</span><span class="va">mProtein</span><span class="op">)</span>,</span>
 <span>    pcfb_best <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">mProtein</span><span class="op">)</span> <span class="op">/</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/nth.html" class="external-link">first</a></span><span class="op">(</span><span class="va">mProtein</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>,</span>
 <span>    responder <span class="op">=</span> <span class="op">{</span></span>
@@ -1872,12 +1872,13 @@ geometric midpoint is taken over 5-70 g/L using the IMWG measurability
 floor of 0.5 g/dL that the paper itself cites. None of these is a
 published estimate.</li>
 <li>
-<strong>Numerical stabiliser <code>eps_kill</code>.</strong>
-Supplementary Section 1.2.2 introduces <code>epsilon</code> as “a small
-value introduced for numerical stability” in the trimer:myeloma-cell
-ratio and gives no value. It is a solver guard, not a calibrated
-quantity; the default 1e-6 cells/uL is twelve orders of magnitude below
-the smallest baseline burden in the sampling range.</li>
+<strong>Numerical stabiliser
+<code>offset_ratio_denominator</code>.</strong> Supplementary Section
+1.2.2 introduces <code>epsilon</code> as “a small value introduced for
+numerical stability” in the trimer:myeloma-cell ratio and gives no
+value. It is a solver guard, not a calibrated quantity; the default 1e-6
+cells/uL is twelve orders of magnitude below the smallest baseline
+burden in the sampling range.</li>
 <li>
 <strong>Log-uniform baseline sampling in the virtual
 population.</strong> The paper states the nine <em>parameters</em> of
@@ -1905,9 +1906,9 @@ Table 1.</li>
 <li>
 <strong>Baseline circulating cytokine.</strong> Supplementary Table
 2 initialises the central cytokine state at 2.857 pg/mL, but the model’s
-own basal balance is <code>beta_prod / kdeg_cyt</code> = 2.00 pg/mL.
-Both are transcribed as published; an untreated simulation relaxes from
-one to the other within a few hours.</li>
+own basal balance is <code>kprod_cytokine / kdeg_cyt</code> = 2.00
+pg/mL. Both are transcribed as published; an untreated simulation
+relaxes from one to the other within a few hours.</li>
 <li>
 <strong>M-protein units in Figure 2b.</strong> Figure 2b labels the
 M-protein axis “(g/dL)” over a 0-65 range, but Supplementary Table 2
@@ -1931,13 +1932,13 @@ reading.</li>
 <li>
 <strong>Resistance onset (Supplementary Section 1.2.2).</strong> As
 printed,
-<code>km_kill = km * (1 + alpha_resis * (1 - exp(-beta_resis * (t - tau_resis))))</code>
+<code>km_kill = km * (1 + emax_resis * (1 - exp(-konset_resis * (t - tlag_resis))))</code>
 diverges to large <em>negative</em> half-maximal kill values before
-<code>t = tau_resis</code> (<code>exp(+0.1 * 600)</code> is of order
-1e26), which contradicts the stated meaning of <code>tau_resis</code> as
-“the time it takes for the resistance to occur”. The elapsed time is
-floored at zero, so resistance is absent until <code>tau_resis</code>
-and then rises to <code>alpha_resis</code>. This is the only equation
+<code>t = tlag_resis</code> (<code>exp(+0.1 * 600)</code> is of order
+1e26), which contradicts the stated meaning of <code>tlag_resis</code>
+as “the time it takes for the resistance to occur”. The elapsed time is
+floored at zero, so resistance is absent until <code>tlag_resis</code>
+and then rises to <code>emax_resis</code>. This is the only equation
 changed from its printed form.</li>
 <li>
 <strong>Mass balance of the marrow BsAb-sBCMA dimer.</strong>

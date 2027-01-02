@@ -328,7 +328,7 @@ equations printed in Section 3.1 of the paper.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>fzo</code> (Fk0)</td>
+<code>f_absorption_time_zero_order</code> (Fk0)</td>
 <td>0.693</td>
 <td>Table 2, “Fraction zero-order absorption” (RSE 2.9%)</td>
 </tr>
@@ -496,7 +496,7 @@ expected to stay tight.</p>
 <span></span>
 <span><span class="co"># Fk0 / Tk0 / ka relationship, Sect. 3.1.</span></span>
 <span><span class="va">tk0_ref</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"ld1"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">fzo_ref</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"fzo"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">fzo_ref</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"f_absorption_time_zero_order"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">ka_derived</span> <span class="op">&lt;-</span> <span class="va">fzo_ref</span> <span class="op">/</span> <span class="op">(</span><span class="va">tk0_ref</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">fzo_ref</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Frel ratio between the 60 mg and 10 mg doses, Sect. 3.1 / Discussion.</span></span>

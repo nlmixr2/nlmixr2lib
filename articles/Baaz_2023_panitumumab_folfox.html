@@ -159,9 +159,9 @@ dropout model is modellib(‘Baaz_2023_panitumumab_folfox_dropout’).</li>
 with RAS exon 2 wild-type metastatic colorectal cancer on FOLFOX with or
 without panitumumab (Baaz 2023, PRIME study, n = 248). Dropout
 (censoring without target or non-target progression) is independent of
-tumor response and of treatment; the hazard is h = (alfa_haz / te_haz) *
-(t / te_haz)^(alfa_haz - 1) with shape alfa_haz and characteristic time
-te_haz. Time is in months from the start of treatment. No random
+tumor response and of treatment; the hazard is h = (haz_shape / te_haz)
+* (t / te_haz)^(haz_shape - 1) with shape haz_shape and characteristic
+time te_haz. Time is in months from the start of treatment. No random
 effects. Calibrated separately from the joint TGI /
 non-target-progression model modellib(‘Baaz_2023_panitumumab_folfox’);
 the paper combines the two to predict progression-free survival.</li>
@@ -261,7 +261,7 @@ patients, median age 60.5 years).</p>
 </tr>
 <tr class="odd">
 <td>
-<code>llambda</code> (gamma)</td>
+<code>lk_resistance_on</code> (gamma)</td>
 <td>log(0.18) 1/month</td>
 <td>Table 1; Methods: one gamma for both drugs</td>
 </tr>
@@ -280,7 +280,7 @@ patients, median age 60.5 years).</p>
 <tr class="even">
 <td>
 <code>etalrbase</code>, <code>etalkge</code>,
-<code>etalkdrug_folfox</code>, <code>etallambda</code>
+<code>etalkdrug_folfox</code>, <code>etalk_resistance_on</code>
 </td>
 <td>0.76^2, 0.53^2, 0.41^2, 1.06^2</td>
 <td>Table 1 ‘BSV’ column (Monolix omega = SD of eta); diagonal
@@ -300,13 +300,13 @@ patients, median age 60.5 years).</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lalfa_haz</code> (k)</td>
+<code>lhaz_shape</code> (k)</td>
 <td>log(1.50)</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
 <td>
-<code>ltime_haz</code> (lambda)</td>
+<code>lhaz_time</code> (lambda)</td>
 <td>log(36) month</td>
 <td>Table 1</td>
 </tr>
@@ -355,7 +355,7 @@ patients, median age 60.5 years).</p>
 <span><span class="va">th</span> <span class="op">&lt;-</span> <span class="va">ui</span><span class="op">$</span><span class="va">theta</span></span>
 <span></span>
 <span><span class="va">kg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkge"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">gam</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"llambda"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">gam</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lk_resistance_on"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">sld0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lrbase"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">a_folfox</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkdrug_folfox"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">a_pani</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkdrug_panitumumab"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
@@ -384,7 +384,7 @@ patients, median age 60.5 years).</p>
 <span>    rel_err <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">tumor_size</span> <span class="op">/</span> <span class="va">closed</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkge', 'etalkdrug_folfox', 'etallambda'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkge', 'etalkdrug_folfox', 'etalk_resistance_on'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="co"># Same parameters on both sides: the difference is pure ODE-solver error.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">typ</span><span class="op">$</span><span class="va">rel_err</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-4</span><span class="op">)</span></span></code></pre></div>
@@ -406,7 +406,7 @@ reading.</li>
 <span><span class="va">sim_drop</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_drop</span>, <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="va">drop_grid</span><span class="op">)</span>,</span>
 <span>                            returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span><span class="va">th_d</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode</a></span><span class="op">(</span><span class="va">mod_drop</span><span class="op">)</span><span class="op">$</span><span class="va">theta</span></span>
-<span><span class="va">sur_closed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="op">(</span><span class="va">sim_drop</span><span class="op">$</span><span class="va">time</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th_d</span><span class="op">[[</span><span class="st">"ltime_haz"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th_d</span><span class="op">[[</span><span class="st">"lalfa_haz"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">sur_closed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="op">(</span><span class="va">sim_drop</span><span class="op">$</span><span class="va">time</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th_d</span><span class="op">[[</span><span class="st">"lhaz_time"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th_d</span><span class="op">[[</span><span class="st">"lhaz_shape"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_drop</span><span class="op">$</span><span class="va">sur</span> <span class="op">-</span> <span class="va">sur_closed</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">

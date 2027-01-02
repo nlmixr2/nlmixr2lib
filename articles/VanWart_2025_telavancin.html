@@ -425,17 +425,17 @@ patients</td>
 </tr>
 <tr class="odd">
 <td>
-<code>ldur</code> (D1)</td>
+<code>ldur_iv</code> (D1)</td>
 <td>1 h, fixed</td>
 <td>Methods, Data handling (no D1 typical value in Table 2)</td>
 </tr>
 <tr class="even">
-<td><code>lk13</code></td>
+<td><code>lk_central_elf</code></td>
 <td>0.0107 /h</td>
 <td>Table S4, k13</td>
 </tr>
 <tr class="odd">
-<td><code>lk30</code></td>
+<td><code>lkel_elf</code></td>
 <td>0.154 /h</td>
 <td>Table S4, k30</td>
 </tr>
@@ -452,7 +452,7 @@ patients</td>
 <td>Table 2, omega^2 for CLd / Vp, Covariance between CLd and Vp</td>
 </tr>
 <tr class="even">
-<td><code>etaldur</code></td>
+<td><code>etaldur_iv</code></td>
 <td>0.0793</td>
 <td>Table 2, omega^2 for D1</td>
 </tr>
@@ -462,7 +462,7 @@ patients</td>
 <td>Table 2, omega^2 for CL_DL</td>
 </tr>
 <tr class="even">
-<td><code>etalk30</code></td>
+<td><code>etalkel_elf</code></td>
 <td>0.113</td>
 <td>Table S4, omega^2 for k30</td>
 </tr>
@@ -744,7 +744,7 @@ median plasma curve peaks near 100 mg/L at the end of the 1-h infusion
 and falls to roughly 2-3 mg/L at 24 h; the published median ELF curve
 rises to a broad peak of about 2.7 mg/L between 4 and 8 h and declines
 to about 1 mg/L by 24 h. The ELF peak is later and much flatter than the
-plasma peak because <code>k30</code> corresponds to a 4.5 h
+plasma peak because <code>kel_elf</code> corresponds to a 4.5 h
 half-life.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">day3</span> <span class="op">&lt;-</span> <span class="va">sim_healthy</span> <span class="op">|&gt;</span></span>
@@ -1101,12 +1101,13 @@ median of a 200-draw sample is noisy.</caption>
 <p>Note that the exact structural identity
 <code>AUC_ELF / AUC_plasma = k13 / k30</code> is a property of the
 typical-value model at true steady state, not of a finite sample:
-<code>k30</code> carries IIV (<code>omega^2</code> = 0.113) while
-<code>k13</code> does not, so individual ratios are spread around
-<code>k13/k30</code> and a 200-subject median carries a few percent of
-sampling noise. The identity itself is asserted to machine precision in
-the next section. What this table shows is the separate and stronger
-result that the cohort reproduces both published summary statistics.</p>
+<code>kel_elf</code> carries IIV (<code>omega^2</code> = 0.113) while
+<code>k_central_elf</code> does not, so individual ratios are spread
+around <code>k13/k30</code> and a 200-subject median carries a few
+percent of sampling noise. The identity itself is asserted to machine
+precision in the next section. What this table shows is the separate and
+stronger result that the cohort reproduces both published summary
+statistics.</p>
 </div>
 <div class="section level3">
 <h3 id="structural-identities-at-steady-state">Structural identities at steady state<a class="anchor" aria-label="anchor" href="#structural-identities-at-steady-state"></a>
@@ -1624,7 +1625,7 @@ printed; the word “increase” in the label is not.</li>
 <li>
 <strong>No typical infusion duration is reported.</strong> Table 2
 gives <code>omega^2</code> for D1 but no point estimate, because D1 came
-from recorded infusion start and stop times. <code>ldur</code> is
+from recorded infusion start and stop times. <code>ldur_iv</code> is
 anchored at the paper’s documented default of 1 h (Methods, Data
 handling) and marked fixed, with the published IIV around it. Event
 tables must therefore use <code>rate = -2</code> on dose rows so rxode2

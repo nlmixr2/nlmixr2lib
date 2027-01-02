@@ -276,19 +276,19 @@ model must place a dose record on <strong>both</strong>
 <span><span class="co">#&gt;     vp &lt;- exp(lvp)</span></span>
 <span><span class="co">#&gt;     q &lt;- exp(lq)</span></span>
 <span><span class="co">#&gt;     ka &lt;- exp(lka + etalka) * (DOSE/ref_dose)^cov_dose_ka</span></span>
-<span><span class="co">#&gt;     ka2 &lt;- exp(lka2)</span></span>
+<span><span class="co">#&gt;     ka_depot2 &lt;- exp(lka_depot2)</span></span>
 <span><span class="co">#&gt;     tlag &lt;- exp(ltlag)</span></span>
 <span><span class="co">#&gt;     tlag2 &lt;- exp(ltlag2)</span></span>
-<span><span class="co">#&gt;     ffo &lt;- exp(lffo + etalffo)</span></span>
-<span><span class="co">#&gt;     ffo_capped &lt;- min(ffo, 1)</span></span>
+<span><span class="co">#&gt;     f_fast_depot &lt;- exp(lf_fast_depot + etalf_fast_depot)</span></span>
+<span><span class="co">#&gt;     ffo_capped &lt;- min(f_fast_depot, 1)</span></span>
 <span><span class="co">#&gt;     fdepot &lt;- exp(lfdepot) * f_food</span></span>
 <span><span class="co">#&gt;     kel &lt;- cl/vc</span></span>
 <span><span class="co">#&gt;     k12 &lt;- q/vc</span></span>
 <span><span class="co">#&gt;     k21 &lt;- q/vp</span></span>
 <span><span class="co">#&gt;     d/dt(depot) &lt;- -ka * depot</span></span>
-<span><span class="co">#&gt;     d/dt(depot2) &lt;- -ka2 * depot2</span></span>
-<span><span class="co">#&gt;     d/dt(central) &lt;- ka * depot + ka2 * depot2 - kel * central - </span></span>
-<span><span class="co">#&gt;         k12 * central + k21 * peripheral1</span></span>
+<span><span class="co">#&gt;     d/dt(depot2) &lt;- -ka_depot2 * depot2</span></span>
+<span><span class="co">#&gt;     d/dt(central) &lt;- ka * depot + ka_depot2 * depot2 - kel * </span></span>
+<span><span class="co">#&gt;         central - k12 * central + k21 * peripheral1</span></span>
 <span><span class="co">#&gt;     d/dt(peripheral1) &lt;- k12 * central - k21 * peripheral1</span></span>
 <span><span class="co">#&gt;     f(depot) &lt;- fdepot * ffo_capped</span></span>
 <span><span class="co">#&gt;     f(depot2) &lt;- fdepot * (1 - ffo_capped)</span></span>
@@ -361,7 +361,7 @@ fixed.</p>
 </td>
 </tr>
 <tr class="even">
-<td><code>lka2</code></td>
+<td><code>lka_depot2</code></td>
 <td>ka2 = 0.102 /h</td>
 <td>fixed</td>
 <td>Table 2 final; CS <code>$THETA (0.102) FIX ; KA2</code>
@@ -382,7 +382,7 @@ fixed.</p>
 </td>
 </tr>
 <tr class="odd">
-<td><code>lffo</code></td>
+<td><code>lf_fast_depot</code></td>
 <td>F1 = 0.675</td>
 <td>fixed</td>
 <td>Table 2 final; CS <code>$THETA (0.675) FIX ; F1</code>
@@ -440,7 +440,7 @@ fixed.</p>
 </td>
 </tr>
 <tr class="odd">
-<td><code>etalffo</code></td>
+<td><code>etalf_fast_depot</code></td>
 <td>0.05</td>
 <td>fixed</td>
 <td>Table 2 final Omega2_F1 (registration value 0.385); CS
@@ -607,12 +607,12 @@ throughout the paper.)</p>
 is fixed by mass balance alone: every milligram that is absorbed must be
 cleared, so</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">C</mi></mrow><mi>τ</mi></msub><mo>=</mo><mfrac><mrow><mi>F</mi><mo>⋅</mo><msub><mi>D</mi><mi>τ</mi></msub></mrow><mrow><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">L</mi></mrow><mi>/</mi><mi>F</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">\mathrm{AUC}_{\tau} = \frac{F \cdot D_{\tau}}{\mathrm{CL}/F}</annotation></semantics></math></p>
-<p>independent of <code>ka1</code>, <code>ka2</code>, the lag times, the
-depot split, and the peripheral compartment. This is the sharpest
-available check on the disposition parameters and the unit scaling, and
-because both sides use the same parameter values it is a pure
-numerical-accuracy comparison – a tight bound is the correct assertion
-here.</p>
+<p>independent of <code>ka1</code>, <code>ka_depot2</code>, the lag
+times, the depot split, and the peripheral compartment. This is the
+sharpest available check on the disposition parameters and the unit
+scaling, and because both sides use the same parameter values it is a
+pure numerical-accuracy comparison – a tight bound is the correct
+assertion here.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">closed_form</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">dose_mg</span>, <span class="va">pattern</span>, <span class="va">fed</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">dt</span> <span class="op">&lt;-</span> <span class="fu">dose_times</span><span class="op">(</span><span class="va">pattern</span><span class="op">)</span></span>
@@ -639,11 +639,11 @@ here.</p>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>pct_diff <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">auc_sim</span> <span class="op">-</span> <span class="va">auc_exact</span><span class="op">)</span> <span class="op">/</span> <span class="va">auc_exact</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka', 'etalffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka', 'etalffo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka', 'etalf_fast_depot'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka', 'etalf_fast_depot'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka', 'etalf_fast_depot'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka', 'etalf_fast_depot'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka', 'etalf_fast_depot'</span></span>
 <span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>  <span class="va">typ</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span><span class="st">"Regimen"</span> <span class="op">=</span> <span class="va">regimen</span>,</span>
@@ -760,7 +760,7 @@ intends – the three 120 mg-equivalent regimens share one AUC and the two
 <span><span class="co"># dose-power covariate is applied with the published exponent, since any other</span></span>
 <span><span class="co"># exponent leaves a residual spread across the 20/40/60 mg arms.</span></span>
 <span><span class="va">etas</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">regimen</span>, <span class="va">id</span>, <span class="va">cl</span>, <span class="va">vc</span>, <span class="va">ka</span>, <span class="va">ffo</span>, <span class="va">DOSE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">regimen</span>, <span class="va">id</span>, <span class="va">cl</span>, <span class="va">vc</span>, <span class="va">ka</span>, <span class="va">f_fast_depot</span>, <span class="va">DOSE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>ka_ref <span class="op">=</span> <span class="va">ka</span> <span class="op">*</span> <span class="op">(</span><span class="va">DOSE</span> <span class="op">/</span> <span class="fl">60</span><span class="op">)</span><span class="op">^</span><span class="fl">0.5</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="va">regimen</span>, <span class="va">id</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">regimen</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -768,7 +768,7 @@ intends – the three 120 mg-equivalent regimens share one AUC and the two
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">ungroup</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">eta_spread</span> <span class="op">&lt;-</span> <span class="va">etas</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">k</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">cl</span>, <span class="va">vc</span>, <span class="va">ka_ref</span>, <span class="va">ffo</span><span class="op">)</span>, <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">.x</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">cl</span>, <span class="va">vc</span>, <span class="va">ka_ref</span>, <span class="va">f_fast_depot</span><span class="op">)</span>, <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">.x</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">eta_spread</span><span class="op">[</span>, <span class="op">-</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-10</span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="the-absorption-fraction-can-exceed-1">The absorption fraction can exceed 1<a class="anchor" aria-label="anchor" href="#the-absorption-fraction-can-exceed-1"></a>
@@ -784,7 +784,7 @@ not remove the tail, only narrows it.</p>
 <p><strong>The model deviates from the published control stream
 here.</strong> The control stream (<code>F1 = TVF1 * EXP(ETA)</code>,
 <code>F2 = 1 - F1</code>) has no bound; the model keeps the exponential
-<code>ffo</code> and splits the dose with
+<code>f_fast_depot</code> and splits the dose with
 <code>ffo_capped = min(ffo, 1)</code>. With a typical value of 0.675 and
 <code>omega^2 = 0.05</code>, <code>P(F1 &gt; 1) = 3.94%</code> of
 patients sit at the cap (<code>F1 = 1</code>, slow depot empty), and the
@@ -829,8 +829,8 @@ dose is unchanged.</p>
 <span><span class="co"># is a property of the `n_per_arm` distinct subjects, not of every arm-subject row.</span></span>
 <span><span class="va">ffo_tab</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">regimen</span> <span class="op">==</span> <span class="va">regimens</span><span class="op">$</span><span class="va">regimen</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">ffo</span>, <span class="va">ffo_capped</span><span class="op">)</span></span>
-<span><span class="va">observed_over_1</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">ffo_tab</span><span class="op">$</span><span class="va">ffo</span> <span class="op">&gt;</span> <span class="fl">1</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">f_fast_depot</span>, <span class="va">ffo_capped</span><span class="op">)</span></span>
+<span><span class="va">observed_over_1</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">ffo_tab</span><span class="op">$</span><span class="va">f_fast_depot</span> <span class="op">&gt;</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">observed_over_1</span></span>
 <span><span class="co">#&gt; [1] 2</span></span></code></pre></div>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
@@ -851,7 +851,7 @@ dose is unchanged.</p>
 <span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">ffo_tab</span><span class="op">$</span><span class="va">ffo_capped</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">ffo_tab</span><span class="op">$</span><span class="va">ffo_capped</span> <span class="op">&gt;=</span> <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">ffo_tab</span><span class="op">$</span><span class="va">ffo_capped</span> <span class="op">&lt;=</span> <span class="fl">1</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">ffo_tab</span><span class="op">$</span><span class="va">ffo_capped</span> <span class="op">&gt;=</span> <span class="fl">0</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">ffo_tab</span><span class="op">$</span><span class="va">ffo_capped</span> <span class="op">==</span> <span class="fl">1</span>, <span class="va">ffo_tab</span><span class="op">$</span><span class="va">ffo</span> <span class="op">&gt;=</span> <span class="fl">1</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">ffo_tab</span><span class="op">$</span><span class="va">ffo_capped</span> <span class="op">==</span> <span class="fl">1</span>, <span class="va">ffo_tab</span><span class="op">$</span><span class="va">f_fast_depot</span> <span class="op">&gt;=</span> <span class="fl">1</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">pbinom</a></span><span class="op">(</span><span class="va">n_at_cap</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">ffo_tab</span><span class="op">)</span>, <span class="va">expected_at_cap</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">1e-6</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">pbinom</a></span><span class="op">(</span><span class="va">n_at_cap</span> <span class="op">-</span> <span class="fl">1L</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">ffo_tab</span><span class="op">)</span>, <span class="va">expected_at_cap</span>, lower.tail <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">1e-6</span></span>
 <span><span class="op">)</span></span></code></pre></div>

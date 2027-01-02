@@ -172,9 +172,9 @@ lower CL/F), sex on CL/F (females have 14% lower CL/F) and on Vc/F
 (females have 25% lower Vc/F), creatinine clearance on CL/F (power
 exponent 0.32), and body weight on Vc/F (power exponent 0.50). ISV on
 CL/F and Vc/F is reported separately for the healthy and RA cohorts and
-is encoded here as paired structural means (<code>lcl_h</code> /
-<code>lcl_ra</code>, <code>lvc_h</code> / <code>lvc_ra</code>) with
-cohort-specific log-normal random effects gated by the canonical
+is encoded here as paired structural means (<code>lcl_healthy</code> /
+<code>lcl_ra</code>, <code>lvc_healthy</code> / <code>lvc_ra</code>)
+with cohort-specific log-normal random effects gated by the canonical
 <code>DIS_HEALTHY</code> indicator.</p>
 </div>
 <div class="section level2">
@@ -235,7 +235,7 @@ paragraph.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lcl_h</code> (CL/F healthy)</td>
+<code>lcl_healthy</code> (CL/F healthy)</td>
 <td>log(39.7) -&gt; 39.7 L/h (male / CrCL=107)</td>
 <td>Table 3 row “CL/F”, RSE 2%</td>
 </tr>
@@ -248,7 +248,7 @@ paragraph.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lvc_h</code> (Vc/F healthy)</td>
+<code>lvc_healthy</code> (Vc/F healthy)</td>
 <td>log(146) -&gt; 146 L (male / WT=74)</td>
 <td>Table 3 row “Vc/F”, RSE 2.2%</td>
 </tr>
@@ -311,7 +311,7 @@ variance)</td>
 </tr>
 <tr class="even">
 <td>
-<code>etalcl_h</code> variance</td>
+<code>etalcl_healthy</code> variance</td>
 <td>0.16^2 = 0.0256</td>
 <td>Table 3 “ISV CL in healthy subjects” = 16%</td>
 </tr>
@@ -323,7 +323,7 @@ variance)</td>
 </tr>
 <tr class="even">
 <td>
-<code>etalvc_h</code> variance</td>
+<code>etalvc_healthy</code> variance</td>
 <td>0.14^2 = 0.0196</td>
 <td>Table 3 “ISV Vc in healthy subjects” = 14%</td>
 </tr>
@@ -475,7 +475,7 @@ reference healthy-male cohort.</p>
 <span><span class="va">sim_typ</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">events</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etalcl_ra, etalvc_ra</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl_h', 'etalcl_ra', 'etalvc_h', 'etalvc_ra'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl_healthy', 'etalcl_ra', 'etalvc_healthy', 'etalvc_ra'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">sim_stoch</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
@@ -880,8 +880,8 @@ estimates reproduced here.</p>
 <li><p><strong>Disease-state-specific ISV via paired structural
 means.</strong> The paper reports ISV on CL/F and Vc/F separately for
 healthy and RA cohorts. The packaged model encodes this with paired
-structural means (<code>lcl_h</code> / <code>lcl_ra</code>,
-<code>lvc_h</code> / <code>lvc_ra</code>) so every eta has its own
+structural means (<code>lcl_healthy</code> / <code>lcl_ra</code>,
+<code>lvc_healthy</code> / <code>lvc_ra</code>) so every eta has its own
 fixed-effect partner (a <code><a href="../reference/checkModelConventions.html">checkModelConventions()</a></code>
 requirement). Each subject’s log-normal random effect is drawn from a
 5-dimensional distribution but only one of the two CL/F etas and one of
@@ -897,11 +897,12 @@ below).</p></li>
 <li><p><strong>Reference covariate values are male / 74 kg / CrCL
 107.</strong> The paper’s Table 3 reports CL/F = 39.7 L/h, Vc/F = 146 L
 for a typical healthy male with body weight 74 kg and creatinine
-clearance 107 mL/min; the structural parameters <code>lcl_h</code>,
-<code>lvc_h</code>, <code>lcl_ra</code>, <code>lvc_ra</code> are
-anchored to this reference. Body weight was tested but not retained as a
-covariate on CL/F; serum creatinine was tested but not retained (only
-the Cockcroft-Gault- derived CrCL was significant).</p></li>
+clearance 107 mL/min; the structural parameters
+<code>lcl_healthy</code>, <code>lvc_healthy</code>, <code>lcl_ra</code>,
+<code>lvc_ra</code> are anchored to this reference. Body weight was
+tested but not retained as a covariate on CL/F; serum creatinine was
+tested but not retained (only the Cockcroft-Gault- derived CrCL was
+significant).</p></li>
 <li><p><strong>Mild renal-impairment contrast simulated at CrCL = 75
 mid-band.</strong> The paper reports a +16% AUCss for mild renal
 impairment, defined as CrCL 60-89 mL/min. The exact +16% recovery in the

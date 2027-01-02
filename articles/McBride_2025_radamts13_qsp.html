@@ -269,7 +269,7 @@ L182-L315</td>
 </tr>
 <tr class="odd">
 <td>PK-to-PD transfer
-<code>d/dt(radam) = (Cc_nM - radam)/tau_pd</code>
+<code>d/dt(radam) = (Cc_nM - radam)/time_constant_radam_transfer</code>
 </td>
 <td>Data S2 L316; main text Figure 1 footnote a</td>
 </tr>
@@ -303,10 +303,10 @@ L168-L169</td>
 calibrated typical-value mechanism, not a population fit with estimated
 uncertainty carried into this file.</caption>
 <colgroup>
-<col width="12%">
-<col width="10%">
+<col width="21%">
+<col width="9%">
 <col width="4%">
-<col width="72%">
+<col width="65%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Parameter</th>
@@ -479,13 +479,13 @@ thrombospondin-1 (1/nM/h)</td>
 cleavage (IU/mL)</td>
 </tr>
 <tr class="odd">
-<td align="left">k_ag</td>
+<td align="left">kform_platelet_aggregate</td>
 <td align="right">3.58000e+08</td>
 <td align="left">TRUE</td>
 <td align="left">Platelet aggregate formation rate (1/nM^2/h)</td>
 </tr>
 <tr class="even">
-<td align="left">n_pl</td>
+<td align="left">pow_ve_plt_sum</td>
 <td align="right">2.00000e+00</td>
 <td align="left">TRUE</td>
 <td align="left">Aggregation-reaction order in the summed VWF:platelet
@@ -618,7 +618,7 @@ to 1 IU/mL healthy (unitless)</td>
 <td align="left">Transition half-width of the event pulse (h)</td>
 </tr>
 <tr class="odd">
-<td align="left">tau_pd</td>
+<td align="left">time_constant_radam_transfer</td>
 <td align="right">1.00000e-01</td>
 <td align="left">TRUE</td>
 <td align="left">Transfer time constant from the PK central compartment
@@ -698,7 +698,7 @@ written.</p>
 </tr>
 <tr class="odd">
 <td>Aggregate formation</td>
-<td><code>k_ag * [VE:PLT] * ve_plt_sum^2</code></td>
+<td><code>kform_platelet_aggregate * [VE:PLT] * ve_plt_sum^2</code></td>
 <td>1/nM^2/h, nM, nM^2</td>
 <td>nM/h</td>
 </tr>
@@ -813,8 +813,8 @@ rate constant, or a missing reaction.</p>
 <span>               <span class="st">"Active VWF fraction"</span>, <span class="st">"Extracellular hemoglobin, free (nM)"</span>,</span>
 <span>               <span class="st">"Thrombospondin-1, free (nM)"</span>, <span class="st">"Thrombospondin-1, all forms (nM)"</span>,</span>
 <span>               <span class="st">"Endogenous ADAMTS13 activity (IU/mL)"</span><span class="op">)</span>,</span>
-<span>  `Steady state` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">sfin</span><span class="op">$</span><span class="va">plt</span>, <span class="va">sfin</span><span class="op">$</span><span class="va">vwfTotal</span>, <span class="va">sfin</span><span class="op">$</span><span class="va">vwfTotal_ugmL</span>,</span>
-<span>                     <span class="va">sfin</span><span class="op">$</span><span class="va">vwfActive</span> <span class="op">/</span> <span class="va">sfin</span><span class="op">$</span><span class="va">vwfTotal</span>,</span>
+<span>  `Steady state` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">sfin</span><span class="op">$</span><span class="va">plt</span>, <span class="va">sfin</span><span class="op">$</span><span class="va">vwf_total</span>, <span class="va">sfin</span><span class="op">$</span><span class="va">vwf_total_ugmL</span>,</span>
+<span>                     <span class="va">sfin</span><span class="op">$</span><span class="va">vwfActive</span> <span class="op">/</span> <span class="va">sfin</span><span class="op">$</span><span class="va">vwf_total</span>,</span>
 <span>                     <span class="va">sfin</span><span class="op">$</span><span class="va">hb</span>, <span class="va">sfin</span><span class="op">$</span><span class="va">tsp1</span>,</span>
 <span>                     <span class="va">sfin</span><span class="op">$</span><span class="va">tsp1</span> <span class="op">+</span> <span class="va">sfin</span><span class="op">$</span><span class="va">ve_tsp1</span> <span class="op">+</span> <span class="va">sfin</span><span class="op">$</span><span class="va">ve_tsp1_platelet</span> <span class="op">+</span></span>
 <span>                       <span class="va">sfin</span><span class="op">$</span><span class="va">ve_tsp1_platelet_coag</span>,</span>
@@ -892,7 +892,7 @@ is sufficient.</p>
 <span><span class="co"># degradation must land exactly on the anchor their ksyn was built from.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">drift</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-4</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">sfin</span><span class="op">$</span><span class="va">vwfTotal</span>, <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"vwf_ss_ref"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, tolerance <span class="op">=</span> <span class="fl">1e-4</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">sfin</span><span class="op">$</span><span class="va">vwf_total</span>, <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"vwf_ss_ref"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, tolerance <span class="op">=</span> <span class="fl">1e-4</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">sfin</span><span class="op">$</span><span class="va">hb</span>, <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"hb_ss"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1e6</span> <span class="op">/</span> <span class="fl">64458</span>, tolerance <span class="op">=</span> <span class="fl">1e-4</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">sfin</span><span class="op">$</span><span class="va">adamts13Activity</span>, <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"adam_pct"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, tolerance <span class="op">=</span> <span class="fl">1e-3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -1035,18 +1035,18 @@ state.</caption>
 flux.</p>
 <p>The platelet balance closes with <strong>one</strong> platelet
 counted per aggregate, which is worth stating explicitly because the
-model’s name for <code>n_pl</code> invites the opposite reading. Methods
-S1 Eq 23 converts one <code>VE:PLT</code> species into one aggregate
-species
-(<code>d/dt[VE:PLT_coag] = k_ag[VE:PLT][VE:PLT_sum]^n_pl - ...</code>,
+model’s name for <code>pow_ve_plt_sum</code> invites the opposite
+reading. Methods S1 Eq 23 converts one <code>VE:PLT</code> species into
+one aggregate species
+(<code>d/dt[VE:PLT_coag] = kform_platelet_aggregate[VE:PLT][VE:PLT_sum]^pow_ve_plt_sum - ...</code>,
 with <code>d/dt[VE:PLT]</code> decremented by the same term and by
-nothing else), so <code>[VE:PLT_sum]^n_pl</code> is a nonlinear
-<em>rate</em> dependency, exactly as Table S1 describes it -
+nothing else), so <code>[VE:PLT_sum]^pow_ve_plt_sum</code> is a
+nonlinear <em>rate</em> dependency, exactly as Table S1 describes it -
 “coagulation reaction dependency on sum of VE platelet bound compounds”
 - and not a stoichiometric coefficient. Data S2 L300 counts aggregates
 the same way in the authors’ own mass-conservation accumulator. Reading
-<code>n_pl</code> as stoichiometry breaks this balance by roughly a
-factor of three, so the check discriminates between the two
+<code>pow_ve_plt_sum</code> as stoichiometry breaks this balance by
+roughly a factor of three, so the check discriminates between the two
 interpretations.</p>
 <p>The TSP-1 balance accounts precisely for the 3.5% free-pool shortfall
 noted above, confirming it is sequestration rather than a lost
@@ -1519,9 +1519,9 @@ experimentally.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">tday</span> <span class="op">&gt;</span> <span class="fl">200</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">treatment</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
-<span>    `Total VWF (nM)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">vwfTotal</span><span class="op">)</span>,</span>
+<span>    `Total VWF (nM)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">vwf_total</span><span class="op">)</span>,</span>
 <span>    `Active VWF (nM)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">vwfActive</span><span class="op">)</span>,</span>
-<span>    `Active fraction (%)` <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">vwfActive</span> <span class="op">/</span> <span class="va">vwfTotal</span><span class="op">)</span>,</span>
+<span>    `Active fraction (%)` <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">vwfActive</span> <span class="op">/</span> <span class="va">vwf_total</span><span class="op">)</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">vwf_frac</span>, digits <span class="op">=</span> <span class="fl">3</span>,</span>

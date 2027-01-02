@@ -269,7 +269,7 @@ follow-up. The paper does not report race or ethnicity.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lkgl</code> (Kg)</td>
+<code>ltumor_lin_growth</code> (Kg)</td>
 <td>1.03 um/h = 1.03e-3 mm/h</td>
 <td>Table 1</td>
 </tr>
@@ -281,14 +281,14 @@ follow-up. The paper does not report race or ethnicity.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lres</code> (lambda)</td>
+<code>lkdecay_drug_effect</code> (lambda)</td>
 <td>8.75e-4 1/h</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
 <td>
-<code>etalkgl</code>, <code>etalkkill</code>,
-<code>etalres</code>
+<code>etaltumor_lin_growth</code>, <code>etalkkill</code>,
+<code>etalkdecay_drug_effect</code>
 </td>
 <td>CV 117%, 86.3%, 53.9%</td>
 <td>Table 1 (variance = (CV/100)^2; see below)</td>
@@ -327,13 +327,13 @@ follow-up. The paper does not report race or ethnicity.</p>
 </tr>
 <tr class="even">
 <td>
-<code>llam_haz</code> (OS lambda)</td>
+<code>lhaz_rate</code> (OS lambda)</td>
 <td>0.00010 1/h</td>
 <td>Table 2, Weibull covariate model</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lalfa_haz</code> (OS alpha)</td>
+<code>lhaz_shape</code> (OS alpha)</td>
 <td>1.29</td>
 <td>Table 2, Weibull covariate model</td>
 </tr>
@@ -373,10 +373,10 @@ rate of 0.587 cm/week.</p>
 <code class="sourceCode R"><span><span class="va">ini_tgi</span> <span class="op">&lt;-</span> <span class="fu">tgi</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">iniDf</span></span>
 <span><span class="va">th</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">ini_tgi</span><span class="op">$</span><span class="va">est</span>, <span class="va">ini_tgi</span><span class="op">$</span><span class="va">name</span><span class="op">)</span></span>
 <span><span class="va">kkill</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkkill"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lres"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">kgl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkgl"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">kdecay_drug_effect</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkdecay_drug_effect"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">tumor_lin_growth</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"ltumor_lin_growth"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">reduction</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">res</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">42</span>, <span class="fl">84</span><span class="op">)</span> <span class="op">*</span> <span class="fl">24</span><span class="op">)</span></span>
+<span><span class="va">reduction</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">kdecay_drug_effect</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">42</span>, <span class="fl">84</span><span class="op">)</span> <span class="op">*</span> <span class="fl">24</span><span class="op">)</span></span>
 <span><span class="va">shrink_cm_week</span> <span class="op">&lt;-</span> <span class="va">kkill</span> <span class="op">*</span> <span class="fl">18.3</span> <span class="op">*</span> <span class="fl">83</span> <span class="op">*</span> <span class="fl">168</span> <span class="op">/</span> <span class="fl">10</span></span>
 <span></span>
 <span><span class="va">checks_tgi</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
@@ -443,24 +443,24 @@ umol*h/L during cycles 1-6 (weeks 0-18) and 0 afterwards.</p>
 <span><span class="va">om</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">eta</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">ini_tgi</span><span class="op">$</span><span class="va">est</span><span class="op">[</span><span class="va">ini_tgi</span><span class="op">$</span><span class="va">neta1</span> <span class="op">==</span> <span class="va">ini_tgi</span><span class="op">$</span><span class="va">neta2</span> <span class="op">&amp;</span> <span class="va">ini_tgi</span><span class="op">$</span><span class="va">name</span> <span class="op">==</span> <span class="va">eta</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
-<span><span class="va">omega_sd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kgl <span class="op">=</span> <span class="fu">om</span><span class="op">(</span><span class="st">"etalkgl"</span><span class="op">)</span>, kkill <span class="op">=</span> <span class="fu">om</span><span class="op">(</span><span class="st">"etalkkill"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">omega_sd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>tumor_lin_growth <span class="op">=</span> <span class="fu">om</span><span class="op">(</span><span class="st">"etaltumor_lin_growth"</span><span class="op">)</span>, kkill <span class="op">=</span> <span class="fu">om</span><span class="op">(</span><span class="st">"etalkkill"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">omega_sd_logcv</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">omega_sd</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">scenarios</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">scenario</span>, <span class="op">~</span><span class="va">eta_kgl</span>, <span class="op">~</span><span class="va">eta_kkill</span>,</span>
 <span>  <span class="st">"(a) Typical"</span>, <span class="fl">0</span>, <span class="fl">0</span>,</span>
-<span>  <span class="st">"(b) Worst case"</span>, <span class="va">z975</span> <span class="op">*</span> <span class="va">omega_sd</span><span class="op">[[</span><span class="st">"kgl"</span><span class="op">]</span><span class="op">]</span>, <span class="op">-</span><span class="va">z975</span> <span class="op">*</span> <span class="va">omega_sd</span><span class="op">[[</span><span class="st">"kkill"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>  <span class="st">"(c) Best case"</span>, <span class="op">-</span><span class="va">z975</span> <span class="op">*</span> <span class="va">omega_sd</span><span class="op">[[</span><span class="st">"kgl"</span><span class="op">]</span><span class="op">]</span>, <span class="va">z975</span> <span class="op">*</span> <span class="va">omega_sd</span><span class="op">[[</span><span class="st">"kkill"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>  <span class="st">"(c) Best case, omega^2 = log(1 + CV^2)"</span>, <span class="op">-</span><span class="va">z975</span> <span class="op">*</span> <span class="va">omega_sd_logcv</span><span class="op">[[</span><span class="st">"kgl"</span><span class="op">]</span><span class="op">]</span>, <span class="va">z975</span> <span class="op">*</span> <span class="va">omega_sd_logcv</span><span class="op">[[</span><span class="st">"kkill"</span><span class="op">]</span><span class="op">]</span></span>
+<span>  <span class="st">"(b) Worst case"</span>, <span class="va">z975</span> <span class="op">*</span> <span class="va">omega_sd</span><span class="op">[[</span><span class="st">"tumor_lin_growth"</span><span class="op">]</span><span class="op">]</span>, <span class="op">-</span><span class="va">z975</span> <span class="op">*</span> <span class="va">omega_sd</span><span class="op">[[</span><span class="st">"kkill"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>  <span class="st">"(c) Best case"</span>, <span class="op">-</span><span class="va">z975</span> <span class="op">*</span> <span class="va">omega_sd</span><span class="op">[[</span><span class="st">"tumor_lin_growth"</span><span class="op">]</span><span class="op">]</span>, <span class="va">z975</span> <span class="op">*</span> <span class="va">omega_sd</span><span class="op">[[</span><span class="st">"kkill"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>  <span class="st">"(c) Best case, omega^2 = log(1 + CV^2)"</span>, <span class="op">-</span><span class="va">z975</span> <span class="op">*</span> <span class="va">omega_sd_logcv</span><span class="op">[[</span><span class="st">"tumor_lin_growth"</span><span class="op">]</span><span class="op">]</span>, <span class="va">z975</span> <span class="op">*</span> <span class="va">omega_sd_logcv</span><span class="op">[[</span><span class="st">"kkill"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu">n</span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">ev_fig3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">scenarios</span><span class="op">$</span><span class="va">id</span>, <span class="va">profile_events</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">params_fig3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="va">scenarios</span><span class="op">$</span><span class="va">id</span>,</span>
-<span>  etalkgl <span class="op">=</span> <span class="va">scenarios</span><span class="op">$</span><span class="va">eta_kgl</span>,</span>
+<span>  etaltumor_lin_growth <span class="op">=</span> <span class="va">scenarios</span><span class="op">$</span><span class="va">eta_kgl</span>,</span>
 <span>  etalkkill <span class="op">=</span> <span class="va">scenarios</span><span class="op">$</span><span class="va">eta_kkill</span>,</span>
-<span>  etalres <span class="op">=</span> <span class="fl">0</span></span>
+<span>  etalkdecay_drug_effect <span class="op">=</span> <span class="fl">0</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co"># zeroRe() removes the random effects, so the eta columns of `params` set</span></span>
 <span><span class="co"># each scenario's parameter percentiles exactly. rxode2 warns that the</span></span>
@@ -779,7 +779,7 @@ mg/L, 91.4%).</p>
 <span><span class="va">tho</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">ini_os</span><span class="op">$</span><span class="va">est</span>, <span class="va">ini_os</span><span class="op">$</span><span class="va">name</span><span class="op">)</span></span>
 <span><span class="va">median_os_wk</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">crp</span>, <span class="va">rs8_pct</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">tho</span><span class="op">[[</span><span class="st">"cov_crp_haz"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="va">crp</span> <span class="op">-</span> <span class="fl">23.5</span><span class="op">)</span> <span class="op">+</span> <span class="va">tho</span><span class="op">[[</span><span class="st">"cov_rcfb8_haz"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="va">rs8_pct</span> <span class="op">-</span> <span class="fl">80</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="va">m</span><span class="op">)</span><span class="op">^</span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">tho</span><span class="op">[[</span><span class="st">"lalfa_haz"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">tho</span><span class="op">[[</span><span class="st">"llam_haz"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fl">168</span></span>
+<span>  <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="va">m</span><span class="op">)</span><span class="op">^</span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">tho</span><span class="op">[[</span><span class="st">"lhaz_shape"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">tho</span><span class="op">[[</span><span class="st">"lhaz_rate"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fl">168</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">os_checks</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  Covariates <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Medians (CRP 23.5, RS8 80%)"</span>, <span class="st">"Both 5th percentiles"</span>, <span class="st">"Both 95th percentiles"</span><span class="op">)</span>,</span>

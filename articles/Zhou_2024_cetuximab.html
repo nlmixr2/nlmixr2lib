@@ -156,7 +156,7 @@ repeated 72-hour challenges of cetuximab (1 ug/mL) with NK-CD16 effector
 cells at an effector-to-target ratio of 1:1. Cells are either
 ADCC-sensitive (<code>sensitive_cells</code>) or ADCC-resistant
 (<code>resistant_cells</code>), and both grow at the same rate
-<code>p</code>. While a challenge is on (<code>TRT_PHASE = 1</code>,
+<code>kgrow</code>. While a challenge is on (<code>TRT_PHASE = 1</code>,
 Equations 3-4) sensitive cells switch to resistant at <code>kmut</code>,
 and both states are killed at first-order rates that fall with the
 effector efficacy, <code>exp(-kdecay * (t - T_ADCC_START))</code>. The
@@ -164,9 +164,9 @@ resistant-cell kill rate also falls with the accumulated challenge time,
 <code>exp(-res * (T_ADCC_PRIOR + t - T_ADCC_START))</code>, which is the
 paper’s resistance evolution. While a challenge is off
 (<code>TRT_PHASE = 0</code>, Equations 5-6), resistant cells revert to
-sensitive at <code>krev</code>. The observation is percent ADCC
-viability relative to an untreated control growing at
-<code>p</code>.</p>
+sensitive at <code>k_resistant_sensitive</code>. The observation is
+percent ADCC viability relative to an untreated control growing at
+<code>kgrow</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="population-biological-context">Population (biological context)<a class="anchor" aria-label="anchor" href="#population-biological-context"></a>
@@ -242,7 +242,7 @@ days</td>
 </tr>
 <tr class="even">
 <td>
-<code>p</code> (g)</td>
+<code>kgrow</code> (g)</td>
 <td>0.4 /day, fixed</td>
 <td>Table 1</td>
 </tr>
@@ -254,7 +254,7 @@ days</td>
 </tr>
 <tr class="even">
 <td>
-<code>krev</code> (mu_RS)</td>
+<code>k_resistant_sensitive</code> (mu_RS)</td>
 <td>0.0014 /day, fixed</td>
 <td>Table 1 (separate fit to the S fractions)</td>
 </tr>
@@ -288,7 +288,7 @@ days</td>
 </tr>
 <tr class="even">
 <td>
-<code>res</code> (w)</td>
+<code>kdecay_resistant_kill_exposure</code> (w)</td>
 <td>0.028 /day, fixed</td>
 <td>Table 1; Eq 7</td>
 </tr>
@@ -377,9 +377,10 @@ there.</p>
 <p>Equation 4 prints the resistance term <code>exp(-w t)</code>, but the
 Monolix model that produced Table 1 does not contain it: <code>w</code>
 was derived after the fit from the R20 and parental <code>dr</code>
-(Equation 7). The fit is therefore reproduced with <code>res</code> set
-to a negligible value; the packaged value (0.028 /day) changes the
-72-hour viability by at most about 2%.</p>
+(Equation 7). The fit is therefore reproduced with
+<code>kdecay_resistant_kill_exposure</code> set to a negligible value;
+the packaged value (0.028 /day) changes the 72-hour viability by at most
+about 2%.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">clones</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>,</span>
@@ -416,8 +417,8 @@ to a negligible value; the packaged value (0.028 /day) changes the
 <span>  <span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
-<span><span class="va">mod_fit</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mod_typ</span>, lres <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lres` to `-27.6310211159285`</span></span>
+<span><span class="va">mod_fit</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mod_typ</span>, lkdecay_resistant_kill_exposure <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkdecay_resistant_kill_exposure` to `-27.6310211159285`</span></span>
 <span><span class="va">at_obs</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">mod_fit</span>, <span class="fu">fit_events</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.167</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">viability</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">inner_join</a></span><span class="op">(</span><span class="va">monolix</span>, by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"time"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -857,9 +858,10 @@ intermittent regimens keep cells switching between the two states.</p>
 <h2 id="figure-6-dependence-on-w-and-mu_rs">Figure 6: dependence on w and mu_RS<a class="anchor" aria-label="anchor" href="#figure-6-dependence-on-w-and-mu_rs"></a>
 </h2>
 <p>Figure 6 compares the total cell number at day 100 across regimens as
-<code>w</code> (<code>res</code>) or <code>mu_RS</code>
-(<code>krev</code>) is scaled. The deposited scripts save only images,
-so these panels are checked against the paper’s statements.</p>
+<code>w</code> (<code>kdecay_resistant_kill_exposure</code>) or
+<code>mu_RS</code> (<code>k_resistant_sensitive</code>) is scaled. The
+deposited scripts save only images, so these panels are checked against
+the paper’s statements.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">day100</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">model</span>, <span class="va">on</span>, <span class="va">off</span>, <span class="va">ncycles</span>, <span class="va">accumulate</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">challenge_events</span><span class="op">(</span><span class="va">on</span>, <span class="va">off</span>, <span class="va">ncycles</span>, <span class="va">accumulate</span>, step <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
@@ -870,8 +872,8 @@ so these panels are checked against the paper’s statements.</p>
 <span><span class="co"># Fold grid of the deposited Simulation_figure6 scripts (w.R, mu_RS.R)</span></span>
 <span><span class="va">folds</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1e-4</span>, <span class="fl">1e-3</span>, <span class="fl">0.01</span>, <span class="fl">0.1</span>, <span class="fl">0.5</span>, <span class="fl">1</span>, <span class="fl">5</span>, <span class="fl">10</span>, <span class="fl">100</span>, <span class="fl">1e3</span>, <span class="fl">1e4</span>, <span class="fl">1e5</span><span class="op">)</span></span>
 <span><span class="va">fig6</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">folds</span>, <span class="kw">function</span><span class="op">(</span><span class="va">fd</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">m_w</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mod_typ</span>, lres <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.028</span> <span class="op">*</span> <span class="va">fd</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">m_rs</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mod_typ</span>, lkrev <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0014</span> <span class="op">*</span> <span class="va">fd</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">m_w</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mod_typ</span>, lkdecay_resistant_kill_exposure <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.028</span> <span class="op">*</span> <span class="va">fd</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">m_rs</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mod_typ</span>, lk_resistant_sensitive <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0014</span> <span class="op">*</span> <span class="va">fd</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    fold <span class="op">=</span> <span class="va">fd</span>,</span>
 <span>    parameter <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"w"</span>, <span class="st">"mu_RS"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>,</span>
@@ -884,30 +886,30 @@ so these panels are checked against the paper’s statements.</p>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lres` to `-12.7858911407831`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lkrev` to `-15.7816234143371`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lres` to `-10.4833060477891`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lkrev` to `-13.4790383213431`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lres` to `-8.18072095479502`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lkrev` to `-11.176453228349`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lres` to `-5.87813586180098`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lkrev` to `-8.87386813535497`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lres` to `-4.26869794936688`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lkrev` to `-7.26443022292087`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lres` to `-3.57555076880693`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lkrev` to `-6.57128304236092`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lres` to `-1.96611285637283`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lkrev` to `-4.96184512992682`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lres` to `-1.27296567581289`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lkrev` to `-4.26869794936688`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lres` to `1.02961941718116`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lkrev` to `-1.96611285637283`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lres` to `3.3322045101752`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lkrev` to `0.336472236621213`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lres` to `5.63478960316925`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lkrev` to `2.63905732961526`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lres` to `7.9373746961633`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lkrev` to `4.9416424226093`</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkdecay_resistant_kill_exposure` to `-12.7858911407831`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lk_resistant_sensitive` to `-15.7816234143371`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkdecay_resistant_kill_exposure` to `-10.4833060477891`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lk_resistant_sensitive` to `-13.4790383213431`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkdecay_resistant_kill_exposure` to `-8.18072095479502`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lk_resistant_sensitive` to `-11.176453228349`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkdecay_resistant_kill_exposure` to `-5.87813586180098`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lk_resistant_sensitive` to `-8.87386813535497`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkdecay_resistant_kill_exposure` to `-4.26869794936688`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lk_resistant_sensitive` to `-7.26443022292087`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkdecay_resistant_kill_exposure` to `-3.57555076880693`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lk_resistant_sensitive` to `-6.57128304236092`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkdecay_resistant_kill_exposure` to `-1.96611285637283`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lk_resistant_sensitive` to `-4.96184512992682`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkdecay_resistant_kill_exposure` to `-1.27296567581289`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lk_resistant_sensitive` to `-4.26869794936688`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkdecay_resistant_kill_exposure` to `1.02961941718116`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lk_resistant_sensitive` to `-1.96611285637283`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkdecay_resistant_kill_exposure` to `3.3322045101752`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lk_resistant_sensitive` to `0.336472236621213`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkdecay_resistant_kill_exposure` to `5.63478960316925`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lk_resistant_sensitive` to `2.63905732961526`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkdecay_resistant_kill_exposure` to `7.9373746961633`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lk_resistant_sensitive` to `4.9416424226093`</span></span></code></pre></div>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ggplot</span><span class="op">(</span><span class="va">fig6</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">fold</span>, <span class="va">total</span>, colour <span class="op">=</span> <span class="va">regimen</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -939,8 +941,8 @@ panel; the paper splits them into pairs).</p>
 <h2 id="mechanistic-checks">Mechanistic checks<a class="anchor" aria-label="anchor" href="#mechanistic-checks"></a>
 </h2>
 <p>Without a challenge the two states only exchange cells, so the total
-grows exactly at <code>p</code> and the viability stays at 100%. This
-holds both off challenge and for an untreated well:</p>
+grows exactly at <code>kgrow</code> and the viability stays at 100%.
+This holds both off challenge and for an untreated well:</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ev_off</span> <span class="op">&lt;-</span> <span class="fu">challenge_events</span><span class="op">(</span><span class="fl">3</span>, <span class="fl">10</span>, <span class="fl">1</span>, accumulate <span class="op">=</span> <span class="cn">FALSE</span>, step <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
 <span><span class="va">ev_off</span><span class="op">$</span><span class="va">TRT_PHASE</span> <span class="op">&lt;-</span> <span class="fl">0L</span></span>
@@ -962,9 +964,10 @@ deposited Monolix model that produced Table 1 has no such term;
 <code>w</code> was derived afterwards from the clone-specific
 <code>dr</code> (Equation 7: log(4.26 / 0.78) / 60 = 0.0283 /day). The
 packaged model follows Equation 4 and the regimen code, so with the
-default <code>res</code> its 72-hour viability differs from the Monolix
-predictions by up to about 2%. Set <code>res</code> to a negligible
-value, as above, to reproduce the fit.</li>
+default <code>kdecay_resistant_kill_exposure</code> its 72-hour
+viability differs from the Monolix predictions by up to about 2%. Set
+<code>kdecay_resistant_kill_exposure</code> to a negligible value, as
+above, to reproduce the fit.</li>
 <li>
 <strong>Resistance clock.</strong> The deposited continuous-dosing
 code accumulates the resistance clock over challenges, and the on/off
@@ -983,18 +986,19 @@ deposited full-precision coefficients are -1.7036 and -0.1265.</li>
 (0.152) is not printed in the paper; it is the deposited Monolix
 estimate <code>b</code>.</li>
 <li>
-<strong>Fixed values.</strong> <code>p</code>,
-<code>kkill_sens</code>, <code>krev</code>, <code>res</code> and
-<code>rbase</code> are fixed: they were calculated from separate
-experiments (g from proliferation data, mu_RS from a separate fit to the
-S fractions, w from Equation 7), fixed per a prior analysis (ds), or set
-by the assay (N = 5,000 cells per well).</li>
+<strong>Fixed values.</strong> <code>kgrow</code>,
+<code>kkill_sens</code>, <code>k_resistant_sensitive</code>,
+<code>kdecay_resistant_kill_exposure</code> and <code>rbase</code> are
+fixed: they were calculated from separate experiments (g from
+proliferation data, mu_RS from a separate fit to the S fractions, w from
+Equation 7), fixed per a prior analysis (ds), or set by the assay (N =
+5,000 cells per well).</li>
 <li>
 <strong>Viability definition.</strong> The observation
 <code>100 * (S + R) / (N * exp(p * t))</code> comes from the deposited
 Monolix model; the paper describes it only as ADCC viability. It assumes
-the untreated control grows at the same rate <code>p</code> from model
-time zero, so it is meaningful within the first challenge.</li>
+the untreated control grows at the same rate <code>kgrow</code> from
+model time zero, so it is meaningful within the first challenge.</li>
 <li>
 <strong>No between-well variability.</strong> The Monolix fit has no
 random effects (<code>no-variability</code> on every parameter), so the

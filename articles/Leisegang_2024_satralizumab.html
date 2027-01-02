@@ -150,16 +150,17 @@ still develop ADA;</li>
 state.</li>
 </ul>
 <p>At the first assessment a subject is in state 1 with probability
-<code>p_init_adaneg</code> (65.2% at BMI 24.22 kg/m^2, rising with BMI)
-and otherwise in state 3. Between two assessments the chain moves 1
--&gt; 2 with probability <code>p_neg_pos</code>, whose logit falls
-linearly with time on treatment (half-life 270 days at the reference
-covariates, longer with higher BMI and shorter with higher exposure),
-and 2 -&gt; 1 with the time-constant probability <code>p_pos_neg</code>,
-which falls with BMI and with the subject’s own titer rate. The observed
-log2 ADA titer is Poisson with rate 0.001 in states 1 and 3 and
-<code>lam_adapos</code> (2.97, with between-subject variability and an
-exposure effect) in state 2, right-censored at 10.</p>
+<code>prob_init_adaneg</code> (65.2% at BMI 24.22 kg/m^2, rising with
+BMI) and otherwise in state 3. Between two assessments the chain moves 1
+-&gt; 2 with probability <code>prob_adaneg_adapos</code>, whose logit
+falls linearly with time on treatment (half-life 270 days at the
+reference covariates, longer with higher BMI and shorter with higher
+exposure), and 2 -&gt; 1 with the time-constant probability
+<code>prob_adapos_adaneg</code>, which falls with BMI and with the
+subject’s own titer rate. The observed log2 ADA titer is Poisson with
+rate 0.001 in states 1 and 3 and <code>mean_ada_titer_adapos</code>
+(2.97, with between-subject variability and an exposure effect) in state
+2, right-censored at 10.</p>
 <p>The packaged model is <strong>simulation-only</strong>. The latent
 state is drawn with <code>rxunif()</code> and carried from record to
 record with <code><a href="https://rdrr.io/r/stats/lag.html" class="external-link">lag()</a></code>, and the titer is drawn with
@@ -223,18 +224,18 @@ interquartile ranges: BMI 18.5-31.5 kg/m^2 (median 25) and
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>llam_adaneg</code></td>
+<td><code>lmean_ada_titer_adaneg</code></td>
 <td>log(0.001), fixed</td>
 <td>Table 2 ‘ADA titers in transient ADA-negative and non-ADA
 developer’; File S1 THETA(1) FIX</td>
 </tr>
 <tr class="even">
-<td><code>llam_adapos</code></td>
+<td><code>lmean_ada_titer_adapos</code></td>
 <td>log(2.97)</td>
 <td>Table 2 ‘ADA titers in transient ADA-positive state’</td>
 </tr>
 <tr class="odd">
-<td><code>etallam_adapos</code></td>
+<td><code>etalmean_ada_titer_adapos</code></td>
 <td>0.81</td>
 <td>Table 2 between-subject variability of the same row; File S1 ETA(2)
 on LAM2</td>
@@ -245,17 +246,17 @@ on LAM2</td>
 <td>Table 2 auto-correlation half-life</td>
 </tr>
 <tr class="odd">
-<td><code>logitp_init_adaneg</code></td>
+<td><code>logitprob_init_adaneg</code></td>
 <td>logit(0.652)</td>
 <td>Table 2 ‘Probability of starting in transient ADA negative’</td>
 </tr>
 <tr class="even">
-<td><code>cov_bmi_logitp_init_adaneg</code></td>
+<td><code>cov_bmi_logitprob_init_adaneg</code></td>
 <td>0.119</td>
 <td>Table 2; linear on the logit per File S1 DELTA1BMI</td>
 </tr>
 <tr class="odd">
-<td><code>logitp_neg_pos</code></td>
+<td><code>logitprob_adaneg_adapos</code></td>
 <td>logit(0.216)</td>
 <td>Table 2 ‘Probability of switching … at time = 0’</td>
 </tr>
@@ -277,24 +278,24 @@ G12HLBMI</td>
 exponential per File S1 G12HLEXPO</td>
 </tr>
 <tr class="odd">
-<td><code>logitp_pos_neg</code></td>
+<td><code>logitprob_adapos_adaneg</code></td>
 <td>logit(0.155)</td>
 <td>Table 2 ‘Probability of switching from transient ADA positive to
 transient ADA negative’</td>
 </tr>
 <tr class="even">
-<td><code>cov_lam_adapos_logitp_pos_neg</code></td>
+<td><code>cov_mean_ada_titer_adapos_logitprob_adapos_adaneg</code></td>
 <td>-0.466</td>
 <td>Table 2 ‘Linear effect of ADA titer …’; File S1 G21 = TVG21 +
 THETA(8) * (LAM2 - THETA(2))</td>
 </tr>
 <tr class="odd">
-<td><code>cov_bmi_logitp_pos_neg</code></td>
+<td><code>cov_bmi_logitprob_adapos_adaneg</code></td>
 <td>-0.0457</td>
 <td>Table 2; linear on the logit per File S1 G21BMI</td>
 </tr>
 <tr class="even">
-<td><code>cov_cav_lam_adapos</code></td>
+<td><code>cov_cav_mean_ada_titer_adapos</code></td>
 <td>0.42, fixed</td>
 <td>Not in Table 2; File S1 LAM2EXPO = exp(THETA(12) * (EXPO - 1.42));
 value back-solved from Figure 2 (see Assumptions)</td>
@@ -313,7 +314,7 @@ value back-solved from Figure 2 (see Assumptions)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>p_neg_pos</code> logit decline
+<code>prob_adaneg_adapos</code> logit decline
 <code>- log(2) / thalf_neg_pos * time</code>
 </td>
 <td>–</td>
@@ -374,14 +375,14 @@ factor is 1, as in the paper’s figures.</p>
 <span></span>
 <span><span class="va">fig2_sim</span> <span class="op">&lt;-</span> <span class="fu">solve_ui</span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">ui</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">fig2_events</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">fig2_events</span>, <span class="va">id</span>, <span class="va">scenario</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_adapos'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmean_ada_titer_adapos'</span></span></code></pre></div>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fig2_long</span> <span class="op">&lt;-</span> <span class="va">fig2_sim</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">scenario</span>, <span class="va">time</span>, <span class="va">p_neg_pos</span>, <span class="va">p_pos_neg</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">p_neg_pos</span>, <span class="va">p_pos_neg</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"transition"</span>, values_to <span class="op">=</span> <span class="st">"prob"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">scenario</span>, <span class="va">time</span>, <span class="va">prob_adaneg_adapos</span>, <span class="va">prob_adapos_adaneg</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">prob_adaneg_adapos</span>, <span class="va">prob_adapos_adaneg</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"transition"</span>, values_to <span class="op">=</span> <span class="st">"prob"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    panel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"^BMI"</span>, <span class="va">scenario</span><span class="op">)</span>, <span class="st">"BMI varied (CAV 50 ug/mL)"</span>, <span class="st">"CAV varied (BMI 25 kg/m^2)"</span><span class="op">)</span>,</span>
-<span>    transition <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">transition</span> <span class="op">==</span> <span class="st">"p_neg_pos"</span>, <span class="st">"transient ADA- to ADA+"</span>, <span class="st">"transient ADA+ to ADA-"</span><span class="op">)</span></span>
+<span>    transition <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">transition</span> <span class="op">==</span> <span class="st">"prob_adaneg_adapos"</span>, <span class="st">"transient ADA- to ADA+"</span>, <span class="st">"transient ADA+ to ADA-"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="va">fig2_long</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="va">fig2_long</span>,</span>
@@ -403,8 +404,8 @@ factor is 1, as in the paper’s figures.</p>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">ui</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">bmi_grid</span><span class="op">)</span>, time <span class="op">=</span> <span class="fl">0</span>, evid <span class="op">=</span> <span class="fl">0</span>, BMI <span class="op">=</span> <span class="va">bmi_grid</span>, CAV <span class="op">=</span> <span class="fl">50</span>, T_PREVOBS <span class="op">=</span> <span class="fl">1e6</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_adapos'</span></span>
-<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">init_sim</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">BMI</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">p_init_adaneg</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmean_ada_titer_adapos'</span></span>
+<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">init_sim</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">BMI</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">prob_init_adaneg</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_hline</span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">65.2</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, colour <span class="op">=</span> <span class="st">"grey60"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Body mass index (kg/m^2)"</span>, y <span class="op">=</span> <span class="st">"Probability of starting transient ADA negative (%)"</span><span class="op">)</span> <span class="op">+</span></span>
@@ -413,8 +414,8 @@ factor is 1, as in the paper’s figures.</p>
 <p>Replicates the top panel of Figure 2 of Leisegang 2024.</p>
 <p>The values below were read from Figure 2. The bottom-right panel
 (<code>CAV</code>) is not an independent check, because
-<code>cov_cav_lam_adapos</code> was back-solved from it; the bottom-left
-(BMI) and middle panels are.</p>
+<code>cov_cav_mean_ada_titer_adapos</code> was back-solved from it; the
+bottom-left (BMI) and middle panels are.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">at_time</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">df</span>, <span class="va">sc</span>, <span class="va">t_days</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">row</span> <span class="op">&lt;-</span> <span class="va">df</span><span class="op">[</span><span class="va">df</span><span class="op">$</span><span class="va">scenario</span> <span class="op">==</span> <span class="va">sc</span>, <span class="op">]</span></span>
@@ -422,16 +423,16 @@ factor is 1, as in the paper’s figures.</p>
 <span><span class="op">}</span></span>
 <span><span class="va">fig2_ref</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">quantity</span>,                     <span class="op">~</span><span class="va">scenario</span>,  <span class="op">~</span><span class="va">t_years</span>, <span class="op">~</span><span class="va">published</span>,</span>
-<span>  <span class="st">"p_pos_neg"</span>,                   <span class="st">"BMI 18.5"</span>, <span class="fl">0</span>,        <span class="fl">19.4</span>,</span>
-<span>  <span class="st">"p_pos_neg"</span>,                   <span class="st">"BMI 25"</span>,   <span class="fl">0</span>,        <span class="fl">15.2</span>,</span>
-<span>  <span class="st">"p_pos_neg"</span>,                   <span class="st">"BMI 31.5"</span>, <span class="fl">0</span>,        <span class="fl">11.7</span>,</span>
-<span>  <span class="st">"p_pos_neg"</span>,                   <span class="st">"CAV 30"</span>,   <span class="fl">0</span>,        <span class="fl">19.3</span>,</span>
-<span>  <span class="st">"p_pos_neg"</span>,                   <span class="st">"CAV 80"</span>,   <span class="fl">0</span>,        <span class="fl">9.1</span>,</span>
-<span>  <span class="st">"p_neg_pos"</span>,                   <span class="st">"BMI 31.5"</span>, <span class="fl">1</span>,        <span class="fl">16</span>,</span>
-<span>  <span class="st">"p_neg_pos"</span>,                   <span class="st">"BMI 31.5"</span>, <span class="fl">4</span>,        <span class="fl">6</span>,</span>
-<span>  <span class="st">"p_neg_pos"</span>,                   <span class="st">"BMI 25"</span>,   <span class="fl">4</span>,        <span class="fl">1</span>,</span>
-<span>  <span class="st">"p_neg_pos"</span>,                   <span class="st">"CAV 30"</span>,   <span class="fl">1</span>,        <span class="fl">15</span>,</span>
-<span>  <span class="st">"p_neg_pos"</span>,                   <span class="st">"CAV 30"</span>,   <span class="fl">4</span>,        <span class="fl">4.2</span></span>
+<span>  <span class="st">"prob_adapos_adaneg"</span>,                   <span class="st">"BMI 18.5"</span>, <span class="fl">0</span>,        <span class="fl">19.4</span>,</span>
+<span>  <span class="st">"prob_adapos_adaneg"</span>,                   <span class="st">"BMI 25"</span>,   <span class="fl">0</span>,        <span class="fl">15.2</span>,</span>
+<span>  <span class="st">"prob_adapos_adaneg"</span>,                   <span class="st">"BMI 31.5"</span>, <span class="fl">0</span>,        <span class="fl">11.7</span>,</span>
+<span>  <span class="st">"prob_adapos_adaneg"</span>,                   <span class="st">"CAV 30"</span>,   <span class="fl">0</span>,        <span class="fl">19.3</span>,</span>
+<span>  <span class="st">"prob_adapos_adaneg"</span>,                   <span class="st">"CAV 80"</span>,   <span class="fl">0</span>,        <span class="fl">9.1</span>,</span>
+<span>  <span class="st">"prob_adaneg_adapos"</span>,                   <span class="st">"BMI 31.5"</span>, <span class="fl">1</span>,        <span class="fl">16</span>,</span>
+<span>  <span class="st">"prob_adaneg_adapos"</span>,                   <span class="st">"BMI 31.5"</span>, <span class="fl">4</span>,        <span class="fl">6</span>,</span>
+<span>  <span class="st">"prob_adaneg_adapos"</span>,                   <span class="st">"BMI 25"</span>,   <span class="fl">4</span>,        <span class="fl">1</span>,</span>
+<span>  <span class="st">"prob_adaneg_adapos"</span>,                   <span class="st">"CAV 30"</span>,   <span class="fl">1</span>,        <span class="fl">15</span>,</span>
+<span>  <span class="st">"prob_adaneg_adapos"</span>,                   <span class="st">"CAV 30"</span>,   <span class="fl">4</span>,        <span class="fl">4.2</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">fig2_ref</span><span class="op">$</span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">fig2_ref</span><span class="op">)</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">r</span> <span class="op">&lt;-</span> <span class="fu">at_time</span><span class="op">(</span><span class="va">fig2_sim</span>, <span class="va">fig2_ref</span><span class="op">$</span><span class="va">scenario</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="va">fig2_ref</span><span class="op">$</span><span class="va">t_years</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">*</span> <span class="fl">365.25</span><span class="op">)</span></span>
@@ -454,70 +455,70 @@ factor is 1, as in the paper’s figures.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">p_pos_neg</td>
+<td align="left">prob_adapos_adaneg</td>
 <td align="left">BMI 18.5</td>
 <td align="right">0</td>
 <td align="right">19.4</td>
 <td align="right">19.4</td>
 </tr>
 <tr class="even">
-<td align="left">p_pos_neg</td>
+<td align="left">prob_adapos_adaneg</td>
 <td align="left">BMI 25</td>
 <td align="right">0</td>
 <td align="right">15.2</td>
 <td align="right">15.2</td>
 </tr>
 <tr class="odd">
-<td align="left">p_pos_neg</td>
+<td align="left">prob_adapos_adaneg</td>
 <td align="left">BMI 31.5</td>
 <td align="right">0</td>
 <td align="right">11.7</td>
 <td align="right">11.7</td>
 </tr>
 <tr class="even">
-<td align="left">p_pos_neg</td>
+<td align="left">prob_adapos_adaneg</td>
 <td align="left">CAV 30</td>
 <td align="right">0</td>
 <td align="right">19.3</td>
 <td align="right">19.3</td>
 </tr>
 <tr class="odd">
-<td align="left">p_pos_neg</td>
+<td align="left">prob_adapos_adaneg</td>
 <td align="left">CAV 80</td>
 <td align="right">0</td>
 <td align="right">9.1</td>
 <td align="right">9.1</td>
 </tr>
 <tr class="even">
-<td align="left">p_neg_pos</td>
+<td align="left">prob_adaneg_adapos</td>
 <td align="left">BMI 31.5</td>
 <td align="right">1</td>
 <td align="right">16.0</td>
 <td align="right">16.2</td>
 </tr>
 <tr class="odd">
-<td align="left">p_neg_pos</td>
+<td align="left">prob_adaneg_adapos</td>
 <td align="left">BMI 31.5</td>
 <td align="right">4</td>
 <td align="right">6.0</td>
 <td align="right">6.0</td>
 </tr>
 <tr class="even">
-<td align="left">p_neg_pos</td>
+<td align="left">prob_adaneg_adapos</td>
 <td align="left">BMI 25</td>
 <td align="right">4</td>
 <td align="right">1.0</td>
 <td align="right">1.0</td>
 </tr>
 <tr class="odd">
-<td align="left">p_neg_pos</td>
+<td align="left">prob_adaneg_adapos</td>
 <td align="left">CAV 30</td>
 <td align="right">1</td>
 <td align="right">15.0</td>
 <td align="right">15.0</td>
 </tr>
 <tr class="even">
-<td align="left">p_neg_pos</td>
+<td align="left">prob_adaneg_adapos</td>
 <td align="left">CAV 30</td>
 <td align="right">4</td>
 <td align="right">4.2</td>
@@ -528,7 +529,7 @@ factor is 1, as in the paper’s figures.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="va">p_init_ref</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>`16` <span class="op">=</span> <span class="fl">40</span>, `30` <span class="op">=</span> <span class="fl">78</span>, `40` <span class="op">=</span> <span class="fl">92</span>, `60` <span class="op">=</span> <span class="fl">99</span><span class="op">)</span></span>
-<span><span class="va">p_init_mod</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">init_sim</span><span class="op">$</span><span class="va">p_init_adaneg</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">p_init_ref</span><span class="op">)</span><span class="op">)</span>, <span class="va">init_sim</span><span class="op">$</span><span class="va">BMI</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">p_init_mod</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">init_sim</span><span class="op">$</span><span class="va">prob_init_adaneg</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">p_init_ref</span><span class="op">)</span><span class="op">)</span>, <span class="va">init_sim</span><span class="op">$</span><span class="va">BMI</span><span class="op">)</span><span class="op">]</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="co"># Deterministic typical-value curves read off the figure: a mis-transcribed</span></span>
@@ -561,9 +562,9 @@ from a solve’s output.</p>
 <span>  <span class="va">ids</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">id</span><span class="op">)</span></span>
 <span>  <span class="va">n_t</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">sim</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">ids</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">n_t</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">n_t</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">p12</span> <span class="op">&lt;-</span> <span class="fu">by_subject</span><span class="op">(</span><span class="va">sim</span>, <span class="st">"p_neg_pos"</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">ids</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">p21</span> <span class="op">&lt;-</span> <span class="fu">by_subject</span><span class="op">(</span><span class="va">sim</span>, <span class="st">"p_pos_neg"</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">ids</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">s1</span> <span class="op">&lt;-</span> <span class="fu">by_subject</span><span class="op">(</span><span class="va">sim</span>, <span class="st">"p_init_adaneg"</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">ids</span><span class="op">)</span><span class="op">)</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span></span>
+<span>  <span class="va">p12</span> <span class="op">&lt;-</span> <span class="fu">by_subject</span><span class="op">(</span><span class="va">sim</span>, <span class="st">"prob_adaneg_adapos"</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">ids</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">p21</span> <span class="op">&lt;-</span> <span class="fu">by_subject</span><span class="op">(</span><span class="va">sim</span>, <span class="st">"prob_adapos_adaneg"</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">ids</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">s1</span> <span class="op">&lt;-</span> <span class="fu">by_subject</span><span class="op">(</span><span class="va">sim</span>, <span class="st">"prob_init_adaneg"</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">ids</span><span class="op">)</span><span class="op">)</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span></span>
 <span>  <span class="va">s2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">ids</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">occ</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">0</span>, nrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">ids</span><span class="op">)</span>, ncol <span class="op">=</span> <span class="va">n_t</span><span class="op">)</span></span>
 <span>  <span class="kw">for</span> <span class="op">(</span><span class="va">k</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n_t</span><span class="op">)</span><span class="op">[</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span> <span class="op">{</span></span>
@@ -602,7 +603,7 @@ from a solve’s output.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">typ_events</span> <span class="op">&lt;-</span> <span class="fu">make_events</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">typ_sim</span> <span class="op">&lt;-</span> <span class="fu">solve_ui</span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">ui</span><span class="op">)</span>, <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">typ_events</span>, <span class="op">-</span><span class="va">arm</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_adapos'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmean_ada_titer_adapos'</span></span>
 <span><span class="va">typ_occ</span> <span class="op">&lt;-</span> <span class="fu">forward_occupancy</span><span class="op">(</span><span class="va">typ_sim</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">typ_events</span>, <span class="va">id</span>, <span class="va">arm</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -912,7 +913,7 @@ Assumptions and deviations).</p>
 <span><span class="va">init_cmp</span> <span class="op">&lt;-</span> <span class="va">first_rec</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
 <span>    simulated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">state_ada</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span>,</span>
-<span>    expected <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">p_init_adaneg</span><span class="op">)</span>,</span>
+<span>    expected <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">prob_init_adaneg</span><span class="op">)</span>,</span>
 <span>    never_state2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">state_ada</span> <span class="op">==</span> <span class="fl">2</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">init_cmp</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
@@ -934,10 +935,10 @@ Assumptions and deviations).</p>
 <span><span class="va">trans_cmp</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="va">trans</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">prev</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>transition <span class="op">=</span> <span class="st">"1 -&gt; 2"</span>, simulated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">state_ada</span> <span class="op">==</span> <span class="fl">2</span><span class="op">)</span>, expected <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">p_neg_pos</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>transition <span class="op">=</span> <span class="st">"1 -&gt; 2"</span>, simulated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">state_ada</span> <span class="op">==</span> <span class="fl">2</span><span class="op">)</span>, expected <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">prob_adaneg_adapos</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="va">trans</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">prev</span> <span class="op">==</span> <span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>transition <span class="op">=</span> <span class="st">"2 -&gt; 1"</span>, simulated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">state_ada</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span>, expected <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">p_pos_neg</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>transition <span class="op">=</span> <span class="st">"2 -&gt; 1"</span>, simulated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">state_ada</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span>, expected <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">prob_adapos_adaneg</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="va">trans</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">prev</span> <span class="op">==</span> <span class="fl">3</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>transition <span class="op">=</span> <span class="st">"3 -&gt; other"</span>, simulated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">state_ada</span> <span class="op">!=</span> <span class="fl">3</span><span class="op">)</span>, expected <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
@@ -1048,7 +1049,7 @@ large <code>T_PREVOBS</code> gives the paper’s figures.</p>
 <span><span class="va">ac_occ</span> <span class="op">&lt;-</span> <span class="fu">solve_ui</span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">ui</span><span class="op">)</span>, <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">ac_events</span>, <span class="op">-</span><span class="va">arm</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">forward_occupancy</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">ac_events</span>, <span class="va">id</span>, <span class="va">arm</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_adapos'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmean_ada_titer_adapos'</span></span>
 <span></span>
 <span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="va">typ_occ</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>factor <span class="op">=</span> <span class="st">"Off (T_PREVOBS large; as Figure 5)"</span><span class="op">)</span>,</span>
@@ -1103,20 +1104,20 @@ record, so an event table must not contain dose rows or extra
 output-only rows.</li>
 <li>
 <strong>Exposure effect on the titer rate
-(<code>cov_cav_lam_adapos</code>).</strong> Table 2 omits the
+(<code>cov_cav_mean_ada_titer_adapos</code>).</strong> Table 2 omits the
 exponential exposure effect on the ADA-positive titer rate that Figure
 1, Figure 2 and the File S1 code
 (<code>LAM2EXPO = EXP(THETA(12)*(EXPO-1.42))</code>) all contain. The
 <code>$THETA</code> block of File S1 prints 0.453 for it, but that block
 belongs to a different run (its other values, for example 3.44 for the
-titer rate and -2.96 for the BMI effect on <code>p_pos_neg</code>,
-differ from the final Table 2 estimates of 2.97 and -0.0457). The
-maintainers back-solved 0.42 from Figure 2 bottom-right with the other
-Table 2 estimates: it gives 19.3%, 15.2% and 9.1% at <code>CAV</code>
-30, 50 and 80 ug/mL against 19.2%, 15.2% and 9.1% read from the figure,
-whereas 0.453 gives 19.6%, 15.2% and 8.7%. The value is
-<code>fixed()</code> because it was not estimated here; the final
-estimate has been requested from the authors.</li>
+titer rate and -2.96 for the BMI effect on
+<code>prob_adapos_adaneg</code>, differ from the final Table 2 estimates
+of 2.97 and -0.0457). The maintainers back-solved 0.42 from Figure 2
+bottom-right with the other Table 2 estimates: it gives 19.3%, 15.2% and
+9.1% at <code>CAV</code> 30, 50 and 80 ug/mL against 19.2%, 15.2% and
+9.1% read from the figure, whereas 0.453 gives 19.6%, 15.2% and 8.7%.
+The value is <code>fixed()</code> because it was not estimated here; the
+final estimate has been requested from the authors.</li>
 <li>
 <strong>Exposure scale.</strong> File S1 centres the exposure
 covariate <code>EXPO</code> at 1.42 without defining it.
@@ -1126,15 +1127,15 @@ and reproduces the <code>CAV</code> panels of Figure 2 (the middle-right
 panel is independent of the back-solved exposure effect above).</li>
 <li>
 <strong>Covariate-effect forms.</strong> Table 2 calls the BMI and
-exposure effects on the half-life of <code>p_neg_pos</code> ‘power
-coefficients’, but File S1 applies them as exponentials of the centred
-covariate (<code>G12HLBMI = EXP(THETA(10)*(BMI-24.22))</code>). The code
-is followed. The ‘linear’ effects of BMI and titer are linear on the
-logit scale, as in File S1.</li>
+exposure effects on the half-life of <code>prob_adaneg_adapos</code>
+‘power coefficients’, but File S1 applies them as exponentials of the
+centred covariate (<code>G12HLBMI = EXP(THETA(10)*(BMI-24.22))</code>).
+The code is followed. The ‘linear’ effects of BMI and titer are linear
+on the logit scale, as in File S1.</li>
 <li>
-<strong>Half-life of <code>p_neg_pos</code>.</strong> In File S1 the
-time effect subtracts <code>log(2) / G12HL * TIME</code> from the logit,
-so the ODDS of the 1 -&gt; 2 transition halve every
+<strong>Half-life of <code>prob_adaneg_adapos</code>.</strong> In
+File S1 the time effect subtracts <code>log(2) / G12HL * TIME</code>
+from the logit, so the ODDS of the 1 -&gt; 2 transition halve every
 <code>thalf_neg_pos</code> days; the probability itself halves only
 approximately when it is small.</li>
 <li>
@@ -1150,11 +1151,11 @@ both.</li>
 <li>
 <strong>Between-subject variability and Figure 5.</strong> File S1
 simulates <code>ETA(2)</code> on the titer rate (variance 0.81, Table
-2), and the titer feedback on <code>p_pos_neg</code> uses the individual
-rate. With that variability the decline of the transient ADA-positive
-prevalence is slower than in Figure 5, which is matched instead by the
-typical subject. The model follows Table 2 and File S1; the figure
-comparison uses the typical subject.</li>
+2), and the titer feedback on <code>prob_adapos_adaneg</code> uses the
+individual rate. With that variability the decline of the transient
+ADA-positive prevalence is slower than in Figure 5, which is matched
+instead by the typical subject. The model follows Table 2 and File S1;
+the figure comparison uses the typical subject.</li>
 <li>
 <strong>Variance scale.</strong> The ‘(0.81)’ of Table 2 is taken as
 the variance of the log-normal random effect, matching File S1

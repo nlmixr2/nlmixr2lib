@@ -294,14 +294,34 @@ the gallbladder output <code>f23</code> (1/h) act directly on the
 <span><span class="co">#&gt;     notes = "Sex percentage is derived from the two model-development cohorts, which were 59% and 72% male. The 22 structural parameters were estimated on the healthy-volunteer data and then held fixed while only the hepatic-impairment parameters were estimated. Population fit in Phoenix NLME v1.3 with Lindstrom-Bates FOCE. BLQ samples (38.2% / 9.4% / 24.4% for OCA / glyco-OCA / tauro-OCA in Study 1) were imputed to LLOQ/2."</span></span>
 <span><span class="co">#&gt;   )</span></span>
 <span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   paper_specific_parameters &lt;- c(</span></span>
+<span><span class="co">#&gt;     "lf_bileduct_gb",</span></span>
+<span><span class="co">#&gt;     "lf_bileduct_gut",</span></span>
+<span><span class="co">#&gt;     "lt_liv_bileduct_goca",</span></span>
+<span><span class="co">#&gt;     "lt_liv_bileduct_toca",</span></span>
+<span><span class="co">#&gt;     "lk_gb_gut",</span></span>
+<span><span class="co">#&gt;     "lt_sin_liv_oca",</span></span>
+<span><span class="co">#&gt;     "lt_sin_liv_goca",</span></span>
+<span><span class="co">#&gt;     "lt_sin_liv_toca",</span></span>
+<span><span class="co">#&gt;     "lt_liv_sin_oca",</span></span>
+<span><span class="co">#&gt;     "lt_liv_sin_conj",</span></span>
+<span><span class="co">#&gt;     "lt_gut_por_oca",</span></span>
+<span><span class="co">#&gt;     "lt_gut_por_goca",</span></span>
+<span><span class="co">#&gt;     "lt_gut_por_toca",</span></span>
+<span><span class="co">#&gt;     "lb_conj_gly",</span></span>
+<span><span class="co">#&gt;     "lb_conj_tau",</span></span>
+<span><span class="co">#&gt;     "lb_deconj_goca",</span></span>
+<span><span class="co">#&gt;     "lb_deconj_toca"</span></span>
+<span><span class="co">#&gt;   )</span></span>
+<span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   ini({</span></span>
 <span><span class="co">#&gt;     # ---- Blood, bile and gastrointestinal flows (L/h) --------------------</span></span>
 <span><span class="co">#&gt;     # Supplemental Table 3 reports f3 and f4 as "Fixed"; they are inherited</span></span>
 <span><span class="co">#&gt;     # physiological values from the base CDCA model (Molino 1986, reference 18).</span></span>
 <span><span class="co">#&gt;     lq_portal_sinusoidal  &lt;- fixed(log(39.6));  label("Hepatic portal flow, portal -&gt; sinusoidal, f3 (L/h)")     # Suppl Table 3</span></span>
 <span><span class="co">#&gt;     lq_systemic_sinusoidal  &lt;- fixed(log(14.4));  label("Hepatic arterial flow, systemic -&gt; sinusoidal, f4 (L/h)") # Suppl Table 3</span></span>
-<span><span class="co">#&gt;     lf_bd_gb    &lt;- log(0.856);        label("Flow from bile duct to gallbladder, f22 (L/h)")           # Suppl Table 3</span></span>
-<span><span class="co">#&gt;     lf_bd_gut   &lt;- log(7.29);         label("Flow from bile duct to gut, f24 (L/h)")                   # Suppl Table 3</span></span>
+<span><span class="co">#&gt;     lf_bileduct_gb    &lt;- log(0.856);        label("Flow from bile duct to gallbladder, f22 (L/h)")           # Suppl Table 3</span></span>
+<span><span class="co">#&gt;     lf_bileduct_gut   &lt;- log(7.29);         label("Flow from bile duct to gut, f24 (L/h)")                   # Suppl Table 3</span></span>
 <span><span class="co">#&gt;     lk_gb_gut   &lt;- fixed(log(1.2));   label("Rate of output from gallbladder to gut, f23 (1/h)")       # Suppl Table 3</span></span>
 <span><span class="co">#&gt;     lkout       &lt;- log(0.612);        label("Rate of fecal elimination of OCA, Kout (L/h)")            # Suppl Table 3</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -315,8 +335,8 @@ the gallbladder output <code>f23</code> (1/h) act directly on the
 <span><span class="co">#&gt;     # ---- Biliary secretion of the conjugates (1/h) ----------------------</span></span>
 <span><span class="co">#&gt;     # There is no OCA counterpart: Figure 1 has no liver -&gt; bile duct arrow in</span></span>
 <span><span class="co">#&gt;     # the OCA column, so unconjugated OCA is not secreted into bile.</span></span>
-<span><span class="co">#&gt;     lt_liv_bd_goca &lt;- log(7.44); label("Glyco-OCA transport rate, liver -&gt; bile duct, t19 (1/h)") # Suppl Table 3</span></span>
-<span><span class="co">#&gt;     lt_liv_bd_toca &lt;- log(9.28); label("Tauro-OCA transport rate, liver -&gt; bile duct, t21 (1/h)") # Suppl Table 3</span></span>
+<span><span class="co">#&gt;     lt_liv_bileduct_goca &lt;- log(7.44); label("Glyco-OCA transport rate, liver -&gt; bile duct, t19 (1/h)") # Suppl Table 3</span></span>
+<span><span class="co">#&gt;     lt_liv_bileduct_toca &lt;- log(9.28); label("Tauro-OCA transport rate, liver -&gt; bile duct, t21 (1/h)") # Suppl Table 3</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # ---- Intestinal absorption into the portal space (1/h) --------------</span></span>
 <span><span class="co">#&gt;     lt_gut_por_oca  &lt;- log(0.857); label("OCA rate of absorption, gut -&gt; portal, t34 (1/h)")       # Suppl Table 3</span></span>
@@ -350,7 +370,7 @@ the gallbladder output <code>f23</code> (1/h) act directly on the
 <span><span class="co">#&gt;     #   Ka  195%  -&gt; log(1.95^2 + 1)  = 1.5691</span></span>
 <span><span class="co">#&gt;     #   f22  78.1% -&gt; log(0.781^2 + 1) = 0.4762</span></span>
 <span><span class="co">#&gt;     etalka    ~ log(1 + 1.95^2)  # Suppl Table 3, BSV 195% CV on Ka</span></span>
-<span><span class="co">#&gt;     etalf_bd_gb ~ 0.4762 # Suppl Table 3, BSV 78.1% CV on flow from bile duct to gallbladder</span></span>
+<span><span class="co">#&gt;     etalf_bileduct_gb ~ 0.4762 # Suppl Table 3, BSV 78.1% CV on flow from bile duct to gallbladder</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # ---- Residual error ---------------------------------------------------</span></span>
 <span><span class="co">#&gt;     # Healthy-volunteer values (Supplemental Table 3). The hepatic-impairment</span></span>
@@ -375,7 +395,7 @@ the gallbladder output <code>f23</code> (1/h) act directly on the
 <span><span class="co">#&gt;     v_por &lt;- 0.42 # Portal circulation    -- Figure 1 legend</span></span>
 <span><span class="co">#&gt;     v_sin &lt;- 0.12 # Sinusoidal circulation -- Figure 1 legend</span></span>
 <span><span class="co">#&gt;     v_liv &lt;- 0.95 # Liver                 -- Figure 1 legend</span></span>
-<span><span class="co">#&gt;     v_bd  &lt;- 0.02 # Bile duct             -- Figure 1 legend</span></span>
+<span><span class="co">#&gt;     v_bileduct  &lt;- 0.02 # Bile duct             -- Figure 1 legend</span></span>
 <span><span class="co">#&gt;     v_gb  &lt;- 0.02 # Gallbladder           -- Figure 1 legend</span></span>
 <span><span class="co">#&gt;     v_gut &lt;- 0.90 # Intestine (gut)       -- Figure 1 legend</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -411,8 +431,8 @@ the gallbladder output <code>f23</code> (1/h) act directly on the
 <span><span class="co">#&gt;     #   sinusoidal: f5 = f3 + f4</span></span>
 <span><span class="co">#&gt;     f1   &lt;- f2 + f3</span></span>
 <span><span class="co">#&gt;     f5   &lt;- f3 + f4</span></span>
-<span><span class="co">#&gt;     f22  &lt;- exp(lf_bd_gb + etalf_bd_gb)</span></span>
-<span><span class="co">#&gt;     f24  &lt;- exp(lf_bd_gut)</span></span>
+<span><span class="co">#&gt;     f22  &lt;- exp(lf_bileduct_gb + etalf_bileduct_gb)</span></span>
+<span><span class="co">#&gt;     f24  &lt;- exp(lf_bileduct_gut)</span></span>
 <span><span class="co">#&gt;     f23  &lt;- exp(lk_gb_gut)</span></span>
 <span><span class="co">#&gt;     kout &lt;- exp(lkout)</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -423,8 +443,8 @@ the gallbladder output <code>f23</code> (1/h) act directly on the
 <span><span class="co">#&gt;     t13 &lt;- exp(lt_liv_sin_oca)</span></span>
 <span><span class="co">#&gt;     t12 &lt;- exp(lt_liv_sin_conj)</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     t19 &lt;- exp(lt_liv_bd_goca)</span></span>
-<span><span class="co">#&gt;     t21 &lt;- exp(lt_liv_bd_toca)</span></span>
+<span><span class="co">#&gt;     t19 &lt;- exp(lt_liv_bileduct_goca)</span></span>
+<span><span class="co">#&gt;     t21 &lt;- exp(lt_liv_bileduct_toca)</span></span>
 <span><span class="co">#&gt;     t34 &lt;- exp(lt_gut_por_oca)</span></span>
 <span><span class="co">#&gt;     t33 &lt;- exp(lt_gut_por_goca)</span></span>
 <span><span class="co">#&gt;     t35 &lt;- exp(lt_gut_por_toca)</span></span>
@@ -454,12 +474,12 @@ the gallbladder output <code>f23</code> (1/h) act directly on the
 <span><span class="co">#&gt;     c_sys_goca &lt;- systemic_goca / v_sys</span></span>
 <span><span class="co">#&gt;     c_por_goca &lt;- portal_goca / v_por</span></span>
 <span><span class="co">#&gt;     c_sin_goca &lt;- sinusoidal_goca / v_sin</span></span>
-<span><span class="co">#&gt;     c_bd_goca  &lt;- bileduct_goca / v_bd</span></span>
+<span><span class="co">#&gt;     c_bileduct_goca  &lt;- bileduct_goca / v_bileduct</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     c_sys_toca &lt;- systemic_toca / v_sys</span></span>
 <span><span class="co">#&gt;     c_por_toca &lt;- portal_toca / v_por</span></span>
 <span><span class="co">#&gt;     c_sin_toca &lt;- sinusoidal_toca / v_sin</span></span>
-<span><span class="co">#&gt;     c_bd_toca  &lt;- bileduct_toca / v_bd</span></span>
+<span><span class="co">#&gt;     c_bileduct_toca  &lt;- bileduct_toca / v_bileduct</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # ========================= ODE system =================================</span></span>
 <span><span class="co">#&gt;     # Amounts in nmol. Flows f (L/h) act on the source-space concentration;</span></span>
@@ -488,9 +508,9 @@ the gallbladder output <code>f23</code> (1/h) act directly on the
 <span><span class="co">#&gt;       t9 * sinusoidal_goca + t12 * liver_goca</span></span>
 <span><span class="co">#&gt;     d/dt(liver_goca) &lt;- t9 * sinusoidal_goca - t12 * liver_goca +</span></span>
 <span><span class="co">#&gt;       b15 * liver_oca - t19 * liver_goca</span></span>
-<span><span class="co">#&gt;     d/dt(bileduct_goca) &lt;- t19 * liver_goca - f22 * c_bd_goca - f24 * c_bd_goca</span></span>
-<span><span class="co">#&gt;     d/dt(gallbladder_goca) &lt;- f22 * c_bd_goca - gb_out * gallbladder_goca</span></span>
-<span><span class="co">#&gt;     d/dt(gut_goca) &lt;- f24 * c_bd_goca + gb_out * gallbladder_goca -</span></span>
+<span><span class="co">#&gt;     d/dt(bileduct_goca) &lt;- t19 * liver_goca - f22 * c_bileduct_goca - f24 * c_bileduct_goca</span></span>
+<span><span class="co">#&gt;     d/dt(gallbladder_goca) &lt;- f22 * c_bileduct_goca - gb_out * gallbladder_goca</span></span>
+<span><span class="co">#&gt;     d/dt(gut_goca) &lt;- f24 * c_bileduct_goca + gb_out * gallbladder_goca -</span></span>
 <span><span class="co">#&gt;       t33 * gut_goca - b36 * gut_goca</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # ---- Tauro-OCA -------------------------------------------------------</span></span>
@@ -502,9 +522,9 @@ the gallbladder output <code>f23</code> (1/h) act directly on the
 <span><span class="co">#&gt;       t11 * sinusoidal_toca + t12 * liver_toca</span></span>
 <span><span class="co">#&gt;     d/dt(liver_toca) &lt;- t11 * sinusoidal_toca - t12 * liver_toca +</span></span>
 <span><span class="co">#&gt;       b16 * liver_oca - t21 * liver_toca</span></span>
-<span><span class="co">#&gt;     d/dt(bileduct_toca) &lt;- t21 * liver_toca - f22 * c_bd_toca - f24 * c_bd_toca</span></span>
-<span><span class="co">#&gt;     d/dt(gallbladder_toca) &lt;- f22 * c_bd_toca - gb_out * gallbladder_toca</span></span>
-<span><span class="co">#&gt;     d/dt(gut_toca) &lt;- f24 * c_bd_toca + gb_out * gallbladder_toca -</span></span>
+<span><span class="co">#&gt;     d/dt(bileduct_toca) &lt;- t21 * liver_toca - f22 * c_bileduct_toca - f24 * c_bileduct_toca</span></span>
+<span><span class="co">#&gt;     d/dt(gallbladder_toca) &lt;- f22 * c_bileduct_toca - gb_out * gallbladder_toca</span></span>
+<span><span class="co">#&gt;     d/dt(gut_toca) &lt;- f24 * c_bileduct_toca + gb_out * gallbladder_toca -</span></span>
 <span><span class="co">#&gt;       t35 * gut_toca - b37 * gut_toca</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # ======================== Observations ================================</span></span>
@@ -524,7 +544,7 @@ the gallbladder output <code>f23</code> (1/h) act directly on the
 <span><span class="co">#&gt;     Cc_toca ~ add(addSd_Cc_toca) + prop(propSd_Cc_toca)</span></span>
 <span><span class="co">#&gt;   })</span></span>
 <span><span class="co">#&gt; }</span></span>
-<span><span class="co">#&gt; &lt;environment: 0x559fd8e2ec48&gt;</span></span></code></pre></div>
+<span><span class="co">#&gt; &lt;environment: 0x5624e6129880&gt;</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="population">Population<a class="anchor" aria-label="anchor" href="#population"></a>
@@ -960,7 +980,7 @@ arm.</caption>
 </tr>
 <tr class="even">
 <td align="left">Mild</td>
-<td align="right">3478.244</td>
+<td align="right">3478.245</td>
 <td align="right">54.445</td>
 <td align="right">34.169</td>
 <td align="right">57413.50</td>
@@ -972,10 +992,10 @@ arm.</caption>
 </tr>
 <tr class="odd">
 <td align="left">Moderate</td>
-<td align="right">21060.859</td>
+<td align="right">21060.855</td>
 <td align="right">268.267</td>
 <td align="right">182.065</td>
-<td align="right">77071.27</td>
+<td align="right">77071.26</td>
 <td align="right">2844.436</td>
 <td align="right">8.178</td>
 <td align="right">1.505</td>
@@ -984,10 +1004,10 @@ arm.</caption>
 </tr>
 <tr class="even">
 <td align="left">Severe</td>
-<td align="right">34989.418</td>
+<td align="right">34989.383</td>
 <td align="right">409.944</td>
 <td align="right">283.333</td>
-<td align="right">92006.59</td>
+<td align="right">92006.51</td>
 <td align="right">2809.117</td>
 <td align="right">13.586</td>
 <td align="right">1.797</td>
@@ -1529,7 +1549,7 @@ differing by more than 20% are starred.</caption>
 <td align="left">Severe</td>
 <td align="left">Liver AUC (ng*h/mL)</td>
 <td align="right">82521</td>
-<td align="right">92006.6</td>
+<td align="right">92006.5</td>
 <td align="right">11.5</td>
 <td align="left"></td>
 </tr>

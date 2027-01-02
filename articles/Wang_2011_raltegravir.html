@@ -486,7 +486,7 @@ retained in the final model).</p>
 <span><span class="va">sim_typical</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, events <span class="op">=</span> <span class="va">events</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, .keep_all <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalmat', 'etalfrac'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalmat', 'etalratio_intracellular_plasma'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -1615,11 +1615,11 @@ for a model intended for late-time extrapolation.</li>
 Wang 2011 names the parameter ACR (accumulation ratio) but the point
 estimate of 11.2% means raltegravir does NOT accumulate intracellularly.
 The packaged model maps this parameter onto the canonical paper-named
-bare parameter <code>frac</code> (a unitless fraction in (0, 1)); the
-label and inline comments preserve the paper’s “accumulation ratio” name
-and emphasise the (0, 1) interpretation. The paper itself states “this
-result is consistent with simple diffusion of unbound RAL into cells”
-(Discussion, page 4094).</li>
+bare parameter <code>ratio_intracellular_plasma</code> (a unitless
+fraction in (0, 1)); the label and inline comments preserve the paper’s
+“accumulation ratio” name and emphasise the (0, 1) interpretation. The
+paper itself states “this result is consistent with simple diffusion of
+unbound RAL into cells” (Discussion, page 4094).</li>
 <li>
 <strong>Intracellular model has no separate compartment
 kinetics.</strong> Wang 2011 Eq.:

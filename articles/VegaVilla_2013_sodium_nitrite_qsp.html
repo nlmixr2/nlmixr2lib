@@ -229,7 +229,7 @@ Q/V1)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>kmyo</code> (1/min)</td>
+<code>k_nitrite_t_nitrate_t</code> (1/min)</td>
 <td>0.234</td>
 <td>Table 1; supplement defines KMYO = KNO3R * baseline oxyHb
 amount</td>
@@ -248,7 +248,7 @@ amount</td>
 </tr>
 <tr class="even">
 <td>
-<code>vno2_p</code> (L)</td>
+<code>v_plasma_no2</code> (L)</td>
 <td>12.418</td>
 <td>Table 1 (VNO2_P / supplement V1)</td>
 </tr>
@@ -266,7 +266,7 @@ amount</td>
 </tr>
 <tr class="odd">
 <td>
-<code>vno3_p</code> (L)</td>
+<code>v_plasma_no3</code> (L)</td>
 <td>12.418</td>
 <td>Table 1 (VNO3_P / supplement V3); paper reports same value as
 VNO2_P</td>
@@ -321,8 +321,8 @@ VNO2_P</td>
 </tr>
 <tr class="even">
 <td>
-<code>vr_no2</code>, <code>vr_no3</code>, <code>vr_methb</code>
-(L)</td>
+<code>v_rbc_no2</code>, <code>v_rbc_no3</code>,
+<code>v_rbc_methb</code> (L)</td>
 <td>5.816, 4.391, 3.284</td>
 <td>Table 1 (VR_NO2, VR_NO3, VR_MethHb)</td>
 </tr>
@@ -448,8 +448,9 @@ implicit 1-L normalisation</td>
 <td>L/umol</td>
 </tr>
 <tr class="odd">
-<td>Volumes (<code>vno2_p</code>, <code>vno3_p</code>,
-<code>vr_no2</code>, <code>vr_no3</code>, <code>vr_methb</code>)</td>
+<td>Volumes (<code>v_plasma_no2</code>, <code>v_plasma_no3</code>,
+<code>v_rbc_no2</code>, <code>v_rbc_no3</code>,
+<code>v_rbc_methb</code>)</td>
 <td>L</td>
 </tr>
 <tr class="even">
@@ -525,7 +526,7 @@ dynamics at steady state.</p>
 <span><span class="va">ev_baseline</span> <span class="op">&lt;-</span> <span class="va">ev_baseline</span><span class="op">[</span><span class="va">ev_baseline</span><span class="op">$</span><span class="va">evid</span> <span class="op">!=</span> <span class="fl">1</span>, <span class="op">]</span>  <span class="co"># drop the zero-dose event row</span></span>
 <span><span class="va">mod_typical</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span>
 <span><span class="va">ss</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">ev_baseline</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkpt_no2', 'etalktp_no2', 'etalkno2_rdt', 'etalvno2_p', 'etalcl0_no3', 'etalkpr_no2', 'etalkrp_no3', 'etalkno3_r', 'etalsmethb', 'etalvr_no2', 'etalvr_methb'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkpt_no2', 'etalktp_no2', 'etalkno2_rdt', 'etalv_plasma_no2', 'etalcl0_no3', 'etalkpr_no2', 'etalkrp_no3', 'etalkno3_r', 'etalsmethb', 'etalv_rbc_no2', 'etalv_rbc_methb'</span></span>
 <span><span class="va">outs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cc_nitrite_p"</span>, <span class="st">"Cc_nitrite_r"</span>, <span class="st">"Cc_nitrate_p"</span>, <span class="st">"Cc_nitrate_r"</span>, <span class="st">"Cc_methb"</span><span class="op">)</span></span>
 <span><span class="va">ss_range</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">outs</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>min <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">ss</span><span class="op">[[</span><span class="va">x</span><span class="op">]</span><span class="op">]</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, max <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">ss</span><span class="op">[[</span><span class="va">x</span><span class="op">]</span><span class="op">]</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
@@ -588,7 +589,7 @@ attempt to reproduce.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ev_mtd</span> <span class="op">&lt;-</span> <span class="fu">make_infusion_events</span><span class="op">(</span><span class="va">mtd</span>, follow_up_h <span class="op">=</span> <span class="fl">24</span>, sampling_min <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="va">sim_mtd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">ev_mtd</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkpt_no2', 'etalktp_no2', 'etalkno2_rdt', 'etalvno2_p', 'etalcl0_no3', 'etalkpr_no2', 'etalkrp_no3', 'etalkno3_r', 'etalsmethb', 'etalvr_no2', 'etalvr_methb'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkpt_no2', 'etalktp_no2', 'etalkno2_rdt', 'etalv_plasma_no2', 'etalcl0_no3', 'etalkpr_no2', 'etalkrp_no3', 'etalkno3_r', 'etalsmethb', 'etalv_rbc_no2', 'etalv_rbc_methb'</span></span>
 <span></span>
 <span><span class="va">mtd_long</span> <span class="op">&lt;-</span> <span class="va">sim_mtd</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyselect.r-lib.org/reference/all_of.html" class="external-link">all_of</a></span><span class="op">(</span><span class="va">outs</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -629,15 +630,15 @@ dose levels.</p>
 <span>    <span class="va">s</span></span>
 <span>  <span class="op">}</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkpt_no2', 'etalktp_no2', 'etalkno2_rdt', 'etalvno2_p', 'etalcl0_no3', 'etalkpr_no2', 'etalkrp_no3', 'etalkno3_r', 'etalsmethb', 'etalvr_no2', 'etalvr_methb'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkpt_no2', 'etalktp_no2', 'etalkno2_rdt', 'etalvno2_p', 'etalcl0_no3', 'etalkpr_no2', 'etalkrp_no3', 'etalkno3_r', 'etalsmethb', 'etalvr_no2', 'etalvr_methb'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkpt_no2', 'etalktp_no2', 'etalkno2_rdt', 'etalvno2_p', 'etalcl0_no3', 'etalkpr_no2', 'etalkrp_no3', 'etalkno3_r', 'etalsmethb', 'etalvr_no2', 'etalvr_methb'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkpt_no2', 'etalktp_no2', 'etalkno2_rdt', 'etalvno2_p', 'etalcl0_no3', 'etalkpr_no2', 'etalkrp_no3', 'etalkno3_r', 'etalsmethb', 'etalvr_no2', 'etalvr_methb'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkpt_no2', 'etalktp_no2', 'etalkno2_rdt', 'etalvno2_p', 'etalcl0_no3', 'etalkpr_no2', 'etalkrp_no3', 'etalkno3_r', 'etalsmethb', 'etalvr_no2', 'etalvr_methb'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkpt_no2', 'etalktp_no2', 'etalkno2_rdt', 'etalvno2_p', 'etalcl0_no3', 'etalkpr_no2', 'etalkrp_no3', 'etalkno3_r', 'etalsmethb', 'etalvr_no2', 'etalvr_methb'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkpt_no2', 'etalktp_no2', 'etalkno2_rdt', 'etalvno2_p', 'etalcl0_no3', 'etalkpr_no2', 'etalkrp_no3', 'etalkno3_r', 'etalsmethb', 'etalvr_no2', 'etalvr_methb'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkpt_no2', 'etalktp_no2', 'etalkno2_rdt', 'etalvno2_p', 'etalcl0_no3', 'etalkpr_no2', 'etalkrp_no3', 'etalkno3_r', 'etalsmethb', 'etalvr_no2', 'etalvr_methb'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkpt_no2', 'etalktp_no2', 'etalkno2_rdt', 'etalvno2_p', 'etalcl0_no3', 'etalkpr_no2', 'etalkrp_no3', 'etalkno3_r', 'etalsmethb', 'etalvr_no2', 'etalvr_methb'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkpt_no2', 'etalktp_no2', 'etalkno2_rdt', 'etalv_plasma_no2', 'etalcl0_no3', 'etalkpr_no2', 'etalkrp_no3', 'etalkno3_r', 'etalsmethb', 'etalv_rbc_no2', 'etalv_rbc_methb'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkpt_no2', 'etalktp_no2', 'etalkno2_rdt', 'etalv_plasma_no2', 'etalcl0_no3', 'etalkpr_no2', 'etalkrp_no3', 'etalkno3_r', 'etalsmethb', 'etalv_rbc_no2', 'etalv_rbc_methb'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkpt_no2', 'etalktp_no2', 'etalkno2_rdt', 'etalv_plasma_no2', 'etalcl0_no3', 'etalkpr_no2', 'etalkrp_no3', 'etalkno3_r', 'etalsmethb', 'etalv_rbc_no2', 'etalv_rbc_methb'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkpt_no2', 'etalktp_no2', 'etalkno2_rdt', 'etalv_plasma_no2', 'etalcl0_no3', 'etalkpr_no2', 'etalkrp_no3', 'etalkno3_r', 'etalsmethb', 'etalv_rbc_no2', 'etalv_rbc_methb'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkpt_no2', 'etalktp_no2', 'etalkno2_rdt', 'etalv_plasma_no2', 'etalcl0_no3', 'etalkpr_no2', 'etalkrp_no3', 'etalkno3_r', 'etalsmethb', 'etalv_rbc_no2', 'etalv_rbc_methb'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkpt_no2', 'etalktp_no2', 'etalkno2_rdt', 'etalv_plasma_no2', 'etalcl0_no3', 'etalkpr_no2', 'etalkrp_no3', 'etalkno3_r', 'etalsmethb', 'etalv_rbc_no2', 'etalv_rbc_methb'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkpt_no2', 'etalktp_no2', 'etalkno2_rdt', 'etalv_plasma_no2', 'etalcl0_no3', 'etalkpr_no2', 'etalkrp_no3', 'etalkno3_r', 'etalsmethb', 'etalv_rbc_no2', 'etalv_rbc_methb'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkpt_no2', 'etalktp_no2', 'etalkno2_rdt', 'etalv_plasma_no2', 'etalcl0_no3', 'etalkpr_no2', 'etalkrp_no3', 'etalkno3_r', 'etalsmethb', 'etalv_rbc_no2', 'etalv_rbc_methb'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkpt_no2', 'etalktp_no2', 'etalkno2_rdt', 'etalv_plasma_no2', 'etalcl0_no3', 'etalkpr_no2', 'etalkrp_no3', 'etalkno3_r', 'etalsmethb', 'etalv_rbc_no2', 'etalv_rbc_methb'</span></span>
 <span></span>
 <span><span class="co"># End-of-infusion (t = 48 h = 2880 min) values per dose level</span></span>
 <span><span class="va">eoi</span> <span class="op">&lt;-</span> <span class="va">sim_ladder</span> <span class="op">|&gt;</span></span>
@@ -876,17 +877,17 @@ for the dominant flux terms.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mb</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">ev_baseline</span>,</span>
 <span>                                    returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span>, <span class="op">]</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkpt_no2', 'etalktp_no2', 'etalkno2_rdt', 'etalvno2_p', 'etalcl0_no3', 'etalkpr_no2', 'etalkrp_no3', 'etalkno3_r', 'etalsmethb', 'etalvr_no2', 'etalvr_methb'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkpt_no2', 'etalktp_no2', 'etalkno2_rdt', 'etalv_plasma_no2', 'etalcl0_no3', 'etalkpr_no2', 'etalkrp_no3', 'etalkno3_r', 'etalsmethb', 'etalv_rbc_no2', 'etalv_rbc_methb'</span></span>
 <span><span class="co"># Recompute the dominant nitrite-plasma flux components at t = 0 from the</span></span>
 <span><span class="co"># typical-value parameters (parameter values mirror Table 1 of the paper).</span></span>
 <span><span class="va">ini</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  kin_no2 <span class="op">=</span> <span class="va">mb</span><span class="op">$</span><span class="va">kin_no2</span>,</span>
 <span>  kpt_no2 <span class="op">=</span> <span class="fl">0.108</span>, ktp_no2 <span class="op">=</span> <span class="fl">1.745</span>, kno2_rdt <span class="op">=</span> <span class="fl">1.65e-3</span>,</span>
-<span>  kpr_no2 <span class="op">=</span> <span class="fl">0.019</span>, cl0_no2 <span class="op">=</span> <span class="fl">0.382</span>, vno2_p <span class="op">=</span> <span class="fl">12.418</span>,</span>
+<span>  kpr_no2 <span class="op">=</span> <span class="fl">0.019</span>, cl0_no2 <span class="op">=</span> <span class="fl">0.382</span>, v_plasma_no2 <span class="op">=</span> <span class="fl">12.418</span>,</span>
 <span>  s_no2 <span class="op">=</span> <span class="fl">4.524</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">flux_in</span>  <span class="op">&lt;-</span> <span class="va">ini</span><span class="op">$</span><span class="va">kin_no2</span> <span class="op">+</span> <span class="va">ini</span><span class="op">$</span><span class="va">kno2_rdt</span> <span class="op">*</span> <span class="va">mb</span><span class="op">$</span><span class="va">nitrate_p</span> <span class="op">+</span> <span class="va">ini</span><span class="op">$</span><span class="va">ktp_no2</span> <span class="op">*</span> <span class="va">mb</span><span class="op">$</span><span class="va">nitrite_t</span></span>
-<span><span class="va">flux_out</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">ini</span><span class="op">$</span><span class="va">kpt_no2</span> <span class="op">+</span> <span class="va">ini</span><span class="op">$</span><span class="va">kpr_no2</span> <span class="op">+</span> <span class="va">ini</span><span class="op">$</span><span class="va">cl0_no2</span> <span class="op">/</span> <span class="va">ini</span><span class="op">$</span><span class="va">vno2_p</span><span class="op">)</span> <span class="op">*</span> <span class="va">mb</span><span class="op">$</span><span class="va">nitrite_p</span></span>
+<span><span class="va">flux_out</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">ini</span><span class="op">$</span><span class="va">kpt_no2</span> <span class="op">+</span> <span class="va">ini</span><span class="op">$</span><span class="va">kpr_no2</span> <span class="op">+</span> <span class="va">ini</span><span class="op">$</span><span class="va">cl0_no2</span> <span class="op">/</span> <span class="va">ini</span><span class="op">$</span><span class="va">v_plasma_no2</span><span class="op">)</span> <span class="op">*</span> <span class="va">mb</span><span class="op">$</span><span class="va">nitrite_p</span></span>
 <span><span class="va">imbalance</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">flux_in</span> <span class="op">-</span> <span class="va">flux_out</span><span class="op">)</span> <span class="op">/</span> <span class="va">flux_in</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  term <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"kin_no2 (endogenous prod.)"</span>,</span>
@@ -894,13 +895,13 @@ for the dominant flux terms.</p>
 <span>           <span class="st">"ktp_no2 * nitrite_t (tissue-&gt;plasma)"</span>,</span>
 <span>           <span class="st">"kpt_no2 * nitrite_p (plasma-&gt;tissue)"</span>,</span>
 <span>           <span class="st">"kpr_no2 * nitrite_p (plasma-&gt;RBC)"</span>,</span>
-<span>           <span class="st">"cl0_no2 / vno2_p * nitrite_p (renal)"</span><span class="op">)</span>,</span>
+<span>           <span class="st">"cl0_no2 / v_plasma_no2 * nitrite_p (renal)"</span><span class="op">)</span>,</span>
 <span>  flux_umol_per_min <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">ini</span><span class="op">$</span><span class="va">kin_no2</span>,</span>
 <span>                              <span class="va">ini</span><span class="op">$</span><span class="va">kno2_rdt</span> <span class="op">*</span> <span class="va">mb</span><span class="op">$</span><span class="va">nitrate_p</span>,</span>
 <span>                              <span class="va">ini</span><span class="op">$</span><span class="va">ktp_no2</span> <span class="op">*</span> <span class="va">mb</span><span class="op">$</span><span class="va">nitrite_t</span>,</span>
 <span>                              <span class="va">ini</span><span class="op">$</span><span class="va">kpt_no2</span> <span class="op">*</span> <span class="va">mb</span><span class="op">$</span><span class="va">nitrite_p</span>,</span>
 <span>                              <span class="va">ini</span><span class="op">$</span><span class="va">kpr_no2</span> <span class="op">*</span> <span class="va">mb</span><span class="op">$</span><span class="va">nitrite_p</span>,</span>
-<span>                              <span class="va">ini</span><span class="op">$</span><span class="va">cl0_no2</span> <span class="op">/</span> <span class="va">ini</span><span class="op">$</span><span class="va">vno2_p</span> <span class="op">*</span> <span class="va">mb</span><span class="op">$</span><span class="va">nitrite_p</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                              <span class="va">ini</span><span class="op">$</span><span class="va">cl0_no2</span> <span class="op">/</span> <span class="va">ini</span><span class="op">$</span><span class="va">v_plasma_no2</span> <span class="op">*</span> <span class="va">mb</span><span class="op">$</span><span class="va">nitrite_p</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  caption <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"Nitrite-plasma flux components at t = 0. Net imbalance (relative): %.2e."</span>,</span>
 <span>                    <span class="va">imbalance</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -932,7 +933,7 @@ for the dominant flux terms.</p>
 <td align="right">0.1180</td>
 </tr>
 <tr class="even">
-<td align="left">cl0_no2 / vno2_p * nitrite_p (renal)</td>
+<td align="left">cl0_no2 / v_plasma_no2 * nitrite_p (renal)</td>
 <td align="right">0.1910</td>
 </tr>
 </tbody>
@@ -1017,17 +1018,18 @@ uses Table 1’s two numerical rate constants directly (the most
 reproducible source), without forcing a split that matches the 4.61 %
 narrative. This is an internal-paper inconsistency rather than an
 extraction choice.</p></li>
-<li><p><strong><code>kmyo</code> is treated as a fitted parameter, not a
-derived quantity.</strong> In the supplement <code>KMYO</code> is
-computed at <code>t = 0</code> as
+<li><p><strong><code>k_nitrite_t_nitrate_t</code> is treated as a fitted
+parameter, not a derived quantity.</strong> In the supplement
+<code>KMYO</code> is computed at <code>t = 0</code> as
 <code>kno3_r * baseline_oxyHb_amount</code>, so per-subject
 <code>KMYO</code> varies with the subject’s hemoglobin. The library
-model treats <code>kmyo</code> as a typical-value first-order rate
-constant with <code>kmyo = 0.234 1/min</code> (Table 1), matching the
-typical-<code>hbt</code> derivation. Simulations under inter-individual
-variability in <code>vr_methb</code> therefore do not propagate
-hemoglobin variability into <code>kmyo</code> the way the original
-NONMEM model did.</p></li>
+model treats <code>k_nitrite_t_nitrate_t</code> as a typical-value
+first-order rate constant with <code>kmyo = 0.234 1/min</code> (Table
+1), matching the typical-<code>hbt</code> derivation. Simulations under
+inter-individual variability in <code>v_rbc_methb</code> therefore do
+not propagate hemoglobin variability into
+<code>k_nitrite_t_nitrate_t</code> the way the original NONMEM model
+did.</p></li>
 <li><p><strong><code>kno3_p</code> (direct plasma nitrite -&gt; plasma
 nitrate) is fixed at 0.</strong> Supplement <code>$THETA(7)</code>
 carries the <code>FIX</code> flag, so the term

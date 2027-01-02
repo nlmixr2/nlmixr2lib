@@ -203,19 +203,21 @@ the experimental inputs are the bulk IgG concentration
 </h2>
 <p>The state vector (14 ODEs) is: the free IgG concentration in a thin,
 depletable <em>surface compartment</em> (<code>igg_surf</code>, in M);
-the free, available DNP epitope surface density (<code>epi_free</code>,
-in 1/um^2); and twelve oligomer species. <code>olig_m1</code> is the
-monovalently antigen-bound monomer (paper’s <code>y1</code>);
-<code>olig1b</code>-<code>olig11b</code> are the bivalently nucleated
-oligomer chain <code>y1b</code>-<code>y11b</code> of main-text Equation
-(5), growing from a bivalently bound monomer (<code>olig1b</code>) to a
-hexamer (<code>olig10b</code>/<code>olig11b</code>) by alternately
-recruiting an IgG from solution through an Fc-Fc interaction (rate
-<code>k2</code>) and binding that IgG to a surface epitope (rates
-<code>k3</code>, <code>k4</code>). A bulk-to-surface mass-transport term
-(<code>kT</code>) replenishes <code>igg_surf</code>, which is partially
-depleted by binding – this is the two-compartment feature that
-reproduces the mass-transport limitation of the real experiment.</p>
+the free, available DNP epitope surface density
+(<code>epi_unbound</code>, in 1/um^2); and twelve oligomer species.
+<code>olig_m1</code> is the monovalently antigen-bound monomer (paper’s
+<code>y1</code>); <code>olig1b</code>-<code>olig11b</code> are the
+bivalently nucleated oligomer chain <code>y1b</code>-<code>y11b</code>
+of main-text Equation (5), growing from a bivalently bound monomer
+(<code>olig1b</code>) to a hexamer
+(<code>olig10b</code>/<code>olig11b</code>) by alternately recruiting an
+IgG from solution through an Fc-Fc interaction (rate
+<code>kon_fc</code>) and binding that IgG to a surface epitope (rates
+<code>kon_fab_recruited</code>, <code>kon_fab_oligomer_growth</code>). A
+bulk-to-surface mass-transport term (<code>kT</code>) replenishes
+<code>igg_surf</code>, which is partially depleted by binding – this is
+the two-compartment feature that reproduces the mass-transport
+limitation of the real experiment.</p>
 <p>Oligomers of four or more IgGs
 (<code>olig6b</code>-<code>olig11b</code>, tetramers and larger) are the
 species competent to recruit and activate C1; the model exposes their
@@ -240,7 +242,7 @@ and the IgG1 parameters.</p>
 <tbody>
 <tr class="odd">
 <td>Oligomer rate equations <code>d/dt(olig*)</code>,
-<code>igg_surf</code>, <code>epi_free</code>
+<code>igg_surf</code>, <code>epi_unbound</code>
 </td>
 <td>–</td>
 <td>Equation (5)</td>
@@ -271,13 +273,13 @@ and the IgG1 parameters.</p>
 </tr>
 <tr class="even">
 <td>
-<code>km1</code> = koff,Fab</td>
+<code>koff_fab</code> = koff,Fab</td>
 <td>2.1e-1 1/s</td>
 <td>Table 1</td>
 </tr>
 <tr class="odd">
 <td>
-<code>km2</code> = koff,Fc</td>
+<code>koff_fc</code> = koff,Fc</td>
 <td>1.5 1/s</td>
 <td>Table 1</td>
 </tr>
@@ -288,17 +290,17 @@ and the IgG1 parameters.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>k2</code> = kon,Fc</td>
+<code>kon_fc</code> = kon,Fc</td>
 <td>5.7e5 1/(M*s)</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
-<td><code>k3</code></td>
+<td><code>kon_fab_recruited</code></td>
 <td>2.5e-4 um^2/s</td>
 <td>Table 1</td>
 </tr>
 <tr class="odd">
-<td><code>k4</code></td>
+<td><code>kon_fab_oligomer_growth</code></td>
 <td>6.5e-4 um^2/s</td>
 <td>Table 1</td>
 </tr>
@@ -328,7 +330,7 @@ and the IgG1 parameters.</p>
 </tbody>
 </table>
 <p>IgG3 and IgG4 take their values from Table 2 (see each sibling file);
-notably IgG3 has a much lower <code>km2</code> = koff,Fc = 0.07/s
+notably IgG3 has a much lower <code>koff_fc</code> = koff,Fc = 0.07/s
 (stronger, longer-lived Fc-Fc interaction) and both were fitted at 5%
 DNP only, under a larger-droplet setup with a slower mass transport
 <code>kT</code> = 0.093/s.</p>
@@ -388,7 +390,7 @@ oligomer)</td>
 <p>The experiment is reproduced by solving the incubation with the bulk
 concentration held at <code>CIgG_bulk</code>. A tight solver tolerance
 is needed because <code>igg_surf</code> (~1e-9 M) and
-<code>epi_free</code> (~1e4 1/um^2) differ by ~13 orders of
+<code>epi_unbound</code> (~1e4 1/um^2) differ by ~13 orders of
 magnitude.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Solve one condition over an incubation of `t_inc` seconds and return the</span></span>
@@ -424,10 +426,10 @@ paper reports (Figures 4 and 5). No parameter is tuned.</p>
 <span><span class="va">e0</span> <span class="op">&lt;-</span> <span class="fu">end_row</span><span class="op">(</span><span class="va">s0</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">e0</span><span class="op">$</span><span class="va">olig_total</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">e0</span><span class="op">$</span><span class="va">epi_free</span> <span class="op">-</span> <span class="fl">8.1e4</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">e0</span><span class="op">$</span><span class="va">epi_unbound</span> <span class="op">-</span> <span class="fl">8.1e4</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"Empty bilayer: olig_total ="</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">e0</span><span class="op">$</span><span class="va">olig_total</span>, <span class="fl">3</span><span class="op">)</span>,</span>
-<span>    <span class="st">"  epi_free ="</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">e0</span><span class="op">$</span><span class="va">epi_free</span>, <span class="fl">5</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span>
+<span>    <span class="st">"  epi_free ="</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">e0</span><span class="op">$</span><span class="va">epi_unbound</span>, <span class="fl">5</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Empty bilayer: olig_total = 0   epi_free = 81000</span></span></code></pre></div>
 </div>
 <div class="section level3">
@@ -455,7 +457,7 @@ transcription.</p>
 <span>  <span class="va">w1m</span> <span class="op">*</span> <span class="va">olig_m1</span> <span class="op">+</span> <span class="va">w1</span> <span class="op">*</span> <span class="op">(</span><span class="va">olig1b</span> <span class="op">+</span> <span class="va">olig2b</span><span class="op">)</span> <span class="op">+</span> <span class="va">w2</span> <span class="op">*</span> <span class="op">(</span><span class="va">olig3b</span> <span class="op">+</span> <span class="va">olig4b</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="va">w3</span> <span class="op">*</span> <span class="op">(</span><span class="va">olig5b</span> <span class="op">+</span> <span class="va">olig6b</span><span class="op">)</span> <span class="op">+</span> <span class="va">w4</span> <span class="op">*</span> <span class="op">(</span><span class="va">olig7b</span> <span class="op">+</span> <span class="va">olig8b</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="va">w5</span> <span class="op">*</span> <span class="op">(</span><span class="va">olig9b</span> <span class="op">+</span> <span class="va">olig10b</span><span class="op">)</span> <span class="op">+</span> <span class="va">w6</span> <span class="op">*</span> <span class="va">olig11b</span><span class="op">)</span></span>
-<span><span class="va">rel_dev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">epi_free</span> <span class="op">+</span> <span class="va">screened</span> <span class="op">-</span> <span class="va">epi</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="va">epi</span></span>
+<span><span class="va">rel_dev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">epi_unbound</span> <span class="op">+</span> <span class="va">screened</span> <span class="op">-</span> <span class="va">epi</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="va">epi</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">rel_dev</span> <span class="op">&lt;</span> <span class="fl">1e-9</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"Max relative deviation of the epitope conservation law:"</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">rel_dev</span>, <span class="fl">3</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span>
@@ -655,9 +657,9 @@ and IgG4 use the matched larger-droplet mass-transport rate kT =
 <h3 id="the-e430g-fc-mutation-enhances-oligomerization-figure-5">6. The E430G Fc mutation enhances oligomerization (Figure 5)<a class="anchor" aria-label="anchor" href="#the-e430g-fc-mutation-enhances-oligomerization-figure-5"></a>
 </h3>
 <p>The hexamer-enhancing E430G point mutation increases the
-epitope-binding rates <code>k3</code>, <code>k4</code> (through
-<code>nE430G</code>), so wild type vs. E430G should raise the
-C1-activating fraction.</p>
+epitope-binding rates <code>kon_fab_recruited</code>,
+<code>kon_fab_oligomer_growth</code> (through <code>nE430G</code>), so
+wild type vs. E430G should raise the C1-activating fraction.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">wt</span> <span class="op">&lt;-</span> <span class="fu">end_row</span><span class="op">(</span><span class="fu">run_condition</span><span class="op">(</span><span class="va">igg1</span>, <span class="fl">33e-9</span>, <span class="fl">8.1e4</span>, ne430g <span class="op">=</span> <span class="fl">1.0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">mut</span> <span class="op">&lt;-</span> <span class="fu">end_row</span><span class="op">(</span><span class="fu">run_condition</span><span class="op">(</span><span class="va">igg1</span>, <span class="fl">33e-9</span>, <span class="fl">8.1e4</span>, ne430g <span class="op">=</span> <span class="fl">1.9</span><span class="op">)</span><span class="op">)</span></span>
@@ -679,7 +681,7 @@ oligomer densities relax. Both phases solve without error over the full
 <code class="sourceCode R"><span><span class="va">inc</span> <span class="op">&lt;-</span> <span class="fu">run_condition</span><span class="op">(</span><span class="va">igg1</span>, cigg_bulk <span class="op">=</span> <span class="fl">33e-9</span>, epi_density <span class="op">=</span> <span class="fl">8.1e4</span>, t_inc <span class="op">=</span> <span class="fl">180</span><span class="op">)</span></span>
 <span><span class="va">end_inc</span> <span class="op">&lt;-</span> <span class="fu">end_row</span><span class="op">(</span><span class="va">inc</span><span class="op">)</span></span>
 <span><span class="co"># Continue from the end-of-incubation state with the bulk set to 0.</span></span>
-<span><span class="va">inits_wo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">end_inc</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"igg_surf"</span>, <span class="st">"epi_free"</span>, <span class="st">"olig_m1"</span>, <span class="st">"olig1b"</span>,</span>
+<span><span class="va">inits_wo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">end_inc</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"igg_surf"</span>, <span class="st">"epi_unbound"</span>, <span class="st">"olig_m1"</span>, <span class="st">"olig1b"</span>,</span>
 <span>  <span class="st">"olig2b"</span>, <span class="st">"olig3b"</span>, <span class="st">"olig4b"</span>, <span class="st">"olig5b"</span>, <span class="st">"olig6b"</span>, <span class="st">"olig7b"</span>, <span class="st">"olig8b"</span>,</span>
 <span>  <span class="st">"olig9b"</span>, <span class="st">"olig10b"</span>, <span class="st">"olig11b"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">wo</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
@@ -737,9 +739,10 @@ data.</li>
 <strong>Starred rates.</strong> Main-text Equation (5) uses
 <code>k3*</code> and <code>k4*</code> at the epitope-binding steps of
 the modelled upper branch; Table 1/2 report the fitted upper-branch
-values as <code>k3</code> and <code>k4</code>, which the files use at
-those positions (the un-starred lower-branch rates are not populated
-because the lower branch is neglected at these antigen densities).</li>
+values as <code>kon_fab_recruited</code> and
+<code>kon_fab_oligomer_growth</code>, which the files use at those
+positions (the un-starred lower-branch rates are not populated because
+the lower branch is neglected at these antigen densities).</li>
 <li>
 <strong>Units.</strong> Surface densities in 1/um^2,
 <code>igg_surf</code> in M, time in seconds, as in the paper. These are

@@ -427,7 +427,7 @@ dose-linearity and receptor-occupancy identities.</p>
 <span><span class="co"># 1. No NaNs in any output; non-negativity within relative integrator noise.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>,</span>
-<span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cu</span><span class="op">)</span>,</span>
+<span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">)</span>,</span>
 <span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">ro_ox1</span><span class="op">)</span>,</span>
 <span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">ro_ox2</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cc</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -477,18 +477,18 @@ across that concentration grid.</p>
 <span><span class="va">cu_grid</span> <span class="op">&lt;-</span> <span class="fl">10</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>, <span class="fl">1</span>, length.out <span class="op">=</span> <span class="fl">200</span><span class="op">)</span></span>
 <span><span class="va">fig2_df</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
-<span>    Cu       <span class="op">=</span> <span class="va">cu_grid</span>,</span>
+<span>    Cc_unbound       <span class="op">=</span> <span class="va">cu_grid</span>,</span>
 <span>    RO       <span class="op">=</span> <span class="va">emax_val</span> <span class="op">*</span> <span class="va">cu_grid</span><span class="op">^</span><span class="va">hill_1</span> <span class="op">/</span> <span class="op">(</span><span class="va">ec50_1</span><span class="op">^</span><span class="va">hill_1</span> <span class="op">+</span> <span class="va">cu_grid</span><span class="op">^</span><span class="va">hill_1</span><span class="op">)</span>,</span>
 <span>    receptor <span class="op">=</span> <span class="st">"OX1 receptor"</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
-<span>    Cu       <span class="op">=</span> <span class="va">cu_grid</span>,</span>
+<span>    Cc_unbound       <span class="op">=</span> <span class="va">cu_grid</span>,</span>
 <span>    RO       <span class="op">=</span> <span class="va">emax_val</span> <span class="op">*</span> <span class="va">cu_grid</span><span class="op">^</span><span class="va">hill_2</span> <span class="op">/</span> <span class="op">(</span><span class="va">ec50_2</span><span class="op">^</span><span class="va">hill_2</span> <span class="op">+</span> <span class="va">cu_grid</span><span class="op">^</span><span class="va">hill_2</span><span class="op">)</span>,</span>
 <span>    receptor <span class="op">=</span> <span class="st">"OX2 receptor"</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">fig2_df</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">Cu</span>, y <span class="op">=</span> <span class="va">RO</span>, color <span class="op">=</span> <span class="va">receptor</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">fig2_df</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">Cc_unbound</span>, y <span class="op">=</span> <span class="va">RO</span>, color <span class="op">=</span> <span class="va">receptor</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.9</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, show.legend <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_x_log10</span><span class="op">(</span></span>
 <span>    limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.01</span>, <span class="fl">10</span><span class="op">)</span>,</span>
@@ -596,9 +596,9 @@ fitted subjects).</p>
 <span><span class="va">landmarks</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1</span>, <span class="fl">6</span>, <span class="fl">12</span>, <span class="fl">24</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
-<span>    Cu_nmol_L <span class="op">=</span> <span class="va">Cu</span> <span class="op">/</span> <span class="va">mw_vornorexant</span> <span class="op">*</span> <span class="fl">1000</span></span>
+<span>    Cu_nmol_L <span class="op">=</span> <span class="va">Cc_unbound</span> <span class="op">/</span> <span class="va">mw_vornorexant</span> <span class="op">*</span> <span class="fl">1000</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">treatment</span>, <span class="va">time</span>, <span class="va">Cc</span>, <span class="va">Cu</span>, <span class="va">Cu_nmol_L</span>, <span class="va">ro_ox1</span>, <span class="va">ro_ox2</span><span class="op">)</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">treatment</span>, <span class="va">time</span>, <span class="va">Cc</span>, <span class="va">Cc_unbound</span>, <span class="va">Cu_nmol_L</span>, <span class="va">ro_ox1</span>, <span class="va">ro_ox2</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Verify key directional claims from Kamigaso 2026 Section 3.4:</span></span>
 <span><span class="co"># - OX2 occupancy at 0.5 h exceeds 70% at both 5 and 10 mg;</span></span>
@@ -629,7 +629,7 @@ fitted subjects).</p>
 <span><span class="va">landmarks</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    Cc        <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="fl">2</span><span class="op">)</span>,</span>
-<span>    Cu        <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">Cu</span>, <span class="fl">3</span><span class="op">)</span>,</span>
+<span>    Cc_unbound        <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">Cc_unbound</span>, <span class="fl">3</span><span class="op">)</span>,</span>
 <span>    Cu_nmol_L <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">Cu_nmol_L</span>, <span class="fl">2</span><span class="op">)</span>,</span>
 <span>    ro_ox1    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">ro_ox1</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>    ro_ox2    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">ro_ox2</span>, <span class="fl">1</span><span class="op">)</span></span>
@@ -638,7 +638,7 @@ fitted subjects).</p>
 <span>    <span class="st">"Dose"</span>          <span class="op">=</span> <span class="va">treatment</span>,</span>
 <span>    <span class="st">"Time (h)"</span>      <span class="op">=</span> <span class="va">time</span>,</span>
 <span>    <span class="st">"Cc (ng/mL)"</span>    <span class="op">=</span> <span class="va">Cc</span>,</span>
-<span>    <span class="st">"Cu (ng/mL)"</span>    <span class="op">=</span> <span class="va">Cu</span>,</span>
+<span>    <span class="st">"Cu (ng/mL)"</span>    <span class="op">=</span> <span class="va">Cc_unbound</span>,</span>
 <span>    <span class="st">"Cu (nmol/L)"</span>   <span class="op">=</span> <span class="va">Cu_nmol_L</span>,</span>
 <span>    <span class="st">"OX1 RO (%)"</span>    <span class="op">=</span> <span class="va">ro_ox1</span>,</span>
 <span>    <span class="st">"OX2 RO (%)"</span>    <span class="op">=</span> <span class="va">ro_ox2</span></span>

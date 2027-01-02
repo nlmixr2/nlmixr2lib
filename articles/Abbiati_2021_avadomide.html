@@ -334,14 +334,14 @@ MOESM2); see Assumptions</td>
 <td>Table I (type A)</td>
 </tr>
 <tr class="even">
-<td><code>lgamma</code></td>
+<td><code>lpow_feedback</code></td>
 <td>0.02</td>
 <td>0.01</td>
 <td>0.017</td>
 <td>Table I (type R)</td>
 </tr>
 <tr class="odd">
-<td><code>lbeta</code></td>
+<td><code>lpow_feedback_egress</code></td>
 <td>20</td>
 <td>20</td>
 <td>20</td>
@@ -971,7 +971,7 @@ paper.</p>
 <code class="sourceCode R"><span><span class="co"># Figure 4b histograms (bin breaks; counts of the 1000 virtual patients).</span></span>
 <span><span class="co"># ANC baseline in 10^9 cells/L.</span></span>
 <span><span class="va">fig4b_bins</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  gamma <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  pow_feedback <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>    breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.0034989</span>, <span class="fl">0.004275</span>, <span class="fl">0.0050381</span>, <span class="fl">0.0058142</span>, <span class="fl">0.0065772</span>, <span class="fl">0.0073534</span>, <span class="fl">0.008117</span>, <span class="fl">0.0088926</span>, <span class="fl">0.0096562</span>, <span class="fl">0.010432</span>, <span class="fl">0.011195</span>, <span class="fl">0.011971</span>, <span class="fl">0.012735</span>, <span class="fl">0.013511</span>, <span class="fl">0.014274</span>, <span class="fl">0.01505</span><span class="op">)</span>,</span>
 <span>    count <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">7</span>, <span class="fl">18</span>, <span class="fl">28</span>, <span class="fl">58</span>, <span class="fl">92</span>, <span class="fl">115</span>, <span class="fl">153</span>, <span class="fl">150</span>, <span class="fl">143</span>, <span class="fl">97</span>, <span class="fl">56</span>, <span class="fl">42</span>, <span class="fl">24</span>, <span class="fl">13</span><span class="op">)</span></span>
 <span>  <span class="op">)</span>,</span>
@@ -1000,20 +1000,20 @@ paper.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">20210827</span><span class="op">)</span></span>
 <span><span class="va">n_vp</span> <span class="op">&lt;-</span> <span class="fl">200</span></span>
 <span><span class="va">vp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
-<span>  gamma <span class="op">=</span> <span class="fu">histogram_quantile</span><span class="op">(</span><span class="fu">latin_hypercube</span><span class="op">(</span><span class="va">n_vp</span><span class="op">)</span>, <span class="va">fig4b_bins</span><span class="op">$</span><span class="va">gamma</span><span class="op">$</span><span class="va">breaks</span>, <span class="va">fig4b_bins</span><span class="op">$</span><span class="va">gamma</span><span class="op">$</span><span class="va">count</span><span class="op">)</span>,</span>
+<span>  pow_feedback <span class="op">=</span> <span class="fu">histogram_quantile</span><span class="op">(</span><span class="fu">latin_hypercube</span><span class="op">(</span><span class="va">n_vp</span><span class="op">)</span>, <span class="va">fig4b_bins</span><span class="op">$</span><span class="va">pow_feedback</span><span class="op">$</span><span class="va">breaks</span>, <span class="va">fig4b_bins</span><span class="op">$</span><span class="va">pow_feedback</span><span class="op">$</span><span class="va">count</span><span class="op">)</span>,</span>
 <span>  ratio <span class="op">=</span> <span class="fu">histogram_quantile</span><span class="op">(</span><span class="fu">latin_hypercube</span><span class="op">(</span><span class="va">n_vp</span><span class="op">)</span>, <span class="va">fig4b_bins</span><span class="op">$</span><span class="va">ratio</span><span class="op">$</span><span class="va">breaks</span>, <span class="va">fig4b_bins</span><span class="op">$</span><span class="va">ratio</span><span class="op">$</span><span class="va">count</span><span class="op">)</span>,</span>
 <span>  kmfrac <span class="op">=</span> <span class="fu">histogram_quantile</span><span class="op">(</span><span class="fu">latin_hypercube</span><span class="op">(</span><span class="va">n_vp</span><span class="op">)</span>, <span class="va">fig4b_bins</span><span class="op">$</span><span class="va">kmfrac</span><span class="op">$</span><span class="va">breaks</span>, <span class="va">fig4b_bins</span><span class="op">$</span><span class="va">kmfrac</span><span class="op">$</span><span class="va">count</span><span class="op">)</span>,</span>
 <span>  anc0 <span class="op">=</span> <span class="fu">histogram_quantile</span><span class="op">(</span><span class="fu">latin_hypercube</span><span class="op">(</span><span class="va">n_vp</span><span class="op">)</span>, <span class="va">fig4b_bins</span><span class="op">$</span><span class="va">anc0</span><span class="op">$</span><span class="va">breaks</span>, <span class="va">fig4b_bins</span><span class="op">$</span><span class="va">anc0</span><span class="op">$</span><span class="va">count</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co"># Per-patient overrides of the typical values (the thetas are log-scale).</span></span>
 <span><span class="va">vp_params</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  lgamma <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">vp</span><span class="op">$</span><span class="va">gamma</span><span class="op">)</span>,</span>
+<span>  lpow_feedback <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">vp</span><span class="op">$</span><span class="va">pow_feedback</span><span class="op">)</span>,</span>
 <span>  lratio_reserv <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">vp</span><span class="op">$</span><span class="va">ratio</span><span class="op">)</span>,</span>
 <span>  lkm_frac <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">vp</span><span class="op">$</span><span class="va">kmfrac</span><span class="op">)</span>,</span>
 <span>  lcirc0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">vp</span><span class="op">$</span><span class="va">anc0</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">vp</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      gamma              ratio            kmfrac             anc0        </span></span>
+<span><span class="co">#&gt;   pow_feedback          ratio            kmfrac             anc0        </span></span>
 <span><span class="co">#&gt;  Min.   :0.003976   Min.   :0.7082   Min.   :0.05571   Min.   : 0.6351  </span></span>
 <span><span class="co">#&gt;  1st Qu.:0.008403   1st Qu.:2.1781   1st Qu.:0.08189   1st Qu.: 2.7280  </span></span>
 <span><span class="co">#&gt;  Median :0.009775   Median :2.7870   Median :0.09401   Median : 3.9790  </span></span>

@@ -302,7 +302,7 @@ rate)</td>
 </tr>
 <tr class="even">
 <td>
-<code>sigma_v_bcsfb</code> (BCSFB vascular reflection
+<code>reflection_vascular_bcsfb</code> (BCSFB vascular reflection
 coefficient)</td>
 <td>
 <code>0.9974</code> (CV 0.039%)</td>
@@ -317,7 +317,8 @@ coefficient)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lclup</code> (peripheral tissue pinocytosis rate)</td>
+<code>lk_pinocytosis</code> (peripheral tissue pinocytosis
+rate)</td>
 <td>
 <code>fixed(log(0.55))</code> L/h/L</td>
 <td>Chang 2019 p. 13 and Supp. Table 6</td>
@@ -430,8 +431,8 @@ constant at <code>49820 nM * V_e</code>.</p>
 <span>  <span class="st">"plasma"</span>, <span class="st">"bcc"</span>, <span class="st">"lnode"</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"vp_"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">organs</span>, <span class="st">"brain"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"bc_"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">organs</span>, <span class="st">"brain"</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"eu_"</span>, <span class="va">organs</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"eb_"</span>, <span class="va">organs</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"is_"</span>, <span class="va">organs</span><span class="op">)</span>,</span>
-<span>  <span class="st">"bbb_endo_u"</span>, <span class="st">"bbb_endo_b"</span>, <span class="st">"bcsfb_endo_u"</span>, <span class="st">"bcsfb_endo_b"</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">organs</span>, <span class="st">"_endosome_unbound"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">organs</span>, <span class="st">"_endosome_bound"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"is_"</span>, <span class="va">organs</span><span class="op">)</span>,</span>
+<span>  <span class="st">"bbb_endosome_unbound"</span>, <span class="st">"bbb_endosome_bound"</span>, <span class="st">"bcsfb_endosome_unbound"</span>, <span class="st">"bcsfb_endosome_bound"</span>,</span>
 <span>  <span class="st">"is_brain"</span>, <span class="st">"brain_csf_lv"</span>, <span class="st">"brain_csf_tfv"</span>, <span class="st">"brain_csf_cm"</span>, <span class="st">"brain_csf_sas"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">sim_cons</span><span class="op">$</span><span class="va">total_mab_nmol</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">sim_cons</span><span class="op">[</span>, <span class="va">mab_cols</span><span class="op">]</span><span class="op">)</span></span>
@@ -440,8 +441,8 @@ constant at <code>49820 nM * V_e</code>.</p>
 <span><span class="co"># Expected initial FcRn amounts in BBB and BCSFB endosomes (rat V_br_e = 1.14e-5 L, SA ratio = 6.2)</span></span>
 <span><span class="va">fcrn_bbb_init</span>   <span class="op">&lt;-</span> <span class="fl">4.982e-5</span> <span class="op">*</span> <span class="fl">1e9</span> <span class="op">*</span> <span class="op">(</span><span class="fl">6.2</span> <span class="op">/</span> <span class="fl">7.2</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1.14e-5</span></span>
 <span><span class="va">fcrn_bcsfb_init</span> <span class="op">&lt;-</span> <span class="fl">4.982e-5</span> <span class="op">*</span> <span class="fl">1e9</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1.0</span> <span class="op">/</span> <span class="fl">7.2</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1.14e-5</span></span>
-<span><span class="va">sim_cons</span><span class="op">$</span><span class="va">bbb_fcrn_total</span>   <span class="op">&lt;-</span> <span class="va">sim_cons</span><span class="op">$</span><span class="va">bbb_fcrn</span>   <span class="op">+</span> <span class="va">sim_cons</span><span class="op">$</span><span class="va">bbb_endo_b</span></span>
-<span><span class="va">sim_cons</span><span class="op">$</span><span class="va">bcsfb_fcrn_total</span> <span class="op">&lt;-</span> <span class="va">sim_cons</span><span class="op">$</span><span class="va">bcsfb_fcrn</span> <span class="op">+</span> <span class="va">sim_cons</span><span class="op">$</span><span class="va">bcsfb_endo_b</span></span>
+<span><span class="va">sim_cons</span><span class="op">$</span><span class="va">bbb_fcrn_total</span>   <span class="op">&lt;-</span> <span class="va">sim_cons</span><span class="op">$</span><span class="va">bbb_fcrn</span>   <span class="op">+</span> <span class="va">sim_cons</span><span class="op">$</span><span class="va">bbb_endosome_bound</span></span>
+<span><span class="va">sim_cons</span><span class="op">$</span><span class="va">bcsfb_fcrn_total</span> <span class="op">&lt;-</span> <span class="va">sim_cons</span><span class="op">$</span><span class="va">bcsfb_fcrn</span> <span class="op">+</span> <span class="va">sim_cons</span><span class="op">$</span><span class="va">bcsfb_endosome_bound</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_cons</span><span class="op">$</span><span class="va">total_mab_nmol</span> <span class="op">/</span> <span class="va">dose_rat_10</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-5</span>,</span>

@@ -308,7 +308,7 @@ e.g. <code>readModelDb("Kowalski_2008_SC75416_painrelief")()$population</code>.
 </tr>
 <tr class="odd">
 <td>
-<code>ltslope_placebo</code> (tau, h)</td>
+<code>ltlag_slope_placebo</code> (tau, h)</td>
 <td>–</td>
 <td>log(13.2)</td>
 <td>Table 1, equation (3)</td>
@@ -357,7 +357,7 @@ e.g. <code>readModelDb("Kowalski_2008_SC75416_painrelief")()$population</code>.
 </tr>
 <tr class="even">
 <td>
-<code>chi_time</code> (chi)</td>
+<code>pow_time_iiv</code> (chi)</td>
 <td>0, fixed</td>
 <td>0, fixed</td>
 <td>equation (1); not reported</td>
@@ -371,7 +371,7 @@ e.g. <code>readModelDb("Kowalski_2008_SC75416_painrelief")()$population</code>.
 </tr>
 <tr class="even">
 <td>
-<code>kappa_drop</code> (1/h)</td>
+<code>slope_time_haz_drop</code> (1/h)</td>
 <td>0, fixed</td>
 <td>0.0470</td>
 <td>Table 2; Results (‘k converged to zero’)</td>
@@ -768,9 +768,9 @@ which the paper does not report.</p>
 “a variance scale parameter to allow for interpatient variability to
 depend on time”, but Table 1 lists only
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>ω</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\omega^2</annotation></semantics></math>
-for either model. The model files therefore hold <code>chi_time</code>
-at 0 (a time-constant variance). The unconditional TOTPAR6 depends on
-the PR model alone, so it isolates
+for either model. The model files therefore hold
+<code>pow_time_iiv</code> at 0 (a time-constant variance). The
+unconditional TOTPAR6 depends on the PR model alone, so it isolates
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>χ</mi><annotation encoding="application/x-tex">\chi</annotation></semantics></math>.
 With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>χ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\chi = 0</annotation></semantics></math>,
@@ -785,7 +785,7 @@ which moves both ends towards the published values:</p>
 <span><span class="va">chi_pub</span> <span class="op">&lt;-</span> <span class="va">published</span><span class="op">$</span><span class="va">iia_uncond_pub</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">chi_doses</span>, <span class="va">published</span><span class="op">$</span><span class="va">dose</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">chi_rows</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">chi</span> <span class="kw">in</span> <span class="va">chi_values</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">mod_chi</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">suppressMessages</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mod_iia</span>, chi_time <span class="op">=</span> <span class="va">chi</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">mod_chi</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">suppressMessages</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mod_iia</span>, pow_time_iiv <span class="op">=</span> <span class="va">chi</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">u</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">chi_doses</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">cv</span> <span class="op">&lt;-</span> <span class="fu">no_drug_iia</span><span class="op">(</span><span class="va">times_6h</span><span class="op">)</span></span>
 <span>    <span class="va">cv</span><span class="op">$</span><span class="va">CP_SC75416_NGML</span> <span class="op">&lt;-</span> <span class="fu">conc_sc75416</span><span class="op">(</span><span class="va">times_6h</span>, <span class="va">d</span><span class="op">)</span></span>
@@ -956,9 +956,9 @@ near 0.25 brings Model IIA onto Figure 6 at every dose, which suggests
 that the fitted Model IIA had a non-zero
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>χ</mi><annotation encoding="application/x-tex">\chi</annotation></semantics></math>
 that Table 1 omits. The value is not published, so the packaged model
-keeps <code>chi_time = 0</code>. A user who wants the back-solved
+keeps <code>pow_time_iiv = 0</code>. A user who wants the back-solved
 behaviour can set it with
-<code>rxode2::ini(mod, chi_time = 0.25)</code>.</p>
+<code>rxode2::ini(mod, pow_time_iiv = 0.25)</code>.</p>
 </div>
 <div class="section level3">
 <h3 id="dropout-window">Dropout window<a class="anchor" aria-label="anchor" href="#dropout-window"></a>
@@ -1195,9 +1195,10 @@ is computed above exactly as the paper defines it.</p>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>t</mi><mi>χ</mi></msup><annotation encoding="application/x-tex">t^{\chi}</annotation></semantics></math>,
 but Table 1 gives no value of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>χ</mi><annotation encoding="application/x-tex">\chi</annotation></semantics></math>
-for either model. The model files hold <code>chi_time = fixed(0)</code>.
-That reproduces Model IA/IB, but it leaves Model IIA/IIB placebo TOTPAR6
-about 7% (unconditional) and 14% (LOCF) below the paper. A back-solved
+for either model. The model files hold
+<code>pow_time_iiv = fixed(0)</code>. That reproduces Model IA/IB, but
+it leaves Model IIA/IIB placebo TOTPAR6 about 7% (unconditional) and 14%
+(LOCF) below the paper. A back-solved
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>χ</mi><mo>≈</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">\chi \approx 0.25</annotation></semantics></math>
 removes most of the gap (see above). It is reported here but not
 used.</li>

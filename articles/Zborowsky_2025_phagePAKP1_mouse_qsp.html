@@ -365,8 +365,8 @@ equations, parameters, and dimensional checks in one place.</p>
 </table>
 <p>Note on adsorption stoichiometry: in Eqs. S14-S15, each phage
 adsorption event removes one phage per infected or superinfected
-bacterium (<code>1 PFU/CFU</code>), so <code>phi</code> numerically
-equals <code>1.2e-7 1/(h*PFU)</code> in Eq. S10/S12 and
+bacterium (<code>1 PFU/CFU</code>), so <code>k_adsorption_phage</code>
+numerically equals <code>1.2e-7 1/(h*PFU)</code> in Eq. S10/S12 and
 <code>1.2e-7 1/(h*CFU)</code> in Eq. S14/S15. Because lung volume is
 <code>v_lung = 1 mL</code>, <code>P_C</code> (tabulated as PFU/mL) is
 numerically identical to PFU in the saturation term
@@ -390,7 +390,7 @@ numerically identical to PFU in the saturation term
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>lke_c</code></td>
+<td><code>lkel_clodronate</code></td>
 <td>
 <code>log(0.14)</code> (1/h)</td>
 <td>Fixed</td>
@@ -421,7 +421,7 @@ RSE 34%); <code>.mlxtran</code> <code>CL50_pop</code>
 </tr>
 <tr class="even">
 <td>
-<code>lvb</code>, <code>lv_lung</code>
+<code>lv_blood</code>, <code>lv_lung</code>
 </td>
 <td>
 <code>log(1.2)</code>, <code>log(1)</code> (mL)</td>
@@ -433,7 +433,7 @@ RSE 34%); <code>.mlxtran</code> <code>CL50_pop</code>
 </td>
 </tr>
 <tr class="odd">
-<td><code>lnb0</code></td>
+<td><code>lrbase_neutrophil_blood</code></td>
 <td>
 <code>log(1.8e6)</code> (cells/mL)</td>
 <td>Estimated</td>
@@ -451,7 +451,7 @@ RSE 12%)</td>
 Boxio 2004)</td>
 </tr>
 <tr class="odd">
-<td><code>lnl0</code></td>
+<td><code>lrbase_neutrophil_lung</code></td>
 <td>
 <code>log(81500)</code> (cells/mL)</td>
 <td>Fixed</td>
@@ -461,7 +461,7 @@ Boxio 2004)</td>
 </td>
 </tr>
 <tr class="even">
-<td><code>lfcn</code></td>
+<td><code>lsf_lavage_neutrophil</code></td>
 <td>
 <code>log(0.0042)</code> (unitless)</td>
 <td>Fixed</td>
@@ -470,7 +470,7 @@ Boxio 2004)</td>
 rounded <code>0.004</code>)</td>
 </tr>
 <tr class="odd">
-<td><code>lrmax</code></td>
+<td><code>lkmax_recruitment_neutrophil</code></td>
 <td>
 <code>log(0.485)</code> (1/h)</td>
 <td>Fixed</td>
@@ -479,7 +479,7 @@ rounded <code>0.004</code>)</td>
 rounded <code>0.48</code>)</td>
 </tr>
 <tr class="even">
-<td><code>lknnb</code></td>
+<td><code>lec50_bacteria_neutrophil_recruitment</code></td>
 <td>
 <code>log(1.4e6)</code> (CFU)</td>
 <td>Fixed</td>
@@ -488,7 +488,7 @@ rounded <code>0.48</code>)</td>
 Roach 2017)</td>
 </tr>
 <tr class="odd">
-<td><code>ikm</code></td>
+<td><code>f_neutrophil_recruitment_macrophage_mediated</code></td>
 <td>
 <code>0.5</code> (fraction)</td>
 <td>Fixed</td>
@@ -497,7 +497,7 @@ Roach 2017)</td>
 Kooguchi 1998)</td>
 </tr>
 <tr class="even">
-<td><code>lknnm</code></td>
+<td><code>lec50_macrophage_neutrophil_recruitment</code></td>
 <td>
 <code>log(1e6)</code> (cells/mL)</td>
 <td>Fixed</td>
@@ -505,7 +505,7 @@ Kooguchi 1998)</td>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mrow><mi>N</mi><mi>n</mi><mo>,</mo><mi>M</mi></mrow></msub><annotation encoding="application/x-tex">K_{Nn,M}</annotation></semantics></math>)</td>
 </tr>
 <tr class="odd">
-<td><code>lmb0</code></td>
+<td><code>lrbase_monocyte_blood</code></td>
 <td>
 <code>log(4e5)</code> (cells/mL)</td>
 <td>Fixed</td>
@@ -522,7 +522,7 @@ Kooguchi 1998)</td>
 O’Connell 2015)</td>
 </tr>
 <tr class="odd">
-<td><code>lma0</code></td>
+<td><code>lrbase_macrophage_lung</code></td>
 <td>
 <code>log(4e6)</code> (cells/mL)</td>
 <td>Fixed</td>
@@ -531,7 +531,7 @@ O’Connell 2015)</td>
 Rodero 2015)</td>
 </tr>
 <tr class="even">
-<td><code>lfcm</code></td>
+<td><code>lsf_lavage_macrophage</code></td>
 <td>
 <code>log(0.003)</code> (unitless)</td>
 <td>Fixed</td>
@@ -548,7 +548,7 @@ Rodero 2015)</td>
 Murphy 2008)</td>
 </tr>
 <tr class="even">
-<td><code>ldm</code></td>
+<td><code>lk_monocyte_macrophage</code></td>
 <td>
 <code>log(0.6)</code> (1/h)</td>
 <td>Fixed</td>
@@ -557,7 +557,7 @@ Murphy 2008)</td>
 Kooguchi 1998)</td>
 </tr>
 <tr class="odd">
-<td><code>lknm</code></td>
+<td><code>lec50_bacteria_monocyte_differentiation</code></td>
 <td>
 <code>log(1e5)</code> (CFU)</td>
 <td>Fixed</td>
@@ -566,7 +566,7 @@ Kooguchi 1998)</td>
 Kooguchi 1998)</td>
 </tr>
 <tr class="even">
-<td><code>lfcb</code></td>
+<td><code>lsf_lung_bacteria</code></td>
 <td>
 <code>log(89)</code> (unitless)</td>
 <td>Estimated</td>
@@ -576,7 +576,8 @@ RSE 23%)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lalpha_s</code>, <code>w_r</code>
+<code>lkgrow_susceptible</code>,
+<code>ratio_kgrow_resistant_susceptible</code>
 </td>
 <td>
 <code>log(0.75)</code> (1/h), <code>1</code>
@@ -596,7 +597,7 @@ RSE 23%)</td>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><annotation encoding="application/x-tex">B_{max}</annotation></semantics></math>)</td>
 </tr>
 <tr class="odd">
-<td><code>leps_n</code></td>
+<td><code>lkkill_neutrophil</code></td>
 <td>
 <code>log(2.9e-7)</code> (mL/(h*cell))</td>
 <td>Estimated</td>
@@ -605,7 +606,7 @@ RSE 23%)</td>
 RSE 21%)</td>
 </tr>
 <tr class="even">
-<td><code>lkdn</code></td>
+<td><code>lic50_bacteria_neutrophil_killing</code></td>
 <td>
 <code>log(5.4e6)</code> (CFU)</td>
 <td>Fixed</td>
@@ -614,7 +615,7 @@ RSE 21%)</td>
 Roach 2017)</td>
 </tr>
 <tr class="odd">
-<td><code>lfcp</code></td>
+<td><code>lsf_lung_phage</code></td>
 <td>
 <code>log(1.54)</code> (unitless)</td>
 <td>Fixed (seq. est.)</td>
@@ -623,7 +624,7 @@ Roach 2017)</td>
 <code>1.5</code>, RSE 21%)</td>
 </tr>
 <tr class="even">
-<td><code>lphi</code></td>
+<td><code>lk_adsorption_phage</code></td>
 <td>
 <code>log(1.2e-7)</code> (1/(h*PFU))</td>
 <td>Estimated</td>
@@ -633,7 +634,8 @@ RSE 4%)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>iota_m</code>, <code>lm50</code>, <code>hill_am</code>
+<code>imax_adsorption_macrophage</code>,
+<code>lic50_adsorption_macrophage</code>, <code>hill_am</code>
 </td>
 <td>
 <code>0.3</code>, <code>log(2.4e6)</code>, <code>5</code>
@@ -645,7 +647,7 @@ RSE 4%)</td>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>γ</mi><mi>M</mi></msub><annotation encoding="application/x-tex">\gamma_M</annotation></semantics></math>)</td>
 </tr>
 <tr class="even">
-<td><code>lpc</code></td>
+<td><code>lic50_adsorption_phage</code></td>
 <td>
 <code>log(7.5e6)</code> (PFU)</td>
 <td>Fixed</td>
@@ -655,7 +657,7 @@ misprints <code>7.5e5</code>)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lecl</code>, <code>lburst</code>
+<code>lk_eclipse_infected</code>, <code>lburst</code>
 </td>
 <td>
 <code>log(6)</code> (1/h), <code>log(100)</code> (PFU/CFU)</td>
@@ -665,7 +667,7 @@ misprints <code>7.5e5</code>)</td>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>)</td>
 </tr>
 <tr class="even">
-<td><code>lomega_p</code></td>
+<td><code>lkdecay_phage</code></td>
 <td>
 <code>log(0.023)</code> (1/h)</td>
 <td>Fixed (seq. est.)</td>
@@ -674,7 +676,7 @@ misprints <code>7.5e5</code>)</td>
 RSE 15%)</td>
 </tr>
 <tr class="odd">
-<td><code>lpsi</code></td>
+<td><code>lkdecay_phage_macrophage_admin</code></td>
 <td>
 <code>log(1.15e-8)</code> (mL/(h*cell))</td>
 <td>Fixed (seq. est.)</td>
@@ -683,7 +685,7 @@ RSE 15%)</td>
 rounded <code>1.1e-8</code>, RSE 2%)</td>
 </tr>
 <tr class="even">
-<td><code>lpsi_n</code></td>
+<td><code>lkdecay_phage_macrophage_lytic</code></td>
 <td>
 <code>log(3.0e-6)</code> (mL/(h*cell))</td>
 <td>Fixed</td>
@@ -743,7 +745,7 @@ flux.</p>
 <span>  method <span class="op">=</span> <span class="st">"liblsoda"</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalnb0', 'etalnl0', 'etalrmax', 'etalmb0', 'etalma0', 'etala50_c', 'etalfcb', 'etaleps_n', 'etalphi'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_neutrophil_blood', 'etalrbase_neutrophil_lung', 'etalkmax_recruitment_neutrophil', 'etalrbase_monocyte_blood', 'etalrbase_macrophage_lung', 'etala50_c', 'etalsf_lung_bacteria', 'etalkkill_neutrophil', 'etalk_adsorption_phage'</span></span>
 <span></span>
 <span><span class="va">ss_targets</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  neut_blood <span class="op">=</span> <span class="fl">1.8e6</span>,</span>
@@ -831,19 +833,19 @@ flux.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">ss_check</span><span class="op">$</span><span class="va">Max_rel_drift</span> <span class="op">&lt;</span> <span class="fl">1e-6</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Symbolic flux balance at uninfected baseline (B = 0, CL = 0):</span></span>
-<span><span class="va">nb0</span> <span class="op">&lt;-</span> <span class="fl">1.8e6</span>; <span class="va">kout_nb</span> <span class="op">&lt;-</span> <span class="fl">0.115</span>; <span class="va">rin_nb</span> <span class="op">&lt;-</span> <span class="va">nb0</span> <span class="op">*</span> <span class="va">kout_nb</span></span>
-<span><span class="va">mb0</span> <span class="op">&lt;-</span> <span class="fl">4e5</span>; <span class="va">kout_mb</span> <span class="op">&lt;-</span> <span class="fl">0.04</span>; <span class="va">rin_mb</span> <span class="op">&lt;-</span> <span class="va">mb0</span> <span class="op">*</span> <span class="va">kout_mb</span></span>
-<span><span class="va">ma0</span> <span class="op">&lt;-</span> <span class="fl">4e6</span>; <span class="va">ml0</span> <span class="op">&lt;-</span> <span class="va">ma0</span> <span class="op">/</span> <span class="fl">3</span>; <span class="va">mmax</span> <span class="op">&lt;-</span> <span class="fl">3</span> <span class="op">*</span> <span class="va">ma0</span></span>
-<span><span class="va">vb</span> <span class="op">&lt;-</span> <span class="fl">1.2</span>; <span class="va">v_lung</span> <span class="op">&lt;-</span> <span class="fl">1.0</span></span>
+<span><span class="va">rbase_neutrophil_blood</span> <span class="op">&lt;-</span> <span class="fl">1.8e6</span>; <span class="va">kout_nb</span> <span class="op">&lt;-</span> <span class="fl">0.115</span>; <span class="va">rin_nb</span> <span class="op">&lt;-</span> <span class="va">rbase_neutrophil_blood</span> <span class="op">*</span> <span class="va">kout_nb</span></span>
+<span><span class="va">rbase_monocyte_blood</span> <span class="op">&lt;-</span> <span class="fl">4e5</span>; <span class="va">kout_mb</span> <span class="op">&lt;-</span> <span class="fl">0.04</span>; <span class="va">rin_mb</span> <span class="op">&lt;-</span> <span class="va">rbase_monocyte_blood</span> <span class="op">*</span> <span class="va">kout_mb</span></span>
+<span><span class="va">rbase_macrophage_lung</span> <span class="op">&lt;-</span> <span class="fl">4e6</span>; <span class="va">ml0</span> <span class="op">&lt;-</span> <span class="va">rbase_macrophage_lung</span> <span class="op">/</span> <span class="fl">3</span>; <span class="va">mmax</span> <span class="op">&lt;-</span> <span class="fl">3</span> <span class="op">*</span> <span class="va">rbase_macrophage_lung</span></span>
+<span><span class="va">v_blood</span> <span class="op">&lt;-</span> <span class="fl">1.2</span>; <span class="va">v_lung</span> <span class="op">&lt;-</span> <span class="fl">1.0</span></span>
 <span><span class="va">k_mbl</span> <span class="op">&lt;-</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">kout_mb</span></span>
-<span><span class="va">k_mlb</span> <span class="op">&lt;-</span> <span class="va">k_mbl</span> <span class="op">*</span> <span class="va">mb0</span> <span class="op">/</span> <span class="va">ml0</span> <span class="op">*</span> <span class="op">(</span><span class="va">vb</span> <span class="op">/</span> <span class="va">v_lung</span><span class="op">)</span></span>
+<span><span class="va">k_mlb</span> <span class="op">&lt;-</span> <span class="va">k_mbl</span> <span class="op">*</span> <span class="va">rbase_monocyte_blood</span> <span class="op">/</span> <span class="va">ml0</span> <span class="op">*</span> <span class="op">(</span><span class="va">v_blood</span> <span class="op">/</span> <span class="va">v_lung</span><span class="op">)</span></span>
 <span><span class="va">kout_am</span> <span class="op">&lt;-</span> <span class="fl">0.001</span></span>
-<span><span class="va">alpha_am</span> <span class="op">&lt;-</span> <span class="va">kout_am</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">ma0</span> <span class="op">/</span> <span class="va">mmax</span><span class="op">)</span></span>
+<span><span class="va">alpha_am</span> <span class="op">&lt;-</span> <span class="va">kout_am</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">rbase_macrophage_lung</span> <span class="op">/</span> <span class="va">mmax</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">flux_nb</span> <span class="op">&lt;-</span> <span class="va">rin_nb</span> <span class="op">-</span> <span class="va">kout_nb</span> <span class="op">*</span> <span class="va">nb0</span></span>
-<span><span class="va">flux_mb</span> <span class="op">&lt;-</span> <span class="va">rin_mb</span> <span class="op">-</span> <span class="op">(</span><span class="va">kout_mb</span> <span class="op">+</span> <span class="va">k_mbl</span><span class="op">)</span> <span class="op">*</span> <span class="va">mb0</span> <span class="op">+</span> <span class="va">k_mlb</span> <span class="op">*</span> <span class="va">ml0</span> <span class="op">*</span> <span class="op">(</span><span class="va">v_lung</span> <span class="op">/</span> <span class="va">vb</span><span class="op">)</span></span>
-<span><span class="va">flux_ml</span> <span class="op">&lt;-</span> <span class="va">k_mbl</span> <span class="op">*</span> <span class="va">mb0</span> <span class="op">*</span> <span class="op">(</span><span class="va">vb</span> <span class="op">/</span> <span class="va">v_lung</span><span class="op">)</span> <span class="op">-</span> <span class="va">k_mlb</span> <span class="op">*</span> <span class="va">ml0</span></span>
-<span><span class="va">flux_ma</span> <span class="op">&lt;-</span> <span class="va">alpha_am</span> <span class="op">*</span> <span class="va">ma0</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">ma0</span> <span class="op">/</span> <span class="va">mmax</span><span class="op">)</span> <span class="op">-</span> <span class="va">kout_am</span> <span class="op">*</span> <span class="va">ma0</span></span>
+<span><span class="va">flux_nb</span> <span class="op">&lt;-</span> <span class="va">rin_nb</span> <span class="op">-</span> <span class="va">kout_nb</span> <span class="op">*</span> <span class="va">rbase_neutrophil_blood</span></span>
+<span><span class="va">flux_mb</span> <span class="op">&lt;-</span> <span class="va">rin_mb</span> <span class="op">-</span> <span class="op">(</span><span class="va">kout_mb</span> <span class="op">+</span> <span class="va">k_mbl</span><span class="op">)</span> <span class="op">*</span> <span class="va">rbase_monocyte_blood</span> <span class="op">+</span> <span class="va">k_mlb</span> <span class="op">*</span> <span class="va">ml0</span> <span class="op">*</span> <span class="op">(</span><span class="va">v_lung</span> <span class="op">/</span> <span class="va">v_blood</span><span class="op">)</span></span>
+<span><span class="va">flux_ml</span> <span class="op">&lt;-</span> <span class="va">k_mbl</span> <span class="op">*</span> <span class="va">rbase_monocyte_blood</span> <span class="op">*</span> <span class="op">(</span><span class="va">v_blood</span> <span class="op">/</span> <span class="va">v_lung</span><span class="op">)</span> <span class="op">-</span> <span class="va">k_mlb</span> <span class="op">*</span> <span class="va">ml0</span></span>
+<span><span class="va">flux_ma</span> <span class="op">&lt;-</span> <span class="va">alpha_am</span> <span class="op">*</span> <span class="va">rbase_macrophage_lung</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">rbase_macrophage_lung</span> <span class="op">/</span> <span class="va">mmax</span><span class="op">)</span> <span class="op">-</span> <span class="va">kout_am</span> <span class="op">*</span> <span class="va">rbase_macrophage_lung</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">flux_nb</span>, <span class="va">flux_mb</span>, <span class="va">flux_ml</span>, <span class="va">flux_ma</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
@@ -876,7 +878,7 @@ through 96 h (when infection is initiated). The paper reports a median
 <span>  <span class="va">mod_typ</span>, <span class="va">ev_clo</span>, keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"group"</span><span class="op">)</span>,</span>
 <span>  method <span class="op">=</span> <span class="st">"liblsoda"</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalnb0', 'etalnl0', 'etalrmax', 'etalmb0', 'etalma0', 'etala50_c', 'etalfcb', 'etaleps_n', 'etalphi'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_neutrophil_blood', 'etalrbase_neutrophil_lung', 'etalkmax_recruitment_neutrophil', 'etalrbase_monocyte_blood', 'etalrbase_macrophage_lung', 'etala50_c', 'etalsf_lung_bacteria', 'etalkkill_neutrophil', 'etalk_adsorption_phage'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">am_96</span> <span class="op">&lt;-</span> <span class="va">sim_clo</span> <span class="op">|&gt;</span></span>
@@ -991,7 +993,7 @@ groups, compute PKNCA half-lives on lung phage concentration
 <span>    time_post_phage <span class="op">=</span> <span class="va">time</span> <span class="op">-</span> <span class="fl">96</span>,</span>
 <span>    phage_conc <span class="op">=</span> <span class="op">(</span><span class="va">phage_admin</span> <span class="op">+</span> <span class="va">phage_lytic</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1.0</span> <span class="op">*</span> <span class="fl">1.54</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalnb0', 'etalnl0', 'etalrmax', 'etalmb0', 'etalma0', 'etala50_c', 'etalfcb', 'etaleps_n', 'etalphi'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_neutrophil_blood', 'etalrbase_neutrophil_lung', 'etalkmax_recruitment_neutrophil', 'etalrbase_monocyte_blood', 'etalrbase_macrophage_lung', 'etala50_c', 'etalsf_lung_bacteria', 'etalkkill_neutrophil', 'etalk_adsorption_phage'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_decay</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time_post_phage</span>, <span class="va">logP</span>, colour <span class="op">=</span> <span class="va">treatment</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1100,14 +1102,14 @@ uninfected mice (Fig. 5A).</caption>
 dynamics)<a class="anchor" aria-label="anchor" href="#figures-5e-and-5f-adsorption-inhibition-sensitivity-typical-value-dynamics"></a>
 </h3>
 <p>Figures 5E and 5F vary maximal AM-mediated phage adsorption
-inhibition (<code>iota_m</code> = 0%, 15%, 30%, 60%) with the measured
-AM-mediated decay rate. In immunocompetent mice (Fig. 5E),
-<code>iota_m = 30%</code> reproduces the ~18 h bacterial plateau
-followed by clearance (~4.8 log10 CFU/mL at 22 h p.i.), whereas 0% and
-15% clear too rapidly and 60% loses bacterial control. In AM-depleted
-mice (Fig. 5F), all four inhibition values yield rapid bacterial
-clearance well below the <code>2.4 log10 CFU/mL</code> limit of
-detection by 22 h p.i.</p>
+inhibition (<code>imax_adsorption_macrophage</code> = 0%, 15%, 30%, 60%)
+with the measured AM-mediated decay rate. In immunocompetent mice (Fig.
+5E), <code>imax_adsorption_macrophage = 30%</code> reproduces the ~18 h
+bacterial plateau followed by clearance (~4.8 log10 CFU/mL at 22 h
+p.i.), whereas 0% and 15% clear too rapidly and 60% loses bacterial
+control. In AM-depleted mice (Fig. 5F), all four inhibition values yield
+rapid bacterial clearance well below the <code>2.4 log10 CFU/mL</code>
+limit of detection by 22 h p.i.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">make_inf_ev</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">clo_mg</span>, <span class="va">phage_pfu</span>, <span class="va">times_pi</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">31</span>, by <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">doses</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
@@ -1140,7 +1142,7 @@ detection by 22 h p.i.</p>
 <span>  <span class="va">clo_mg</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">g</span> <span class="op">==</span> <span class="st">"AM-depleted (clodronate)"</span><span class="op">)</span> <span class="fl">0.4</span> <span class="kw">else</span> <span class="fl">0</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">make_inf_ev</span><span class="op">(</span><span class="va">clo_mg</span>, phage_pfu <span class="op">=</span> <span class="fl">5e7</span><span class="op">)</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
-<span>    <span class="va">mod_typ</span>, <span class="va">ev</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>iota_m <span class="op">=</span> <span class="va">iv</span><span class="op">)</span>,</span>
+<span>    <span class="va">mod_typ</span>, <span class="va">ev</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>imax_adsorption_macrophage <span class="op">=</span> <span class="va">iv</span><span class="op">)</span>,</span>
 <span>    method <span class="op">=</span> <span class="st">"liblsoda"</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">96</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1154,14 +1156,14 @@ detection by 22 h p.i.</p>
 <span>    <span class="op">)</span></span>
 <span>  <span class="va">s</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalnb0', 'etalnl0', 'etalrmax', 'etalmb0', 'etalma0', 'etala50_c', 'etalfcb', 'etaleps_n', 'etalphi'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalnb0', 'etalnl0', 'etalrmax', 'etalmb0', 'etalma0', 'etala50_c', 'etalfcb', 'etaleps_n', 'etalphi'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalnb0', 'etalnl0', 'etalrmax', 'etalmb0', 'etalma0', 'etala50_c', 'etalfcb', 'etaleps_n', 'etalphi'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalnb0', 'etalnl0', 'etalrmax', 'etalmb0', 'etalma0', 'etala50_c', 'etalfcb', 'etaleps_n', 'etalphi'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalnb0', 'etalnl0', 'etalrmax', 'etalmb0', 'etalma0', 'etala50_c', 'etalfcb', 'etaleps_n', 'etalphi'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalnb0', 'etalnl0', 'etalrmax', 'etalmb0', 'etalma0', 'etala50_c', 'etalfcb', 'etaleps_n', 'etalphi'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalnb0', 'etalnl0', 'etalrmax', 'etalmb0', 'etalma0', 'etala50_c', 'etalfcb', 'etaleps_n', 'etalphi'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalnb0', 'etalnl0', 'etalrmax', 'etalmb0', 'etalma0', 'etala50_c', 'etalfcb', 'etaleps_n', 'etalphi'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_neutrophil_blood', 'etalrbase_neutrophil_lung', 'etalkmax_recruitment_neutrophil', 'etalrbase_monocyte_blood', 'etalrbase_macrophage_lung', 'etala50_c', 'etalsf_lung_bacteria', 'etalkkill_neutrophil', 'etalk_adsorption_phage'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_neutrophil_blood', 'etalrbase_neutrophil_lung', 'etalkmax_recruitment_neutrophil', 'etalrbase_monocyte_blood', 'etalrbase_macrophage_lung', 'etala50_c', 'etalsf_lung_bacteria', 'etalkkill_neutrophil', 'etalk_adsorption_phage'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_neutrophil_blood', 'etalrbase_neutrophil_lung', 'etalkmax_recruitment_neutrophil', 'etalrbase_monocyte_blood', 'etalrbase_macrophage_lung', 'etala50_c', 'etalsf_lung_bacteria', 'etalkkill_neutrophil', 'etalk_adsorption_phage'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_neutrophil_blood', 'etalrbase_neutrophil_lung', 'etalkmax_recruitment_neutrophil', 'etalrbase_monocyte_blood', 'etalrbase_macrophage_lung', 'etala50_c', 'etalsf_lung_bacteria', 'etalkkill_neutrophil', 'etalk_adsorption_phage'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_neutrophil_blood', 'etalrbase_neutrophil_lung', 'etalkmax_recruitment_neutrophil', 'etalrbase_monocyte_blood', 'etalrbase_macrophage_lung', 'etala50_c', 'etalsf_lung_bacteria', 'etalkkill_neutrophil', 'etalk_adsorption_phage'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_neutrophil_blood', 'etalrbase_neutrophil_lung', 'etalkmax_recruitment_neutrophil', 'etalrbase_monocyte_blood', 'etalrbase_macrophage_lung', 'etala50_c', 'etalsf_lung_bacteria', 'etalkkill_neutrophil', 'etalk_adsorption_phage'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_neutrophil_blood', 'etalrbase_neutrophil_lung', 'etalkmax_recruitment_neutrophil', 'etalrbase_monocyte_blood', 'etalrbase_macrophage_lung', 'etala50_c', 'etalsf_lung_bacteria', 'etalkkill_neutrophil', 'etalk_adsorption_phage'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_neutrophil_blood', 'etalrbase_neutrophil_lung', 'etalkmax_recruitment_neutrophil', 'etalrbase_monocyte_blood', 'etalrbase_macrophage_lung', 'etala50_c', 'etalsf_lung_bacteria', 'etalkkill_neutrophil', 'etalk_adsorption_phage'</span></span>
 <span></span>
 <span><span class="va">sim_5ef</span><span class="op">$</span><span class="va">group</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span></span>
 <span>  <span class="va">sim_5ef</span><span class="op">$</span><span class="va">group</span>,</span>
@@ -1257,14 +1259,14 @@ rebound even at MOI 0.01.</p>
 <span>      log_NL <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="va">neut_lung</span><span class="op">)</span></span>
 <span>    <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalnb0', 'etalnl0', 'etalrmax', 'etalmb0', 'etalma0', 'etala50_c', 'etalfcb', 'etaleps_n', 'etalphi'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalnb0', 'etalnl0', 'etalrmax', 'etalmb0', 'etalma0', 'etala50_c', 'etalfcb', 'etaleps_n', 'etalphi'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalnb0', 'etalnl0', 'etalrmax', 'etalmb0', 'etalma0', 'etala50_c', 'etalfcb', 'etaleps_n', 'etalphi'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalnb0', 'etalnl0', 'etalrmax', 'etalmb0', 'etalma0', 'etala50_c', 'etalfcb', 'etaleps_n', 'etalphi'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalnb0', 'etalnl0', 'etalrmax', 'etalmb0', 'etalma0', 'etala50_c', 'etalfcb', 'etaleps_n', 'etalphi'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalnb0', 'etalnl0', 'etalrmax', 'etalmb0', 'etalma0', 'etala50_c', 'etalfcb', 'etaleps_n', 'etalphi'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalnb0', 'etalnl0', 'etalrmax', 'etalmb0', 'etalma0', 'etala50_c', 'etalfcb', 'etaleps_n', 'etalphi'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalnb0', 'etalnl0', 'etalrmax', 'etalmb0', 'etalma0', 'etala50_c', 'etalfcb', 'etaleps_n', 'etalphi'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_neutrophil_blood', 'etalrbase_neutrophil_lung', 'etalkmax_recruitment_neutrophil', 'etalrbase_monocyte_blood', 'etalrbase_macrophage_lung', 'etala50_c', 'etalsf_lung_bacteria', 'etalkkill_neutrophil', 'etalk_adsorption_phage'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_neutrophil_blood', 'etalrbase_neutrophil_lung', 'etalkmax_recruitment_neutrophil', 'etalrbase_monocyte_blood', 'etalrbase_macrophage_lung', 'etala50_c', 'etalsf_lung_bacteria', 'etalkkill_neutrophil', 'etalk_adsorption_phage'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_neutrophil_blood', 'etalrbase_neutrophil_lung', 'etalkmax_recruitment_neutrophil', 'etalrbase_monocyte_blood', 'etalrbase_macrophage_lung', 'etala50_c', 'etalsf_lung_bacteria', 'etalkkill_neutrophil', 'etalk_adsorption_phage'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_neutrophil_blood', 'etalrbase_neutrophil_lung', 'etalkmax_recruitment_neutrophil', 'etalrbase_monocyte_blood', 'etalrbase_macrophage_lung', 'etala50_c', 'etalsf_lung_bacteria', 'etalkkill_neutrophil', 'etalk_adsorption_phage'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_neutrophil_blood', 'etalrbase_neutrophil_lung', 'etalkmax_recruitment_neutrophil', 'etalrbase_monocyte_blood', 'etalrbase_macrophage_lung', 'etala50_c', 'etalsf_lung_bacteria', 'etalkkill_neutrophil', 'etalk_adsorption_phage'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_neutrophil_blood', 'etalrbase_neutrophil_lung', 'etalkmax_recruitment_neutrophil', 'etalrbase_monocyte_blood', 'etalrbase_macrophage_lung', 'etala50_c', 'etalsf_lung_bacteria', 'etalkkill_neutrophil', 'etalk_adsorption_phage'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_neutrophil_blood', 'etalrbase_neutrophil_lung', 'etalkmax_recruitment_neutrophil', 'etalrbase_monocyte_blood', 'etalrbase_macrophage_lung', 'etala50_c', 'etalsf_lung_bacteria', 'etalkkill_neutrophil', 'etalk_adsorption_phage'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_neutrophil_blood', 'etalrbase_neutrophil_lung', 'etalkmax_recruitment_neutrophil', 'etalrbase_monocyte_blood', 'etalrbase_macrophage_lung', 'etala50_c', 'etalsf_lung_bacteria', 'etalkkill_neutrophil', 'etalk_adsorption_phage'</span></span>
 <span></span>
 <span><span class="va">sim_s7</span><span class="op">$</span><span class="va">group</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span></span>
 <span>  <span class="va">sim_s7</span><span class="op">$</span><span class="va">group</span>,</span>
@@ -1466,11 +1468,11 @@ from lysis-produced phage
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>n</mi></msub><annotation encoding="application/x-tex">P_n</annotation></semantics></math>,
 cleared by AM at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ψ</mi><mi>n</mi></msub><annotation encoding="application/x-tex">\psi_n</annotation></semantics></math>).
-An older single-phage <code>.txt</code> file without <code>psi_n</code>
-is also present in the GitFront repository; the packaged model
-implements the two-phage structure of Eqs. S14-S15 and the
-<code>.mlxtran</code> project, which is required to match Figures 5E-F
-and 6.</li>
+An older single-phage <code>.txt</code> file without
+<code>kdecay_phage_macrophage_lytic</code> is also present in the
+GitFront repository; the packaged model implements the two-phage
+structure of Eqs. S14-S15 and the <code>.mlxtran</code> project, which
+is required to match Figures 5E-F and 6.</li>
 <li>
 <strong>Unrounded fixed constants from the Monolix project.</strong>
 Four fixed constants reported to two significant digits in Table S1 are
@@ -1489,8 +1491,9 @@ mouse’s individual baseline AM density (<code>ml0 = ma0 / 3</code>,
 derived as <code>k_mlb = k_mbl * mb0 / ml0 * (vb / v_lung)</code> with
 <code>k_mbl = 2 * kout_mb</code>. This guarantees
 <code>1 - ma0 / mmax = 2/3 &gt; 0</code> and exact baseline homeostasis
-even when large IIV on <code>ma0</code> (<code>omega = 1.11</code>)
-generates individual <code>ma0</code> above the typical
+even when large IIV on <code>rbase_macrophage_lung</code>
+(<code>omega = 1.11</code>) generates individual
+<code>rbase_macrophage_lung</code> above the typical
 <code>1.2e7 cells/mL</code>. The monocyte recruitment half-saturation
 symbol
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mrow><msub><mi>N</mi><mi>m</mi></msub><mo>,</mo><mi>B</mi></mrow></msub><annotation encoding="application/x-tex">K_{N_m,B}</annotation></semantics></math>
@@ -1523,9 +1526,10 @@ log-normal IIV by the standard deviation
 <code>ini()</code> encodes the corresponding variances
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>ω</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\omega^2</annotation></semantics></math>.
 Parameters sequentially estimated from uninfected mice and held fixed in
-the final Monolix project (<code>la50_c</code>, <code>lfcp</code>,
-<code>lomega_p</code>, <code>lpsi</code>, and five fixed IIV variances)
-are wrapped in <code>fixed()</code>.</li>
+the final Monolix project (<code>la50_c</code>,
+<code>lsf_lung_phage</code>, <code>lkdecay_phage</code>,
+<code>lkdecay_phage_macrophage_admin</code>, and five fixed IIV
+variances) are wrapped in <code>fixed()</code>.</li>
 <li>
 <strong>Literature correction check.</strong> Crossref and EuropePMC
 were checked for errata, corrigenda, and author corrections to DOI

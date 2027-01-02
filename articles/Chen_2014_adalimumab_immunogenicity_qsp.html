@@ -243,7 +243,7 @@ parameters are the Part 1 Table S2 human values, confirmed identical in
 <td>
 <code>f.m</code> dydt(1-4)</td>
 <td>
-<code>fdepot</code> (F = 0.64), <code>kaAg</code> (0.28),
+<code>fdepot</code> (F = 0.64), <code>ka_antigen</code> (0.28),
 <code>kel</code> (0.1137), <code>Vp</code> (2.75),
 <code>k12</code>/<code>k21</code>/<code>k13</code>/<code>k31</code>
 </td>
@@ -257,8 +257,9 @@ parameters are the Part 1 Table S2 human values, confirmed identical in
 <td>
 <code>f.m</code> dydt(5-7)</td>
 <td>
-<code>betaMS</code>, <code>betaID</code>, <code>deltaID</code>,
-<code>KMS</code>, <code>betaMD</code>, <code>iDC0</code>
+<code>kel_ms</code>, <code>kdeath_idc</code>, <code>kact_idc</code>,
+<code>ec50_activation_idc</code>, <code>kdeath_md</code>,
+<code>rbase_dc_immature</code>
 </td>
 <td>
 <code>MS</code>, <code>iDC</code>, <code>mDC</code>
@@ -269,12 +270,14 @@ parameters are the Part 1 Table S2 human values, confirmed identical in
 <td>
 <code>f.m</code> dydt(8,9,22,…)</td>
 <td>
-<code>alphaAgE</code>, <code>betaAgE</code>, <code>betaPep</code>,
-<code>betaMHC</code>, <code>betaPM</code>, <code>kExt</code>,
-<code>kIntCplx</code>, <code>Vendo</code>, <code>Vdc</code>,
-<code>konMHC</code>, <code>KpMN</code>, <code>KpMM</code>,
-<code>cp0conc</code>, <code>koffC</code>, <code>koffT</code> (Kd = 57.44
-nmol/L), <code>ME0</code>
+<code>kint_ag_e</code>, <code>kdeg_ag_e</code>,
+<code>kdeg_pep</code>, <code>kdeg_mhc</code>, <code>kdeg_pm</code>,
+<code>k_endosome_membrane</code>, <code>kIntCplx</code>,
+<code>Vendo</code>, <code>v_dendritic_cell</code>, <code>konMHC</code>,
+<code>ec50_activation_t_naive</code>,
+<code>ec50_activation_t_memory</code>, <code>cp0conc</code>,
+<code>koffC</code>, <code>koffT</code> (Kd = 57.44 nmol/L),
+<code>rbase_mhc_endosome</code>
 </td>
 <td>
 <code>AgE</code>, <code>pE</code>, <code>cpE</code>,
@@ -288,9 +291,10 @@ nmol/L), <code>ME0</code>
 <td>
 <code>f.m</code> T equations</td>
 <td>
-<code>betaNT</code>, <code>deltaNT</code>, <code>rhoAT</code>,
-<code>betaAT</code>, <code>deltaMT</code>, <code>betaMT</code>,
-<code>betaFT</code>, <code>fracT1</code>, <code>NT0</code>
+<code>kdeath_nt</code>, <code>kact_nt</code>, <code>kgrow_at</code>,
+<code>kdeath_at</code>, <code>kact_mt</code>, <code>kdeath_mt</code>,
+<code>kdeath_ft</code>, <code>fracT1</code>,
+<code>rbase_tcell_naive</code>
 </td>
 <td>
 <code>NT</code>, <code>aTn</code>, <code>aTm</code>,
@@ -302,12 +306,13 @@ nmol/L), <code>ME0</code>
 <td>
 <code>f.m</code> B equations</td>
 <td>
-<code>deltaNB</code>, <code>deltaMB</code>, <code>betaMB</code>,
-<code>betaSP</code>, <code>betaLP</code>, <code>rhoABN</code>,
-<code>rhoABM</code>, <code>betaAB</code>, <code>fracB1</code>,
-<code>fracB2</code>, <code>CCN</code>, <code>CCM</code>,
-<code>BRN</code>, <code>KRb</code>, <code>Kab</code>,
-<code>NB0</code>
+<code>kact_nb</code>, <code>kact_mb</code>, <code>kdeath_mb</code>,
+<code>kdeath_sp</code>, <code>kdeath_lp</code>, <code>kgrow_abn</code>,
+<code>kgrow_abm</code>, <code>kdeath_bcell</code>, <code>fracB1</code>,
+<code>fracB2</code>, <code>popmax_bcell_naive_per_tcell</code>,
+<code>popmax_b_memory_per_t_helper</code>, <code>n_bcr_per_bcell</code>,
+<code>ec50_activation_bcr</code>, <code>kaff_bcr</code>,
+<code>rbase_bcell_naive</code>
 </td>
 <td>
 <code>NB</code>, <code>aBn</code>, <code>aBm</code>,
@@ -319,7 +324,7 @@ nmol/L), <code>ME0</code>
 <td>
 <code>f.m</code> A equation</td>
 <td>
-<code>alphaAb</code>, <code>betaAb</code>, <code>betaCmp</code> (=
+<code>kprod_ab</code>, <code>kel_ab</code>, <code>kel_cmp</code> (=
 10 x <code>kel</code>)</td>
 <td><code>Ab</code></td>
 </tr>
@@ -614,7 +619,7 @@ becomes approximate once ADA exceeds antigen late in the year.</li>
 <li>
 <strong>Antigen-presentation binding uses the endosomal
 concentration (<code>mhcE / Vendo</code>) and homeostatic MHC-II supply
-(<code>betaMHC x (ME0 - mhcE)</code>).</strong> These are the forms in
+(<code>kdeg_mhc x (ME0 - mhcE)</code>).</strong> These are the forms in
 the published MATLAB <code>f.m</code> / <code>Parameters.m</code>, and
 they are what lets this adalimumab model fire the T-/B-cell cascade and
 develop ADA. (The Part 1 packaged model used an amount-based binding
@@ -622,11 +627,11 @@ term and a small constant MHC synthesis, which is why its cascade stayed
 near zero; see that vignette’s Errata.)</li>
 <li>
 <strong>Immune-complex clearance
-<code>betaCmp = 10 x kel</code>.</strong> The adalimumab
+<code>kel_cmp = 10 x kel</code>.</strong> The adalimumab
 <code>Parameters.m</code> sets <code>BetaC = 10*kel = 1.137 /day</code>
 (Ag-Ab complexes cleared ten-fold faster than free drug). The Part 1
 packaged model, lacking this value, used the neutral default
-<code>betaCmp = betaAb</code>; the Part 2 code pins it.</li>
+<code>kel_cmp = kel_ab</code>; the Part 2 code pins it.</li>
 <li>
 <strong>Extra-central antigen compartment.</strong> The adalimumab
 PK is the paper’s “modified two-compartment” model: an injection-site

@@ -149,7 +149,7 @@ both packaged:</p>
 <li>
 <code>Jeong_2026_sarscov2_antiviral_viral_qsp</code> – a mechanistic
 target cell - infected cell - virus (T-I-V) viral-dynamics model; drug
-effects enter through the infection rate <code>beta</code> and the
+effects enter through the infection rate <code>kinfect</code> and the
 production rate <code>p</code>, and combination efficacy is the
 treated-versus-control reduction in the viral-load AUC.</li>
 <li>
@@ -158,10 +158,11 @@ Bliss pharmacodynamic (Bliss PD) benchmark; combination efficacy is a
 static algebraic function of the three applied concentrations.</li>
 </ul>
 <p>Both share the same single-drug Hill (Emax/IC50) parameters and both
-introduce a fitted interaction exponent <code>alpha_syn</code> that
-bends the combined response away from Bliss independence
-(<code>alpha_syn = 1</code> is the Bliss-independent reference,
-<code>alpha_syn &gt; 1</code> synergistic).</p>
+introduce a fitted interaction exponent
+<code>pow_interaction_bliss</code> that bends the combined response away
+from Bliss independence (<code>pow_interaction_bliss = 1</code> is the
+Bliss-independent reference, <code>pow_interaction_bliss &gt; 1</code>
+synergistic).</p>
 <ul>
 <li>Citation: Jeong Y, Byun JH. (2026). Model-informed prediction of
 antiviral drug combination synergy from sparse data using complementary
@@ -218,19 +219,19 @@ Table 1.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>lbeta</code> (infection rate beta)</td>
+<code>lkinfect</code> (infection rate beta)</td>
 <td>log(2e-7 / 24) 1/h</td>
 <td>Table 1 (fixed, Wang 2020)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lp_virus</code> (production rate p)</td>
+<code>lprod_virus</code> (production rate p)</td>
 <td>log(5e3 / 24)</td>
 <td>Table 1 (fixed, Wang 2020)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>ldelta</code> (infected-cell death delta)</td>
+<code>lkdeath_infected</code> (infected-cell death delta)</td>
 <td>log(0.5 / 24) 1/h</td>
 <td>Table 1 (fixed, Wang 2020)</td>
 </tr>
@@ -269,13 +270,13 @@ Table 1.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>alpha_syn</code> viral: C+E, B+E, C+B, C+B+E</td>
+<code>pow_interaction_bliss</code> viral: C+E, B+E, C+B, C+B+E</td>
 <td>2.43, 2.36, 2.77, 4.37</td>
 <td>Table 1 (Viral)</td>
 </tr>
 <tr class="even">
 <td>
-<code>alpha_syn</code> Bliss: C+E, B+E, C+B, C+B+E</td>
+<code>pow_interaction_bliss</code> Bliss: C+E, B+E, C+B, C+B+E</td>
 <td>4.36, 4.72, 5.72, 8.31</td>
 <td>Table 1 (Bliss PD)</td>
 </tr>
@@ -349,16 +350,16 @@ Table 1.</p>
 <p>The single-drug efficacy is the sigmoid Emax/Hill curve
 <code>E = Emax * D^n / (IC50^n + D^n)</code>, equal to
 <code>Emax * (1 - fu_D)</code>. Evaluating the Bliss PD model with a
-single drug present and <code>alpha_syn = 1</code> reproduces exactly
-this curve (the other two concentrations are 0, so their unaffected
-fractions are 1 and drop out).</p>
+single drug present and <code>pow_interaction_bliss = 1</code>
+reproduces exactly this curve (the other two concentrations are 0, so
+their unaffected fractions are 1 and drop out).</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bliss_eff</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">C</span>, <span class="va">B</span>, <span class="va">E</span>, <span class="va">alpha</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">out</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>    <span class="va">mod_bliss</span>, <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>    params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>      CONC_CAMOSTAT_UM <span class="op">=</span> <span class="va">C</span>, CONC_BREQUINAR_UM <span class="op">=</span> <span class="va">B</span>,</span>
-<span>      CONC_EIDD1931_UM <span class="op">=</span> <span class="va">E</span>, alpha_syn <span class="op">=</span> <span class="va">alpha</span></span>
+<span>      CONC_EIDD1931_UM <span class="op">=</span> <span class="va">E</span>, pow_interaction_bliss <span class="op">=</span> <span class="va">alpha</span></span>
 <span>    <span class="op">)</span>,</span>
 <span>    returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span>  <span class="op">)</span></span>
@@ -547,7 +548,7 @@ in the viral-load AUC over the 96 h window,
 <span>    <span class="va">mod_viral</span>, <span class="va">viral_grid</span>,</span>
 <span>    params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>      CONC_CAMOSTAT_UM <span class="op">=</span> <span class="va">C</span>, CONC_BREQUINAR_UM <span class="op">=</span> <span class="va">B</span>,</span>
-<span>      CONC_EIDD1931_UM <span class="op">=</span> <span class="va">E</span>, alpha_syn <span class="op">=</span> <span class="va">alpha</span></span>
+<span>      CONC_EIDD1931_UM <span class="op">=</span> <span class="va">E</span>, pow_interaction_bliss <span class="op">=</span> <span class="va">alpha</span></span>
 <span>    <span class="op">)</span>,</span>
 <span>    returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span>  <span class="op">)</span></span>
@@ -658,7 +659,7 @@ monotonically with dose along each diagonal, and the triple combination
 Bliss-expected efficacy, <code>S = Emodel - Ecombo</code>, where
 <code>Ecombo = Emax * (1 - prod(fu_D))</code> is the Bliss-independent
 expectation from the single-drug fits – exactly the Bliss PD model
-evaluated at <code>alpha_syn = 1</code>.</p>
+evaluated at <code>pow_interaction_bliss = 1</code>.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ecombo</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">C</span>, <span class="va">B</span>, <span class="va">E</span><span class="op">)</span> <span class="fu">bliss_eff</span><span class="op">(</span><span class="va">C</span>, <span class="va">B</span>, <span class="va">E</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">synergy</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span></span>
@@ -713,16 +714,16 @@ about 0.5 and <code>(1 - prod(fu_D))^alpha</code> would instead give
 near-zero efficacy).</li>
 <li>
 <strong>Interaction exponent is combination-specific.</strong> Table
-1 reports a separate <code>alpha_syn</code> per combination. Each
-packaged model carries the triple-combination (C+B+E) value as its
+1 reports a separate <code>pow_interaction_bliss</code> per combination.
+Each packaged model carries the triple-combination (C+B+E) value as its
 default; the pairwise values are set explicitly above and are recorded
 in the <code>ini()</code> comment. The viral-model
-<code>alpha_syn</code> values match Figure 3e exactly; the Bliss PD
-<code>alpha_syn</code> values of Table 1 differ from the single
-partial-partition fit drawn in Figure 3d (which used 1.43, 4.67, 3.72,
-8.53), because Figure 3 shows one of the 120 seven-point diagonal
-partitions while Table 1 reports the paper’s headline fit. The
-authoritative Table 1 values are used here.</li>
+<code>pow_interaction_bliss</code> values match Figure 3e exactly; the
+Bliss PD <code>pow_interaction_bliss</code> values of Table 1 differ
+from the single partial-partition fit drawn in Figure 3d (which used
+1.43, 4.67, 3.72, 8.53), because Figure 3 shows one of the 120
+seven-point diagonal partitions while Table 1 reports the paper’s
+headline fit. The authoritative Table 1 values are used here.</li>
 <li>
 <strong>Virus units.</strong> The Wagoner 2022 readout is
 CellTiter-Glo viability, so the viral-load state has arbitrary
@@ -733,8 +734,8 @@ efficacy.</li>
 <strong>Interaction exponent not re-fitted.</strong> The
 120-partition reconstruction analysis of Figure 6 and the RMSE/MAE
 comparisons are not reproduced; they require refitting
-<code>alpha_syn</code> to each held-out partition, which is outside the
-scope of a packaged typical-value model. ```</li>
+<code>pow_interaction_bliss</code> to each held-out partition, which is
+outside the scope of a packaged typical-value model. ```</li>
 </ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

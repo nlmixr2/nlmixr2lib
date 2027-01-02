@@ -376,7 +376,7 @@ source; the table collects them.</p>
 <tr class="even">
 <td>sPGA</td>
 <td>
-<code>lkdrug</code> (drug-effect onset)</td>
+<code>lkdrug_apremilast</code> (drug-effect onset)</td>
 <td>log(0.0540) 1/week</td>
 <td>Not printed; back-solved from Table S1 and Results 3.3 (see
 below)</td>
@@ -1368,7 +1368,7 @@ race:</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">frac</span><span class="op">$</span><span class="va">fraction</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.5776172 0.5792212</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>onset_fraction_wk16 <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th_s</span><span class="op">[[</span><span class="st">"lkdrug"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="fl">16</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>onset_fraction_wk16 <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th_s</span><span class="op">[[</span><span class="st">"lkdrug_apremilast"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="fl">16</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; onset_fraction_wk16 </span></span>
 <span><span class="co">#&gt;           0.5785272</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">frac</span><span class="op">$</span><span class="va">fraction</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.003</span><span class="op">)</span></span></code></pre></div>
@@ -1551,9 +1551,9 @@ vs observed rates quoted in the Okubo 2021 Discussion.</caption>
 </h2>
 <ul>
 <li>
-<strong>sPGA drug-effect onset rate (<code>lkdrug</code>) is
-back-solved, not printed.</strong> Appendix S5 states that the sPGA E-R
-model has “an Emax-type effect model with an exponential delay
+<strong>sPGA drug-effect onset rate (<code>lkdrug_apremilast</code>)
+is back-solved, not printed.</strong> Appendix S5 states that the sPGA
+E-R model has “an Emax-type effect model with an exponential delay
 component”, but Table S2 lists no rate for it. The maintainers
 back-solved it from the ten treated week-16 sPGA probabilities printed
 in Table S1 and Results 3.3. Every one of them requires the drug term to

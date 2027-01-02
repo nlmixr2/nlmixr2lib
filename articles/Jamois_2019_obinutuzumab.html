@@ -376,7 +376,8 @@ from the printed P05/P95 hazard ratios.</p>
 </tr>
 <tr class="even">
 <td>
-<code>sdL</code>, <code>sdH</code>, <code>sd50</code>
+<code>sdL</code>, <code>sdH</code>,
+<code>conc_sd_resid_50</code>
 </td>
 <td>1.59, 0.121, 7.55 ug/mL</td>
 <td>Table S1, theta26-theta28</td>
@@ -825,22 +826,22 @@ clearance.</caption>
 </h3>
 <p>The residual SD on the log scale falls from <code>sdL</code> = 1.59
 at low concentrations to <code>sdH</code> = 0.121 at high
-concentrations, and is halfway between them at <code>sd50</code> = 7.55
-ug/mL.</p>
+concentrations, and is halfway between them at
+<code>conc_sd_resid_50</code> = 7.55 ug/mL.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">theta</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span><span class="op">$</span><span class="va">theta</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="va">w_at</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">conc</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">theta</span><span class="op">[[</span><span class="st">"sdl"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"sdl"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">theta</span><span class="op">[[</span><span class="st">"sdh"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">conc</span> <span class="op">/</span> <span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"sd50"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">conc</span><span class="op">)</span></span>
+<span>  <span class="va">theta</span><span class="op">[[</span><span class="st">"sd_resid_low"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"sd_resid_low"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">theta</span><span class="op">[[</span><span class="st">"sd_resid_high"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">conc</span> <span class="op">/</span> <span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"conc_sd_resid_50"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">conc</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  `Concentration (ug/mL)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.00405</span>, <span class="fl">7.55</span>, <span class="fl">100</span>, <span class="fl">500</span><span class="op">)</span>,</span>
 <span>  `Residual SD (log scale)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu">w_at</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.00405</span>, <span class="fl">7.55</span>, <span class="fl">100</span>, <span class="fl">500</span><span class="op">)</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span>,</span>
 <span>  check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
-<span><span class="op">)</span>, caption <span class="op">=</span> <span class="st">"Typical residual SD at the LLOQ (4.05 ng/mL), at sd50 and in the therapeutic range."</span><span class="op">)</span></span></code></pre></div>
+<span><span class="op">)</span>, caption <span class="op">=</span> <span class="st">"Typical residual SD at the LLOQ (4.05 ng/mL), at conc_sd_resid_50 and in the therapeutic range."</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
-<caption>Typical residual SD at the LLOQ (4.05 ng/mL), at sd50 and in
-the therapeutic range.</caption>
+<caption>Typical residual SD at the LLOQ (4.05 ng/mL), at
+conc_sd_resid_50 and in the therapeutic range.</caption>
 <thead><tr class="header">
 <th align="right">Concentration (ug/mL)</th>
 <th align="right">Residual SD (log scale)</th>

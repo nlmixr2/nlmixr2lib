@@ -203,10 +203,10 @@ computed in <code>$ERROR</code> by adding a saturable bound term:</p>
 <p>Unbound records (<code>FREE = 1</code>) are predicted by
 <code>CU</code>, total records by <code>CTOT</code>, each with its own
 combined additive and proportional error. In the packaged model these
-are <code>Cu</code> and <code>Cc</code>. Because the bound term
-saturates once <code>Cu</code> exceeds <code>Kd</code> (0.066 mg/L),
-total oxaliplatin declines almost linearly over the weeks after a dose,
-while the unbound concentration falls bi-exponentially.</p>
+are <code>Cc_unbound</code> and <code>Cc</code>. Because the bound term
+saturates once <code>Cc_unbound</code> exceeds <code>Kd</code> (0.066
+mg/L), total oxaliplatin declines almost linearly over the weeks after a
+dose, while the unbound concentration falls bi-exponentially.</p>
 </div>
 <div class="section level2">
 <h2 id="source-trace">Source trace<a class="anchor" aria-label="anchor" href="#source-trace"></a>
@@ -329,7 +329,8 @@ while the unbound concentration falls bi-exponentially.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>propSd_Cu</code>, <code>addSd_Cu</code> (unbound)</td>
+<code>propSd_Cc_unbound</code>, <code>addSd_Cc_unbound</code>
+(unbound)</td>
 <td>0.1735, 0.1273 mg/L</td>
 <td>sqrt of code <code>$SIGMA</code> 0.0301, 0.0162; Table 5 17.3%,
 0.1</td>
@@ -607,9 +608,9 @@ g/L.</p>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka', 'etalfdepot', 'etalbmax_pb'</span></span>
 <span></span>
 <span><span class="va">sim_fig23</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">Cu</span>, <span class="va">Cc</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cu</span>, <span class="va">Cc</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"analyte"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>analyte <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/recode.html" class="external-link">recode</a></span><span class="op">(</span><span class="va">analyte</span>, Cu <span class="op">=</span> <span class="st">"Unbound (Figure 2)"</span>,</span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc_unbound</span>, <span class="va">Cc</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc_unbound</span>, <span class="va">Cc</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"analyte"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>analyte <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/recode.html" class="external-link">recode</a></span><span class="op">(</span><span class="va">analyte</span>, Cc_unbound <span class="op">=</span> <span class="st">"Unbound (Figure 2)"</span>,</span>
 <span>                                        Cc <span class="op">=</span> <span class="st">"Total (Figure 3)"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">conc</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"steelblue4"</span><span class="op">)</span> <span class="op">+</span></span>
@@ -675,7 +676,7 @@ by ePIPAC. NCA runs once per endpoint.</p>
 <span>                          aucinf.obs <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span>  <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/pk.nca.html" class="external-link">pk.nca</a></span><span class="op">(</span><span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAdata.html" class="external-link">PKNCAdata</a></span><span class="op">(</span><span class="va">conc_obj</span>, <span class="va">dose_obj</span>, intervals <span class="op">=</span> <span class="va">intervals</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
-<span><span class="va">nca_cu</span> <span class="op">&lt;-</span> <span class="fu">run_nca</span><span class="op">(</span><span class="st">"Cu"</span><span class="op">)</span></span>
+<span><span class="va">nca_cu</span> <span class="op">&lt;-</span> <span class="fu">run_nca</span><span class="op">(</span><span class="st">"Cc_unbound"</span><span class="op">)</span></span>
 <span><span class="va">nca_cc</span> <span class="op">&lt;-</span> <span class="fu">run_nca</span><span class="op">(</span><span class="st">"Cc"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
@@ -685,11 +686,11 @@ by ePIPAC. NCA runs once per endpoint.</p>
 the observed data: they are the model quantity
 <code>AUC = AMT / CL</code> (intravenous) and <code>AMT * F / CL</code>
 (ePIPAC) written in the Appendix code, i.e. the AUC of the
-<strong>unbound</strong> model concentration <code>Cu</code>, although
-the table header describes them as total platinum exposure. They are
-therefore compared with the <code>Cu</code> AUC here. Cmax and Tmax are
-the observed medians of Table 4 (ultrafiltrate for <code>Cu</code>,
-total plasma for <code>Cc</code>).</p>
+<strong>unbound</strong> model concentration <code>Cc_unbound</code>,
+although the table header describes them as total platinum exposure.
+They are therefore compared with the <code>Cc_unbound</code> AUC here.
+Cmax and Tmax are the observed medians of Table 4 (ultrafiltrate for
+<code>Cc_unbound</code>, total plasma for <code>Cc</code>).</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">published_cu</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">treatment</span>,        <span class="op">~</span><span class="va">cmax</span>, <span class="op">~</span><span class="va">tmax</span>, <span class="op">~</span><span class="va">aucinf.obs</span>,</span>
@@ -897,7 +898,7 @@ and the unit chain (mg, L, h).</p>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">auc_t2</span> <span class="op">&lt;-</span> <span class="va">sim_t2</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">pt</span>, <span class="va">treatment</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>auc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">time</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">Cu</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">Cu</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span>,</span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>auc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">time</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">Cc_unbound</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">Cc_unbound</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span>,</span>
 <span>                   .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_wider.html" class="external-link">pivot_wider</a></span><span class="op">(</span>names_from <span class="op">=</span> <span class="va">treatment</span>, values_from <span class="op">=</span> <span class="va">auc</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="va">tab2</span>, by <span class="op">=</span> <span class="st">"pt"</span><span class="op">)</span> <span class="op">|&gt;</span></span>

@@ -181,17 +181,19 @@ data from 18 experimentally challenged rhesus macaques (Aid et al.,
 2023) and selected the full model (Eq. 6) by AIC (S1 Table). They then
 coupled the full model to a saturating viral-load-to- infectiousness
 relationship (Eq. 10) and an antiviral tecovirimat extension (Eq. 7)
-that diverts a fraction <code>eps_tecovirimat</code> of viral production
-into a sequestered/non-infectious virion pool (<code>virus_ni</code>)
-starting at treatment initiation time <code>t_intervention</code>.</p>
+that diverts a fraction <code>efficacy_tecovirimat</code> of viral
+production into a sequestered/non-infectious virion pool
+(<code>virus_ni</code>) starting at treatment initiation time
+<code>t_intervention</code>.</p>
 <p>All three packaged route models share the exact same five-state ODE
 structure (<code>target</code>, <code>eclipse</code>,
 <code>infected</code>, <code>virus</code>, <code>virus_ni</code>) and
-default to the untreated full model (<code>eps_tecovirimat = 0</code>,
+default to the untreated full model
+(<code>efficacy_tecovirimat = 0</code>,
 <code>t_intervention = 1e6</code>, so <code>virus_ni(t) == 0</code>).
-Overriding <code>eps_tecovirimat</code> and <code>t_intervention</code>
-activates the tecovirimat extension (Eq. 7) directly without changing
-models.</p>
+Overriding <code>efficacy_tecovirimat</code> and
+<code>t_intervention</code> activates the tecovirimat extension (Eq. 7)
+directly without changing models.</p>
 </div>
 <div class="section level2">
 <h2 id="population">Population<a class="anchor" aria-label="anchor" href="#population"></a>
@@ -331,7 +333,7 @@ file.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>llambda1</code> (<code>lambda1</code>)</td>
+<code>lkprod_target</code> (<code>kprod_target</code>)</td>
 <td>
 <code>fixed(log(3e4))</code> cells/mL/day</td>
 <td>Table 1 <code>lambda1 = 3 x 10^4 ml^-1 day^-1</code>
@@ -362,7 +364,7 @@ file.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>mu_imm</code> (<code>mu</code>)</td>
+<code>ratio_t50_tdelay_adapt</code> (<code>mu</code>)</td>
 <td>
 <code>fixed(1.7)</code> unitless</td>
 <td>Table 1 <code>mu = 1.7</code>; S1 Text <code>c_t</code>:
@@ -371,7 +373,7 @@ file.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lbeta</code> (<code>beta</code>)</td>
+<code>lkinfect</code> (<code>kinfect</code>)</td>
 <td>IV <code>log(5.12e-6)</code>, ID <code>log(5.75e-7)</code>, IR
 <code>log(8.82e-8)</code>
 </td>
@@ -381,7 +383,7 @@ file.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>ldelta</code> (<code>delta</code>)</td>
+<code>lkdeath_infected</code> (<code>kdeath_infected</code>)</td>
 <td>IV <code>log(0.41)</code>, ID <code>log(0.32)</code>, IR
 <code>log(0.21)</code> 1/day</td>
 <td>Table 2 rows <code>T409F</code>, <code>T464M</code>,
@@ -390,7 +392,7 @@ file.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lp</code> (<code>p</code>)</td>
+<code>lprod_virus</code> (<code>prod_virus</code>)</td>
 <td>IV <code>log(1280)</code>, ID <code>log(934)</code>, IR
 <code>log(1085)</code>
 </td>
@@ -400,7 +402,8 @@ file.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lgamma</code> (<code>gamma</code>)</td>
+<code>lslope_inhibition_ifn</code>
+(<code>slope_inhibition_ifn</code>)</td>
 <td>IV <code>log(0.96)</code>, ID <code>log(0.04)</code>, IR
 <code>log(0.04)</code>
 </td>
@@ -410,7 +413,7 @@ file.</p>
 </tr>
 <tr class="even">
 <td>
-<code>ltau</code> (<code>tau</code>)</td>
+<code>ltdelay_adapt</code> (<code>tdelay_adapt</code>)</td>
 <td>IV <code>log(10)</code>, ID <code>log(9)</code>, IR
 <code>log(7)</code> day</td>
 <td>Table 2 rows <code>T409F</code>, <code>T464M</code>,
@@ -428,7 +431,7 @@ file.</p>
 </tr>
 <tr class="even">
 <td>
-<code>eps_tecovirimat</code> (<code>epsilon</code>)</td>
+<code>efficacy_tecovirimat</code> (<code>epsilon</code>)</td>
 <td>
 <code>fixed(0)</code> (0.8 under treatment)</td>
 <td>Materials and methods Eq. 7; Figs. 6-8</td>
@@ -442,7 +445,7 @@ file.</p>
 </tr>
 <tr class="even">
 <td>
-<code>phi_trans</code> (<code>phi</code>)</td>
+<code>sf_infectiousness</code> (<code>phi</code>)</td>
 <td>
 <code>fixed(0.2)</code> unitless</td>
 <td>Results, Infectivity of each macaque, Eq. 10 (S11 Fig: 0.4, 0.6,
@@ -450,7 +453,7 @@ file.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lb3</code> (<code>B3</code>)</td>
+<code>lec50_infectiousness</code> (<code>B3</code>)</td>
 <td>
 <code>fixed(log(5e4))</code> copies/mL</td>
 <td>Results Eq. 10 and Fig. 3 caption (<code>B3 = 5 x 10^4</code>)</td>
@@ -458,7 +461,7 @@ file.</p>
 <tr class="even">
 <td>
 <code>c_t</code> (<code>c(t)</code>)</td>
-<td><code>c0 + (t &gt; tau) * c_max / (1 + exp(-(t - mu_imm * tau)))</code></td>
+<td><code>c0 + (t &gt; tau) * c_max / (1 + exp(-(t - ratio_t50_tdelay_adapt * tau)))</code></td>
 <td>Eq. 5; S1 Text <code>c_t()</code>
 </td>
 </tr>
@@ -493,7 +496,7 @@ file.</p>
 <tr class="even">
 <td>
 <code>infectious_prob</code> (<code>theta(t)</code>)</td>
-<td><code>1 - exp(-phi_trans * virus / (virus + b3))</code></td>
+<td><code>1 - exp(-sf_infectiousness * virus / (virus + b3))</code></td>
 <td>Eq. 10</td>
 </tr>
 </tbody>
@@ -508,7 +511,7 @@ standalone route models are marked in the <code>Packaged</code>
 column.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">table2</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">cohort</span>,         <span class="op">~</span><span class="va">route</span>, <span class="op">~</span><span class="va">dose_tcid50</span>, <span class="op">~</span><span class="va">macaque</span>, <span class="op">~</span><span class="va">beta</span>,    <span class="op">~</span><span class="va">delta</span>, <span class="op">~</span><span class="va">p</span>,   <span class="op">~</span><span class="va">gamma</span>, <span class="op">~</span><span class="va">tau</span>, <span class="op">~</span><span class="va">c_max</span>, <span class="op">~</span><span class="va">packaged</span>,</span>
+<span>  <span class="op">~</span><span class="va">cohort</span>,         <span class="op">~</span><span class="va">route</span>, <span class="op">~</span><span class="va">dose_tcid50</span>, <span class="op">~</span><span class="va">macaque</span>, <span class="op">~</span><span class="va">kinfect</span>,    <span class="op">~</span><span class="va">kdeath_infected</span>, <span class="op">~</span><span class="va">prod_virus</span>,   <span class="op">~</span><span class="va">slope_inhibition_ifn</span>, <span class="op">~</span><span class="va">tdelay_adapt</span>, <span class="op">~</span><span class="va">c_max</span>, <span class="op">~</span><span class="va">packaged</span>,</span>
 <span>  <span class="st">"10^6 TCID50 IV"</span>, <span class="st">"IV"</span>,   <span class="fl">1e6</span>,          <span class="st">"T409F"</span>,  <span class="fl">5.12e-6</span>,  <span class="fl">0.41</span>,   <span class="fl">1280</span>, <span class="fl">0.96</span>,   <span class="fl">10</span>,   <span class="fl">467</span>,    <span class="st">"Deng_2025_mpxv_iv_macaque_qsp"</span>,</span>
 <span>  <span class="st">"10^6 TCID50 IV"</span>, <span class="st">"IV"</span>,   <span class="fl">1e6</span>,          <span class="st">"T411F"</span>,  <span class="fl">6.14e-7</span>,  <span class="fl">0.32</span>,   <span class="fl">1076</span>, <span class="fl">0.07</span>,    <span class="fl">9</span>,   <span class="fl">466</span>,    <span class="st">""</span>,</span>
 <span>  <span class="st">"10^6 TCID50 IV"</span>, <span class="st">"IV"</span>,   <span class="fl">1e6</span>,          <span class="st">"T433F"</span>,  <span class="fl">11.01e-7</span>, <span class="fl">0.33</span>,    <span class="fl">858</span>, <span class="fl">0.08</span>,   <span class="fl">10</span>,   <span class="fl">490</span>,    <span class="st">""</span>,</span>
@@ -530,16 +533,16 @@ column.</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">table2</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>beta_fmt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2e"</span>, <span class="va">beta</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">cohort</span>, <span class="va">macaque</span>, <span class="va">beta_fmt</span>, <span class="va">delta</span>, <span class="va">p</span>, <span class="va">gamma</span>, <span class="va">tau</span>, <span class="va">c_max</span>, <span class="va">packaged</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>beta_fmt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2e"</span>, <span class="va">kinfect</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">cohort</span>, <span class="va">macaque</span>, <span class="va">beta_fmt</span>, <span class="va">kdeath_infected</span>, <span class="va">prod_virus</span>, <span class="va">slope_inhibition_ifn</span>, <span class="va">tdelay_adapt</span>, <span class="va">c_max</span>, <span class="va">packaged</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span></span>
 <span>    <span class="st">"Cohort"</span>            <span class="op">=</span> <span class="va">cohort</span>,</span>
 <span>    <span class="st">"Macaque"</span>           <span class="op">=</span> <span class="va">macaque</span>,</span>
 <span>    <span class="st">"beta (mL/copy/d)"</span>  <span class="op">=</span> <span class="va">beta_fmt</span>,</span>
-<span>    <span class="st">"delta (1/d)"</span>       <span class="op">=</span> <span class="va">delta</span>,</span>
-<span>    <span class="st">"p (copy/cell/d)"</span>   <span class="op">=</span> <span class="va">p</span>,</span>
-<span>    <span class="st">"gamma (mL/cell)"</span>   <span class="op">=</span> <span class="va">gamma</span>,</span>
-<span>    <span class="st">"tau (d)"</span>           <span class="op">=</span> <span class="va">tau</span>,</span>
+<span>    <span class="st">"delta (1/d)"</span>       <span class="op">=</span> <span class="va">kdeath_infected</span>,</span>
+<span>    <span class="st">"p (copy/cell/d)"</span>   <span class="op">=</span> <span class="va">prod_virus</span>,</span>
+<span>    <span class="st">"gamma (mL/cell)"</span>   <span class="op">=</span> <span class="va">slope_inhibition_ifn</span>,</span>
+<span>    <span class="st">"tau (d)"</span>           <span class="op">=</span> <span class="va">tdelay_adapt</span>,</span>
 <span>    <span class="st">"c* (1/d)"</span>          <span class="op">=</span> <span class="va">c_max</span>,</span>
 <span>    <span class="st">"Packaged model"</span>    <span class="op">=</span> <span class="va">packaged</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -794,7 +797,7 @@ dimensional consistency using <code>cells/mL</code> for monocyte states
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>lambda1</code></td>
+<td><code>kprod_target</code></td>
 <td><code>cells/mL/day</code></td>
 <td><code>cells/mL/day</code></td>
 <td>
@@ -860,14 +863,14 @@ dimensional consistency using <code>cells/mL</code> for monocyte states
 </td>
 </tr>
 <tr class="even">
-<td><code>t - mu_imm * tau</code></td>
+<td><code>t - ratio_t50_tdelay_adapt * tau</code></td>
 <td><code>day - unitless * day</code></td>
 <td>
 <code>day</code> (implicit <code>1/day</code> slope = 1)</td>
 <td>exponent in <code>c(t)</code> Eq. 5</td>
 </tr>
 <tr class="odd">
-<td><code>phi_trans * virus / (virus + b3)</code></td>
+<td><code>sf_infectiousness * virus / (virus + b3)</code></td>
 <td><code>(unitless) * (copies/mL) / (copies/mL)</code></td>
 <td><code>unitless</code></td>
 <td>exponent in <code>infectious_prob</code> Eq. 10</td>
@@ -878,12 +881,13 @@ dimensional consistency using <code>cells/mL</code> for monocyte states
 noted:</p>
 <ol style="list-style-type: decimal">
 <li>
-<code>beta</code> is printed as <code>ml*day^-1</code> rather than
-<code>mL/(copies*day)</code>, and <code>p</code> is printed as
-<code>day^-1</code> rather than <code>copies/(cell*day)</code>;
-<code>gamma</code> is printed without units rather than
-<code>mL/cell</code>. The numerical values are unchanged and internally
-consistent under the exact units above.</li>
+<code>kinfect</code> is printed as <code>ml*day^-1</code> rather
+than <code>mL/(copies*day)</code>, and <code>prod_virus</code> is
+printed as <code>day^-1</code> rather than
+<code>copies/(cell*day)</code>; <code>slope_inhibition_ifn</code> is
+printed without units rather than <code>mL/cell</code>. The numerical
+values are unchanged and internally consistent under the exact units
+above.</li>
 <li>In Eq. 5, <code>exp(-(t - mu * tau))</code> carries an implicit
 logistic slope of <code>1 day^-1</code> multiplying
 <code>(t - mu * tau)</code> so the exponent is dimensionless.</li>
@@ -911,20 +915,20 @@ checks.</p>
 <span></span>
 <span><span class="co"># Helper to override a subset of theta values while keeping all others intact.</span></span>
 <span><span class="va">with_params</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">ui</span>, <span class="va">overrides</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="va">ui</span><span class="op">$</span><span class="va">theta</span></span>
+<span>  <span class="va">prod_virus</span> <span class="op">&lt;-</span> <span class="va">ui</span><span class="op">$</span><span class="va">theta</span></span>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">overrides</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0L</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">overrides</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span>    <span class="va">p</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">overrides</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">overrides</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">overrides</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">prod_virus</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="va">prod_virus</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">overrides</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">overrides</span></span>
 <span>  <span class="op">}</span></span>
-<span>  <span class="va">p</span></span>
+<span>  <span class="va">prod_virus</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="co"># 1. Symbolic and numerical mass-balance / flux check at uninfected steady state:</span></span>
 <span><span class="co">#    At V = I1 = I2 = 0 and T = T0 = lambda1 / kdeath_target = 3e4 / 0.15 = 2e5:</span></span>
 <span><span class="co">#    dT/dt = lambda1 - kdeath_target * T0 = 3e4 - 0.15 * 2e5 = 0 cells/mL/day.</span></span>
-<span><span class="va">lambda1_val</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ui_iv</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"llambda1"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">lambda1_val</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ui_iv</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkprod_target"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">d_val</span>       <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ui_iv</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkdeath_target"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">T0_val</span>      <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ui_iv</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lt0"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">T0_val</span>      <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ui_iv</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"ltarget0"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">ss_flux</span>     <span class="op">&lt;-</span> <span class="va">lambda1_val</span> <span class="op">-</span> <span class="va">d_val</span> <span class="op">*</span> <span class="va">T0_val</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ss_flux</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-10</span><span class="op">)</span></span>
 <span></span>
@@ -935,7 +939,7 @@ checks.</p>
 <span><span class="va">ev_90</span> <span class="op">&lt;-</span> <span class="fu">make_ev</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">90</span>, by <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">s_ss</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="va">ui_iv</span>, <span class="va">ev_90</span>,</span>
-<span>  params <span class="op">=</span> <span class="fu">with_params</span><span class="op">(</span><span class="va">ui_iv</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lv0 <span class="op">=</span> <span class="op">-</span><span class="fl">1000</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  params <span class="op">=</span> <span class="fu">with_params</span><span class="op">(</span><span class="va">ui_iv</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lvirus0 <span class="op">=</span> <span class="op">-</span><span class="fl">1000</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">s_ss</span><span class="op">$</span><span class="va">target</span> <span class="op">-</span> <span class="va">T0_val</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span><span class="op">)</span></span>
@@ -946,12 +950,12 @@ checks.</p>
 <span><span class="co">#    analytic solution T(t) = T0 + (T(0) - T0) * exp(-d1 * t).</span></span>
 <span><span class="va">s_low</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="va">ui_iv</span>, <span class="va">ev_90</span>,</span>
-<span>  params <span class="op">=</span> <span class="fu">with_params</span><span class="op">(</span><span class="va">ui_iv</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lv0 <span class="op">=</span> <span class="op">-</span><span class="fl">1000</span>, lt0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.5</span> <span class="op">*</span> <span class="va">T0_val</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  params <span class="op">=</span> <span class="fu">with_params</span><span class="op">(</span><span class="va">ui_iv</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lvirus0 <span class="op">=</span> <span class="op">-</span><span class="fl">1000</span>, ltarget0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.5</span> <span class="op">*</span> <span class="va">T0_val</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">s_high</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="va">ui_iv</span>, <span class="va">ev_90</span>,</span>
-<span>  params <span class="op">=</span> <span class="fu">with_params</span><span class="op">(</span><span class="va">ui_iv</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lv0 <span class="op">=</span> <span class="op">-</span><span class="fl">1000</span>, lt0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2.0</span> <span class="op">*</span> <span class="va">T0_val</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  params <span class="op">=</span> <span class="fu">with_params</span><span class="op">(</span><span class="va">ui_iv</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lvirus0 <span class="op">=</span> <span class="op">-</span><span class="fl">1000</span>, ltarget0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2.0</span> <span class="op">*</span> <span class="va">T0_val</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
@@ -1001,11 +1005,11 @@ macaques inoculated at 10^5 and 10^4 TCID50 IV (replicating S3 Fig).</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">solve_macaque</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">row_df</span>, <span class="va">times</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">50</span>, by <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span>, <span class="va">extra</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">ov</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    lbeta  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">row_df</span><span class="op">$</span><span class="va">beta</span><span class="op">)</span>,</span>
-<span>    ldelta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">row_df</span><span class="op">$</span><span class="va">delta</span><span class="op">)</span>,</span>
-<span>    lp     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">row_df</span><span class="op">$</span><span class="va">p</span><span class="op">)</span>,</span>
-<span>    lgamma <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">row_df</span><span class="op">$</span><span class="va">gamma</span><span class="op">)</span>,</span>
-<span>    ltau   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">row_df</span><span class="op">$</span><span class="va">tau</span><span class="op">)</span>,</span>
+<span>    lkinfect  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">row_df</span><span class="op">$</span><span class="va">kinfect</span><span class="op">)</span>,</span>
+<span>    lkdeath_infected <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">row_df</span><span class="op">$</span><span class="va">kdeath_infected</span><span class="op">)</span>,</span>
+<span>    lprod_virus     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">row_df</span><span class="op">$</span><span class="va">prod_virus</span><span class="op">)</span>,</span>
+<span>    lslope_inhibition_ifn <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">row_df</span><span class="op">$</span><span class="va">slope_inhibition_ifn</span><span class="op">)</span>,</span>
+<span>    ltdelay_adapt   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">row_df</span><span class="op">$</span><span class="va">tdelay_adapt</span><span class="op">)</span>,</span>
 <span>    lc_max <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">row_df</span><span class="op">$</span><span class="va">c_max</span><span class="op">)</span>,</span>
 <span>    <span class="va">extra</span></span>
 <span>  <span class="op">)</span></span>
@@ -1078,8 +1082,8 @@ macaques inoculated at 10^5 and 10^4 TCID50 IV (replicating S3 Fig).</p>
 10^6 TCID50 ID group, macaque <code>T445F</code> has a ~700-fold higher
 infection rate <code>beta = 4.88e-4</code> paired with an ~8-fold lower
 production rate <code>p = 122</code> relative to <code>T444F</code> and
-<code>T464M</code>. Taking the arithmetic mean of <code>beta</code>
-(<code>1.63e-4</code>) and <code>p</code> (<code>692</code>)
+<code>T464M</code>. Taking the arithmetic mean of <code>kinfect</code>
+(<code>1.63e-4</code>) and <code>prod_virus</code> (<code>692</code>)
 independently destroys that parameter trade-off and predicts an
 unrepresentative viral peak of 6.37 log10 copies/mL (more than 1.3 log10
 above every observed ID animal) that fails to clear below 10^3 copies/mL
@@ -1265,10 +1269,10 @@ routes<a class="anchor" aria-label="anchor" href="#replicate-figure-5-impact-of-
 comparing the full model against adaptive-only (<code>gamma = 0</code>),
 innate-only (<code>c_max = 0</code>), and no-immunity
 (<code>gamma = 0</code>, <code>c_max = 0</code>) scenarios. Because
-<code>lgamma</code> and <code>lc_max</code> are log-transformed, setting
-them to <code>-Inf</code> (or equivalently <code>log(1e-30)</code>)
-zeroes <code>gamma</code> or <code>c_max</code> to machine
-precision.</p>
+<code>lslope_inhibition_ifn</code> and <code>lc_max</code> are
+log-transformed, setting them to <code>-Inf</code> (or equivalently
+<code>log(1e-30)</code>) zeroes <code>slope_inhibition_ifn</code> or
+<code>c_max</code> to machine precision.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">route_models</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="st">"IV (T409F)"</span> <span class="op">=</span> <span class="va">ui_iv</span>,</span>
@@ -1278,9 +1282,9 @@ precision.</p>
 <span></span>
 <span><span class="va">immune_scenarios</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Innate + Adaptive (full)"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>  <span class="st">"Adaptive only (gamma = 0)"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lgamma <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-30</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="st">"Adaptive only (gamma = 0)"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lslope_inhibition_ifn <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-30</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="st">"Innate only (c* = 0)"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lc_max <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-30</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  <span class="st">"No immunity (gamma = 0, c* = 0)"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lgamma <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-30</span><span class="op">)</span>, lc_max <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-30</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="st">"No immunity (gamma = 0, c* = 0)"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lslope_inhibition_ifn <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-30</span><span class="op">)</span>, lc_max <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-30</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim_fig5</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">route_models</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">rnm</span><span class="op">)</span> <span class="op">{</span></span>
@@ -1351,16 +1355,16 @@ precision.</p>
 <h2 id="replicate-figure-6-early-tecovirimat-treatment-across-routes">Replicate Figure 6: Early tecovirimat treatment across routes<a class="anchor" aria-label="anchor" href="#replicate-figure-6-early-tecovirimat-treatment-across-routes"></a>
 </h2>
 <p>We activate the tecovirimat antiviral extension (Eq. 7) by setting
-<code>eps_tecovirimat = 0.8</code> starting at
+<code>efficacy_tecovirimat = 0.8</code> starting at
 <code>t_intervention = 3, 7, or 11</code> days post-infection, comparing
-against the untreated trajectory (<code>eps_tecovirimat = 0</code>) for
-all three packaged route models.</p>
+against the untreated trajectory (<code>efficacy_tecovirimat = 0</code>)
+for all three packaged route models.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">treat_arms</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  <span class="st">"Non-treatment"</span>      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>eps_tecovirimat <span class="op">=</span> <span class="fl">0</span>,   t_intervention <span class="op">=</span> <span class="fl">1e6</span><span class="op">)</span>,</span>
-<span>  <span class="st">"Treatment at day 3"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>eps_tecovirimat <span class="op">=</span> <span class="fl">0.8</span>, t_intervention <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>,</span>
-<span>  <span class="st">"Treatment at day 7"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>eps_tecovirimat <span class="op">=</span> <span class="fl">0.8</span>, t_intervention <span class="op">=</span> <span class="fl">7</span><span class="op">)</span>,</span>
-<span>  <span class="st">"Treatment at day 11"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>eps_tecovirimat <span class="op">=</span> <span class="fl">0.8</span>, t_intervention <span class="op">=</span> <span class="fl">11</span><span class="op">)</span></span>
+<span>  <span class="st">"Non-treatment"</span>      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>efficacy_tecovirimat <span class="op">=</span> <span class="fl">0</span>,   t_intervention <span class="op">=</span> <span class="fl">1e6</span><span class="op">)</span>,</span>
+<span>  <span class="st">"Treatment at day 3"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>efficacy_tecovirimat <span class="op">=</span> <span class="fl">0.8</span>, t_intervention <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>,</span>
+<span>  <span class="st">"Treatment at day 7"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>efficacy_tecovirimat <span class="op">=</span> <span class="fl">0.8</span>, t_intervention <span class="op">=</span> <span class="fl">7</span><span class="op">)</span>,</span>
+<span>  <span class="st">"Treatment at day 11"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>efficacy_tecovirimat <span class="op">=</span> <span class="fl">0.8</span>, t_intervention <span class="op">=</span> <span class="fl">11</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim_fig6</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">route_models</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">rnm</span><span class="op">)</span> <span class="op">{</span></span>
@@ -1549,7 +1553,7 @@ compromised immunity<a class="anchor" aria-label="anchor" href="#replicate-figur
 <p>Figures 7 and 8 of Deng et al. (2025) examine how peak
 <code>log10</code> viral load varies with tecovirimat initiation time
 <code>t1</code> (<code>t_intervention</code>), adaptive immune
-activation time <code>tau</code>, and adaptive immune strength
+activation time <code>tdelay_adapt</code>, and adaptive immune strength
 <code>c*</code> (normal vs 90% compromised, i.e.,
 <code>0.1 * c*</code>). Below we reproduce the key slices comparing
 normal and compromised immunity across all three infection routes.</p>
@@ -1563,7 +1567,7 @@ normal and compromised immunity across all three infection routes.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Normal immunity (100% c*)"</span>, <span class="st">"Compromised immunity (10% c*)"</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">imm_lab</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">c_use</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/startsWith.html" class="external-link">startsWith</a></span><span class="op">(</span><span class="va">imm_lab</span>, <span class="st">"Normal"</span><span class="op">)</span><span class="op">)</span> <span class="va">c_norm</span> <span class="kw">else</span> <span class="fl">0.1</span> <span class="op">*</span> <span class="va">c_norm</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">t1_grid</span>, <span class="kw">function</span><span class="op">(</span><span class="va">t1_val</span><span class="op">)</span> <span class="op">{</span></span>
-<span>      <span class="va">pars</span> <span class="op">&lt;-</span> <span class="fu">with_params</span><span class="op">(</span><span class="va">ui</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>eps_tecovirimat <span class="op">=</span> <span class="fl">0.8</span>, t_intervention <span class="op">=</span> <span class="va">t1_val</span>, lc_max <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">c_use</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>      <span class="va">pars</span> <span class="op">&lt;-</span> <span class="fu">with_params</span><span class="op">(</span><span class="va">ui</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>efficacy_tecovirimat <span class="op">=</span> <span class="fl">0.8</span>, t_intervention <span class="op">=</span> <span class="va">t1_val</span>, lc_max <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">c_use</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span>      <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">ui</span>, <span class="va">ev_35</span>, params <span class="op">=</span> <span class="va">pars</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>        <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span>      <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
@@ -1620,39 +1624,39 @@ representative 10^6 TCID50 animals for all main-text mechanistic and
 antiviral simulations (Figures 5-8). Packaging those three
 representative parameter sets avoids the nonlinear arithmetic-mean
 distortion in the ID cohort (where <code>T445F</code> pulls the
-arithmetic mean of <code>beta</code> up by two orders of magnitude
-without compensating <code>p</code>). All 18 individual macaque
+arithmetic mean of <code>kinfect</code> up by two orders of magnitude
+without compensating <code>prod_virus</code>). All 18 individual macaque
 parameter sets from Table 2 are tabulated and simulated in this
 article.</li>
 <li>
 <strong>Unified Eq. 6 and Eq. 7 encoding.</strong> Each model file
 carries the fifth state <code>virus_ni</code> and the Heaviside-gated
-tecovirimat parameters <code>eps_tecovirimat</code> (default
+tecovirimat parameters <code>efficacy_tecovirimat</code> (default
 <code>fixed(0)</code>) and <code>t_intervention</code> (default
 <code>fixed(1e6)</code>). Under the defaults,
 <code>virus_ni(t) = 0</code> identically and the first four states
 reproduce the untreated full model (Eq. 6); setting
-<code>eps_tecovirimat = 0.8</code> and
+<code>efficacy_tecovirimat = 0.8</code> and
 <code>t_intervention = 3, 7, 11</code> reproduces the antiviral
 extension (Eq. 7) directly.</li>
 <li>
 <strong>Constant tecovirimat efficacy.</strong> Following Deng et
 al. (2025), tecovirimat is represented as a constant fractional
-inhibition <code>eps_tecovirimat</code> without a PK compartment, and
-adaptive immunity <code>c(t)</code> is held unaffected by
+inhibition <code>efficacy_tecovirimat</code> without a PK compartment,
+and adaptive immunity <code>c(t)</code> is held unaffected by
 treatment-induced viral suppression.</li>
 <li>
 <strong>Printed unit and table typographical notes.</strong> Tables
-1 and 2 of Deng 2025 print <code>ml*day^-1</code> for <code>beta</code>,
-<code>day^-1</code> for <code>p</code>, and omit units for
-<code>gamma</code>; the model labels and dimensional analysis above give
-the dimensionally exact units (<code>mL/copies/day</code>,
-<code>copies/cell/day</code>, <code>mL/cell</code>) while retaining the
-printed numerical values identically. In Table 2 row <code>T433F</code>,
-the 95% CI for <code>beta</code> is printed as
-<code>[3.85-1.96] x 10^-7</code> (an apparent decimal-place typo for
-<code>19.6</code>); only the point estimate <code>11.01e-7</code> is
-used in simulation.</li>
+1 and 2 of Deng 2025 print <code>ml*day^-1</code> for
+<code>kinfect</code>, <code>day^-1</code> for <code>prod_virus</code>,
+and omit units for <code>slope_inhibition_ifn</code>; the model labels
+and dimensional analysis above give the dimensionally exact units
+(<code>mL/copies/day</code>, <code>copies/cell/day</code>,
+<code>mL/cell</code>) while retaining the printed numerical values
+identically. In Table 2 row <code>T433F</code>, the 95% CI for
+<code>kinfect</code> is printed as <code>[3.85-1.96] x 10^-7</code> (an
+apparent decimal-place typo for <code>19.6</code>); only the point
+estimate <code>11.01e-7</code> is used in simulation.</li>
 <li>
 <strong>S1 Text MATLAB code note.</strong> The example MultiStart
 <code>fmincon</code> script in S1 Text uses <code>t &lt; tau_1</code>
@@ -1667,11 +1671,11 @@ here.</li>
 <strong>Presymptomatic infectiousness (PPI) rounding.</strong>
 Figure 4 of Deng 2025 prints PPI values of 43% (<code>T409F</code>), 48%
 (<code>T464M</code>), and 60% (<code>T465M</code>); using Table 2’s
-integer-rounded <code>tau</code> values (10, 9, and 7 days) gives 41.1%,
-37.4%, and 34.5% (whereas peak viral loads and peak
+integer-rounded <code>tdelay_adapt</code> values (10, 9, and 7 days)
+gives 41.1%, 37.4%, and 34.5% (whereas peak viral loads and peak
 <code>theta(t)</code> in Figures 5 and 6 match the Table 2 rounded
 values exactly). This reflects posterior sample averaging or unrounded
-<code>tau</code> in Figure 4.</li>
+<code>tdelay_adapt</code> in Figure 4.</li>
 <li>
 <strong>Deterministic model (no IIV or residual error).</strong>
 Consistent with the per-animal ODE formulation in Deng 2025, no

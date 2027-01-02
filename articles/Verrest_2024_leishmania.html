@@ -312,7 +312,7 @@ times kGR”</td>
 </tr>
 <tr class="even">
 <td>
-<code>lt50</code> (IT50)</td>
+<code>lt50_immune</code> (IT50)</td>
 <td>33.7 days = 808.8 h</td>
 <td>Table 2, row <code>IT 50 (days)</code> (RSE 0.1%); converted to the
 model’s hour timescale</td>
@@ -360,7 +360,7 @@ hours for liposomal amphotericin B [32]” (Bekersky 2002)</td>
 52%)</td>
 </tr>
 <tr class="even">
-<td><code>etalt50</code></td>
+<td><code>etalt50_immune</code></td>
 <td>230 CV%</td>
 <td>Table 2, BSV column for <code>IT 50</code> (RSE 12%, shrinkage
 40%)</td>
@@ -448,7 +448,7 @@ paper without any simulation of a drug regimen.</p>
 <span><span class="va">imax_over_kgr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">pars</span><span class="op">[[</span><span class="st">"limax"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">pars</span><span class="op">[[</span><span class="st">"lkgrow"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 3. IT50 on the paper's day scale (Table 2 reports 33.7 days).</span></span>
-<span><span class="va">it50_days</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">pars</span><span class="op">[[</span><span class="st">"lt50"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fl">24</span></span>
+<span><span class="va">it50_days</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">pars</span><span class="op">[[</span><span class="st">"lt50_immune"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fl">24</span></span>
 <span></span>
 <span><span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  Check <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Parasite doubling time (days)"</span>,</span>
@@ -816,7 +816,7 @@ days with IT50 set to 1000 h, 5000 h, and 100,000 h.</p>
 <span></span>
 <span><span class="va">sim_5b</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">5000</span>, <span class="fl">100000</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">it50</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">out</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
-<span>    <span class="va">mod_typ</span>, <span class="va">ev_5b</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lt50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">it50</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    <span class="va">mod_typ</span>, <span class="va">ev_5b</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lt50_immune <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">it50</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    omega <span class="op">=</span> <span class="cn">NA</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span>, covsInterpolation <span class="op">=</span> <span class="st">"linear"</span></span>
 <span>  <span class="op">)</span></span>
 <span>  <span class="va">out</span><span class="op">$</span><span class="va">it50_h</span> <span class="op">&lt;-</span> <span class="va">it50</span></span>
@@ -849,7 +849,7 @@ immune response” (Discussion).</p>
 </h2>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># kimm must equal Imax / 2 exactly at Time = IT50.</span></span>
-<span><span class="va">it50_h</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">pars</span><span class="op">[[</span><span class="st">"lt50"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">it50_h</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">pars</span><span class="op">[[</span><span class="st">"lt50_immune"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">imax</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">pars</span><span class="op">[[</span><span class="st">"limax"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">gamma</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">pars</span><span class="op">[[</span><span class="st">"lhill"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">kimm_at_it50</span> <span class="op">&lt;-</span> <span class="va">imax</span> <span class="op">*</span> <span class="va">it50_h</span><span class="op">^</span><span class="va">gamma</span> <span class="op">/</span> <span class="op">(</span><span class="va">it50_h</span><span class="op">^</span><span class="va">gamma</span> <span class="op">+</span> <span class="va">it50_h</span><span class="op">^</span><span class="va">gamma</span><span class="op">)</span></span>
@@ -1018,7 +1018,7 @@ PKNCA, using the parasite load in place of a drug concentration.</p>
 <tr class="odd">
 <td align="left">AmB+MF10D</td>
 <td align="right">5506</td>
-<td align="right">6309</td>
+<td align="right">6308</td>
 <td align="right">6654</td>
 </tr>
 <tr class="even">
@@ -1127,7 +1127,7 @@ PKNCA, using the parasite load in place of a drug concentration.</p>
 <td align="left">MFC28D</td>
 <td align="left">56900</td>
 <td align="left">52200</td>
-<td align="left">-8.2%</td>
+<td align="left">-8.3%</td>
 </tr>
 </tbody>
 </table>

@@ -344,7 +344,7 @@ positive value; see Errata)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>gamma</code> = 1.79</td>
+<code>pow_radiation</code> = 1.79</td>
 <td>radiation sensitivity exponent</td>
 <td>Table II row 6</td>
 </tr>
@@ -390,17 +390,17 @@ positive value; see Errata)</td>
 (<code>depot_kpd</code>) carries a numerical amount whose units the
 paper labels “KPD”; Table II reports <code>k_PD,kill</code> in
 <code>d^-1 * KPD^-1</code> where the KPD unit is effectively the
-radiation-dose magnitude raised to power <code>gamma</code>.</p>
+radiation-dose magnitude raised to power <code>pow_radiation</code>.</p>
 <p>Empirically the dose magnitude that reproduces the paper’s Fig. 2 /
 Fig. 3 placebo ANC profile (deep nadir near day 14-15, ~3 logs below
 baseline) is <strong>750 cGy</strong> (entered as
 <code>amt = 750</code>), not the equivalent 7.5 Gy entered as
 <code>amt = 7.5</code>. This is consistent with the paper’s “750 cGy”
 notation for the delivered dose and with the magnitude of the published
-<code>k_PD,kill</code> and <code>gamma</code> estimates. The simulations
-below use <code>amt = 750</code> for the lethal-dose scenario. This
-dose-unit choice is documented as Assumption 1 in the “Assumptions and
-deviations” section.</p>
+<code>k_PD,kill</code> and <code>pow_radiation</code> estimates. The
+simulations below use <code>amt = 750</code> for the lethal-dose
+scenario. This dose-unit choice is documented as Assumption 1 in the
+“Assumptions and deviations” section.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Harrold_2020_radiation_neutropenia"</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -776,12 +776,12 @@ the resulting hazard’s day-unit scale is absorbed into the published
 <li><p><strong>Dose-magnitude convention.</strong> The paper’s Methods
 (p. 3) state that the total radiation dose of 7.5 Gy was administered to
 the RAD compartment, but the published <code>k_PD,kill</code> = 2.14
-d^-1 KPD^-1 and <code>gamma</code> = 1.79 only reproduce the deep ANC
-nadir shown in Fig. 2 / Fig. 3 (placebo cohorts bottoming near 10^-3 x
-10^9 cells/L by day 12-15) if the K-PD compartment receives a 750-unit
-bolus (i.e., the numerical magnitude in cGy), not a 7.5-unit bolus (Gy).
-The K-PD “KPD” unit reported in Table II therefore corresponds
-numerically to <code>cGy^gamma</code>. This file’s
+d^-1 KPD^-1 and <code>pow_radiation</code> = 1.79 only reproduce the
+deep ANC nadir shown in Fig. 2 / Fig. 3 (placebo cohorts bottoming near
+10^-3 x 10^9 cells/L by day 12-15) if the K-PD compartment receives a
+750-unit bolus (i.e., the numerical magnitude in cGy), not a 7.5-unit
+bolus (Gy). The K-PD “KPD” unit reported in Table II therefore
+corresponds numerically to <code>cGy^gamma</code>. This file’s
 <code>units$dosing</code> entry documents the convention, and all
 simulations above use <code>amt = 750</code>. A future ratification of
 the NONMEM control stream would close this reproducibility gap.</p></li>

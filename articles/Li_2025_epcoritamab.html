@@ -339,7 +339,7 @@ below collects them in one place.</p>
 <td>Supplementary Fig. S1 (A1, A2, A3)</td>
 </tr>
 <tr class="odd">
-<td>QSS free concentration <code>cfree</code>
+<td>QSS free concentration <code>Cc_unbound</code>
 </td>
 <td>n/a</td>
 <td>Supplementary Fig. S1 (equation for C)</td>
@@ -353,7 +353,7 @@ below collects them in one place.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>target_saturation</code>, <code>cltot</code>
+<code>target_saturation</code>, <code>cl_total</code>
 </td>
 <td>n/a</td>
 <td>Figure 3 caption</td>
@@ -463,9 +463,9 @@ median 70 kg, range 39-144; age median 67 years, range 20-89).</p>
 <span><span class="co"># CLtot/F for the 0.16/0.8/48 mg regimen.</span></span>
 <span><span class="va">fig3a</span> <span class="op">&lt;-</span> <span class="va">sim_main</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&lt;=</span> <span class="fl">448</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, Cc <span class="op">=</span> <span class="va">cfree</span>, <span class="va">target_saturation</span>, <span class="va">cltot</span>, <span class="va">cl</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, Cc <span class="op">=</span> <span class="va">Cc_unbound</span>, <span class="va">target_saturation</span>, <span class="va">cl_total</span>, <span class="va">cl</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>target_saturation <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">target_saturation</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="va">target_saturation</span>, <span class="va">cltot</span>, <span class="va">cl</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"quantity"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="va">target_saturation</span>, <span class="va">cl_total</span>, <span class="va">cl</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"quantity"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">time</span>, <span class="va">quantity</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">summarise</span><span class="op">(</span></span>
 <span>    Q05 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">value</span>, <span class="fl">0.05</span><span class="op">)</span>,</span>
@@ -486,10 +486,10 @@ median 70 kg, range 39-144; age median 67 years, range 20-89).</p>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
-<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">fig3a</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">quantity</span> <span class="op">!=</span> <span class="st">"cltot"</span><span class="op">)</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">week</span>, <span class="va">Q50</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">fig3a</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">quantity</span> <span class="op">!=</span> <span class="st">"cl_total"</span><span class="op">)</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">week</span>, <span class="va">Q50</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">Q05</span>, ymax <span class="op">=</span> <span class="va">Q95</span><span class="op">)</span>, fill <span class="op">=</span> <span class="st">"steelblue"</span>, alpha <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_line</span><span class="op">(</span>data <span class="op">=</span> <span class="va">fig3a</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">quantity</span> <span class="op">==</span> <span class="st">"cltot"</span><span class="op">)</span>, colour <span class="op">=</span> <span class="st">"darkorange"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_line</span><span class="op">(</span>data <span class="op">=</span> <span class="va">fig3a</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">quantity</span> <span class="op">==</span> <span class="st">"cl_total"</span><span class="op">)</span>, colour <span class="op">=</span> <span class="st">"darkorange"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span><span class="va">panel</span>, ncol <span class="op">=</span> <span class="fl">1</span>, scales <span class="op">=</span> <span class="st">"free_y"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Time (weeks)"</span>, y <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>       title <span class="op">=</span> <span class="st">"Figure 3a: 0.16/0.8/48 mg regimen"</span>,</span>
@@ -503,7 +503,7 @@ total clearance approaches the linear clearance, as the paper describes.
 The geometric-mean total clearance at the end of cycle 3 (day 84) is
 compared with the published 0.53 L/day (CV 40%):</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">cltot_d84</span> <span class="op">&lt;-</span> <span class="va">sim_main</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="fl">84</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">pull</span><span class="op">(</span><span class="va">cltot</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">cltot_d84</span> <span class="op">&lt;-</span> <span class="va">sim_main</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="fl">84</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">pull</span><span class="op">(</span><span class="va">cl_total</span><span class="op">)</span></span>
 <span><span class="va">cltot_gm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">cltot_d84</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">cltot_gm</span></span>
 <span><span class="co">#&gt; [1] 0.547288</span></span>
@@ -524,8 +524,8 @@ full doses, and about 20% by the start of cycle 2.</p>
 <span>  <span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&lt;</span> <span class="fl">84</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">mutate</span><span class="op">(</span></span>
-<span>      rate_ns <span class="op">=</span> <span class="va">cl</span> <span class="op">*</span> <span class="va">cfree</span>,</span>
-<span>      rate_tm <span class="op">=</span> <span class="op">(</span><span class="va">cltot</span> <span class="op">-</span> <span class="va">cl</span><span class="op">)</span> <span class="op">*</span> <span class="va">cfree</span>,</span>
+<span>      rate_ns <span class="op">=</span> <span class="va">cl</span> <span class="op">*</span> <span class="va">Cc_unbound</span>,</span>
+<span>      rate_tm <span class="op">=</span> <span class="op">(</span><span class="va">cl_total</span> <span class="op">-</span> <span class="va">cl</span><span class="op">)</span> <span class="op">*</span> <span class="va">Cc_unbound</span>,</span>
 <span>      interval_start <span class="op">=</span> <span class="va">approved_times</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/findInterval.html" class="external-link">findInterval</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">approved_times</span><span class="op">)</span><span class="op">]</span></span>
 <span>    <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">group_by</span><span class="op">(</span><span class="va">id</span>, <span class="va">interval_start</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -742,7 +742,7 @@ below uses 100 patients per regimen.</p>
 <p><img src="Li_2025_epcoritamab_files/figure-html/figure-3b-1.png" class="r-plt" alt="" width="672"></p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
-<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">fig3b</span>, <span class="fu">aes</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">full_dose</span><span class="op">)</span>, <span class="va">cltot</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">fig3b</span>, <span class="fu">aes</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">full_dose</span><span class="op">)</span>, <span class="va">cl_total</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_boxplot</span><span class="op">(</span>outlier.size <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span><span class="va">day</span>, ncol <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_y_log10</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>

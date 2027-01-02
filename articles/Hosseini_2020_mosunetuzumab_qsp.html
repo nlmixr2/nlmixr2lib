@@ -332,9 +332,9 @@ R483-R501, rule 4</td>
 </tr>
 <tr class="even">
 <td>
-<code>vm_t</code>, <code>f_tact</code>, <code>km_bt_act</code>,
-<code>n_drug_act_t</code>, <code>s_bt_act</code>,
-<code>k_drug_act_t</code>
+<code>emax_tcell_activation</code>, <code>f_tact</code>,
+<code>km_bt_act</code>, <code>n_drug_act_t</code>,
+<code>s_bt_act</code>, <code>k_drug_act_t</code>
 </td>
 <td>0.9, 0.25, 0.716, 0.8, 1.4, 130.083</td>
 <td>same</td>
@@ -343,7 +343,7 @@ R483-R501, rule 4</td>
 </tr>
 <tr class="odd">
 <td>
-<code>vm_b</code>, <code>km_tb_kill</code>,
+<code>emax_bcell_killing</code>, <code>km_tb_kill</code>,
 <code>f_km_tb_kill</code>, <code>n_kill</code>,
 <code>k_drug_b</code>
 </td>
@@ -416,8 +416,9 @@ Table S2)</td>
 </tr>
 <tr class="even">
 <td>
-<code>f_drug</code>, <code>f_a0</code>, <code>f_aicd</code>,
-<code>f_ta0_deact</code>, <code>f_ta0_apop</code>,
+<code>f_drug</code>,
+<code>ratio_margination_sensitivity_activated_resting</code>,
+<code>f_aicd</code>, <code>f_ta0_deact</code>, <code>f_ta0_apop</code>,
 <code>f_inj</code>
 </td>
 <td>6.3839, 0.002, 1.497, 0.001, 2.019, 1</td>
@@ -428,7 +429,7 @@ Table S2)</td>
 <tr class="odd">
 <td>
 <code>tr_pb_ref</code>, <code>b_pb_ref</code>,
-<code>v_pb</code>
+<code>v_peripheral_blood</code>
 </td>
 <td>2e6, 1e6, 380</td>
 <td>5e5, 5e5, 5000</td>
@@ -524,7 +525,7 @@ Table S2)</td>
 (<code>rest_t_*</code>, <code>act_t_*</code>, <code>postact_t_*</code>,
 <code>b_*</code>) are total cell counts (<code>cell</code>). Trafficking
 terms multiply
-<code>k_exit [1/day] * v_pb [mL] * (count / vol [cell/mL]) = cell/day</code>.</li>
+<code>k_exit [1/day] * v_peripheral_blood [mL] * (count / vol [cell/mL]) = cell/day</code>.</li>
 <li>
 <strong>Cytokine (IL-6):</strong> <code>il6_*</code> states are
 concentrations (<code>pg/mL</code>) and

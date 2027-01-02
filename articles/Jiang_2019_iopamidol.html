@@ -925,7 +925,7 @@ piecewise-linear input, the delay is applied by interpolation, and
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">mvr_cmp</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">mvr_ev</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">max_abs_diff</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">mvr_cmp</span><span class="op">$</span><span class="va">Cc</span> <span class="op">-</span> <span class="va">mvr_cmp</span><span class="op">$</span><span class="va">ref</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">max_abs_diff</span></span>
-<span><span class="co">#&gt; [1] 2.187635e-05</span></span>
+<span><span class="co">#&gt; [1] 2.187262e-05</span></span>
 <span><span class="co"># Both sides use the same parameters and inputs, so the difference is numerical</span></span>
 <span><span class="co"># only: the reference's trapezoid and grid interpolation at 0.005 s against the</span></span>
 <span><span class="co"># ODE solver. The kidney signal peaks near 100-200 HU.</span></span>

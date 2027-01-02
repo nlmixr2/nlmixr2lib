@@ -176,7 +176,7 @@
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode</a></span><span class="op">(</span><span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Williams_2026_cabozantinib"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etalka, etald1, etalogitffo</span></span>
+<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etalka, etald1, etalogitf_first_order</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span></code></pre></div>
 <ul>
 <li>Citation: Williams JH, Li H, Othman AA. Population Pharmacokinetics
@@ -269,7 +269,8 @@ compartments.</p>
 <span><span class="co">#&gt;     tlag &lt;- exp(ltlag)</span></span>
 <span><span class="co">#&gt;     tlag2 &lt;- exp(ltlag2)</span></span>
 <span><span class="co">#&gt;     d2 &lt;- exp(ld2)</span></span>
-<span><span class="co">#&gt;     ffo &lt;- expit(logitffo + etalogitffo * DIS_HEALTHY, 0, 1)</span></span>
+<span><span class="co">#&gt;     f_first_order &lt;- expit(logitf_first_order + etalogitf_first_order * </span></span>
+<span><span class="co">#&gt;         DIS_HEALTHY, 0, 1)</span></span>
 <span><span class="co">#&gt;     kel &lt;- cl/vc</span></span>
 <span><span class="co">#&gt;     k12 &lt;- q/vc</span></span>
 <span><span class="co">#&gt;     k21 &lt;- q/vp</span></span>
@@ -277,10 +278,10 @@ compartments.</p>
 <span><span class="co">#&gt;     d/dt(central) &lt;- ka * depot - kel * central - k12 * central + </span></span>
 <span><span class="co">#&gt;         k21 * peripheral1</span></span>
 <span><span class="co">#&gt;     d/dt(peripheral1) &lt;- k12 * central - k21 * peripheral1</span></span>
-<span><span class="co">#&gt;     f(depot) &lt;- ffo</span></span>
+<span><span class="co">#&gt;     f(depot) &lt;- f_first_order</span></span>
 <span><span class="co">#&gt;     alag(depot) &lt;- tlag</span></span>
 <span><span class="co">#&gt;     dur(depot) &lt;- d1</span></span>
-<span><span class="co">#&gt;     f(central) &lt;- 1 - ffo</span></span>
+<span><span class="co">#&gt;     f(central) &lt;- 1 - f_first_order</span></span>
 <span><span class="co">#&gt;     alag(central) &lt;- tlag2</span></span>
 <span><span class="co">#&gt;     dur(central) &lt;- d2</span></span>
 <span><span class="co">#&gt;     Cc &lt;- central/vc * 1000</span></span>
@@ -368,7 +369,7 @@ the Supplementary Material.</p>
 </td>
 </tr>
 <tr class="even">
-<td><code>logitffo</code></td>
+<td><code>logitf_first_order</code></td>
 <td>logit(F1 = 0.708) (fixed)</td>
 <td>Table 2; CS
 <code>LGF = LOG(THETA(10)/(1-THETA(10)))+ETA(6)*HV</code>,
@@ -413,7 +414,7 @@ on both V2 and V3</td>
 </td>
 </tr>
 <tr class="odd">
-<td><code>etalogitffo</code></td>
+<td><code>etalogitf_first_order</code></td>
 <td>0.424, logit scale (healthy volunteers only)</td>
 <td>Table 2 omega2 F1; CS <code>ETA(6)*HV</code>
 </td>
@@ -491,9 +492,9 @@ Supplementary Figure S2).</p>
 <span><span class="va">sd_typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">ui</span><span class="op">)</span>, <span class="va">sd_ev</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span>,</span>
 <span>                          keep <span class="op">=</span> <span class="st">"dose"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etalka, etald1, etalogitffo</span></span>
+<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etalka, etald1, etalogitf_first_order</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka', 'etald1', 'etalogitffo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka', 'etald1', 'etalogitf_first_order'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">sd_typ</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc</span>, colour <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">dose</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -606,9 +607,9 @@ Supplementary Table S4) reproduces them.</p>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">label</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>Cmin <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span>, Cmax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span>, Cavg <span class="op">=</span> <span class="fu">trap</span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc</span><span class="op">)</span> <span class="op">/</span> <span class="fl">24</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etalka, etald1, etalogitffo</span></span>
+<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etalka, etald1, etalogitf_first_order</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka', 'etald1', 'etalogitffo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka', 'etald1', 'etalogitf_first_order'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">ref</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">f4</span>, <span class="va">label</span> <span class="op">==</span> <span class="st">"Reference"</span><span class="op">)</span></span>
 <span><span class="va">f4_ratio</span> <span class="op">&lt;-</span> <span class="va">f4</span> <span class="op">|&gt;</span></span>

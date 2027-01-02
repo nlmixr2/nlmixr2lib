@@ -240,7 +240,7 @@ The table below collects them in one place. All values come from Wicha
 <tbody>
 <tr class="odd">
 <td>CFU0</td>
-<td><code>cfu0</code></td>
+<td><code>log10_cfu0</code></td>
 <td align="right">6.06</td>
 <td>log10 CFU/mL</td>
 <td>Table 1</td>
@@ -254,14 +254,14 @@ The table below collects them in one place. All values come from Wicha
 </tr>
 <tr class="odd">
 <td>klag</td>
-<td><code>lklag</code></td>
+<td><code>lkgrow_lag</code></td>
 <td align="right">0.88</td>
 <td>1/h</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
 <td>krep</td>
-<td><code>lkrep</code></td>
+<td><code>lk_gro_repl</code></td>
 <td align="right">1.56</td>
 <td>1/h</td>
 <td>Table 1</td>
@@ -741,8 +741,8 @@ bath-medium artefacts not present in plasma.</li>
 <strong>External-validation scenarios not packaged.</strong> The
 cross-strain (MV13391, MV13488) and cross-combination (penicillin +
 erythromycin, ampicillin + chloramphenicol) evaluations described in the
-paper require re-estimating <code>cfu0</code>,
-<code>log10_cfumax</code>, and <code>krep</code> from the external
+paper require re-estimating <code>log10_cfu0</code>,
+<code>log10_cfumax</code>, and <code>k_gro_repl</code> from the external
 time-kill control curves and setting <code>EC50</code> of the external
 drugs to their respective MICs (page 3). These are extension use-cases
 of the same model and are not pre-packaged as separate

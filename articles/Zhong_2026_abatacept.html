@@ -478,8 +478,8 @@ released with the paper.</p>
 <span>  CRCL            <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n_ra</span>, mean <span class="op">=</span> <span class="fl">90</span>, sd <span class="op">=</span> <span class="fl">28</span><span class="op">)</span>, <span class="fl">37</span><span class="op">)</span>, <span class="fl">250</span><span class="op">)</span>,</span>
 <span>  SEXF            <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n_ra</span>, <span class="fl">1</span>, <span class="fl">0.71</span><span class="op">)</span>,       <span class="co"># RA cohorts ~70-77 % female</span></span>
 <span>  DIS_PJIA        <span class="op">=</span> <span class="fl">0L</span>,</span>
-<span>  HSCT_URD_7OF8   <span class="op">=</span> <span class="fl">0L</span>,</span>
-<span>  HSCT_URD_8OF8   <span class="op">=</span> <span class="fl">0L</span>,</span>
+<span>  HCT_URD_7OF8   <span class="op">=</span> <span class="fl">0L</span>,</span>
+<span>  HCT_URD_8OF8   <span class="op">=</span> <span class="fl">0L</span>,</span>
 <span>  cohort          <span class="op">=</span> <span class="st">"RA"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -493,8 +493,8 @@ released with the paper.</p>
 <span>  CRCL            <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n_pjia</span>, mean <span class="op">=</span> <span class="fl">160</span>, sd <span class="op">=</span> <span class="fl">50</span><span class="op">)</span>, <span class="fl">65</span><span class="op">)</span>, <span class="fl">580</span><span class="op">)</span>,</span>
 <span>  SEXF            <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n_pjia</span>, <span class="fl">1</span>, <span class="fl">0.74</span><span class="op">)</span>,     <span class="co"># pJIA cohorts skew female</span></span>
 <span>  DIS_PJIA        <span class="op">=</span> <span class="fl">1L</span>,</span>
-<span>  HSCT_URD_7OF8   <span class="op">=</span> <span class="fl">0L</span>,</span>
-<span>  HSCT_URD_8OF8   <span class="op">=</span> <span class="fl">0L</span>,</span>
+<span>  HCT_URD_7OF8   <span class="op">=</span> <span class="fl">0L</span>,</span>
+<span>  HCT_URD_8OF8   <span class="op">=</span> <span class="fl">0L</span>,</span>
 <span>  cohort          <span class="op">=</span> <span class="st">"pJIA"</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
@@ -516,8 +516,8 @@ released with the paper.</p>
 <span>  CRCL            <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n_hm8</span>, mean <span class="op">=</span> <span class="fl">125</span>, sd <span class="op">=</span> <span class="fl">49</span><span class="op">)</span>, <span class="fl">51</span><span class="op">)</span>, <span class="fl">315</span><span class="op">)</span>,</span>
 <span>  SEXF            <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n_hm8</span>, <span class="fl">1</span>, <span class="fl">0.42</span><span class="op">)</span>,</span>
 <span>  DIS_PJIA        <span class="op">=</span> <span class="fl">0L</span>,</span>
-<span>  HSCT_URD_7OF8   <span class="op">=</span> <span class="fl">0L</span>,</span>
-<span>  HSCT_URD_8OF8   <span class="op">=</span> <span class="fl">1L</span>,</span>
+<span>  HCT_URD_7OF8   <span class="op">=</span> <span class="fl">0L</span>,</span>
+<span>  HCT_URD_8OF8   <span class="op">=</span> <span class="fl">1L</span>,</span>
 <span>  cohort          <span class="op">=</span> <span class="st">"HM_8of8"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -531,8 +531,8 @@ released with the paper.</p>
 <span>  CRCL            <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n_hm7</span>, mean <span class="op">=</span> <span class="fl">125</span>, sd <span class="op">=</span> <span class="fl">49</span><span class="op">)</span>, <span class="fl">51</span><span class="op">)</span>, <span class="fl">315</span><span class="op">)</span>,</span>
 <span>  SEXF            <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n_hm7</span>, <span class="fl">1</span>, <span class="fl">0.42</span><span class="op">)</span>,</span>
 <span>  DIS_PJIA        <span class="op">=</span> <span class="fl">0L</span>,</span>
-<span>  HSCT_URD_7OF8   <span class="op">=</span> <span class="fl">1L</span>,</span>
-<span>  HSCT_URD_8OF8   <span class="op">=</span> <span class="fl">0L</span>,</span>
+<span>  HCT_URD_7OF8   <span class="op">=</span> <span class="fl">1L</span>,</span>
+<span>  HCT_URD_8OF8   <span class="op">=</span> <span class="fl">0L</span>,</span>
 <span>  cohort          <span class="op">=</span> <span class="st">"HM_7of8"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -555,10 +555,10 @@ released with the paper.</p>
 <span>  CRCL            <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">158.97</span>, <span class="va">n_ped</span><span class="op">)</span>,</span>
 <span>  SEXF            <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n_ped</span>, <span class="fl">1</span>, <span class="fl">0.5</span><span class="op">)</span>,</span>
 <span>  DIS_PJIA        <span class="op">=</span> <span class="fl">0L</span>,</span>
-<span>  HSCT_URD_7OF8   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n_ped</span>, <span class="fl">1</span>, <span class="fl">0.36</span><span class="op">)</span>,</span>
+<span>  HCT_URD_7OF8   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n_ped</span>, <span class="fl">1</span>, <span class="fl">0.36</span><span class="op">)</span>,</span>
 <span>  cohort          <span class="op">=</span> <span class="st">"ped_HM"</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>HSCT_URD_8OF8 <span class="op">=</span> <span class="fl">1L</span> <span class="op">-</span> <span class="va">HSCT_URD_7OF8</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>HCT_URD_8OF8 <span class="op">=</span> <span class="fl">1L</span> <span class="op">-</span> <span class="va">HCT_URD_7OF8</span><span class="op">)</span></span></code></pre></div>
 <p>The pediatric (2 to &lt; 6 years) HM cohort is the population for
 which Zhong 2026 derives the dose recommendation; the virtual covariates
 follow the paper Methods (Pharmacokinetic Simulations in Virtual
@@ -574,7 +574,7 @@ demographics.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode2</a></span><span class="op">(</span><span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Zhong_2026_abatacept"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">keep_cols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"WT"</span>, <span class="st">"AGE"</span>, <span class="st">"AST"</span>, <span class="st">"CRCL"</span>, <span class="st">"SEXF"</span>, <span class="st">"DIS_PJIA"</span>,</span>
-<span>               <span class="st">"HSCT_URD_7OF8"</span>, <span class="st">"HSCT_URD_8OF8"</span>, <span class="st">"cohort"</span>, <span class="st">"treatment"</span><span class="op">)</span></span>
+<span>               <span class="st">"HCT_URD_7OF8"</span>, <span class="st">"HCT_URD_8OF8"</span>, <span class="st">"cohort"</span>, <span class="st">"treatment"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># (a) Adult RA SC 125 mg QW for typical SC absorption check</span></span>
 <span><span class="va">build_sc_events</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">cov_df</span>, <span class="va">dose_days</span>, <span class="va">treatment</span>, <span class="va">dose_col</span> <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -682,7 +682,7 @@ label.</p>
 <code class="sourceCode R"><span><span class="va">mod_typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span>
 <span><span class="va">typ_cov</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="fl">1L</span>, WT <span class="op">=</span> <span class="fl">67.9</span>, AGE <span class="op">=</span> <span class="fl">49</span>, AST <span class="op">=</span> <span class="fl">20</span>, CRCL <span class="op">=</span> <span class="fl">103</span>,</span>
-<span>  SEXF <span class="op">=</span> <span class="fl">0L</span>, DIS_PJIA <span class="op">=</span> <span class="fl">0L</span>, HSCT_URD_7OF8 <span class="op">=</span> <span class="fl">0L</span>, HSCT_URD_8OF8 <span class="op">=</span> <span class="fl">0L</span></span>
+<span>  SEXF <span class="op">=</span> <span class="fl">0L</span>, DIS_PJIA <span class="op">=</span> <span class="fl">0L</span>, HCT_URD_7OF8 <span class="op">=</span> <span class="fl">0L</span>, HCT_URD_8OF8 <span class="op">=</span> <span class="fl">0L</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">ev_single_sc</span> <span class="op">&lt;-</span> <span class="va">typ_cov</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/expand.html" class="external-link">crossing</a></span><span class="op">(</span>time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0.25</span>, <span class="fl">28</span>, by <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>

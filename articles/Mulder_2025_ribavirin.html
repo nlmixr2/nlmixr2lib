@@ -308,7 +308,8 @@ block)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>ltdeg</code> (healthy hepatocyte half-life)</td>
+<code>lthalf_healthy_hepatocytes</code> (healthy hepatocyte
+half-life)</td>
 <td>6398 h (fixed)</td>
 <td>Mulder 2025 Table 2 “TDEG (h)” – Dahari 2007</td>
 </tr>
@@ -320,7 +321,7 @@ block)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lelim</code> (viral elimination rate)</td>
+<code>lkel_virus</code> (viral elimination rate)</td>
 <td>0.0123 h^-1</td>
 <td>Mulder 2025 Table 2 “Elimination rate of virions (h-1)”</td>
 </tr>
@@ -338,12 +339,13 @@ block)</td>
 </tr>
 <tr class="even">
 <td>
-<code>rho</code> (fraction infected hepatocytes at baseline)</td>
+<code>f_infected_baseline</code> (fraction infected hepatocytes at
+baseline)</td>
 <td>0.001 (fixed)</td>
 <td>Mulder 2025 Table 2 “Rho”</td>
 </tr>
 <tr class="odd">
-<td>IIV on <code>lelim</code> (omega^2)</td>
+<td>IIV on <code>lkel_virus</code> (omega^2)</td>
 <td>log(0.717^2 + 1) = 0.415</td>
 <td>Mulder 2025 Table 2 “IIV on elimination rate (%CV)” = 71.7</td>
 </tr>
@@ -477,7 +479,7 @@ three dose-by-renal-function recommendations from the paper’s conclusion
 <span>  keep         <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"regimen"</span><span class="op">)</span>,</span>
 <span>  returnType   <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalkout', 'etalslope_hb', 'etalelim'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalkout', 'etalslope_hb', 'etalkel_virus'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span></code></pre></div>
 </div>
 <div class="section level2">

@@ -339,7 +339,7 @@ Huynh-Delerme et al. (2012).</p>
 <td>Table 1, Cardiac output (L/h/kg)^0.75</td>
 </tr>
 <tr class="odd">
-<td><code>qp_per_kg</code></td>
+<td><code>q_alveolar_ventilation_per_kg</code></td>
 <td>18</td>
 <td>L/h/kg^0.75</td>
 <td>Table 1, Alveolar ventilation (L/h/kg)^0.75</td>
@@ -351,7 +351,7 @@ Huynh-Delerme et al. (2012).</p>
 <td>Table 1, allometric exponent on flows and Vmax</td>
 </tr>
 <tr class="odd">
-<td><code>f_abs</code></td>
+<td><code>f_abs_airway</code></td>
 <td>0.62</td>
 <td>fraction</td>
 <td>Table 1, Absorbed fraction (Section 2.3 notes 55-62%)</td>
@@ -836,7 +836,7 @@ for last-observation-carried-forward
 <span><span class="va">sim_table1</span> <span class="op">&lt;-</span> <span class="fu">solve_pbpk</span><span class="op">(</span><span class="va">ev_step</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Sensitivity: f_abs = 0.55 (lower bound of Section 2.3's 55-62% airway uptake range)</span></span>
-<span><span class="va">sim_f55</span> <span class="op">&lt;-</span> <span class="fu">solve_pbpk</span><span class="op">(</span><span class="va">ev_step</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>f_abs <span class="op">=</span> <span class="fl">0.55</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">sim_f55</span> <span class="op">&lt;-</span> <span class="fu">solve_pbpk</span><span class="op">(</span><span class="va">ev_step</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>f_abs_airway <span class="op">=</span> <span class="fl">0.55</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Sensitivity: continuous AIHA exponential decay profile with Table 1 f_abs = 0.62</span></span>
 <span><span class="va">ev_aiha</span> <span class="op">&lt;-</span> <span class="fu">make_classroom_events</span><span class="op">(</span>dt <span class="op">=</span> <span class="fl">0.05</span>, wt <span class="op">=</span> <span class="fl">70</span>, mode <span class="op">=</span> <span class="st">"aiha"</span><span class="op">)</span></span>
@@ -1366,7 +1366,7 @@ the ACSLX source code or algebraic ODEs. The packaged model implements
 the standard Ramsey-Andersen / Pastino flow-limited mass-balance
 equations with saturable hepatic metabolism on <code>cv_liver</code> and
 instantaneous steady-state alveolar exchange with fractional airway
-uptake <code>f_abs</code>.</li>
+uptake <code>f_abs_airway</code>.</li>
 <li>
 <strong>13% positive offset relative to Table 2 with verbatim Table
 1 parameters.</strong> Using Table 1’s printed

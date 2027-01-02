@@ -246,10 +246,10 @@ synthesis)</td>
 <tr class="even">
 <td>Volumes, flows, transport, elimination</td>
 <td>
-<code>AW</code>, <code>BLD</code>, <code>BM</code>,
-<code>Qlymph_bm</code>, <code>Qsp</code>,
-<code>ktr_bone_marrow_blood_il5</code>, <code>kel_il5</code>,
-<code>kel_il13</code>, <code>ktr_aw</code>
+<code>v_airway</code>, <code>v_plasma</code>,
+<code>v_bone_marrow</code>, <code>Qlymph_bm</code>,
+<code>q_sputum</code>, <code>ktr_bone_marrow_blood_il5</code>,
+<code>kel_il5</code>, <code>kel_il13</code>, <code>ktr_aw</code>
 </td>
 <td>Table S8 rows 19-27, 38</td>
 </tr>
@@ -304,8 +304,8 @@ include its compartment-volume factor so that every
 <code>d/dt(state)</code> divides by that compartment volume and lands in
 [state units]/hour. For example
 <code>d/dt(etxnbld) = (Vtr_aw_bld_etxn - Vel_bld_etxn)/BLD</code>, with
-both <code>V</code> terms in pM*L/hour and <code>BLD</code> in L, gives
-pM/hour.</p>
+both <code>V</code> terms in pM*L/hour and <code>v_plasma</code> in L,
+gives pM/hour.</p>
 </div>
 </div>
 <div class="section level2">

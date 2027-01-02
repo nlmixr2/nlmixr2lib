@@ -251,49 +251,55 @@ Model”; ADAPT 5 XP(4), XP(15), XP(20) for lung and analogues</td>
 </tr>
 <tr class="even">
 <td>
-<code>klnp</code> (intracellular LNP degradation rate k_deg)</td>
+<code>kdeg_lipid_nanoparticle</code> (intracellular LNP degradation
+rate k_deg)</td>
 <td>1.00 1/h</td>
 <td>Table 1, Bare LNPs column</td>
 </tr>
 <tr class="odd">
 <td>
-<code>slu</code> (lung luciferase production rate S_lung)</td>
+<code>ksyn_lung_luciferase</code> (lung luciferase production rate
+S_lung)</td>
 <td>2.57e5 LU/mg protein per ug RNA / h</td>
 <td>Table 2, Bare LNPs homogenate column</td>
 </tr>
 <tr class="even">
 <td>
-<code>she</code> (heart luciferase production rate S_heart)</td>
+<code>ksyn_heart_luciferase</code> (heart luciferase production rate
+S_heart)</td>
 <td>6.70e4 LU/mg protein per ug RNA / h</td>
 <td>Table 2, Bare LNPs homogenate column</td>
 </tr>
 <tr class="odd">
 <td>
-<code>ski</code> (kidney luciferase production rate S_kidney)</td>
+<code>ksyn_kidney_luciferase</code> (kidney luciferase production
+rate S_kidney)</td>
 <td>1.12e5 LU/mg protein per ug RNA / h</td>
 <td>Table 2, Bare LNPs homogenate column</td>
 </tr>
 <tr class="even">
 <td>
-<code>ssp</code> (spleen luciferase production rate S_spleen)</td>
+<code>ksyn_spleen_luciferase</code> (spleen luciferase production
+rate S_spleen)</td>
 <td>3.82e5 LU/mg protein per ug RNA / h</td>
 <td>Table 2, Bare LNPs homogenate column</td>
 </tr>
 <tr class="odd">
 <td>
-<code>sli</code> (liver luciferase production rate S_liver)</td>
+<code>ksyn_liver_luciferase</code> (liver luciferase production rate
+S_liver)</td>
 <td>8.64e5 LU/mg protein per ug RNA / h</td>
 <td>Table 2, Bare LNPs homogenate column</td>
 </tr>
 <tr class="even">
 <td>
-<code>kluc</code> (luciferase decay, non-liver)</td>
+<code>kdeg_luciferase</code> (luciferase decay, non-liver)</td>
 <td>0.0940 1/h</td>
 <td>Table 2, Bare LNPs homogenate column</td>
 </tr>
 <tr class="odd">
 <td>
-<code>kliv</code> (luciferase decay, liver)</td>
+<code>kdeg_luciferase_liver</code> (luciferase decay, liver)</td>
 <td>0.247 1/h</td>
 <td>Table 2, Bare LNPs homogenate column</td>
 </tr>
@@ -405,14 +411,16 @@ as amount / vascular volume</td>
 </tr>
 <tr class="odd">
 <td>
-<code>klnp</code>, <code>kdeg_mrna</code>, <code>kluc</code>,
-<code>kliv</code>
+<code>kdeg_lipid_nanoparticle</code>, <code>kdeg_mrna</code>,
+<code>kdeg_luciferase</code>, <code>kdeg_luciferase_liver</code>
 </td>
 <td>1/h</td>
 </tr>
 <tr class="even">
 <td>
-<code>slu</code>, <code>she</code>, …, <code>sli</code>
+<code>ksyn_lung_luciferase</code>,
+<code>ksyn_heart_luciferase</code>, …,
+<code>ksyn_liver_luciferase</code>
 </td>
 <td>LU/mg protein per ug RNA / h</td>
 </tr>
@@ -431,8 +439,8 @@ mass should be conserved across blood, blood-cleared, and all tissue
 vascular / intracellular compartments. This catches structural ODE
 errors that would not be visible from a numerical-fit comparison.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">mod_no_deg</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>lklnp <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>lcl_blood <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lklnp` to `-27.6310211159285`</span></span>
+<code class="sourceCode R"><span><span class="va">mod_no_deg</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>lkdeg_lipid_nanoparticle <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>lcl_blood <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkdeg_lipid_nanoparticle` to `-27.6310211159285`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lcl_blood` to `-27.6310211159285`</span></span>
 <span></span>
 <span><span class="va">dose_ug</span> <span class="op">&lt;-</span> <span class="fl">8</span></span>
@@ -496,9 +504,9 @@ hold to machine precision.</caption>
 </tbody>
 </table>
 <p>Mass is conserved across the simulation window when the irreversible
-loss terms (<code>klnp</code>, <code>cl_blood</code>) are zeroed,
-confirming that the convective vascular flows and the per-tissue
-redistribution terms are balanced in the implementation.</p>
+loss terms (<code>kdeg_lipid_nanoparticle</code>, <code>cl_blood</code>)
+are zeroed, confirming that the convective vascular flows and the
+per-tissue redistribution terms are balanced in the implementation.</p>
 </div>
 <div class="section level2">
 <h2 id="bare-lnp-simulation-replicates-paper-figure-2">Bare-LNP simulation (replicates paper Figure 2)<a class="anchor" aria-label="anchor" href="#bare-lnp-simulation-replicates-paper-figure-2"></a>
@@ -813,15 +821,15 @@ Numerical values come directly from paper Tables 1-3.</p>
 <span>    lcl_spleen <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.41</span><span class="op">)</span>,</span>
 <span>    lcl_liver <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">5.64</span><span class="op">)</span>,</span>
 <span>    lcl_blood <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">5.32</span><span class="op">)</span>,</span>
-<span>    lklnp  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.21</span><span class="op">)</span>,</span>
+<span>    lkdeg_lipid_nanoparticle  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.21</span><span class="op">)</span>,</span>
 <span>    <span class="co"># BLI-assay luciferase parameters (different units than homogenate)</span></span>
-<span>    lslu   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.31e8</span><span class="op">)</span>,</span>
-<span>    lshe   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">5.73e7</span><span class="op">)</span>,</span>
-<span>    lski   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">6.74e6</span><span class="op">)</span>,</span>
-<span>    lssp   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">6.74e7</span><span class="op">)</span>,</span>
-<span>    lsli   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.20e9</span><span class="op">)</span>,</span>
-<span>    lkluc  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.250</span><span class="op">)</span>,</span>
-<span>    lkliv  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.258</span><span class="op">)</span></span>
+<span>    lksyn_lung_luciferase   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.31e8</span><span class="op">)</span>,</span>
+<span>    lksyn_heart_luciferase   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">5.73e7</span><span class="op">)</span>,</span>
+<span>    lksyn_kidney_luciferase   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">6.74e6</span><span class="op">)</span>,</span>
+<span>    lksyn_spleen_luciferase   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">6.74e7</span><span class="op">)</span>,</span>
+<span>    lksyn_liver_luciferase   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.20e9</span><span class="op">)</span>,</span>
+<span>    lkdeg_luciferase  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.250</span><span class="op">)</span>,</span>
+<span>    lkdeg_luciferase_liver  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.258</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
@@ -913,11 +921,13 @@ target-binding terms zeroed.</li>
 <strong>Homogenate-assay luciferase parameters only.</strong> The
 paper reports two assay formats (luciferase activity in tissue
 homogenates and bioluminescence imaging of intact organs) with different
-numerical magnitudes and decay rate constants (<code>kluc</code> =
-0.0940 vs 0.250 1/h; <code>kliv</code> = 0.247 vs 0.258 1/h). The
-packaged file uses the homogenate-assay values. To switch to BLI,
-override <code>lslu</code> through <code>lsli</code>,
-<code>lkluc</code>, and <code>lkliv</code> per Table 2.</li>
+numerical magnitudes and decay rate constants
+(<code>kdeg_luciferase</code> = 0.0940 vs 0.250 1/h;
+<code>kdeg_luciferase_liver</code> = 0.247 vs 0.258 1/h). The packaged
+file uses the homogenate-assay values. To switch to BLI, override
+<code>lksyn_lung_luciferase</code> through
+<code>lksyn_liver_luciferase</code>, <code>lkdeg_luciferase</code>, and
+<code>lkdeg_luciferase_liver</code> per Table 2.</li>
 <li>
 <strong>mRNA degradation rate (<code>kdeg_mrna</code>) is
 fixed.</strong> The paper’s Methods section sources

@@ -292,43 +292,43 @@ Discussion)</td>
 <td>Table 1 (fitted)</td>
 </tr>
 <tr class="even">
-<td>Distribution ratio liver <code>rl</code>
+<td>Distribution ratio liver <code>kp_liver</code>
 </td>
 <td>7.87</td>
 <td>Table 1 (fitted)</td>
 </tr>
 <tr class="odd">
-<td>Distribution ratio spleen <code>rs</code>
+<td>Distribution ratio spleen <code>kp_spleen</code>
 </td>
 <td>1.17</td>
 <td>Table 1 (fitted)</td>
 </tr>
 <tr class="even">
-<td>Distribution ratio kidneys <code>rk</code>
+<td>Distribution ratio kidneys <code>kp_kidney</code>
 </td>
 <td>1.85</td>
 <td>Table 1 (fitted)</td>
 </tr>
 <tr class="odd">
-<td>Distribution ratio ‘other’ <code>ro</code>
+<td>Distribution ratio ‘other’ <code>kp_other</code>
 </td>
 <td>10.13</td>
 <td>Table 1 (fitted)</td>
 </tr>
 <tr class="even">
-<td>‘Other’-to-liver <code>rlo</code>
+<td>‘Other’-to-liver <code>kp_other_to_liver</code>
 </td>
 <td>14.90</td>
 <td>Table 1 (fitted)</td>
 </tr>
 <tr class="odd">
-<td>‘Other’-to-spleen <code>rso</code>
+<td>‘Other’-to-spleen <code>kp_other_to_spleen</code>
 </td>
 <td>8.43</td>
 <td>Table 1 (fitted)</td>
 </tr>
 <tr class="even">
-<td>‘Other’-to-kidneys <code>rko</code>
+<td>‘Other’-to-kidneys <code>kp_other_to_kidney</code>
 </td>
 <td>2.50</td>
 <td>Table 1 (fitted)</td>
@@ -386,7 +386,8 @@ contained in the plasma (5 ug/mL)”)</td>
 <td>mL/min</td>
 </tr>
 <tr class="even">
-<td>Distribution ratios (<code>rl</code>, …, <code>rko</code>)</td>
+<td>Distribution ratios (<code>kp_liver</code>, …,
+<code>kp_other_to_kidney</code>)</td>
 <td>dimensionless</td>
 </tr>
 </tbody>
@@ -672,15 +673,15 @@ precision.</caption>
 <div class="section level2">
 <h2 id="sensitivity-analysis-paper-figure-6">Sensitivity analysis (paper Figure 6)<a class="anchor" aria-label="anchor" href="#sensitivity-analysis-paper-figure-6"></a>
 </h2>
-<p>Paper Figure 6 perturbs <code>ro</code>, <code>cl_renal</code>, and
-<code>rko</code> each by +/-20% and shows that the liver concentration
-is sensitive to all three; in particular the paper warns that increasing
-<code>ro</code> by 20% can cause the response curves to diverge
-mathematically. The check below reproduces a +/-20% perturbation on
-<code>ro</code> and plots the liver concentration over the short-scale
-window. The trajectories should remain finite and qualitatively similar
-over the bolus-decay window even if the asymptotic stability degrades at
-long times.</p>
+<p>Paper Figure 6 perturbs <code>kp_other</code>, <code>cl_renal</code>,
+and <code>kp_other_to_kidney</code> each by +/-20% and shows that the
+liver concentration is sensitive to all three; in particular the paper
+warns that increasing <code>kp_other</code> by 20% can cause the
+response curves to diverge mathematically. The check below reproduces a
++/-20% perturbation on <code>kp_other</code> and plots the liver
+concentration over the short-scale window. The trajectories should
+remain finite and qualitatively similar over the bolus-decay window even
+if the asymptotic stability degrades at long times.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Baseline ro is 10.13 per paper Table 1 (in-file ini() entry for lro).</span></span>
 <span><span class="co"># Perturbations: ro = 8.104 (-20%) and ro = 12.156 (+20%).</span></span>
@@ -688,7 +689,7 @@ long times.</p>
 <span></span>
 <span><span class="va">sens_traces</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxSolve</span><span class="op">(</span></span>
-<span>    <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>lro <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">ro_base</span> <span class="op">*</span> <span class="fl">0.80</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>lkp_other <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">ro_base</span> <span class="op">*</span> <span class="fl">0.80</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    events <span class="op">=</span> <span class="fu">et</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">60</span>, by <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>perturb <span class="op">=</span> <span class="st">"ro - 20%"</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxSolve</span><span class="op">(</span></span>
@@ -696,13 +697,13 @@ long times.</p>
 <span>    events <span class="op">=</span> <span class="fu">et</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">60</span>, by <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>perturb <span class="op">=</span> <span class="st">"ro baseline"</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxSolve</span><span class="op">(</span></span>
-<span>    <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>lro <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">ro_base</span> <span class="op">*</span> <span class="fl">1.20</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>lkp_other <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">ro_base</span> <span class="op">*</span> <span class="fl">1.20</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    events <span class="op">=</span> <span class="fu">et</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">60</span>, by <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>perturb <span class="op">=</span> <span class="st">"ro + 20%"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>perturb <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">perturb</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ro - 20%"</span>, <span class="st">"ro baseline"</span>, <span class="st">"ro + 20%"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lro` to `2.09235776694638`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lro` to `2.49782287505455`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkp_other` to `2.09235776694638`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkp_other` to `2.49782287505455`</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sens_traces</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">cliv</span>, color <span class="op">=</span> <span class="va">perturb</span>, linetype <span class="op">=</span> <span class="va">perturb</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
@@ -877,8 +878,9 @@ compartment.</strong> The paper explicitly notes (Results, Figure 4
 discussion) that the four-organ model (Eqs 2-5) cannot account for ~50%
 of the injected dose; the authors introduced a virtual “other”
 compartment (Eqs 6-10) with four fitted distribution ratios
-(<code>ro</code>, <code>rlo</code>, <code>rso</code>, <code>rko</code>)
-and a fitted volume (<code>v_other = 1.01 mL</code>) to close the mass
+(<code>kp_other</code>, <code>kp_other_to_liver</code>,
+<code>kp_other_to_spleen</code>, <code>kp_other_to_kidney</code>) and a
+fitted volume (<code>v_other = 1.01 mL</code>) to close the mass
 balance. The paper Discussion attributes the missing mass to
 endothelial-wall adsorption (Tan et al. 2011) and the lymphatic system,
 but the “other” compartment is not associated with a specific anatomic
@@ -903,9 +905,9 @@ nlmixr2lib is implied.</li>
 <li>
 <strong>Numerical-divergence sensitivity at
 <code>ro + 20%</code>.</strong> The paper reports (Discussion, Figure
-6a) that perturbing <code>ro</code> upward by 20% to ~12.06 produces a
-mathematical divergence in the liver- concentration response after
-roughly 20 hours. With the model’s native minute time scale this
+6a) that perturbing <code>kp_other</code> upward by 20% to ~12.06
+produces a mathematical divergence in the liver- concentration response
+after roughly 20 hours. With the model’s native minute time scale this
 corresponds to ~20 minutes of simulation; the sensitivity check chunk
 above plots the perturbed trajectories over a 60-minute window.
 Long-time simulations near the divergence boundary may produce

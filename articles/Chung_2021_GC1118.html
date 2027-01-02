@@ -240,14 +240,14 @@ in ug/mL.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>free_p</code>, <code>complex</code>
+<code>peripheral1_unbound</code>, <code>complex</code>
 </td>
 <td>n/a</td>
 <td>Eqs. 3-4; control stream <code>FAP</code>, <code>CPLXP</code>
 </td>
 </tr>
 <tr class="even">
-<td><code>rtot</code></td>
+<td><code>target_total</code></td>
 <td><code>vp * ksyn / cl_complex</code></td>
 <td>Eq. 5; control stream <code>TBP</code>
 </td>
@@ -929,7 +929,7 @@ total receptor pool, and at high concentrations the occupancy approaches
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">c_15min</span> <span class="op">/</span> <span class="va">expected_15min</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.05</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">tmax_typ</span> <span class="op">-</span> <span class="fl">2.2</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.15</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">typ</span><span class="op">$</span><span class="va">complex</span> <span class="op">&lt;=</span> <span class="va">typ</span><span class="op">$</span><span class="va">rtot</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fl">1e-8</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">typ</span><span class="op">$</span><span class="va">complex</span> <span class="op">&lt;=</span> <span class="va">typ</span><span class="op">$</span><span class="va">target_total</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fl">1e-8</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">typ</span><span class="op">$</span><span class="va">RO</span> <span class="op">&gt;=</span> <span class="fl">0</span> <span class="op">&amp;</span> <span class="va">typ</span><span class="op">$</span><span class="va">RO</span> <span class="op">&lt;=</span> <span class="fl">100</span> <span class="op">+</span> <span class="fl">1e-6</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">typ</span><span class="op">$</span><span class="va">RO</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">99</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -1164,7 +1164,7 @@ medians.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>cl_ratio_low_high <span class="op">=</span> <span class="va">cl_ratio_low_high</span>, cl_ratio_3_5 <span class="op">=</span> <span class="va">cl_ratio_3_5</span>,</span>
 <span>        auc_fold_median <span class="op">=</span> <span class="va">auc_fold_median</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; cl_ratio_low_high      cl_ratio_3_5   auc_fold_median </span></span>
-<span><span class="co">#&gt;          6.589641          1.181025        129.949709</span></span>
+<span><span class="co">#&gt;          6.589641          1.179731        129.949719</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="co"># CL falls steeply from 0.3 to 3 mg/kg (published 322 / 39.3 = 8.2-fold;</span></span>
 <span>  <span class="co"># authoring: 5.1- to 6.6-fold on medians over three cohort draws)</span></span>

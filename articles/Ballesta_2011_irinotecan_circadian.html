@@ -255,7 +255,8 @@ figures (the JATS XML renders them only as images).</p>
 </tr>
 <tr class="even">
 <td>
-<code>Vces</code>, <code>Kces</code>
+<code>vmax_activation_cpt11</code>,
+<code>km_activation_cpt11</code>
 </td>
 <td>1.9 /h, 147.34 uM</td>
 <td>Table 2</td>
@@ -269,27 +270,28 @@ figures (the JATS XML renders them only as images).</p>
 </tr>
 <tr class="even">
 <td>
-<code>Vugt</code>, <code>Kugt</code>
+<code>vmax_glucuronidation_sn38</code>,
+<code>km_glucuronidation_sn38</code>
 </td>
 <td>65.59 /h, 2.69 uM</td>
 <td>Table 2</td>
 </tr>
 <tr class="odd">
 <td>
-<code>kf1</code>, <code>kr1</code>
+<code>kon_dna_top1</code>, <code>koff_dna_top1</code>
 </td>
 <td>0.75 /(uM*h), 118.33 /h</td>
 <td>Table 2</td>
 </tr>
 <tr class="even">
 <td>
-<code>kf2</code>, <code>kr2</code>
+<code>kon_dna_top1_sn38</code>, <code>koff_dna_top1_sn38</code>
 </td>
 <td>2432.42 /(uM*h), 2.56 /h</td>
 <td>Table 2</td>
 </tr>
 <tr class="odd">
-<td><code>kIrr</code></td>
+<td><code>k_compl_icompl</code></td>
 <td>0.0035 /h</td>
 <td>Table 2</td>
 </tr>
@@ -312,14 +314,14 @@ figures (the JATS XML renders them only as images).</p>
 <td>Table 2</td>
 </tr>
 <tr class="odd">
-<td><code>Tper</code></td>
+<td><code>period_circadian</code></td>
 <td>26.833 h</td>
 <td>Results / Table 1 (26 h 50 min)</td>
 </tr>
 <tr class="even">
 <td>
-<code>phiCES</code>, <code>phiUGT</code>, <code>phiABCcpt</code>,
-<code>phiABCsn</code>
+<code>tacro_ces</code>, <code>tacro_ugt</code>,
+<code>tacro_abc_cpt11</code>, <code>tacro_abc_sn38</code>
 </td>
 <td>16.667, 14.533, 15.967, 13.6 h</td>
 <td>Table 1 (CES2, UGT1A1, ABCB1, ABCG2 phases)</td>
@@ -335,7 +337,7 @@ figures (the JATS XML renders them only as images).</p>
 </tr>
 <tr class="even">
 <td>
-<code>Vout</code>, <code>Vin</code>
+<code>v_extracellular</code>, <code>v_intracellular</code>
 </td>
 <td>2.5e-3 L, 8e-6 L</td>
 <td>Model description</td>
@@ -561,19 +563,19 @@ association balances dissociation.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">kftop</span> <span class="op">&lt;-</span> <span class="fl">0.018</span></span>
 <span><span class="va">kdtop</span> <span class="op">&lt;-</span> <span class="fl">1</span></span>
-<span><span class="va">kf1</span> <span class="op">&lt;-</span> <span class="fl">0.75</span></span>
-<span><span class="va">kr1</span> <span class="op">&lt;-</span> <span class="fl">118.33</span></span>
+<span><span class="va">kon_dna_top1</span> <span class="op">&lt;-</span> <span class="fl">0.75</span></span>
+<span><span class="va">koff_dna_top1</span> <span class="op">&lt;-</span> <span class="fl">118.33</span></span>
 <span><span class="va">kentry</span> <span class="op">&lt;-</span> <span class="fl">10.42</span></span>
-<span><span class="va">DNAtot</span> <span class="op">&lt;-</span> <span class="fl">3.2e9</span> <span class="op">/</span> <span class="op">(</span><span class="fl">6.022e23</span> <span class="op">*</span> <span class="va">kentry</span> <span class="op">*</span> <span class="fl">8e-12</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1e6</span> <span class="co"># uM</span></span>
+<span><span class="va">DNA_total</span> <span class="op">&lt;-</span> <span class="fl">3.2e9</span> <span class="op">/</span> <span class="op">(</span><span class="fl">6.022e23</span> <span class="op">*</span> <span class="va">kentry</span> <span class="op">*</span> <span class="fl">8e-12</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1e6</span> <span class="co"># uM</span></span>
 <span><span class="va">top1_ss</span> <span class="op">&lt;-</span> <span class="va">kftop</span> <span class="op">/</span> <span class="va">kdtop</span></span>
-<span><span class="va">dnatop1_ss</span> <span class="op">&lt;-</span> <span class="va">kf1</span> <span class="op">*</span> <span class="va">top1_ss</span> <span class="op">*</span> <span class="va">DNAtot</span> <span class="op">/</span> <span class="op">(</span><span class="va">kr1</span> <span class="op">+</span> <span class="va">kf1</span> <span class="op">*</span> <span class="va">top1_ss</span><span class="op">)</span></span>
-<span><span class="va">DNAfree_ss</span> <span class="op">&lt;-</span> <span class="va">DNAtot</span> <span class="op">-</span> <span class="va">dnatop1_ss</span></span>
+<span><span class="va">dnatop1_ss</span> <span class="op">&lt;-</span> <span class="va">kon_dna_top1</span> <span class="op">*</span> <span class="va">top1_ss</span> <span class="op">*</span> <span class="va">DNA_total</span> <span class="op">/</span> <span class="op">(</span><span class="va">koff_dna_top1</span> <span class="op">+</span> <span class="va">kon_dna_top1</span> <span class="op">*</span> <span class="va">top1_ss</span><span class="op">)</span></span>
+<span><span class="va">DNAfree_ss</span> <span class="op">&lt;-</span> <span class="va">DNA_total</span> <span class="op">-</span> <span class="va">dnatop1_ss</span></span>
 <span></span>
-<span><span class="va">d_top1</span> <span class="op">&lt;-</span> <span class="va">kftop</span> <span class="op">-</span> <span class="va">kdtop</span> <span class="op">*</span> <span class="va">top1_ss</span> <span class="op">-</span> <span class="va">kf1</span> <span class="op">*</span> <span class="va">top1_ss</span> <span class="op">*</span> <span class="va">DNAfree_ss</span> <span class="op">+</span> <span class="va">kr1</span> <span class="op">*</span> <span class="va">dnatop1_ss</span></span>
-<span><span class="va">d_dnatop1</span> <span class="op">&lt;-</span> <span class="va">kf1</span> <span class="op">*</span> <span class="va">top1_ss</span> <span class="op">*</span> <span class="va">DNAfree_ss</span> <span class="op">-</span> <span class="va">kr1</span> <span class="op">*</span> <span class="va">dnatop1_ss</span></span>
+<span><span class="va">d_top1</span> <span class="op">&lt;-</span> <span class="va">kftop</span> <span class="op">-</span> <span class="va">kdtop</span> <span class="op">*</span> <span class="va">top1_ss</span> <span class="op">-</span> <span class="va">kon_dna_top1</span> <span class="op">*</span> <span class="va">top1_ss</span> <span class="op">*</span> <span class="va">DNAfree_ss</span> <span class="op">+</span> <span class="va">koff_dna_top1</span> <span class="op">*</span> <span class="va">dnatop1_ss</span></span>
+<span><span class="va">d_dnatop1</span> <span class="op">&lt;-</span> <span class="va">kon_dna_top1</span> <span class="op">*</span> <span class="va">top1_ss</span> <span class="op">*</span> <span class="va">DNAfree_ss</span> <span class="op">-</span> <span class="va">koff_dna_top1</span> <span class="op">*</span> <span class="va">dnatop1_ss</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  DNAtot_uM <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">DNAtot</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>  DNAtot_uM <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">DNA_total</span>, <span class="fl">2</span><span class="op">)</span>,</span>
 <span>  top1_total_uM <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">top1_ss</span> <span class="op">+</span> <span class="va">dnatop1_ss</span>, <span class="fl">4</span><span class="op">)</span>,</span>
 <span>  frac_bound <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">dnatop1_ss</span> <span class="op">/</span> <span class="op">(</span><span class="va">top1_ss</span> <span class="op">+</span> <span class="va">dnatop1_ss</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span>,</span>
 <span>  d_top1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">d_top1</span>, <span class="fl">3</span><span class="op">)</span>,</span>

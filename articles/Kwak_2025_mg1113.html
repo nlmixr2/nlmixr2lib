@@ -274,8 +274,8 @@ MG1113 concentration in the central compartment:</p>
 <li>
 <strong>Absorption (s.c. only).</strong> The depot empties at
 <code>k01</code> into a transit compartment, at <code>k02</code>
-directly into plasma, and is lost at <code>kloss</code>. The transit
-compartment feeds plasma at <code>k12</code>.</li>
+directly into plasma, and is lost at <code>k_loss_depot</code>. The
+transit compartment feeds plasma at <code>k12</code>.</li>
 <li>
 <strong>Disposition.</strong> Two-compartment distribution with
 inter-compartmental clearance <code>CLD</code> between volumes
@@ -377,7 +377,7 @@ each <code>ini()</code> entry. Collected here for review:</p>
 <td>Table 1, rank 1</td>
 </tr>
 <tr class="even">
-<td><code>kloss</code></td>
+<td><code>k_loss_depot</code></td>
 <td>3.149e-7 /day</td>
 <td>Table 1, rank 1</td>
 </tr>
@@ -577,7 +577,7 @@ Table 3 transcription in one step.</p>
 <span>          k_depot_transit1 <span class="op">=</span> <span class="op">-</span><span class="fl">0.25</span>, k_depot_central <span class="op">=</span> <span class="op">-</span><span class="fl">0.25</span>,</span>
 <span>          k_transit1_central <span class="op">=</span> <span class="op">-</span><span class="fl">0.25</span>, lkel <span class="op">=</span> <span class="op">-</span><span class="fl">0.25</span>,</span>
 <span>          kdegs <span class="op">=</span> <span class="op">-</span><span class="fl">0.25</span>, kdegm <span class="op">=</span> <span class="op">-</span><span class="fl">0.25</span>, kints <span class="op">=</span> <span class="op">-</span><span class="fl">0.25</span>, kintm <span class="op">=</span> <span class="op">-</span><span class="fl">0.25</span>,</span>
-<span>          kloss <span class="op">=</span> <span class="op">-</span><span class="fl">0.25</span><span class="op">)</span></span>
+<span>          k_loss_depot <span class="op">=</span> <span class="op">-</span><span class="fl">0.25</span><span class="op">)</span></span>
 <span><span class="co"># Parameters held on the log scale in ini() must be scaled on the linear scale.</span></span>
 <span><span class="va">log_scale</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lq"</span>, <span class="st">"lvc"</span>, <span class="st">"lvp"</span>, <span class="st">"lkel"</span><span class="op">)</span></span>
 <span></span>
@@ -698,7 +698,7 @@ the file.</caption>
 </tr>
 <tr class="even">
 <td align="left">rabbit</td>
-<td align="left">kloss</td>
+<td align="left">k_loss_depot</td>
 <td align="right">3.000e-07</td>
 <td align="right">3.000e-07</td>
 <td align="right">-0.01</td>
@@ -782,7 +782,7 @@ the file.</caption>
 </tr>
 <tr class="even">
 <td align="left">human</td>
-<td align="left">kloss</td>
+<td align="left">k_loss_depot</td>
 <td align="right">1.000e-07</td>
 <td align="right">1.000e-07</td>
 <td align="right">0.00</td>
@@ -1425,15 +1425,15 @@ from elsewhere.</li>
 <li>
 <strong>Five parameters are non-identifiable.</strong> Approximate
 profile likelihood (Supplementary Table S1) declares <code>k02</code>,
-<code>kel,CM</code>, <code>kel,CS</code>, <code>kloss</code> and
+<code>kel,CM</code>, <code>kel,CS</code>, <code>k_loss_depot</code> and
 <code>kon</code> non-identifiable. <code>kon</code> had two local
 minima; the authors used the first, which is what is encoded.
-<code>k02</code> and <code>kloss</code> are retained at their minute
-rank 1 values rather than set to zero, following the authors’ explicit
-choice to “maintain a general model applicable to other antibody
-therapeutics” (section 3.1); Supplementary Table S2 shows fixing them to
-zero changes the remaining estimates and the minimum SSR negligibly. Do
-not read these five values as well-determined.</li>
+<code>k02</code> and <code>k_loss_depot</code> are retained at their
+minute rank 1 values rather than set to zero, following the authors’
+explicit choice to “maintain a general model applicable to other
+antibody therapeutics” (section 3.1); Supplementary Table S2 shows
+fixing them to zero changes the remaining estimates and the minimum SSR
+negligibly. Do not read these five values as well-determined.</li>
 <li>
 <strong>The rabbit and human files are predictions, not
 fits.</strong> Every parameter in them is wrapped in

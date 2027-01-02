@@ -222,13 +222,13 @@ The default <code>ini()</code> values are amprenavir’s.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>k1</code> (kon)</td>
+<code>kon_pgp</code> (kon)</td>
 <td>1e8 1/M/s</td>
 <td>Table 2, amprenavir</td>
 </tr>
 <tr class="even">
 <td>
-<code>k2</code> (koff)</td>
+<code>koff_pgp</code> (koff)</td>
 <td>7e4 1/s</td>
 <td>Table 2, amprenavir</td>
 </tr>
@@ -297,7 +297,7 @@ The default <code>ini()</code> values are amprenavir’s.</p>
 <td>Table 1</td>
 </tr>
 <tr class="odd">
-<td><code>kv</code></td>
+<td><code>kloss_unexplained</code></td>
 <td>1e-6 1/s</td>
 <td>Table 1 (amprenavir, negligible loss)</td>
 </tr>
@@ -377,7 +377,7 @@ substrates. The default model carries amprenavir’s; the other six are
 supplied here as parameter overrides.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">substrates</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">drug</span>,          <span class="op">~</span><span class="va">k1</span>,  <span class="op">~</span><span class="va">k2</span>,   <span class="op">~</span><span class="va">k_efflux_pgp</span>,  <span class="op">~</span><span class="va">pac</span>, <span class="op">~</span><span class="va">pbc</span>, <span class="op">~</span><span class="va">kao</span>, <span class="op">~</span><span class="va">kbo</span>, <span class="op">~</span><span class="va">kil</span>,</span>
+<span>  <span class="op">~</span><span class="va">drug</span>,          <span class="op">~</span><span class="va">kon_pgp</span>,  <span class="op">~</span><span class="va">koff_pgp</span>,   <span class="op">~</span><span class="va">k_efflux_pgp</span>,  <span class="op">~</span><span class="va">perm_apical_cytoplasm</span>, <span class="op">~</span><span class="va">perm_basolateral_cytoplasm</span>, <span class="op">~</span><span class="va">kp_apical_outer_leaflet</span>, <span class="op">~</span><span class="va">kp_basolateral_outer_leaflet</span>, <span class="op">~</span><span class="va">kp_inner_leaflet</span>,</span>
 <span>  <span class="st">"amprenavir"</span>,   <span class="fl">1e8</span>,  <span class="fl">7e4</span>,   <span class="fl">30</span>,   <span class="fl">350</span>,  <span class="fl">420</span>,  <span class="fl">150</span>,  <span class="fl">200</span>,  <span class="fl">100</span>,</span>
 <span>  <span class="st">"digoxin"</span>,      <span class="fl">1e8</span>,  <span class="fl">3e4</span>,   <span class="fl">3</span>,    <span class="fl">40</span>,   <span class="fl">50</span>,   <span class="fl">100</span>,  <span class="fl">100</span>,  <span class="fl">100</span>,</span>
 <span>  <span class="st">"ketoconazole"</span>, <span class="fl">1e8</span>,  <span class="fl">3e4</span>,   <span class="fl">0.2</span>,  <span class="fl">730</span>,  <span class="fl">680</span>,  <span class="fl">400</span>,  <span class="fl">400</span>,  <span class="fl">1000</span>,</span>
@@ -389,16 +389,27 @@ supplied here as parameter overrides.</p>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">substrates</span>, caption <span class="op">=</span> <span class="st">"Table 2 parameters for the seven P-gp substrates."</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <caption>Table 2 parameters for the seven P-gp substrates.</caption>
+<colgroup>
+<col width="8%">
+<col width="4%">
+<col width="5%">
+<col width="8%">
+<col width="13%">
+<col width="16%">
+<col width="14%">
+<col width="17%">
+<col width="10%">
+</colgroup>
 <thead><tr class="header">
 <th align="left">drug</th>
-<th align="right">k1</th>
-<th align="right">k2</th>
+<th align="right">kon_pgp</th>
+<th align="right">koff_pgp</th>
 <th align="right">k_efflux_pgp</th>
-<th align="right">pac</th>
-<th align="right">pbc</th>
-<th align="right">kao</th>
-<th align="right">kbo</th>
-<th align="right">kil</th>
+<th align="right">perm_apical_cytoplasm</th>
+<th align="right">perm_basolateral_cytoplasm</th>
+<th align="right">kp_apical_outer_leaflet</th>
+<th align="right">kp_basolateral_outer_leaflet</th>
+<th align="right">kp_inner_leaflet</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
@@ -497,9 +508,9 @@ returns it.</p>
 <span><span class="va">efflux_cum</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">drug</span>, <span class="va">pgp_pct</span>, <span class="va">dose_uM</span> <span class="op">=</span> <span class="fl">1</span>, <span class="va">ref_uM</span> <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="va">substrates</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">drug</span> <span class="op">==</span> <span class="op">!</span><span class="op">!</span><span class="va">drug</span><span class="op">)</span></span>
 <span>  <span class="va">pars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    k1 <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">k1</span>, k2 <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">k2</span>, k_efflux_pgp <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">k_efflux_pgp</span>, pac <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">pac</span>, pbc <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">pbc</span>,</span>
-<span>    kao <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">kao</span>, kbo <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">kbo</span>, kil <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">kil</span>,</span>
-<span>    dose <span class="op">=</span> <span class="va">dose_uM</span> <span class="op">*</span> <span class="fl">1e-6</span>, cpgptot <span class="op">=</span> <span class="va">ref_uM</span> <span class="op">*</span> <span class="fl">1e-6</span> <span class="op">*</span> <span class="va">pgp_pct</span> <span class="op">/</span> <span class="fl">100</span></span>
+<span>    kon_pgp <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">kon_pgp</span>, koff_pgp <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">koff_pgp</span>, k_efflux_pgp <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">k_efflux_pgp</span>, perm_apical_cytoplasm <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">perm_apical_cytoplasm</span>, perm_basolateral_cytoplasm <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">perm_basolateral_cytoplasm</span>,</span>
+<span>    kp_apical_outer_leaflet <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">kp_apical_outer_leaflet</span>, kp_basolateral_outer_leaflet <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">kp_basolateral_outer_leaflet</span>, kp_inner_leaflet <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">kp_inner_leaflet</span>,</span>
+<span>    apical0 <span class="op">=</span> <span class="va">dose_uM</span> <span class="op">*</span> <span class="fl">1e-6</span>, cpgp_total <span class="op">=</span> <span class="va">ref_uM</span> <span class="op">*</span> <span class="fl">1e-6</span> <span class="op">*</span> <span class="va">pgp_pct</span> <span class="op">/</span> <span class="fl">100</span></span>
 <span>  <span class="op">)</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>    <span class="va">mod</span>, params <span class="op">=</span> <span class="va">pars</span>, events <span class="op">=</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span>time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">tend</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -524,16 +535,16 @@ point. This is the model’s clearest structural invariant.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="va">substrates</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">drug</span> <span class="op">==</span> <span class="st">"amprenavir"</span><span class="op">)</span></span>
 <span><span class="va">pars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  k1 <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">k1</span>, k2 <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">k2</span>, k_efflux_pgp <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">k_efflux_pgp</span>, pac <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">pac</span>, pbc <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">pbc</span>,</span>
-<span>  kao <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">kao</span>, kbo <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">kbo</span>, kil <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">kil</span>, dose <span class="op">=</span> <span class="fl">1e-6</span>, cpgptot <span class="op">=</span> <span class="fl">1e-3</span></span>
+<span>  kon_pgp <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">kon_pgp</span>, koff_pgp <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">koff_pgp</span>, k_efflux_pgp <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">k_efflux_pgp</span>, perm_apical_cytoplasm <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">perm_apical_cytoplasm</span>, perm_basolateral_cytoplasm <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">perm_basolateral_cytoplasm</span>,</span>
+<span>  kp_apical_outer_leaflet <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">kp_apical_outer_leaflet</span>, kp_basolateral_outer_leaflet <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">kp_basolateral_outer_leaflet</span>, kp_inner_leaflet <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">kp_inner_leaflet</span>, apical0 <span class="op">=</span> <span class="fl">1e-6</span>, cpgp_total <span class="op">=</span> <span class="fl">1e-3</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="va">mod</span>, params <span class="op">=</span> <span class="va">pars</span>,</span>
 <span>  events <span class="op">=</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">tend</span>, length.out <span class="op">=</span> <span class="fl">200</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  atol <span class="op">=</span> <span class="fl">1e-12</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span>, method <span class="op">=</span> <span class="st">"lsoda"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">pgp_total</span> <span class="op">&lt;-</span> <span class="va">s</span><span class="op">$</span><span class="va">pgp_free</span> <span class="op">+</span> <span class="va">s</span><span class="op">$</span><span class="va">pgp_bound</span></span>
-<span><span class="va">rel_err</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">pgp_total</span> <span class="op">-</span> <span class="va">pars</span><span class="op">[[</span><span class="st">"cpgptot"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="va">pars</span><span class="op">[[</span><span class="st">"cpgptot"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">pgp_total</span> <span class="op">&lt;-</span> <span class="va">s</span><span class="op">$</span><span class="va">pgp_unbound</span> <span class="op">+</span> <span class="va">s</span><span class="op">$</span><span class="va">pgp_bound</span></span>
+<span><span class="va">rel_err</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">pgp_total</span> <span class="op">-</span> <span class="va">pars</span><span class="op">[[</span><span class="st">"cpgp_total"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="va">pars</span><span class="op">[[</span><span class="st">"cpgp_total"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"Max relative deviation of (free + bound) P-gp from Cpgptot: %.2e\n"</span>, <span class="va">rel_err</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Max relative deviation of (free + bound) P-gp from Cpgptot: 3.04e-15</span></span>
 <span><span class="co"># Pure numerical error against an exact conservation law -&gt; a tight bound is</span></span>
@@ -721,7 +732,7 @@ ratio alongside each substrate’s simulated rEAR50%, reproducing the
 correlation reported in the paper’s Figure 4C.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>koff_ke <span class="op">=</span> <span class="va">k2</span> <span class="op">/</span> <span class="va">k_efflux_pgp</span>, rEAR50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">rEAR50_sim</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>koff_ke <span class="op">=</span> <span class="va">koff_pgp</span> <span class="op">/</span> <span class="va">k_efflux_pgp</span>, rEAR50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">rEAR50_sim</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="va">koff_ke</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">drug</span>, <span class="va">koff_ke</span>, <span class="va">rEAR50</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span></span>
@@ -803,9 +814,9 @@ dm/s. The conversion <code>1 nm = 1e-8 dm</code> is applied inside
 <code>ini()</code> values match Table 2 exactly.</li>
 <li>The default <code>ini()</code> carries amprenavir’s drug parameters
 (the first substrate in Table 2, and the drug Tran et al. used to set
-the negligible-loss rate <code>kv</code>). The six other substrates are
-reproduced in this article as parameter overrides, exactly as the paper
-does with a single kinetic model.</li>
+the negligible-loss rate <code>kloss_unexplained</code>). The six other
+substrates are reproduced in this article as parameter overrides,
+exactly as the paper does with a single kinetic model.</li>
 <li>The “dose” is an initial apical concentration set as a model initial
 condition (<code>apical(0) &lt;- Dose</code>), not an event-table dose,
 matching Equations 14-18.</li>

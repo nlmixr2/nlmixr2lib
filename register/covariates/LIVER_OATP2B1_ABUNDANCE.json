@@ -1,1 +1,0 @@
-{"names":["LIVER_OATP2B1_ABUNDANCE"],"notes":"Reference: enters linearly as a scaling ratio. Observed: 0.49-1.22 pmol/mg (median 0.81) in Wegler 2021. Hepatic abundance only; intestinal OATP2B1 would need an `INTESTINE_` entry.","models":[{"n":"Wegler_2021_rosuvastatin_pbpk","v":"Wegler_2021_rosuvastatin_pbpk"}]}

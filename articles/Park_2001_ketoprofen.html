@@ -222,7 +222,7 @@ table below collects them for review.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lkeo</code> (keo)</td>
+<code>lke0</code> (keo)</td>
 <td>
 <code>log(0.16)</code> 1/h</td>
 <td>Table 3: keo = 0.16 1/h (95% CI 0.14-0.19)</td>
@@ -247,7 +247,7 @@ table below collects them for review.</p>
 </tr>
 <tr class="even">
 <td>
-<code>etalkeo</code> IIV variance</td>
+<code>etalke0</code> IIV variance</td>
 <td>0.0583</td>
 <td>CV(keo) = 24.5% from Table 3</td>
 </tr>
@@ -284,7 +284,7 @@ table below collects them for review.</p>
 synovial fluid (Park 2001 Table 3): peak lag time = 3.1 h, peak
 synovial:plasma concentration ratio = 0.77, terminal half-life in
 synovial fluid = 3.7 h, and CV(keo) = 24.5%. These derive directly from
-<code>keo</code> and the plasma PK parameters; they are reproduced by
+<code>ke0</code> and the plasma PK parameters; they are reproduced by
 the simulation below rather than encoded as independent parameters.</p>
 </div>
 <div class="section level2">
@@ -404,7 +404,7 @@ effects and plotting one dosing interval at steady state.</p>
 <span>  keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"WT"</span>, <span class="st">"treatment"</span><span class="op">)</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalvc', 'etalkeo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalvc', 'etalke0'</span></span>
 <span><span class="va">sim_typical_cc</span>  <span class="op">&lt;-</span> <span class="va">sim_typical</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">CMT</span> <span class="op">==</span> <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="va">sim_typical_csf</span> <span class="op">&lt;-</span> <span class="va">sim_typical</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">CMT</span> <span class="op">==</span> <span class="fl">5</span><span class="op">)</span></span>
 <span></span>

@@ -266,8 +266,8 @@ Kss is a concentration)</td>
 <td>PAGE 29 abstract Results: RUV 22.7%</td>
 </tr>
 <tr class="even">
-<td>QSS algebra (Eq. for <code>complex</code>, <code>cfree</code>,
-<code>tfree</code>)</td>
+<td>QSS algebra (Eq. for <code>complex</code>, <code>Cc_unbound</code>,
+<code>target_unbound</code>)</td>
 <td>n/a</td>
 <td>Gibiansky 2008 J Pharmacokinet Pharmacodyn 35(5):573-591 (Eq.
 7)</td>
@@ -381,7 +381,7 @@ noted in the abstract Results section).</li>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">time</span> <span class="op">/</span> <span class="op">(</span><span class="fl">7</span> <span class="op">*</span> <span class="fl">24</span><span class="op">)</span>, <span class="va">total_target</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">time</span> <span class="op">/</span> <span class="op">(</span><span class="fl">7</span> <span class="op">*</span> <span class="fl">24</span><span class="op">)</span>, <span class="va">target_total</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Time (weeks)"</span>, y <span class="op">=</span> <span class="st">"Total CD38 target (mg/L)"</span>,</span>
 <span>       title <span class="op">=</span> <span class="st">"Typical-value total CD38 target concentration"</span>,</span>

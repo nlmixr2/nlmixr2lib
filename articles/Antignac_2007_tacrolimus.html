@@ -233,7 +233,7 @@ table below collects them in one place for review.</p>
 <td>Table 4, Original dataset Mean, TCL50</td>
 </tr>
 <tr class="even">
-<td><code>gamma_cl</code></td>
+<td><code>cl_time_hill</code></td>
 <td>2.54</td>
 <td>Table 4, Original dataset Mean, gCl</td>
 </tr>
@@ -493,7 +493,7 @@ typical <code>CL</code> as a function of <code>POD</code> for
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pod_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">15</span>, length.out <span class="op">=</span> <span class="fl">200</span><span class="op">)</span></span>
 <span><span class="va">tcl50</span>     <span class="op">&lt;-</span> <span class="fl">3.81</span></span>
-<span><span class="va">gamma_cl</span>  <span class="op">&lt;-</span> <span class="fl">2.54</span></span>
+<span><span class="va">cl_time_hill</span>  <span class="op">&lt;-</span> <span class="fl">2.54</span></span>
 <span><span class="va">clmin</span>     <span class="op">&lt;-</span> <span class="fl">1.81</span></span>
 <span><span class="va">theta_prd</span> <span class="op">&lt;-</span> <span class="fl">0.575</span></span>
 <span></span>
@@ -502,7 +502,7 @@ typical <code>CL</code> as a function of <code>POD</code> for
 <span>  cohort <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"typical_PRED_22mg"</span>, <span class="st">"high_PRED_30mg"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">pod_grid</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
-<span>    pod_effect  <span class="op">=</span> <span class="fl">1</span> <span class="op">+</span> <span class="va">POD</span><span class="op">^</span><span class="va">gamma_cl</span> <span class="op">/</span> <span class="op">(</span><span class="va">POD</span><span class="op">^</span><span class="va">gamma_cl</span> <span class="op">+</span> <span class="va">tcl50</span><span class="op">^</span><span class="va">gamma_cl</span><span class="op">)</span>,</span>
+<span>    pod_effect  <span class="op">=</span> <span class="fl">1</span> <span class="op">+</span> <span class="va">POD</span><span class="op">^</span><span class="va">cl_time_hill</span> <span class="op">/</span> <span class="op">(</span><span class="va">POD</span><span class="op">^</span><span class="va">cl_time_hill</span> <span class="op">+</span> <span class="va">tcl50</span><span class="op">^</span><span class="va">cl_time_hill</span><span class="op">)</span>,</span>
 <span>    pred_effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">cohort</span> <span class="op">==</span> <span class="st">"high_PRED_30mg"</span>, <span class="fl">1</span> <span class="op">+</span> <span class="va">theta_prd</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>    CL          <span class="op">=</span> <span class="va">clmin</span> <span class="op">*</span> <span class="va">pod_effect</span> <span class="op">*</span> <span class="va">pred_effect</span></span>
 <span>  <span class="op">)</span></span>
@@ -599,7 +599,7 @@ use the <code>PRED_DOSE = 22 mg/day</code> low-prednisone branch at
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Analytical one-compartment first-order absorption (oral) expectations at</span></span>
 <span><span class="co"># POD = 1, PRED_DOSE = 22 mg/day (no high-dose boost).</span></span>
-<span><span class="va">cl_at_pod1</span> <span class="op">&lt;-</span> <span class="va">clmin</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fl">1</span><span class="op">^</span><span class="va">gamma_cl</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span><span class="op">^</span><span class="va">gamma_cl</span> <span class="op">+</span> <span class="va">tcl50</span><span class="op">^</span><span class="va">gamma_cl</span><span class="op">)</span><span class="op">)</span>   <span class="co"># L/h</span></span>
+<span><span class="va">cl_at_pod1</span> <span class="op">&lt;-</span> <span class="va">clmin</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fl">1</span><span class="op">^</span><span class="va">cl_time_hill</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span><span class="op">^</span><span class="va">cl_time_hill</span> <span class="op">+</span> <span class="va">tcl50</span><span class="op">^</span><span class="va">cl_time_hill</span><span class="op">)</span><span class="op">)</span>   <span class="co"># L/h</span></span>
 <span><span class="va">v</span>   <span class="op">&lt;-</span> <span class="fl">98.4</span>                                                              <span class="co"># L</span></span>
 <span><span class="va">f</span>   <span class="op">&lt;-</span> <span class="fl">0.137</span>                                                             <span class="co"># fraction</span></span>
 <span><span class="va">ka</span>  <span class="op">&lt;-</span> <span class="fl">4.5</span>                                                               <span class="co"># 1/h</span></span>
@@ -714,10 +714,10 @@ the model is then a daily-dose threshold.</li>
 <li>
 <code>POD = 1</code> anchor. The paper states <code>POD = 1</code>
 corresponds to the transplantation date. To avoid evaluating
-<code>POD^gamma_cl</code> at <code>POD = 0</code> in the recovery curve
-(numerically <code>0^2.54 = 0</code>, which makes the bracket equal to 1
-= the correct CLmin limit but can be sensitive to rounding in some
-implementations), the vignette anchors simulations at
+<code>POD^cl_time_hill</code> at <code>POD = 0</code> in the recovery
+curve (numerically <code>0^2.54 = 0</code>, which makes the bracket
+equal to 1 = the correct CLmin limit but can be sensitive to rounding in
+some implementations), the vignette anchors simulations at
 <code>POD = 1</code> at <code>time = 0</code>, matching the paper’s
 convention exactly. The ODE-state and <code>f(depot)</code> definitions
 remain unchanged.</li>

@@ -326,13 +326,13 @@ IP-10)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>propSd_Ctotal_target</code>, <code>addSd_Ctotal_target</code>
+<code>propSd_Ctarget_total</code>, <code>addSd_Ctarget_total</code>
 (total IP-10)</td>
 <td>0.369; 0.007 nmol/L</td>
 <td>Table 2, theta17, theta18 (SDs)</td>
 </tr>
 <tr class="even">
-<td>Free drug <code>cfree</code> (QSS root)</td>
+<td>Free drug <code>Cc_unbound</code> (QSS root)</td>
 <td>n/a</td>
 <td>Control stream <code>$DES</code> <code>CONC2</code>
 </td>
@@ -366,7 +366,7 @@ Figure 1</td>
 <tr class="odd">
 <td>
 <code>Cc</code>, <code>Ctarget</code>,
-<code>Ctotal_target</code>
+<code>Ctarget_total</code>
 </td>
 <td>n/a</td>
 <td>Control stream <code>$ERROR</code>: <code>A(2)/VC</code>,
@@ -472,11 +472,11 @@ was not reported; a 1-h infusion is assumed.</p>
 <span></span>
 <span><span class="va">sim_panels</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">panel</span>, <span class="va">Cc</span>, <span class="va">Ctarget</span>, <span class="va">Ctotal_target</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="va">Ctarget</span>, <span class="va">Ctotal_target</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"analyte"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">panel</span>, <span class="va">Cc</span>, <span class="va">Ctarget</span>, <span class="va">Ctarget_total</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="va">Ctarget</span>, <span class="va">Ctarget_total</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"analyte"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>analyte <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span></span>
 <span>    <span class="va">analyte</span>,</span>
-<span>    levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cc"</span>, <span class="st">"Ctarget"</span>, <span class="st">"Ctotal_target"</span><span class="op">)</span>,</span>
+<span>    levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cc"</span>, <span class="st">"Ctarget"</span>, <span class="st">"Ctarget_total"</span><span class="op">)</span>,</span>
 <span>    labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Total BMS-986184"</span>, <span class="st">"Free IP-10"</span>, <span class="st">"Total IP-10"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">time</span> <span class="op">/</span> <span class="fl">24</span>, <span class="va">conc</span>, colour <span class="op">=</span> <span class="va">panel</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1126,9 +1126,9 @@ over the 25th dosing interval for every simulated participant.</p>
 <code class="sourceCode R"><span><span class="va">elim</span> <span class="op">&lt;-</span> <span class="va">sim_ss</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="va">t_ss</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
-<span>    lin <span class="op">=</span> <span class="va">kel</span> <span class="op">*</span> <span class="va">cfree</span> <span class="op">*</span> <span class="va">vc</span>,</span>
-<span>    ip10 <span class="op">=</span> <span class="va">kint</span> <span class="op">*</span> <span class="va">total_target</span> <span class="op">*</span> <span class="va">cfree</span> <span class="op">/</span> <span class="op">(</span><span class="va">kss</span> <span class="op">+</span> <span class="va">cfree</span><span class="op">)</span> <span class="op">*</span> <span class="va">vc</span>,</span>
-<span>    mm <span class="op">=</span> <span class="va">vmax</span> <span class="op">*</span> <span class="va">central</span> <span class="op">/</span> <span class="op">(</span><span class="va">cfree</span> <span class="op">+</span> <span class="va">km</span><span class="op">)</span></span>
+<span>    lin <span class="op">=</span> <span class="va">kel</span> <span class="op">*</span> <span class="va">Cc_unbound</span> <span class="op">*</span> <span class="va">vc</span>,</span>
+<span>    ip10 <span class="op">=</span> <span class="va">kint</span> <span class="op">*</span> <span class="va">target_total</span> <span class="op">*</span> <span class="va">Cc_unbound</span> <span class="op">/</span> <span class="op">(</span><span class="va">kss</span> <span class="op">+</span> <span class="va">Cc_unbound</span><span class="op">)</span> <span class="op">*</span> <span class="va">vc</span>,</span>
+<span>    mm <span class="op">=</span> <span class="va">vmax</span> <span class="op">*</span> <span class="va">central</span> <span class="op">/</span> <span class="op">(</span><span class="va">Cc_unbound</span> <span class="op">+</span> <span class="va">km</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">treatment</span>, <span class="va">id</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">summarise</span><span class="op">(</span></span>

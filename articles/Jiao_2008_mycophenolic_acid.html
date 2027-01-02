@@ -259,25 +259,25 @@ The table below collects them in one place for review.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lehcp</code> (EHCP biliary fraction)</td>
+<code>lf_ehc</code> (EHCP biliary fraction)</td>
 <td>0.291</td>
 <td>Table 3 Final Model</td>
 </tr>
 <tr class="even">
 <td>
-<code>lk51</code> (gallbladder release rate)</td>
+<code>lkehc</code> (gallbladder release rate)</td>
 <td>67.5 1/h</td>
 <td>Table 3 Final Model</td>
 </tr>
 <tr class="odd">
 <td>
-<code>ltet1</code> (first meal time, fixed)</td>
+<code>lt_ehc_first</code> (first meal time, fixed)</td>
 <td>4 h</td>
 <td>Methods p. 5 (study-1 schedule)</td>
 </tr>
 <tr class="even">
 <td>
-<code>ltet2</code> (second meal time, fixed)</td>
+<code>lt_ehc_second</code> (second meal time, fixed)</td>
 <td>10 h</td>
 <td>Methods p. 5 (study-1 schedule)</td>
 </tr>
@@ -289,7 +289,7 @@ The table below collects them in one place for review.</p>
 </tr>
 <tr class="even">
 <td>
-<code>psi_q_cl_mpag</code> (eta link ‘q’)</td>
+<code>sf_eta_q_cl_mpag</code> (eta link ‘q’)</td>
 <td>1.33</td>
 <td>Table 3 Final Model</td>
 </tr>
@@ -415,7 +415,7 @@ use a virtual cohort whose weight distribution approximates Table 1.</p>
 <span><span class="co"># and downstream tables can stratify if needed.</span></span>
 <span><span class="va">sim_typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span>events <span class="op">=</span> <span class="va">events</span>, keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"WT"</span>, <span class="st">"treatment"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltlag', 'etalka', 'etalq', 'etalcl', 'etalvc', 'etalvp', 'etalvc_mpag', 'etalehcp'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltlag', 'etalka', 'etalq', 'etalcl', 'etalvc', 'etalvp', 'etalvc_mpag', 'etalf_ehc'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">sim_full</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, events <span class="op">=</span> <span class="va">events</span>, keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"WT"</span>, <span class="st">"treatment"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -641,7 +641,7 @@ from Table 3 (dose / CL_MPA/F).</caption>
 emptying events are modelled at 4 h (lunch) and 10 h (dinner) post-dose,
 matching the study-1 meal schedule (Methods, p. 5). Study 2 used a 9.5 h
 dinner; users wishing to simulate that schedule can override
-<code>ltet2</code> to <code>log(9.5)</code>.</li>
+<code>lt_ehc_second</code> to <code>log(9.5)</code>.</li>
 <li>
 <strong>EHC re-routing.</strong> Paper Methods state ‘all MPAG
 secreted from GB to intestine were completely converted to MPA and was
@@ -663,7 +663,7 @@ an additional scalar q = 1.33 (RSE 27.2%) defined as eta(CL_MPAG/F) = q
 * eta(Q/F). This is a deterministic linear relationship between the two
 random effects rather than a covariance block. Encoded as
 <code>cl_mpag &lt;- exp(lcl_mpag + psi_q_cl_mpag * etalq)</code> with
-<code>psi_q_cl_mpag</code> estimated; no separate eta on lcl_mpag is
+<code>sf_eta_q_cl_mpag</code> estimated; no separate eta on lcl_mpag is
 declared. A nlmixr2 IIV block with rho = 1 would be singular, so the
 eta-linkage form is the only faithful encoding.</li>
 <li>

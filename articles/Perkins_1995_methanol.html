@@ -161,8 +161,8 @@ literature after intravenous (IV), oral (PO) and inhalation
 administration. Methanol is eliminated by a single saturable
 (Michaelis-Menten) metabolic pathway (alcohol dehydrogenase). During
 inhalation, systemic uptake is the product of the fraction of inhaled
-methanol absorbed (<code>phi</code>), minute ventilation and the inhaled
-vapour concentration.</p>
+methanol absorbed (<code>f_absorption_lung</code>), minute ventilation
+and the inhaled vapour concentration.</p>
 <p>Two model files come from this paper:</p>
 <ul>
 <li>
@@ -186,11 +186,11 @@ Michaelis-Menten constants (<code>Vmax</code> 115 mg/L/h,
 <code>Km</code> reflects alcohol-dehydrogenase binding. Absorption and
 ventilation values come from controlled human chamber studies: minute
 ventilation 10.5 L/min for 70-kg non-exercising volunteers, with the
-fraction absorbed <code>phi</code> falling between 0.64 and 0.80 at rest
-(and to about 0.50 during exercise). The mid-dose inhalation subjects
-weighed 57 and 78.5 kg. Background blood methanol is about 1.0 mg/L from
-endogenous and dietary sources. The <code>population</code> metadata is
-available programmatically via
+fraction absorbed <code>f_absorption_lung</code> falling between 0.64
+and 0.80 at rest (and to about 0.50 during exercise). The mid-dose
+inhalation subjects weighed 57 and 78.5 kg. Background blood methanol is
+about 1.0 mg/L from endogenous and dietary sources. The
+<code>population</code> metadata is available programmatically via
 <code>readModelDb("Perkins_1995_methanol")()$population</code>.</p>
 </div>
 <div class="section level2">
@@ -237,7 +237,7 @@ each <code>ini()</code> entry in
 <td>Results (Leaf &amp; Zatman reanalysis, Eq 3 fit)</td>
 </tr>
 <tr class="odd">
-<td><code>phi</code></td>
+<td><code>f_absorption_lung</code></td>
 <td>0.64-0.80 (0.75 default)</td>
 <td>Table 2 / Discussion</td>
 </tr>
@@ -345,14 +345,14 @@ early decline is almost linear in time; as the concentration falls below
 </h2>
 <p>Four to eight-hour exposures at 77, 156.5 and 229 ppm were fitted
 with a single absorption fraction <code>phi = 0.645</code> (Sedivec et
-al., ref 22). The model was tuned so this <code>phi</code> reproduced
-the 8-hour blood methanol of the 156.5 ppm arm.</p>
+al., ref 22). The model was tuned so this <code>f_absorption_lung</code>
+reproduced the 8-hour blood methanol of the 156.5 ppm arm.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Replicates Figure 2 of Perkins 1995: Eq 1 with phi = 0.645.</span></span>
 <span><span class="va">ppm_low</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">77</span>, <span class="fl">156.5</span>, <span class="fl">229</span><span class="op">)</span></span>
 <span><span class="va">ev_day</span> <span class="op">&lt;-</span> <span class="fu">obs_events</span><span class="op">(</span><span class="fl">24</span><span class="op">)</span></span>
 <span><span class="va">fig2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">ppm_low</span>, <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, events <span class="op">=</span> <span class="va">ev_day</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>cinh <span class="op">=</span> <span class="va">p</span>, phi <span class="op">=</span> <span class="fl">0.645</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, events <span class="op">=</span> <span class="va">ev_day</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>conc_inhaled_methanol <span class="op">=</span> <span class="va">p</span>, f_absorption_lung <span class="op">=</span> <span class="fl">0.645</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>time <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">time</span>, Cc <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">Cc</span>, ppm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -424,7 +424,7 @@ prediction and the main validation target here.</p>
 <span></span>
 <span><span class="va">ev8</span> <span class="op">&lt;-</span> <span class="fu">obs_events</span><span class="op">(</span><span class="fl">8</span><span class="op">)</span></span>
 <span><span class="va">model8</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">ppm_vec</span>, <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, events <span class="op">=</span> <span class="va">ev8</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>cinh <span class="op">=</span> <span class="va">p</span>, phi <span class="op">=</span> <span class="fl">0.75</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, events <span class="op">=</span> <span class="va">ev8</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>conc_inhaled_methanol <span class="op">=</span> <span class="va">p</span>, f_absorption_lung <span class="op">=</span> <span class="fl">0.75</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">s</span><span class="op">$</span><span class="va">Cc</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">-</span> <span class="fl">8</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -599,8 +599,8 @@ exposure (ref 16).</p>
 <span><span class="va">ev_etoh</span><span class="op">$</span><span class="va">WT</span> <span class="op">&lt;-</span> <span class="fl">70</span></span>
 <span></span>
 <span><span class="va">fig5</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">ppm_etoh</span>, <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">with_e</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_etoh</span>, events <span class="op">=</span> <span class="va">ev_etoh</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>cinh <span class="op">=</span> <span class="va">p</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">without_e</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, events <span class="op">=</span> <span class="fu">obs_events</span><span class="op">(</span><span class="fl">24</span><span class="op">)</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>cinh <span class="op">=</span> <span class="va">p</span>, phi <span class="op">=</span> <span class="fl">0.75</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">with_e</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_etoh</span>, events <span class="op">=</span> <span class="va">ev_etoh</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>conc_inhaled_methanol <span class="op">=</span> <span class="va">p</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">without_e</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, events <span class="op">=</span> <span class="fu">obs_events</span><span class="op">(</span><span class="fl">24</span><span class="op">)</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>conc_inhaled_methanol <span class="op">=</span> <span class="va">p</span>, f_absorption_lung <span class="op">=</span> <span class="fl">0.75</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">i1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">with_e</span><span class="op">$</span><span class="va">time</span> <span class="op">-</span> <span class="fl">8</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">i0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">without_e</span><span class="op">$</span><span class="va">time</span> <span class="op">-</span> <span class="fl">8</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -699,14 +699,15 @@ with a looser tolerance than the lower exposures.</li>
 <strong>Minute ventilation is not weight-scaled</strong> in the
 human model. The paper used a measured absolute value (10.5 L/min) for
 70-kg volunteers and absorbed body-size differences into
-<code>phi</code> (the 57-kg and 78.5-kg mid-dose subjects differed in
-<code>phi</code>, not ventilation). The companion model therefore scales
-only the volume of distribution with <code>WT</code>.</li>
+<code>f_absorption_lung</code> (the 57-kg and 78.5-kg mid-dose subjects
+differed in <code>f_absorption_lung</code>, not ventilation). The
+companion model therefore scales only the volume of distribution with
+<code>WT</code>.</li>
 <li>
 <strong>Exercise.</strong> Fractional absorption falls to about 0.50
 during exercise (ventilation ~77% above resting; Table 2). This is
-reproduced by overriding <code>phi</code> and <code>vvent</code>, not by
-a built-in exercise term.</li>
+reproduced by overriding <code>f_absorption_lung</code> and
+<code>vvent</code>, not by a built-in exercise term.</li>
 <li>
 <strong>Rodent comparison not packaged.</strong> Table 3’s mouse and
 rat columns use the rodent toxicokinetic model of Ward et al. (ref 10),

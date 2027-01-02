@@ -218,11 +218,11 @@ dimensional consistency in one place.</p>
 <caption>Source trace for all model parameters in
 Palmer_2014_anakinra_qsp.</caption>
 <colgroup>
+<col width="22%">
+<col width="13%">
 <col width="12%">
-<col width="9%">
-<col width="15%">
-<col width="12%">
-<col width="50%">
+<col width="10%">
+<col width="40%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Parameter</th>
@@ -257,21 +257,21 @@ Palmer_2014_anakinra_qsp.</caption>
 2004)</td>
 </tr>
 <tr class="even">
-<td align="left">tgl</td>
+<td align="left">kprod_glucose</td>
 <td align="left">Tgl</td>
 <td align="left">0.025405</td>
 <td align="left">mM/min</td>
 <td align="left">Table S2 (0.0254); Suppl. 5 exact non-diseased SS</td>
 </tr>
 <tr class="odd">
-<td align="left">kxg</td>
+<td align="left">k_uptake_glucose_insulin_independent</td>
 <td align="left">Kxg</td>
 <td align="left">0.000016</td>
 <td align="left">1/min</td>
 <td align="left">Table S2; Suppl. 5 (Topp 2000)</td>
 </tr>
 <tr class="even">
-<td align="left">kxgi</td>
+<td align="left">k_uptake_glucose_insulin_dependent</td>
 <td align="left">Kxgi</td>
 <td align="left">2.24047285936624e-5</td>
 <td align="left">1/(pM*min)</td>
@@ -279,22 +279,22 @@ Palmer_2014_anakinra_qsp.</caption>
 dParamsCalc</td>
 </tr>
 <tr class="odd">
-<td align="left">kxi</td>
+<td align="left">kel_insulin</td>
 <td align="left">Kxi</td>
 <td align="left">0.05</td>
 <td align="left">1/min</td>
 <td align="left">Table S2; Suppl. 5 (de Gaetano 2008)</td>
 </tr>
 <tr class="even">
-<td align="left">gh</td>
+<td align="left">ec50_glucose_insulin_secretion</td>
 <td align="left">Gh</td>
 <td align="left">9</td>
 <td align="left">mM</td>
 <td align="left">Table S2; Suppl. 5 (de Gaetano 2008)</td>
 </tr>
 <tr class="odd">
-<td align="left">vh</td>
-<td align="left">vh</td>
+<td align="left">hill_insulin_secretion</td>
+<td align="left">hill_insulin_secretion</td>
 <td align="left">4</td>
 <td align="left">unitless</td>
 <td align="left">Table S2; Suppl. 5 (de Gaetano 2008)</td>
@@ -316,7 +316,7 @@ paramsHbA1C</td>
 %)</td>
 </tr>
 <tr class="even">
-<td align="left">lambda_a1c</td>
+<td align="left">pow_glucose_glycation</td>
 <td align="left">lambda</td>
 <td align="left">0.743</td>
 <td align="left">unitless</td>
@@ -346,7 +346,7 @@ paramsHbA1C</td>
 1996)</td>
 </tr>
 <tr class="even">
-<td align="left">ks_isc</td>
+<td align="left">sf_insulin_secretion_max</td>
 <td align="left">ks</td>
 <td align="left">0.291008087106099</td>
 <td align="left">pM/(min*%)</td>
@@ -367,14 +367,14 @@ paramsHbA1C</td>
 <td align="left">Table S2; Suppl. 4 p. 3; Suppl. 5</td>
 </tr>
 <tr class="odd">
-<td align="left">tau_isc</td>
+<td align="left">kequil_isc</td>
 <td align="left">taus</td>
 <td align="left">0.5</td>
 <td align="left">1/day</td>
 <td align="left">Table S2; Suppl. 5</td>
 </tr>
 <tr class="even">
-<td align="left">kf_pi</td>
+<td align="left">sf_proinsulin_secretion_basal</td>
 <td align="left">kf</td>
 <td align="left">0.00957753808779191</td>
 <td align="left">unitless</td>
@@ -416,7 +416,7 @@ paramsHbA1C</td>
 <td align="left">Table S2 (assumed equal to vh); Suppl. 5</td>
 </tr>
 <tr class="even">
-<td align="left">tau_pi</td>
+<td align="left">kequil_pi</td>
 <td align="left">tauf</td>
 <td align="left">0.5</td>
 <td align="left">1/day</td>
@@ -500,14 +500,14 @@ Maedler 2006)</td>
 <td align="left">Table S2; Suppl. 5 paramsIl1b (Larsen 2007, 2009)</td>
 </tr>
 <tr class="odd">
-<td align="left">k1_il1b</td>
+<td align="left">ksuppression_il1b</td>
 <td align="left">k1</td>
 <td align="left">0.2</td>
 <td align="left">1/day</td>
 <td align="left">Table S2; Suppl. 5 paramsIl1b (Lachmann 2009)</td>
 </tr>
 <tr class="even">
-<td align="left">k2_il1b</td>
+<td align="left">krebound_il1b</td>
 <td align="left">k2</td>
 <td align="left">0.0025</td>
 <td align="left">1/day</td>
@@ -916,7 +916,7 @@ algebraic outputs at steady state indefinitely.</p>
 <span></span>
 <span><span class="va">mod_nd</span> <span class="op">&lt;-</span> <span class="va">ui</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span></span>
-<span>    kxgi <span class="op">=</span> <span class="fl">0.0001</span>,</span>
+<span>    k_uptake_glucose_insulin_dependent <span class="op">=</span> <span class="fl">0.0001</span>,</span>
 <span>    bl_beta_cell <span class="op">=</span> <span class="fl">100</span>,</span>
 <span>    bl_isc <span class="op">=</span> <span class="va">isc_nd</span>,</span>
 <span>    bl_f_pi <span class="op">=</span> <span class="va">f_nd</span>,</span>
@@ -925,7 +925,7 @@ algebraic outputs at steady state indefinitely.</p>
 <span>    bl_glucose <span class="op">=</span> <span class="fl">5.0</span>,</span>
 <span>    slope_placebo <span class="op">=</span> <span class="fl">0</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kxgi` to `1e-04`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_uptake_glucose_insulin_dependent` to `1e-04`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `bl_beta_cell` to `100`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `bl_isc` to `0.28744`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `bl_f_pi` to `0.013`</span></span>
@@ -1193,18 +1193,18 @@ across glucose concentrations.</p>
 <span><span class="va">il1r_pct_grid</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">il1r_grid</span></span>
 <span></span>
 <span><span class="co"># Parameters from Palmer_2014_anakinra_qsp</span></span>
-<span><span class="va">k_apop_beta_cell</span> <span class="op">&lt;-</span> <span class="fl">0.000552021517102881</span>; <span class="va">vla</span> <span class="op">&lt;-</span> <span class="fl">0.65</span>; <span class="va">kmla</span> <span class="op">&lt;-</span> <span class="fl">0.00018</span>; <span class="va">xla</span> <span class="op">&lt;-</span> <span class="fl">3</span></span>
-<span><span class="va">vha</span> <span class="op">&lt;-</span> <span class="fl">4.6</span>; <span class="va">kmha</span> <span class="op">&lt;-</span> <span class="fl">0.155</span>; <span class="va">xha</span> <span class="op">&lt;-</span> <span class="fl">2</span> <span class="op">/</span> <span class="fl">3</span></span>
-<span><span class="va">k_rep</span> <span class="op">&lt;-</span> <span class="fl">0.000376392848101598</span>; <span class="va">vlr</span> <span class="op">&lt;-</span> <span class="fl">1.8</span>; <span class="va">kmlr</span> <span class="op">&lt;-</span> <span class="fl">0.0011</span>; <span class="va">xlr</span> <span class="op">&lt;-</span> <span class="fl">3</span></span>
-<span><span class="va">vhr</span> <span class="op">&lt;-</span> <span class="fl">2.7</span>; <span class="va">kmhr</span> <span class="op">&lt;-</span> <span class="fl">0.018</span>; <span class="va">xhr</span> <span class="op">&lt;-</span> <span class="fl">0.5</span></span>
+<span><span class="va">k_apop_beta_cell</span> <span class="op">&lt;-</span> <span class="fl">0.000552021517102881</span>; <span class="va">emax_il1r_antiapoptotic</span> <span class="op">&lt;-</span> <span class="fl">0.65</span>; <span class="va">ec50_il1r_antiapoptotic</span> <span class="op">&lt;-</span> <span class="fl">0.00018</span>; <span class="va">hill_il1r_antiapoptotic</span> <span class="op">&lt;-</span> <span class="fl">3</span></span>
+<span><span class="va">emax_il1r_proapoptotic</span> <span class="op">&lt;-</span> <span class="fl">4.6</span>; <span class="va">ec50_il1r_proapoptotic</span> <span class="op">&lt;-</span> <span class="fl">0.155</span>; <span class="va">hill_il1r_proapoptotic</span> <span class="op">&lt;-</span> <span class="fl">2</span> <span class="op">/</span> <span class="fl">3</span></span>
+<span><span class="va">k_rep</span> <span class="op">&lt;-</span> <span class="fl">0.000376392848101598</span>; <span class="va">emax_il1r_proreplicative</span> <span class="op">&lt;-</span> <span class="fl">1.8</span>; <span class="va">ec50_il1r_proreplicative</span> <span class="op">&lt;-</span> <span class="fl">0.0011</span>; <span class="va">hill_il1r_proreplicative</span> <span class="op">&lt;-</span> <span class="fl">3</span></span>
+<span><span class="va">emax_il1r_antireplicative</span> <span class="op">&lt;-</span> <span class="fl">2.7</span>; <span class="va">ec50_il1r_antireplicative</span> <span class="op">&lt;-</span> <span class="fl">0.018</span>; <span class="va">hill_il1r_antireplicative</span> <span class="op">&lt;-</span> <span class="fl">0.5</span></span>
 <span><span class="va">vs_isc</span> <span class="op">&lt;-</span> <span class="fl">0.7</span>; <span class="va">kms_isc</span> <span class="op">&lt;-</span> <span class="fl">0.021</span></span>
-<span><span class="va">kf_pi</span> <span class="op">&lt;-</span> <span class="fl">0.00957753808779191</span>; <span class="va">vf_pi</span> <span class="op">&lt;-</span> <span class="fl">0.4</span>; <span class="va">kmf_pi</span> <span class="op">&lt;-</span> <span class="fl">0.021</span></span>
+<span><span class="va">sf_proinsulin_secretion_basal</span> <span class="op">&lt;-</span> <span class="fl">0.00957753808779191</span>; <span class="va">vf_pi</span> <span class="op">&lt;-</span> <span class="fl">0.4</span>; <span class="va">kmf_pi</span> <span class="op">&lt;-</span> <span class="fl">0.021</span></span>
 <span><span class="va">vfg_pi</span> <span class="op">&lt;-</span> <span class="fl">4</span>; <span class="va">kmfg_pi</span> <span class="op">&lt;-</span> <span class="fl">9</span>; <span class="va">xfg_pi</span> <span class="op">&lt;-</span> <span class="fl">4</span></span>
 <span></span>
-<span><span class="va">apop_g</span> <span class="op">&lt;-</span> <span class="va">k_apop_beta_cell</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">vla</span> <span class="op">*</span> <span class="va">il1r_grid</span><span class="op">^</span><span class="va">xla</span> <span class="op">/</span> <span class="op">(</span><span class="va">kmla</span><span class="op">^</span><span class="va">xla</span> <span class="op">+</span> <span class="va">il1r_grid</span><span class="op">^</span><span class="va">xla</span><span class="op">)</span> <span class="op">+</span></span>
-<span>                      <span class="va">vha</span> <span class="op">*</span> <span class="va">il1r_grid</span><span class="op">^</span><span class="va">xha</span> <span class="op">/</span> <span class="op">(</span><span class="va">kmha</span><span class="op">^</span><span class="va">xha</span> <span class="op">+</span> <span class="va">il1r_grid</span><span class="op">^</span><span class="va">xha</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">rep_g</span>  <span class="op">&lt;-</span> <span class="va">k_rep</span>  <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">vlr</span> <span class="op">*</span> <span class="va">il1r_grid</span><span class="op">^</span><span class="va">xlr</span> <span class="op">/</span> <span class="op">(</span><span class="va">kmlr</span><span class="op">^</span><span class="va">xlr</span> <span class="op">+</span> <span class="va">il1r_grid</span><span class="op">^</span><span class="va">xlr</span><span class="op">)</span> <span class="op">-</span></span>
-<span>                      <span class="va">vhr</span> <span class="op">*</span> <span class="va">il1r_grid</span><span class="op">^</span><span class="va">xhr</span> <span class="op">/</span> <span class="op">(</span><span class="va">kmhr</span><span class="op">^</span><span class="va">xhr</span> <span class="op">+</span> <span class="va">il1r_grid</span><span class="op">^</span><span class="va">xhr</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">apop_g</span> <span class="op">&lt;-</span> <span class="va">k_apop_beta_cell</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">emax_il1r_antiapoptotic</span> <span class="op">*</span> <span class="va">il1r_grid</span><span class="op">^</span><span class="va">hill_il1r_antiapoptotic</span> <span class="op">/</span> <span class="op">(</span><span class="va">ec50_il1r_antiapoptotic</span><span class="op">^</span><span class="va">hill_il1r_antiapoptotic</span> <span class="op">+</span> <span class="va">il1r_grid</span><span class="op">^</span><span class="va">hill_il1r_antiapoptotic</span><span class="op">)</span> <span class="op">+</span></span>
+<span>                      <span class="va">emax_il1r_proapoptotic</span> <span class="op">*</span> <span class="va">il1r_grid</span><span class="op">^</span><span class="va">hill_il1r_proapoptotic</span> <span class="op">/</span> <span class="op">(</span><span class="va">ec50_il1r_proapoptotic</span><span class="op">^</span><span class="va">hill_il1r_proapoptotic</span> <span class="op">+</span> <span class="va">il1r_grid</span><span class="op">^</span><span class="va">hill_il1r_proapoptotic</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">rep_g</span>  <span class="op">&lt;-</span> <span class="va">k_rep</span>  <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">emax_il1r_proreplicative</span> <span class="op">*</span> <span class="va">il1r_grid</span><span class="op">^</span><span class="va">hill_il1r_proreplicative</span> <span class="op">/</span> <span class="op">(</span><span class="va">ec50_il1r_proreplicative</span><span class="op">^</span><span class="va">hill_il1r_proreplicative</span> <span class="op">+</span> <span class="va">il1r_grid</span><span class="op">^</span><span class="va">hill_il1r_proreplicative</span><span class="op">)</span> <span class="op">-</span></span>
+<span>                      <span class="va">emax_il1r_antireplicative</span> <span class="op">*</span> <span class="va">il1r_grid</span><span class="op">^</span><span class="va">hill_il1r_antireplicative</span> <span class="op">/</span> <span class="op">(</span><span class="va">ec50_il1r_antireplicative</span><span class="op">^</span><span class="va">hill_il1r_antireplicative</span> <span class="op">+</span> <span class="va">il1r_grid</span><span class="op">^</span><span class="va">hill_il1r_antireplicative</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">fig2_ab</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  il1r_pct <span class="op">=</span> <span class="va">il1r_pct_grid</span>,</span>
@@ -1238,7 +1238,7 @@ across glucose concentrations.</p>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    il1r_pct <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">il1r</span>,</span>
-<span>    f_ratio <span class="op">=</span> <span class="va">kf_pi</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">vf_pi</span> <span class="op">*</span> <span class="va">il1r</span> <span class="op">/</span> <span class="op">(</span><span class="va">kmf_pi</span> <span class="op">+</span> <span class="va">il1r</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span></span>
+<span>    f_ratio <span class="op">=</span> <span class="va">sf_proinsulin_secretion_basal</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">vf_pi</span> <span class="op">*</span> <span class="va">il1r</span> <span class="op">/</span> <span class="op">(</span><span class="va">kmf_pi</span> <span class="op">+</span> <span class="va">il1r</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span></span>
 <span>      <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">vfg_pi</span> <span class="op">*</span> <span class="va">glucose</span><span class="op">^</span><span class="va">xfg_pi</span> <span class="op">/</span> <span class="op">(</span><span class="va">kmfg_pi</span><span class="op">^</span><span class="va">xfg_pi</span> <span class="op">+</span> <span class="va">glucose</span><span class="op">^</span><span class="va">xfg_pi</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    Glucose <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">glucose</span>, <span class="st">" mmol/L"</span><span class="op">)</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">10</span>, <span class="fl">15</span>, <span class="fl">20</span><span class="op">)</span>, <span class="st">" mmol/L"</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
@@ -1551,15 +1551,15 @@ treatment at Year 1).</p>
 <span><span class="co"># Combine (beta_cell, isc, f_pi) trajectories from Treatment and Placebo and</span></span>
 <span><span class="co"># integrate the exact 12-transit HbA1c chain from those counterfactual glucose series.</span></span>
 <span><span class="va">solve_g_vec</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">b_v</span>, <span class="va">isc_v</span>, <span class="va">f_v</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">tgl</span> <span class="op">&lt;-</span> <span class="fl">0.025405</span>; <span class="va">kxg</span> <span class="op">&lt;-</span> <span class="fl">0.000016</span>; <span class="va">kxgi</span> <span class="op">&lt;-</span> <span class="fl">0.0000224047285936624</span></span>
-<span>  <span class="va">kxi</span> <span class="op">&lt;-</span> <span class="fl">0.05</span>; <span class="va">gh</span> <span class="op">&lt;-</span> <span class="fl">9</span>; <span class="va">vh</span> <span class="op">&lt;-</span> <span class="fl">4</span></span>
-<span>  <span class="va">A</span> <span class="op">&lt;-</span> <span class="va">kxgi</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">f_v</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="va">b_v</span> <span class="op">*</span> <span class="va">isc_v</span> <span class="op">/</span> <span class="va">kxi</span><span class="op">)</span></span>
+<span>  <span class="va">kprod_glucose</span> <span class="op">&lt;-</span> <span class="fl">0.025405</span>; <span class="va">k_uptake_glucose_insulin_independent</span> <span class="op">&lt;-</span> <span class="fl">0.000016</span>; <span class="va">k_uptake_glucose_insulin_dependent</span> <span class="op">&lt;-</span> <span class="fl">0.0000224047285936624</span></span>
+<span>  <span class="va">kel_insulin</span> <span class="op">&lt;-</span> <span class="fl">0.05</span>; <span class="va">ec50_glucose_insulin_secretion</span> <span class="op">&lt;-</span> <span class="fl">9</span>; <span class="va">hill_insulin_secretion</span> <span class="op">&lt;-</span> <span class="fl">4</span></span>
+<span>  <span class="va">A</span> <span class="op">&lt;-</span> <span class="va">k_uptake_glucose_insulin_dependent</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">f_v</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="va">b_v</span> <span class="op">*</span> <span class="va">isc_v</span> <span class="op">/</span> <span class="va">kel_insulin</span><span class="op">)</span></span>
 <span>  <span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">10.8</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">b_v</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="kw">for</span> <span class="op">(</span><span class="va">iter</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">8</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="va">r</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">g</span> <span class="op">/</span> <span class="va">gh</span><span class="op">)</span><span class="op">^</span><span class="va">vh</span></span>
+<span>    <span class="va">r</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">g</span> <span class="op">/</span> <span class="va">ec50_glucose_insulin_secretion</span><span class="op">)</span><span class="op">^</span><span class="va">hill_insulin_secretion</span></span>
 <span>    <span class="va">h</span> <span class="op">&lt;-</span> <span class="va">r</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">r</span><span class="op">)</span></span>
-<span>    <span class="va">dh</span> <span class="op">&lt;-</span> <span class="va">vh</span> <span class="op">*</span> <span class="va">r</span> <span class="op">/</span> <span class="op">(</span><span class="va">g</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">r</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span>
-<span>    <span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="fl">0.01</span>, <span class="va">g</span> <span class="op">-</span> <span class="op">(</span><span class="va">g</span> <span class="op">*</span> <span class="op">(</span><span class="va">kxg</span> <span class="op">+</span> <span class="va">A</span> <span class="op">*</span> <span class="va">h</span><span class="op">)</span> <span class="op">-</span> <span class="va">tgl</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">kxg</span> <span class="op">+</span> <span class="va">A</span> <span class="op">*</span> <span class="op">(</span><span class="va">h</span> <span class="op">+</span> <span class="va">g</span> <span class="op">*</span> <span class="va">dh</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="va">dh</span> <span class="op">&lt;-</span> <span class="va">hill_insulin_secretion</span> <span class="op">*</span> <span class="va">r</span> <span class="op">/</span> <span class="op">(</span><span class="va">g</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">r</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span>
+<span>    <span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="fl">0.01</span>, <span class="va">g</span> <span class="op">-</span> <span class="op">(</span><span class="va">g</span> <span class="op">*</span> <span class="op">(</span><span class="va">k_uptake_glucose_insulin_independent</span> <span class="op">+</span> <span class="va">A</span> <span class="op">*</span> <span class="va">h</span><span class="op">)</span> <span class="op">-</span> <span class="va">kprod_glucose</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">k_uptake_glucose_insulin_independent</span> <span class="op">+</span> <span class="va">A</span> <span class="op">*</span> <span class="op">(</span><span class="va">h</span> <span class="op">+</span> <span class="va">g</span> <span class="op">*</span> <span class="va">dh</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">}</span></span>
 <span>  <span class="va">g</span></span>
 <span><span class="op">}</span></span>

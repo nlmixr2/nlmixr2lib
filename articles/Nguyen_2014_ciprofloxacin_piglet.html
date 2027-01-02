@@ -253,35 +253,35 @@ parameters and structural equations in one place.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lalpha_s</code> (<code>alpha_S</code>)</td>
+<code>lkgrow_susceptible</code> (<code>alpha_S</code>)</td>
 <td>
 <code>log(13.66)</code> (16%)</td>
 <td>1/day</td>
-<td>Table 1; Eq 2; Text S2 (<code>alpha_s</code>)</td>
+<td>Table 1; Eq 2; Text S2 (<code>kgrow_susceptible</code>)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lalpha_r</code> (<code>alpha_R</code>)</td>
+<code>lkgrow_resistant</code> (<code>alpha_R</code>)</td>
 <td>
 <code>log(1.90)</code> (21%)</td>
 <td>1/day</td>
-<td>Table 1; Eq 2; Text S2 (<code>alpha_r</code>)</td>
+<td>Table 1; Eq 2; Text S2 (<code>kgrow_resistant</code>)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lg_s</code> (<code>g_S</code>)</td>
+<code>lkin_susceptible</code> (<code>g_S</code>)</td>
 <td>
 <code>log(14067)</code> (82%)</td>
 <td>CFU/g/day</td>
-<td>Table 1; Eq 2; Text S2 (<code>g_s</code>)</td>
+<td>Table 1; Eq 2; Text S2 (<code>kin_susceptible</code>)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lg_r</code> (<code>g_R</code>)</td>
+<code>lkin_resistant</code> (<code>g_R</code>)</td>
 <td>
 <code>log(10)</code> (22%)</td>
 <td>CFU/g/day</td>
-<td>Table 1; Eq 2; Text S2 (<code>g_r</code>)</td>
+<td>Table 1; Eq 2; Text S2 (<code>kin_resistant</code>)</td>
 </tr>
 <tr class="even">
 <td>
@@ -356,7 +356,7 @@ parameters and structural equations in one place.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>etalalpha_r</code> (<code>omega_alphaR</code>)</td>
+<code>etalkgrow_resistant</code> (<code>omega_alphaR</code>)</td>
 <td>
 <code>0.93^2 = 0.8649</code> (14%)</td>
 <td>variance (SD = 0.93)</td>
@@ -404,7 +404,7 @@ parameters and structural equations in one place.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>addSd_CFUtotal</code> (<code>sigma_add^TOT</code>)</td>
+<code>addSd_CFU_total</code> (<code>sigma_add^TOT</code>)</td>
 <td>
 <code>1.01</code> (5%)</td>
 <td>log10 CFU/g</td>
@@ -424,14 +424,15 @@ parameters and structural equations in one place.</p>
 </tr>
 <tr class="even">
 <td><code>d/dt(bact_susceptible)</code></td>
-<td>Logistic growth + <code>g_s</code> - <code>k_t*S</code> - Emax
-kill</td>
+<td>Logistic growth + <code>kin_susceptible</code> - <code>k_t*S</code>
+- Emax kill</td>
 <td>CFU/g/day</td>
 <td>Eq 2; Text S2 (<code>ddt_S</code>)</td>
 </tr>
 <tr class="odd">
 <td><code>d/dt(bact_resistant)</code></td>
-<td>Logistic growth + <code>g_r</code> - <code>k_t*R</code>
+<td>Logistic growth + <code>kin_resistant</code> -
+<code>k_t*R</code>
 </td>
 <td>CFU/g/day</td>
 <td>Eq 2 (<code>C50R/C50S = infinity</code>); Text S2
@@ -515,7 +516,7 @@ density)</td>
 </tr>
 <tr class="even">
 <td>
-<code>CFUres</code>, <code>CFUtotal</code>,
+<code>CFUres</code>, <code>CFU_total</code>,
 <code>CFUsusc</code>
 </td>
 <td><code>log10(CFU/g)</code></td>
@@ -569,7 +570,7 @@ half-life <code>ln(2) / ke</code> equals <code>0.352 day</code>
 <span>  atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalkel', 'etallog10n0', 'etalkdec_cfumax', 'etalkinc_cfumax', 'etalalpha_r', 'etalkdeath_bacteria', 'etalemax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalkel', 'etallog10n0', 'etalkdec_cfumax', 'etalkinc_cfumax', 'etalkgrow_resistant', 'etalkdeath_bacteria', 'etalemax'</span></span>
 <span></span>
 <span><span class="va">s0_drift</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_ss</span><span class="op">$</span><span class="va">bact_susceptible</span> <span class="op">/</span> <span class="va">sim_ss</span><span class="op">$</span><span class="va">bact_susceptible</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">r0_drift</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_ss</span><span class="op">$</span><span class="va">bact_resistant</span>   <span class="op">/</span> <span class="va">sim_ss</span><span class="op">$</span><span class="va">bact_resistant</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>   <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
@@ -606,7 +607,7 @@ half-life <code>ln(2) / ke</code> equals <code>0.352 day</code>
 <span>  atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalkel', 'etallog10n0', 'etalkdec_cfumax', 'etalkinc_cfumax', 'etalalpha_r', 'etalkdeath_bacteria', 'etalemax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalkel', 'etallog10n0', 'etalkdec_cfumax', 'etalkinc_cfumax', 'etalkgrow_resistant', 'etalkdeath_bacteria', 'etalemax'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">css_typ</span> <span class="op">&lt;-</span> <span class="va">sim_pk_typ</span> <span class="op">|&gt;</span></span>
@@ -767,7 +768,7 @@ model including the biphasic carrying-capacity trajectory
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_fig2</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>,</span>
 <span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_fig2</span><span class="op">$</span><span class="va">CFUres</span><span class="op">)</span>,</span>
-<span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_fig2</span><span class="op">$</span><span class="va">CFUtotal</span><span class="op">)</span></span>
+<span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_fig2</span><span class="op">$</span><span class="va">CFU_total</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -779,16 +780,16 @@ treatment group<a class="anchor" aria-label="anchor" href="#figure-2-fecal-cipro
 </h3>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fig2_long</span> <span class="op">&lt;-</span> <span class="va">sim_fig2</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">study_day</span>, <span class="va">treatment</span>, <span class="va">Cc</span>, <span class="va">CFUres</span>, <span class="va">CFUtotal</span>, <span class="va">CFUsusc</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">study_day</span>, <span class="va">treatment</span>, <span class="va">Cc</span>, <span class="va">CFUres</span>, <span class="va">CFU_total</span>, <span class="va">CFUsusc</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span></span>
-<span>    cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="va">CFUres</span>, <span class="va">CFUtotal</span>, <span class="va">CFUsusc</span><span class="op">)</span>,</span>
+<span>    cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="va">CFUres</span>, <span class="va">CFU_total</span>, <span class="va">CFUsusc</span><span class="op">)</span>,</span>
 <span>    names_to <span class="op">=</span> <span class="st">"endpoint"</span>,</span>
 <span>    values_to <span class="op">=</span> <span class="st">"value"</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    endpoint <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span></span>
 <span>      <span class="va">endpoint</span>,</span>
-<span>      levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cc"</span>, <span class="st">"CFUres"</span>, <span class="st">"CFUtotal"</span>, <span class="st">"CFUsusc"</span><span class="op">)</span>,</span>
+<span>      levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cc"</span>, <span class="st">"CFUres"</span>, <span class="st">"CFU_total"</span>, <span class="st">"CFUsusc"</span><span class="op">)</span>,</span>
 <span>      labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>        <span class="st">"Fecal ciprofloxacin (ug/g)"</span>,</span>
 <span>        <span class="st">"Resistant enterobacteria (log10 CFU/g)"</span>,</span>
@@ -1464,10 +1465,10 @@ corresponds to Study Day 1 (treatment initiation) and
 <strong>Multi-endpoint event table
 (<code>dvid = 1L</code>)</strong>: Because the model declares three
 observed endpoints (<code>Cc</code>, <code>CFUres</code>,
-<code>CFUtotal</code>), observation rows carry
+<code>CFU_total</code>), observation rows carry
 <code>cmt = "central"</code> and <code>dvid = 1L</code>;
 <code>rxode2</code> returns all algebraic observables (<code>Cc</code>,
-<code>CFUres</code>, <code>CFUtotal</code>, <code>CFUsusc</code>) on
+<code>CFUres</code>, <code>CFU_total</code>, <code>CFUsusc</code>) on
 every observation row.</li>
 <li>
 <strong>Zero-order colonic drug arrival</strong>: Following Methods
@@ -1489,9 +1490,10 @@ of unconstrained Monte Carlo draws have
 and causing <code>R(0)</code> to turn negative and diverge under
 logistic growth. The packaged model guards
 <code>denom &gt; 0.01 * k_t</code>, falling back to the paper’s Equation
-5 approximation <code>g_r / k_t</code> only in that ~1.7% extreme tail;
-the typical piglet (<code>denom / k_t = 0.87</code>) and &gt;98% of
-stochastic subjects evaluate the exact Text S2 formula unchanged.</li>
+5 approximation <code>kin_resistant / k_t</code> only in that ~1.7%
+extreme tail; the typical piglet (<code>denom / k_t = 0.87</code>) and
+&gt;98% of stochastic subjects evaluate the exact Text S2 formula
+unchanged.</li>
 <li>
 <strong>Constant carrying capacity in forward predictions</strong>:
 Per Methods (“Simulation and prediction”), Figures 3-4 and Table 3 hold
@@ -1517,7 +1519,7 @@ indistinguishable above the 0.1 ug/g LOD.</li>
 article renders rapidly; minor Monte Carlo sampling differences
 (~0.1-0.3 log10 CFU) in Table 3 reflect this smaller cohort size
 combined with the large BSV on <code>k_t</code>
-(<code>omega = 1.28</code>) and <code>alpha_r</code>
+(<code>omega = 1.28</code>) and <code>kgrow_resistant</code>
 (<code>omega = 0.93</code>).</li>
 <li>
 <strong>Errata check</strong>: No correction notice or erratum tag

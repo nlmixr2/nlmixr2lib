@@ -302,8 +302,8 @@ Estimation: NONMEM V level 1.1 double precision, FOCE-INTER.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>keq</code> (equilibrium rate constant free &lt;-&gt; bound,
-1/h)</td>
+<code>k_exchange_depot_bound</code> (equilibrium rate constant free
+&lt;-&gt; bound, 1/h)</td>
 <td>0.334 (RSE 43.4%)</td>
 <td>Table 3</td>
 </tr>
@@ -972,11 +972,11 @@ comparison instead.</p>
 </h2>
 <ul>
 <li>
-<strong><code>keq</code> mechanistic form.</strong> The paper writes
-<code>keq = k15 / k51</code> with units of 1/h and reports a single
-rate-constant value (0.334) while stating that the GI-tract CrEL amount
-influences the equilibrium. The paper does not write out the explicit
-functional form. The packaged model uses
+<strong><code>k_exchange_depot_bound</code> mechanistic
+form.</strong> The paper writes <code>keq = k15 / k51</code> with units
+of 1/h and reports a single rate-constant value (0.334) while stating
+that the GI-tract CrEL amount influences the equilibrium. The paper does
+not write out the explicit functional form. The packaged model uses
 <code>k_forward = keq * cremophor</code> (so the forward binding rate
 scales linearly with the normalised GI-tract CrEL amount) and
 <code>k_backward = keq</code> (so the dissociation rate is a constant).
@@ -1068,10 +1068,11 @@ extrapolation outside the studied conditions.</li>
 <code>cremophor</code> compartment as a normalised dimensionless amount,
 not as physical millilitres or milligrams of CrEL. Users who want a CrEL
 mass-balance simulation would need to rescale the model so that
-<code>cremophor</code> carries the CrEL mass and <code>keq</code>
-carries the corresponding <code>mL^-1 * h^-1</code> or
-<code>mg^-1 * h^-1</code> units; the published rate-constant value
-(0.334 /h) cannot be reused directly under that rescaling.</li>
+<code>cremophor</code> carries the CrEL mass and
+<code>k_exchange_depot_bound</code> carries the corresponding
+<code>mL^-1 * h^-1</code> or <code>mg^-1 * h^-1</code> units; the
+published rate-constant value (0.334 /h) cannot be reused directly under
+that rescaling.</li>
 </ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

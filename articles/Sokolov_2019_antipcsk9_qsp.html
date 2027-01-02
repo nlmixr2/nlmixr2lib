@@ -240,7 +240,7 @@ clearance</td>
 </tr>
 <tr class="odd">
 <td>LDL-receptor ratio with PCSK9 (power <code>n1</code>) and LDL-C
-(power <code>n2</code>) feedback</td>
+(power <code>pow_ldlr_degradation_ldlc</code>) feedback</td>
 <td>Main text equation 3</td>
 </tr>
 <tr class="even">
@@ -323,10 +323,10 @@ clearance</td>
 S2 95% confidence intervals are recorded in the model file’s inline
 comments.</caption>
 <colgroup>
-<col width="13%">
-<col width="10%">
+<col width="21%">
+<col width="9%">
 <col width="5%">
-<col width="70%">
+<col width="63%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Parameter</th>
@@ -368,7 +368,7 @@ constant (1/day)</td>
 (1/day)</td>
 </tr>
 <tr class="even">
-<td align="left">n2</td>
+<td align="left">pow_ldlr_degradation_ldlc</td>
 <td align="right">5.2000e-01</td>
 <td align="left">FALSE</td>
 <td align="left">Power of LDL-C feedback on LDL-receptor degradation
@@ -395,7 +395,7 @@ constant (1/day)</td>
 <td align="left">Plasma volume (L)</td>
 </tr>
 <tr class="even">
-<td align="left">lamtg</td>
+<td align="left">slope_hdlc_triglyceride</td>
 <td align="right">3.4000e-01</td>
 <td align="left">FALSE</td>
 <td align="left">Influence of triglyceride on HDL-C (unitless)</td>
@@ -542,7 +542,7 @@ VLDL (unitless)</td>
 <td align="left">Evolocumab-PCSK9 dissociation constant (nmol/L)</td>
 </tr>
 <tr class="odd">
-<td align="left">mwrg</td>
+<td align="left">mw_rg7652</td>
 <td align="right">1.4180e+05</td>
 <td align="left">TRUE</td>
 <td align="left">RG-7652 molecular weight (g/mol)</td>
@@ -555,13 +555,13 @@ VLDL (unitless)</td>
 (1/day)</td>
 </tr>
 <tr class="odd">
-<td align="left">clrg</td>
+<td align="left">cl_rg7652</td>
 <td align="right">3.5000e-01</td>
 <td align="left">FALSE</td>
 <td align="left">RG-7652 clearance (L/day)</td>
 </tr>
 <tr class="even">
-<td align="left">vdrg</td>
+<td align="left">vc_rg7652</td>
 <td align="right">7.1000e-01</td>
 <td align="left">FALSE</td>
 <td align="left">RG-7652 volume of distribution (L)</td>
@@ -574,7 +574,7 @@ VLDL (unitless)</td>
 (L/nmol/day)</td>
 </tr>
 <tr class="even">
-<td align="left">kdrg</td>
+<td align="left">kd_rg7652</td>
 <td align="right">5.2000e-01</td>
 <td align="left">TRUE</td>
 <td align="left">RG-7652-PCSK9 dissociation constant (nmol/L)</td>
@@ -1252,8 +1252,8 @@ effect size.</p>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>    Regimen <span class="op">=</span> <span class="va">regimens</span><span class="op">$</span><span class="va">label</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>,</span>
 <span>    `LDL-C nadir (%)` <span class="op">=</span> <span class="va">st</span><span class="op">[[</span><span class="st">"trough"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    `HDL-C, corrected (%)` <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="op">-</span><span class="va">bl</span><span class="op">$</span><span class="va">lamtg</span> <span class="op">*</span> <span class="op">(</span><span class="va">tg</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    `HDL-C, as printed (%)` <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">bl</span><span class="op">$</span><span class="va">lamtg</span> <span class="op">*</span> <span class="va">u</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
+<span>    `HDL-C, corrected (%)` <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="op">-</span><span class="va">bl</span><span class="op">$</span><span class="va">slope_hdlc_triglyceride</span> <span class="op">*</span> <span class="op">(</span><span class="va">tg</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    `HDL-C, as printed (%)` <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">bl</span><span class="op">$</span><span class="va">slope_hdlc_triglyceride</span> <span class="op">*</span> <span class="va">u</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">hdl_check</span>, digits <span class="op">=</span> <span class="fl">1</span>, caption <span class="op">=</span> <span class="st">"Equation 6: the corrected reading reproduces the paper's stated +5% to +10% HDL-C rise; the printed reading gives a decrease of the wrong sign and magnitude."</span><span class="op">)</span></span></code></pre></div>

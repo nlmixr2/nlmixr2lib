@@ -223,7 +223,8 @@ non-contaminated cultures, 57% of them positive.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lkttp</code> (kTTP, no cavitation, age 38, log2 AUC 4.61)</td>
+<code>lkgrow_ttp</code> (kTTP, no cavitation, age 38, log2 AUC
+4.61)</td>
 <td>log(0.0555681) 1/day</td>
 <td>Supplementary H <code>$THETA(2)</code>; Table 2 (0.389/week)</td>
 </tr>
@@ -234,21 +235,21 @@ non-contaminated cultures, 57% of them positive.</p>
 Table 2 (-18.7%)</td>
 </tr>
 <tr class="odd">
-<td><code>cov_lung_cavity_kttp</code></td>
+<td><code>cov_lung_cavity_kgrow_ttp</code></td>
 <td>-0.334964</td>
 <td>Supplementary H <code>$THETA(6)</code>/<code>$THETA(2)</code> - 1;
 Table 2 (-33.2%)</td>
 </tr>
 <tr class="even">
 <td>
-<code>cov_age_kttp</code>, centred at 38 years</td>
+<code>cov_age_kgrow_ttp</code>, centred at 38 years</td>
 <td>-0.0102128 per year</td>
 <td>Supplementary H <code>$THETA(7)</code>, <code>SLOPE_AGE</code>;
 Table 2 (-10.2%/10 y)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>cov_auc_rif_kttp</code>, centred at log2 AUC 4.61</td>
+<code>cov_auc_rif_kgrow_ttp</code>, centred at log2 AUC 4.61</td>
 <td>0.15603 per doubling</td>
 <td>Supplementary H <code>$THETA(8)</code>,
 <code>SLOPE_RIF_AUC_LOG2</code>; Table 2 (+15.6%/doubling)</td>
@@ -271,7 +272,7 @@ Table 2 (-10.2%/10 y)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>etalkttp</code> variance</td>
+<code>etalkgrow_ttp</code> variance</td>
 <td>0.291819</td>
 <td>Supplementary H <code>$OMEGA</code> 2; Table 2 (54.0 %CV)</td>
 </tr>
@@ -306,11 +307,11 @@ as %CV, and the cavitation effects are percentages.</p>
 <span>  <span class="op">)</span>,</span>
 <span>  table2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">12.1</span>, <span class="fl">0.389</span>, <span class="fl">28.8</span>, <span class="op">-</span><span class="fl">18.7</span>, <span class="op">-</span><span class="fl">33.2</span>, <span class="op">-</span><span class="fl">10.2</span>, <span class="fl">15.6</span>, <span class="op">-</span><span class="fl">30.2</span>, <span class="op">-</span><span class="fl">41.6</span>, <span class="fl">24.1</span>, <span class="fl">54.0</span><span class="op">)</span>,</span>
 <span>  model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"le0"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="fl">7</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkttp"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"propSd"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    <span class="fl">100</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"cov_lung_cavity_e0"</span><span class="op">]</span><span class="op">]</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"cov_lung_cavity_kttp"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    <span class="fl">1000</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"cov_age_kttp"</span><span class="op">]</span><span class="op">]</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"cov_auc_rif_kttp"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"le0"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="fl">7</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkgrow_ttp"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"propSd"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    <span class="fl">100</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"cov_lung_cavity_e0"</span><span class="op">]</span><span class="op">]</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"cov_lung_cavity_kgrow_ttp"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    <span class="fl">1000</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"cov_age_kgrow_ttp"</span><span class="op">]</span><span class="op">]</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"cov_auc_rif_kgrow_ttp"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>    <span class="fl">100</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"cov_sputum_smear_1plus_e0"</span><span class="op">]</span><span class="op">]</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"cov_sputum_smear_ge2plus_e0"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">om</span><span class="op">[[</span><span class="st">"etale0"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">om</span><span class="op">[[</span><span class="st">"etalkttp"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span>    <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">om</span><span class="op">[[</span><span class="st">"etale0"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">om</span><span class="op">[[</span><span class="st">"etalkgrow_ttp"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">tab2</span> <span class="op">|&gt;</span></span>
@@ -580,7 +581,7 @@ identical on every machine and rxode2 version.</p>
 <span><span class="va">params</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="va">cohort</span><span class="op">$</span><span class="va">id</span>,</span>
 <span>  le0 <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"le0"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n_total</span>, <span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">om</span><span class="op">[[</span><span class="st">"etale0"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  lkttp <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lkttp"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n_total</span>, <span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">om</span><span class="op">[[</span><span class="st">"etalkttp"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span>  lkgrow_ttp <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lkgrow_ttp"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n_total</span>, <span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">om</span><span class="op">[[</span><span class="st">"etalkgrow_ttp"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">cohort</span> <span class="op">|&gt;</span></span>

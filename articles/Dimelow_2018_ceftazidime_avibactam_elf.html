@@ -355,7 +355,7 @@ review.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lrelf</code> (EPR at 1 mg/L)</td>
+<code>lratio_elf_plasma</code> (EPR at 1 mg/L)</td>
 <td>n/a</td>
 <td>0.472 (RSE 11%)</td>
 <td>Table 2, avibactam <code>EPR (1 mg/l)</code>
@@ -577,7 +577,7 @@ so the identity is exact:</p>
 <span><span class="va">tv_cef</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">cef</span>, <span class="fl">2000</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalvp2', 'etalq', 'etalq2', 'etalemax_elf', 'etalkm_elf', 'etapropSd'</span></span>
 <span><span class="va">tv_avi</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">avi</span>, <span class="fl">500</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalvp2', 'etalq', 'etalq2', 'etalrelf', 'etalpow_elf', 'etapropSd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalvp2', 'etalq', 'etalq2', 'etalratio_elf_plasma', 'etalpow_elf', 'etapropSd'</span></span>
 <span></span>
 <span><span class="co"># Celf computed inside the model must equal the published link function applied</span></span>
 <span><span class="co"># to the model's own Cc, at every time point.</span></span>

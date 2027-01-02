@@ -266,12 +266,12 @@ checks.</p>
 <td>Table 1 ‘T50 PL’; THETA(42)</td>
 </tr>
 <tr class="odd">
-<td><code>logitp_dropout</code></td>
+<td><code>logite0_dropout</code></td>
 <td>4.36</td>
 <td>Table 1 ‘Intercept Dropout End of Induction’; THETA(43)</td>
 </tr>
 <tr class="even">
-<td><code>cov_score_cdai_delta_p_dropout</code></td>
+<td><code>cov_score_cdai_delta_e0_dropout</code></td>
 <td>0.0607 per CDAI point</td>
 <td>Table 1 ‘Slope Dropout End of Induction’; THETA(44)</td>
 </tr>
@@ -1057,7 +1057,7 @@ scheme.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="va">p_ini</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">ini_df</span><span class="op">$</span><span class="va">est</span>, <span class="va">ini_df</span><span class="op">$</span><span class="va">name</span><span class="op">)</span></span>
-<span><span class="va">cdai_half</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="va">p_ini</span><span class="op">[[</span><span class="st">"logitp_dropout"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">p_ini</span><span class="op">[[</span><span class="st">"cov_score_cdai_delta_p_dropout"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">cdai_half</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="va">p_ini</span><span class="op">[[</span><span class="st">"logite0_dropout"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">p_ini</span><span class="op">[[</span><span class="st">"cov_score_cdai_delta_e0_dropout"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">cdai_half</span></span>
 <span><span class="co">#&gt; [1] -71.82867</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">cdai_half</span> <span class="op">-</span> <span class="op">(</span><span class="op">-</span><span class="fl">70</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">5</span><span class="op">)</span></span></code></pre></div>

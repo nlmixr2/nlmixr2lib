@@ -264,21 +264,21 @@ equations and the key quantities; the full per-parameter trace is in
 <td>main text Eq. 4</td>
 </tr>
 <tr class="odd">
-<td>Total pressure <code>ptotal</code>
+<td>Total pressure <code>pressure_total</code>
 </td>
 <td>1.01325e5</td>
 <td>Pa</td>
 <td>Eq. 2 text (1 atm)</td>
 </tr>
 <tr class="even">
-<td>Gas constant <code>rgas</code>
+<td>Gas constant <code>gas_constant</code>
 </td>
 <td>8314.4621</td>
 <td>Pa*L/mol/K</td>
 <td>Eq. 2 text</td>
 </tr>
 <tr class="odd">
-<td>Temperature <code>temp</code>
+<td>Temperature <code>temp_k</code>
 </td>
 <td>298</td>
 <td>K</td>
@@ -299,7 +299,7 @@ equations and the key quantities; the full per-parameter trace is in
 <td>Table 1</td>
 </tr>
 <tr class="even">
-<td>Alveolar ventilation <code>av</code>
+<td>Alveolar ventilation <code>ventilation_alveolar</code>
 </td>
 <td>4.875</td>
 <td>L/min</td>
@@ -367,28 +367,28 @@ zero.</p>
 <span><span class="co"># fat_rich, fat_poor, liver, rich_perf, poor_perf, muscle, brain.</span></span>
 <span><span class="va">phys</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  human <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    bw <span class="op">=</span> <span class="fl">70</span>, qc <span class="op">=</span> <span class="fl">6.0</span>, av <span class="op">=</span> <span class="fl">4.875</span>,</span>
+<span>    bw <span class="op">=</span> <span class="fl">70</span>, qc <span class="op">=</span> <span class="fl">6.0</span>, ventilation_alveolar <span class="op">=</span> <span class="fl">4.875</span>,</span>
 <span>    frac_fat_rich <span class="op">=</span> <span class="fl">0.04</span>, frac_fat_poor <span class="op">=</span> <span class="fl">0.01</span>, frac_liver <span class="op">=</span> <span class="fl">0.26</span>,</span>
 <span>    frac_rich_perf <span class="op">=</span> <span class="fl">0.3303</span>, frac_poor_perf <span class="op">=</span> <span class="fl">0.01</span>, frac_muscle <span class="op">=</span> <span class="fl">0.24</span>, frac_brain <span class="op">=</span> <span class="fl">0.093</span>,</span>
 <span>    vf_fat_rich <span class="op">=</span> <span class="fl">0.09</span>, vf_fat_poor <span class="op">=</span> <span class="fl">0.09</span>, vf_liver <span class="op">=</span> <span class="fl">0.06</span>,</span>
 <span>    vf_rich_perf <span class="op">=</span> <span class="fl">0.0624</span>, vf_poor_perf <span class="op">=</span> <span class="fl">0.24</span>, vf_muscle <span class="op">=</span> <span class="fl">0.44</span>, vf_brain <span class="op">=</span> <span class="fl">0.0176</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  pig <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    bw <span class="op">=</span> <span class="fl">25</span>, qc <span class="op">=</span> <span class="fl">2.060</span>, av <span class="op">=</span> <span class="fl">2.34</span>,</span>
+<span>    bw <span class="op">=</span> <span class="fl">25</span>, qc <span class="op">=</span> <span class="fl">2.060</span>, ventilation_alveolar <span class="op">=</span> <span class="fl">2.34</span>,</span>
 <span>    frac_fat_rich <span class="op">=</span> <span class="fl">0.1747</span>, frac_fat_poor <span class="op">=</span> <span class="fl">0</span>, frac_liver <span class="op">=</span> <span class="fl">0.3052</span>,</span>
 <span>    frac_rich_perf <span class="op">=</span> <span class="fl">0.1829</span>, frac_poor_perf <span class="op">=</span> <span class="fl">0.0553</span>, frac_muscle <span class="op">=</span> <span class="fl">0.2523</span>, frac_brain <span class="op">=</span> <span class="fl">0.0296</span>,</span>
 <span>    vf_fat_rich <span class="op">=</span> <span class="fl">0.3</span>, vf_fat_poor <span class="op">=</span> <span class="fl">0.09</span>, vf_liver <span class="op">=</span> <span class="fl">0.0294</span>,</span>
 <span>    vf_rich_perf <span class="op">=</span> <span class="fl">0.0697</span>, vf_poor_perf <span class="op">=</span> <span class="fl">0.1269</span>, vf_muscle <span class="op">=</span> <span class="fl">0.4</span>, vf_brain <span class="op">=</span> <span class="fl">0.004</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  rat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    bw <span class="op">=</span> <span class="fl">0.25</span>, qc <span class="op">=</span> <span class="fl">0.083</span>, av <span class="op">=</span> <span class="fl">0.117</span>,</span>
+<span>    bw <span class="op">=</span> <span class="fl">0.25</span>, qc <span class="op">=</span> <span class="fl">0.083</span>, ventilation_alveolar <span class="op">=</span> <span class="fl">0.117</span>,</span>
 <span>    frac_fat_rich <span class="op">=</span> <span class="fl">0.09</span>, frac_fat_poor <span class="op">=</span> <span class="fl">0</span>, frac_liver <span class="op">=</span> <span class="fl">0.25</span>,</span>
 <span>    frac_rich_perf <span class="op">=</span> <span class="fl">0.484</span>, frac_poor_perf <span class="op">=</span> <span class="fl">0</span>, frac_muscle <span class="op">=</span> <span class="fl">0.15</span>, frac_brain <span class="op">=</span> <span class="fl">0.026</span>,</span>
 <span>    vf_fat_rich <span class="op">=</span> <span class="fl">0.07</span>, vf_fat_poor <span class="op">=</span> <span class="fl">0.09</span>, vf_liver <span class="op">=</span> <span class="fl">0.04</span>,</span>
 <span>    vf_rich_perf <span class="op">=</span> <span class="fl">0.0497</span>, vf_poor_perf <span class="op">=</span> <span class="fl">0.24</span>, vf_muscle <span class="op">=</span> <span class="fl">0.676</span>, vf_brain <span class="op">=</span> <span class="fl">0.0003</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  mouse <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    bw <span class="op">=</span> <span class="fl">0.025</span>, qc <span class="op">=</span> <span class="fl">0.017</span>, av <span class="op">=</span> <span class="fl">0.025</span>,</span>
+<span>    bw <span class="op">=</span> <span class="fl">0.025</span>, qc <span class="op">=</span> <span class="fl">0.017</span>, ventilation_alveolar <span class="op">=</span> <span class="fl">0.025</span>,</span>
 <span>    frac_fat_rich <span class="op">=</span> <span class="fl">0.09</span>, frac_fat_poor <span class="op">=</span> <span class="fl">0</span>, frac_liver <span class="op">=</span> <span class="fl">0.25</span>,</span>
 <span>    frac_rich_perf <span class="op">=</span> <span class="fl">0.415</span>, frac_poor_perf <span class="op">=</span> <span class="fl">0</span>, frac_muscle <span class="op">=</span> <span class="fl">0.15</span>, frac_brain <span class="op">=</span> <span class="fl">0.095</span>,</span>
 <span>    vf_fat_rich <span class="op">=</span> <span class="fl">0.10</span>, vf_fat_poor <span class="op">=</span> <span class="fl">0.09</span>, vf_liver <span class="op">=</span> <span class="fl">0.055</span>,</span>
@@ -458,7 +458,7 @@ the paper’s central result.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Chronic: on for 60 min out of every 1440 min (once daily), 10 days.</span></span>
 <span><span class="va">ev_chronic</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">10</span> <span class="op">*</span> <span class="fl">1440</span>, by <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">s_chr</span> <span class="op">&lt;-</span> <span class="fu">solve_case</span><span class="op">(</span><span class="st">"human"</span>, <span class="st">"xenon"</span>, <span class="va">ev_chronic</span>, extra <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>tau_exp <span class="op">=</span> <span class="fl">1440</span>, t_exp <span class="op">=</span> <span class="fl">60</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">s_chr</span> <span class="op">&lt;-</span> <span class="fu">solve_case</span><span class="op">(</span><span class="st">"human"</span>, <span class="st">"xenon"</span>, <span class="va">ev_chronic</span>, extra <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>tperiod_exposure <span class="op">=</span> <span class="fl">1440</span>, t_exp <span class="op">=</span> <span class="fl">60</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Figure 4b: poorly-perfused fat concentration over the 10 days.</span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">s_chr</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span> <span class="op">/</span> <span class="fl">1440</span>, <span class="va">fat_poor</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -567,7 +567,7 @@ qualitative finding of Figure 7.</p>
 <span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="va">phys</span><span class="op">$</span><span class="va">human</span></span>
 <span>  <span class="va">p</span><span class="op">[</span><span class="st">"bw"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">wt</span></span>
 <span>  <span class="va">p</span><span class="op">[</span><span class="st">"qc"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">6.0</span> <span class="op">*</span> <span class="va">f</span><span class="op">^</span><span class="fl">0.75</span></span>
-<span>  <span class="va">p</span><span class="op">[</span><span class="st">"av"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">4.875</span> <span class="op">*</span> <span class="va">f</span><span class="op">^</span><span class="fl">0.75</span></span>
+<span>  <span class="va">p</span><span class="op">[</span><span class="st">"ventilation_alveolar"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">4.875</span> <span class="op">*</span> <span class="va">f</span><span class="op">^</span><span class="fl">0.75</span></span>
 <span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>    <span class="va">mod</span>, <span class="va">ev7</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">p</span>, <span class="va">pc</span><span class="op">$</span><span class="va">xenon</span><span class="op">$</span><span class="va">human</span><span class="op">)</span>,</span>
 <span>    returnType <span class="op">=</span> <span class="st">"data.frame"</span>, atol <span class="op">=</span> <span class="fl">1e-10</span>, rtol <span class="op">=</span> <span class="fl">1e-8</span></span>

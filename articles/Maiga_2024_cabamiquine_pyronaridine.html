@@ -447,11 +447,11 @@ full model.</p>
 offset.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu">sim_scn</span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="va">n0</span> <span class="op">&lt;-</span> <span class="fl">909</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="va">rbase</span> <span class="op">&lt;-</span> <span class="fl">909</span></span>
 <span><span class="va">kg</span> <span class="op">&lt;-</span> <span class="fl">0.015</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"parasite(72) = %.1f   closed form N0*exp(kgrow*72) = %.1f\n"</span>,</span>
-<span>            <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">g</span><span class="op">$</span><span class="va">parasite</span>, <span class="fl">1</span><span class="op">)</span>, <span class="va">n0</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">kg</span> <span class="op">*</span> <span class="fl">72</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>            <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">g</span><span class="op">$</span><span class="va">parasite</span>, <span class="fl">1</span><span class="op">)</span>, <span class="va">rbase</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">kg</span> <span class="op">*</span> <span class="fl">72</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; parasite(72) = 2676.7   closed form N0*exp(kgrow*72) = 2676.7</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"readout parasites(0) = %.1f   (N0 + Baseline = %.0f)\n"</span>,</span>
 <span>            <span class="va">g</span><span class="op">$</span><span class="va">parasites</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="fl">909</span> <span class="op">+</span> <span class="fl">115</span><span class="op">)</span><span class="op">)</span></span>
@@ -459,7 +459,7 @@ offset.</p>
 <span></span>
 <span><span class="co"># Deterministic solve vs its own closed form: tight bound is appropriate.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">g</span><span class="op">$</span><span class="va">parasite</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">-</span> <span class="va">n0</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">kg</span> <span class="op">*</span> <span class="fl">72</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-3</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">g</span><span class="op">$</span><span class="va">parasite</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">-</span> <span class="va">rbase</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">kg</span> <span class="op">*</span> <span class="fl">72</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-3</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">g</span><span class="op">$</span><span class="va">parasites</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="op">(</span><span class="fl">909</span> <span class="op">+</span> <span class="fl">115</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -477,11 +477,11 @@ simulated at several constant cabamiquine concentrations.</p>
 <span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">sim_scn</span><span class="op">(</span><span class="va">cc</span>, <span class="fl">0</span><span class="op">)</span></span>
 <span>  <span class="fu">tibble</span><span class="op">(</span>time <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">time</span>, ec50_cab <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">ec50_cab</span>, cab_nM <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">cc</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">ec50_df</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">ec50_cab</span>, colour <span class="op">=</span> <span class="va">cab_nM</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
@@ -497,7 +497,7 @@ simulated at several constant cabamiquine concentrations.</p>
 <span><span class="co"># At a cabamiquine concentration around the adapted EC50, adaptation completes</span></span>
 <span><span class="co"># and the effective EC50 reaches EC50,t=0 * (1 + MAXadapt) = 0.799 * 7.38 = 5.90.</span></span>
 <span><span class="va">ec50_full</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu">sim_scn</span><span class="op">(</span><span class="fl">50</span>, <span class="fl">0</span><span class="op">)</span><span class="op">$</span><span class="va">ec50_cab</span>, <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"fully-adapted EC50 = %.3f nM  (paper: 5.90 nM)\n"</span>, <span class="va">ec50_full</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; fully-adapted EC50 = 5.897 nM  (paper: 5.90 nM)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ec50_full</span> <span class="op">-</span> <span class="fl">0.799</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fl">6.38</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-3</span>,</span>
@@ -516,9 +516,9 @@ resistance develops.</p>
 <span>  <span class="fu">sim_scn</span><span class="op">(</span><span class="fl">2</span>, <span class="fl">0</span><span class="op">)</span>   <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span>scn <span class="op">=</span> <span class="st">"cabamiquine 2 nM"</span><span class="op">)</span>,</span>
 <span>  <span class="fu">sim_scn</span><span class="op">(</span><span class="fl">0</span>, <span class="fl">100</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span>scn <span class="op">=</span> <span class="st">"pyronaridine 100 nM"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">mono</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">parasites</span>, colour <span class="op">=</span> <span class="va">scn</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
@@ -532,7 +532,7 @@ resistance develops.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="va">cab2</span> <span class="op">&lt;-</span> <span class="fu">sim_scn</span><span class="op">(</span><span class="fl">2</span>, <span class="fl">0</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
 <span><span class="va">dip</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">cab2</span><span class="op">$</span><span class="va">parasite</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"cabamiquine 2 nM: N0=%.0f, nadir=%.1f, N(72)=%.1f (regrowth after nadir)\n"</span>,</span>
 <span>            <span class="va">cab2</span><span class="op">$</span><span class="va">parasite</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="va">dip</span>, <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">cab2</span><span class="op">$</span><span class="va">parasite</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -542,7 +542,7 @@ resistance develops.</p>
 <span></span>
 <span><span class="co"># Pyronaridine 100 nM (&gt;&gt; EC50 28.3 nM): strong sustained kill toward baseline.</span></span>
 <span><span class="va">pyr</span> <span class="op">&lt;-</span> <span class="fu">sim_scn</span><span class="op">(</span><span class="fl">0</span>, <span class="fl">100</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">pyr</span><span class="op">$</span><span class="va">parasite</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.01</span> <span class="op">*</span> <span class="va">pyr</span><span class="op">$</span><span class="va">parasite</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -558,9 +558,9 @@ killing where cabamiquine alone would rebound (Maiga 2024 Results, Fig.
 <span>  <span class="fu">sim_scn</span><span class="op">(</span><span class="fl">0</span>, <span class="fl">40</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span>scn <span class="op">=</span> <span class="st">"pyronaridine 40 nM alone"</span><span class="op">)</span>,</span>
 <span>  <span class="fu">sim_scn</span><span class="op">(</span><span class="fl">2</span>, <span class="fl">40</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span>scn <span class="op">=</span> <span class="st">"cabamiquine 2 + pyronaridine 40 nM"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">combo</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">parasites</span>, colour <span class="op">=</span> <span class="va">scn</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
@@ -573,9 +573,9 @@ killing where cabamiquine alone would rebound (Maiga 2024 Results, Fig.
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="va">cab_alone</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu">sim_scn</span><span class="op">(</span><span class="fl">2</span>, <span class="fl">0</span><span class="op">)</span><span class="op">$</span><span class="va">parasite</span>, <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
 <span><span class="va">cab_combo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu">sim_scn</span><span class="op">(</span><span class="fl">2</span>, <span class="fl">40</span><span class="op">)</span><span class="op">$</span><span class="va">parasite</span>, <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"cabamiquine 2 nM alone N(72)=%.1f vs with pyronaridine 40 nM N(72)=%.3f\n"</span>,</span>
 <span>            <span class="va">cab_alone</span>, <span class="va">cab_combo</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; cabamiquine 2 nM alone N(72)=178.8 vs with pyronaridine 40 nM N(72)=0.000</span></span>
@@ -605,87 +605,87 @@ model at 6 and 72 h over a concentration grid.</p>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">`6 h`</span>, <span class="va">`72 h`</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"time"</span>, values_to <span class="op">=</span> <span class="st">"kill_rate"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">kr</span>, <span class="fu">aes</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">cab</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">pyr</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span>, fill <span class="op">=</span> <span class="va">kill_rate</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_tile</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -703,9 +703,9 @@ model at 6 and 72 h over a concentration grid.</p>
 <span><span class="co"># Cabamiquine kill rate falls between 6 h and 72 h at a fixed concentration</span></span>
 <span><span class="co"># (adaptive resistance); pyronaridine is stable. Check at cab = 2 nM, pyr = 0.</span></span>
 <span><span class="va">e6</span>  <span class="op">&lt;-</span> <span class="fu">sim_scn</span><span class="op">(</span><span class="fl">2</span>, <span class="fl">0</span><span class="op">)</span><span class="op">$</span><span class="va">e_comb</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">obs_times</span> <span class="op">-</span> <span class="fl">6</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
 <span><span class="va">e72</span> <span class="op">&lt;-</span> <span class="fu">sim_scn</span><span class="op">(</span><span class="fl">2</span>, <span class="fl">0</span><span class="op">)</span><span class="op">$</span><span class="va">e_comb</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">obs_times</span> <span class="op">-</span> <span class="fl">72</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaln0', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalbaseline'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalec50_cab_t0', 'etalmaxadapt', 'etalec50_pyr', 'etalrmin_parasite'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"cabamiquine 2 nM kill rate: 6 h = %.3f/h, 72 h = %.3f/h (falls with adaptation)\n"</span>,</span>
 <span>            <span class="va">e6</span>, <span class="va">e72</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; cabamiquine 2 nM kill rate: 6 h = 0.015/h, 72 h = 0.000/h (falls with adaptation)</span></span>

@@ -347,7 +347,7 @@ served only as external validation.</p>
 value from OpenBoneMin line 214</td>
 </tr>
 <tr class="even">
-<td><code>d(BMD)/dt = kin * (OB/OB0)^gamOB - kout * (OC/OC0)^gam_ocls * BMD</code></td>
+<td><code>d(BMD)/dt = kin * (OB/OB0)^pow_osteoblast_bmd_formation - kout * (OC/OC0)^pow_osteoclast_bmd_elimination * BMD</code></td>
 <td>–</td>
 <td>Riggs 2012 equation 7; OpenBoneMin line 679</td>
 </tr>
@@ -357,7 +357,7 @@ value from OpenBoneMin line 214</td>
 <td>Riggs 2012 p 4 (see “Errata”); OpenBoneMin line 170</td>
 </tr>
 <tr class="even">
-<td><code>gam_ocls</code></td>
+<td><code>pow_osteoclast_bmd_elimination</code></td>
 <td>0.14</td>
 <td>Riggs 2012 p 4 (see “Errata”); OpenBoneMin line 174</td>
 </tr>
@@ -959,8 +959,8 @@ choices.</p>
 <span>    <span class="fu">table3_rmse</span><span class="op">(</span><span class="op">)</span>,</span>
 <span>    <span class="fu">table3_rmse</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>e2ref <span class="op">=</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">5.20</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">2.14</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    <span class="fu">table3_rmse</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>tgfb_gam <span class="op">=</span> <span class="fl">0.0374</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    <span class="fu">table3_rmse</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>gam_ob <span class="op">=</span> <span class="fl">0.0793</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    <span class="fu">table3_rmse</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kout_bmdls <span class="op">=</span> <span class="fl">0.000145</span>, gam_ocls <span class="op">=</span> <span class="fl">0.0679</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="fu">table3_rmse</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>pow_osteoblast_bmd_formation <span class="op">=</span> <span class="fl">0.0793</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    <span class="fu">table3_rmse</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kout_bmdls <span class="op">=</span> <span class="fl">0.000145</span>, pow_osteoclast_bmd_elimination <span class="op">=</span> <span class="fl">0.0679</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">alternatives</span> <span class="op">|&gt;</span></span>
@@ -1142,7 +1142,7 @@ within about six months of stopping, BMD more slowly.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">sequence</span> <span class="op">==</span> <span class="st">"200BID/200BID/post"</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">month</span> <span class="op">-</span> <span class="fl">18</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span><span class="op">)</span></span>
 <span><span class="va">six_months_off</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"BMDlspct"</span>, <span class="st">"CTXchgpct"</span>, <span class="st">"P1NPchgpct"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;    BMDlspct CTXchgpct P1NPchgpct</span></span>
-<span><span class="co">#&gt; 1 -1.912322  3.876757   4.006427</span></span>
+<span><span class="co">#&gt; 1 -1.912321  3.876755   4.006425</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">six_months_off</span><span class="op">$</span><span class="va">CTXchgpct</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">10</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">six_months_off</span><span class="op">$</span><span class="va">P1NPchgpct</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">10</span>,</span>
@@ -1254,11 +1254,11 @@ prints “kout,BMD (0.140 (unitless)) and gammaOC (0.00953 d^-1)”. The
 units show the labels are swapped: an exponent is unitless and a rate
 constant carries 1/day. OpenBoneMin confirms it, with
 <code>kout_bmdls = 0.000397</code> /h (= 0.00953 /day) and
-<code>gam_ocls = 0.14</code>. The model uses the corrected assignment.
-The alternative OpenBoneMin set (<code>koutBMDlsDEN</code>,
-<code>gamOClsDEN</code>), fitted in the separate CKD analysis,
-reproduces Table 3 an order of magnitude worse (Check 4) and is not the
-set used here.</li>
+<code>pow_osteoclast_bmd_elimination = 0.14</code>. The model uses the
+corrected assignment. The alternative OpenBoneMin set
+(<code>koutBMDlsDEN</code>, <code>gamOClsDEN</code>), fitted in the
+separate CKD analysis, reproduces Table 3 an order of magnitude worse
+(Check 4) and is not the set used here.</li>
 <li>
 <strong>Riggs 2012 <code>gamOB</code> 0.0739 versus OpenBoneMin
 0.0793.</strong> Two Riggs papers print 0.0739; the code’s 0.0793 looks

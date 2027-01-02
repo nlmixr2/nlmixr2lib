@@ -286,7 +286,7 @@ MTX stayed above 1 umol/L more than 46 h later; 88 CPG2 and 115 MTX
 <td>Table 4; Section 3.2.2 (Fukuhara 2008 value)</td>
 </tr>
 <tr class="odd">
-<td><code>lalpha</code></td>
+<td><code>lslope_vmax_cpg2</code></td>
 <td>log(6.545e5)</td>
 <td>Table 4 (reported as L/h)</td>
 </tr>
@@ -298,7 +298,7 @@ MTX stayed above 1 umol/L more than 46 h later; 88 CPG2 and 115 MTX
 <tr class="odd">
 <td>
 <code>etalcl_renal</code>, <code>etalvc</code>, <code>etalvp</code>,
-<code>etalalpha</code>
+<code>etalslope_vmax_cpg2</code>
 </td>
 <td>CV 33.5 %, 29.1 %, 90.6 %, 79.8 %</td>
 <td>Table 4</td>
@@ -459,10 +459,12 @@ formula; DuBois is used.</p>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">p50</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">p05</span>, ymax <span class="op">=</span> <span class="va">p95</span><span class="op">)</span>, fill <span class="op">=</span> <span class="st">"steelblue"</span>, alpha <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">p05</span>, ymax <span class="op">=</span> <span class="va">p95</span><span class="op">)</span>, fill <span class="op">=</span> <span class="st">"steelblue"</span>, slope_vmax_cpg2 <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span><span class="va">treatment</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Time after first CPG2 dose (h)"</span>, y <span class="op">=</span> <span class="st">"Plasma CPG2 (mg/L)"</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Time after first CPG2 dose (h)"</span>, y <span class="op">=</span> <span class="st">"Plasma CPG2 (mg/L)"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning in geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", :</span></span>
+<span><span class="co">#&gt; Ignoring unknown parameters: `slope_vmax_cpg2`</span></span></code></pre></div>
 <div class="figure">
 <img src="Fukaya_2023_glucarpidase_files/figure-html/p1-vpc-1.png" class="r-plt" alt="Replicates Figure 5A and Figure 3A-B of Fukaya 2023: simulated phase 1 CPG2 concentrations (median and 5th-95th percentiles, 100 virtual subjects per arm, residual error included)." width="700"><p class="caption">
 Replicates Figure 5A and Figure 3A-B of Fukaya 2023: simulated phase 1
@@ -893,11 +895,13 @@ proportional residual error would hide the structural behaviour.</p>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">time</span> <span class="op">-</span> <span class="va">t_cpg2</span>, <span class="va">p50</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>ymin <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">p05</span>, <span class="fl">1e-4</span><span class="op">)</span>, ymax <span class="op">=</span> <span class="va">p95</span><span class="op">)</span>, fill <span class="op">=</span> <span class="st">"steelblue"</span>,</span>
-<span>              alpha <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span> <span class="op">+</span></span>
+<span>              slope_vmax_cpg2 <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_hline</span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">1</span><span class="op">)</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_y_log10</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Time after first CPG2 dose (h)"</span>, y <span class="op">=</span> <span class="st">"Plasma MTX (umol/L)"</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Time after first CPG2 dose (h)"</span>, y <span class="op">=</span> <span class="st">"Plasma MTX (umol/L)"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning in geom_ribbon(aes(ymin = pmax(p05, 1e-04), ymax = p95), fill =</span></span>
+<span><span class="co">#&gt; "steelblue", : Ignoring unknown parameters: `slope_vmax_cpg2`</span></span></code></pre></div>
 <div class="figure">
 <img src="Fukaya_2023_glucarpidase_files/figure-html/p2-vpc-1.png" class="r-plt" alt="Simulated MTX after the first CPG2 dose in the virtual phase 2 cohort (median and 5th-95th percentiles of individual predictions); compare Figure 6 of Fukaya 2023." width="700"><p class="caption">
 Simulated MTX after the first CPG2 dose in the virtual phase 2 cohort

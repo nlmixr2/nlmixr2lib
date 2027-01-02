@@ -356,14 +356,15 @@ all parameters and ODEs.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lk_ag</code> (<code>K_Ag = K_CD8</code>)</td>
+<code>lk_antigen_presentation</code>
+(<code>K_Ag = K_CD8</code>)</td>
 <td><code>fixed(log(4.93))</code></td>
 <td>4.93 day^-1 (NE, fine-tuned)</td>
 <td>Table 3, Sections 2.3.6 &amp; 3.1</td>
 </tr>
 <tr class="even">
 <td>
-<code>ltheta_cd8</code> (<code>theta_CD8</code>)</td>
+<code>lkkill_cd8</code> (<code>theta_CD8</code>)</td>
 <td><code>log(1.63)</code></td>
 <td>1.63 (17.2%)</td>
 <td>Table 3, Section 3.1</td>
@@ -377,7 +378,7 @@ all parameters and ODEs.</p>
 </tr>
 <tr class="even">
 <td>
-<code>ltheta_pic</code> (<code>theta_PIC</code>)</td>
+<code>lslope_inhibition_pic</code> (<code>theta_PIC</code>)</td>
 <td><code>log(1200)</code></td>
 <td>1200 au^-1 (4.48%)</td>
 <td>Table 3, Section 3.1</td>
@@ -391,7 +392,7 @@ all parameters and ODEs.</p>
 </tr>
 <tr class="even">
 <td>
-<code>ltheta_apd1</code> (<code>theta_aPD1</code>)</td>
+<code>lslope_inhibition_apd1</code> (<code>theta_aPD1</code>)</td>
 <td><code>log(821)</code></td>
 <td>821 au^-1 (2.17%)</td>
 <td>Table 3, Section 3.1</td>
@@ -412,7 +413,7 @@ all parameters and ODEs.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>etaltheta_cd8</code> (IAV <code>theta_CD8</code>)</td>
+<code>etalkkill_cd8</code> (IAV <code>theta_CD8</code>)</td>
 <td><code>log(1.24^2 + 1) = 0.9312</code></td>
 <td>CV = 1.24 (43.2%)</td>
 <td>Table 3 &amp; footnote</td>
@@ -486,14 +487,14 @@ all parameters and ODEs.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>e_pic = 1 / (1 + theta_pic * tr_pic)</code></td>
+<td><code>e_pic = 1 / (1 + slope_inhibition_pic * tr_pic)</code></td>
 <td>unitless</td>
 <td>
 <code>1 / (1 + (1/au) * au)</code> = unitless</td>
 <td>Yes</td>
 </tr>
 <tr class="even">
-<td><code>e_apd1 = 1 + theta_apd1 * tr2_apd1</code></td>
+<td><code>e_apd1 = 1 + slope_inhibition_apd1 * tr2_apd1</code></td>
 <td>unitless</td>
 <td>
 <code>1 + (1/au) * au</code> = unitless</td>
@@ -523,7 +524,7 @@ all parameters and ODEs.</p>
 <td>Yes</td>
 </tr>
 <tr class="even">
-<td><code>d/dt(apc) = k_ag * trt_ag - k_ag * apc * e_pic</code></td>
+<td><code>d/dt(apc) = k_antigen_presentation * trt_ag - k_antigen_presentation * apc * e_pic</code></td>
 <td><code>au/day</code></td>
 <td>
 <code>(1/day) * au * unitless</code> = <code>au/day</code>
@@ -539,7 +540,7 @@ all parameters and ODEs.</p>
 <td>Yes</td>
 </tr>
 <tr class="even">
-<td><code>d/dt(tumor_size) = kgrow * TS - theta_cd8 * (cd8_act / res_eff) * TS</code></td>
+<td><code>d/dt(tumor_size) = kgrow * TS - kkill_cd8 * (cd8_act / res_eff) * TS</code></td>
 <td><code>mm^3/day</code></td>
 <td>
 <code>(1/day) * mm^3 - (1/(au*day)) * au * mm^3</code> =
@@ -583,8 +584,8 @@ unperturbed control (core finding of Section 3.1 and Figure 1).</li>
 <span></span>
 <span><span class="co"># 1. Derived quantities quoted in text</span></span>
 <span><span class="va">doubling_time</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkgrow"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">k_ratio_ag_pic</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lk_ag"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lk_pic"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">theta_ratio_apd1_pic</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"ltheta_apd1"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"ltheta_pic"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">k_ratio_ag_pic</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lk_antigen_presentation"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lk_pic"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">theta_ratio_apd1_pic</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lslope_inhibition_apd1"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lslope_inhibition_pic"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">derived_tbl</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">Quantity</span>, <span class="op">~</span><span class="va">Packaged</span>, <span class="op">~</span><span class="va">Paper</span>,</span>
@@ -666,7 +667,7 @@ al. (2021) Section 3.1.</caption>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>closed_form <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lrbase"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkgrow"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">time</span><span class="op">)</span>,</span>
 <span>         rel_err <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">tumor_size</span> <span class="op">-</span> <span class="va">closed_form</span><span class="op">)</span> <span class="op">/</span> <span class="va">closed_form</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etaltheta_cd8', 'etalk_pic', 'etalk_apd1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalkkill_cd8', 'etalk_pic', 'etalk_apd1'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"Max relative error vs closed-form exponential across all 4 non-Ag arms:"</span>,</span>
@@ -728,23 +729,23 @@ elevation drives durable tumor regression below LLOQ through day
 <span>  <span class="va">mod_typ</span>, <span class="va">ev_fig3</span>, keep <span class="op">=</span> <span class="st">"treatment"</span>,</span>
 <span>  rtol <span class="op">=</span> <span class="fl">1e-8</span>, atol <span class="op">=</span> <span class="fl">1e-10</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etaltheta_cd8', 'etalk_pic', 'etalk_apd1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalkkill_cd8', 'etalk_pic', 'etalk_apd1'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="co"># Additional step-2 Ag responder (K_Ag = 0.931) and responder-like Ag + aPD1 (K_aPD1 = 0.010)</span></span>
 <span><span class="va">ev_ag_resp</span> <span class="op">&lt;-</span> <span class="fu">make_arm_events</span><span class="op">(</span><span class="fl">1L</span>, ag <span class="op">=</span> <span class="cn">TRUE</span>, label <span class="op">=</span> <span class="st">"Ag (responder, K_Ag=0.931)"</span>, tmax <span class="op">=</span> <span class="fl">60</span>, dt <span class="op">=</span> <span class="fl">0.5</span>, id_offset <span class="op">=</span> <span class="fl">10L</span><span class="op">)</span></span>
 <span><span class="va">sim_ag_resp</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
-<span>  <span class="va">mod_typ</span>, <span class="va">ev_ag_resp</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lk_ag <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.931</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="va">mod_typ</span>, <span class="va">ev_ag_resp</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lk_antigen_presentation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.931</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  keep <span class="op">=</span> <span class="st">"treatment"</span>, rtol <span class="op">=</span> <span class="fl">1e-8</span>, atol <span class="op">=</span> <span class="fl">1e-10</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etaltheta_cd8', 'etalk_pic', 'etalk_apd1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalkkill_cd8', 'etalk_pic', 'etalk_apd1'</span></span>
 <span></span>
 <span><span class="va">ev_apd1_hi</span> <span class="op">&lt;-</span> <span class="fu">make_arm_events</span><span class="op">(</span><span class="fl">1L</span>, ag <span class="op">=</span> <span class="cn">TRUE</span>, apd1 <span class="op">=</span> <span class="cn">TRUE</span>, label <span class="op">=</span> <span class="st">"Ag + aPD1 (K_aPD1=0.010)"</span>, tmax <span class="op">=</span> <span class="fl">60</span>, dt <span class="op">=</span> <span class="fl">0.5</span>, id_offset <span class="op">=</span> <span class="fl">11L</span><span class="op">)</span></span>
 <span><span class="va">sim_apd1_hi</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="va">mod_typ</span>, <span class="va">ev_apd1_hi</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lk_apd1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.010</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  keep <span class="op">=</span> <span class="st">"treatment"</span>, rtol <span class="op">=</span> <span class="fl">1e-8</span>, atol <span class="op">=</span> <span class="fl">1e-10</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etaltheta_cd8', 'etalk_pic', 'etalk_apd1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalkkill_cd8', 'etalk_pic', 'etalk_apd1'</span></span>
 <span></span>
 <span><span class="va">sim_fig3</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="va">sim_fig3_main</span>, <span class="va">sim_ag_resp</span>, <span class="va">sim_apd1_hi</span><span class="op">)</span></span>
 <span></span>

@@ -285,8 +285,8 @@ consistent with a single systematic scale/unit error in the typesetting
 of Table S2 rather than with three independent estimation results. For
 comparison, the corrected <code>Emax</code> of 0.497 sits essentially on
 top of the sibling ANC model’s <code>Emax</code> of 0.520 (Hansson 2013
-Table 2), and the corrected <code>gamma</code> of 0.0923 is the same
-order as that model’s <code>gamma</code> of 0.362.</p>
+Table 2), and the corrected <code>pow_feedback</code> of 0.0923 is the
+same order as that model’s <code>pow_feedback</code> of 0.362.</p>
 <p>This is described as a suspected erratum in the source,
 <strong>not</strong> as an error by the authors: the printed values are
 internally identifiable as a scale slip, and every other value in the
@@ -329,10 +329,10 @@ paper’s own regimen (37.5 mg/day, 26 weeks).</p>
 <span>  <span class="op">)</span>,</span>
 <span>  platelets_wk26 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    <span class="fu">solve_variant</span><span class="op">(</span><span class="op">)</span>,</span>
-<span>    <span class="fu">solve_variant</span><span class="op">(</span>lgamma <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">92.3</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    <span class="fu">solve_variant</span><span class="op">(</span>lpow_feedback <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">92.3</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    <span class="fu">solve_variant</span><span class="op">(</span>lemax  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">497</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    <span class="fu">solve_variant</span><span class="op">(</span>lec50  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0103</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    <span class="fu">solve_variant</span><span class="op">(</span>lemax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">497</span><span class="op">)</span>, lec50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0103</span><span class="op">)</span>, lgamma <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">92.3</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="fu">solve_variant</span><span class="op">(</span>lemax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">497</span><span class="op">)</span>, lec50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0103</span><span class="op">)</span>, lpow_feedback <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">92.3</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="co"># formatC, not kable(digits=), so that 2e-25 does not print as 0.000</span></span>
@@ -503,10 +503,10 @@ summary; inherited unchanged (the PK was not re-estimated)</td>
 <p>The IIV back-transformation follows the Table S2 footnote, which
 defines the reported CV as <code>sqrt(exp(omega^2) - 1)</code>, so
 <code>omega^2 = log(CV^2 + 1)</code>. <code>Emax</code> and
-<code>gamma</code> are reported with “-” in the IIV column and carry no
-eta. Table S2 reports no correlations, so the omega matrix is diagonal
-(unlike the sibling ANC model, where Hansson 2013 reported a 90%
-ANC0-Emax correlation).</p>
+<code>pow_feedback</code> are reported with “-” in the IIV column and
+carry no eta. Table S2 reports no correlations, so the omega matrix is
+diagonal (unlike the sibling ANC model, where Hansson 2013 reported a
+90% ANC0-Emax correlation).</p>
 <div class="section level3">
 <h3 id="units">Units<a class="anchor" aria-label="anchor" href="#units"></a>
 </h3>
@@ -550,7 +550,7 @@ unitless</td>
 <td>fraction of proliferation inhibited</td>
 </tr>
 <tr class="even">
-<td><code>gamma</code></td>
+<td><code>pow_feedback</code></td>
 <td>unitless</td>
 <td>exponent on the unitless ratio <code>circ0 / circ</code>
 </td>
@@ -645,8 +645,8 @@ transit compartments:</p>
 <p><code>circ_ss / Circ0 = (1 - edrug)^(1 / gamma)</code></p>
 <p>This is the strongest single gate in the vignette: it pins
 <code>Circ0</code>, <code>Emax</code>, <code>EC50</code>,
-<code>gamma</code> and the feedback structure simultaneously against a
-value the solver never sees.</p>
+<code>pow_feedback</code> and the feedback structure simultaneously
+against a value the solver never sees.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">emax_tv</span>  <span class="op">&lt;-</span> <span class="fl">0.497</span></span>
 <span><span class="va">ec50_tv</span>  <span class="op">&lt;-</span> <span class="fl">10.3</span></span>
@@ -1309,12 +1309,13 @@ about the pharmacometric framework.</li>
 <ul>
 <li><p><strong>Suspected factor-of-1000 scale erratum in Table S2 (three
 parameters).</strong> <code>Emax</code> is encoded as 0.497 (printed
-497), <code>gamma</code> as 0.0923 (printed 92.3), and <code>EC50</code>
-as 10.3 mg<em>h/L (printed 10300 ng</em>h/L, read as 10300 ng*h/mL). See
-the Errata section for the full evidence and the executed falsification
-table. Encoded per the maintainers’ ruling. This is the only deviation
-from the printed values, and every corrected parameter carries an inline
-comment in the model file’s <code>ini()</code> block.</p></li>
+497), <code>pow_feedback</code> as 0.0923 (printed 92.3), and
+<code>EC50</code> as 10.3 mg<em>h/L (printed 10300 ng</em>h/L, read as
+10300 ng*h/mL). See the Errata section for the full evidence and the
+executed falsification table. Encoded per the maintainers’ ruling. This
+is the only deviation from the printed values, and every corrected
+parameter carries an inline comment in the model file’s
+<code>ini()</code> block.</p></li>
 <li><p><strong>Model structure is inferred from a one-sentence
 reference.</strong> Online Resource 1 prints no equation for this model,
 describing it only as “similar to the published ANC model” with five

@@ -293,7 +293,7 @@ material.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>plbase</code> (PLbase)</td>
+<code>rbase_parasitemia_ln</code> (PLbase)</td>
 <td>-3.05 ln(parasites/mL)</td>
 <td>Table S5 ‘PLbase’</td>
 </tr>
@@ -322,7 +322,7 @@ material.</p>
 <td>Table S5 ‘Hill’</td>
 </tr>
 <tr class="even">
-<td><code>etaplbase</code></td>
+<td><code>etarbase_parasitemia_ln</code></td>
 <td>0.2^2, fixed (normal)</td>
 <td>Table S5 ‘omega PLbase’</td>
 </tr>
@@ -489,9 +489,9 @@ sides use the same parameters, so these checks are deterministic.</p>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalfdepot', 'etalcl', 'etalvc', 'etald1', 'etaplbase', 'etalkgrow', 'etalemax', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalfdepot', 'etalcl', 'etalvc', 'etald1', 'etaplbase', 'etalkgrow', 'etalemax', 'etalec50'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalfdepot', 'etalcl', 'etalvc', 'etald1', 'etaplbase', 'etalkgrow', 'etalemax', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalfdepot', 'etalcl', 'etalvc', 'etald1', 'etarbase_parasitemia_ln', 'etalkgrow', 'etalemax', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalfdepot', 'etalcl', 'etalvc', 'etald1', 'etarbase_parasitemia_ln', 'etalkgrow', 'etalemax', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalfdepot', 'etalcl', 'etalvc', 'etald1', 'etarbase_parasitemia_ln', 'etalkgrow', 'etalemax', 'etalec50'</span></span>
 <span></span>
 <span><span class="va">s6_pub</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  dose <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">55</span>, <span class="fl">120</span>, <span class="fl">140</span><span class="op">)</span>,</span>

@@ -1,1 +1,0 @@
-{"names":["FORM_ITRACONAZOLE_MEDIUM"],"notes":"Member of the auto-approved `FORM_<drug>_<formulation>` family. Fast release is the reference; the oral solution is selected by dosing into `gut_lumen`, not by an indicator.","aliases":["`Medium` -- Coutinho 2025 Table II and Table V row label."],"models":[{"n":"Coutinho_2025_itraconazole_ivivc","v":"Coutinho_2025_itraconazole"}]}

@@ -240,8 +240,8 @@ its units.</p>
 <tr class="even">
 <td>
 <code>fvol_fat</code>, <code>fvol_liver</code>,
-<code>fvol_lung</code>, <code>VABc</code>, <code>VVBc</code>,
-<code>fvol_rapidly_perfused</code>,
+<code>fvol_lung</code>, <code>fvol_arterial_blood</code>,
+<code>fvol_venous_blood</code>, <code>fvol_rapidly_perfused</code>,
 <code>fvol_slowly_perfused</code>
 </td>
 <td>
@@ -288,7 +288,8 @@ its units.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>Vin</code>, <code>SAin</code>, <code>kin</code>
+<code>v_intestine_segment</code>, <code>sa_intestine_segment</code>,
+<code>ktr_intestine</code>
 </td>
 <td>
 <code>0.0012</code>, <code>0.134</code>, <code>4.17</code>
@@ -300,7 +301,7 @@ its units.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lkst</code>, <code>lkfec</code>, <code>lkbile</code>,
+<code>lkst</code>, <code>lkfeces</code>, <code>lkbile</code>,
 <code>lkbile_3oh</code>, <code>k_trachea_lung</code>
 </td>
 <td>
@@ -335,14 +336,14 @@ its units.</p>
 <td>Table 1; Supp 1 (Crowell et al. 2011)</td>
 </tr>
 <tr class="odd">
-<td><code>fub3OHBAP</code></td>
+<td><code>fu_blood_3OHBAP</code></td>
 <td><code>0.007</code></td>
 <td><code>fraction</code></td>
 <td>Table 1; Supp 1 (Lobell &amp; Sivarajah 2003)</td>
 </tr>
 <tr class="even">
 <td>
-<code>MPL</code>, <code>MSL</code>
+<code>mppgl</code>, <code>s9pgl</code>
 </td>
 <td>
 <code>45</code>, <code>125</code>
@@ -352,7 +353,8 @@ its units.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>VMax1c</code>, <code>Km1</code> (BaP -&gt; 3-OHBaP)</td>
+<code>VMax1c</code>, <code>km_bap_3_hydroxylation</code> (BaP -&gt;
+3-OHBaP)</td>
 <td>
 <code>0.16</code>, <code>34</code>
 </td>
@@ -363,7 +365,8 @@ its units.</p>
 </tr>
 <tr class="even">
 <td>
-<code>VMax2c</code>, <code>Km2</code> (BaP -&gt; other)</td>
+<code>VMax2c</code>, <code>km_bap_oxidation_other</code> (BaP -&gt;
+other)</td>
 <td>
 <code>0.13</code>, <code>17</code>
 </td>
@@ -374,7 +377,8 @@ its units.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>VMax3c</code>, <code>Km3</code> (3-OHBaP sulfation)</td>
+<code>VMax3c</code>, <code>km_3ohbap_sulfation</code> (3-OHBaP
+sulfation)</td>
 <td>
 <code>0.48</code>, <code>17</code>
 </td>
@@ -385,7 +389,8 @@ its units.</p>
 </tr>
 <tr class="even">
 <td>
-<code>Vmax4c</code>, <code>Km4</code> (3-OHBaP glucuronidation)</td>
+<code>Vmax4c</code>, <code>km_3ohbap_glucuronidation</code> (3-OHBaP
+glucuronidation)</td>
 <td>
 <code>5.7</code>, <code>10</code>
 </td>
@@ -407,8 +412,8 @@ its units.</p>
 </tr>
 <tr class="even">
 <td>3-OHBaP ODEs (<code>feces_3oh</code>, tissues,
-<code>venous_3oh</code>, <code>venous_bound_3oh</code>,
-<code>arterial_3oh</code>, <code>arterial_bound_3oh</code>)</td>
+<code>venous_3oh</code>, <code>venous_3oh_bound</code>,
+<code>arterial_3oh</code>, <code>arterial_3oh_bound</code>)</td>
 <td>
 <code>d/dt(state)</code> in <code>umol/h</code>
 </td>
@@ -657,11 +662,11 @@ specification.</p>
 <span><span class="va">p_base</span> <span class="op">&lt;-</span> <span class="va">mod</span><span class="op">$</span><span class="va">theta</span></span>
 <span><span class="va">sys_q</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"fq_fat"</span>, <span class="st">"fq_liver"</span>, <span class="st">"fq_rapidly_perfused"</span>, <span class="st">"fq_slowly_perfused"</span><span class="op">)</span></span>
 <span><span class="va">sens_params</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  <span class="st">"fvol_liver"</span>, <span class="st">"VABc"</span>, <span class="st">"VVBc"</span>, <span class="st">"fvol_rapidly_perfused"</span>, <span class="st">"fvol_slowly_perfused"</span>,</span>
-<span>  <span class="st">"fq_fat"</span>, <span class="st">"fq_liver"</span>, <span class="st">"Vin"</span>, <span class="st">"SAin"</span>, <span class="st">"kin"</span>,</span>
+<span>  <span class="st">"fvol_liver"</span>, <span class="st">"fvol_arterial_blood"</span>, <span class="st">"fvol_venous_blood"</span>, <span class="st">"fvol_rapidly_perfused"</span>, <span class="st">"fvol_slowly_perfused"</span>,</span>
+<span>  <span class="st">"fq_fat"</span>, <span class="st">"fq_liver"</span>, <span class="st">"v_intestine_segment"</span>, <span class="st">"sa_intestine_segment"</span>, <span class="st">"ktr_intestine"</span>,</span>
 <span>  <span class="st">"PLBaP"</span>, <span class="st">"PRBaP"</span>, <span class="st">"PSBaP"</span>, <span class="st">"PS3OHBaP"</span>,</span>
-<span>  <span class="st">"MPL"</span>, <span class="st">"VMax1c"</span>, <span class="st">"Km1"</span>, <span class="st">"VMax2c"</span>, <span class="st">"Km2"</span>,</span>
-<span>  <span class="st">"MSL"</span>, <span class="st">"Vmax4c"</span>, <span class="st">"Km4"</span>, <span class="st">"k_trachea_lung"</span>, <span class="st">"lkst"</span>, <span class="st">"lkbile"</span>, <span class="st">"fub3OHBAP"</span></span>
+<span>  <span class="st">"mppgl"</span>, <span class="st">"VMax1c"</span>, <span class="st">"km_bap_3_hydroxylation"</span>, <span class="st">"VMax2c"</span>, <span class="st">"km_bap_oxidation_other"</span>,</span>
+<span>  <span class="st">"s9pgl"</span>, <span class="st">"Vmax4c"</span>, <span class="st">"km_3ohbap_glucuronidation"</span>, <span class="st">"k_trachea_lung"</span>, <span class="st">"lkst"</span>, <span class="st">"lkbile"</span>, <span class="st">"fu_blood_3OHBAP"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co"># Map log-scale ini() names to their natural-scale labels used in Fig. 7</span></span>
 <span><span class="va">param_labels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -1059,7 +1064,7 @@ mass conservation across all BaP and 3-OHBaP ODE compartments.</p>
 <span><span class="va">oh_states</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"feces_3oh"</span>, <span class="st">"liver_3oh"</span>, <span class="st">"a_sulf_3oh"</span>, <span class="st">"a_gluc_3oh"</span>, <span class="st">"adipose_3oh"</span>,</span>
 <span>  <span class="st">"rapidly_perfused_3oh"</span>, <span class="st">"slowly_perfused_3oh"</span>, <span class="st">"lung_3oh"</span>, <span class="st">"venous_3oh"</span>,</span>
-<span>  <span class="st">"venous_bound_3oh"</span>, <span class="st">"arterial_3oh"</span>, <span class="st">"arterial_bound_3oh"</span></span>
+<span>  <span class="st">"venous_3oh_bound"</span>, <span class="st">"arterial_3oh"</span>, <span class="st">"arterial_3oh_bound"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">dose_10</span> <span class="op">&lt;-</span> <span class="fu">dose_bap_umol</span><span class="op">(</span><span class="fl">10</span><span class="op">)</span></span>
 <span></span>
@@ -1134,8 +1139,8 @@ definition produces the published predictions in Table 6
 5 and 6, the packaged model preserves it for <code>Cc</code> and
 <code>Cc_3oh</code> and also exposes the individual compartment
 concentrations (<code>Cvb_bap</code>, <code>Cab_bap</code>,
-<code>Cvb_3oh</code>, <code>Cvbp_3oh</code>, <code>Cab_3oh</code>,
-<code>Cabp_3oh</code>) as derived outputs.</li>
+<code>Cvb_3oh</code>, <code>Cvb_3oh_bound</code>, <code>Cab_3oh</code>,
+<code>Cab_3oh_bound</code>) as derived outputs.</li>
 <li>
 <strong>Cardiac output unit in Table 1 vs. Supplementary Material
 1.</strong> Table 1 prints <code>QC = 15 * BW^0.74</code> with units

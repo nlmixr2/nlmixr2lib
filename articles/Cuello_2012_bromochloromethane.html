@@ -463,7 +463,7 @@ typo <code>4.5</code>)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>vmax1</code> (2-site <code>Vmax1</code>)</td>
+<code>vmax</code> (2-site <code>Vmax1</code>)</td>
 <td>3.702</td>
 <td>mg/h</td>
 <td>Figs. 4b, 6 (rounded <code>3.7</code> in Abstract, Eq. 4, Table
@@ -471,7 +471,7 @@ typo <code>4.5</code>)</td>
 </tr>
 <tr class="even">
 <td>
-<code>km1</code> (2-site <code>Km1</code>)</td>
+<code>km</code> (2-site <code>Km1</code>)</td>
 <td>0.3018</td>
 <td>mg/L</td>
 <td>Figs. 4b, 6 (rounded <code>0.3</code> in Eq. 4, Table 2; Abstract
@@ -479,7 +479,7 @@ unit typo <code>mg/h</code>)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>cl2</code> (2-site <code>CL2</code>)</td>
+<code>cl_cyp2e1_low_affinity</code> (2-site <code>CL2</code>)</td>
 <td>0.0472</td>
 <td>L/h</td>
 <td>Figs. 4b, 6 (rounded <code>0.047</code> in Abstract, Eq. 4, Table
@@ -818,9 +818,9 @@ and relative parameter ranking of Figures 5 and 6.</p>
 <span><span class="va">sens_2site</span> <span class="op">&lt;-</span> <span class="fu">compute_sens</span><span class="op">(</span></span>
 <span>  <span class="va">mod_2site</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>    Km1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"km1"</span>, is_log <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
-<span>    Vmax1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"vmax1"</span>, is_log <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
-<span>    CL2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"cl2"</span>, is_log <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>    Km1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"km"</span>, is_log <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
+<span>    Vmax1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"vmax"</span>, is_log <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
+<span>    CL2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"cl_cyp2e1_low_affinity"</span>, is_log <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  <span class="st">"Two-binding site (Figure 6)"</span></span>
 <span><span class="op">)</span></span>

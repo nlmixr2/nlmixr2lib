@@ -228,7 +228,7 @@ PSA-kinetic parameters (r = 0.05, PSA0 = 80, eps = 0.3, Tesc = 140). The
 packaged model in
 <code>inst/modeldb/therapeuticArea/oncology/Desmee_2015_PSA_mCRPC.R</code>
 ships the <strong>High link</strong> scenario as its default; the
-vignette below replicates all four by overriding <code>ltime_haz</code>
+vignette below replicates all four by overriding <code>lhaz_time</code>
 and <code>cov_psa_haz</code> at simulation time.</p>
 <p>The same population metadata is available programmatically via
 <code>mod$population</code>:</p>
@@ -278,7 +278,7 @@ them in one place for review.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>eps</code> (effectiveness)</td>
+<code>efficacy</code> (effectiveness)</td>
 <td align="right">0.3</td>
 <td>Table I (logit-normal)</td>
 </tr>
@@ -376,7 +376,7 @@ proliferate at rate <code>r</code> and are eliminated at rate
 is eliminated at rate <code>delta</code>. At treatment initiation the
 system is assumed to sit at quasi-steady state, so
 <code>p * C(0) = delta * PSA0</code>. Chemotherapy blocks proliferation
-at per-subject effectiveness <code>eps</code> until escape time
+at per-subject effectiveness <code>efficacy</code> until escape time
 <code>Tesc</code>, after which the tumor resumes its untreated growth
 (Equation 2). The overall-survival hazard is a Weibull baseline
 multiplied by <code>exp(beta * PSA(t))</code> (Equation 5): a
@@ -455,7 +455,7 @@ from Table I) under each of the four scenarios.</p>
 <span>    <span class="va">sc</span> <span class="op">&lt;-</span> <span class="va">.</span></span>
 <span>    <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>      <span class="va">mod_typical</span>, <span class="va">ev</span>,</span>
-<span>      params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>ltime_haz <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">sc</span><span class="op">$</span><span class="va">lambda</span><span class="op">)</span>,</span>
+<span>      params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lhaz_time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">sc</span><span class="op">$</span><span class="va">lambda</span><span class="op">)</span>,</span>
 <span>                 cov_psa_haz <span class="op">=</span> <span class="va">sc</span><span class="op">$</span><span class="va">beta</span><span class="op">)</span>,</span>
 <span>      returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span>    <span class="op">)</span></span>
@@ -466,10 +466,10 @@ from Table I) under each of the four scenarios.</p>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
 <span>    scenario <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">scenario</span>, levels <span class="op">=</span> <span class="va">scenarios</span><span class="op">$</span><span class="va">scenario</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpsa0', 'etalogiteps', 'etaltesc'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpsa0', 'etalogiteps', 'etaltesc'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpsa0', 'etalogiteps', 'etaltesc'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpsa0', 'etalogiteps', 'etaltesc'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalrbase_psa', 'etalogitefficacy', 'etaltime_treatment_escape'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalrbase_psa', 'etalogitefficacy', 'etaltime_treatment_escape'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalrbase_psa', 'etalogitefficacy', 'etaltime_treatment_escape'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalrbase_psa', 'etalogitefficacy', 'etaltime_treatment_escape'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">trajectories</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">time</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>y <span class="op">=</span> <span class="va">psa</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">"black"</span>, linewidth <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span> <span class="op">+</span></span>
@@ -598,7 +598,7 @@ short.</p>
 <span>  <span class="fu">bind_rows</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">scenarios</span><span class="op">)</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">k</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>      <span class="va">mod</span>, <span class="fu">draw_cohort</span><span class="op">(</span><span class="va">n_sub</span><span class="op">)</span>,</span>
-<span>      params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>ltime_haz <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">scenarios</span><span class="op">$</span><span class="va">lambda</span><span class="op">[</span><span class="va">k</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>      params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lhaz_time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">scenarios</span><span class="op">$</span><span class="va">lambda</span><span class="op">[</span><span class="va">k</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>                 cov_psa_haz <span class="op">=</span> <span class="va">scenarios</span><span class="op">$</span><span class="va">beta</span><span class="op">[</span><span class="va">k</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>      omega <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>      returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>

@@ -258,7 +258,7 @@ rounded.</p>
 <td>Text S1 TH16; Table 2 beta6</td>
 </tr>
 <tr class="odd">
-<td><code>logitpbo</code></td>
+<td><code>logitemax_placebo</code></td>
 <td>-2.61 (0.07)</td>
 <td>Text S1 TH3; Table 2 theta</td>
 </tr>
@@ -268,44 +268,44 @@ rounded.</p>
 <td>Text S1 TH4; Table 2 beta5</td>
 </tr>
 <tr class="odd">
-<td><code>cov_trt_linagliptin_logitpbo</code></td>
+<td><code>cov_trt_linagliptin_logitemax_placebo</code></td>
 <td>0.265</td>
 <td>Text S1 TH9; Table 2 dTRT,1</td>
 </tr>
 <tr class="even">
-<td><code>cov_trt_empagliflozin_logitpbo</code></td>
+<td><code>cov_trt_empagliflozin_logitemax_placebo</code></td>
 <td>1.03</td>
 <td>Text S1 TH10; Table 2 dTRT,2</td>
 </tr>
 <tr class="odd">
-<td><code>cov_trt_alogliptin_logitpbo</code></td>
+<td><code>cov_trt_alogliptin_logitemax_placebo</code></td>
 <td>0.532</td>
 <td>Text S1 TH11; Table 2 dTRT,3</td>
 </tr>
 <tr class="even">
-<td><code>cov_trt_exenatide_logitpbo</code></td>
+<td><code>cov_trt_exenatide_logitemax_placebo</code></td>
 <td>1.28</td>
 <td>Text S1 TH12; Table 2 dTRT,4</td>
 </tr>
 <tr class="odd">
-<td><code>cov_trt_sitagliptin_logitpbo</code></td>
+<td><code>cov_trt_sitagliptin_logitemax_placebo</code></td>
 <td>0.377</td>
 <td>Text S1 TH13; Table 2 dTRT,5</td>
 </tr>
 <tr class="even">
-<td><code>cov_trt_saxagliptin_logitpbo</code></td>
+<td><code>cov_trt_saxagliptin_logitemax_placebo</code></td>
 <td>0.971</td>
 <td>Text S1 TH14; Table 2 dTRT,6</td>
 </tr>
 <tr class="odd">
-<td><code>cov_trt_dapagliflozin_logitpbo</code></td>
+<td><code>cov_trt_dapagliflozin_logitemax_placebo</code></td>
 <td>0.954</td>
 <td>Text S1 TH15; Table 2 dTRT,7</td>
 </tr>
 <tr class="even">
 <td>
 <code>etalrbase</code>, <code>etalslope</code>,
-<code>etalogitpbo</code> block</td>
+<code>etalogitemax_placebo</code> block</td>
 <td>0.0212; 0.0277, 4.18; 0.0333, 1.69, 1.91</td>
 <td>Text S1 OMEGA, ETA1-ETA3</td>
 </tr>
@@ -384,7 +384,7 @@ zero here.</p>
 <span>  <span class="st">"Linagliptin"</span>, <span class="st">"Empagliflozin"</span>, <span class="st">"Alogliptin"</span>, <span class="st">"Exenatide"</span>,</span>
 <span>  <span class="st">"Sitagliptin"</span>, <span class="st">"Saxagliptin"</span>, <span class="st">"Dapagliflozin"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">eta_subj</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"etalrbase"</span>, <span class="st">"etalslope"</span>, <span class="st">"etalogitpbo"</span><span class="op">)</span></span>
+<span><span class="va">eta_subj</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"etalrbase"</span>, <span class="st">"etalslope"</span>, <span class="st">"etalogitemax_placebo"</span><span class="op">)</span></span>
 <span><span class="va">omega_subj</span> <span class="op">&lt;-</span> <span class="va">mod</span><span class="op">$</span><span class="va">omega</span><span class="op">[</span><span class="va">eta_subj</span>, <span class="va">eta_subj</span><span class="op">]</span></span>
 <span><span class="va">theta</span> <span class="op">&lt;-</span> <span class="va">mod</span><span class="op">$</span><span class="va">theta</span></span>
 <span><span class="va">sd_resid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[</span><span class="st">"expSd"</span><span class="op">]</span><span class="op">)</span></span>
@@ -422,7 +422,7 @@ zero here.</p>
 <span>  <span class="va">th</span> <span class="op">&lt;-</span> <span class="va">theta</span></span>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">drug</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">ev</span><span class="op">[[</span><span class="va">drug</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">1L</span></span>
-<span>    <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">dtrt</span><span class="op">)</span><span class="op">)</span> <span class="va">th</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"cov_"</span>, <span class="fu"><a href="https://rdrr.io/r/base/chartr.html" class="external-link">tolower</a></span><span class="op">(</span><span class="va">drug</span><span class="op">)</span>, <span class="st">"_logitpbo"</span><span class="op">)</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">dtrt</span></span>
+<span>    <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">dtrt</span><span class="op">)</span><span class="op">)</span> <span class="va">th</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"cov_"</span>, <span class="fu"><a href="https://rdrr.io/r/base/chartr.html" class="external-link">tolower</a></span><span class="op">(</span><span class="va">drug</span><span class="op">)</span>, <span class="st">"_logitemax_placebo"</span><span class="op">)</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">dtrt</span></span>
 <span>  <span class="op">}</span></span>
 <span>  <span class="va">params</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span></span>
 <span>    <span class="va">subj</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="va">eta_subj</span>, <span class="st">"eta_study_lrbase"</span>, <span class="st">"eta_study_lslope"</span><span class="op">)</span><span class="op">]</span>,</span>
@@ -454,7 +454,7 @@ without insulin and with a 2.5-year history, unless stated
 otherwise.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">typical</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  id <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, etalrbase <span class="op">=</span> <span class="fl">0</span>, etalslope <span class="op">=</span> <span class="fl">0</span>, etalogitpbo <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  id <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, etalrbase <span class="op">=</span> <span class="fl">0</span>, etalslope <span class="op">=</span> <span class="fl">0</span>, etalogitemax_placebo <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  eta_study_lrbase <span class="op">=</span> <span class="fl">0</span>, eta_study_lslope <span class="op">=</span> <span class="fl">0</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">typ_subj</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">ins</span><span class="op">)</span> <span class="op">{</span></span>
@@ -473,7 +473,7 @@ otherwise.</p>
 <span><span class="va">eq7</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">trt_cols</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu">solve_arm</span><span class="op">(</span><span class="fu">typ_subj</span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>, <span class="va">t_long</span>, <span class="va">d</span><span class="op">)</span><span class="op">$</span><span class="va">Hba1c</span> <span class="op">-</span> <span class="va">pbo_long</span></span>
 <span><span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">pct_decrease</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/logit.html" class="external-link">expit</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"logitpbo"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">theta</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"cov_"</span>, <span class="fu"><a href="https://rdrr.io/r/base/chartr.html" class="external-link">tolower</a></span><span class="op">(</span><span class="va">trt_cols</span><span class="op">)</span>, <span class="st">"_logitpbo"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">pct_decrease</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/logit.html" class="external-link">expit</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"logitemax_placebo"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">theta</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"cov_"</span>, <span class="fu"><a href="https://rdrr.io/r/base/chartr.html" class="external-link">tolower</a></span><span class="op">(</span><span class="va">trt_cols</span><span class="op">)</span>, <span class="st">"_logitemax_placebo"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Change from baseline at 26 weeks for a hypothetical dTRT = 0.85.</span></span>
 <span><span class="va">cfb26</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">ins</span><span class="op">)</span> <span class="op">{</span></span>
@@ -492,8 +492,8 @@ otherwise.</p>
 <span><span class="va">alpha_pi</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">+</span> <span class="fu">alpha_at</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.96</span>, <span class="fl">1.96</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 95% prediction interval of the placebo response at a 7.46% baseline.</span></span>
-<span><span class="va">sd_pbo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">mod</span><span class="op">$</span><span class="va">omega</span><span class="op">[</span><span class="st">"etalogitpbo"</span>, <span class="st">"etalogitpbo"</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">pbo_pi</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">7.46</span> <span class="op">*</span> <span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/logit.html" class="external-link">expit</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"logitpbo"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.96</span>, <span class="fl">1.96</span><span class="op">)</span> <span class="op">*</span> <span class="va">sd_pbo</span><span class="op">)</span></span>
+<span><span class="va">sd_pbo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">mod</span><span class="op">$</span><span class="va">omega</span><span class="op">[</span><span class="st">"etalogitemax_placebo"</span>, <span class="st">"etalogitemax_placebo"</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">pbo_pi</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">7.46</span> <span class="op">*</span> <span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/logit.html" class="external-link">expit</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"logitemax_placebo"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.96</span>, <span class="fl">1.96</span><span class="op">)</span> <span class="op">*</span> <span class="va">sd_pbo</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">typ_tab</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">Quantity</span>, <span class="op">~</span><span class="va">Paper</span>, <span class="op">~</span><span class="va">Model</span>,</span>

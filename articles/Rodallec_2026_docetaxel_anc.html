@@ -241,19 +241,19 @@ tumor inoculation on day 0; Table S1).</p>
 </tr>
 <tr class="even">
 <td>
-<code>kct</code> central-to-tumor transfer</td>
+<code>k_central_tumor_anc</code> central-to-tumor transfer</td>
 <td>0.1 /day (omega 0.0206)</td>
 <td>Table S2</td>
 </tr>
 <tr class="odd">
 <td>
-<code>kc</code> central elimination</td>
+<code>kel</code> central elimination</td>
 <td>0.0212 /day (omega 0.373)</td>
 <td>Table S2</td>
 </tr>
 <tr class="even">
 <td>
-<code>ke</code> tumor elimination</td>
+<code>kel_tumor_anc</code> tumor elimination</td>
 <td>1.17 /day (no IIV)</td>
 <td>Table S2</td>
 </tr>
@@ -301,7 +301,7 @@ tumor inoculation on day 0; Table S1).</p>
 </tr>
 <tr class="even">
 <td>
-<code>kc</code> free-drug plasma elimination</td>
+<code>kel</code> free-drug plasma elimination</td>
 <td>2.24 /day (fixed)</td>
 <td>Eq. 4, ref [21]</td>
 </tr>
@@ -348,7 +348,7 @@ carrying capacity
 structural check on the growth law.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">grow</span> <span class="op">&lt;-</span> <span class="fu">solve_typ</span><span class="op">(</span><span class="va">anc</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>, obs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">400</span>, by <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkct', 'etalkc', 'etalp', 'etalres', 'etaldamage_transit'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_central_tumor_anc', 'etalkel', 'etalkgrow', 'etalkdecay_drug_effect', 'etaldamage_transit'</span></span>
 <span><span class="va">K_expected</span> <span class="op">&lt;-</span> <span class="fl">0.08</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">10.4</span><span class="op">)</span></span>
 <span><span class="va">plateau</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">grow</span><span class="op">$</span><span class="va">tumor_vol</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>v0 <span class="op">=</span> <span class="va">grow</span><span class="op">$</span><span class="va">tumor_vol</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, plateau <span class="op">=</span> <span class="va">plateau</span>, K_expected <span class="op">=</span> <span class="va">K_expected</span><span class="op">)</span></span>
@@ -385,7 +385,7 @@ circulating signal, and whose peak amount stays well below the
 circulating peak.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pk</span> <span class="op">&lt;-</span> <span class="fu">solve_typ</span><span class="op">(</span><span class="va">anc</span>, times <span class="op">=</span> <span class="va">dose_days</span>, obs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">60</span>, <span class="fl">0.25</span><span class="op">)</span>, <span class="va">dose_days</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkct', 'etalkc', 'etalp', 'etalres', 'etaldamage_transit'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_central_tumor_anc', 'etalkel', 'etalkgrow', 'etalkdecay_drug_effect', 'etaldamage_transit'</span></span>
 <span></span>
 <span><span class="va">pk_long</span> <span class="op">&lt;-</span> <span class="va">pk</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">fluor_central</span>, <span class="va">fluor_tumor</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -430,13 +430,13 @@ docetaxel-equivalent dose schedule (Table S1).</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">obs_pd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">70</span>, by <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
 <span><span class="va">tv_anc</span> <span class="op">&lt;-</span> <span class="fu">solve_typ</span><span class="op">(</span><span class="va">anc</span>, <span class="va">dose_days</span>, <span class="va">obs_pd</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkct', 'etalkc', 'etalp', 'etalres', 'etaldamage_transit'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_central_tumor_anc', 'etalkel', 'etalkgrow', 'etalkdecay_drug_effect', 'etaldamage_transit'</span></span>
 <span><span class="va">tv_anc0</span> <span class="op">&lt;-</span> <span class="fu">solve_typ</span><span class="op">(</span><span class="va">anc</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>, obs <span class="op">=</span> <span class="va">obs_pd</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkct', 'etalkc', 'etalp', 'etalres', 'etaldamage_transit'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_central_tumor_anc', 'etalkel', 'etalkgrow', 'etalkdecay_drug_effect', 'etaldamage_transit'</span></span>
 <span><span class="va">tv_free</span> <span class="op">&lt;-</span> <span class="fu">solve_typ</span><span class="op">(</span><span class="va">free</span>, <span class="va">dose_days</span>, <span class="va">obs_pd</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalp', 'etalres', 'etaldamage_transit'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalkdecay_drug_effect', 'etaldamage_transit'</span></span>
 <span><span class="va">tv_free0</span> <span class="op">&lt;-</span> <span class="fu">solve_typ</span><span class="op">(</span><span class="va">free</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>, obs <span class="op">=</span> <span class="va">obs_pd</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalp', 'etalres', 'etaldamage_transit'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalkdecay_drug_effect', 'etaldamage_transit'</span></span>
 <span></span>
 <span><span class="va">pd</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">tv_anc</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"time"</span>, <span class="st">"tumor_vol"</span><span class="op">)</span><span class="op">]</span>, arm <span class="op">=</span> <span class="st">"ANC"</span>, treat <span class="op">=</span> <span class="st">"treated"</span><span class="op">)</span>,</span>
@@ -509,10 +509,10 @@ tumor exposure, and an intermediate frequency gives the highest.</p>
 <span>  <span class="va">o</span> <span class="op">&lt;-</span> <span class="va">o</span><span class="op">[</span><span class="va">o</span><span class="op">$</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">18</span> <span class="op">&amp;</span> <span class="va">o</span><span class="op">$</span><span class="va">time</span> <span class="op">&lt;=</span> <span class="fl">53</span>, <span class="op">]</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>tumor_AUC <span class="op">=</span> <span class="fu">trapz</span><span class="op">(</span><span class="va">o</span><span class="op">$</span><span class="va">time</span>, <span class="va">o</span><span class="op">$</span><span class="va">tumor_anc</span><span class="op">)</span>, systemic_AUC <span class="op">=</span> <span class="fu">trapz</span><span class="op">(</span><span class="va">o</span><span class="op">$</span><span class="va">time</span>, <span class="va">o</span><span class="op">$</span><span class="va">central</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkct', 'etalkc', 'etalp', 'etalres', 'etaldamage_transit'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkct', 'etalkc', 'etalp', 'etalres', 'etaldamage_transit'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkct', 'etalkc', 'etalp', 'etalres', 'etaldamage_transit'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkct', 'etalkc', 'etalp', 'etalres', 'etaldamage_transit'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_central_tumor_anc', 'etalkel', 'etalkgrow', 'etalkdecay_drug_effect', 'etaldamage_transit'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_central_tumor_anc', 'etalkel', 'etalkgrow', 'etalkdecay_drug_effect', 'etaldamage_transit'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_central_tumor_anc', 'etalkel', 'etalkgrow', 'etalkdecay_drug_effect', 'etaldamage_transit'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_central_tumor_anc', 'etalkel', 'etalkgrow', 'etalkdecay_drug_effect', 'etaldamage_transit'</span></span>
 <span></span>
 <span><span class="va">sched_tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>Schedule <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">sched_auc</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">sched_auc</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">sched_tab</span> <span class="op">|&gt;</span></span>
@@ -609,9 +609,10 @@ are wrapped in <code>fixed()</code>.</li>
 <li>
 <strong>Between-animal variability.</strong> Monolix reports omega
 as the random-effect standard deviation; the <code>ini()</code> entries
-use its square as the nlmixr2 variance. <code>KF</code>, <code>ke</code>
-and <code>e0</code> were given population-level fixed effects with no
-random effect, per the paper.</li>
+use its square as the nlmixr2 variance. <code>KF</code>,
+<code>kel_tumor_anc</code> and <code>e0</code> were given
+population-level fixed effects with no random effect, per the
+paper.</li>
 <li>
 <strong>One integrated PK/PD model.</strong> The paper fit the PK
 and PD sequentially (PK first, then PD using the empirical-Bayes

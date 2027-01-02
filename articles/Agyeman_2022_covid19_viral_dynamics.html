@@ -275,7 +275,7 @@ Results text and Figures S1 and S2.</p>
 <td>-</td>
 </tr>
 <tr class="even">
-<td>beta, <code>lbeta</code> ((copies/mL)^-1 day^-1)</td>
+<td>beta, <code>lkinfect</code> ((copies/mL)^-1 day^-1)</td>
 <td>-</td>
 <td>5.0e-4</td>
 <td>7.06e-4</td>
@@ -286,7 +286,8 @@ Results text and Figures S1 and S2.</p>
 <td>9.79e-5</td>
 </tr>
 <tr class="odd">
-<td>delta, <code>ldelta</code> (1/day)</td>
+<td>delta, <code>lkel_virus</code> (SI, rTCL) or
+<code>lkdeath_infected</code> (TCL, TCLE) (1/day)</td>
 <td>0.56</td>
 <td>0.56</td>
 <td>1.84</td>
@@ -297,7 +298,8 @@ Results text and Figures S1 and S2.</p>
 <td>0.81</td>
 </tr>
 <tr class="even">
-<td>rho, <code>lrho</code> (copies/mL/day per cell/mL)</td>
+<td>rho, <code>lk_production_virus</code> (copies/mL/day per
+cell/mL)</td>
 <td>-</td>
 <td>-</td>
 <td>0.28</td>
@@ -319,7 +321,7 @@ Results text and Figures S1 and S2.</p>
 <td>2.62</td>
 </tr>
 <tr class="even">
-<td>gamma, <code>lgamma</code> (1/day)</td>
+<td>gamma, <code>lkgrow_virus</code> (1/day)</td>
 <td>-</td>
 <td>1 (fixed)</td>
 <td>-</td>
@@ -341,7 +343,7 @@ Results text and Figures S1 and S2.</p>
 <td>8.87</td>
 </tr>
 <tr class="even">
-<td>f(0), <code>f0</code>
+<td>f(0), <code>f_target_cell_initial</code>
 </td>
 <td>-</td>
 <td>1 (fixed)</td>
@@ -386,7 +388,7 @@ Results text and Figures S1 and S2.</p>
 <td>0.1</td>
 </tr>
 <tr class="even">
-<td>Incubation period, <code>tinc</code> (day)</td>
+<td>Incubation period, <code>tdelay_symptom_onset</code> (day)</td>
 <td>-</td>
 <td>-</td>
 <td>0.5</td>
@@ -458,14 +460,15 @@ on beta or rho moves R0 by an order of magnitude.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">r0_l</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">ui</span>, <span class="va">structure</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">th</span> <span class="op">&lt;-</span> <span class="va">ui</span><span class="op">$</span><span class="va">theta</span></span>
-<span>  <span class="va">delta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"ldelta"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="co"># delta removes infected cells in the TCL and TCLE models and virus in the SI and rTCL models</span></span>
+<span>  <span class="va">delta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="kw">if</span> <span class="op">(</span><span class="va">structure</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"SI"</span>, <span class="st">"rTCL"</span><span class="op">)</span><span class="op">)</span> <span class="st">"lkel_virus"</span> <span class="kw">else</span> <span class="st">"lkdeath_infected"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="va">r0</span> <span class="op">&lt;-</span> <span class="kw"><a href="https://rdrr.io/r/base/switch.html" class="external-link">switch</a></span><span class="op">(</span><span class="va">structure</span>,</span>
 <span>    SI <span class="op">=</span> <span class="cn">NA_real_</span>,</span>
-<span>    rTCL <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lgamma"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="va">delta</span>,</span>
-<span>    TCL <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lrho"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lbeta"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lt0"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span></span>
+<span>    rTCL <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkgrow_virus"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="va">delta</span>,</span>
+<span>    TCL <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lk_production_virus"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lkinfect"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"ltarget0"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span></span>
 <span>      <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkel_virus"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">delta</span><span class="op">)</span>,</span>
-<span>    TCLE <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lrho"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lbeta"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lt0"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span></span>
-<span>      <span class="op">(</span><span class="va">delta</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkel_virus"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lbeta"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lt0"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>    TCLE <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lk_production_virus"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lkinfect"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"ltarget0"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span></span>
+<span>      <span class="op">(</span><span class="va">delta</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkel_virus"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkinfect"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"ltarget0"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>R0 <span class="op">=</span> <span class="va">r0</span>, L <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="va">delta</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
@@ -637,8 +640,8 @@ eight on the common symptom-onset axis.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim_one</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">name</span>, <span class="va">structure</span>, <span class="va">dataset</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">ui</span> <span class="op">&lt;-</span> <span class="va">uis</span><span class="op">[[</span><span class="va">name</span><span class="op">]</span><span class="op">]</span></span>
-<span>  <span class="va">tinc</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">structure</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TCL"</span>, <span class="st">"TCLE"</span><span class="op">)</span><span class="op">)</span> <span class="va">ui</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"tinc"</span><span class="op">]</span><span class="op">]</span> <span class="kw">else</span> <span class="fl">0</span></span>
-<span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">14</span> <span class="op">+</span> <span class="va">tinc</span>, by <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">tdelay_symptom_onset</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">structure</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TCL"</span>, <span class="st">"TCLE"</span><span class="op">)</span><span class="op">)</span> <span class="va">ui</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"tdelay_symptom_onset"</span><span class="op">]</span><span class="op">]</span> <span class="kw">else</span> <span class="fl">0</span></span>
+<span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">14</span> <span class="op">+</span> <span class="va">tdelay_symptom_onset</span>, by <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">ui</span>, <span class="va">ev</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="st">"tsymptom"</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">out</span><span class="op">)</span><span class="op">)</span> <span class="va">out</span><span class="op">$</span><span class="va">tsymptom</span> <span class="op">&lt;-</span> <span class="va">out</span><span class="op">$</span><span class="va">time</span></span>
 <span>  <span class="fu">tibble</span><span class="op">(</span></span>
@@ -655,14 +658,14 @@ eight on the common symptom-onset axis.</p>
 <span>    structure <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">structure</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"SI"</span>, <span class="st">"rTCL"</span>, <span class="st">"TCL"</span>, <span class="st">"TCLE"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    dataset <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Dataset"</span>, <span class="va">dataset</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaldelta'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaldelta'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalbeta', 'etaldelta'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalbeta', 'etaldelta'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etaldelta', 'etalrho', 'etalkel_virus'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etaldelta', 'etalrho', 'etalkel_virus'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etaldelta', 'etalrho', 'etalkel_virus', 'etalktr_eclipse'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etaldelta', 'etalrho', 'etalkel_virus', 'etalktr_eclipse'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkel_virus'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkel_virus'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkinfect', 'etalkel_virus'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkinfect', 'etalkel_virus'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkinfect', 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkinfect', 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkinfect', 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalktr_eclipse'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkinfect', 'etalkdeath_infected', 'etalk_production_virus', 'etalkel_virus', 'etalktr_eclipse'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">log10_viral_load</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="typical-trajectories-figure-s4">Typical trajectories (Figure S4)<a class="anchor" aria-label="anchor" href="#typical-trajectories-figure-s4"></a>
@@ -745,8 +748,8 @@ it.</p>
 <span>  <span class="va">si_ui</span>, <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">14</span>, by <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaldelta'</span></span>
-<span><span class="va">closed</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">si_ui</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lrbase"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">si_ui</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"ldelta"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">si_out</span><span class="op">$</span><span class="va">time</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkel_virus'</span></span>
+<span><span class="va">closed</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">si_ui</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lrbase"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">si_ui</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkel_virus"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">si_out</span><span class="op">$</span><span class="va">time</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span></span>
 <span><span class="co"># Measured ~1e-9 under LSODA at these tolerances.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">si_out</span><span class="op">$</span><span class="va">log10_viral_load</span> <span class="op">-</span> <span class="va">closed</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span><span class="op">)</span></span></code></pre></div>
 </div>

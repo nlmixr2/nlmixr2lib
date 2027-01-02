@@ -209,7 +209,7 @@ lipids 1.83 g/L):</p>
 <span><span class="co"># Back-solve the daily intake so maternal plasma at conception hits `target`</span></span>
 <span><span class="co"># (the system is linear in dose, so a single ratio suffices).</span></span>
 <span><span class="va">dose_for_conception</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">params</span>, <span class="va">target</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">p0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">params</span>, dose <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span></span>
+<span>  <span class="va">p0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">params</span>, dose_pcb153_daily <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span></span>
 <span>  <span class="va">s0</span> <span class="op">&lt;-</span> <span class="fu">solve_life</span><span class="op">(</span><span class="va">p0</span><span class="op">)</span></span>
 <span>  <span class="va">conc0</span> <span class="op">&lt;-</span> <span class="fu">at_week</span><span class="op">(</span><span class="va">s0</span>, <span class="fl">0</span>, <span class="st">"Cc"</span><span class="op">)</span></span>
 <span>  <span class="fl">0.01</span> <span class="op">*</span> <span class="va">target</span> <span class="op">/</span> <span class="va">conc0</span></span>
@@ -312,8 +312,8 @@ example individual.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">s_ref</span> <span class="op">&lt;-</span> <span class="fu">solve_life</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  age_delivery <span class="op">=</span> <span class="fl">25</span>, prepregnancy_bw <span class="op">=</span> <span class="fl">60</span>, gestational_age <span class="op">=</span> <span class="fl">0.75</span>,</span>
-<span>  lipid_gain <span class="op">=</span> <span class="fl">5</span>, birthweight <span class="op">=</span> <span class="fl">3.4</span>, SEXF <span class="op">=</span> <span class="fl">1</span>, cord_plasma_lipids <span class="op">=</span> <span class="fl">1.83</span>,</span>
-<span>  dose <span class="op">=</span> <span class="fl">0.01</span></span>
+<span>  lipid_gain <span class="op">=</span> <span class="fl">5</span>, birthweight <span class="op">=</span> <span class="fl">3.4</span>, sexf_infant <span class="op">=</span> <span class="fl">1</span>, cord_plasma_lipids <span class="op">=</span> <span class="fl">1.83</span>,</span>
+<span>  dose_pcb153_daily <span class="op">=</span> <span class="fl">0.01</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># (a) Maternal plasma lipids are the acslX table: 4.4 g/L at conception,</span></span>
@@ -425,10 +425,10 @@ conception.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">base_par</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  age_delivery <span class="op">=</span> <span class="fl">25</span>, prepregnancy_bw <span class="op">=</span> <span class="fl">60</span>, gestational_age <span class="op">=</span> <span class="fl">0.75</span>,</span>
-<span>  lipid_gain <span class="op">=</span> <span class="fl">5</span>, birthweight <span class="op">=</span> <span class="fl">3.4</span>, SEXF <span class="op">=</span> <span class="fl">1</span>, cord_plasma_lipids <span class="op">=</span> <span class="fl">1.83</span></span>
+<span>  lipid_gain <span class="op">=</span> <span class="fl">5</span>, birthweight <span class="op">=</span> <span class="fl">3.4</span>, sexf_infant <span class="op">=</span> <span class="fl">1</span>, cord_plasma_lipids <span class="op">=</span> <span class="fl">1.83</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">dose_ex</span> <span class="op">&lt;-</span> <span class="fu">dose_for_conception</span><span class="op">(</span><span class="va">base_par</span>, <span class="fl">0.5</span><span class="op">)</span></span>
-<span><span class="va">s_ex</span> <span class="op">&lt;-</span> <span class="fu">solve_life</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">base_par</span>, dose <span class="op">=</span> <span class="va">dose_ex</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">s_ex</span> <span class="op">&lt;-</span> <span class="fu">solve_life</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">base_par</span>, dose_pcb153_daily <span class="op">=</span> <span class="va">dose_ex</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">s_ex_preg</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">s_ex</span>, <span class="va">weeks_rel</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">10</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">p_lipids</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">s_ex_preg</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">weeks_rel</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -602,9 +602,9 @@ coefficient values.</p>
 <span><span class="va">mc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n_mc</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>age_delivery <span class="op">=</span> <span class="va">age_del</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, prepregnancy_bw <span class="op">=</span> <span class="va">pp_bw</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>,</span>
 <span>    gestational_age <span class="op">=</span> <span class="fl">0.75</span>, lipid_gain <span class="op">=</span> <span class="va">lipid_gain</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>,</span>
-<span>    birthweight <span class="op">=</span> <span class="va">birthwt</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, SEXF <span class="op">=</span> <span class="va">sexf</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, cord_plasma_lipids <span class="op">=</span> <span class="va">cord_pl</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>,</span>
+<span>    birthweight <span class="op">=</span> <span class="va">birthwt</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, sexf_infant <span class="op">=</span> <span class="va">sexf</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, cord_plasma_lipids <span class="op">=</span> <span class="va">cord_pl</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>,</span>
 <span>    mult_maternal_lipids <span class="op">=</span> <span class="va">mult_mat</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, mult_plasma_lipids <span class="op">=</span> <span class="va">mult_pl</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>,</span>
-<span>    mult_fetal_lipids <span class="op">=</span> <span class="va">mult_fet</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, half_life_yr <span class="op">=</span> <span class="va">hl</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, dose <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span></span>
+<span>    mult_fetal_lipids <span class="op">=</span> <span class="va">mult_fet</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, half_life_yr <span class="op">=</span> <span class="va">hl</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, dose_pcb153_daily <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">solve_life</span><span class="op">(</span><span class="va">p</span>, n_preg <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span>
 <span>  <span class="va">cmat_conc</span> <span class="op">&lt;-</span> <span class="fu">at_week</span><span class="op">(</span><span class="va">s</span>, <span class="fl">0</span>, <span class="st">"Cc"</span><span class="op">)</span></span>
 <span>  <span class="va">scale</span> <span class="op">&lt;-</span> <span class="va">conc_level</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">/</span> <span class="va">cmat_conc</span></span>
@@ -724,7 +724,7 @@ switch.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dde_par</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">base_par</span>, half_life_yr <span class="op">=</span> <span class="fl">13</span><span class="op">)</span></span>
 <span><span class="va">dose_dde</span> <span class="op">&lt;-</span> <span class="fu">dose_for_conception</span><span class="op">(</span><span class="va">dde_par</span>, <span class="fl">0.5</span><span class="op">)</span></span>
-<span><span class="va">s_dde</span> <span class="op">&lt;-</span> <span class="fu">solve_life</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">dde_par</span>, dose <span class="op">=</span> <span class="va">dose_dde</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">s_dde</span> <span class="op">&lt;-</span> <span class="fu">solve_life</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">dde_par</span>, dose_pcb153_daily <span class="op">=</span> <span class="va">dose_dde</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    Quantity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Maternal plasma at conception (ug/L)"</span>,</span>
@@ -795,10 +795,10 @@ maternal share only, as in the acslX code.</li>
 paper (and acslX script) set each individual’s daily oral dose by
 optimisation so the simulated blood level matches a sampled target,
 exploiting the linearity of the system in dose. The model’s
-<code>dose</code> default (0.01 ug/kg/day) is the acslX script’s
-starting value; the vignette back-solves it to the Figure 2 target (0.5
-ug/L at conception) and, in the Monte Carlo, ratios each individual’s
-plasma levels to the sampled conception level.</li>
+<code>dose_pcb153_daily</code> default (0.01 ug/kg/day) is the acslX
+script’s starting value; the vignette back-solves it to the Figure 2
+target (0.5 ug/L at conception) and, in the Monte Carlo, ratios each
+individual’s plasma levels to the sampled conception level.</li>
 <li>
 <strong>Growth / physiology tables transcribed from the acslX
 code.</strong> The maternal body-weight, body-fat-fraction, plasma-lipid

@@ -200,7 +200,7 @@ proportional residual error.</li>
 <span><span class="co">#&gt;                -1.6398971                -1.2729657                 0.4946962 </span></span>
 <span><span class="co">#&gt;                      lkel                     lkint                     lksyn </span></span>
 <span><span class="co">#&gt;                -2.5257286                -0.9888614                 1.7509375 </span></span>
-<span><span class="co">#&gt;                       lr0                      lkon                     lkoff </span></span>
+<span><span class="co">#&gt;             lrbase_target                      lkon                     lkoff </span></span>
 <span><span class="co">#&gt;                 0.8878913                 4.0587174                 4.6634391 </span></span>
 <span><span class="co">#&gt;                 cov_wt_vc cov_conmed_statin_hi_ksyn                    propSd </span></span>
 <span><span class="co">#&gt;                 0.7240000                 0.5760000                 0.2470000 </span></span>
@@ -208,12 +208,12 @@ proportional residual error.</li>
 <span><span class="co">#&gt;                 0.4140000 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Omega ($omega): </span></span>
-<span><span class="co">#&gt;            etalvc etalkint etalksyn   etalr0  etalkel</span></span>
-<span><span class="co">#&gt; etalvc   0.011664 0.000000 0.000000 0.000000 0.000000</span></span>
-<span><span class="co">#&gt; etalkint 0.000000 0.126736 0.000000 0.000000 0.000000</span></span>
-<span><span class="co">#&gt; etalksyn 0.000000 0.000000 0.379456 0.000000 0.000000</span></span>
-<span><span class="co">#&gt; etalr0   0.000000 0.000000 0.000000 0.076729 0.000000</span></span>
-<span><span class="co">#&gt; etalkel  0.000000 0.000000 0.000000 0.000000 0.026896</span></span>
+<span><span class="co">#&gt;                    etalvc etalkint etalksyn etalrbase_target  etalkel</span></span>
+<span><span class="co">#&gt; etalvc           0.011664 0.000000 0.000000         0.000000 0.000000</span></span>
+<span><span class="co">#&gt; etalkint         0.000000 0.126736 0.000000         0.000000 0.000000</span></span>
+<span><span class="co">#&gt; etalksyn         0.000000 0.000000 0.379456         0.000000 0.000000</span></span>
+<span><span class="co">#&gt; etalrbase_target 0.000000 0.000000 0.000000         0.076729 0.000000</span></span>
+<span><span class="co">#&gt; etalkel          0.000000 0.000000 0.000000         0.000000 0.026896</span></span>
 <span><span class="co">#&gt; attr(,"lotriLabels")</span></span>
 <span><span class="co">#&gt; [1] "Table 2 'SD(ln[Vc])' pediatric 0.108 -&gt; variance 0.108^2"  </span></span>
 <span><span class="co">#&gt; [2] "Table 2 'SD(ln[keLR])' pediatric 0.356 -&gt; variance 0.356^2"</span></span>
@@ -221,12 +221,12 @@ proportional residual error.</li>
 <span><span class="co">#&gt; [4] "Table 2 'SD(ln[R0])' pediatric 0.277 -&gt; variance 0.277^2"  </span></span>
 <span><span class="co">#&gt; [5] "Table 2 'SD(ln[keL])' pediatric 0.164 -&gt; variance 0.164^2" </span></span>
 <span><span class="co">#&gt; attr(,"lotriFix")</span></span>
-<span><span class="co">#&gt;          etalvc etalkint etalksyn etalr0 etalkel</span></span>
-<span><span class="co">#&gt; etalvc    FALSE    FALSE    FALSE  FALSE   FALSE</span></span>
-<span><span class="co">#&gt; etalkint  FALSE    FALSE    FALSE  FALSE   FALSE</span></span>
-<span><span class="co">#&gt; etalksyn  FALSE    FALSE    FALSE  FALSE   FALSE</span></span>
-<span><span class="co">#&gt; etalr0    FALSE    FALSE    FALSE  FALSE   FALSE</span></span>
-<span><span class="co">#&gt; etalkel   FALSE    FALSE    FALSE  FALSE   FALSE</span></span>
+<span><span class="co">#&gt;                  etalvc etalkint etalksyn etalrbase_target etalkel</span></span>
+<span><span class="co">#&gt; etalvc            FALSE    FALSE    FALSE            FALSE   FALSE</span></span>
+<span><span class="co">#&gt; etalkint          FALSE    FALSE    FALSE            FALSE   FALSE</span></span>
+<span><span class="co">#&gt; etalksyn          FALSE    FALSE    FALSE            FALSE   FALSE</span></span>
+<span><span class="co">#&gt; etalrbase_target  FALSE    FALSE    FALSE            FALSE   FALSE</span></span>
+<span><span class="co">#&gt; etalkel           FALSE    FALSE    FALSE            FALSE   FALSE</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; States ($state or $stateDf): </span></span>
 <span><span class="co">#&gt;    Compartment Number       Compartment Name</span></span>
@@ -247,12 +247,12 @@ proportional residual error.</li>
 <span><span class="co">#&gt;   * If dvids are outside this range, all dvids are re-numered sequentially, ie 1,7, 10 becomes 1,2,3 etc</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  ── μ-referencing ($muRefTable): ──  </span></span>
-<span><span class="co">#&gt;   theta      eta level</span></span>
-<span><span class="co">#&gt; 1   lvc   etalvc    id</span></span>
-<span><span class="co">#&gt; 2  lkel  etalkel    id</span></span>
-<span><span class="co">#&gt; 3 lkint etalkint    id</span></span>
-<span><span class="co">#&gt; 4 lksyn etalksyn    id</span></span>
-<span><span class="co">#&gt; 5   lr0   etalr0    id</span></span>
+<span><span class="co">#&gt;           theta              eta level</span></span>
+<span><span class="co">#&gt; 1           lvc           etalvc    id</span></span>
+<span><span class="co">#&gt; 2          lkel          etalkel    id</span></span>
+<span><span class="co">#&gt; 3         lkint         etalkint    id</span></span>
+<span><span class="co">#&gt; 4         lksyn         etalksyn    id</span></span>
+<span><span class="co">#&gt; 5 lrbase_target etalrbase_target    id</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  ── Model (Normalized Syntax): ── </span></span>
 <span><span class="co">#&gt; function() {</span></span>
@@ -336,7 +336,7 @@ proportional residual error.</li>
 <span><span class="co">#&gt;         label("Elimination rate constant of alirocumab:PCSK9 complexes keLR (1/day)")</span></span>
 <span><span class="co">#&gt;         lksyn &lt;- 1.7509374747078</span></span>
 <span><span class="co">#&gt;         label("PCSK9 synthesis rate ksyn without high-dose statin (nM/day)")</span></span>
-<span><span class="co">#&gt;         lr0 &lt;- 0.887891257352457</span></span>
+<span><span class="co">#&gt;         lrbase_target &lt;- 0.887891257352457</span></span>
 <span><span class="co">#&gt;         label("Baseline free PCSK9 concentration R0 (nM)")</span></span>
 <span><span class="co">#&gt;         lkon &lt;- fix(4.05871738457895)</span></span>
 <span><span class="co">#&gt;         label("Association rate constant kon (1/nM/day)")</span></span>
@@ -356,7 +356,7 @@ proportional residual error.</li>
 <span><span class="co">#&gt;         label("Table 2 'SD(ln[keLR])' pediatric 0.356 -&gt; variance 0.356^2")</span></span>
 <span><span class="co">#&gt;         etalksyn ~ 0.379456</span></span>
 <span><span class="co">#&gt;         label("Table 2 'SD(ln[ksyn])' pediatric 0.616 -&gt; variance 0.616^2")</span></span>
-<span><span class="co">#&gt;         etalr0 ~ 0.076729</span></span>
+<span><span class="co">#&gt;         etalrbase_target ~ 0.076729</span></span>
 <span><span class="co">#&gt;         label("Table 2 'SD(ln[R0])' pediatric 0.277 -&gt; variance 0.277^2")</span></span>
 <span><span class="co">#&gt;         etalkel ~ 0.026896</span></span>
 <span><span class="co">#&gt;         label("Table 2 'SD(ln[keL])' pediatric 0.164 -&gt; variance 0.164^2")</span></span>
@@ -374,10 +374,10 @@ proportional residual error.</li>
 <span><span class="co">#&gt;         kint &lt;- exp(lkint + etalkint)</span></span>
 <span><span class="co">#&gt;         ksyn &lt;- exp(lksyn + etalksyn) * exp(cov_conmed_statin_hi_ksyn * </span></span>
 <span><span class="co">#&gt;             CONMED_STATIN_HI)</span></span>
-<span><span class="co">#&gt;         r0 &lt;- exp(lr0 + etalr0)</span></span>
+<span><span class="co">#&gt;         rbase_target &lt;- exp(lrbase_target + etalrbase_target)</span></span>
 <span><span class="co">#&gt;         kon &lt;- exp(lkon)</span></span>
 <span><span class="co">#&gt;         koff &lt;- exp(lkoff)</span></span>
-<span><span class="co">#&gt;         kdeg &lt;- ksyn/r0</span></span>
+<span><span class="co">#&gt;         kdeg &lt;- ksyn/rbase_target</span></span>
 <span><span class="co">#&gt;         bind1 &lt;- kon * central * target/vc - koff * complex</span></span>
 <span><span class="co">#&gt;         bind2 &lt;- kon * complex * target/vc - koff * complex_db</span></span>
 <span><span class="co">#&gt;         d/dt(depot) &lt;- -ktr * depot</span></span>
@@ -395,8 +395,8 @@ proportional residual error.</li>
 <span><span class="co">#&gt;             complex_db + k21 * complex_db_peripheral1</span></span>
 <span><span class="co">#&gt;         d/dt(complex_db_peripheral1) &lt;- k12 * complex_db - k21 * </span></span>
 <span><span class="co">#&gt;             complex_db_peripheral1</span></span>
-<span><span class="co">#&gt;         target(0) &lt;- r0 * vc</span></span>
-<span><span class="co">#&gt;         target_peripheral1(0) &lt;- r0 * vc * k12/k21</span></span>
+<span><span class="co">#&gt;         target(0) &lt;- rbase_target * vc</span></span>
+<span><span class="co">#&gt;         target_peripheral1(0) &lt;- rbase_target * vc * k12/k21</span></span>
 <span><span class="co">#&gt;         f(depot) &lt;- fdepot * nmol_per_mg</span></span>
 <span><span class="co">#&gt;         f(central) &lt;- nmol_per_mg</span></span>
 <span><span class="co">#&gt;         Cc &lt;- (central + complex + complex_db)/vc/nmol_per_mg</span></span>
@@ -533,7 +533,7 @@ log-parameter.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lr0</code> (R0, nM)</td>
+<code>lrbase_target</code> (R0, nM)</td>
 <td>2.43</td>
 <td>2.28</td>
 <td>Table 2 ‘R0’</td>
@@ -587,7 +587,7 @@ log-parameter.</p>
 </tr>
 <tr class="even">
 <td>
-<code>etalr0</code> (SD)</td>
+<code>etalrbase_target</code> (SD)</td>
 <td>0.277</td>
 <td>0.214</td>
 <td>Table 2 ‘SD(ln[R0])’</td>
@@ -771,8 +771,8 @@ therefore stay at <code>R0</code> for any covariates.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>dvid <span class="op">=</span> <span class="fl">1L</span>, WT <span class="op">=</span> <span class="fl">50</span>, CONMED_STATIN_HI <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">ss_ped</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod_ped</span><span class="op">)</span>, <span class="va">ev_nodrug</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalkint', 'etalksyn', 'etalr0', 'etalkel'</span></span>
-<span><span class="va">r0_ped</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ui_ped</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lr0"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalkint', 'etalksyn', 'etalrbase_target', 'etalkel'</span></span>
+<span><span class="va">r0_ped</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ui_ped</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lrbase_target"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ss_ped</span><span class="op">$</span><span class="va">Ctarget</span> <span class="op">/</span> <span class="va">r0_ped</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-4</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ss_ped</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">ss_ped</span><span class="op">$</span><span class="va">Ctarget</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 2.43 2.43</span></span></code></pre></div>
@@ -966,13 +966,13 @@ and the trough at week 24:</p>
 <span>    suppression <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mapply.html" class="external-link">mapply</a></span><span class="op">(</span><span class="va">typical_trough</span>, <span class="va">wt</span>, <span class="va">amt</span>, <span class="va">ii</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalkint', 'etalksyn', 'etalr0', 'etalkel'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalkint', 'etalksyn', 'etalrbase_target', 'etalkel'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalkint', 'etalksyn', 'etalr0', 'etalkel'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalkint', 'etalksyn', 'etalrbase_target', 'etalkel'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalkint', 'etalksyn', 'etalr0', 'etalkel'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalkint', 'etalksyn', 'etalrbase_target', 'etalkel'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalkint', 'etalksyn', 'etalr0', 'etalkel'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalkint', 'etalksyn', 'etalrbase_target', 'etalkel'</span></span>
 <span><span class="va">trough</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">arm</span>, <span class="va">wt</span>, <span class="va">suppression</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span><span class="st">"Arm"</span> <span class="op">=</span> <span class="va">arm</span>, <span class="st">"Weight (kg)"</span> <span class="op">=</span> <span class="va">wt</span>, <span class="st">"Free PCSK9 suppression at week-24 trough (%)"</span> <span class="op">=</span> <span class="va">suppression</span><span class="op">)</span> <span class="op">|&gt;</span></span>

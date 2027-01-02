@@ -355,14 +355,14 @@ each <code>ini()</code> entry in
 <td>Table 2; Methods (0.24 1/min)</td>
 </tr>
 <tr class="odd">
-<td><code>lkrec</code></td>
+<td><code>lk_recycling_gcgr</code></td>
 <td>krec (1/h)</td>
 <td>0.18 (fixed)</td>
 <td>0.18 (fixed)</td>
 <td>Table 2; Methods (0.003 1/min)</td>
 </tr>
 <tr class="even">
-<td><code>kint_free</code></td>
+<td><code>kint_unbound</code></td>
 <td>kin’ (1/h)</td>
 <td>0 (fixed)</td>
 <td>0 (fixed)</td>
@@ -492,8 +492,8 @@ re)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>koff</code>, <code>kint</code>, <code>krec</code>,
-<code>kint_free</code>, <code>kdeg_*</code>
+<code>koff</code>, <code>kint</code>, <code>k_recycling_gcgr</code>,
+<code>kint_unbound</code>, <code>kdeg_*</code>
 </td>
 <td>1/h</td>
 </tr>
@@ -528,7 +528,7 @@ the values are unaffected.</p>
 <span>    <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">3</span>, by <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span>, cmt <span class="op">=</span> <span class="st">"glucose"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
-<span><span class="va">out_cols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"time"</span>, <span class="st">"Gc"</span>, <span class="st">"Ic"</span>, <span class="st">"GNc"</span>, <span class="st">"r_free"</span>, <span class="st">"r_bound"</span>, <span class="st">"r_internal"</span>, <span class="st">"fhgp"</span><span class="op">)</span></span>
+<span><span class="va">out_cols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"time"</span>, <span class="st">"Gc"</span>, <span class="st">"Ic"</span>, <span class="st">"GNc"</span>, <span class="st">"r_unbound"</span>, <span class="st">"r_bound"</span>, <span class="st">"r_internal"</span>, <span class="st">"fhgp"</span><span class="op">)</span></span>
 <span><span class="va">sim_pre</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_pre</span>, <span class="fu">challenge_events</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">sim_post</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_post</span>, <span class="fu">challenge_events</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -551,18 +551,18 @@ the values are unaffected.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim_6h</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>re_x10 <span class="op">=</span> <span class="fl">10</span> <span class="op">*</span> <span class="va">r_bound</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">treatment</span>, <span class="va">test_time</span>, <span class="va">Gc</span>, <span class="va">Ic</span>, <span class="va">GNc</span>, <span class="va">r_free</span>, <span class="va">re_x10</span>, <span class="va">r_internal</span>, <span class="va">fhgp</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">treatment</span>, <span class="va">test_time</span>, <span class="va">Gc</span>, <span class="va">Ic</span>, <span class="va">GNc</span>, <span class="va">r_unbound</span>, <span class="va">re_x10</span>, <span class="va">r_internal</span>, <span class="va">fhgp</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">treatment</span>, <span class="va">test_time</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
 <span>    panel <span class="op">=</span> <span class="fu">case_when</span><span class="op">(</span></span>
 <span>      <span class="va">name</span> <span class="op">==</span> <span class="st">"Gc"</span> <span class="op">~</span> <span class="st">"G (g/L)"</span>,</span>
 <span>      <span class="va">name</span> <span class="op">==</span> <span class="st">"Ic"</span> <span class="op">~</span> <span class="st">"I (mU/L)"</span>,</span>
 <span>      <span class="va">name</span> <span class="op">==</span> <span class="st">"GNc"</span> <span class="op">~</span> <span class="st">"E (pmol/L)"</span>,</span>
-<span>      <span class="va">name</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"r_free"</span>, <span class="st">"re_x10"</span>, <span class="st">"r_internal"</span><span class="op">)</span> <span class="op">~</span> <span class="st">"R / Rtot"</span>,</span>
+<span>      <span class="va">name</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"r_unbound"</span>, <span class="st">"re_x10"</span>, <span class="st">"r_internal"</span><span class="op">)</span> <span class="op">~</span> <span class="st">"R / Rtot"</span>,</span>
 <span>      <span class="va">name</span> <span class="op">==</span> <span class="st">"fhgp"</span> <span class="op">~</span> <span class="st">"Fhgp (g/L/h)"</span></span>
 <span>    <span class="op">)</span>,</span>
 <span>    panel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">panel</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"G (g/L)"</span>, <span class="st">"I (mU/L)"</span>, <span class="st">"E (pmol/L)"</span>, <span class="st">"R / Rtot"</span>, <span class="st">"Fhgp (g/L/h)"</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    series <span class="op">=</span> <span class="fu">recode</span><span class="op">(</span><span class="va">name</span>, r_free <span class="op">=</span> <span class="st">"r"</span>, re_x10 <span class="op">=</span> <span class="st">"10 re"</span>, r_internal <span class="op">=</span> <span class="st">"ri"</span>, .default <span class="op">=</span> <span class="st">"model"</span><span class="op">)</span></span>
+<span>    series <span class="op">=</span> <span class="fu">recode</span><span class="op">(</span><span class="va">name</span>, r_unbound <span class="op">=</span> <span class="st">"r"</span>, re_x10 <span class="op">=</span> <span class="st">"10 re"</span>, r_internal <span class="op">=</span> <span class="st">"ri"</span>, .default <span class="op">=</span> <span class="st">"model"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">test_time</span>, <span class="va">value</span>, colour <span class="op">=</span> <span class="va">series</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -586,7 +586,7 @@ remaining differences are digitisation error (one pixel is about 0.04
 g/L, 1 pmol/L, 0.01 receptor fraction and 0.06 g/L/h).</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fig5</span> <span class="op">&lt;-</span> <span class="fu">tribble</span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">treatment</span>, <span class="op">~</span><span class="va">test_time</span>, <span class="op">~</span><span class="va">Gc</span>, <span class="op">~</span><span class="va">GNc</span>, <span class="op">~</span><span class="va">r_free</span>, <span class="op">~</span><span class="va">fhgp</span>,</span>
+<span>  <span class="op">~</span><span class="va">treatment</span>, <span class="op">~</span><span class="va">test_time</span>, <span class="op">~</span><span class="va">Gc</span>, <span class="op">~</span><span class="va">GNc</span>, <span class="op">~</span><span class="va">r_unbound</span>, <span class="op">~</span><span class="va">fhgp</span>,</span>
 <span>  <span class="st">"Before treatment"</span>, <span class="fl">3.5</span>, <span class="fl">1.660</span>, <span class="fl">35.8</span>, <span class="fl">0.479</span>, <span class="fl">4.15</span>,</span>
 <span>  <span class="st">"Before treatment"</span>, <span class="fl">4.0</span>, <span class="fl">2.128</span>, <span class="fl">36.8</span>, <span class="fl">0.447</span>, <span class="fl">4.02</span>,</span>
 <span>  <span class="st">"Before treatment"</span>, <span class="fl">4.5</span>, <span class="fl">2.340</span>, <span class="fl">37.4</span>, <span class="fl">0.415</span>, <span class="fl">3.86</span>,</span>
@@ -598,12 +598,12 @@ g/L, 1 pmol/L, 0.01 receptor fraction and 0.06 g/L/h).</p>
 <span>  <span class="st">"After treatment (400 mg)"</span>, <span class="fl">5.0</span>, <span class="fl">1.766</span>, <span class="fl">36.8</span>, <span class="fl">0.415</span>, <span class="fl">3.39</span>,</span>
 <span>  <span class="st">"After treatment (400 mg)"</span>, <span class="fl">5.5</span>, <span class="fl">1.766</span>, <span class="fl">36.8</span>, <span class="fl">0.404</span>, <span class="fl">3.29</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Gc</span>, <span class="va">GNc</span>, <span class="va">r_free</span>, <span class="va">fhgp</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"output"</span>, values_to <span class="op">=</span> <span class="st">"figure_5"</span><span class="op">)</span></span>
+<span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Gc</span>, <span class="va">GNc</span>, <span class="va">r_unbound</span>, <span class="va">fhgp</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"output"</span>, values_to <span class="op">=</span> <span class="st">"figure_5"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">cmp_fig5</span> <span class="op">&lt;-</span> <span class="va">sim_6h</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>test_time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">test_time</span>, <span class="fl">2</span><span class="op">)</span>, treatment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">treatment</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">treatment</span>, <span class="va">test_time</span>, <span class="va">Gc</span>, <span class="va">GNc</span>, <span class="va">r_free</span>, <span class="va">fhgp</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Gc</span>, <span class="va">GNc</span>, <span class="va">r_free</span>, <span class="va">fhgp</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"output"</span>, values_to <span class="op">=</span> <span class="st">"model"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">treatment</span>, <span class="va">test_time</span>, <span class="va">Gc</span>, <span class="va">GNc</span>, <span class="va">r_unbound</span>, <span class="va">fhgp</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Gc</span>, <span class="va">GNc</span>, <span class="va">r_unbound</span>, <span class="va">fhgp</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"output"</span>, values_to <span class="op">=</span> <span class="st">"model"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">inner_join</span><span class="op">(</span><span class="va">fig5</span>, by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"treatment"</span>, <span class="st">"test_time"</span>, <span class="st">"output"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>pct_diff <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">model</span> <span class="op">-</span> <span class="va">figure_5</span><span class="op">)</span> <span class="op">/</span> <span class="va">figure_5</span><span class="op">)</span></span>
 <span></span>
@@ -614,14 +614,14 @@ g/L, 1 pmol/L, 0.01 receptor fraction and 0.06 g/L/h).</p>
 <span>    Model <span class="op">=</span> <span class="va">model</span>, <span class="st">"Figure 5"</span> <span class="op">=</span> <span class="va">figure_5</span>, <span class="st">"Difference (%)"</span> <span class="op">=</span> <span class="va">pct_diff</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<table style="width:100%;" class="table">
+<table class="table">
 <colgroup>
-<col width="32%">
-<col width="18%">
-<col width="9%">
-<col width="9%">
+<col width="31%">
+<col width="17%">
+<col width="12%">
+<col width="8%">
 <col width="11%">
-<col width="19%">
+<col width="18%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Treatment</th>
@@ -651,7 +651,7 @@ g/L, 1 pmol/L, 0.01 receptor fraction and 0.06 g/L/h).</p>
 <tr class="odd">
 <td align="left">Before treatment</td>
 <td align="right">3.5</td>
-<td align="left">r_free</td>
+<td align="left">r_unbound</td>
 <td align="right">0.474</td>
 <td align="right">0.479</td>
 <td align="right">-1.0</td>
@@ -683,7 +683,7 @@ g/L, 1 pmol/L, 0.01 receptor fraction and 0.06 g/L/h).</p>
 <tr class="odd">
 <td align="left">Before treatment</td>
 <td align="right">4.0</td>
-<td align="left">r_free</td>
+<td align="left">r_unbound</td>
 <td align="right">0.439</td>
 <td align="right">0.447</td>
 <td align="right">-1.7</td>
@@ -715,7 +715,7 @@ g/L, 1 pmol/L, 0.01 receptor fraction and 0.06 g/L/h).</p>
 <tr class="odd">
 <td align="left">Before treatment</td>
 <td align="right">4.5</td>
-<td align="left">r_free</td>
+<td align="left">r_unbound</td>
 <td align="right">0.412</td>
 <td align="right">0.415</td>
 <td align="right">-0.7</td>
@@ -747,7 +747,7 @@ g/L, 1 pmol/L, 0.01 receptor fraction and 0.06 g/L/h).</p>
 <tr class="odd">
 <td align="left">Before treatment</td>
 <td align="right">5.0</td>
-<td align="left">r_free</td>
+<td align="left">r_unbound</td>
 <td align="right">0.392</td>
 <td align="right">0.394</td>
 <td align="right">-0.6</td>
@@ -779,7 +779,7 @@ g/L, 1 pmol/L, 0.01 receptor fraction and 0.06 g/L/h).</p>
 <tr class="odd">
 <td align="left">Before treatment</td>
 <td align="right">5.5</td>
-<td align="left">r_free</td>
+<td align="left">r_unbound</td>
 <td align="right">0.376</td>
 <td align="right">0.378</td>
 <td align="right">-0.6</td>
@@ -811,7 +811,7 @@ g/L, 1 pmol/L, 0.01 receptor fraction and 0.06 g/L/h).</p>
 <tr class="odd">
 <td align="left">After treatment (400 mg)</td>
 <td align="right">3.5</td>
-<td align="left">r_free</td>
+<td align="left">r_unbound</td>
 <td align="right">0.459</td>
 <td align="right">0.457</td>
 <td align="right">0.4</td>
@@ -843,7 +843,7 @@ g/L, 1 pmol/L, 0.01 receptor fraction and 0.06 g/L/h).</p>
 <tr class="odd">
 <td align="left">After treatment (400 mg)</td>
 <td align="right">4.0</td>
-<td align="left">r_free</td>
+<td align="left">r_unbound</td>
 <td align="right">0.441</td>
 <td align="right">0.436</td>
 <td align="right">1.1</td>
@@ -875,7 +875,7 @@ g/L, 1 pmol/L, 0.01 receptor fraction and 0.06 g/L/h).</p>
 <tr class="odd">
 <td align="left">After treatment (400 mg)</td>
 <td align="right">4.5</td>
-<td align="left">r_free</td>
+<td align="left">r_unbound</td>
 <td align="right">0.426</td>
 <td align="right">0.426</td>
 <td align="right">0.1</td>
@@ -907,7 +907,7 @@ g/L, 1 pmol/L, 0.01 receptor fraction and 0.06 g/L/h).</p>
 <tr class="odd">
 <td align="left">After treatment (400 mg)</td>
 <td align="right">5.0</td>
-<td align="left">r_free</td>
+<td align="left">r_unbound</td>
 <td align="right">0.415</td>
 <td align="right">0.415</td>
 <td align="right">0.0</td>
@@ -939,7 +939,7 @@ g/L, 1 pmol/L, 0.01 receptor fraction and 0.06 g/L/h).</p>
 <tr class="odd">
 <td align="left">After treatment (400 mg)</td>
 <td align="right">5.5</td>
-<td align="left">r_free</td>
+<td align="left">r_unbound</td>
 <td align="right">0.406</td>
 <td align="right">0.404</td>
 <td align="right">0.5</td>
@@ -975,14 +975,14 @@ balance at the baseline glucagon concentration.</p>
 <span>  <span class="va">e0</span> <span class="op">&lt;-</span> <span class="va">s0</span><span class="op">$</span><span class="va">GNc</span></span>
 <span>  <span class="va">kon</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lkon"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="va">koff</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lkoff"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span>  <span class="va">krec</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lkrec"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="va">k_recycling_gcgr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lk_recycling_gcgr"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="va">kint</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lkint"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="va">v_liver_interstitial</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lv_liver_interstitial"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="va">consumption</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lvmax_ii"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">s0</span><span class="op">$</span><span class="va">Gc</span> <span class="op">/</span> <span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"km_ii"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">s0</span><span class="op">$</span><span class="va">Gc</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lvmax_id"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">s0</span><span class="op">$</span><span class="va">Ic</span> <span class="op">*</span> <span class="va">s0</span><span class="op">$</span><span class="va">Gc</span> <span class="op">/</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lkm_id"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span> <span class="va">s0</span><span class="op">$</span><span class="va">Gc</span><span class="op">)</span></span>
-<span>  <span class="va">dr</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="va">kon</span> <span class="op">*</span> <span class="va">v_liver_interstitial</span> <span class="op">*</span> <span class="va">e0</span> <span class="op">*</span> <span class="va">s0</span><span class="op">$</span><span class="va">r_free</span> <span class="op">+</span> <span class="va">koff</span> <span class="op">*</span> <span class="va">s0</span><span class="op">$</span><span class="va">r_bound</span> <span class="op">-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"kint_free"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">$</span><span class="va">r_free</span> <span class="op">+</span></span>
-<span>    <span class="va">krec</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">s0</span><span class="op">$</span><span class="va">r_free</span> <span class="op">-</span> <span class="va">s0</span><span class="op">$</span><span class="va">r_bound</span><span class="op">)</span></span>
-<span>  <span class="va">dre</span> <span class="op">&lt;-</span> <span class="va">kon</span> <span class="op">*</span> <span class="va">v_liver_interstitial</span> <span class="op">*</span> <span class="va">e0</span> <span class="op">*</span> <span class="va">s0</span><span class="op">$</span><span class="va">r_free</span> <span class="op">-</span> <span class="op">(</span><span class="va">koff</span> <span class="op">+</span> <span class="va">kint</span><span class="op">)</span> <span class="op">*</span> <span class="va">s0</span><span class="op">$</span><span class="va">r_bound</span></span>
+<span>  <span class="va">dr</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="va">kon</span> <span class="op">*</span> <span class="va">v_liver_interstitial</span> <span class="op">*</span> <span class="va">e0</span> <span class="op">*</span> <span class="va">s0</span><span class="op">$</span><span class="va">r_unbound</span> <span class="op">+</span> <span class="va">koff</span> <span class="op">*</span> <span class="va">s0</span><span class="op">$</span><span class="va">r_bound</span> <span class="op">-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"kint_unbound"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">$</span><span class="va">r_unbound</span> <span class="op">+</span></span>
+<span>    <span class="va">k_recycling_gcgr</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">s0</span><span class="op">$</span><span class="va">r_unbound</span> <span class="op">-</span> <span class="va">s0</span><span class="op">$</span><span class="va">r_bound</span><span class="op">)</span></span>
+<span>  <span class="va">dre</span> <span class="op">&lt;-</span> <span class="va">kon</span> <span class="op">*</span> <span class="va">v_liver_interstitial</span> <span class="op">*</span> <span class="va">e0</span> <span class="op">*</span> <span class="va">s0</span><span class="op">$</span><span class="va">r_unbound</span> <span class="op">-</span> <span class="op">(</span><span class="va">koff</span> <span class="op">+</span> <span class="va">kint</span><span class="op">)</span> <span class="op">*</span> <span class="va">s0</span><span class="op">$</span><span class="va">r_bound</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    G0 <span class="op">=</span> <span class="va">s0</span><span class="op">$</span><span class="va">Gc</span>, HGP <span class="op">=</span> <span class="va">s0</span><span class="op">$</span><span class="va">fhgp</span>, consumption <span class="op">=</span> <span class="va">consumption</span>,</span>
 <span>    dr_dt <span class="op">=</span> <span class="va">dr</span>, dre_dt <span class="op">=</span> <span class="va">dre</span></span>
@@ -1134,7 +1134,7 @@ receptor pool).</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">drop_r</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">treatment</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">summarise</span><span class="op">(</span>r_start <span class="op">=</span> <span class="fu">first</span><span class="op">(</span><span class="va">r_free</span><span class="op">)</span>, r_end <span class="op">=</span> <span class="fu">last</span><span class="op">(</span><span class="va">r_free</span><span class="op">)</span>, drop <span class="op">=</span> <span class="va">r_start</span> <span class="op">-</span> <span class="va">r_end</span><span class="op">)</span></span>
+<span>  <span class="fu">summarise</span><span class="op">(</span>r_start <span class="op">=</span> <span class="fu">first</span><span class="op">(</span><span class="va">r_unbound</span><span class="op">)</span>, r_end <span class="op">=</span> <span class="fu">last</span><span class="op">(</span><span class="va">r_unbound</span><span class="op">)</span>, drop <span class="op">=</span> <span class="va">r_start</span> <span class="op">-</span> <span class="va">r_end</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">drop_r</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">

@@ -319,19 +319,19 @@ unitless</td>
 <tr class="odd">
 <td><code>cov_conmed_sivrhmabs_b1 * CONMED_SIVRHMABS</code></td>
 <td><code>(1/day) * binary = 1/day</code></td>
-<td>Matches <code>b1</code>
+<td>Matches <code>kdecay_fast</code>
 </td>
 </tr>
 <tr class="even">
 <td><code>cov_conmed_nogapendekin_b1 * CONMED_NOGAPENDEKIN</code></td>
 <td><code>(1/day) * binary = 1/day</code></td>
-<td>Matches <code>b1</code>
+<td>Matches <code>kdecay_fast</code>
 </td>
 </tr>
 <tr class="odd">
 <td><code>cov_conmed_nogapendekin_b2 * CONMED_NOGAPENDEKIN</code></td>
 <td><code>(1/day) * binary = 1/day</code></td>
-<td>Matches <code>b2</code>
+<td>Matches <code>kdecay_slow</code>
 </td>
 </tr>
 </tbody>
@@ -380,32 +380,32 @@ Methods). Both sets of estimates are shown below for auditability.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>b1</code> (ART only)</td>
+<code>kdecay_fast</code> (ART only)</td>
 <td>0.72 /day</td>
 <td>0.7204 (8.77%)</td>
 <td>Table 2 [0.68, 0.77]</td>
 </tr>
 <tr class="even">
-<td><code>cov_conmed_sivrhmabs_b1</code></td>
+<td><code>cov_conmed_sivrhmabs_kdecay_fast</code></td>
 <td>+0.65 /day</td>
 <td>+0.6703 (17.4%)</td>
 <td>Table 2 [0.59, 0.71], p &lt; 0.001</td>
 </tr>
 <tr class="odd">
-<td><code>cov_conmed_nogapendekin_b1</code></td>
+<td><code>cov_conmed_nogapendekin_kdecay_fast</code></td>
 <td>-0.79 /day</td>
 <td>-0.7959 (15.4%)</td>
 <td>Table 2 [-0.85, -0.74], p &lt; 0.001</td>
 </tr>
 <tr class="even">
 <td>
-<code>b2</code> (ART only)</td>
+<code>kdecay_slow</code> (ART only)</td>
 <td>0.064 /day</td>
 <td>0.0616 (12.5%)</td>
 <td>Table 2 [0.046, 0.082]</td>
 </tr>
 <tr class="odd">
-<td><code>cov_conmed_nogapendekin_b2</code></td>
+<td><code>cov_conmed_nogapendekin_kdecay_slow</code></td>
 <td>-0.031 /day</td>
 <td>-0.0285 (29.5%)</td>
 <td>Table 2 [-0.050, -0.012], p = 0.001</td>
@@ -432,7 +432,7 @@ Methods). Both sets of estimates are shown below for auditability.</p>
 </tr>
 <tr class="even">
 <td>
-<code>etab1</code> (variance)</td>
+<code>etakdecay_fast</code> (variance)</td>
 <td>
 <code>0.059973^2</code> = 0.00360</td>
 <td>
@@ -441,7 +441,7 @@ Methods). Both sets of estimates are shown below for auditability.</p>
 </td>
 </tr>
 <tr class="odd">
-<td>IIV on <code>b2</code>
+<td>IIV on <code>kdecay_slow</code>
 </td>
 <td>none</td>
 <td>none (<code>no-variability</code>)</td>
@@ -524,7 +524,7 @@ structure.</li>
 <span>    weeks <span class="op">=</span> <span class="va">time</span> <span class="op">/</span> <span class="fl">7</span>,</span>
 <span>    arm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">arm</span>, levels <span class="op">=</span> <span class="va">arm_specs</span><span class="op">$</span><span class="va">arm</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalog10v0', 'etalog10a', 'etab1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalog10v0', 'etalog10a', 'etakdecay_fast'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="co"># 2. Stochastic VPC simulation (n = 200 per arm, disjoint subject IDs)</span></span>
@@ -701,9 +701,9 @@ arms and canonical follow-up times.</p>
 <code class="sourceCode R"><span><span class="va">closed_form_eq1</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">t_day</span>, <span class="va">rhmabs</span>, <span class="va">n803</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">v0</span> <span class="op">&lt;-</span> <span class="fl">6.9</span></span>
 <span>  <span class="va">a</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">4.4</span></span>
-<span>  <span class="va">b1</span> <span class="op">&lt;-</span> <span class="fl">0.72</span> <span class="op">+</span> <span class="fl">0.65</span> <span class="op">*</span> <span class="va">rhmabs</span> <span class="op">-</span> <span class="fl">0.79</span> <span class="op">*</span> <span class="va">n803</span></span>
-<span>  <span class="va">b2</span> <span class="op">&lt;-</span> <span class="fl">0.064</span> <span class="op">-</span> <span class="fl">0.031</span> <span class="op">*</span> <span class="va">n803</span></span>
-<span>  <span class="va">v0</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">10</span><span class="op">^</span><span class="va">a</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">b1</span> <span class="op">*</span> <span class="va">t_day</span><span class="op">)</span> <span class="op">+</span> <span class="fl">10</span><span class="op">^</span><span class="va">a</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">b2</span> <span class="op">*</span> <span class="va">t_day</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">kdecay_fast</span> <span class="op">&lt;-</span> <span class="fl">0.72</span> <span class="op">+</span> <span class="fl">0.65</span> <span class="op">*</span> <span class="va">rhmabs</span> <span class="op">-</span> <span class="fl">0.79</span> <span class="op">*</span> <span class="va">n803</span></span>
+<span>  <span class="va">kdecay_slow</span> <span class="op">&lt;-</span> <span class="fl">0.064</span> <span class="op">-</span> <span class="fl">0.031</span> <span class="op">*</span> <span class="va">n803</span></span>
+<span>  <span class="va">v0</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">10</span><span class="op">^</span><span class="va">a</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">kdecay_fast</span> <span class="op">*</span> <span class="va">t_day</span><span class="op">)</span> <span class="op">+</span> <span class="fl">10</span><span class="op">^</span><span class="va">a</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">kdecay_slow</span> <span class="op">*</span> <span class="va">t_day</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">chk_days</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">7</span>, <span class="fl">14</span>, <span class="fl">21</span>, <span class="fl">28</span>, <span class="fl">70</span>, <span class="fl">140</span>, <span class="fl">210</span><span class="op">)</span></span>
@@ -950,8 +950,8 @@ closed-form Equation 1 (maximum absolute error &lt; 1e-12).</caption>
 <h3 id="comparison-against-table-2-decay-rates-and-half-lives">Comparison against Table 2 decay rates and half-lives<a class="anchor" aria-label="anchor" href="#comparison-against-table-2-decay-rates-and-half-lives"></a>
 </h3>
 <p>Table 2 of Farinre et al. (2025) reports group-level first-phase
-(<code>b1</code>) and second-phase (<code>b2</code>) decay rates and
-corresponding productively infected cell half-lives
+(<code>kdecay_fast</code>) and second-phase (<code>kdecay_slow</code>)
+decay rates and corresponding productively infected cell half-lives
 (<code>T1/2 = ln(2) / b</code>) for each treatment arm. We extract the
 packaged model’s per-arm rates directly from <code>sim_typ</code> and
 compare them against Table 2.</p>
@@ -966,8 +966,8 @@ compare them against Table 2.</p>
 <span><span class="va">mod_rates</span> <span class="op">&lt;-</span> <span class="va">sim_typ</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">arm</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
-<span>    b1_mod <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/nth.html" class="external-link">first</a></span><span class="op">(</span><span class="va">b1_i</span><span class="op">)</span>,</span>
-<span>    b2_mod <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/nth.html" class="external-link">first</a></span><span class="op">(</span><span class="va">b2_i</span><span class="op">)</span>,</span>
+<span>    b1_mod <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/nth.html" class="external-link">first</a></span><span class="op">(</span><span class="va">kdecay_fast_i</span><span class="op">)</span>,</span>
+<span>    b2_mod <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/nth.html" class="external-link">first</a></span><span class="op">(</span><span class="va">kdecay_slow_i</span><span class="op">)</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
@@ -1139,23 +1139,25 @@ estimates directly.</li>
 authors’ Monolix structural file (<code>exp_decay_model.txt</code>), the
 dataset time column is in weeks and the equation multiplies
 <code>t * 7</code> inside <code>exp(-b1 * t * 7)</code> so that
-<code>b1</code> and <code>b2</code> remain in <code>1/day</code>. The
-packaged model declares <code>units$time = "day"</code> and writes
+<code>kdecay_fast</code> and <code>kdecay_slow</code> remain in
+<code>1/day</code>. The packaged model declares
+<code>units$time = "day"</code> and writes
 <code>exp(-b1_i * time)</code> directly without a hidden factor of 7;
 Figure 3B is plotted against <code>time / 7</code> (weeks).</li>
 <li>
 <strong>Additive normal IIV and positivity.</strong> Following
 Equation 2 and <code>PAVE_biphasic_decay_final.mlxtran</code>, random
 effects on <code>log10v0</code>, <code>log10a</code>, and
-<code>b1</code> are additive normal (<code>distribution=normal</code> in
-Monolix) and <code>b2</code> carries no random effect
+<code>kdecay_fast</code> are additive normal
+(<code>distribution=normal</code> in Monolix) and
+<code>kdecay_slow</code> carries no random effect
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mtext mathvariant="normal">BIC</mtext><mo>&lt;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\Delta\text{BIC} &lt; 2</annotation></semantics></math>).
 The threshold where <code>10^log10a_i &gt;= 1</code>
 (<code>log10a_i &gt;= 0</code>) lies +5.7 SD above the typical value
 <code>-4.4</code>, and <code>b1_i &lt;= 0</code> lies at least 9.7 SD
 below the Group 3 mean <code>0.58 /day</code>, so both
-<code>1 - frac_long</code> and <code>b1_i</code> remain strictly
-positive in practical simulations.</li>
+<code>1 - frac_long</code> and <code>kdecay_fast_i</code> remain
+strictly positive in practical simulations.</li>
 <li>
 <strong>Left censoring at LLOQ = 60 copies/mL.</strong> In Monolix,
 observations below the assay sensitivity of 60 copies/mL were fit as

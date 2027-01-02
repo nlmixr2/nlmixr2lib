@@ -1,1 +1,0 @@
-{"names":["FORM_TEPOTINIB_TF3"],"notes":"Time-varying per dose record. TF3 is the formulation used in VISION and in the bioequivalence study 0044; set to 1 to simulate the marketed product.","aliases":["`TF3` -- Xiong 2022 Tables 1-3."],"models":[{"n":"Xiong_2022_tepotinib","v":"Xiong_2022_tepotinib"}]}

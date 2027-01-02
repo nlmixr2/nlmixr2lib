@@ -1,1 +1,0 @@
-{"names":["MEAL_BREAKFAST"],"notes":"Distinct from `MEAL_FLAG` (a time-varying in-meal-window indicator) and from the `FED_*` / `MEAL_*` dosing-condition indicators, which describe the meal given with an oral dose; this one says which meal of the day a profile belongs to.","models":[{"n":"Goudie_2015_insulinAspart","v":"Goudie_2015_insulinAspart"}]}

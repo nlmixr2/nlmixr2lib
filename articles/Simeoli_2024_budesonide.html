@@ -236,12 +236,12 @@ of the final PK model’). The structure comes from Methods 2.3, Results
 <td>Table S1, theta9</td>
 </tr>
 <tr class="even">
-<td><code>logitffo_mix1</code></td>
+<td><code>logitf_first_order_prevalent_first</code></td>
 <td>qlogis(1 - 0.50)</td>
 <td>Table S1, theta8 (F2, prevalent first-order class)</td>
 </tr>
 <tr class="odd">
-<td><code>logitffo_mix2</code></td>
+<td><code>logitf_first_order_prevalent_zero</code></td>
 <td>qlogis(1 - 0.94)</td>
 <td>Table S1, theta7 (F2, prevalent zero-order class)</td>
 </tr>
@@ -1178,8 +1178,9 @@ does not say how the group was assigned (a NONMEM <code>$MIXTURE</code>
 or a dataset flag) and reports no class probability. The maintainers
 encode it as the covariate <code>MIX_ZERO_ORDER_ABS</code> (1 =
 prevalent zero-order), read at each dose, and the fractions on the logit
-scale (<code>logitffo_mix1</code>, <code>logitffo_mix2</code>) as the
-first-order fraction <code>F1 = 1 - F2</code>.</li>
+scale (<code>logitf_first_order_prevalent_first</code>,
+<code>logitf_first_order_prevalent_zero</code>) as the first-order
+fraction <code>F1 = 1 - F2</code>.</li>
 <li>
 <strong>The class can change between doses.</strong> In Figure S3
 the patients of panels 4 and 8 have first-order-class doses up to 48 h

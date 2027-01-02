@@ -223,12 +223,12 @@ events</td>
 of 6,000 to allow for a nearly instantaneous dosing event.”)</td>
 </tr>
 <tr class="even">
-<td><code>lkd0</code></td>
+<td><code>lkkill_psa</code></td>
 <td><code>log(0.241)</code></td>
 <td>Table 2: hKD0 = 0.241 (RSE 32.6%)</td>
 </tr>
 <tr class="odd">
-<td><code>lkres</code></td>
+<td><code>lkdecay_drug_effect</code></td>
 <td><code>log(0.0113)</code></td>
 <td>Table 2: hk = 0.0113 /day (RSE 44.3%)</td>
 </tr>
@@ -238,17 +238,17 @@ of 6,000 to allow for a nearly instantaneous dosing event.”)</td>
 <td>Table 2: hKG = 0.00879 /day (RSE 12.6%)</td>
 </tr>
 <tr class="odd">
-<td><code>lpsa0</code></td>
+<td><code>lrbase_psa</code></td>
 <td><code>log(23.2)</code></td>
 <td>Table 2: hPSA0 = 23.2 ng/mL (RSE 16.5%)</td>
 </tr>
 <tr class="even">
-<td><code>cov_prior_taxane_psa0</code></td>
+<td><code>cov_prior_taxane_rbase_psa</code></td>
 <td><code>3.23</code></td>
 <td>Table 2: hPSA0-PTAX = 3.23 (RSE 27.6%)</td>
 </tr>
 <tr class="odd">
-<td><code>cov_prior_taxane_days_kd0</code></td>
+<td><code>cov_prior_taxane_days_kkill_psa</code></td>
 <td><code>-4.00</code></td>
 <td>Table 2: hKD0-NTRT = -4.00 (RSE 52.5%)</td>
 </tr>
@@ -412,7 +412,7 @@ Figure 2 of the paper.</p>
 <span>  <span class="fu">arrange</span><span class="op">(</span><span class="va">time</span>, <span class="fu">desc</span><span class="op">(</span><span class="va">evid</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim_typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">events_typ</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalpsa0', 'etalkgrow', 'etalkres', 'etalkd0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_psa', 'etalkgrow', 'etalkdecay_drug_effect', 'etalkkill_psa'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_typ</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">PSA</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">1</span>, colour <span class="op">=</span> <span class="st">"steelblue4"</span><span class="op">)</span> <span class="op">+</span></span>
@@ -460,7 +460,7 @@ taxane-naive vs prior-taxane patient with otherwise identical covariates
 <span>  events <span class="op">=</span> <span class="va">ptax_events</span>,</span>
 <span>  keep   <span class="op">=</span> <span class="st">"group"</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalpsa0', 'etalkgrow', 'etalkres', 'etalkd0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_psa', 'etalkgrow', 'etalkdecay_drug_effect', 'etalkkill_psa'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_ptax</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">PSA</span>, colour <span class="op">=</span> <span class="va">group</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -531,7 +531,7 @@ uniformly to taxane-naive and taxane-pretreated subjects.</p>
 <span>  events <span class="op">=</span> <span class="va">ntrt_events</span>,</span>
 <span>  keep   <span class="op">=</span> <span class="st">"ntrt_label"</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalpsa0', 'etalkgrow', 'etalkres', 'etalkd0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_psa', 'etalkgrow', 'etalkdecay_drug_effect', 'etalkkill_psa'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_ntrt</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">PSA</span>, colour <span class="op">=</span> <span class="va">ntrt_label</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -642,7 +642,7 @@ time = log(2) / KG = 78.9 days).</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim_off</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">events_off</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalpsa0', 'etalkgrow', 'etalkres', 'etalkd0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_psa', 'etalkgrow', 'etalkdecay_drug_effect', 'etalkkill_psa'</span></span>
 <span></span>
 <span><span class="va">doubling_time</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="fl">0.00879</span></span>
 <span></span>
@@ -689,7 +689,7 @@ plots <code>depot_kpd(t)</code> for a single AUC = 200 bolus over a
 <span>  <span class="fu">arrange</span><span class="op">(</span><span class="va">time</span>, <span class="fu">desc</span><span class="op">(</span><span class="va">evid</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim_pulse</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">events_pulse</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalpsa0', 'etalkgrow', 'etalkres', 'etalkd0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_psa', 'etalkgrow', 'etalkdecay_drug_effect', 'etalkkill_psa'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_pulse</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span> <span class="op">*</span> <span class="fl">86400</span>, <span class="va">depot_kpd</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span>  <span class="co"># x-axis in seconds</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">1</span>, colour <span class="op">=</span> <span class="st">"purple4"</span><span class="op">)</span> <span class="op">+</span></span>

@@ -142,13 +142,17 @@ drug addition and counted the cells in G1 and in S-G2 phase every 30 min
 describes the cell cycle: G1 is split into 8 and S-G2 into 20 sequential
 subphases so that phase durations are gamma distributed, and the
 subphases are grouped into 4 parts per phase, each with its own
-progression rate (<code>alpha1</code>-<code>alpha4</code> in G1,
-<code>beta1</code>-<code>beta4</code> in S-G2) and death rate
-(<code>gamma11</code>-<code>gamma14</code>,
-<code>gamma21</code>-<code>gamma24</code>). Cells leaving the last S-G2
-subphase divide into two G1 cells. Every rate is a Hill function of the
-medium drug concentration, from its untreated value (death rates are 0
-untreated) to its value at a saturating concentration.</p>
+progression rate
+(<code>k_progression_g1_part1</code>-<code>k_progression_g1_part4</code>
+in G1,
+<code>k_progression_sg2_part1</code>-<code>k_progression_sg2_part4</code>
+in S-G2) and death rate
+(<code>kdeath_g1_part1</code>-<code>kdeath_g1_part4</code>,
+<code>kdeath_sg2_part1</code>-<code>kdeath_sg2_part4</code>). Cells
+leaving the last S-G2 subphase divide into two G1 cells. Every rate is a
+Hill function of the medium drug concentration, from its untreated value
+(death rates are 0 untreated) to its value at a saturating
+concentration.</p>
 <p>The paper contributes four model files, one per cell line, each a
 joint fit of that line’s single-drug dose responses with untreated rates
 shared across drugs:</p>
@@ -316,8 +320,8 @@ Table 2</td>
 <p>Each per-drug block is
 <code>[EC50, k, Emax of alpha1-alpha4, beta1-beta4, Emax of gamma11-gamma14, gamma21-gamma24]</code>,
 and the last eight values of each vector are the untreated
-<code>alpha1</code>-<code>alpha4</code>,
-<code>beta1</code>-<code>beta4</code>.</p>
+<code>k_progression_g1_part1</code>-<code>k_progression_g1_part4</code>,
+<code>k_progression_sg2_part1</code>-<code>k_progression_sg2_part4</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="helper-functions">Helper functions<a class="anchor" aria-label="anchor" href="#helper-functions"></a>
@@ -344,8 +348,8 @@ implementation.</p>
 <span>  palbociclib <span class="op">=</span> <span class="st">"CONC_PALBOCICLIB_NM"</span>, dactolisib <span class="op">=</span> <span class="st">"CONC_DACTOLISIB_NM"</span>,</span>
 <span>  trametinib <span class="op">=</span> <span class="st">"CONC_TRAMETINIB_NM"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">progNames</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"alpha"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"beta"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">deathNames</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"gamma1"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"gamma2"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">progNames</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"k_progression_g1_part"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"k_progression_sg2_part"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">deathNames</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"kdeath_g1_part"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"kdeath_sg2_part"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">modelTheta</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">modName</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">ini</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode2</a></span><span class="op">(</span><span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="va">modName</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">iniDf</span></span>

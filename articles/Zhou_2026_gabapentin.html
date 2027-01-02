@@ -247,12 +247,12 @@ S1).</p>
 <code>no-variability</code>)</td>
 </tr>
 <tr class="odd">
-<td><code>lk1e</code></td>
+<td><code>lkin_effect</code></td>
 <td>log(0.53 1/h)</td>
 <td>Table 1 ‘ke1’</td>
 </tr>
 <tr class="even">
-<td><code>cov_snp_oct2_k1e</code></td>
+<td><code>cov_snp_oct2_kin_effect</code></td>
 <td>-2.44</td>
 <td>Table 1 ‘OCT2 on ke1’; Methods:
 <code>theta_pop * exp(beta * covariate)</code>, GG = 0, GT = 1</td>
@@ -344,17 +344,17 @@ so they are checked exactly.</p>
 <span><span class="op">)</span></span>
 <span><span class="va">typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, <span class="va">ev_typ</span>, keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CRCL"</span>, <span class="st">"SNP_SLC22A2_808GT"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltlag', 'etalka', 'etalcl', 'etalvc', 'etalq', 'etalk1e', 'etalogite0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltlag', 'etalka', 'etalcl', 'etalvc', 'etalq', 'etalkin_effect', 'etalogite0'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">typ</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">CRCL</span>, <span class="va">SNP_SLC22A2_808GT</span>, <span class="va">cl</span>, <span class="va">k1e</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>cl <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">cl</span>, <span class="fl">2</span><span class="op">)</span>, k1e <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">k1e</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">CRCL</span>, <span class="va">SNP_SLC22A2_808GT</span>, <span class="va">cl</span>, <span class="va">kin_effect</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>cl <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">cl</span>, <span class="fl">2</span><span class="op">)</span>, kin_effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">kin_effect</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span></span>
 <span>    <span class="st">"eGFR (mL/min/1.73 m^2)"</span> <span class="op">=</span> <span class="va">CRCL</span>,</span>
 <span>    <span class="st">"OCT2 808GT"</span> <span class="op">=</span> <span class="va">SNP_SLC22A2_808GT</span>,</span>
 <span>    <span class="st">"CL/F (L/h)"</span> <span class="op">=</span> <span class="va">cl</span>,</span>
-<span>    <span class="st">"k1e (1/h)"</span> <span class="op">=</span> <span class="va">k1e</span></span>
+<span>    <span class="st">"kin_effect (1/h)"</span> <span class="op">=</span> <span class="va">kin_effect</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>caption <span class="op">=</span> <span class="st">"Typical CL/F and effect-compartment input rate constant."</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -365,7 +365,7 @@ constant.</caption>
 <th align="right">eGFR (mL/min/1.73 m^2)</th>
 <th align="right">OCT2 808GT</th>
 <th align="right">CL/F (L/h)</th>
-<th align="right">k1e (1/h)</th>
+<th align="right">kin_effect (1/h)</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
@@ -403,7 +403,7 @@ constant.</caption>
 <span><span class="co"># Results: 'typical CL/F values of 12.66, 8.61, and 4.34 L/h' at eGFR 100, 75, 45</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">typ</span><span class="op">$</span><span class="va">cl</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span>, <span class="fl">2</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">12.66</span>, <span class="fl">8.61</span>, <span class="fl">4.34</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co"># Results: 'ke1 values of 0.53 h-1 for GG and 0.05 h-1 for GT genotypes'</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">typ</span><span class="op">$</span><span class="va">k1e</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="fl">2</span><span class="op">)</span> <span class="op">==</span> <span class="fl">0.53</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">typ</span><span class="op">$</span><span class="va">k1e</span><span class="op">[</span><span class="fl">4</span><span class="op">]</span>, <span class="fl">2</span><span class="op">)</span> <span class="op">==</span> <span class="fl">0.05</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">typ</span><span class="op">$</span><span class="va">kin_effect</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="fl">2</span><span class="op">)</span> <span class="op">==</span> <span class="fl">0.53</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">typ</span><span class="op">$</span><span class="va">kin_effect</span><span class="op">[</span><span class="fl">4</span><span class="op">]</span>, <span class="fl">2</span><span class="op">)</span> <span class="op">==</span> <span class="fl">0.05</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="single-dose-profiles-study-1-design">Single-dose profiles (Study 1 design)<a class="anchor" aria-label="anchor" href="#single-dose-profiles-study-1-design"></a>
@@ -438,7 +438,7 @@ slowly.</p>
 <span>    genotype <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">SNP_SLC22A2_808GT</span> <span class="op">==</span> <span class="fl">1</span>, <span class="st">"GT"</span>, <span class="st">"GG"</span><span class="op">)</span>,</span>
 <span>    relief <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">score</span> <span class="op">/</span> <span class="va">e0</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltlag', 'etalka', 'etalcl', 'etalvc', 'etalq', 'etalk1e', 'etalogite0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltlag', 'etalka', 'etalcl', 'etalvc', 'etalq', 'etalkin_effect', 'etalogite0'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">sd_typ</span> <span class="op">|&gt;</span></span>
@@ -1235,8 +1235,8 @@ GT carriers).</p>
 <strong>Effect-compartment rate constants.</strong> The paper names
 the effect-compartment input and output rate constants <code>ke1</code>
 and <code>ke2</code> (<code>dCe/dt = ke1 * Cc - ke2 * Ce</code>). In the
-model file they are <code>k1e</code> (input from plasma, following the
-NONMEM <code>K1E</code> notation used in
+model file they are <code>kin_effect</code> (input from plasma,
+following the NONMEM <code>K1E</code> notation used in
 <code>Groenendaal_2007_morphine_rat_eeg</code>) and <code>ke0</code>
 (loss from the effect compartment). Because <code>ke1</code> and
 <code>ke2</code> differ, the effect-site concentration at steady state

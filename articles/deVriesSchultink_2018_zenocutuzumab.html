@@ -412,7 +412,7 @@ The tables below collect the provenance for both models.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lp</code> (<code>KG</code>)</td>
+<code>lkgrow</code> (<code>KG</code>)</td>
 <td>
 <code>log(0.338)</code> mm^3/h (RSE 22.2%; unit transposed in Table
 2)</td>
@@ -420,7 +420,7 @@ The tables below collect the provenance for both models.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lkmax</code> (<code>KD</code>)</td>
+<code>lkkill_max</code> (<code>KD</code>)</td>
 <td>
 <code>log(0.004)</code> 1/h (RSE 15.9%; unit transposed in Table
 2)</td>
@@ -467,13 +467,13 @@ The tables below collect the provenance for both models.</p>
 <td>Table 2, Between-subject variability</td>
 </tr>
 <tr class="even">
-<td><code>etalp</code></td>
+<td><code>etalkgrow</code></td>
 <td>
 <code>log(1 + 0.551^2)</code> (55.1% CV, shrinkage 1.10%)</td>
 <td>Table 2, Between-subject variability</td>
 </tr>
 <tr class="odd">
-<td><code>etalkmax</code></td>
+<td><code>etalkkill_max</code></td>
 <td>
 <code>log(1 + 0.355^2)</code> (35.5% CV, shrinkage 24.8%)</td>
 <td>Table 2, Between-subject variability</td>
@@ -691,7 +691,7 @@ deterministic typical curves) receiving vehicle, 2.5 mg/kg (0.05 mg), or
 <span>  atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalp', 'etalkmax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalkkill_max'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">sim_mouse_fig5_typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
@@ -702,7 +702,7 @@ deterministic typical curves) receiving vehicle, 2.5 mg/kg (0.05 mg), or
 <span>  atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalp', 'etalkmax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalkkill_max'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="co"># Sanity checks for non-negativity within solver tolerance</span></span>

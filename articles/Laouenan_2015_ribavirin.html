@@ -252,7 +252,7 @@ comments in <code>inst/modeldb/ddmore/Laouenan_2015_ribavirin.R</code>).
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>lhb0</code></td>
+<td><code>lrbase_hb</code></td>
 <td>
 <code>log(14.3)</code> g/dL</td>
 <td>
@@ -277,7 +277,7 @@ parameters”, <code>hb0 = 14.3</code>
 </td>
 </tr>
 <tr class="even">
-<td><code>etalhb0</code></td>
+<td><code>etalrbase_hb</code></td>
 <td><code>~ 0.0853^2 = 0.00728</code></td>
 <td>
 <code>Output_real_*</code>, <code>omega_hb0 = 0.0853</code> (Monolix
@@ -363,7 +363,7 @@ self-consistency and endogenous mechanistic sanity:</p>
 <li>
 <strong>Steady-state hold (drug-free).</strong> With the ribavirin
 regressors forced to zero (<code>CSS_RBV = 0</code>), hemoglobin must
-stay at <code>hb0</code> across the entire simulation horizon – the
+stay at <code>rbase_hb</code> across the entire simulation horizon – the
 model’s drug-free steady state.</li>
 <li>
 <strong>Imax saturation limit.</strong> As <code>CSS_RBV</code>
@@ -433,7 +433,7 @@ ribavirin exposure. Hemoglobin must stay at the per-subject baseline
 <span><span class="va">sim_drugfree</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, events <span class="op">=</span> <span class="va">ev_drugfree</span>,</span>
 <span>                                addDosing <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhb0', 'etalkout', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_hb', 'etalkout', 'etalec50'</span></span>
 <span></span>
 <span><span class="va">drugfree_summary</span> <span class="op">&lt;-</span> <span class="va">sim_drugfree</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">7</span>, <span class="fl">30</span>, <span class="fl">90</span>, <span class="fl">200</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -512,7 +512,7 @@ Hemoglobin must drift toward zero on a time-scale set by
 <span><span class="va">sim_satur</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, events <span class="op">=</span> <span class="va">ev_satur</span>,</span>
 <span>                             addDosing <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhb0', 'etalkout', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_hb', 'etalkout', 'etalec50'</span></span>
 <span></span>
 <span><span class="co"># Closed-form steady state at full CSS_RBV (with riba_ss = CSS_RBV):</span></span>
 <span><span class="va">expected_ss_satur</span> <span class="op">&lt;-</span> <span class="va">hb0_typ</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">8.28e4</span> <span class="op">/</span> <span class="op">(</span><span class="fl">8.28e4</span> <span class="op">+</span> <span class="va">ec50_typ</span><span class="op">)</span><span class="op">)</span></span>
@@ -620,7 +620,7 @@ simulation must converge to it within numerical tolerance.</p>
 <span><span class="va">sim_mid</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, events <span class="op">=</span> <span class="va">ev_mid</span>,</span>
 <span>                           addDosing <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhb0', 'etalkout', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_hb', 'etalkout', 'etalec50'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">sim_mid</span><span class="op">$</span><span class="va">hb</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">-</span> <span class="va">expected_ss</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-3</span>,</span>
@@ -777,7 +777,7 @@ files.</p>
 <span>                              addDosing <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">id</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhb0', 'etalkout', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_hb', 'etalkout', 'etalec50'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="co"># Attach observed values for overlay plotting.</span></span>
@@ -867,16 +867,16 @@ function flags two warnings on this model: “Compartment ‘hb’ is not a
 canonical name” and “Single-output observation variable ‘hb’ should be
 named ‘Cc’”. The package’s naming conventions for observation variables
 explicitly exempt paper-named non-PK outputs (e.g.
-<code>tumorSize</code>, <code>freeIgE</code>, <code>totalIgE</code>,
-<code>Cbrain_cerebellum</code>, <code>Ccsf</code>) from the
-<code>Cc</code> / <code>Cc_&lt;metab&gt;</code> naming rule, and the
-existing endogenous model <code>igg_kim_2006.R</code> triggers the same
-compartment warning for the same reason. The warnings are intentional
-and reflect the endogenous-model nature of the extraction; they are kept
-rather than coerced into the canonical <code>central</code> /
-<code>Cc</code> names because doing so would mislead readers into
-thinking <code>hb</code> is a drug concentration in a kinetic
-compartment.</li>
+<code>tumorSize</code>, <code>IgE_unbound</code>,
+<code>IgE_total</code>, <code>Cbrain_cerebellum</code>,
+<code>Ccsf</code>) from the <code>Cc</code> /
+<code>Cc_&lt;metab&gt;</code> naming rule, and the existing endogenous
+model <code>igg_kim_2006.R</code> triggers the same compartment warning
+for the same reason. The warnings are intentional and reflect the
+endogenous-model nature of the extraction; they are kept rather than
+coerced into the canonical <code>central</code> / <code>Cc</code> names
+because doing so would mislead readers into thinking <code>hb</code> is
+a drug concentration in a kinetic compartment.</li>
 <li>
 <strong><code>units$dosing</code> set to <code>"mg"</code> despite
 the PD model not consuming dose events.</strong> The Laouenan 2015

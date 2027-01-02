@@ -235,12 +235,12 @@ setting the same parameters.</p>
 <td align="left">plasma</td>
 </tr>
 <tr class="odd">
-<td align="left">AT1_bound_AngII</td>
+<td align="left">AT1_AngII_bound</td>
 <td align="left">AT1-receptor-bound angiotensin II</td>
 <td align="left">plasma</td>
 </tr>
 <tr class="even">
-<td align="left">AT2_bound_AngII</td>
+<td align="left">AT2_AngII_bound</td>
 <td align="left">AT2-receptor-bound angiotensin II</td>
 <td align="left">plasma</td>
 </tr>
@@ -513,22 +513,22 @@ coefficient</td>
 <td align="left">tissue</td>
 </tr>
 <tr class="even">
-<td align="left">ET1_total_peri_amt</td>
+<td align="left">ET1_peri_amt_total</td>
 <td align="left">total (bound + unbound) ET-1</td>
 <td align="left">tissue</td>
 </tr>
 <tr class="odd">
-<td align="left">ET1_total_cent_amt</td>
+<td align="left">ET1_cent_amt_total</td>
 <td align="left">total (bound + unbound) ET-1</td>
 <td align="left">plasma</td>
 </tr>
 <tr class="even">
-<td align="left">ET1_total_cent_labeled_amt</td>
+<td align="left">ET1_cent_labeled_amt_total</td>
 <td align="left">radiolabeled total ET-1</td>
 <td align="left">plasma</td>
 </tr>
 <tr class="odd">
-<td align="left">ET1_total_peri_labeled_amt</td>
+<td align="left">ET1_peri_labeled_amt_total</td>
 <td align="left">radiolabeled total ET-1</td>
 <td align="left">tissue</td>
 </tr>
@@ -775,12 +775,12 @@ start of each segment.</p>
 <span><span class="va">ev_obs</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">times</span>, <span class="va">rate</span> <span class="op">=</span> <span class="fl">0</span>, <span class="va">dur</span> <span class="op">=</span> <span class="fl">0</span>, <span class="va">start</span> <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    id <span class="op">=</span> <span class="fl">1L</span>, time <span class="op">=</span> <span class="va">times</span>, amt <span class="op">=</span> <span class="fl">0</span>, rate <span class="op">=</span> <span class="fl">0</span>, evid <span class="op">=</span> <span class="fl">0L</span>,</span>
-<span>    cmt <span class="op">=</span> <span class="st">"ET1_total_cent_amt"</span></span>
+<span>    cmt <span class="op">=</span> <span class="st">"ET1_cent_amt_total"</span></span>
 <span>  <span class="op">)</span></span>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="va">rate</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>      id <span class="op">=</span> <span class="fl">1L</span>, time <span class="op">=</span> <span class="va">start</span>, amt <span class="op">=</span> <span class="va">rate</span> <span class="op">*</span> <span class="va">dur</span>, rate <span class="op">=</span> <span class="va">rate</span>, evid <span class="op">=</span> <span class="fl">1L</span>,</span>
-<span>      cmt <span class="op">=</span> <span class="st">"ET1_total_cent_amt"</span></span>
+<span>      cmt <span class="op">=</span> <span class="st">"ET1_cent_amt_total"</span></span>
 <span>    <span class="op">)</span>, <span class="va">ev</span><span class="op">)</span></span>
 <span>  <span class="op">}</span></span>
 <span>  <span class="va">ev</span></span>
@@ -925,16 +925,16 @@ the key qualitative finding of Figure 5.</p>
 <span>    <span class="va">x</span></span>
 <span>  <span class="op">}</span></span>
 <span>  <span class="va">pl</span> <span class="op">&lt;-</span> <span class="fu">arm</span><span class="op">(</span><span class="fu">solve_seg</span><span class="op">(</span><span class="va">mod</span>, <span class="va">p</span>, <span class="va">ev_pre</span>, <span class="va">ini</span><span class="op">)</span>, <span class="va">p</span>, <span class="st">"Placebo + ET-1"</span><span class="op">)</span></span>
-<span>  <span class="va">pa</span> <span class="op">&lt;-</span> <span class="fu">set_p</span><span class="op">(</span><span class="va">p</span>, eta_inhibition <span class="op">=</span> <span class="va">eta_conc</span>, etb_inhibition <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>              eta_ramp <span class="op">=</span> <span class="fl">1</span>, etb_ramp <span class="op">=</span> <span class="fl">1</span>, kia <span class="op">=</span> <span class="fl">0.73</span>, kib <span class="op">=</span> <span class="fl">24300</span><span class="op">)</span></span>
-<span>  <span class="va">eta</span> <span class="op">&lt;-</span> <span class="fu">arm</span><span class="op">(</span><span class="fu">solve_seg</span><span class="op">(</span><span class="va">mod</span>, <span class="va">pa</span>, <span class="va">ev_pre</span>, <span class="va">ini</span><span class="op">)</span>, <span class="fu">set_p</span><span class="op">(</span><span class="va">pa</span>, eta_ramp <span class="op">=</span> <span class="op">-</span><span class="fl">1</span><span class="op">)</span>, <span class="st">"ETA antagonist + ET-1"</span><span class="op">)</span></span>
-<span>  <span class="va">pb</span> <span class="op">&lt;-</span> <span class="fu">set_p</span><span class="op">(</span><span class="va">p</span>, eta_inhibition <span class="op">=</span> <span class="fl">0</span>, etb_inhibition <span class="op">=</span> <span class="va">etb_conc</span>,</span>
-<span>              kib <span class="op">=</span> <span class="fl">9.8</span>, kia <span class="op">=</span> <span class="fl">1000</span>, eta_ramp <span class="op">=</span> <span class="fl">1</span>, etb_ramp <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span>  <span class="va">pa</span> <span class="op">&lt;-</span> <span class="fu">set_p</span><span class="op">(</span><span class="va">p</span>, imax_inhibitor_et_a <span class="op">=</span> <span class="va">eta_conc</span>, etb_inhibition <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>              switch_ramp_inhibition_et_a <span class="op">=</span> <span class="fl">1</span>, etb_ramp <span class="op">=</span> <span class="fl">1</span>, ki_inhibitor_et_a <span class="op">=</span> <span class="fl">0.73</span>, ki_inhibitor_et_b <span class="op">=</span> <span class="fl">24300</span><span class="op">)</span></span>
+<span>  <span class="va">eta</span> <span class="op">&lt;-</span> <span class="fu">arm</span><span class="op">(</span><span class="fu">solve_seg</span><span class="op">(</span><span class="va">mod</span>, <span class="va">pa</span>, <span class="va">ev_pre</span>, <span class="va">ini</span><span class="op">)</span>, <span class="fu">set_p</span><span class="op">(</span><span class="va">pa</span>, switch_ramp_inhibition_et_a <span class="op">=</span> <span class="op">-</span><span class="fl">1</span><span class="op">)</span>, <span class="st">"ETA antagonist + ET-1"</span><span class="op">)</span></span>
+<span>  <span class="va">pb</span> <span class="op">&lt;-</span> <span class="fu">set_p</span><span class="op">(</span><span class="va">p</span>, imax_inhibitor_et_a <span class="op">=</span> <span class="fl">0</span>, etb_inhibition <span class="op">=</span> <span class="va">etb_conc</span>,</span>
+<span>              ki_inhibitor_et_b <span class="op">=</span> <span class="fl">9.8</span>, ki_inhibitor_et_a <span class="op">=</span> <span class="fl">1000</span>, switch_ramp_inhibition_et_a <span class="op">=</span> <span class="fl">1</span>, etb_ramp <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span>  <span class="va">xb1</span> <span class="op">&lt;-</span> <span class="fu">solve_seg</span><span class="op">(</span><span class="va">mod</span>, <span class="va">pb</span>, <span class="fu">ev_obs</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">15</span>, by <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>, <span class="va">ini</span><span class="op">)</span></span>
-<span>  <span class="va">pb</span> <span class="op">&lt;-</span> <span class="fu">set_p</span><span class="op">(</span><span class="va">pb</span>, eta_ramp <span class="op">=</span> <span class="fl">0</span>, etb_ramp <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span>  <span class="va">pb</span> <span class="op">&lt;-</span> <span class="fu">set_p</span><span class="op">(</span><span class="va">pb</span>, switch_ramp_inhibition_et_a <span class="op">=</span> <span class="fl">0</span>, etb_ramp <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span>  <span class="va">xb2</span> <span class="op">&lt;-</span> <span class="fu">solve_seg</span><span class="op">(</span><span class="va">mod</span>, <span class="va">pb</span>, <span class="fu">ev_obs</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">15</span>, by <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>, <span class="fu">last_state</span><span class="op">(</span><span class="va">xb1</span>, <span class="va">mod</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">xb2</span><span class="op">$</span><span class="va">time</span> <span class="op">&lt;-</span> <span class="va">xb2</span><span class="op">$</span><span class="va">time</span> <span class="op">+</span> <span class="fl">15</span></span>
-<span>  <span class="va">etb</span> <span class="op">&lt;-</span> <span class="fu">arm</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">xb1</span>, <span class="va">xb2</span><span class="op">)</span>, <span class="fu">set_p</span><span class="op">(</span><span class="va">pb</span>, eta_ramp <span class="op">=</span> <span class="fl">0</span>, etb_ramp <span class="op">=</span> <span class="op">-</span><span class="fl">1</span><span class="op">)</span>, <span class="st">"ETB antagonist + ET-1"</span><span class="op">)</span></span>
+<span>  <span class="va">etb</span> <span class="op">&lt;-</span> <span class="fu">arm</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">xb1</span>, <span class="va">xb2</span><span class="op">)</span>, <span class="fu">set_p</span><span class="op">(</span><span class="va">pb</span>, switch_ramp_inhibition_et_a <span class="op">=</span> <span class="fl">0</span>, etb_ramp <span class="op">=</span> <span class="op">-</span><span class="fl">1</span><span class="op">)</span>, <span class="st">"ETB antagonist + ET-1"</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">pl</span>, <span class="va">eta</span>, <span class="va">etb</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu">bohm</span><span class="op">(</span><span class="va">mod</span>, <span class="va">p0</span>, <span class="va">bl_state</span><span class="op">)</span></span>
@@ -1005,8 +1005,8 @@ renal blood flow and rise in renal vascular resistance.</p>
 <span>  <span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">conc</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">a</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">pa</span> <span class="op">&lt;-</span> <span class="va">p</span></span>
 <span>    <span class="kw">if</span> <span class="op">(</span><span class="va">conc</span><span class="op">[[</span><span class="va">a</span><span class="op">]</span><span class="op">]</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">{</span></span>
-<span>      <span class="va">pa</span> <span class="op">&lt;-</span> <span class="fu">set_p</span><span class="op">(</span><span class="va">p</span>, eta_inhibition <span class="op">=</span> <span class="va">conc</span><span class="op">[[</span><span class="va">a</span><span class="op">]</span><span class="op">]</span>, etb_inhibition <span class="op">=</span> <span class="fl">0</span>, eta_ramp <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>                  etb_ramp <span class="op">=</span> <span class="fl">1</span>, eta_inhib_slope <span class="op">=</span> <span class="fl">210</span>, kia <span class="op">=</span> <span class="fl">0.73</span>, kib <span class="op">=</span> <span class="fl">730</span><span class="op">)</span></span>
+<span>      <span class="va">pa</span> <span class="op">&lt;-</span> <span class="fu">set_p</span><span class="op">(</span><span class="va">p</span>, imax_inhibitor_et_a <span class="op">=</span> <span class="va">conc</span><span class="op">[[</span><span class="va">a</span><span class="op">]</span><span class="op">]</span>, etb_inhibition <span class="op">=</span> <span class="fl">0</span>, switch_ramp_inhibition_et_a <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>                  etb_ramp <span class="op">=</span> <span class="fl">1</span>, tdelay_ramp_inhibition_et_a <span class="op">=</span> <span class="fl">210</span>, ki_inhibitor_et_a <span class="op">=</span> <span class="fl">0.73</span>, ki_inhibitor_et_b <span class="op">=</span> <span class="fl">730</span><span class="op">)</span></span>
 <span>    <span class="op">}</span></span>
 <span>    <span class="va">x</span> <span class="op">&lt;-</span> <span class="fu">solve_seg</span><span class="op">(</span><span class="va">mod</span>, <span class="va">pa</span>, <span class="va">ev</span>, <span class="va">ini</span><span class="op">)</span></span>
 <span>    <span class="va">x</span><span class="op">$</span><span class="va">arm</span> <span class="op">&lt;-</span> <span class="va">a</span></span>
@@ -1059,8 +1059,8 @@ vasoconstrictive effect is about four times stronger than ETB’s, so
 systemic vascular resistance rises overall.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">etb_only</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">mod</span>, <span class="va">p</span>, <span class="va">ini</span>, <span class="va">etb_conc</span> <span class="op">=</span> <span class="fl">90</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">pb</span> <span class="op">&lt;-</span> <span class="fu">set_p</span><span class="op">(</span><span class="va">p</span>, eta_inhibition <span class="op">=</span> <span class="fl">0</span>, etb_inhibition <span class="op">=</span> <span class="va">etb_conc</span>, kib <span class="op">=</span> <span class="fl">9.8</span>,</span>
-<span>              kia <span class="op">=</span> <span class="fl">1000</span>, eta_ramp <span class="op">=</span> <span class="fl">1</span>, etb_ramp <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span>  <span class="va">pb</span> <span class="op">&lt;-</span> <span class="fu">set_p</span><span class="op">(</span><span class="va">p</span>, imax_inhibitor_et_a <span class="op">=</span> <span class="fl">0</span>, etb_inhibition <span class="op">=</span> <span class="va">etb_conc</span>, ki_inhibitor_et_b <span class="op">=</span> <span class="fl">9.8</span>,</span>
+<span>              ki_inhibitor_et_a <span class="op">=</span> <span class="fl">1000</span>, switch_ramp_inhibition_et_a <span class="op">=</span> <span class="fl">1</span>, etb_ramp <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span>  <span class="va">x</span> <span class="op">&lt;-</span> <span class="fu">solve_seg</span><span class="op">(</span><span class="va">mod</span>, <span class="va">pb</span>, <span class="fu">ev_obs</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">720</span>, by <span class="op">=</span> <span class="fl">5</span><span class="op">)</span><span class="op">)</span>, <span class="va">ini</span><span class="op">)</span></span>
 <span>  <span class="va">x</span><span class="op">$</span><span class="va">ET1_RB</span> <span class="op">&lt;-</span> <span class="va">x</span><span class="op">$</span><span class="va">ET1_ETB_cent</span> <span class="op">/</span> <span class="va">x</span><span class="op">$</span><span class="va">ET1_ETB_cent</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
 <span>  <span class="va">x</span><span class="op">$</span><span class="va">ET1_RA</span> <span class="op">&lt;-</span> <span class="va">x</span><span class="op">$</span><span class="va">ET1_ETA_cent</span> <span class="op">/</span> <span class="va">x</span><span class="op">$</span><span class="va">ET1_ETA_cent</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>

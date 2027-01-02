@@ -152,12 +152,12 @@ insufflation) versus an aqueous solution (intratracheal spray). Plasma
 and pulmonary epithelial-lining-fluid (ELF) concentrations were fitted
 simultaneously in S-ADAPT with a joint model (Methods 2.4.5, Appendix C
 Figure A3). The aerosol dose enters a lung depot (bioavailability
-<code>Faero</code>) and transfers first-order (<code>ka</code>) into an
-ELF compartment of fixed physiological volume (30 uL/kg). Only unbound
-drug (<code>fu</code> = 0.45) exchanges between plasma and ELF, through
-a symmetric two-way diffusion clearance (<code>QELF</code>) and a
-saturable Hill-type influx from ELF to the central compartment, Equation
-(2)/(A1):</p>
+<code>Faero</code>) and transfers first-order (<code>k_depot_elf</code>)
+into an ELF compartment of fixed physiological volume (30 uL/kg). Only
+unbound drug (<code>fu</code> = 0.45) exchanges between plasma and ELF,
+through a symmetric two-way diffusion clearance (<code>QELF</code>) and
+a saturable Hill-type influx from ELF to the central compartment,
+Equation (2)/(A1):</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi>i</mi><mi>n</mi></mrow></msub><mo>=</mo><msub><mi>V</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi><mo>,</mo><mi>i</mi><mi>n</mi></mrow></msub><mo>⋅</mo><mfrac><msubsup><mi>C</mi><mrow><mi>E</mi><mi>L</mi><mi>F</mi></mrow><mi>γ</mi></msubsup><mrow><msubsup><mi>k</mi><mi>m</mi><mi>γ</mi></msubsup><mo>+</mo><msubsup><mi>C</mi><mrow><mi>E</mi><mi>L</mi><mi>F</mi></mrow><mi>γ</mi></msubsup></mrow></mfrac></mrow><annotation encoding="application/x-tex">V_{in} = V_{max,in} \cdot \frac{C_{ELF}^{\gamma}}{k_m^{\gamma} + C_{ELF}^{\gamma}}</annotation></semantics></math></p>
 <p>The authors found that <strong>only <code>km</code></strong> differed
 between formulations: it is ~6-fold lower for the dry powder (38 mg/L)
@@ -232,7 +232,7 @@ source (all from Appendix D, Table A1 unless noted). Collected here:</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lka</code> (ka)</td>
+<code>lk_depot_elf</code> (ka)</td>
 <td>2.39 /h (RSE 1%)</td>
 <td>Table A1</td>
 </tr>

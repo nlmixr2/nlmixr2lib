@@ -244,12 +244,12 @@ Spalding 2018. *Table 2 swaps the prose descriptions of T50 and A50; Eqs
 2-4 and Methods text establish T50 for transition and A50 for
 killing/binding.</caption>
 <colgroup>
-<col width="14%">
-<col width="16%">
-<col width="16%">
-<col width="14%">
+<col width="13%">
+<col width="19%">
+<col width="15%">
+<col width="13%">
 <col width="11%">
-<col width="26%">
+<col width="25%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Paper symbol</th>
@@ -278,7 +278,7 @@ killing/binding.</caption>
 </tr>
 <tr class="odd">
 <td align="left">phi</td>
-<td align="left">phi_rod</td>
+<td align="left">kdeath_bact_rod</td>
 <td align="left">7.8e-6</td>
 <td align="left">7.8e-6</td>
 <td align="left">1/min</td>
@@ -286,7 +286,7 @@ killing/binding.</caption>
 </tr>
 <tr class="even">
 <td align="left">alpha</td>
-<td align="left">alpha_abx</td>
+<td align="left">kdeg_meropenem</td>
 <td align="left">1.4e-8</td>
 <td align="left">5.5e-6</td>
 <td align="left">1/min</td>
@@ -294,7 +294,7 @@ killing/binding.</caption>
 </tr>
 <tr class="odd">
 <td align="left">gamma</td>
-<td align="left">gamma_trans</td>
+<td align="left">kmax_transition</td>
 <td align="left">5.4e-3</td>
 <td align="left">5.4e-3</td>
 <td align="left">1/min</td>
@@ -302,7 +302,7 @@ killing/binding.</caption>
 </tr>
 <tr class="even">
 <td align="left">delta</td>
-<td align="left">delta_rev</td>
+<td align="left">k_bact_spherical_bact_rod</td>
 <td align="left">1.8e-3</td>
 <td align="left">1.8e-3</td>
 <td align="left">1/min</td>
@@ -310,7 +310,7 @@ killing/binding.</caption>
 </tr>
 <tr class="odd">
 <td align="left">psi</td>
-<td align="left">psi_sph</td>
+<td align="left">kdeath_bact_spherical</td>
 <td align="left">1.2e-5</td>
 <td align="left">1.2e-5</td>
 <td align="left">1/min</td>
@@ -318,7 +318,7 @@ killing/binding.</caption>
 </tr>
 <tr class="even">
 <td align="left">rho</td>
-<td align="left">rho_kill</td>
+<td align="left">kkill_max_meropenem</td>
 <td align="left">1.7e-3</td>
 <td align="left">1.7e-3</td>
 <td align="left">1/min</td>
@@ -326,7 +326,7 @@ killing/binding.</caption>
 </tr>
 <tr class="odd">
 <td align="left">rho_tilde</td>
-<td align="left">rho_bind</td>
+<td align="left">vmax_binding_meropenem</td>
 <td align="left">2.9e-3</td>
 <td align="left">8.2e-3</td>
 <td align="left">ug/(mL<em>OD</em>min)</td>
@@ -350,7 +350,7 @@ killing/binding.</caption>
 </tr>
 <tr class="even">
 <td align="left">H0 (A0 = 2 ug/mL)</td>
-<td align="left">h0</td>
+<td align="left">bact_rod0</td>
 <td align="left">0.23</td>
 <td align="left">0.22</td>
 <td align="left">OD</td>
@@ -358,7 +358,7 @@ killing/binding.</caption>
 </tr>
 <tr class="odd">
 <td align="left">N(0)</td>
-<td align="left">n0</td>
+<td align="left">rbase_nutrient</td>
 <td align="left">fixed(1)</td>
 <td align="left">fixed(1)</td>
 <td align="left">fraction</td>
@@ -442,7 +442,7 @@ observables.</caption>
 </tr>
 <tr class="even">
 <td align="left">d/dt(bact_rod) [OD/min]</td>
-<td align="left">(gamma_trans * A / (t50 + A)) * bact_rod</td>
+<td align="left">(kmax_transition * A / (t50 + A)) * bact_rod</td>
 <td align="left">(1/min) * (ug/mL)/(ug/mL) * (OD)</td>
 <td align="left">OD/min</td>
 <td align="left">Yes</td>
@@ -470,7 +470,7 @@ observables.</caption>
 </tr>
 <tr class="even">
 <td align="left">d/dt(bact_spherical) [OD/min]</td>
-<td align="left">(gamma_trans * A / (t50 + A)) * bact_rod</td>
+<td align="left">(kmax_transition * A / (t50 + A)) * bact_rod</td>
 <td align="left">(1/min) * (1) * (OD)</td>
 <td align="left">OD/min</td>
 <td align="left">Yes</td>
@@ -572,7 +572,7 @@ of the Table 3 benchmark and Figures 3-10.</p>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="co"># 1. Trivial bacteria-free steady state (H0 = 0, A0 = 0): N stays at 1, H = S = A = 0</span></span>
-<span><span class="va">s_zero</span> <span class="op">&lt;-</span> <span class="fu">solve_arm</span><span class="op">(</span><span class="va">mod_elim</span>, a0 <span class="op">=</span> <span class="fl">0</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5000</span>, by <span class="op">=</span> <span class="fl">500</span><span class="op">)</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>h0 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">s_zero</span> <span class="op">&lt;-</span> <span class="fu">solve_arm</span><span class="op">(</span><span class="va">mod_elim</span>, a0 <span class="op">=</span> <span class="fl">0</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5000</span>, by <span class="op">=</span> <span class="fl">500</span><span class="op">)</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>bact_rod0 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">s_zero</span><span class="op">$</span><span class="va">bact_rod</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-12</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">s_zero</span><span class="op">$</span><span class="va">bact_spherical</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-12</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">s_zero</span><span class="op">$</span><span class="va">meropenem</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-12</span><span class="op">)</span></span>
@@ -580,13 +580,13 @@ of the Table 3 benchmark and Figures 3-10.</p>
 <span></span>
 <span><span class="co"># 2. Pure natural rod death (N0 = 0, A0 = 0): H(t) = H0 * exp(-phi_rod * t)</span></span>
 <span><span class="va">t_check</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5000</span>, by <span class="op">=</span> <span class="fl">250</span><span class="op">)</span></span>
-<span><span class="va">s_death</span> <span class="op">&lt;-</span> <span class="fu">solve_arm</span><span class="op">(</span><span class="va">mod_elim</span>, a0 <span class="op">=</span> <span class="fl">0</span>, times <span class="op">=</span> <span class="va">t_check</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>n0 <span class="op">=</span> <span class="fl">0</span>, h0 <span class="op">=</span> <span class="fl">0.23</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">s_death</span> <span class="op">&lt;-</span> <span class="fu">solve_arm</span><span class="op">(</span><span class="va">mod_elim</span>, a0 <span class="op">=</span> <span class="fl">0</span>, times <span class="op">=</span> <span class="va">t_check</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>rbase_nutrient <span class="op">=</span> <span class="fl">0</span>, bact_rod0 <span class="op">=</span> <span class="fl">0.23</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">h_exact</span> <span class="op">&lt;-</span> <span class="fl">0.23</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">7.8e-6</span> <span class="op">*</span> <span class="va">t_check</span><span class="op">)</span></span>
 <span><span class="va">death_rel_err</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">s_death</span><span class="op">$</span><span class="va">bact_rod</span> <span class="op">/</span> <span class="va">h_exact</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">death_rel_err</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 3. Pure first-order antibiotic decay (H0 = 0, A0 = 2, Theta2): A(t) = 2 * exp(-alpha * t)</span></span>
-<span><span class="va">s_abx</span> <span class="op">&lt;-</span> <span class="fu">solve_arm</span><span class="op">(</span><span class="va">mod_recov</span>, a0 <span class="op">=</span> <span class="fl">2</span>, times <span class="op">=</span> <span class="va">t_check</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>h0 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">s_abx</span> <span class="op">&lt;-</span> <span class="fu">solve_arm</span><span class="op">(</span><span class="va">mod_recov</span>, a0 <span class="op">=</span> <span class="fl">2</span>, times <span class="op">=</span> <span class="va">t_check</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>bact_rod0 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">a_exact</span> <span class="op">&lt;-</span> <span class="fl">2</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">5.5e-6</span> <span class="op">*</span> <span class="va">t_check</span><span class="op">)</span></span>
 <span><span class="va">abx_rel_err</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">s_abx</span><span class="op">$</span><span class="va">meropenem</span> <span class="op">/</span> <span class="va">a_exact</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">abx_rel_err</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span></span>
@@ -596,7 +596,7 @@ of the Table 3 benchmark and Figures 3-10.</p>
 <span>  <span class="va">mod_elim</span>,</span>
 <span>  a0 <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>  times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2000</span>, by <span class="op">=</span> <span class="fl">100</span><span class="op">)</span>,</span>
-<span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>n0 <span class="op">=</span> <span class="fl">0</span>, phi_rod <span class="op">=</span> <span class="fl">0</span>, psi_sph <span class="op">=</span> <span class="fl">0</span>, rho_kill <span class="op">=</span> <span class="fl">0</span>, h0 <span class="op">=</span> <span class="fl">0.23</span><span class="op">)</span></span>
+<span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>rbase_nutrient <span class="op">=</span> <span class="fl">0</span>, kdeath_bact_rod <span class="op">=</span> <span class="fl">0</span>, kdeath_bact_spherical <span class="op">=</span> <span class="fl">0</span>, kkill_max_meropenem <span class="op">=</span> <span class="fl">0</span>, bact_rod0 <span class="op">=</span> <span class="fl">0.23</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">cons_err</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="op">(</span><span class="va">s_cons</span><span class="op">$</span><span class="va">bact_rod</span> <span class="op">+</span> <span class="va">s_cons</span><span class="op">$</span><span class="va">bact_spherical</span><span class="op">)</span> <span class="op">-</span> <span class="fl">0.23</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">cons_err</span> <span class="op">&lt;</span> <span class="fl">1e-9</span><span class="op">)</span></span>
@@ -605,7 +605,7 @@ of the Table 3 benchmark and Figures 3-10.</p>
 <span><span class="co">#    Paper Table 3 reports 0.069 (Theta1) and 0.37 (Theta2).</span></span>
 <span><span class="va">s_t3_elim</span> <span class="op">&lt;-</span> <span class="fu">solve_arm</span><span class="op">(</span><span class="va">mod_elim</span>, a0 <span class="op">=</span> <span class="fl">2</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5000</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">s_t3_recov_22</span> <span class="op">&lt;-</span> <span class="fu">solve_arm</span><span class="op">(</span><span class="va">mod_recov</span>, a0 <span class="op">=</span> <span class="fl">2</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5000</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">s_t3_recov_23</span> <span class="op">&lt;-</span> <span class="fu">solve_arm</span><span class="op">(</span><span class="va">mod_recov</span>, a0 <span class="op">=</span> <span class="fl">2</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5000</span><span class="op">)</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>h0 <span class="op">=</span> <span class="fl">0.23</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">s_t3_recov_23</span> <span class="op">&lt;-</span> <span class="fu">solve_arm</span><span class="op">(</span><span class="va">mod_recov</span>, a0 <span class="op">=</span> <span class="fl">2</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5000</span><span class="op">)</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>bact_rod0 <span class="op">=</span> <span class="fl">0.23</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">od5000_elim</span> <span class="op">&lt;-</span> <span class="va">s_t3_elim</span><span class="op">$</span><span class="va">od</span><span class="op">[</span><span class="va">s_t3_elim</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">5000</span><span class="op">]</span></span>
 <span><span class="va">od5000_recov_22</span> <span class="op">&lt;-</span> <span class="va">s_t3_recov_22</span><span class="op">$</span><span class="va">od</span><span class="op">[</span><span class="va">s_t3_recov_22</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">5000</span><span class="op">]</span></span>
@@ -706,7 +706,7 @@ err)</td>
 10). Spherical cells remain identically zero and total OD plateaus near
 0.736 by 1350 min, matching Figure 3 of Spalding et al. (2018).</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">s_fig3</span> <span class="op">&lt;-</span> <span class="fu">solve_arm</span><span class="op">(</span><span class="va">mod_elim</span>, a0 <span class="op">=</span> <span class="fl">0</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1350</span>, by <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>h0 <span class="op">=</span> <span class="fl">0.17</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">s_fig3</span> <span class="op">&lt;-</span> <span class="fu">solve_arm</span><span class="op">(</span><span class="va">mod_elim</span>, a0 <span class="op">=</span> <span class="fl">0</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1350</span>, by <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>bact_rod0 <span class="op">=</span> <span class="fl">0.17</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">s_fig3</span><span class="op">$</span><span class="va">bact_spherical</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-12</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">s_fig3</span><span class="op">$</span><span class="va">od</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">-</span> <span class="fl">0.736</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.005</span><span class="op">)</span></span>
 <span></span>
@@ -746,9 +746,9 @@ concentration-specific initial conditions <code>H0</code> from Table
 <span><span class="va">t_fig4</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1320</span>, by <span class="op">=</span> <span class="fl">15</span><span class="op">)</span></span>
 <span><span class="va">fig4_df</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">tab4</span><span class="op">)</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">a0_i</span> <span class="op">&lt;-</span> <span class="va">tab4</span><span class="op">$</span><span class="va">a0</span><span class="op">[</span><span class="va">i</span><span class="op">]</span></span>
-<span>  <span class="va">d1</span> <span class="op">&lt;-</span> <span class="fu">solve_arm</span><span class="op">(</span><span class="va">mod_elim</span>, a0 <span class="op">=</span> <span class="va">a0_i</span>, times <span class="op">=</span> <span class="va">t_fig4</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>h0 <span class="op">=</span> <span class="va">tab4</span><span class="op">$</span><span class="va">h0_elim</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="va">d1</span> <span class="op">&lt;-</span> <span class="fu">solve_arm</span><span class="op">(</span><span class="va">mod_elim</span>, a0 <span class="op">=</span> <span class="va">a0_i</span>, times <span class="op">=</span> <span class="va">t_fig4</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>bact_rod0 <span class="op">=</span> <span class="va">tab4</span><span class="op">$</span><span class="va">h0_elim</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>set <span class="op">=</span> <span class="st">"Theta1 (elimination)"</span>, conc_label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">a0_i</span>, <span class="st">" ug/mL"</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">d2</span> <span class="op">&lt;-</span> <span class="fu">solve_arm</span><span class="op">(</span><span class="va">mod_recov</span>, a0 <span class="op">=</span> <span class="va">a0_i</span>, times <span class="op">=</span> <span class="va">t_fig4</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>h0 <span class="op">=</span> <span class="va">tab4</span><span class="op">$</span><span class="va">h0_recov</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="va">d2</span> <span class="op">&lt;-</span> <span class="fu">solve_arm</span><span class="op">(</span><span class="va">mod_recov</span>, a0 <span class="op">=</span> <span class="va">a0_i</span>, times <span class="op">=</span> <span class="va">t_fig4</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>bact_rod0 <span class="op">=</span> <span class="va">tab4</span><span class="op">$</span><span class="va">h0_recov</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>set <span class="op">=</span> <span class="st">"Theta2 (recovery)"</span>, conc_label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">a0_i</span>, <span class="st">" ug/mL"</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="va">d1</span>, <span class="va">d2</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -789,9 +789,9 @@ rod-shaped cells and regrow (<code>OD(5000) = 0.364</code> at
 until nutrient exhaustion initiates slow natural decay.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">t_long</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">15000</span>, by <span class="op">=</span> <span class="fl">50</span><span class="op">)</span></span>
-<span><span class="va">s5_elim</span> <span class="op">&lt;-</span> <span class="fu">solve_arm</span><span class="op">(</span><span class="va">mod_elim</span>, a0 <span class="op">=</span> <span class="fl">2</span>, times <span class="op">=</span> <span class="va">t_long</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>h0 <span class="op">=</span> <span class="fl">0.23</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span><span class="va">s5_elim</span> <span class="op">&lt;-</span> <span class="fu">solve_arm</span><span class="op">(</span><span class="va">mod_elim</span>, a0 <span class="op">=</span> <span class="fl">2</span>, times <span class="op">=</span> <span class="va">t_long</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>bact_rod0 <span class="op">=</span> <span class="fl">0.23</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>set <span class="op">=</span> <span class="st">"Theta1 (elimination)"</span><span class="op">)</span></span>
-<span><span class="va">s5_recov</span> <span class="op">&lt;-</span> <span class="fu">solve_arm</span><span class="op">(</span><span class="va">mod_recov</span>, a0 <span class="op">=</span> <span class="fl">2</span>, times <span class="op">=</span> <span class="va">t_long</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>h0 <span class="op">=</span> <span class="fl">0.23</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span><span class="va">s5_recov</span> <span class="op">&lt;-</span> <span class="fu">solve_arm</span><span class="op">(</span><span class="va">mod_recov</span>, a0 <span class="op">=</span> <span class="fl">2</span>, times <span class="op">=</span> <span class="va">t_long</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>bact_rod0 <span class="op">=</span> <span class="fl">0.23</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>set <span class="op">=</span> <span class="st">"Theta2 (recovery)"</span><span class="op">)</span></span>
 <span><span class="va">fig5_df</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="va">s5_elim</span>, <span class="va">s5_recov</span><span class="op">)</span></span>
 <span></span>
@@ -811,9 +811,9 @@ until nutrient exhaustion initiates slow natural decay.</p>
 <span>  <span class="fu">theme_bw</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p><img src="Spalding_2018_meropenem_qsp_files/figure-html/figure-5-1.png" class="r-plt" alt="" width="672"></p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">s6_elim</span> <span class="op">&lt;-</span> <span class="fu">solve_arm</span><span class="op">(</span><span class="va">mod_elim</span>, a0 <span class="op">=</span> <span class="fl">2</span>, times <span class="op">=</span> <span class="va">t_long</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>h0 <span class="op">=</span> <span class="fl">0.23</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<code class="sourceCode R"><span><span class="va">s6_elim</span> <span class="op">&lt;-</span> <span class="fu">solve_arm</span><span class="op">(</span><span class="va">mod_elim</span>, a0 <span class="op">=</span> <span class="fl">2</span>, times <span class="op">=</span> <span class="va">t_long</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>bact_rod0 <span class="op">=</span> <span class="fl">0.23</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>set <span class="op">=</span> <span class="st">"Theta1 (elimination)"</span><span class="op">)</span></span>
-<span><span class="va">s6_recov</span> <span class="op">&lt;-</span> <span class="fu">solve_arm</span><span class="op">(</span><span class="va">mod_recov</span>, a0 <span class="op">=</span> <span class="fl">2</span>, times <span class="op">=</span> <span class="va">t_long</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>h0 <span class="op">=</span> <span class="fl">0.22</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span><span class="va">s6_recov</span> <span class="op">&lt;-</span> <span class="fu">solve_arm</span><span class="op">(</span><span class="va">mod_recov</span>, a0 <span class="op">=</span> <span class="fl">2</span>, times <span class="op">=</span> <span class="va">t_long</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>bact_rod0 <span class="op">=</span> <span class="fl">0.22</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>set <span class="op">=</span> <span class="st">"Theta2 (recovery)"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">fig6_df</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="va">s6_elim</span>, <span class="va">s6_recov</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -889,9 +889,9 @@ population fractions against fluorescence microscopy cell counts at 1,
 <span></span>
 <span><span class="va">t_fig9</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">3000</span>, by <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
 <span><span class="va">fig9_df</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.5</span>, <span class="fl">2</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">a0_i</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">d1</span> <span class="op">&lt;-</span> <span class="fu">solve_arm</span><span class="op">(</span><span class="va">mod_elim</span>, a0 <span class="op">=</span> <span class="va">a0_i</span>, times <span class="op">=</span> <span class="va">t_fig9</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>h0 <span class="op">=</span> <span class="fl">0.23</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="va">d1</span> <span class="op">&lt;-</span> <span class="fu">solve_arm</span><span class="op">(</span><span class="va">mod_elim</span>, a0 <span class="op">=</span> <span class="va">a0_i</span>, times <span class="op">=</span> <span class="va">t_fig9</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>bact_rod0 <span class="op">=</span> <span class="fl">0.23</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>set <span class="op">=</span> <span class="st">"Theta1 (elimination)"</span>, a0 <span class="op">=</span> <span class="va">a0_i</span><span class="op">)</span></span>
-<span>  <span class="va">d2</span> <span class="op">&lt;-</span> <span class="fu">solve_arm</span><span class="op">(</span><span class="va">mod_recov</span>, a0 <span class="op">=</span> <span class="va">a0_i</span>, times <span class="op">=</span> <span class="va">t_fig9</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>h0 <span class="op">=</span> <span class="fl">0.22</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="va">d2</span> <span class="op">&lt;-</span> <span class="fu">solve_arm</span><span class="op">(</span><span class="va">mod_recov</span>, a0 <span class="op">=</span> <span class="va">a0_i</span>, times <span class="op">=</span> <span class="va">t_fig9</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>bact_rod0 <span class="op">=</span> <span class="fl">0.22</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>set <span class="op">=</span> <span class="st">"Theta2 (recovery)"</span>, a0 <span class="op">=</span> <span class="va">a0_i</span><span class="op">)</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="va">d1</span>, <span class="va">d2</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -950,24 +950,25 @@ therapy<a class="anchor" aria-label="anchor" href="#figure-10-manipulating-the-m
 <p>Using <code>Theta2</code> at <code>A0 = 2 ug/mL</code> and
 <code>10 ug/mL</code>, Spalding et al. (2018) explored three therapeutic
 strategies: (a-b) inhibiting the rod-to-spherical transition
-(<code>gamma_trans</code>), (c-d) inhibiting reversion
-(<code>delta_rev</code>), and (e-f) accelerating spherical-cell lysis
-(<code>psi_sph</code>, representing co-administration of antimicrobial
-peptides that permeabilise exposed spherical cytoplasmic membranes).
-Increasing <code>psi_sph</code> to <code>0.01 /min</code> rapidly
+(<code>kmax_transition</code>), (c-d) inhibiting reversion
+(<code>k_bact_spherical_bact_rod</code>), and (e-f) accelerating
+spherical-cell lysis (<code>kdeath_bact_spherical</code>, representing
+co-administration of antimicrobial peptides that permeabilise exposed
+spherical cytoplasmic membranes). Increasing
+<code>kdeath_bact_spherical</code> to <code>0.01 /min</code> rapidly
 eradicates the population even at <code>2 ug/mL</code> meropenem.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">t_fig10</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">10000</span>, by <span class="op">=</span> <span class="fl">50</span><span class="op">)</span></span>
 <span><span class="va">sweep_specs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>param <span class="op">=</span> <span class="st">"gamma_trans"</span>, panel_label <span class="op">=</span> <span class="st">"Varying gamma (rod -&gt; spherical)"</span>, vals <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5.4e-3</span>, <span class="fl">1e-3</span>, <span class="fl">1e-4</span>, <span class="fl">1e-5</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>param <span class="op">=</span> <span class="st">"delta_rev"</span>, panel_label <span class="op">=</span> <span class="st">"Varying delta (spherical -&gt; rod)"</span>, vals <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.8e-3</span>, <span class="fl">1e-3</span>, <span class="fl">1e-4</span>, <span class="fl">1e-5</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>param <span class="op">=</span> <span class="st">"psi_sph"</span>, panel_label <span class="op">=</span> <span class="st">"Varying psi (spherical lysis)"</span>, vals <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.2e-5</span>, <span class="fl">1e-4</span>, <span class="fl">1e-3</span>, <span class="fl">1e-2</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>param <span class="op">=</span> <span class="st">"kmax_transition"</span>, panel_label <span class="op">=</span> <span class="st">"Varying gamma (rod -&gt; spherical)"</span>, vals <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5.4e-3</span>, <span class="fl">1e-3</span>, <span class="fl">1e-4</span>, <span class="fl">1e-5</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>param <span class="op">=</span> <span class="st">"k_bact_spherical_bact_rod"</span>, panel_label <span class="op">=</span> <span class="st">"Varying delta (spherical -&gt; rod)"</span>, vals <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.8e-3</span>, <span class="fl">1e-3</span>, <span class="fl">1e-4</span>, <span class="fl">1e-5</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>param <span class="op">=</span> <span class="st">"kdeath_bact_spherical"</span>, panel_label <span class="op">=</span> <span class="st">"Varying psi (spherical lysis)"</span>, vals <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.2e-5</span>, <span class="fl">1e-4</span>, <span class="fl">1e-3</span>, <span class="fl">1e-2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">fig10_df</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">sweep_specs</span>, <span class="kw">function</span><span class="op">(</span><span class="va">sp</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">10</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">a0_i</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">sp</span><span class="op">$</span><span class="va">vals</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">k</span><span class="op">)</span> <span class="op">{</span></span>
-<span>      <span class="va">p_override</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>h0 <span class="op">=</span> <span class="fl">0.24</span><span class="op">)</span></span>
+<span>      <span class="va">p_override</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>bact_rod0 <span class="op">=</span> <span class="fl">0.24</span><span class="op">)</span></span>
 <span>      <span class="va">p_override</span><span class="op">[</span><span class="va">sp</span><span class="op">$</span><span class="va">param</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">sp</span><span class="op">$</span><span class="va">vals</span><span class="op">[</span><span class="va">k</span><span class="op">]</span></span>
 <span>      <span class="fu">solve_arm</span><span class="op">(</span><span class="va">mod_recov</span>, a0 <span class="op">=</span> <span class="va">a0_i</span>, times <span class="op">=</span> <span class="va">t_fig10</span>, params <span class="op">=</span> <span class="va">p_override</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>        <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
@@ -980,7 +981,7 @@ eradicates the population even at <code>2 ug/mL</code> meropenem.</p>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Verify the key therapeutic prediction of Fig 10(e): psi_sph = 0.01 /min drives OD &lt; 1e-3 by 4000 min at 2 ug/mL</span></span>
-<span><span class="va">s10_amp</span> <span class="op">&lt;-</span> <span class="fu">solve_arm</span><span class="op">(</span><span class="va">mod_recov</span>, a0 <span class="op">=</span> <span class="fl">2</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">4000</span><span class="op">)</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>h0 <span class="op">=</span> <span class="fl">0.24</span>, psi_sph <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">s10_amp</span> <span class="op">&lt;-</span> <span class="fu">solve_arm</span><span class="op">(</span><span class="va">mod_recov</span>, a0 <span class="op">=</span> <span class="fl">2</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">4000</span><span class="op">)</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>bact_rod0 <span class="op">=</span> <span class="fl">0.24</span>, kdeath_bact_spherical <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">s10_amp</span><span class="op">$</span><span class="va">od</span><span class="op">[</span><span class="va">s10_amp</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">4000</span><span class="op">]</span> <span class="op">&lt;</span> <span class="fl">1e-3</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">fig10_df</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">time</span>, y <span class="op">=</span> <span class="va">od</span>, color <span class="op">=</span> <span class="va">val_rank</span>, linetype <span class="op">=</span> <span class="va">val_rank</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1077,7 +1078,7 @@ parameter</strong>: Spalding et al.
 the relative L2 objective function (Eq 1) without between-replicate
 random effects or a parametric residual-error variance; accordingly, the
 models contain no <code>eta</code> or <code>~</code> residual-error
-lines and report <code>od</code>, <code>total_cells</code>,
+lines and report <code>od</code>, <code>cells_total</code>,
 <code>prop_rod</code>, and <code>prop_spherical</code> as algebraic
 observables.</li>
 </ol>

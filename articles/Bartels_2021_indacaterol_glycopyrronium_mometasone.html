@@ -286,7 +286,7 @@ each CL/F-Vc/F covariance is r x SD_CL x SD_Vc.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>logitffo</code> (logit of 1 - Fr)</td>
+<code>logitf_first_order</code> (logit of 1 - Fr)</td>
 <td>qlogis(1 - 0.33)</td>
 <td>-</td>
 <td>qlogis(1 - 0.37)</td>
@@ -388,7 +388,7 @@ each CL/F-Vc/F covariance is r x SD_CL x SD_Vc.</p>
 <td>Table 5</td>
 </tr>
 <tr class="odd">
-<td><code>etalogitffo</code></td>
+<td><code>etalogitf_first_order</code></td>
 <td>1.44</td>
 <td>-</td>
 <td>0.0484</td>
@@ -628,12 +628,12 @@ Caucasian from IRIDIUM with a baseline FEV1 of 2 L.</p>
 <span>            <span class="st">"MF"</span>, <span class="va">p</span><span class="op">$</span><span class="va">product</span><span class="op">)</span></span>
 <span>  <span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalogitffo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalogitf_first_order'</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalogitffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalogitffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalogitffo'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalogitffo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalogitf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalogitf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalogitf_first_order'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalogitf_first_order'</span></span>
 <span></span>
 <span><span class="va">fig4_check</span> <span class="op">&lt;-</span> <span class="va">fig4_digitised</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">inner_join</a></span><span class="op">(</span><span class="va">typ</span>, by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"drug"</span>, <span class="st">"product"</span>, <span class="st">"tad"</span><span class="op">)</span>, relationship <span class="op">=</span> <span class="st">"one-to-one"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -819,11 +819,11 @@ machine.</p>
 <span>  <span class="fu">solve_drug</span><span class="op">(</span><span class="st">"GLY"</span>, <span class="va">mod_gly</span><span class="op">)</span>,</span>
 <span>  <span class="fu">solve_drug</span><span class="op">(</span><span class="st">"MF"</span>, <span class="va">mod_mf</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalogitffo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalogitf_first_order'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalogitffo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalogitf_first_order'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_cov</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">sim_cov</span><span class="op">$</span><span class="va">Cc</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
@@ -1290,7 +1290,7 @@ paper’s summary statistics were.</p>
 <span>  <span class="fu">solve_arms</span><span class="op">(</span><span class="st">"IND"</span>, <span class="va">mod_ind</span>, <span class="fl">0.24</span>, <span class="fl">5</span><span class="op">)</span>,</span>
 <span>  <span class="fu">solve_arms</span><span class="op">(</span><span class="st">"GLY"</span>, <span class="va">mod_gly</span>, <span class="fl">0.34</span>, <span class="fl">0.25</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalogitffo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalogitf_first_order'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
@@ -1524,8 +1524,8 @@ the dose.</li>
 <strong>Fr is a dose split, not a time fraction.</strong> Taking Fr
 as the zero-order share of the absorption time, D / (D + 1/Ka), gives
 0.73 for IND and 0.02 for MF, not the tabulated 0.33 and 0.37. The
-canonical <code>logitffo</code> holds the first-order share, 1 -
-Fr.</li>
+canonical <code>logitf_first_order</code> holds the first-order share, 1
+- Fr.</li>
 <li>
 <strong>BSV on Fr is on the logit scale.</strong> Section 2.3 says
 that BSV was modelled with “multiplicative exponential random effects”.
@@ -1533,8 +1533,8 @@ Applied to IND’s Fr (0.33, SD 1.2), a log-normal effect would give about
 18% of patients a zero-order fraction above 1, which is impossible. The
 maintainers therefore used the logit-normal distribution that Monolix
 uses for fractions for both drugs. Because logit(1 - Fr) = -logit(Fr),
-the variance on <code>logitffo</code> equals the published variance on
-logit(Fr).</li>
+the variance on <code>logitf_first_order</code> equals the published
+variance on logit(Fr).</li>
 <li>
 <strong>MF dose-normalisation factor.</strong> Section 2.3 describes
 “a fixed multiplicative factor on the bioavailability … 2.5 in

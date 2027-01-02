@@ -157,15 +157,16 @@ months.</p>
 splitting the B-cell response into two pathways (Eq. 1-7, Figure 1):</p>
 <ul>
 <li>a K-PD virtual antigen compartment (<code>antigen</code>), decaying
-at <code>k_ag</code>;</li>
+at <code>kdeg_antigen</code>;</li>
 <li>a memory-B-cell pathway (<code>bcell_memory</code>, M1):
-antigen-driven and antigen-independent (<code>kp_m</code>) logistic
-growth to <code>n_mem</code>, differentiating into short-lived plasma
-cells (<code>plasma_short</code>) at <code>kp_s * antigen</code>;</li>
+antigen-driven and antigen-independent (<code>kgrow_bcell_memory</code>)
+logistic growth to <code>n_mem</code>, differentiating into short-lived
+plasma cells (<code>plasma_short</code>) at
+<code>k_bcell_memory_plasma_short * antigen</code>;</li>
 <li>a germinal-centre pathway (<code>germinal_center</code>, M2):
-antigen-driven logistic growth to <code>n_gc</code>, differentiating
-into long-lived plasma cells (<code>plasma_long</code>) at
-<code>kp_l * antigen</code>;</li>
+antigen-driven logistic growth to <code>popmax_germinal_center</code>,
+differentiating into long-lived plasma cells (<code>plasma_long</code>)
+at <code>k_germinal_center_plasma_long * antigen</code>;</li>
 <li>antibody secretion (<code>kab_s</code>, <code>kab_l</code>) into
 serum (<code>antibody</code>), distribution to a peripheral compartment
 (<code>antibody_periph</code>) and elimination
@@ -226,7 +227,7 @@ same trace.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>k_ag</code> (1/day)</td>
+<code>kdeg_antigen</code> (1/day)</td>
 <td>0.065 (fixed)</td>
 <td>Table 1 ‘kAg’</td>
 </tr>
@@ -238,13 +239,13 @@ same trace.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>kp_m</code> (1/day)</td>
+<code>kgrow_bcell_memory</code> (1/day)</td>
 <td>0.0167</td>
 <td>Table 1 ‘kpM’</td>
 </tr>
 <tr class="even">
 <td>
-<code>ke_m</code>, <code>ke_gc</code> (1/day)</td>
+<code>kdeath_bcell_memory</code>, <code>ke_gc</code> (1/day)</td>
 <td>0 (fixed)</td>
 <td>Table 1 ‘keM1 and keM2’</td>
 </tr>
@@ -256,25 +257,26 @@ same trace.</p>
 </tr>
 <tr class="even">
 <td>
-<code>n_gc</code> (cells)</td>
+<code>popmax_germinal_center</code> (cells)</td>
 <td>0.129 x 10^4</td>
 <td>Table 1 ‘N2’</td>
 </tr>
 <tr class="odd">
 <td>
-<code>kp_s</code>, <code>kp_l</code> (1/day/antigen unit)</td>
+<code>k_bcell_memory_plasma_short</code>,
+<code>k_germinal_center_plasma_long</code> (1/day/antigen unit)</td>
 <td>0.5 x 10^-5 each (fixed)</td>
 <td>Table 1 ‘kpS’, ‘kpL’</td>
 </tr>
 <tr class="even">
 <td>
-<code>ke_s</code> (1/day)</td>
+<code>kdeath_plasma_short</code> (1/day)</td>
 <td>0.578 (fixed)</td>
 <td>Table 1 ‘keS’</td>
 </tr>
 <tr class="odd">
 <td>
-<code>ke_l</code> (1/day)</td>
+<code>kdeath_plasma_long</code> (1/day)</td>
 <td>19.1 x 10^-4</td>
 <td>Table 1 ‘keL’; unit printed /year, see below</td>
 </tr>
@@ -298,14 +300,14 @@ same trace.</p>
 <td>Table 1</td>
 </tr>
 <tr class="odd">
-<td><code>alpha_wtvna</code></td>
+<td><code>pow_wtvna</code></td>
 <td>0.732</td>
 <td>Table 1 ‘alpha’; Results ‘Correlation between S-ELISA and
 wtVNA’</td>
 </tr>
 <tr class="even">
 <td>
-<code>beta_wtvna</code> (IC50 per EU/mL)</td>
+<code>ratio_wtvna_antibody</code> (IC50 per EU/mL)</td>
 <td>3.85</td>
 <td>Table 1 ‘beta’</td>
 </tr>
@@ -317,7 +319,7 @@ wtVNA’</td>
 </tr>
 <tr class="even">
 <td>
-<code>kigm</code> (1/day)</td>
+<code>kdecay_igm</code> (1/day)</td>
 <td>0.0368</td>
 <td>Table 1 ‘kIgM’</td>
 </tr>
@@ -410,10 +412,11 @@ error model’</td>
 <h2 id="antigen-dose-scale">Antigen dose scale<a class="anchor" aria-label="anchor" href="#antigen-dose-scale"></a>
 </h2>
 <p>Table 1 gives <code>kp_ag</code> in cells/vp/day and
-<code>kp_s</code>, <code>kp_l</code> in 1/day/vp, but the paper never
-states the number entered as the antigen dose. The same gap exists in
-the single-dose paper, where 10^8 vp was the only power-of-ten unit that
-reproduced the data. The maintainers repeated that check here: the
+<code>k_bcell_memory_plasma_short</code>,
+<code>k_germinal_center_plasma_long</code> in 1/day/vp, but the paper
+never states the number entered as the antigen dose. The same gap exists
+in the single-dose paper, where 10^8 vp was the only power-of-ten unit
+that reproduced the data. The maintainers repeated that check here: the
 typical-value model (age 55, sex weight 0.5) was solved for each
 power-of-ten unit of the nominal dose and compared with the simulated
 medians of the Figure 3 VPC (black lines, digitised to about +/- 0.1
@@ -783,15 +786,15 @@ in Figure 2b.</p>
 <span>  <span class="fl">259</span>, <span class="op">-</span><span class="fl">0.33</span>,</span>
 <span>  <span class="fl">385</span>, <span class="op">-</span><span class="fl">0.30</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">alpha</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ui</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lalpha_wtvna"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">beta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ui</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lbeta_wtvna"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">alpha</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ui</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lpow_wtvna"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">beta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ui</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lratio_wtvna_antibody"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">igm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ui</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"ligm_wtvna"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">kigm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ui</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkigm"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">kdecay_igm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ui</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkdecay_igm"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">link_cmp</span> <span class="op">&lt;-</span> <span class="va">sim_main</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">fig2b</span><span class="op">$</span><span class="va">time</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
-<span>    ratio <span class="op">=</span> <span class="va">beta</span> <span class="op">+</span> <span class="va">igm</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">kigm</span> <span class="op">*</span> <span class="va">time</span><span class="op">)</span>,</span>
+<span>    ratio <span class="op">=</span> <span class="va">beta</span> <span class="op">+</span> <span class="va">igm</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">kdecay_igm</span> <span class="op">*</span> <span class="va">time</span><span class="op">)</span>,</span>
 <span>    log_ratio_A <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="va">wtvna</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span>,</span>
 <span>    log_ratio_B <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="va">ratio</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="va">alpha</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1611,12 +1614,12 @@ years.</caption>
 were settled by the paper’s own persistence projections, which depend on
 them strongly; no value was fitted.</p>
 <p><strong>Long-lived plasma-cell elimination
-<code>ke_l</code>.</strong> Table 1 prints 19.1 x 10^-4 with the unit
-“year^-1”, the unit of the row above it. The single-dose paper estimated
-16.8 x 10^-4 day^-1 for the same parameter. Read per year, the
-long-lived plasma cells barely decline over 24 months (half-life 363
-years), titers plateau and the single-dose persistence cannot fall from
-93.5% to 70.5% as Table 2 reports.</p>
+<code>kdeath_plasma_long</code>.</strong> Table 1 prints 19.1 x 10^-4
+with the unit “year^-1”, the unit of the row above it. The single-dose
+paper estimated 16.8 x 10^-4 day^-1 for the same parameter. Read per
+year, the long-lived plasma cells barely decline over 24 months
+(half-life 363 years), titers plateau and the single-dose persistence
+cannot fall from 93.5% to 70.5% as Table 2 reports.</p>
 <p><strong>Residual error scale.</strong> Appendix S1 states an additive
 error on log10 titers, while Table 1 labels the values “Proportional
 error” 21 (S-ELISA) and 23.8 (wtVNA) in a CV% column (footnote c:
@@ -1629,9 +1632,9 @@ no longer falls as far as Figure 4 shows.</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSetSeed.html" class="external-link">rxSetSeed</a></span><span class="op">(</span><span class="fl">7</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">7</span><span class="op">)</span></span>
-<span><span class="va">mod_kel_year</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>lke_l <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">19.1e-4</span> <span class="op">/</span> <span class="fl">365.25</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">mod_kel_year</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>lkdeath_plasma_long <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">19.1e-4</span> <span class="op">/</span> <span class="fl">365.25</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lke_l` to `-12.1612340875544`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkdeath_plasma_long` to `-12.1612340875544`</span></span>
 <span><span class="va">sim_year</span> <span class="op">&lt;-</span> <span class="fu">sim_regimen</span><span class="op">(</span><span class="va">mod_kel_year</span>, <span class="cn">NA</span>, <span class="fu">sample_age</span><span class="op">(</span><span class="va">n_arm</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="fl">1</span>, length.out <span class="op">=</span> <span class="va">n_arm</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    regimen <span class="op">=</span> <span class="st">"Single dose"</span>,</span>
@@ -1889,10 +1892,11 @@ geometric means to within about 15%, and the 3-month booster peak is
 about 30% higher. The 6-month booster peak is well above the observed
 2,674 EU/mL, for the reasons given under ‘Exploratory geometric means’:
 in the model, memory B cells keep expanding between the prime and the
-booster (<code>kp_m</code>, with no memory-B-cell loss), so a later
-booster meets a larger memory pool. The paper reports a 4.92-fold rise
-in peak S-ELISA concentration after a 6-month booster, but that observed
-rise comes from a small arm with its own covariate mix.</p>
+booster (<code>kgrow_bcell_memory</code>, with no memory-B-cell loss),
+so a later booster meets a larger memory pool. The paper reports a
+4.92-fold rise in peak S-ELISA concentration after a 6-month booster,
+but that observed rise comes from a small arm with its own covariate
+mix.</p>
 </div>
 <div class="section level2">
 <h2 id="assumptions-and-deviations">Assumptions and deviations<a class="anchor" aria-label="anchor" href="#assumptions-and-deviations"></a>
@@ -1902,16 +1906,17 @@ rise comes from a small arm with its own covariate mix.</p>
 <strong>Antigen dose scale (not stated in the paper).</strong> Each
 vaccine dose enters the K-PD antigen compartment as
 <code>amt = 500</code>, i.e. 5 x 10^10 vp in units of 10^8 vp. The paper
-gives <code>kp_ag</code>, <code>kp_s</code> and <code>kp_l</code> per vp
-but never the amount entered. The maintainers compared each power-of-ten
-unit of the nominal dose and kept the only one that reproduces Figure 3
-(see above). No continuous fitting was done.</li>
+gives <code>kp_ag</code>, <code>k_bcell_memory_plasma_short</code> and
+<code>k_germinal_center_plasma_long</code> per vp but never the amount
+entered. The maintainers compared each power-of-ten unit of the nominal
+dose and kept the only one that reproduces Figure 3 (see above). No
+continuous fitting was done.</li>
 <li>
-<strong><code>ke_l</code> unit.</strong> Table 1 prints the
-long-lived plasma-cell elimination rate 19.1 x 10^-4 with unit year^-1;
-the model reads it per day, as in the single-dose paper, because the
-per-year reading cannot produce the persistence decline of Table 2 and
-Table S2.</li>
+<strong><code>kdeath_plasma_long</code> unit.</strong> Table 1
+prints the long-lived plasma-cell elimination rate 19.1 x 10^-4 with
+unit year^-1; the model reads it per day, as in the single-dose paper,
+because the per-year reading cannot produce the persistence decline of
+Table 2 and Table S2.</li>
 <li>
 <strong>Residual error scale.</strong> The Table 1 “Proportional
 error” entries are read as log10-scale SDs x 100 and encoded as

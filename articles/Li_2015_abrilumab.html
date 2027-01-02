@@ -490,10 +490,10 @@ predictions at the lowest doses, where target binding dominates.</p>
 <span><span class="op">}</span></span>
 <span><span class="va">typ_single</span> <span class="op">&lt;-</span> <span class="fu">sim_cyno_typ</span><span class="op">(</span><span class="va">ev_single</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalrtot'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalreceptor_total'</span></span>
 <span><span class="va">typ_multi</span> <span class="op">&lt;-</span> <span class="fu">sim_cyno_typ</span><span class="op">(</span><span class="va">ev_multi</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalrtot'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalreceptor_total'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">typ_single</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="va">conc_ug</span> <span class="op">&gt;=</span> <span class="fl">1e-4</span><span class="op">)</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">conc_ug</span>, colour <span class="op">=</span> <span class="va">cohort</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>

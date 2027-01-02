@@ -310,7 +310,7 @@ Simulated regimens were 0.3, 1, 3, 10, 30 and 60 mg/kg every 4 weeks as
 <td>Table S2</td>
 </tr>
 <tr class="even">
-<td><code>lvwt0</code></td>
+<td><code>rbase_lvwt</code></td>
 <td>16.6 mm</td>
 <td>Methods ‘PK/PD model for predictions’; Results</td>
 </tr>
@@ -1019,7 +1019,7 @@ typical-value serum profiles.</p>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">dose_mgkg</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
-<span>    pct_change <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">total_target</span> <span class="op">/</span> <span class="va">hum</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"attr0"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>,</span>
+<span>    pct_change <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">target_total</span> <span class="op">/</span> <span class="va">hum</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"attr0"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>,</span>
 <span>    treatment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">treatment</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">treatment</span>, <span class="va">dose_mgkg</span>, <span class="va">window</span>, <span class="va">pct_change</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1106,7 +1106,7 @@ code.</li>
 <li>
 <strong>ATTR state in grams.</strong> The code tracks ATTR in nmol
 of TTR monomer; the package tracks the same quantity as mass in grams
-(<code>total_target</code>) and converts to nM for binding with the
+(<code>target_total</code>) and converts to nM for binding with the
 13750 g/mol monomer weight. The two are identical because every ATTR
 term is linear in the ATTR amount. Antibody amounts are in mg and are
 converted to nM with 150000 g/mol, again as in the code.</li>

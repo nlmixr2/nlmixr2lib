@@ -156,21 +156,22 @@ therapeutic window for 6-TGN is 235-400 pmol/8e8 RBCs, with a target of
 <li>
 <code>central</code> – 6-MP amount in plasma (pmol), eliminated at
 rate <code>kel</code> and converted to 6-TGN by a single
-Michaelis-Menten pathway (maximum rate <code>kcm</code>, constant
-<code>km_tgn</code>);</li>
+Michaelis-Menten pathway (maximum rate
+<code>vmax_central_rbc_tgn</code>, constant <code>km_tgn</code>);</li>
 <li>
 <code>rbc_tgn</code> – 6-TGN concentration in peripheral red cells
 (pmol/8e8 RBCs), eliminated at rate <code>kme</code>.</li>
 </ul>
-<p>The maximum conversion rate <code>kcm</code> embeds the patient’s
-thiopurine methyltransferase (TPMT) activity: the paper writes
-<code>kcm = kcm_max * (1 - e/emax)</code> (Eqs 8-9), so a patient with
-high TPMT activity diverts more 6-MP to the methylated (inactive)
-pathway and produces less 6-TGN. Because <code>kcm</code> is the
-quantity actually estimated from 6-TGN data, and the paper’s Sobol’
-global sensitivity analysis (Table 3) identifies <code>kcm</code> as the
-only sensitive, patient-estimable parameter, this is where the packaged
-model carries inter-individual variability.</p>
+<p>The maximum conversion rate <code>vmax_central_rbc_tgn</code> embeds
+the patient’s thiopurine methyltransferase (TPMT) activity: the paper
+writes <code>kcm = kcm_max * (1 - e/emax)</code> (Eqs 8-9), so a patient
+with high TPMT activity diverts more 6-MP to the methylated (inactive)
+pathway and produces less 6-TGN. Because
+<code>vmax_central_rbc_tgn</code> is the quantity actually estimated
+from 6-TGN data, and the paper’s Sobol’ global sensitivity analysis
+(Table 3) identifies <code>vmax_central_rbc_tgn</code> as the only
+sensitive, patient-estimable parameter, this is where the packaged model
+carries inter-individual variability.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/modellib.html">modellib</a></span><span class="op">(</span><span class="st">"Jayachandran_2015_mercaptopurine"</span><span class="op">)</span></span>
 <span><span class="va">m</span></span>
@@ -198,7 +199,7 @@ model carries inter-individual variability.</p>
 <span><span class="co">#&gt;   )</span></span>
 <span><span class="co">#&gt;   vignette &lt;- "Jayachandran_2015_mercaptopurine"</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;   paper_specific_parameters &lt;- c("vcm")</span></span>
+<span><span class="co">#&gt;   paper_specific_parameters &lt;- c("stoich_central_rbc_tgn")</span></span>
 <span><span class="co">#&gt;   units &lt;- list(time = "day", dosing = "pmol", concentration = "pmol/8e8 RBCs")</span></span>
 <span><span class="co">#&gt;   dosing &lt;- "depot"</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -262,20 +263,20 @@ model carries inter-individual variability.</p>
 <span><span class="co">#&gt;     label("6-MP gut absorption rate (1/day)") # Table 2 kab = 4.2 /day</span></span>
 <span><span class="co">#&gt;     lkel &lt;- fixed(log(3.8))</span></span>
 <span><span class="co">#&gt;     label("6-MP plasma elimination rate (1/day)") # Table 2 kel = 3.8 /day</span></span>
-<span><span class="co">#&gt;     lkcm &lt;- fixed(log(39.4))</span></span>
+<span><span class="co">#&gt;     lvmax_central_rbc_tgn &lt;- fixed(log(39.4))</span></span>
 <span><span class="co">#&gt;     label("Maximum 6-MP to 6-TGN conversion rate (pmol/day)") # Table 2 kcm = 39.4</span></span>
 <span><span class="co">#&gt;     km_tgn &lt;- fixed(15.11)</span></span>
 <span><span class="co">#&gt;     label("Michaelis-Menten constant for 6-TGN conversion (pmol)") # Table 2 K = 15.11</span></span>
 <span><span class="co">#&gt;     kel_rbc_tgn &lt;- fixed(0.08)</span></span>
 <span><span class="co">#&gt;     label("6-TGN elimination rate from RBCs (1/day)") # Table 2 kme = 0.08</span></span>
-<span><span class="co">#&gt;     vcm &lt;- fixed(1)</span></span>
+<span><span class="co">#&gt;     stoich_central_rbc_tgn &lt;- fixed(1)</span></span>
 <span><span class="co">#&gt;     label("Stoichiometric coefficient for 6-TGN conversion (unitless)") # 1:1 conversion, not tabulated (see vignette)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # Inter-individual variability on the conversion rate kcm. Table 2 reports a</span></span>
 <span><span class="co">#&gt;     # natural-scale prior variance Var(kcm) = 382 at mean 39.4; converted to the</span></span>
 <span><span class="co">#&gt;     # log scale by the log-normal moment relation omega^2 = ln(1 + Var/mean^2) =</span></span>
 <span><span class="co">#&gt;     # ln(1 + 382/39.4^2) = 0.22.</span></span>
-<span><span class="co">#&gt;     etalkcm ~ 0.22 # Table 2 'kcm' prior Var = 382 -&gt; log-scale omega^2 = 0.22</span></span>
+<span><span class="co">#&gt;     etalvmax_central_rbc_tgn ~ 0.22 # Table 2 'kcm' prior Var = 382 -&gt; log-scale omega^2 = 0.22</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # Additive residual error on the 6-TGN observation. The paper assumes</span></span>
 <span><span class="co">#&gt;     # additive, normally distributed measurement error (Eqs 3-4) but reports no</span></span>
@@ -288,7 +289,7 @@ model carries inter-individual variability.</p>
 <span><span class="co">#&gt;   model({</span></span>
 <span><span class="co">#&gt;     ka &lt;- exp(lka)</span></span>
 <span><span class="co">#&gt;     kel &lt;- exp(lkel)</span></span>
-<span><span class="co">#&gt;     kcm &lt;- exp(lkcm + etalkcm)</span></span>
+<span><span class="co">#&gt;     vmax_central_rbc_tgn &lt;- exp(lvmax_central_rbc_tgn + etalvmax_central_rbc_tgn)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # 6-MP metabolism (Eq 7). 6-MP is absorbed from the gut into plasma,</span></span>
 <span><span class="co">#&gt;     # eliminated by hepatic clearance, and converted intracellularly</span></span>
@@ -296,15 +297,15 @@ model carries inter-individual variability.</p>
 <span><span class="co">#&gt;     # from red cells. The TPMT effect (Eqs 8-9, kcm = kcm_max*(1 - e/emax)) is</span></span>
 <span><span class="co">#&gt;     # absorbed into the estimated kcm; see vignette.</span></span>
 <span><span class="co">#&gt;     d/dt(depot) &lt;- -ka * depot</span></span>
-<span><span class="co">#&gt;     d/dt(central) &lt;- ka * depot - kel * central - kcm * central / (km_tgn + central)</span></span>
-<span><span class="co">#&gt;     d/dt(rbc_tgn) &lt;- vcm * kcm * central / (km_tgn + central) - kel_rbc_tgn * rbc_tgn</span></span>
+<span><span class="co">#&gt;     d/dt(central) &lt;- ka * depot - kel * central - vmax_central_rbc_tgn * central / (km_tgn + central)</span></span>
+<span><span class="co">#&gt;     d/dt(rbc_tgn) &lt;- stoich_central_rbc_tgn * vmax_central_rbc_tgn * central / (km_tgn + central) - kel_rbc_tgn * rbc_tgn</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # Observed variable: 6-TGN concentration in peripheral red cells (Table 1,</span></span>
 <span><span class="co">#&gt;     # xm; the fitted output in Figs 5, 8, 9).</span></span>
 <span><span class="co">#&gt;     rbc_tgn ~ add(addSd)</span></span>
 <span><span class="co">#&gt;   })</span></span>
 <span><span class="co">#&gt; }</span></span>
-<span><span class="co">#&gt; &lt;environment: 0x557adf171df0&gt;</span></span></code></pre></div>
+<span><span class="co">#&gt; &lt;environment: 0x55c758053818&gt;</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="population">Population<a class="anchor" aria-label="anchor" href="#population"></a>
@@ -348,8 +349,9 @@ reproduced here.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>kcm</code> (max 6-MP to 6-TGN conversion)</td>
-<td>Table 2, <code>kcm</code>
+<code>vmax_central_rbc_tgn</code> (max 6-MP to 6-TGN
+conversion)</td>
+<td>Table 2, <code>vmax_central_rbc_tgn</code>
 </td>
 <td>39.4 pmol/day</td>
 </tr>
@@ -369,14 +371,16 @@ reproduced here.</p>
 </tr>
 <tr class="even">
 <td>
-<code>vcm</code> (stoichiometric coefficient)</td>
+<code>stoich_central_rbc_tgn</code> (stoichiometric
+coefficient)</td>
 <td>Table 1 (unit-consistency factor)</td>
 <td>1</td>
 </tr>
 <tr class="odd">
-<td>IIV on <code>kcm</code>
+<td>IIV on <code>vmax_central_rbc_tgn</code>
 </td>
-<td>Table 2 covariance, Var(<code>kcm</code>) = 382</td>
+<td>Table 2 covariance, Var(<code>vmax_central_rbc_tgn</code>) =
+382</td>
 <td>omega^2 = ln(1 + 382/39.4^2) = 0.22</td>
 </tr>
 <tr class="even">
@@ -385,7 +389,7 @@ reproduced here.</p>
 <td>three states</td>
 </tr>
 <tr class="odd">
-<td>TPMT effect on <code>kcm</code>
+<td>TPMT effect on <code>vmax_central_rbc_tgn</code>
 </td>
 <td>Eqs 8-9</td>
 <td><code>kcm = kcm_max*(1 - e/emax)</code></td>
@@ -410,12 +414,12 @@ balance <code>vcm*kcm*xc/(K + xc) = kme*tgn</code>. Solving the model
 with a continuous 6-MP infusion must reproduce this value to numerical
 precision.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">pars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>ka <span class="op">=</span> <span class="fl">4.2</span>, kel <span class="op">=</span> <span class="fl">3.8</span>, kcm <span class="op">=</span> <span class="fl">39.4</span>, km_tgn <span class="op">=</span> <span class="fl">15.11</span>, kel_rbc_tgn <span class="op">=</span> <span class="fl">0.08</span>, vcm <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">pars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>ka <span class="op">=</span> <span class="fl">4.2</span>, kel <span class="op">=</span> <span class="fl">3.8</span>, vmax_central_rbc_tgn <span class="op">=</span> <span class="fl">39.4</span>, km_tgn <span class="op">=</span> <span class="fl">15.11</span>, kel_rbc_tgn <span class="op">=</span> <span class="fl">0.08</span>, stoich_central_rbc_tgn <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">tgn_ss_closed</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">Rin</span>, <span class="va">p</span> <span class="op">=</span> <span class="va">pars</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">b</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"kel"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">p</span><span class="op">[[</span><span class="st">"km_tgn"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"kcm"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">Rin</span></span>
+<span>  <span class="va">b</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"kel"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">p</span><span class="op">[[</span><span class="st">"km_tgn"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"vmax_central_rbc_tgn"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">Rin</span></span>
 <span>  <span class="va">xc</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="op">-</span><span class="va">b</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">b</span><span class="op">^</span><span class="fl">2</span> <span class="op">+</span> <span class="fl">4</span> <span class="op">*</span> <span class="va">p</span><span class="op">[[</span><span class="st">"kel"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">Rin</span> <span class="op">*</span> <span class="va">p</span><span class="op">[[</span><span class="st">"km_tgn"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">p</span><span class="op">[[</span><span class="st">"kel"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"vcm"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">p</span><span class="op">[[</span><span class="st">"kcm"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">xc</span> <span class="op">/</span> <span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"km_tgn"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">xc</span><span class="op">)</span> <span class="op">/</span> <span class="va">p</span><span class="op">[[</span><span class="st">"kel_rbc_tgn"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"stoich_central_rbc_tgn"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">p</span><span class="op">[[</span><span class="st">"vmax_central_rbc_tgn"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">xc</span> <span class="op">/</span> <span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"km_tgn"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">xc</span><span class="op">)</span> <span class="op">/</span> <span class="va">p</span><span class="op">[[</span><span class="st">"kel_rbc_tgn"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">rin_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">60</span>, <span class="fl">100</span>, <span class="fl">140</span>, <span class="fl">180</span><span class="op">)</span></span>
@@ -426,13 +430,13 @@ precision.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">rbc_tgn</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">rbc_tgn</span><span class="op">)</span><span class="op">]</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkcm'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax_central_rbc_tgn'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkcm'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax_central_rbc_tgn'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkcm'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax_central_rbc_tgn'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkcm'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax_central_rbc_tgn'</span></span>
 <span></span>
 <span><span class="va">chk</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  Rin <span class="op">=</span> <span class="va">rin_grid</span>,</span>
@@ -454,7 +458,7 @@ precision.</p>
 <code>vcm*kcm/kel_rbc_tgn</code> (492.5 pmol/8e8 RBCs): no dose can push
 6-TGN above this bound.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">asymptote</span> <span class="op">&lt;-</span> <span class="va">pars</span><span class="op">[[</span><span class="st">"vcm"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">pars</span><span class="op">[[</span><span class="st">"kcm"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">pars</span><span class="op">[[</span><span class="st">"kel_rbc_tgn"</span><span class="op">]</span><span class="op">]</span></span>
+<code class="sourceCode R"><span><span class="va">asymptote</span> <span class="op">&lt;-</span> <span class="va">pars</span><span class="op">[[</span><span class="st">"stoich_central_rbc_tgn"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">pars</span><span class="op">[[</span><span class="st">"vmax_central_rbc_tgn"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">pars</span><span class="op">[[</span><span class="st">"kel_rbc_tgn"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">chk</span><span class="op">$</span><span class="va">solved</span> <span class="op">&lt;</span> <span class="va">asymptote</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -469,7 +473,7 @@ weeks of treatment.</p>
 <span>  <span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">90</span>, by <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>, cmt <span class="op">=</span> <span class="st">"rbc_tgn"</span><span class="op">)</span></span>
 <span><span class="va">typ</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span>, <span class="va">ev</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkcm'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvmax_central_rbc_tgn'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">typ</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">typ</span><span class="op">$</span><span class="va">rbc_tgn</span><span class="op">)</span>, <span class="op">]</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">rbc_tgn</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
@@ -495,8 +499,8 @@ weeks of treatment.</p>
 measurement, 6-TGN at a fixed dose spans a wide range across the
 population – the authors quote roughly 50-650 pmol/8e8 RBCs – which
 precludes individualisation. We reproduce this by simulating a cohort
-that draws <code>kcm</code> from its prior (inter-individual variability
-omega^2 = 0.22 on the log scale).</p>
+that draws <code>vmax_central_rbc_tgn</code> from its prior
+(inter-individual variability omega^2 = 0.22 on the log scale).</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
 <span><span class="va">n_sub</span> <span class="op">&lt;-</span> <span class="fl">200L</span></span>
@@ -541,45 +545,49 @@ omega^2 = 0.22 on the log scale).</p>
 TPMT enzyme activity, and ultimately a single 6-TGN concentration –
 collapses this population band toward a patient-specific prediction,
 enabling the model predictive control dose optimisation of Fig 9. The
-packaged model carries the population prior on <code>kcm</code>;
-narrowing it to an individual is the Bayesian updating step of the
-paper’s workflow.</p>
+packaged model carries the population prior on
+<code>vmax_central_rbc_tgn</code>; narrowing it to an individual is the
+Bayesian updating step of the paper’s workflow.</p>
 </div>
 <div class="section level2">
 <h2 id="assumptions-and-deviations">Assumptions and deviations<a class="anchor" aria-label="anchor" href="#assumptions-and-deviations"></a>
 </h2>
 <ul>
 <li>
-<strong>Stoichiometric coefficient <code>vcm</code>.</strong> The
-paper lists <code>vcm</code> (Greek nu-cm) in the Table 1 glossary with
-units “pmol 6-TGN produced per pmol 6-MP/8e8 RBCs” but tabulates no
-numeric value. It is set to 1, the natural 1:1 conversion implied by a
-stoichiometric coefficient and the same convention the authors’
-companion 2014 systems-pharmacology paper states explicitly (its Table 1
-fixes the analogous coefficients at 1 as unit-consistency factors). The
-absolute 6-TGN level is set jointly by <code>kcm</code> and
-<code>vcm</code>; with <code>vcm</code> fixed at 1, the estimated
-<code>kcm</code> carries the production scale.</li>
+<strong>Stoichiometric coefficient
+<code>stoich_central_rbc_tgn</code>.</strong> The paper lists
+<code>stoich_central_rbc_tgn</code> (Greek nu-cm) in the Table 1
+glossary with units “pmol 6-TGN produced per pmol 6-MP/8e8 RBCs” but
+tabulates no numeric value. It is set to 1, the natural 1:1 conversion
+implied by a stoichiometric coefficient and the same convention the
+authors’ companion 2014 systems-pharmacology paper states explicitly
+(its Table 1 fixes the analogous coefficients at 1 as unit-consistency
+factors). The absolute 6-TGN level is set jointly by
+<code>vmax_central_rbc_tgn</code> and
+<code>stoich_central_rbc_tgn</code>; with
+<code>stoich_central_rbc_tgn</code> fixed at 1, the estimated
+<code>vmax_central_rbc_tgn</code> carries the production scale.</li>
 <li>
 <strong>Inter-individual variability.</strong> Table 2 reports a
 full 5x5 prior covariance matrix for (<code>kab</code>,
-<code>kel</code>, <code>kcm</code>, <code>K</code>, <code>kme</code>).
-The matrix is on the natural scale (reading it as log-scale would imply
-implausibly large coefficients of variation). The paper’s own Sobol’
-sensitivity analysis and model reduction (Table 3) conclude that
-<code>kcm</code> is the only sensitive, patient-estimable parameter –
-<code>kme</code> is near-non-identifiable (0.96 correlation with
-<code>kcm</code>) – so the packaged model carries IIV on
-<code>kcm</code> alone and fixes the remaining parameters at their prior
-means. The <code>kcm</code> variability is converted to the log scale by
-the log-normal moment relation, omega^2 = ln(1 + 382/39.4^2) =
+<code>kel</code>, <code>vmax_central_rbc_tgn</code>, <code>K</code>,
+<code>kme</code>). The matrix is on the natural scale (reading it as
+log-scale would imply implausibly large coefficients of variation). The
+paper’s own Sobol’ sensitivity analysis and model reduction (Table 3)
+conclude that <code>vmax_central_rbc_tgn</code> is the only sensitive,
+patient-estimable parameter – <code>kme</code> is near-non-identifiable
+(0.96 correlation with <code>vmax_central_rbc_tgn</code>) – so the
+packaged model carries IIV on <code>vmax_central_rbc_tgn</code> alone
+and fixes the remaining parameters at their prior means. The
+<code>vmax_central_rbc_tgn</code> variability is converted to the log
+scale by the log-normal moment relation, omega^2 = ln(1 + 382/39.4^2) =
 0.22.</li>
 <li>
 <strong>Residual error.</strong> The paper assumes additive,
 normally distributed measurement error on 6-TGN (Eqs 3-4) but reports no
 numeric standard deviation, so the additive residual error is held at
 zero; the population band above reflects between-patient
-<code>kcm</code> variability only.</li>
+<code>vmax_central_rbc_tgn</code> variability only.</li>
 <li>
 <strong>Dosing units.</strong> 6-MP doses and the gut/plasma states
 are in pmol, as in the paper; the daily dose used here (140 pmol/day)
@@ -591,8 +599,9 @@ target and is illustrative, not a clinical mg dose.</li>
 TPMT-activity-group priors (cohort D3) are part of the paper’s online
 dosing workflow but are not encoded as a covariate because
 <code>kcm_max</code> and the population-typical TPMT activity are not
-jointly reported for the structural fit; <code>kcm</code> is carried
-directly as the effective conversion rate.</li>
+jointly reported for the structural fit;
+<code>vmax_central_rbc_tgn</code> is carried directly as the effective
+conversion rate.</li>
 <li>
 <strong>No NCA validation.</strong> Standard non-compartmental
 analysis is not applicable: the observed quantity is an intracellular

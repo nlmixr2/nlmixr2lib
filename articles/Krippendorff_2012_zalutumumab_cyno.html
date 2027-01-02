@@ -350,7 +350,7 @@ tumour cells</td>
 <td>Table 2 footnote</td>
 </tr>
 <tr class="odd">
-<td><code>egf</code></td>
+<td><code>conc_egf</code></td>
 <td>2.36e-3 nM</td>
 <td>Text after Eq. 6</td>
 </tr>
@@ -486,7 +486,7 @@ Table 1 and Table 2 values.</p>
 <span><span class="va">koffC_min</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">$</span><span class="va">kd_invitro</span> <span class="op">*</span> <span class="va">th</span><span class="op">$</span><span class="va">kon_egf</span></span>
 <span><span class="va">drug_part</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">kdegRC_min</span> <span class="op">+</span> <span class="va">koffC_min</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">kdegRC_min</span> <span class="op">*</span> <span class="va">th</span><span class="op">$</span><span class="va">kon_egf</span><span class="op">)</span></span>
 <span><span class="va">system_part</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">$</span><span class="va">kdeg_target_int</span> <span class="op">*</span> <span class="va">kdegR</span> <span class="op">/</span> <span class="op">(</span><span class="va">th</span><span class="op">$</span><span class="va">kdeg_target_int</span> <span class="op">+</span> <span class="va">krecy</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="va">th</span><span class="op">$</span><span class="va">egf</span> <span class="op">*</span> <span class="va">th</span><span class="op">$</span><span class="va">kon_egf</span> <span class="op">*</span> <span class="va">th</span><span class="op">$</span><span class="va">kint_egf</span> <span class="op">/</span> <span class="op">(</span><span class="va">th</span><span class="op">$</span><span class="va">koff_egf</span> <span class="op">+</span> <span class="va">th</span><span class="op">$</span><span class="va">kint_egf</span><span class="op">)</span></span>
+<span>  <span class="va">th</span><span class="op">$</span><span class="va">conc_egf</span> <span class="op">*</span> <span class="va">th</span><span class="op">$</span><span class="va">kon_egf</span> <span class="op">*</span> <span class="va">th</span><span class="op">$</span><span class="va">kint_egf</span> <span class="op">/</span> <span class="op">(</span><span class="va">th</span><span class="op">$</span><span class="va">koff_egf</span> <span class="op">+</span> <span class="va">th</span><span class="op">$</span><span class="va">kint_egf</span><span class="op">)</span></span>
 <span><span class="va">km_cell</span> <span class="op">&lt;-</span> <span class="va">drug_part</span> <span class="op">*</span> <span class="va">system_part</span> <span class="co"># nM</span></span>
 <span><span class="va">km_pk</span> <span class="op">&lt;-</span> <span class="fl">0.5e-3</span> <span class="op">/</span> <span class="va">th</span><span class="op">$</span><span class="va">mw</span> <span class="op">*</span> <span class="fl">1e9</span> <span class="co"># Table 1: KM,PK = 0.5e-3 mg/mL, in nM</span></span>
 <span></span>

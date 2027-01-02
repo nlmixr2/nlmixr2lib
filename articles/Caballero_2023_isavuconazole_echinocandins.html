@@ -285,7 +285,7 @@ have none (every OMEGA in Data S1-S3 is fixed to zero).</p>
 </tr>
 <tr class="even">
 <td>
-<code>lklag</code> (alpha, 1/h)</td>
+<code>lkgrow_lag</code> (alpha, 1/h)</td>
 <td>0.162</td>
 <td>0.161</td>
 <td>0.158</td>
@@ -374,19 +374,19 @@ have none (every OMEGA in Data S1-S3 is fixed to zero).</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">mods</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">m</span><span class="op">$</span><span class="va">theta</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $anf</span></span>
-<span><span class="co">#&gt;       lkgrow        lklag log10_cfumax   log10_cfu0    lemax_isv    lec50_isv </span></span>
+<span><span class="co">#&gt;       lkgrow   lkgrow_lag log10_cfumax   log10_cfu0    lemax_isv    lec50_isv </span></span>
 <span><span class="co">#&gt;      -1.8452      -1.8202       8.0000       5.3500      -3.9221      -2.6838 </span></span>
 <span><span class="co">#&gt;     hill_isv    lemax_anf    lec50_anf     hill_anf        inter        addSd </span></span>
 <span><span class="co">#&gt;       1.5800      -3.6045      -1.7373       1.0000       0.5500       0.3000 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $csp</span></span>
-<span><span class="co">#&gt;       lkgrow        lklag log10_cfumax   log10_cfu0    lemax_isv    lec50_isv </span></span>
+<span><span class="co">#&gt;       lkgrow   lkgrow_lag log10_cfumax   log10_cfu0    lemax_isv    lec50_isv </span></span>
 <span><span class="co">#&gt;      -1.9661      -1.8264       8.0000       5.3500      -4.0864      -2.8932 </span></span>
 <span><span class="co">#&gt;     hill_isv    lemax_csp    lec50_csp     hill_csp        inter        addSd </span></span>
 <span><span class="co">#&gt;       1.1600      -4.1541      -0.7941       1.3700       1.1400       0.2800 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $mcf</span></span>
-<span><span class="co">#&gt;       lkgrow        lklag log10_cfumax   log10_cfu0    lemax_isv    lec50_isv </span></span>
+<span><span class="co">#&gt;       lkgrow   lkgrow_lag log10_cfumax   log10_cfu0    lemax_isv    lec50_isv </span></span>
 <span><span class="co">#&gt;      -1.9310      -1.8452       8.0000       5.3500      -4.0399      -2.9740 </span></span>
 <span><span class="co">#&gt;     hill_isv    lemax_mcf    lec50_mcf     hill_mcf        inter        addSd </span></span>
 <span><span class="co">#&gt;       1.1200      -3.6889      -1.7661       1.0000       0.4100       0.2700</span></span></code></pre></div>

@@ -207,8 +207,8 @@ article at the same DOI.</li>
 <span><span class="op">}</span></span>
 <span><span class="va">p6</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lcl"</span>, <span class="st">"lvc"</span>, <span class="st">"lq"</span>, <span class="st">"lvp"</span>, <span class="st">"lka_fast"</span>, <span class="st">"lka_slow"</span>, <span class="st">"lka_slope"</span>,</span>
-<span>    <span class="st">"logitfrel"</span>, <span class="st">"lfdepot"</span>, <span class="st">"agonist_kd_ratio"</span>, <span class="st">"ldr50"</span>, <span class="st">"hill_dr"</span>, <span class="st">"lkd"</span>,</span>
-<span>    <span class="st">"lkout_tt"</span>, <span class="st">"lrbase_tt"</span>, <span class="st">"lrbase_rt"</span>, <span class="st">"lcpa"</span>, <span class="st">"lrbase_psa"</span>, <span class="st">"lkout_psa"</span>,</span>
+<span>    <span class="st">"logitfrel"</span>, <span class="st">"lfdepot"</span>, <span class="st">"agonist_kd_ratio"</span>, <span class="st">"lic50_downregulation"</span>, <span class="st">"hill_downregulation"</span>, <span class="st">"lkd"</span>,</span>
+<span>    <span class="st">"lkout_tt"</span>, <span class="st">"lrbase_tt"</span>, <span class="st">"lrbase_rt"</span>, <span class="st">"lslope_inhibition_cyproterone"</span>, <span class="st">"lrbase_psa"</span>, <span class="st">"lkout_psa"</span>,</span>
 <span>    <span class="st">"lemax"</span>, <span class="st">"lec50"</span>, <span class="st">"hill_psa"</span>, <span class="st">"boxcox_lrbase_psa"</span><span class="op">)</span>,</span>
 <span>  <span class="kw">function</span><span class="op">(</span><span class="va">nm</span><span class="op">)</span> <span class="fu">theta</span><span class="op">(</span><span class="va">ui_6m</span>, <span class="va">nm</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -435,12 +435,12 @@ fraction</td>
 <td>Methods 2.5 (GnRH “arbitrarily fixed to 1”)</td>
 </tr>
 <tr class="even">
-<td><code>ldr50</code></td>
+<td><code>lic50_downregulation</code></td>
 <td>0.0486</td>
 <td>Table 3, DR50 (RSE 22.6%)</td>
 </tr>
 <tr class="odd">
-<td><code>hill_dr</code></td>
+<td><code>hill_downregulation</code></td>
 <td>2.05</td>
 <td>Table 3, nHT (RSE 9.90%)</td>
 </tr>
@@ -465,7 +465,7 @@ fraction</td>
 <td>Methods 2.5 (baseline receptor concentration set to 1)</td>
 </tr>
 <tr class="even">
-<td><code>lcpa</code></td>
+<td><code>lslope_inhibition_cyproterone</code></td>
 <td>4.13</td>
 <td>Table 3, CPA (RSE 17.1%)</td>
 </tr>
@@ -699,7 +699,7 @@ shipped parameters, so a tight tolerance is appropriate and is what
 makes the check catch a transcription error.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">agn</span>    <span class="op">&lt;-</span> <span class="va">p6</span><span class="op">[[</span><span class="st">"agonist_kd_ratio"</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="va">cpa</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p6</span><span class="op">[[</span><span class="st">"lcpa"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">slope_inhibition_cyproterone</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p6</span><span class="op">[[</span><span class="st">"lslope_inhibition_cyproterone"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">bslt</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p6</span><span class="op">[[</span><span class="st">"lrbase_tt"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">bslp</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p6</span><span class="op">[[</span><span class="st">"lrbase_psa"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">emax</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p6</span><span class="op">[[</span><span class="st">"lemax"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
@@ -715,7 +715,7 @@ makes the check catch a transcription error.</p>
 <span><span class="co"># consequences: "The CPA effect resulted in an 80.5% reduction in endogenous</span></span>
 <span><span class="co"># GnRH levels and, consequently, in a 67.3% reduction in endogenous T</span></span>
 <span><span class="co"># concentrations."</span></span>
-<span><span class="va">agn_cpa</span>   <span class="op">&lt;-</span> <span class="va">agn</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">cpa</span><span class="op">)</span></span>
+<span><span class="va">agn_cpa</span>   <span class="op">&lt;-</span> <span class="va">agn</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">slope_inhibition_cyproterone</span><span class="op">)</span></span>
 <span><span class="va">frac_cpa</span>  <span class="op">&lt;-</span> <span class="va">agn_cpa</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">agn_cpa</span><span class="op">)</span></span>
 <span><span class="va">gnrh_drop</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">agn_cpa</span> <span class="op">/</span> <span class="va">agn</span><span class="op">)</span></span>
 <span><span class="va">t_drop</span>    <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">frac_cpa</span> <span class="op">/</span> <span class="va">frac0</span><span class="op">)</span></span>
@@ -904,7 +904,7 @@ effect is in force over <code>[0, 336)</code> h - the window Supplement
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">collapse_outputs</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>day <span class="op">=</span> <span class="op">(</span><span class="va">time</span> <span class="op">-</span> <span class="va">T_DOSE</span><span class="op">)</span> <span class="op">/</span> <span class="fl">24</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalfdepot', 'etalcl', 'etalogitfrel', 'etalka_slow', 'etaldr50', 'etalkd', 'etalkout_tt', 'etalrbase_tt', 'etalcpa', 'etahill_dr', 'etalkout_psa', 'etalemax', 'etalec50', 'etahill_psa', 'etalrbase_psa'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalfdepot', 'etalcl', 'etalogitfrel', 'etalka_slow', 'etalic50_downregulation', 'etalkd', 'etalkout_tt', 'etalrbase_tt', 'etalslope_inhibition_cyproterone', 'etahill_downregulation', 'etalkout_psa', 'etalemax', 'etalec50', 'etahill_psa', 'etalrbase_psa'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">sim_tv</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">subj_tv</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">obs_grid</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -1378,7 +1378,7 @@ the PD model.</p>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">collapse_outputs</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalfdepot', 'etalcl', 'etalogitfrel', 'etalka_slow', 'etaldr50', 'etalkd', 'etalkout_tt', 'etalrbase_tt', 'etalcpa', 'etahill_dr', 'etalkout_psa', 'etalemax', 'etalec50', 'etahill_psa', 'etalrbase_psa'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalfdepot', 'etalcl', 'etalogitfrel', 'etalka_slow', 'etalic50_downregulation', 'etalkd', 'etalkout_tt', 'etalrbase_tt', 'etalslope_inhibition_cyproterone', 'etahill_downregulation', 'etalkout_psa', 'etalemax', 'etalec50', 'etahill_psa', 'etalrbase_psa'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="co"># Concentrations must be non-negative before PKNCA takes logs on the terminal</span></span>

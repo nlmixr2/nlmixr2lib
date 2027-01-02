@@ -306,29 +306,29 @@ The tables below collect the equations and parameters in one place.</p>
 </tr>
 <tr class="even">
 <td>
-<code>phi</code> (1/day)</td>
+<code>k_target_refractory</code> (1/day)</td>
 <td>0.43</td>
 <td>Table 2</td>
 </tr>
 <tr class="odd">
 <td>
-<code>delta</code> (1/day)</td>
+<code>kdeath_infected</code> (1/day)</td>
 <td>0.11</td>
 <td>Table 2 (1.1 x 10^-1)</td>
 </tr>
 <tr class="even">
 <td>
-<code>p</code> (copies/cell/day)</td>
+<code>prod_virus</code> (copies/cell/day)</td>
 <td>58600</td>
 <td>Table 2 (5.86 x 10^4)</td>
 </tr>
 <tr class="odd">
-<td><code>theta</code></td>
+<td><code>ec50_refractory_immune</code></td>
 <td>121.8</td>
 <td>Table 2</td>
 </tr>
 <tr class="even">
-<td><code>mu</code></td>
+<td><code>f_virus_infectious</code></td>
 <td>0.005</td>
 <td>Table 2</td>
 </tr>
@@ -346,7 +346,7 @@ The tables below collect the equations and parameters in one place.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>kappa</code> (Hill, FPV)</td>
+<code>hill_favipiravir</code> (Hill, FPV)</td>
 <td>5 (fixed)</td>
 <td>Table 2 / Fig 3 (best single model)</td>
 </tr>
@@ -358,37 +358,37 @@ The tables below collect the equations and parameters in one place.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>k</code> (1/day)</td>
+<code>k_eclipse_infected</code> (1/day)</td>
 <td>4 (fixed)</td>
 <td>Table 2</td>
 </tr>
 <tr class="even">
 <td>
-<code>c</code> (1/day)</td>
+<code>kel_virus</code> (1/day)</td>
 <td>20 (fixed)</td>
 <td>Table 2</td>
 </tr>
 <tr class="odd">
 <td>
-<code>ct</code> (1/day)</td>
+<code>kel_virus_transport</code> (1/day)</td>
 <td>20 (fixed)</td>
-<td>Methods (set equal to <code>c</code>)</td>
+<td>Methods (set equal to <code>kel_virus</code>)</td>
 </tr>
 <tr class="even">
 <td>
-<code>vol</code> (mL)</td>
+<code>v_plasma</code> (mL)</td>
 <td>300 (fixed)</td>
 <td>Table 2</td>
 </tr>
 <tr class="odd">
 <td>
-<code>T0</code> (cells/mL)</td>
+<code>target0</code> (cells/mL)</td>
 <td>1e7 (fixed)</td>
 <td>Table 2 (only <code>p*T0</code> identifiable)</td>
 </tr>
 <tr class="even">
 <td>
-<code>dF</code> (1/day)</td>
+<code>kdeath_immune</code> (1/day)</td>
 <td>0.4 (fixed)</td>
 <td>Table 2</td>
 </tr>
@@ -399,7 +399,7 @@ The tables below collect the equations and parameters in one place.</p>
 <td>Methods (inoculum)</td>
 </tr>
 <tr class="even">
-<td>IIV SD on <code>delta</code>, <code>p</code>,
+<td>IIV SD on <code>kdeath_infected</code>, <code>prod_virus</code>,
 <code>EC50FPV</code>
 </td>
 <td>0.13, 0.33, 0.95</td>
@@ -422,11 +422,11 @@ The tables below collect the equations and parameters in one place.</p>
 <p>Units table for <code>d/dt(virus_inf)</code> (TCID50 mL^-1 day^-1),
 the term most prone to a transcription error: <code>a</code> [1/day]
 <code>/ vol</code> [mL] <code>* D</code> [TCID50] gives the inoculum
-source in TCID50 mL^-1 day^-1; <code>p</code> [copies cell^-1 day^-1]
-<code>* mu</code> [fraction] <code>* infected</code> [cells/mL] gives
-production in TCID50 mL^-1 day^-1 (1 TCID50 == 1 infectious virus by
-assumption); <code>c</code> [1/day] <code>* virus_inf</code> [TCID50/mL]
-gives clearance in the same units.</p>
+source in TCID50 mL^-1 day^-1; <code>prod_virus</code> [copies cell^-1
+day^-1] <code>* mu</code> [fraction] <code>* infected</code> [cells/mL]
+gives production in TCID50 mL^-1 day^-1 (1 TCID50 == 1 infectious virus
+by assumption); <code>kel_virus</code> [1/day] <code>* virus_inf</code>
+[TCID50/mL] gives clearance in the same units.</p>
 </div>
 <div class="section level2">
 <h2 id="deterministic-checks">Deterministic checks<a class="anchor" aria-label="anchor" href="#deterministic-checks"></a>
@@ -438,8 +438,9 @@ gives clearance in the same units.</p>
 <code>R0 = 38.6</code>. The infection rate <code>beta</code> is solved
 from <code>R0 = beta*mu*p*T0/(c*delta)</code>. Recomputing
 <code>R0</code> from the solved <code>beta</code> must return the Table
-2 value exactly (<code>delta</code> and <code>p</code> carry IIV, so
-with the random effects zeroed this is an algebraic identity).</p>
+2 value exactly (<code>kdeath_infected</code> and
+<code>prod_virus</code> carry IIV, so with the random effects zeroed
+this is an algebraic identity).</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tgrid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">56</span>, by <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span></span>
 <span><span class="va">typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
@@ -450,8 +451,8 @@ with the random effects zeroed this is an algebraic identity).</p>
 <span>  <span class="op">)</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalp', 'etalEC50FPV'</span></span>
-<span><span class="va">r0_back</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">typ</span><span class="op">[</span><span class="fl">1</span>, <span class="op">]</span>, <span class="va">beta</span> <span class="op">*</span> <span class="va">mu</span> <span class="op">*</span> <span class="va">p</span> <span class="op">*</span> <span class="va">T0</span> <span class="op">/</span> <span class="op">(</span><span class="va">`c`</span> <span class="op">*</span> <span class="va">delta</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalprod_virus', 'etalEC50FPV'</span></span>
+<span><span class="va">r0_back</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">typ</span><span class="op">[</span><span class="fl">1</span>, <span class="op">]</span>, <span class="va">beta</span> <span class="op">*</span> <span class="va">f_virus_infectious</span> <span class="op">*</span> <span class="va">prod_virus</span> <span class="op">*</span> <span class="va">target0</span> <span class="op">/</span> <span class="op">(</span><span class="va">kel_virus</span> <span class="op">*</span> <span class="va">kdeath_infected</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>beta <span class="op">=</span> <span class="va">typ</span><span class="op">$</span><span class="va">beta</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, R0_back <span class="op">=</span> <span class="va">r0_back</span><span class="op">)</span></span>
 <span><span class="co">#&gt;         beta      R0_back </span></span>
 <span><span class="co">#&gt; 2.898294e-08 3.860000e+01</span></span>
@@ -556,7 +557,7 @@ deterministic self-consistency gate (no between-subject variability), so
 the bounds are tight.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># EC50 values are the Table 2 medians (favipiravir 2.89, ribavirin 2.97 ug/mL).</span></span>
-<span><span class="va">eps_fpv</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">conc</span>, <span class="va">kappa</span><span class="op">)</span> <span class="va">conc</span><span class="op">^</span><span class="va">kappa</span> <span class="op">/</span> <span class="op">(</span><span class="va">conc</span><span class="op">^</span><span class="va">kappa</span> <span class="op">+</span> <span class="fl">2.89</span><span class="op">^</span><span class="va">kappa</span><span class="op">)</span></span>
+<span><span class="va">eps_fpv</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">conc</span>, <span class="va">hill_favipiravir</span><span class="op">)</span> <span class="va">conc</span><span class="op">^</span><span class="va">hill_favipiravir</span> <span class="op">/</span> <span class="op">(</span><span class="va">conc</span><span class="op">^</span><span class="va">hill_favipiravir</span> <span class="op">+</span> <span class="fl">2.89</span><span class="op">^</span><span class="va">hill_favipiravir</span><span class="op">)</span></span>
 <span><span class="va">eps_rbv</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">conc</span><span class="op">)</span> <span class="va">conc</span> <span class="op">/</span> <span class="op">(</span><span class="va">conc</span> <span class="op">+</span> <span class="fl">2.97</span><span class="op">)</span></span>
 <span><span class="va">eff</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">scenario</span>, <span class="op">~</span><span class="va">simulated</span>, <span class="op">~</span><span class="va">published</span>,</span>
@@ -631,7 +632,7 @@ infectious fraction of newly produced virus becomes
 <code>log10(1-eps)</code> below the untreated
 <code>log10(mu)</code>.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ratio_scen</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">cf</span>, <span class="va">kappa</span> <span class="op">=</span> <span class="fl">5</span><span class="op">)</span> <span class="op">{</span></span>
+<code class="sourceCode R"><span><span class="va">ratio_scen</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">cf</span>, <span class="va">hill_favipiravir</span> <span class="op">=</span> <span class="fl">5</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">tg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">30</span>, by <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>, <span class="fl">4</span>, <span class="fl">18</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    id <span class="op">=</span> <span class="fl">1L</span>, time <span class="op">=</span> <span class="va">tg</span>, amt <span class="op">=</span> <span class="cn">NA_real_</span>, evid <span class="op">=</span> <span class="fl">0L</span>, cmt <span class="op">=</span> <span class="st">"virus_inf"</span>, dvid <span class="op">=</span> <span class="fl">1L</span>,</span>
@@ -648,9 +649,9 @@ infectious fraction of newly produced virus becomes
 <span>  scenario <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"untreated"</span>, <span class="st">"FPV 25.9 ug/mL"</span>, <span class="st">"FPV 80 ug/mL"</span><span class="op">)</span>,</span>
 <span>  log10_ratio <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">ratio_scen</span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>, <span class="fu">ratio_scen</span><span class="op">(</span><span class="fl">25.9</span><span class="op">)</span>, <span class="fu">ratio_scen</span><span class="op">(</span><span class="fl">80</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalp', 'etalEC50FPV'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalp', 'etalEC50FPV'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalp', 'etalEC50FPV'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalprod_virus', 'etalEC50FPV'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalprod_virus', 'etalEC50FPV'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalprod_virus', 'etalEC50FPV'</span></span>
 <span><span class="va">ratios</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span><span class="st">"Scenario"</span> <span class="op">=</span> <span class="va">scenario</span>, <span class="st">"log10(titer / RNA) at day 9"</span> <span class="op">=</span> <span class="va">log10_ratio</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
@@ -681,10 +682,10 @@ infectious fraction of newly produced virus becomes
 <span>  <span class="fu">ratio_scen</span><span class="op">(</span><span class="fl">25.9</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu">ratio_scen</span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  <span class="fu">ratio_scen</span><span class="op">(</span><span class="fl">80</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu">ratio_scen</span><span class="op">(</span><span class="fl">25.9</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalp', 'etalEC50FPV'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalp', 'etalEC50FPV'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalp', 'etalEC50FPV'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalp', 'etalEC50FPV'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalprod_virus', 'etalEC50FPV'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalprod_virus', 'etalEC50FPV'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalprod_virus', 'etalEC50FPV'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalprod_virus', 'etalEC50FPV'</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="figure-4-human-dosing-simulations">Figure 4: human-dosing simulations<a class="anchor" aria-label="anchor" href="#figure-4-human-dosing-simulations"></a>
@@ -720,7 +721,7 @@ i.e. <code>virus_inf &lt; 0.003</code> TCID50/mL.</p>
 <span><span class="va">sim4</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span>, <span class="va">ev4</span>,</span>
 <span>  covsInterpolation <span class="op">=</span> <span class="st">"locf"</span>, keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cf"</span>, <span class="st">"t_start"</span><span class="op">)</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalp', 'etalEC50FPV'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalprod_virus', 'etalEC50FPV'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span></code></pre></div>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim4</span> <span class="op">|&gt;</span></span>
@@ -783,7 +784,7 @@ i.e. <code>virus_inf &lt; 0.003</code> TCID50/mL.</p>
 <tr class="odd">
 <td align="right">25.9</td>
 <td align="right">8</td>
-<td align="right">0.798698</td>
+<td align="right">0.798697</td>
 <td align="left">FALSE</td>
 </tr>
 <tr class="even">
@@ -855,7 +856,7 @@ requires the higher concentrations.</p>
 <span><span class="va">sim_rbv</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span>, <span class="va">ev_rbv</span>,</span>
 <span>  covsInterpolation <span class="op">=</span> <span class="st">"locf"</span>, keep <span class="op">=</span> <span class="st">"arm"</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta', 'etalp', 'etalEC50FPV'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeath_infected', 'etalprod_virus', 'etalEC50FPV'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_rbv</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">log10_rna</span>, colour <span class="op">=</span> <span class="va">arm</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -872,9 +873,10 @@ requires the higher concentrations.</p>
 <div class="section level2">
 <h2 id="stochastic-cohort">Stochastic cohort<a class="anchor" aria-label="anchor" href="#stochastic-cohort"></a>
 </h2>
-<p>The model retains between-subject variability on <code>delta</code>,
-<code>p</code> and <code>EC50FPV</code> (Table 2). A small untreated
-cohort illustrates the spread of the peak viral load.</p>
+<p>The model retains between-subject variability on
+<code>kdeath_infected</code>, <code>prod_virus</code> and
+<code>EC50FPV</code> (Table 2). A small untreated cohort illustrates the
+spread of the peak viral load.</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">obs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">20</span>, by <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>, amt <span class="op">=</span> <span class="cn">NA_real_</span>, evid <span class="op">=</span> <span class="fl">0L</span>,</span>
@@ -939,20 +941,22 @@ paper’s best-fitting mechanism (Eq 10b, reducing the infectious
 fraction), not the alternative production-blocking mechanism (Eq 10a),
 which the authors rejected by BIC.</li>
 <li>
-<strong>Hill coefficient.</strong> <code>kappa</code> is fixed to 5,
-the best single model (Fig 3). The paper’s reported estimates come from
-model averaging over <code>kappa = 1..5</code>; the point estimates it
-tabulates (Table 2) are those medians, which are used here. The
-<code>kappa = 1</code> efficacy is shown in the concentration-effect
-table as the paper’s conservative scenario.</li>
+<strong>Hill coefficient.</strong> <code>hill_favipiravir</code> is
+fixed to 5, the best single model (Fig 3). The paper’s reported
+estimates come from model averaging over <code>kappa = 1..5</code>; the
+point estimates it tabulates (Table 2) are those medians, which are used
+here. The <code>kappa = 1</code> efficacy is shown in the
+concentration-effect table as the paper’s conservative scenario.</li>
 <li>
-<strong>Fixed parameters.</strong> <code>a</code>, <code>k</code>,
-<code>c</code>, <code>ct</code> (set equal to <code>c</code>),
-<code>vol</code>, <code>T0</code>, <code>dF</code>, <code>D</code> and
-<code>kappa</code> were fixed for identifiability (Table 2 and Methods
-“Assumptions on fixed parameter values”); only the product
-<code>p*T0</code> is identifiable, so <code>T0</code> was fixed at 1e7
-cells/mL (a liver-size proxy).</li>
+<strong>Fixed parameters.</strong> <code>a</code>,
+<code>k_eclipse_infected</code>, <code>kel_virus</code>,
+<code>kel_virus_transport</code> (set equal to <code>kel_virus</code>),
+<code>v_plasma</code>, <code>target0</code>, <code>kdeath_immune</code>,
+<code>D</code> and <code>hill_favipiravir</code> were fixed for
+identifiability (Table 2 and Methods “Assumptions on fixed parameter
+values”); only the product <code>p*T0</code> is identifiable, so
+<code>target0</code> was fixed at 1e7 cells/mL (a liver-size
+proxy).</li>
 <li>
 <strong>Refractory cells.</strong> The paper names four cell
 populations (target, refractory, eclipse, productive), but the published

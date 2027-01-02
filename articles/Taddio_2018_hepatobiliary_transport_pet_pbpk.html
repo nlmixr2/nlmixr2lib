@@ -337,13 +337,14 @@ The five organ sub-states are therefore declared as
 canonical compartment names.</p>
 <p>Two structural facts drive everything that follows. First, plasma
 splits into the two peripheral pools at <code>fbt1 * kbt</code> and
-<code>(1 - fbt1) * kbt</code>, so <code>kbt</code> is the
-<strong>total</strong> plasma-to-tissue rate constant. Second,
+<code>(1 - fbt1) * kbt</code>, so
+<code>k_central_peripheral_total</code> is the <strong>total</strong>
+plasma-to-tissue rate constant. Second,
 <code>gallbladder_intestine</code> and <code>urine</code> have no exit
-other than the slow intestinal reabsorption <code>kgh1</code>, because
-the bladder was outside the field of view and there is no defecation
-during a 60-minute scan; the system therefore conserves mass
-exactly.</p>
+other than the slow intestinal reabsorption
+<code>k_gallbladder_intestine_liver_exchange</code>, because the bladder
+was outside the field of view and there is no defecation during a
+60-minute scan; the system therefore conserves mass exactly.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">uis</span><span class="op">[[</span><span class="st">"Taddio_2018_mt107_mouse_pbpk"</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">modelDesc</span></span>
 <span><span class="co">#&gt; [1] "rxode2-based free-form 9-cmt ODE model"</span></span></code></pre></div>
@@ -370,8 +371,11 @@ its source location. They are collected here for review.</p>
 </tr>
 <tr class="even">
 <td>
-<code>kbh1</code>, <code>kh1b</code>, <code>kh1h2</code>,
-<code>kh2g</code>, <code>kgh1</code>, <code>kbg</code>
+<code>k_central_liver_exchange</code>,
+<code>k_liver_exchange_central</code>, <code>kh1h2</code>,
+<code>k_liver_deep_gallbladder_intestine</code>,
+<code>k_gallbladder_intestine_liver_exchange</code>,
+<code>k_central_gallbladder_intestine</code>
 </td>
 <td>Supplementary Table 1, columns <code>kBH1</code>, <code>KH1B</code>,
 <code>kH1H2</code>, <code>kH2G</code>, <code>kGH1</code>,
@@ -380,8 +384,9 @@ its source location. They are collected here for review.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>kbr1</code>, <code>kr1b</code>, <code>kr1r2</code>,
-<code>kr2r1</code>, <code>kr1u</code>
+<code>k_central_kidney_exchange</code>,
+<code>k_kidney_exchange_central</code>, <code>kr1r2</code>,
+<code>kr2r1</code>, <code>k_kidney_exchange_urine</code>
 </td>
 <td>Supplementary Table 1, columns <code>kBR1</code>, <code>kR1B</code>,
 <code>kR1R2</code>, <code>kR2R1</code>, <code>kR1U</code>
@@ -389,14 +394,16 @@ its source location. They are collected here for review.</p>
 </tr>
 <tr class="even">
 <td>
-<code>kbt</code>, <code>kt1b</code>, <code>kt2b</code>
+<code>k_central_peripheral_total</code>,
+<code>k_peripheral1_central</code>,
+<code>k_peripheral2_central</code>
 </td>
 <td>Supplementary Table 1, columns <code>kBT</code>, <code>kT1B</code>,
 <code>kT2B</code>
 </td>
 </tr>
 <tr class="odd">
-<td><code>fbt1</code></td>
+<td><code>f_central_peripheral1</code></td>
 <td>Supplementary Table 1 column <code>1-fBT1</code>, complemented (the
 table reports the slow-pool fraction)</td>
 </tr>
@@ -489,21 +496,21 @@ below transcribes it.</p>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
 <span>    <span class="co"># Fitted mass-transfer rate constants (1/min), Supplementary Table 1</span></span>
-<span>    kbh1  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.2595</span>, <span class="fl">.5099</span>, <span class="fl">.1757</span>, <span class="fl">.3825</span>, <span class="fl">.5365</span>, <span class="fl">.5769</span>, <span class="fl">1.0984</span>, <span class="fl">1.4079</span>, <span class="fl">1.1645</span>, <span class="fl">.6413</span>, <span class="fl">1.4933</span><span class="op">)</span>,</span>
-<span>    kh1b  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.2306</span>, <span class="fl">.3992</span>, <span class="fl">.2414</span>, <span class="fl">.3087</span>, <span class="fl">.6660</span>, <span class="fl">.9420</span>, <span class="fl">1.6095</span>, <span class="fl">3.1816</span>, <span class="fl">2.3960</span>, <span class="fl">1.6058</span>, <span class="fl">2.5142</span><span class="op">)</span>,</span>
+<span>    k_central_liver_exchange  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.2595</span>, <span class="fl">.5099</span>, <span class="fl">.1757</span>, <span class="fl">.3825</span>, <span class="fl">.5365</span>, <span class="fl">.5769</span>, <span class="fl">1.0984</span>, <span class="fl">1.4079</span>, <span class="fl">1.1645</span>, <span class="fl">.6413</span>, <span class="fl">1.4933</span><span class="op">)</span>,</span>
+<span>    k_liver_exchange_central  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.2306</span>, <span class="fl">.3992</span>, <span class="fl">.2414</span>, <span class="fl">.3087</span>, <span class="fl">.6660</span>, <span class="fl">.9420</span>, <span class="fl">1.6095</span>, <span class="fl">3.1816</span>, <span class="fl">2.3960</span>, <span class="fl">1.6058</span>, <span class="fl">2.5142</span><span class="op">)</span>,</span>
 <span>    kh1h2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.1569</span>, <span class="fl">.2080</span>, <span class="fl">.0620</span>, <span class="fl">.0716</span>, <span class="fl">.0843</span>, <span class="fl">.0572</span>, <span class="fl">.0959</span>, <span class="fl">.0529</span>, <span class="fl">.0688</span>, <span class="fl">.0790</span>, <span class="fl">.0286</span><span class="op">)</span>,</span>
-<span>    kh2g  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.0193</span>, <span class="fl">.0145</span>, <span class="fl">.0037</span>, <span class="fl">1.9446</span>, <span class="fl">.1573</span>, <span class="fl">.0509</span>, <span class="fl">.1601</span>, <span class="fl">.0736</span>, <span class="fl">.1381</span>, <span class="fl">.2424</span>, <span class="fl">.1761</span><span class="op">)</span>,</span>
-<span>    kgh1  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.0397</span>, <span class="fl">.0226</span>, <span class="fl">.0161</span>, <span class="fl">.0096</span>, <span class="fl">.0047</span>, <span class="fl">.0052</span>, <span class="fl">.0113</span>, <span class="fl">.0126</span>, <span class="fl">.0048</span>, <span class="fl">.0100</span>, <span class="fl">.0049</span><span class="op">)</span>,</span>
-<span>    kbg   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.0236</span>, <span class="fl">.0107</span>, <span class="fl">.0093</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>,</span>
-<span>    kbr1  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.3819</span>, <span class="fl">.4691</span>, <span class="fl">.2939</span>, <span class="fl">.1178</span>, <span class="fl">.1185</span>, <span class="fl">.1108</span>, <span class="fl">.1654</span>, <span class="fl">.2000</span>, <span class="fl">.1610</span>, <span class="fl">.0874</span>, <span class="fl">.1821</span><span class="op">)</span>,</span>
-<span>    kr1b  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.2497</span>, <span class="fl">.2939</span>, <span class="fl">.4502</span>, <span class="fl">.3626</span>, <span class="fl">.4322</span>, <span class="fl">.5968</span>, <span class="fl">.9025</span>, <span class="fl">1.6135</span>, <span class="fl">.8661</span>, <span class="fl">.3313</span>, <span class="fl">.8860</span><span class="op">)</span>,</span>
+<span>    k_liver_deep_gallbladder_intestine  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.0193</span>, <span class="fl">.0145</span>, <span class="fl">.0037</span>, <span class="fl">1.9446</span>, <span class="fl">.1573</span>, <span class="fl">.0509</span>, <span class="fl">.1601</span>, <span class="fl">.0736</span>, <span class="fl">.1381</span>, <span class="fl">.2424</span>, <span class="fl">.1761</span><span class="op">)</span>,</span>
+<span>    k_gallbladder_intestine_liver_exchange  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.0397</span>, <span class="fl">.0226</span>, <span class="fl">.0161</span>, <span class="fl">.0096</span>, <span class="fl">.0047</span>, <span class="fl">.0052</span>, <span class="fl">.0113</span>, <span class="fl">.0126</span>, <span class="fl">.0048</span>, <span class="fl">.0100</span>, <span class="fl">.0049</span><span class="op">)</span>,</span>
+<span>    k_central_gallbladder_intestine   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.0236</span>, <span class="fl">.0107</span>, <span class="fl">.0093</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>,</span>
+<span>    k_central_kidney_exchange  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.3819</span>, <span class="fl">.4691</span>, <span class="fl">.2939</span>, <span class="fl">.1178</span>, <span class="fl">.1185</span>, <span class="fl">.1108</span>, <span class="fl">.1654</span>, <span class="fl">.2000</span>, <span class="fl">.1610</span>, <span class="fl">.0874</span>, <span class="fl">.1821</span><span class="op">)</span>,</span>
+<span>    k_kidney_exchange_central  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.2497</span>, <span class="fl">.2939</span>, <span class="fl">.4502</span>, <span class="fl">.3626</span>, <span class="fl">.4322</span>, <span class="fl">.5968</span>, <span class="fl">.9025</span>, <span class="fl">1.6135</span>, <span class="fl">.8661</span>, <span class="fl">.3313</span>, <span class="fl">.8860</span><span class="op">)</span>,</span>
 <span>    kr1r2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">.0035</span>, <span class="fl">.1798</span>, <span class="fl">.0023</span>, <span class="fl">.0120</span>, <span class="fl">.0045</span>, <span class="fl">.0633</span>, <span class="fl">.1559</span>, <span class="fl">.0634</span>, <span class="fl">.0540</span>, <span class="fl">.0471</span><span class="op">)</span>,</span>
 <span>    kr2r1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.2676</span>, <span class="fl">.0655</span>, <span class="fl">.0459</span>, <span class="fl">.0002</span>, <span class="fl">.0642</span>, <span class="fl">.1438</span>, <span class="fl">.0003</span>, <span class="fl">.0806</span>, <span class="fl">.0243</span>, <span class="fl">.0107</span>, <span class="fl">.0759</span><span class="op">)</span>,</span>
-<span>    kr1u  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.2796</span>, <span class="fl">.4241</span>, <span class="fl">.3665</span>, <span class="fl">.1172</span>, <span class="fl">.1318</span>, <span class="fl">.1009</span>, <span class="fl">.0424</span>, <span class="fl">.4096</span>, <span class="fl">.2080</span>, <span class="fl">.1526</span>, <span class="fl">.1194</span><span class="op">)</span>,</span>
-<span>    kbt   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.8149</span>, <span class="fl">.4235</span>, <span class="fl">.5934</span>, <span class="fl">1.7587</span>, <span class="fl">.5458</span>, <span class="fl">1.1588</span>, <span class="fl">1.0125</span>, <span class="fl">1.8242</span>, <span class="fl">.7726</span>, <span class="fl">.3913</span>, <span class="fl">2.1846</span><span class="op">)</span>,</span>
-<span>    kt1b  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">163.382</span>, <span class="fl">110.3334</span>, <span class="fl">146.4993</span>, <span class="fl">2.3107</span>, <span class="fl">.7509</span>, <span class="fl">3.6017</span>, <span class="fl">2.3428</span>, <span class="fl">4.78</span>, <span class="fl">.9772</span>, <span class="fl">.5014</span>, <span class="fl">5.0072</span><span class="op">)</span>,</span>
+<span>    k_kidney_exchange_urine  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.2796</span>, <span class="fl">.4241</span>, <span class="fl">.3665</span>, <span class="fl">.1172</span>, <span class="fl">.1318</span>, <span class="fl">.1009</span>, <span class="fl">.0424</span>, <span class="fl">.4096</span>, <span class="fl">.2080</span>, <span class="fl">.1526</span>, <span class="fl">.1194</span><span class="op">)</span>,</span>
+<span>    k_central_peripheral_total   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.8149</span>, <span class="fl">.4235</span>, <span class="fl">.5934</span>, <span class="fl">1.7587</span>, <span class="fl">.5458</span>, <span class="fl">1.1588</span>, <span class="fl">1.0125</span>, <span class="fl">1.8242</span>, <span class="fl">.7726</span>, <span class="fl">.3913</span>, <span class="fl">2.1846</span><span class="op">)</span>,</span>
+<span>    k_peripheral1_central  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">163.382</span>, <span class="fl">110.3334</span>, <span class="fl">146.4993</span>, <span class="fl">2.3107</span>, <span class="fl">.7509</span>, <span class="fl">3.6017</span>, <span class="fl">2.3428</span>, <span class="fl">4.78</span>, <span class="fl">.9772</span>, <span class="fl">.5014</span>, <span class="fl">5.0072</span><span class="op">)</span>,</span>
 <span>    one_minus_fbt1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.3038</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">.0344</span>, <span class="fl">.1141</span>, <span class="fl">.0474</span>, <span class="fl">.0797</span>, <span class="fl">.0499</span>, <span class="fl">.1530</span>, <span class="fl">.2265</span>, <span class="fl">.0369</span><span class="op">)</span>,</span>
-<span>    kt2b  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.1222</span>, <span class="fl">.1948</span>, <span class="fl">.1516</span>, <span class="fl">.0425</span>, <span class="fl">.0327</span>, <span class="fl">.0312</span>, <span class="fl">.0370</span>, <span class="fl">.0300</span>, <span class="fl">.0335</span>, <span class="fl">.0310</span>, <span class="fl">.0397</span><span class="op">)</span>,</span>
+<span>    k_peripheral2_central  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.1222</span>, <span class="fl">.1948</span>, <span class="fl">.1516</span>, <span class="fl">.0425</span>, <span class="fl">.0327</span>, <span class="fl">.0312</span>, <span class="fl">.0370</span>, <span class="fl">.0300</span>, <span class="fl">.0335</span>, <span class="fl">.0310</span>, <span class="fl">.0397</span><span class="op">)</span>,</span>
 <span>    fvol_tissue <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.6001</span>, <span class="fl">.6000</span>, <span class="fl">.7450</span>, <span class="fl">.7781</span>, <span class="fl">.6198</span>, <span class="fl">.7690</span>, <span class="fl">.8033</span>, <span class="fl">.6930</span>, <span class="fl">.9224</span>, <span class="fl">.7706</span>, <span class="fl">.7816</span><span class="op">)</span>,</span>
 <span>    <span class="co"># Derived quantities printed in the same rows</span></span>
 <span>    p_clh   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">83.97</span>, <span class="fl">112.742</span>, <span class="fl">29.737</span>, <span class="fl">39.853</span>, <span class="fl">35.74</span>, <span class="fl">19.915</span>, <span class="fl">45.348</span>, <span class="fl">14.546</span>, <span class="fl">22.589</span>, <span class="fl">20.681</span>, <span class="fl">10.498</span><span class="op">)</span>,</span>
@@ -520,7 +527,7 @@ below transcribes it.</p>
 <span>    b_lz <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.0234</span>, <span class="fl">.0271</span>, <span class="fl">.0206</span>, <span class="fl">.0217</span>, <span class="fl">.0204</span>, <span class="fl">.0198</span>, <span class="fl">.0220</span>, <span class="fl">.0089</span>, <span class="fl">.0151</span>, <span class="fl">.0159</span>, <span class="fl">.0161</span><span class="op">)</span>,</span>
 <span>    b_cl <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">241.854</span>, <span class="fl">253.191</span>, <span class="fl">164.996</span>, <span class="fl">63.178</span>, <span class="fl">56.041</span>, <span class="fl">37.989</span>, <span class="fl">67.370</span>, <span class="fl">36.526</span>, <span class="fl">56.088</span>, <span class="fl">51.185</span>, <span class="fl">36.363</span><span class="op">)</span>,</span>
 <span>    <span class="co"># Model inputs</span></span>
-<span>    fbt1 <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="va">one_minus_fbt1</span>,</span>
+<span>    f_central_peripheral1 <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="va">one_minus_fbt1</span>,</span>
 <span>    WT <span class="op">=</span> <span class="va">bw_g</span> <span class="op">/</span> <span class="fl">1000</span>,</span>
 <span>    id <span class="op">=</span> <span class="fu">row_number</span><span class="op">(</span><span class="op">)</span>,</span>
 <span>    <span class="co"># A(0) is printed inside the Figure 6 / Figure 7 panels. The Suppl. Fig. 3</span></span>
@@ -640,9 +647,9 @@ duration the fits used, entered as <code>rate = amt / 0.15</code>.</p>
 <code class="sourceCode R"><span><span class="va">T_INF</span> <span class="op">&lt;-</span> <span class="fl">0.15</span> <span class="co"># min; Supplementary Table 1 column 'T'</span></span>
 <span></span>
 <span><span class="va">par_cols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  <span class="st">"kbh1"</span>, <span class="st">"kh1b"</span>, <span class="st">"kh1h2"</span>, <span class="st">"kh2g"</span>, <span class="st">"kgh1"</span>, <span class="st">"kbg"</span>,</span>
-<span>  <span class="st">"kbr1"</span>, <span class="st">"kr1b"</span>, <span class="st">"kr1r2"</span>, <span class="st">"kr2r1"</span>, <span class="st">"kr1u"</span>,</span>
-<span>  <span class="st">"kbt"</span>, <span class="st">"kt1b"</span>, <span class="st">"fbt1"</span>, <span class="st">"kt2b"</span>, <span class="st">"fvol_tissue"</span></span>
+<span>  <span class="st">"k_central_liver_exchange"</span>, <span class="st">"k_liver_exchange_central"</span>, <span class="st">"kh1h2"</span>, <span class="st">"k_liver_deep_gallbladder_intestine"</span>, <span class="st">"k_gallbladder_intestine_liver_exchange"</span>, <span class="st">"k_central_gallbladder_intestine"</span>,</span>
+<span>  <span class="st">"k_central_kidney_exchange"</span>, <span class="st">"k_kidney_exchange_central"</span>, <span class="st">"kr1r2"</span>, <span class="st">"kr2r1"</span>, <span class="st">"k_kidney_exchange_urine"</span>,</span>
+<span>  <span class="st">"k_central_peripheral_total"</span>, <span class="st">"k_peripheral1_central"</span>, <span class="st">"f_central_peripheral1"</span>, <span class="st">"k_peripheral2_central"</span>, <span class="st">"fvol_tissue"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">obs_times</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">68</span>, by <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span>, <span class="fl">1</span>, <span class="fl">60</span>, <span class="fl">68</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -697,11 +704,11 @@ all eleven scans at once.</p>
 <span></span>
 <span><span class="va">derived</span> <span class="op">&lt;-</span> <span class="va">scans</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">select</span><span class="op">(</span><span class="va">scan</span>, <span class="va">group</span>, <span class="fu">starts_with</span><span class="op">(</span><span class="st">"p_"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">bind_cols</span><span class="op">(</span><span class="va">per_scan</span> <span class="op">|&gt;</span> <span class="fu">select</span><span class="op">(</span><span class="va">clh</span>, <span class="va">clbg</span>, <span class="va">clr</span>, <span class="va">cltot</span>, <span class="va">eh</span>, <span class="va">dtissue</span>, <span class="va">clr_gfr</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">bind_cols</span><span class="op">(</span><span class="va">per_scan</span> <span class="op">|&gt;</span> <span class="fu">select</span><span class="op">(</span><span class="va">clh</span>, <span class="va">clbg</span>, <span class="va">clr</span>, <span class="va">cl_total</span>, <span class="va">eh</span>, <span class="va">dtissue</span>, <span class="va">clr_gfr</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
 <span>    `CLH (%)` <span class="op">=</span> <span class="fu">pct</span><span class="op">(</span><span class="va">clh</span>, <span class="va">p_clh</span><span class="op">)</span>,</span>
 <span>    `CLR (%)` <span class="op">=</span> <span class="fu">pct</span><span class="op">(</span><span class="va">clr</span>, <span class="va">p_clr</span><span class="op">)</span>,</span>
-<span>    `CL total (%)` <span class="op">=</span> <span class="fu">pct</span><span class="op">(</span><span class="va">cltot</span>, <span class="va">p_cltot</span><span class="op">)</span>,</span>
+<span>    `CL total (%)` <span class="op">=</span> <span class="fu">pct</span><span class="op">(</span><span class="va">cl_total</span>, <span class="va">p_cltot</span><span class="op">)</span>,</span>
 <span>    `DTissue (%)` <span class="op">=</span> <span class="fu">pct</span><span class="op">(</span><span class="va">dtissue</span>, <span class="va">p_dtissue</span><span class="op">)</span>,</span>
 <span>    `CLR/GFR (%)` <span class="op">=</span> <span class="fu">pct</span><span class="op">(</span><span class="va">clr_gfr</span>, <span class="va">p_clr_gfr</span><span class="op">)</span>,</span>
 <span>    `EH (absolute)` <span class="op">=</span> <span class="va">eh</span> <span class="op">-</span> <span class="va">p_eh</span>,</span>
@@ -904,13 +911,14 @@ equations<a class="anchor" aria-label="anchor" href="#validation-3---the-odes-re
 </h2>
 <p>Equations 2 and 3 are steady-state expressions. Equation 2 is the
 flux into bile divided by the plasma concentration once the hepatic
-sub-system has equilibrated (the intestinal return <code>kgh1</code> is
-ignored in its derivation), and equation 3 is the flux into urine
-divided by the plasma concentration, with the R1/R2 exchange cancelling
-out because it is a closed loop. Driving the model with a constant
-infusion and measuring those fluxes therefore tests the ODE wiring
-against the paper’s own printed algebra - a check that the equation-2/3
-evaluation inside <code>model()</code> cannot satisfy on its own.</p>
+sub-system has equilibrated (the intestinal return
+<code>k_gallbladder_intestine_liver_exchange</code> is ignored in its
+derivation), and equation 3 is the flux into urine divided by the plasma
+concentration, with the R1/R2 exchange cancelling out because it is a
+closed loop. Driving the model with a constant infusion and measuring
+those fluxes therefore tests the ODE wiring against the paper’s own
+printed algebra - a check that the equation-2/3 evaluation inside
+<code>model()</code> cannot satisfy on its own.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># tmax must be long enough for the SLOWEST scan to converge, not the typical</span></span>
 <span><span class="co"># one. At tmax = 5000 min two scans are still short of steady state and miss</span></span>
@@ -939,21 +947,21 @@ evaluation inside <code>model()</code> cannot satisfy on its own.</p>
 <span></span>
 <span>  <span class="co"># Hepatic: switch off renal uptake and the intestinal return so plasma reaches</span></span>
 <span>  <span class="co"># a true steady state and bile is the only sink.</span></span>
-<span>  <span class="va">ph</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/modifyList.html" class="external-link">modifyList</a></span><span class="op">(</span><span class="va">pars</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>kbr1 <span class="op">=</span> <span class="fl">0</span>, kgh1 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">ph</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/modifyList.html" class="external-link">modifyList</a></span><span class="op">(</span><span class="va">pars</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>k_central_kidney_exchange <span class="op">=</span> <span class="fl">0</span>, k_gallbladder_intestine_liver_exchange <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">lh</span> <span class="op">&lt;-</span> <span class="fu">steady_state</span><span class="op">(</span><span class="va">mod_am7</span>, <span class="va">ph</span>, <span class="va">wt</span><span class="op">)</span></span>
 <span></span>
 <span>  <span class="co"># Renal: switch off hepatic uptake and the transintestinal route. The R1/R2</span></span>
 <span>  <span class="co"># loop is decoupled as well, which is the paper's own simplification</span></span>
 <span>  <span class="co"># ("compartments R1 and R2 were treated as one compartment") and does not</span></span>
 <span>  <span class="co"># change equation 3.</span></span>
-<span>  <span class="va">pr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/modifyList.html" class="external-link">modifyList</a></span><span class="op">(</span><span class="va">pars</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>kbh1 <span class="op">=</span> <span class="fl">0</span>, kbg <span class="op">=</span> <span class="fl">0</span>, kr1r2 <span class="op">=</span> <span class="fl">0</span>, kr2r1 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">pr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/modifyList.html" class="external-link">modifyList</a></span><span class="op">(</span><span class="va">pars</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>k_central_liver_exchange <span class="op">=</span> <span class="fl">0</span>, k_central_gallbladder_intestine <span class="op">=</span> <span class="fl">0</span>, kr1r2 <span class="op">=</span> <span class="fl">0</span>, kr2r1 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">lr</span> <span class="op">&lt;-</span> <span class="fu">steady_state</span><span class="op">(</span><span class="va">mod_am7</span>, <span class="va">pr</span>, <span class="va">wt</span><span class="op">)</span></span>
 <span></span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>    scan <span class="op">=</span> <span class="va">scans</span><span class="op">$</span><span class="va">scan</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>,</span>
-<span>    clh_ode <span class="op">=</span> <span class="va">pars</span><span class="op">$</span><span class="va">kh2g</span> <span class="op">*</span> <span class="va">lh</span><span class="op">$</span><span class="va">liver_deep</span> <span class="op">/</span> <span class="va">lh</span><span class="op">$</span><span class="va">Cc</span> <span class="op">*</span> <span class="fl">1000</span>,</span>
+<span>    clh_ode <span class="op">=</span> <span class="va">pars</span><span class="op">$</span><span class="va">k_liver_deep_gallbladder_intestine</span> <span class="op">*</span> <span class="va">lh</span><span class="op">$</span><span class="va">liver_deep</span> <span class="op">/</span> <span class="va">lh</span><span class="op">$</span><span class="va">Cc</span> <span class="op">*</span> <span class="fl">1000</span>,</span>
 <span>    clh_eq2 <span class="op">=</span> <span class="va">lh</span><span class="op">$</span><span class="va">clh</span>,</span>
-<span>    clr_ode <span class="op">=</span> <span class="va">pars</span><span class="op">$</span><span class="va">kr1u</span> <span class="op">*</span> <span class="va">lr</span><span class="op">$</span><span class="va">kidney_exchange</span> <span class="op">/</span> <span class="va">lr</span><span class="op">$</span><span class="va">Cc</span> <span class="op">*</span> <span class="fl">1000</span>,</span>
+<span>    clr_ode <span class="op">=</span> <span class="va">pars</span><span class="op">$</span><span class="va">k_kidney_exchange_urine</span> <span class="op">*</span> <span class="va">lr</span><span class="op">$</span><span class="va">kidney_exchange</span> <span class="op">/</span> <span class="va">lr</span><span class="op">$</span><span class="va">Cc</span> <span class="op">*</span> <span class="fl">1000</span>,</span>
 <span>    clr_eq3 <span class="op">=</span> <span class="va">lr</span><span class="op">$</span><span class="va">clr</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -982,7 +990,7 @@ the equation-3 gate above deliberately bypasses.</p>
 <span><span class="co"># alone would land on Fig. 6(a), whose kr1r2 is 0, making the expected ratio</span></span>
 <span><span class="co"># 0 / 0.2676 = 0 and the relative check 0/0 = NaN.</span></span>
 <span><span class="va">i</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin</a></span><span class="op">(</span><span class="va">scans</span><span class="op">$</span><span class="va">kr1r2</span>, <span class="va">scans</span><span class="op">$</span><span class="va">kr2r1</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">pars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/modifyList.html" class="external-link">modifyList</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">as.list</a></span><span class="op">(</span><span class="va">scans</span><span class="op">[</span><span class="va">i</span>, <span class="va">par_cols</span><span class="op">]</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>kbh1 <span class="op">=</span> <span class="fl">0</span>, kbg <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">pars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/modifyList.html" class="external-link">modifyList</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">as.list</a></span><span class="op">(</span><span class="va">scans</span><span class="op">[</span><span class="va">i</span>, <span class="va">par_cols</span><span class="op">]</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>k_central_liver_exchange <span class="op">=</span> <span class="fl">0</span>, k_central_gallbladder_intestine <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">ss</span> <span class="op">&lt;-</span> <span class="fu">steady_state</span><span class="op">(</span><span class="va">mod_am7</span>, <span class="va">pars</span>, <span class="va">scans</span><span class="op">$</span><span class="va">WT</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">observed_ratio</span> <span class="op">&lt;-</span> <span class="va">ss</span><span class="op">$</span><span class="va">kidney_deep</span> <span class="op">/</span> <span class="va">ss</span><span class="op">$</span><span class="va">kidney_exchange</span></span>
 <span><span class="va">expected_ratio</span> <span class="op">&lt;-</span> <span class="va">scans</span><span class="op">$</span><span class="va">kr1r2</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">/</span> <span class="va">scans</span><span class="op">$</span><span class="va">kr2r1</span><span class="op">[</span><span class="va">i</span><span class="op">]</span></span>
@@ -1004,7 +1012,7 @@ files carry the right arm.</p>
 <span>    CLH <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">clh</span><span class="op">)</span>, CLH_sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">clh</span><span class="op">)</span>,</span>
 <span>    CLR <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">clr</span><span class="op">)</span>, CLR_sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">clr</span><span class="op">)</span>,</span>
 <span>    EH <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">eh</span><span class="op">)</span>,</span>
-<span>    CLtot <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">cltot</span><span class="op">)</span>,</span>
+<span>    CLtot <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">cl_total</span><span class="op">)</span>,</span>
 <span>    `CLH/CLR` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">clh</span> <span class="op">/</span> <span class="va">clr</span><span class="op">)</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span></span>
@@ -1117,7 +1125,7 @@ per-scan overrides above.</p>
 <span>  <span class="va">ev</span><span class="op">$</span><span class="va">WT</span> <span class="op">&lt;-</span> <span class="va">wt</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="va">name</span><span class="op">)</span>, <span class="va">ev</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span>,</span>
 <span>                       atol <span class="op">=</span> <span class="fl">1e-12</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span><span class="op">)</span></span>
-<span>  <span class="va">s</span><span class="op">[</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"clh"</span>, <span class="st">"clbg"</span>, <span class="st">"clr"</span>, <span class="st">"cltot"</span>, <span class="st">"eh"</span>, <span class="st">"dtissue"</span><span class="op">)</span><span class="op">]</span></span>
+<span>  <span class="va">s</span><span class="op">[</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"clh"</span>, <span class="st">"clbg"</span>, <span class="st">"clr"</span>, <span class="st">"cl_total"</span>, <span class="st">"eh"</span>, <span class="st">"dtissue"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">defaults</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span></span>
@@ -1146,7 +1154,7 @@ values.</caption>
 <th align="right">clh</th>
 <th align="right">clbg</th>
 <th align="right">clr</th>
-<th align="right">cltot</th>
+<th align="right">cl_total</th>
 <th align="right">eh</th>
 <th align="right">dtissue</th>
 </tr></thead>
@@ -1598,12 +1606,14 @@ description is constrained by data in this window, because imaging only
 started 60 s after injection.</li>
 <li>
 <strong>Half-life.</strong> The compartment model’s terminal slope
-is set by the slow return routes (<code>kgh1</code> from the intestine,
-<code>kt2b</code> from the slow tissue pool) and is flatter than the
-biexponential’s <code>lambdaz</code>. The two were fitted to different
-objectives: the biexponential to the plasma curve alone, the compartment
-model to a weighted sum of squared residuals across plasma, liver,
-kidney, gallbladder-plus-intestine and tissue simultaneously.</li>
+is set by the slow return routes
+(<code>k_gallbladder_intestine_liver_exchange</code> from the intestine,
+<code>k_peripheral2_central</code> from the slow tissue pool) and is
+flatter than the biexponential’s <code>lambdaz</code>. The two were
+fitted to different objectives: the biexponential to the plasma curve
+alone, the compartment model to a weighted sum of squared residuals
+across plasma, liver, kidney, gallbladder-plus-intestine and tissue
+simultaneously.</li>
 <li>
 <strong>AUClast</strong> runs 6 to 23 % above the biexponential in
 every group - the same volume story as <code>Cmax</code>, integrated: a
@@ -1615,14 +1625,14 @@ two descriptions of the same 0.15-minute infusion.</li>
 total clearance, and it is reproduced here.</p>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cl_cmp</span> <span class="op">&lt;-</span> <span class="va">per_scan</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">scan</span>, <span class="va">group</span>, <span class="va">cltot</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">scan</span>, <span class="va">group</span>, <span class="va">cl_total</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">left_join</span><span class="op">(</span><span class="va">scans</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"b_cl"</span><span class="op">)</span><span class="op">]</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">group</span> <span class="op">!=</span> <span class="st">"[11C]AM7 cyclosporine"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">group</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">summarise</span><span class="op">(</span></span>
-<span>    `CL, modelling (uL/min)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">cltot</span><span class="op">)</span>,</span>
+<span>    `CL, modelling (uL/min)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">cl_total</span><span class="op">)</span>,</span>
 <span>    `CL, biexponential (uL/min)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">b_cl</span><span class="op">)</span>,</span>
-<span>    `Modelling lower by (%)` <span class="op">=</span> <span class="op">-</span><span class="fu">pct</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">cltot</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">b_cl</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    `Modelling lower by (%)` <span class="op">=</span> <span class="op">-</span><span class="fu">pct</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">cl_total</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">b_cl</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
@@ -1730,14 +1740,14 @@ why the gap is a property of the averaging rather than of the encoding.
 The per-scan values are reproduced exactly above.</li>
 <li>
 <strong>Do not extrapolate past the scan window.</strong> The
-published model has no faecal excretion route, and <code>kgh1</code>
-returns activity from the intestine to the liver. Within the 60-minute
-scan, during which there is no defecation, that is faithful; integrated
-to infinity, however, the entire gallbladder-and-intestine content
-eventually recycles and leaves through urine, so a
-dose-over-AUC-infinity clearance computed from this model is not a
-physiological quantity. Every gate in this vignette is evaluated inside
-the scan window for that reason.</li>
+published model has no faecal excretion route, and
+<code>k_gallbladder_intestine_liver_exchange</code> returns activity
+from the intestine to the liver. Within the 60-minute scan, during which
+there is no defecation, that is faithful; integrated to infinity,
+however, the entire gallbladder-and-intestine content eventually
+recycles and leaves through urine, so a dose-over-AUC-infinity clearance
+computed from this model is not a physiological quantity. Every gate in
+this vignette is evaluated inside the scan window for that reason.</li>
 </ul>
 </div>
 <div class="section level2">

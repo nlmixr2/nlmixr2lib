@@ -273,8 +273,8 @@ plasma concentrations, 2434 leukocyte counts, 507 SPD measurements and
 <td>Appendix S2</td>
 </tr>
 <tr class="odd">
-<td><code>resist = exp(-lambda_dec * t)</code></td>
-<td><code>resist &lt;- exp(-lambda_dec * t)</code></td>
+<td><code>resist = exp(-kdecay_drug_effect * t)</code></td>
+<td><code>resist &lt;- exp(-kdecay_drug_effect * t)</code></td>
 <td>Appendix S2</td>
 </tr>
 <tr class="even">
@@ -381,7 +381,7 @@ plasma concentrations, 2434 leukocyte counts, 507 SPD measurements and
 </tr>
 <tr class="even">
 <td><code>lambda12 = 0.00908 * e^(-0.89*LN(Leukocyte/12))</code></td>
-<td><code>lambda12 &lt;- exp(llambda12)*exp(cov_wbc_lambda12*log(WBC/12))</code></td>
+<td><code>lambda12 &lt;- exp(lhaz_rate_dropout)*exp(cov_wbc_lambda12*log(WBC/12))</code></td>
 <td>Table 2 footnote e</td>
 </tr>
 <tr class="odd">
@@ -410,14 +410,14 @@ corresponding Table 1 / Table 2 row.</p>
 <span>  <span class="st">"leuk/SPD"</span>, <span class="st">"NRMbld,TN"</span>,         <span class="fl">3.4941826</span>,      <span class="fl">32.9</span>,      <span class="st">"Table 1"</span>,</span>
 <span>  <span class="st">"leuk/SPD"</span>, <span class="st">"NRMbld,RR"</span>,         <span class="fl">2.8503700</span>,      <span class="fl">17.3</span>,      <span class="st">"Table 1"</span>,</span>
 <span>  <span class="st">"leuk/SPD"</span>, <span class="st">"NRMLN"</span>,             <span class="fl">0.7843116</span>,      <span class="fl">2.19</span>,      <span class="st">"Table 1"</span>,</span>
-<span>  <span class="st">"leuk/SPD"</span>, <span class="st">"kp"</span>,               <span class="op">-</span><span class="fl">5.4811627</span>,      <span class="fl">0.00416</span>,   <span class="st">"Table 1"</span>,</span>
-<span>  <span class="st">"leuk/SPD"</span>, <span class="st">"kh"</span>,               <span class="op">-</span><span class="fl">0.7571987</span>,      <span class="fl">0.469</span>,     <span class="st">"Table 1"</span>,</span>
+<span>  <span class="st">"leuk/SPD"</span>, <span class="st">"kgrow"</span>,               <span class="op">-</span><span class="fl">5.4811627</span>,      <span class="fl">0.00416</span>,   <span class="st">"Table 1"</span>,</span>
+<span>  <span class="st">"leuk/SPD"</span>, <span class="st">"k_cll_blood_cll_subpop3"</span>,               <span class="op">-</span><span class="fl">0.7571987</span>,      <span class="fl">0.469</span>,     <span class="st">"Table 1"</span>,</span>
 <span>  <span class="st">"leuk/SPD"</span>, <span class="st">"kd,bld"</span>,           <span class="op">-</span><span class="fl">4.8761701</span>,      <span class="fl">0.00763</span>,   <span class="st">"Table 1"</span>,</span>
 <span>  <span class="st">"leuk/SPD"</span>, <span class="st">"kd,tiss"</span>,          <span class="op">-</span><span class="fl">1.7320378</span>,      <span class="fl">0.177</span>,     <span class="st">"Table 1"</span>,</span>
 <span>  <span class="st">"leuk/SPD"</span>, <span class="st">"IAUC50,pBTK"</span>,       <span class="fl">3.5299932</span>,      <span class="fl">34.1</span>,      <span class="st">"Table 1"</span>,</span>
-<span>  <span class="st">"leuk/SPD"</span>, <span class="st">"slp2"</span>,              <span class="fl">2.4260423</span>,      <span class="fl">11.3</span>,      <span class="st">"Table 1"</span>,</span>
-<span>  <span class="st">"leuk/SPD"</span>, <span class="st">"slp3"</span>,             <span class="op">-</span><span class="fl">2.3192759</span>,      <span class="fl">0.0983</span>,    <span class="st">"Table 1"</span>,</span>
-<span>  <span class="st">"leuk/SPD"</span>, <span class="st">"lambda_dec"</span>,       <span class="op">-</span><span class="fl">7.0012733</span>,      <span class="fl">0.000911</span>,  <span class="st">"Table 1"</span>,</span>
+<span>  <span class="st">"leuk/SPD"</span>, <span class="st">"slope_detachment_fast"</span>,              <span class="fl">2.4260423</span>,      <span class="fl">11.3</span>,      <span class="st">"Table 1"</span>,</span>
+<span>  <span class="st">"leuk/SPD"</span>, <span class="st">"slope_detachment_slow"</span>,             <span class="op">-</span><span class="fl">2.3192759</span>,      <span class="fl">0.0983</span>,    <span class="st">"Table 1"</span>,</span>
+<span>  <span class="st">"leuk/SPD"</span>, <span class="st">"kdecay_drug_effect"</span>,       <span class="op">-</span><span class="fl">7.0012733</span>,      <span class="fl">0.000911</span>,  <span class="st">"Table 1"</span>,</span>
 <span>  <span class="st">"sBP"</span>,      <span class="st">"sBPbaseline"</span>,       <span class="fl">4.83995310</span>,     <span class="fl">126</span>,       <span class="st">"Table 2"</span>,</span>
 <span>  <span class="st">"sBP"</span>,      <span class="st">"MTTsBP"</span>,            <span class="fl">4.38126172</span>,     <span class="fl">79.9</span>,      <span class="st">"Table 2"</span>,</span>
 <span>  <span class="st">"sBP"</span>,      <span class="st">"Emax,sBP"</span>,         <span class="op">-</span><span class="fl">2.17877709</span>,     <span class="fl">0.113</span>,     <span class="st">"Table 2"</span>,</span>
@@ -443,13 +443,13 @@ corresponding Table 1 / Table 2 row.</p>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <colgroup>
+<col width="9%">
+<col width="25%">
+<col width="21%">
 <col width="10%">
-<col width="19%">
-<col width="23%">
-<col width="11%">
 <col width="8%">
-<col width="12%">
-<col width="14%">
+<col width="11%">
+<col width="13%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Model</th>
@@ -535,7 +535,7 @@ corresponding Table 1 / Table 2 row.</p>
 </tr>
 <tr class="odd">
 <td align="left">leuk/SPD</td>
-<td align="left">kp</td>
+<td align="left">kgrow</td>
 <td align="right">-5.4811627</td>
 <td align="right">4.16e-03</td>
 <td align="left">Table 1</td>
@@ -544,7 +544,7 @@ corresponding Table 1 / Table 2 row.</p>
 </tr>
 <tr class="even">
 <td align="left">leuk/SPD</td>
-<td align="left">kh</td>
+<td align="left">k_cll_blood_cll_subpop3</td>
 <td align="right">-0.7571987</td>
 <td align="right">4.69e-01</td>
 <td align="left">Table 1</td>
@@ -580,7 +580,7 @@ corresponding Table 1 / Table 2 row.</p>
 </tr>
 <tr class="even">
 <td align="left">leuk/SPD</td>
-<td align="left">slp2</td>
+<td align="left">slope_detachment_fast</td>
 <td align="right">2.4260423</td>
 <td align="right">1.13e+01</td>
 <td align="left">Table 1</td>
@@ -589,7 +589,7 @@ corresponding Table 1 / Table 2 row.</p>
 </tr>
 <tr class="odd">
 <td align="left">leuk/SPD</td>
-<td align="left">slp3</td>
+<td align="left">slope_detachment_slow</td>
 <td align="right">-2.3192759</td>
 <td align="right">9.83e-02</td>
 <td align="left">Table 1</td>
@@ -598,7 +598,7 @@ corresponding Table 1 / Table 2 row.</p>
 </tr>
 <tr class="even">
 <td align="left">leuk/SPD</td>
-<td align="left">lambda_dec</td>
+<td align="left">kdecay_drug_effect</td>
 <td align="right">-7.0012733</td>
 <td align="right">9.11e-04</td>
 <td align="left">Table 1</td>
@@ -842,9 +842,10 @@ replaces the usual concentration bookkeeping.</p>
 </tr>
 <tr class="even">
 <td>
-<code>kp</code>, <code>kh</code>, <code>kd_bld</code>,
-<code>kd_tiss</code>, <code>kdist</code>, <code>kdtch</code>,
-<code>kout_pbtk</code>, <code>lambda_dec</code>
+<code>kgrow</code>, <code>k_cll_blood_cll_subpop3</code>,
+<code>kd_bld</code>, <code>kd_tiss</code>, <code>kdist</code>,
+<code>kdtch</code>, <code>kout_pbtk</code>,
+<code>kdecay_drug_effect</code>
 </td>
 <td>1/day</td>
 <td></td>
@@ -1003,7 +1004,7 @@ positive growth rate. Both are confirmed numerically:</p>
 <span>  <span class="fu">mutate</span><span class="op">(</span>AUC_IBRU <span class="op">=</span> <span class="fl">0</span>, TUM_IGHV_MUT <span class="op">=</span> <span class="fl">0</span>, LINE_1L <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="va">simFree</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">typLeuk</span><span class="op">$</span><span class="va">simulationModel</span>, <span class="va">evFree</span>,</span>
 <span>                           useLinCmt <span class="op">=</span> <span class="cn">FALSE</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_cllbld', 'etalrbase_clltiss', 'etalnrmbld', 'etalkd_bld', 'etalkh', 'etalkd_tiss', 'etalkp', 'etalogit_frc1', 'etalogit_frc2', 'etalauc50_pbtk', 'etalkout_pbtk', 'etallambda_dec', 'etalrbase_spd', 'etalnrmln'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_cllbld', 'etalrbase_clltiss', 'etalnrmbld', 'etalkd_bld', 'etalk_cll_blood_cll_subpop3', 'etalkd_tiss', 'etalkgrow', 'etalogit_frc1', 'etalogit_frc2', 'etalauc50_pbtk', 'etalkout_pbtk', 'etalkdecay_drug_effect', 'etalrbase_spd', 'etalnrmln'</span></span>
 <span></span>
 <span><span class="co"># 1. pBtk is invariant without drug</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">simFree</span><span class="op">$</span><span class="va">pbtk</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>, tolerance <span class="op">=</span> <span class="fl">1e-8</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -1011,11 +1012,11 @@ positive growth rate. Both are confirmed numerically:</p>
 <span><span class="co"># 2. the blood pool flux balance holds at t = 0</span></span>
 <span><span class="va">row0</span> <span class="op">&lt;-</span> <span class="va">simFree</span><span class="op">[</span><span class="va">simFree</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">0</span>, <span class="op">]</span></span>
 <span><span class="va">influx</span>  <span class="op">&lt;-</span> <span class="va">row0</span><span class="op">$</span><span class="va">kdist</span> <span class="op">*</span> <span class="va">row0</span><span class="op">$</span><span class="va">cll_subpop3</span> <span class="op">*</span> <span class="va">row0</span><span class="op">$</span><span class="va">sc_spd_cells</span></span>
-<span><span class="va">efflux</span>  <span class="op">&lt;-</span> <span class="op">(</span><span class="va">row0</span><span class="op">$</span><span class="va">kh</span> <span class="op">+</span> <span class="va">row0</span><span class="op">$</span><span class="va">kd_bld</span><span class="op">)</span> <span class="op">*</span> <span class="va">row0</span><span class="op">$</span><span class="va">cll_bld</span></span>
+<span><span class="va">efflux</span>  <span class="op">&lt;-</span> <span class="op">(</span><span class="va">row0</span><span class="op">$</span><span class="va">k_cll_blood_cll_subpop3</span> <span class="op">+</span> <span class="va">row0</span><span class="op">$</span><span class="va">kd_bld</span><span class="op">)</span> <span class="op">*</span> <span class="va">row0</span><span class="op">$</span><span class="va">cll_bld</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">influx</span>, <span class="va">efflux</span>, tolerance <span class="op">=</span> <span class="fl">1e-8</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 3. the predicted tissue growth rate matches the algebra above</span></span>
-<span><span class="va">predictedGrowth</span> <span class="op">&lt;-</span> <span class="va">row0</span><span class="op">$</span><span class="va">spdbase</span> <span class="op">*</span> <span class="op">(</span><span class="va">row0</span><span class="op">$</span><span class="va">kp</span> <span class="op">-</span> <span class="va">row0</span><span class="op">$</span><span class="va">kd_bld</span> <span class="op">*</span> <span class="va">row0</span><span class="op">$</span><span class="va">cllbld0</span> <span class="op">/</span> <span class="va">row0</span><span class="op">$</span><span class="va">clltiss0</span><span class="op">)</span></span>
+<span><span class="va">predictedGrowth</span> <span class="op">&lt;-</span> <span class="va">row0</span><span class="op">$</span><span class="va">spdbase</span> <span class="op">*</span> <span class="op">(</span><span class="va">row0</span><span class="op">$</span><span class="va">kgrow</span> <span class="op">-</span> <span class="va">row0</span><span class="op">$</span><span class="va">kd_bld</span> <span class="op">*</span> <span class="va">row0</span><span class="op">$</span><span class="va">cllbld0</span> <span class="op">/</span> <span class="va">row0</span><span class="op">$</span><span class="va">clltiss0</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  Check <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pBtk range without drug"</span>, <span class="st">"blood-pool influx at t=0"</span>,</span>
@@ -1093,9 +1094,9 @@ the Imax encoding rather than an independent validation.</p>
 <span>                         returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>schedule <span class="op">=</span> <span class="va">s</span>, occupancy_day84 <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/nth.html" class="external-link">last</a></span><span class="op">(</span><span class="va">out</span><span class="op">$</span><span class="va">btkOccupancy</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_cllbld', 'etalrbase_clltiss', 'etalnrmbld', 'etalkd_bld', 'etalkh', 'etalkd_tiss', 'etalkp', 'etalogit_frc1', 'etalogit_frc2', 'etalauc50_pbtk', 'etalkout_pbtk', 'etallambda_dec', 'etalrbase_spd', 'etalnrmln'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_cllbld', 'etalrbase_clltiss', 'etalnrmbld', 'etalkd_bld', 'etalkh', 'etalkd_tiss', 'etalkp', 'etalogit_frc1', 'etalogit_frc2', 'etalauc50_pbtk', 'etalkout_pbtk', 'etallambda_dec', 'etalrbase_spd', 'etalnrmln'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_cllbld', 'etalrbase_clltiss', 'etalnrmbld', 'etalkd_bld', 'etalkh', 'etalkd_tiss', 'etalkp', 'etalogit_frc1', 'etalogit_frc2', 'etalauc50_pbtk', 'etalkout_pbtk', 'etallambda_dec', 'etalrbase_spd', 'etalnrmln'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_cllbld', 'etalrbase_clltiss', 'etalnrmbld', 'etalkd_bld', 'etalk_cll_blood_cll_subpop3', 'etalkd_tiss', 'etalkgrow', 'etalogit_frc1', 'etalogit_frc2', 'etalauc50_pbtk', 'etalkout_pbtk', 'etalkdecay_drug_effect', 'etalrbase_spd', 'etalnrmln'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_cllbld', 'etalrbase_clltiss', 'etalnrmbld', 'etalkd_bld', 'etalk_cll_blood_cll_subpop3', 'etalkd_tiss', 'etalkgrow', 'etalogit_frc1', 'etalogit_frc2', 'etalauc50_pbtk', 'etalkout_pbtk', 'etalkdecay_drug_effect', 'etalrbase_spd', 'etalnrmln'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_cllbld', 'etalrbase_clltiss', 'etalnrmbld', 'etalkd_bld', 'etalk_cll_blood_cll_subpop3', 'etalkd_tiss', 'etalkgrow', 'etalogit_frc1', 'etalogit_frc2', 'etalauc50_pbtk', 'etalkout_pbtk', 'etalkdecay_drug_effect', 'etalrbase_spd', 'etalnrmln'</span></span>
 <span></span>
 <span><span class="va">occSim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>published <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">92.7</span>, <span class="fl">89.4</span>, <span class="fl">80.8</span><span class="op">)</span>,</span>
@@ -1141,7 +1142,7 @@ from the stroma – the cells are redistributed into blood, where they
 <span>  <span class="fu">mutate</span><span class="op">(</span>AUC_IBRU <span class="op">=</span> <span class="va">aucFor</span><span class="op">[[</span><span class="st">"420"</span><span class="op">]</span><span class="op">]</span>, TUM_IGHV_MUT <span class="op">=</span> <span class="fl">0</span>, LINE_1L <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="va">simTreat</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">typLeuk</span><span class="op">$</span><span class="va">simulationModel</span>, <span class="va">evTreat</span>,</span>
 <span>                            useLinCmt <span class="op">=</span> <span class="cn">FALSE</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_cllbld', 'etalrbase_clltiss', 'etalnrmbld', 'etalkd_bld', 'etalkh', 'etalkd_tiss', 'etalkp', 'etalogit_frc1', 'etalogit_frc2', 'etalauc50_pbtk', 'etalkout_pbtk', 'etallambda_dec', 'etalrbase_spd', 'etalnrmln'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_cllbld', 'etalrbase_clltiss', 'etalnrmbld', 'etalkd_bld', 'etalk_cll_blood_cll_subpop3', 'etalkd_tiss', 'etalkgrow', 'etalogit_frc1', 'etalogit_frc2', 'etalauc50_pbtk', 'etalkout_pbtk', 'etalkdecay_drug_effect', 'etalrbase_spd', 'etalnrmln'</span></span>
 <span></span>
 <span><span class="va">simTreat</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, `Leukocyte (10^9/L)` <span class="op">=</span> <span class="va">leukocyte</span>, `Total SPD (cm^2)` <span class="op">=</span> <span class="va">tumorSpd</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1205,9 +1206,9 @@ lymphocytosis described in Ibrahim 2023.
 <p>Figure 4 of Ibrahim 2023 summarises the relative change of the
 individual predictions of <strong>total CLL count</strong> from
 baseline, with the median and the 10th and 90th percentiles, for the
-three schedules. <code>totalCll</code> is exposed by the model file (the
-three lymphoid-tissue subpopulations converted to the cell scale plus
-the peripheral-blood pool).</p>
+three schedules. <code>cll_total</code> is exposed by the model file
+(the three lymphoid-tissue subpopulations converted to the cell scale
+plus the peripheral-blood pool).</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">nSub</span> <span class="op">&lt;-</span> <span class="fl">200L</span>   <span class="co"># per arm</span></span>
 <span></span>
@@ -1238,7 +1239,7 @@ the peripheral-blood pool).</p>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">simPop</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">schedLevels</span>, <span class="va">simSchedule</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">simPop</span><span class="op">$</span><span class="va">totalCll</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">simPop</span><span class="op">$</span><span class="va">cll_total</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co"># Guard: confirm between-subject variability was actually sampled. If this</span></span>
 <span><span class="co"># fails the "population" simulation collapsed onto a single typical subject.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu">n_distinct</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">simPop</span><span class="op">$</span><span class="va">iauc50_pbtk</span>, <span class="fl">8</span><span class="op">)</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">1</span><span class="op">)</span></span>
@@ -1246,7 +1247,7 @@ the peripheral-blood pool).</p>
 <span><span class="va">relChange</span> <span class="op">&lt;-</span> <span class="va">simPop</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">schedule</span>, <span class="va">id</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">arrange</span><span class="op">(</span><span class="va">time</span>, .by_group <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">mutate</span><span class="op">(</span>rel <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">totalCll</span> <span class="op">/</span> <span class="fu">first</span><span class="op">(</span><span class="va">totalCll</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>rel <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">cll_total</span> <span class="op">/</span> <span class="fu">first</span><span class="op">(</span><span class="va">cll_total</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ungroup</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">schedule</span>, <span class="va">time</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">summarise</span><span class="op">(</span>p10 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">rel</span>, <span class="fl">0.10</span><span class="op">)</span>, p50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">rel</span><span class="op">)</span>,</span>
@@ -1570,9 +1571,9 @@ must reproduce the hazard ratios quoted in the Results.</p>
 <span>                  useLinCmt <span class="op">=</span> <span class="cn">FALSE</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span>, <span class="op">]</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">ref</span>  <span class="op">&lt;-</span> <span class="fu">hrGrid</span><span class="op">(</span><span class="fl">12</span>, <span class="fl">14</span>, <span class="fl">0</span><span class="op">)</span></span>
-<span><span class="va">hrWbc</span>  <span class="op">&lt;-</span> <span class="fu">hrGrid</span><span class="op">(</span><span class="fl">2</span>, <span class="fl">14</span>, <span class="fl">0</span><span class="op">)</span><span class="op">$</span><span class="va">lambda12</span>  <span class="op">/</span> <span class="va">ref</span><span class="op">$</span><span class="va">lambda12</span>    <span class="co"># 10-unit DECREASE in leukocyte</span></span>
-<span><span class="va">hrSpd</span>  <span class="op">&lt;-</span> <span class="fu">hrGrid</span><span class="op">(</span><span class="fl">12</span>, <span class="fl">24</span>, <span class="fl">0</span><span class="op">)</span><span class="op">$</span><span class="va">lambda13</span> <span class="op">/</span> <span class="va">ref</span><span class="op">$</span><span class="va">lambda13</span>    <span class="co"># 10-unit INCREASE in SPD</span></span>
-<span><span class="va">hrDel</span>  <span class="op">&lt;-</span> <span class="fu">hrGrid</span><span class="op">(</span><span class="fl">12</span>, <span class="fl">14</span>, <span class="fl">1</span><span class="op">)</span><span class="op">$</span><span class="va">lambda13</span> <span class="op">/</span> <span class="va">ref</span><span class="op">$</span><span class="va">lambda13</span>    <span class="co"># del(17p) present</span></span>
+<span><span class="va">hrWbc</span>  <span class="op">&lt;-</span> <span class="fu">hrGrid</span><span class="op">(</span><span class="fl">2</span>, <span class="fl">14</span>, <span class="fl">0</span><span class="op">)</span><span class="op">$</span><span class="va">haz_rate_dropout</span>  <span class="op">/</span> <span class="va">ref</span><span class="op">$</span><span class="va">haz_rate_dropout</span>    <span class="co"># 10-unit DECREASE in leukocyte</span></span>
+<span><span class="va">hrSpd</span>  <span class="op">&lt;-</span> <span class="fu">hrGrid</span><span class="op">(</span><span class="fl">12</span>, <span class="fl">24</span>, <span class="fl">0</span><span class="op">)</span><span class="op">$</span><span class="va">haz_rate_death</span> <span class="op">/</span> <span class="va">ref</span><span class="op">$</span><span class="va">haz_rate_death</span>    <span class="co"># 10-unit INCREASE in SPD</span></span>
+<span><span class="va">hrDel</span>  <span class="op">&lt;-</span> <span class="fu">hrGrid</span><span class="op">(</span><span class="fl">12</span>, <span class="fl">14</span>, <span class="fl">1</span><span class="op">)</span><span class="op">$</span><span class="va">haz_rate_death</span> <span class="op">/</span> <span class="va">ref</span><span class="op">$</span><span class="va">haz_rate_death</span>    <span class="co"># del(17p) present</span></span>
 <span></span>
 <span><span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  Check <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"max |S1 + S2 + S3 - 1|"</span>,</span>
@@ -1800,10 +1801,11 @@ paper.</li>
 <strong>The del(17p) coefficient is placed on the death
 hazard.</strong> Table 2 labels the row “Coefficient of deletion (17p)
 on lambda12”, but footnote f writes the term inside the
-<code>lambda13</code> equation and the Results narrative states that
-del(17p) patients had a higher probability of <em>death</em>. The
+<code>haz_rate_death</code> equation and the Results narrative states
+that del(17p) patients had a higher probability of <em>death</em>. The
 footnote equation and the narrative agree with each other against the
-row label, so the coefficient is encoded on <code>lambda13</code>.</li>
+row label, so the coefficient is encoded on
+<code>haz_rate_death</code>.</li>
 <li>
 <strong>The competing-risk model runs on a month axis.</strong> Its
 transition rate constants are per month (Table 2), whereas the three

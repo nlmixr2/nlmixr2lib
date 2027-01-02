@@ -243,7 +243,7 @@ absorption)</td>
 absorption)</td>
 </tr>
 <tr class="even">
-<td><code>logitffo</code></td>
+<td><code>logitf_first_order</code></td>
 <td>logit(0.423) (SE 30%)</td>
 <td>Table 7, <code>F1 = THETA(6)</code> (fraction absorbed by first
 order)</td>
@@ -264,7 +264,7 @@ order)</td>
 <td>Table 7, ETA(3) 61%</td>
 </tr>
 <tr class="even">
-<td><code>etalogitffo</code></td>
+<td><code>etalogitf_first_order</code></td>
 <td>0.53^2</td>
 <td>Table 7, ETA(4) 53%</td>
 </tr>
@@ -342,7 +342,7 @@ arm). The model splits the amount between the two arms through
 <span>  <span class="co"># rxSolve() drops the id column for a single-subject solve.</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etaltlag', 'etalogitffo'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etaltlag', 'etalogitf_first_order'</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="concentration-time-profile">Concentration-time profile<a class="anchor" aria-label="anchor" href="#concentration-time-profile"></a>

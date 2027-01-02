@@ -160,8 +160,8 @@ popPK model, and all three are reproduced here:</p>
 <strong>Explicit albumin binding.</strong> Rather than assuming a
 fixed unbound fraction, the model carries protein-bound ceftriaxone as
 its own state and exchanges it with unbound drug through second-order
-association (<code>k1</code>) and first-order dissociation
-(<code>k2</code>) rate constants. Both total and unbound plasma
+association (<code>kon_alb</code>) and first-order dissociation
+(<code>koff_alb</code>) rate constants. Both total and unbound plasma
 concentrations are model outputs. This matters because the measured
 unbound fraction in this cohort (median 0.29) was far higher than in
 healthy individuals (0.04-0.17).</li>
@@ -245,13 +245,13 @@ data.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lk1</code> (Kon)</td>
+<code>lkon_alb</code> (Kon)</td>
 <td>1.18 L/mg/h</td>
 <td>Table 2, Mean column (SD 0.33, CV 27.76%, median 1.18)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lk2</code> (Koff)</td>
+<code>lkoff_alb</code> (Koff)</td>
 <td>206.37 1/h</td>
 <td>Table 2, Mean column (SD 48.38, CV 23.44%, median 202.36)</td>
 </tr>
@@ -293,14 +293,14 @@ stated)</td>
 </tr>
 <tr class="even">
 <td>
-<code>addSd</code>, <code>addSd_Cunbound</code>
+<code>addSd</code>, <code>addSd_Cc_unbound</code>
 </td>
 <td>0.3 mg/L</td>
 <td>Table S2 <code>#Error</code> block, C0 for both outputs</td>
 </tr>
 <tr class="odd">
 <td>
-<code>propSd</code>, <code>propSd_Cunbound</code>
+<code>propSd</code>, <code>propSd_Cc_unbound</code>
 </td>
 <td>0.1</td>
 <td>Table S2 <code>#Error</code> block, C1 for both outputs</td>
@@ -316,7 +316,7 @@ XP(3))</td>
 </tr>
 <tr class="odd">
 <td>
-<code>Cunbound</code>, <code>Cc</code>
+<code>Cc_unbound</code>, <code>Cc</code>
 </td>
 <td>n/a</td>
 <td>Table S2 <code>#Output equations</code> (Y(1), Y(2))</td>
@@ -436,11 +436,11 @@ a useful independent check on the transcription:</p>
 <span><span class="co">#&gt;     label("Central volume of distribution Vc (L)")</span></span>
 <span><span class="co">#&gt;     # Tsai 2023 Table 2: Vc mean 2.25, SD 1.71, CV 75.81%, median 1.91 L</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     lk1 &lt;- log(1.18)</span></span>
+<span><span class="co">#&gt;     lkon_alb &lt;- log(1.18)</span></span>
 <span><span class="co">#&gt;     label("Second-order ceftriaxone-albumin association rate constant Kon (L/mg/h)")</span></span>
 <span><span class="co">#&gt;     # Tsai 2023 Table 2: Kon mean 1.18, SD 0.33, CV 27.76%, median 1.18 L/mg/h</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     lk2 &lt;- log(206.37)</span></span>
+<span><span class="co">#&gt;     lkoff_alb &lt;- log(206.37)</span></span>
 <span><span class="co">#&gt;     label("First-order ceftriaxone-albumin dissociation rate constant Koff (1/h)")</span></span>
 <span><span class="co">#&gt;     # Tsai 2023 Table 2: Koff mean 206.37, SD 48.38, CV 23.44%, median 202.36 1/h</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -481,8 +481,8 @@ a useful independent check on the transcription:</p>
 <span><span class="co">#&gt;     etalcl              ~ 0.105341  # Tsai 2023 Table 2 (CLnHD, CV 33.33%)</span></span>
 <span><span class="co">#&gt;     etalcl_hemodialysis ~ 0.043558  # Tsai 2023 Table 2 (CLHD,  CV 21.10%)</span></span>
 <span><span class="co">#&gt;     etalvc              ~ 0.454075  # Tsai 2023 Table 2 (Vc,    CV 75.81%)</span></span>
-<span><span class="co">#&gt;     etalk1              ~ 0.074237  # Tsai 2023 Table 2 (Kon,   CV 27.76%)</span></span>
-<span><span class="co">#&gt;     etalk2              ~ 0.053487  # Tsai 2023 Table 2 (Koff,  CV 23.44%)</span></span>
+<span><span class="co">#&gt;     etalkon_alb              ~ 0.074237  # Tsai 2023 Table 2 (Kon,   CV 27.76%)</span></span>
+<span><span class="co">#&gt;     etalkoff_alb              ~ 0.053487  # Tsai 2023 Table 2 (Koff,  CV 23.44%)</span></span>
 <span><span class="co">#&gt;     etalk12             ~ 0.200359  # Tsai 2023 Table 2 (Kcp,   CV 47.10%)</span></span>
 <span><span class="co">#&gt;     etalk21             ~ 0.343760  # Tsai 2023 Table 2 (Kpc,   CV 64.05%)</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -505,10 +505,10 @@ a useful independent check on the transcription:</p>
 <span><span class="co">#&gt;     propSd &lt;- 0.1</span></span>
 <span><span class="co">#&gt;     label("Proportional residual error on total Cc (fraction)")</span></span>
 <span><span class="co">#&gt;     # Tsai 2023 Table S2 #Error, output 2 (total): C1 = 0.1</span></span>
-<span><span class="co">#&gt;     addSd_Cunbound &lt;- 0.3</span></span>
+<span><span class="co">#&gt;     addSd_Cc_unbound &lt;- 0.3</span></span>
 <span><span class="co">#&gt;     label("Additive residual error on unbound Cunbound (mg/L)")</span></span>
 <span><span class="co">#&gt;     # Tsai 2023 Table S2 #Error, output 1 (unbound): C0 = 0.3</span></span>
-<span><span class="co">#&gt;     propSd_Cunbound &lt;- 0.1</span></span>
+<span><span class="co">#&gt;     propSd_Cc_unbound &lt;- 0.1</span></span>
 <span><span class="co">#&gt;     label("Proportional residual error on unbound Cunbound (fraction)")</span></span>
 <span><span class="co">#&gt;     # Tsai 2023 Table S2 #Error, output 1 (unbound): C1 = 0.1</span></span>
 <span><span class="co">#&gt;   })</span></span>
@@ -532,8 +532,8 @@ a useful independent check on the transcription:</p>
 <span><span class="co">#&gt;     cl              &lt;- exp(lcl + etalcl) * (tbili_ref / TBILI)^cov_tbili_cl</span></span>
 <span><span class="co">#&gt;     cl_hemodialysis &lt;- exp(lcl_hemodialysis + etalcl_hemodialysis)</span></span>
 <span><span class="co">#&gt;     vc              &lt;- exp(lvc + etalvc)</span></span>
-<span><span class="co">#&gt;     k1              &lt;- exp(lk1 + etalk1)</span></span>
-<span><span class="co">#&gt;     k2              &lt;- exp(lk2 + etalk2)</span></span>
+<span><span class="co">#&gt;     kon_alb              &lt;- exp(lkon_alb + etalkon_alb)</span></span>
+<span><span class="co">#&gt;     koff_alb              &lt;- exp(lkoff_alb + etalkoff_alb)</span></span>
 <span><span class="co">#&gt;     k12             &lt;- exp(lk12 + etalk12)</span></span>
 <span><span class="co">#&gt;     k21             &lt;- exp(lk21 + etalk21)</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -560,22 +560,22 @@ a useful independent check on the transcription:</p>
 <span><span class="co">#&gt;     #   XP(3) =  Kcp*X(1) - Kpc*X(3)</span></span>
 <span><span class="co">#&gt;     # The dose enters 'central' (Pmetrics RATEIV(1)) via the event table.</span></span>
 <span><span class="co">#&gt;     d/dt(central) &lt;- -(kel + k12) * central -</span></span>
-<span><span class="co">#&gt;       (k1 / vc) * (bmax - complex) * central + k2 * complex + k21 * peripheral1</span></span>
+<span><span class="co">#&gt;       (kon_alb / vc) * (bmax - complex) * central + koff_alb * complex + k21 * peripheral1</span></span>
 <span><span class="co">#&gt;     d/dt(complex) &lt;-</span></span>
-<span><span class="co">#&gt;       (k1 / vc) * (bmax - complex) * central - k2 * complex</span></span>
+<span><span class="co">#&gt;       (kon_alb / vc) * (bmax - complex) * central - koff_alb * complex</span></span>
 <span><span class="co">#&gt;     d/dt(peripheral1) &lt;- k12 * central - k21 * peripheral1</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # Output equations (Table S2 '#Output equations').</span></span>
 <span><span class="co">#&gt;     #   Y(1) = X(1)/Vc          -&gt; unbound plasma concentration</span></span>
 <span><span class="co">#&gt;     #   Y(2) = (X(2)+X(1))/Vc   -&gt; total plasma concentration</span></span>
-<span><span class="co">#&gt;     Cunbound &lt;- central / vc</span></span>
+<span><span class="co">#&gt;     Cc_unbound &lt;- central / vc</span></span>
 <span><span class="co">#&gt;     Cc       &lt;- (complex + central) / vc</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     Cc       ~ add(addSd) + prop(propSd)</span></span>
-<span><span class="co">#&gt;     Cunbound ~ add(addSd_Cunbound) + prop(propSd_Cunbound)</span></span>
+<span><span class="co">#&gt;     Cc_unbound ~ add(addSd_Cc_unbound) + prop(propSd_Cc_unbound)</span></span>
 <span><span class="co">#&gt;   })</span></span>
 <span><span class="co">#&gt; }</span></span>
-<span><span class="co">#&gt; &lt;environment: 0x55df99de8fb8&gt;</span></span></code></pre></div>
+<span><span class="co">#&gt; &lt;environment: 0x559ec25c7f30&gt;</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="virtual-cohort">Virtual cohort<a class="anchor" aria-label="anchor" href="#virtual-cohort"></a>
@@ -604,7 +604,7 @@ umol/L.</p>
 <p>A helper builds event tables. Two points matter:</p>
 <ul>
 <li>This model declares <strong>two</strong> endpoints (<code>Cc</code>
-and <code>Cunbound</code>), each with its own residual-error term, and
+and <code>Cc_unbound</code>), each with its own residual-error term, and
 <strong>neither is an ODE state</strong> – both are algebraic
 observables built from <code>central</code>, <code>complex</code> and
 <code>peripheral1</code>. rxode2 injects a compartment slot for each
@@ -708,7 +708,7 @@ the sharp intradialytic drops.</p>
 <span><span class="va">sess_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">sess</span>, <span class="kw">function</span><span class="op">(</span><span class="va">s</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>xmin <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">s</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span>, xmax <span class="op">=</span> <span class="va">s</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim_week</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, Total <span class="op">=</span> <span class="va">Cc</span>, Unbound <span class="op">=</span> <span class="va">Cunbound</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, Total <span class="op">=</span> <span class="va">Cc</span>, Unbound <span class="op">=</span> <span class="va">Cc_unbound</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="op">-</span><span class="va">time</span>, names_to <span class="op">=</span> <span class="st">"Analyte"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">conc</span>, colour <span class="op">=</span> <span class="va">Analyte</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_rect</span><span class="op">(</span>data <span class="op">=</span> <span class="va">sess_df</span>, inherit.aes <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -761,7 +761,7 @@ unbound-fraction parameter.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fu_df</span> <span class="op">&lt;-</span> <span class="va">sim_72</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">12</span>, <span class="va">Cc</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">mutate</span><span class="op">(</span>fu <span class="op">=</span> <span class="va">Cunbound</span> <span class="op">/</span> <span class="va">Cc</span><span class="op">)</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>fu <span class="op">=</span> <span class="va">Cc_unbound</span> <span class="op">/</span> <span class="va">Cc</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">fu_summary</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="op">(</span></span>
 <span>  Source <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Simulated"</span>, <span class="st">"Tsai 2023 (observed)"</span><span class="op">)</span>,</span>
@@ -833,7 +833,7 @@ median 70% (IQR 64-74%) across each session.</p>
 <span><span class="va">reduction</span> <span class="op">&lt;-</span> <span class="va">sim_hd</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">48</span>, <span class="fl">48</span> <span class="op">+</span> <span class="va">SESSION_H</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">id</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">summarise</span><span class="op">(</span>pct <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">Cunbound</span><span class="op">[</span><span class="va">time</span> <span class="op">==</span> <span class="fl">48</span> <span class="op">+</span> <span class="va">SESSION_H</span><span class="op">]</span> <span class="op">/</span> <span class="va">Cunbound</span><span class="op">[</span><span class="va">time</span> <span class="op">==</span> <span class="fl">48</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>  <span class="fu">summarise</span><span class="op">(</span>pct <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">Cc_unbound</span><span class="op">[</span><span class="va">time</span> <span class="op">==</span> <span class="fl">48</span> <span class="op">+</span> <span class="va">SESSION_H</span><span class="op">]</span> <span class="op">/</span> <span class="va">Cc_unbound</span><span class="op">[</span><span class="va">time</span> <span class="op">==</span> <span class="fl">48</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>            .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">tibble</span><span class="op">(</span></span>
@@ -882,12 +882,12 @@ and unbound concentrations, stratified by treatment.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim_nca</span> <span class="op">&lt;-</span> <span class="va">sim_72</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">Cc</span>, <span class="va">Cunbound</span>, <span class="va">treatment</span><span class="op">)</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">Cc</span>, <span class="va">Cc_unbound</span>, <span class="va">treatment</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Guarantee a time-zero record per subject so PKNCA can anchor AUC.</span></span>
 <span><span class="va">sim_nca</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span></span>
 <span>  <span class="va">sim_nca</span>,</span>
-<span>  <span class="va">sim_nca</span> <span class="op">|&gt;</span> <span class="fu">distinct</span><span class="op">(</span><span class="va">id</span>, <span class="va">treatment</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>time <span class="op">=</span> <span class="fl">0</span>, Cc <span class="op">=</span> <span class="fl">0</span>, Cunbound <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span>  <span class="va">sim_nca</span> <span class="op">|&gt;</span> <span class="fu">distinct</span><span class="op">(</span><span class="va">id</span>, <span class="va">treatment</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>time <span class="op">=</span> <span class="fl">0</span>, Cc <span class="op">=</span> <span class="fl">0</span>, Cc_unbound <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">distinct</span><span class="op">(</span><span class="va">id</span>, <span class="va">treatment</span>, <span class="va">time</span>, .keep_all <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">arrange</span><span class="op">(</span><span class="va">id</span>, <span class="va">treatment</span>, <span class="va">time</span><span class="op">)</span></span>
@@ -908,7 +908,7 @@ and unbound concentrations, stratified by treatment.</p>
 <span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">nca_unbound</span> <span class="op">&lt;-</span> <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/pk.nca.html" class="external-link">pk.nca</a></span><span class="op">(</span><span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAdata.html" class="external-link">PKNCAdata</a></span><span class="op">(</span></span>
-<span>  <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAconc.html" class="external-link">PKNCAconc</a></span><span class="op">(</span><span class="va">sim_nca</span>, <span class="va">Cunbound</span> <span class="op">~</span> <span class="va">time</span> <span class="op">|</span> <span class="va">treatment</span> <span class="op">+</span> <span class="va">id</span><span class="op">)</span>,</span>
+<span>  <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAconc.html" class="external-link">PKNCAconc</a></span><span class="op">(</span><span class="va">sim_nca</span>, <span class="va">Cc_unbound</span> <span class="op">~</span> <span class="va">time</span> <span class="op">|</span> <span class="va">treatment</span> <span class="op">+</span> <span class="va">id</span><span class="op">)</span>,</span>
 <span>  <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAdose.html" class="external-link">PKNCAdose</a></span><span class="op">(</span><span class="va">dose_df</span>, <span class="va">amt</span> <span class="op">~</span> <span class="va">time</span> <span class="op">|</span> <span class="va">treatment</span> <span class="op">+</span> <span class="va">id</span><span class="op">)</span>,</span>
 <span>  intervals <span class="op">=</span> <span class="va">intervals</span></span>
 <span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -1168,8 +1168,8 @@ difference of more than 20% from the reference.</caption>
 </tr></tbody>
 </table>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">trough_48</span> <span class="op">&lt;-</span> <span class="va">sim_72</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="fl">48</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">pull</span><span class="op">(</span><span class="va">Cunbound</span><span class="op">)</span></span>
-<span><span class="va">trough_72</span> <span class="op">&lt;-</span> <span class="va">sim_72</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="fl">72</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">pull</span><span class="op">(</span><span class="va">Cunbound</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">trough_48</span> <span class="op">&lt;-</span> <span class="va">sim_72</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="fl">48</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">pull</span><span class="op">(</span><span class="va">Cc_unbound</span><span class="op">)</span></span>
+<span><span class="va">trough_72</span> <span class="op">&lt;-</span> <span class="va">sim_72</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="fl">72</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">pull</span><span class="op">(</span><span class="va">Cc_unbound</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">Quantity</span>,                                        <span class="op">~</span><span class="va">Simulated</span>,                <span class="op">~</span><span class="va">`Tsai 2023 reported`</span>,</span>
@@ -1258,7 +1258,7 @@ from a single simulation per scenario.</p>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">48</span>, <span class="va">time</span> <span class="op">&lt;=</span> <span class="fl">72</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">group_by</span><span class="op">(</span><span class="va">id</span>, <span class="va">treatment</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">summarise</span><span class="op">(</span>min_fC <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">Cunbound</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span>
+<span>    <span class="fu">summarise</span><span class="op">(</span>min_fC <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">Cc_unbound</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">pta_raw</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">pta_scenarios</span><span class="op">)</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
@@ -1423,7 +1423,7 @@ unscaled.</strong> The Table S2 <code>#Error</code> block gives an
 assay-error polynomial of <code>0.3, 0.1, 0, 0</code> for each output
 (SD = 0.3 + 0.1 * concentration), which is encoded here as a 0.3 mg/L
 additive plus 10% proportional term on both <code>Cc</code> and
-<code>Cunbound</code>. Pmetrics multiplies that polynomial by an
+<code>Cc_unbound</code>. Pmetrics multiplies that polynomial by an
 estimated noise-inflation factor gamma; the model file sets only the
 gamma <em>starting</em> value (<code>G=2</code>) and the final estimated
 gamma is not reported anywhere in the paper or supplement. The

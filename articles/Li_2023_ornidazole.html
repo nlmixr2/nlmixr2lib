@@ -156,9 +156,9 @@ newborn when the mother receives perioperative prophylaxis for a
 caesarean section. Rather than give breast milk its own compartment –
 the milk data were far too sparse for that – the authors linked milk to
 plasma through an estimated <strong>milk-to-plasma concentration
-ratio</strong> (<code>MPRcon</code>, canonical <code>cmpr</code>) that
-rises as a power of time postpartum. Apparent clearance falls with total
-bilirubin.</p>
+ratio</strong> (<code>MPRcon</code>, canonical
+<code>ratio_milk_plasma</code>) that rises as a power of time
+postpartum. Apparent clearance falls with total bilirubin.</p>
 <p>The model is a one-compartment intravenous popPK model whose only ODE
 state is <code>central</code>; <code>Cc</code> (plasma) and
 <code>Cmilk</code> (breast milk) are both algebraic observables, each
@@ -243,7 +243,7 @@ they were recovered with <code>pdftotext -layout</code>.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lcmpr</code> (MPRcon)</td>
+<code>lratio_milk_plasma</code> (MPRcon)</td>
 <td>0.58</td>
 <td>Table 3 (RSE 8.63%; bootstrap 0.48-0.68)</td>
 </tr>
@@ -255,7 +255,7 @@ they were recovered with <code>pdftotext -layout</code>.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>cov_tpp_cmpr</code> (theta_PST)</td>
+<code>cov_tpp_ratio_milk_plasma</code> (theta_PST)</td>
 <td>1.37</td>
 <td>Table 3 (RSE 15.32%); exponent in Equation 5</td>
 </tr>
@@ -267,7 +267,7 @@ they were recovered with <code>pdftotext -layout</code>.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>etalcmpr</code> (omega^2_MPRcon)</td>
+<code>etalratio_milk_plasma</code> (omega^2_MPRcon)</td>
 <td>0.327</td>
 <td>Table 3, variance (bootstrap 0.189-0.449)</td>
 </tr>
@@ -326,7 +326,7 @@ they were recovered with <code>pdftotext -layout</code>.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>cmpr</code> covariate form</td>
+<code>ratio_milk_plasma</code> covariate form</td>
 <td>n/a</td>
 <td>Equation 5,
 <code>MPRcon = TVMPRcon x (PST / MedianPST)^1.37</code>
@@ -561,9 +561,9 @@ conclusion.</p>
 <h3 id="figure-4a-milk-to-plasma-concentration-ratio-against-postpartum-time">Figure 4A – milk-to-plasma concentration ratio against postpartum
 time<a class="anchor" aria-label="anchor" href="#figure-4a-milk-to-plasma-concentration-ratio-against-postpartum-time"></a>
 </h3>
-<p><code>cmpr</code> depends only on <code>TPP</code> and its own IIV,
-so this panel is a direct read of Equation 5 and needs no concentration
-simulation.</p>
+<p><code>ratio_milk_plasma</code> depends only on <code>TPP</code> and
+its own IIV, so this panel is a direct read of Equation 5 and needs no
+concentration simulation.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Replicates Figure 4A of Li 2023: MPRcon against postpartum time, with the</span></span>
 <span><span class="co"># y = 1 reference line the paper draws.</span></span>
@@ -571,9 +571,9 @@ simulation.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">arm</span> <span class="op">==</span> <span class="st">"reference"</span>, <span class="va">time</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">time</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
-<span>    lo  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">cmpr</span>, <span class="fl">0.025</span><span class="op">)</span>,</span>
-<span>    med <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">cmpr</span>, <span class="fl">0.500</span><span class="op">)</span>,</span>
-<span>    hi  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">cmpr</span>, <span class="fl">0.975</span><span class="op">)</span>,</span>
+<span>    lo  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">ratio_milk_plasma</span>, <span class="fl">0.025</span><span class="op">)</span>,</span>
+<span>    med <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">ratio_milk_plasma</span>, <span class="fl">0.500</span><span class="op">)</span>,</span>
+<span>    hi  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">ratio_milk_plasma</span>, <span class="fl">0.975</span><span class="op">)</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>

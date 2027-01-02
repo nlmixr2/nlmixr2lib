@@ -343,7 +343,7 @@ The table below collects them in one place for review.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lqp</code> (PSL)</td>
+<code>lq_il1b</code> (PSL)</td>
 <td>0.386 L/d</td>
 <td>log(0.386)</td>
 <td>Table IV</td>
@@ -434,7 +434,7 @@ The table below collects them in one place for review.</p>
 <td>Table IV (KD IIV)</td>
 </tr>
 <tr class="even">
-<td><code>etalqp</code></td>
+<td><code>etalq_il1b</code></td>
 <td>omega^2 = 0.254 (CV ~50%)</td>
 <td>0.254</td>
 <td>Table IV (PSL IIV)</td>
@@ -447,7 +447,7 @@ The table below collects them in one place for review.</p>
 <td>Table IV; eq 8 (Y = log(IPRED) + e)</td>
 </tr>
 <tr class="even">
-<td><code>expSd_totalIL1b</code></td>
+<td><code>expSd_IL1b_total</code></td>
 <td>sigma^2 = 0.0840 (CV ~29%)</td>
 <td>sqrt(0.0840) = 0.290</td>
 <td>Table IV; eq 8</td>
@@ -668,7 +668,7 @@ approximate the typical adult CAPS patient.</p>
 <span>                               events <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">events</span>, <span class="va">regimen</span> <span class="op">==</span> <span class="st">"150 mg SC SD"</span>,</span>
 <span>                                                      <span class="va">id</span> <span class="op">==</span> <span class="fl">1L</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalq', 'etalka', 'etalcl_ligand', 'etalksyn', 'etalkd', 'etalqp'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalq', 'etalka', 'etalcl_ligand', 'etalksyn', 'etalkd', 'etalq_il1b'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">sim_typical</span><span class="op">)</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
@@ -684,7 +684,7 @@ Replicates the canakinumab profile of Figure 1 of Chakraborty 2012
 </p>
 </div>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">sim_typical</span><span class="op">)</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">totalIL1b</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">sim_typical</span><span class="op">)</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">IL1b_total</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.7</span>, colour <span class="op">=</span> <span class="st">"darkred"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Time (days)"</span>,</span>
 <span>       y <span class="op">=</span> <span class="st">"Total IL-1b (pg/mL)"</span>,</span>
@@ -1096,7 +1096,7 @@ benchmark.</p>
 <span></span>
 <span><span class="va">sim_ss</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span>, <span class="va">ev_q8w</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalq', 'etalka', 'etalcl_ligand', 'etalksyn', 'etalkd', 'etalqp'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalq', 'etalka', 'etalcl_ligand', 'etalksyn', 'etalkd', 'etalq_il1b'</span></span>
 <span></span>
 <span><span class="va">cmax_first</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_ss</span><span class="op">$</span><span class="va">Cc</span><span class="op">[</span><span class="va">sim_ss</span><span class="op">$</span><span class="va">time</span> <span class="op">&lt;=</span> <span class="fl">56</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">cmax_ss</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_ss</span><span class="op">$</span><span class="va">Cc</span><span class="op">[</span><span class="va">sim_ss</span><span class="op">$</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">224</span> <span class="op">&amp;</span> <span class="va">sim_ss</span><span class="op">$</span><span class="va">time</span> <span class="op">&lt;=</span> <span class="fl">280</span><span class="op">]</span><span class="op">)</span></span>

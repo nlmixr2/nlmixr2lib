@@ -198,24 +198,24 @@ $THETA / $OMEGA / $SIGMA | .lst final estimate | Back-transformed value
 |</div>
 <p>|——————-|—————————|————————————–|———————|————————| |
 <code>lkgrow</code> | <code>THETA(1)</code> kG | 0.206361 | TH 1 =
-2.06E-01 | kG = 0.206 /day | | <code>lkfslin</code> |
+2.06E-01 | kG = 0.206 /day | | <code>lk_fbugs_sbugs_time_slope</code> |
 <code>THETA(2)</code> kFSLIN (/100) | 0.1657 | TH 2 = 1.66E-01 | kFSLIN
-= 1.66e-3 /day^2 | | <code>lkfn</code> | <code>THETA(3)</code> kFN
-(/1e6) | 0.9 | TH 3 = 8.97E-01 | kFN = 8.97e-7 /day | |
-<code>lksf</code> | <code>THETA(4)</code> kSF (/10) | 0.14478 | TH 4 =
-1.45E-01 | kSF = 0.0145 /day | | <code>lksn</code> |
+= 1.66e-3 /day^2 | | <code>lk_fbugs_nbugs</code> | <code>THETA(3)</code>
+kFN (/1e6) | 0.9 | TH 3 = 8.97E-01 | kFN = 8.97e-7 /day | |
+<code>lk_sbugs_fbugs</code> | <code>THETA(4)</code> kSF (/10) | 0.14478
+| TH 4 = 1.45E-01 | kSF = 0.0145 /day | | <code>lk_sbugs_nbugs</code> |
 <code>THETA(5)</code> kSN | 0.185568 | TH 5 = 1.86E-01 | kSN = 0.186
-/day | | <code>lkns</code> | <code>THETA(6)</code> kNS (/100) | 0.1227 |
-TH 6 = 1.23E-01 | kNS = 1.23e-3 /day | | <code>lbmax</code> |
+/day | | <code>lk_nbugs_sbugs</code> | <code>THETA(6)</code> kNS (/100)
+| 0.1227 | TH 6 = 1.23E-01 | kNS = 1.23e-3 /day | | <code>lbmax</code> |
 <code>THETA(7)</code> Bmax (*1e6) | 241.6170 | TH 7 = 2.42E+02 | Bmax =
-2.42e8 CFU/mL | | <code>lf0</code> | <code>THETA(8)</code> F0 | 4.109880
-| TH 8 = 4.10E+00 | F0 = 4.10 CFU/mL | | <code>ls0</code> |
+2.42e8 CFU/mL | | <code>lrbase_fbugs</code> | <code>THETA(8)</code> F0 |
+4.109880 | TH 8 = 4.10E+00 | F0 = 4.10 CFU/mL | | <code>ls0</code> |
 <code>THETA(9)</code> S0 | 9770.730 | TH 9 = 9.77E+03 | S0 = 9770 CFU/mL
-| | <code>etalf0</code> | <code>$OMEGA(1,1)</code> on ETA(1) | 22.37250
-| OMEGA ETA1 = 2.24E+01 | variance on log F0 | | <code>expSd</code> |
-<code>$SIGMA(1,1)</code> on EPS(1) | 0.400262 (initial) | SIGMA EPS1 =
-1.60E-01 | sqrt(0.160) = 0.400 | | ODE F | .mod <code>$DES</code> line
-14
+| | <code>etalrbase_fbugs</code> | <code>$OMEGA(1,1)</code> on ETA(1) |
+22.37250 | OMEGA ETA1 = 2.24E+01 | variance on log F0 | |
+<code>expSd</code> | <code>$SIGMA(1,1)</code> on EPS(1) | 0.400262
+(initial) | SIGMA EPS1 = 1.60E-01 | sqrt(0.160) = 0.400 | | ODE F | .mod
+<code>$DES</code> line 14
 (<code>DADT(1) = A(1)*GROWTHFUNC + KSF*A(2) - KFS*A(1) - KFN*A(1)</code>)
 | | | | | ODE S | .mod <code>$DES</code> line 15
 (<code>DADT(2) = KFS*A(1) + KNS*A(3) - KSN*A(2) - KSF*A(2)</code>) | | |
@@ -439,7 +439,7 @@ bundle’s <code>Output_simulated_MTP.lst</code> is also a
 <span><span class="va">mod_typical</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, events <span class="op">=</span> <span class="va">events</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalf0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_fbugs'</span></span>
 <span></span>
 <span><span class="va">cmp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">sim</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">fbugs</span>, <span class="va">sbugs</span>, <span class="va">nbugs</span>, <span class="va">cfu</span><span class="op">)</span> <span class="op">|&gt;</span></span>

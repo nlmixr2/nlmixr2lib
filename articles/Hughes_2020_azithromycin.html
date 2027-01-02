@@ -282,7 +282,7 @@ volume</td>
 </tr>
 <tr class="odd">
 <td>
-<code>funi_plasma</code> (unionized fraction, plasma &amp;
+<code>f_unionized_plasma</code> (unionized fraction, plasma &amp;
 lung)</td>
 <td align="right">0.007581 (fixed)</td>
 <td>
@@ -290,15 +290,16 @@ lung)</td>
 </tr>
 <tr class="even">
 <td>
-<code>funi_cell_cyto</code> (unionized fraction, cell cytosol)</td>
+<code>f_unionized_cell_cyto</code> (unionized fraction, cell
+cytosol)</td>
 <td align="right">0.0012 (fixed)</td>
 <td>
 <code>mod25.R</code> FUWBCC</td>
 </tr>
 <tr class="odd">
 <td>
-<code>kin</code> / <code>kout</code> (plasma&lt;-&gt;tissue
-rates)</td>
+<code>k_plasma_tissue</code> / <code>k_tissue_plasma</code>
+(plasma&lt;-&gt;tissue rates)</td>
 <td align="right">0.16 / 0.15 /h (fixed)</td>
 <td>Table 2 (final)</td>
 </tr>
@@ -394,7 +395,7 @@ simulations below reproduce the solid median lines of Figures 3 and 4
 (between-subject variability zeroed); the prediction-interval simulation
 uses a 150-subject cohort per arm (the source paper used 1,000) sampling
 the model’s inter-individual variability on CL/F, Vc/F,
-<code>kin</code>, and the distribution factors.</p>
+<code>k_plasma_tissue</code>, and the distribution factors.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">az_ec90_ngml</span> <span class="op">&lt;-</span> <span class="fl">6500</span> <span class="co"># in vitro EC90 vs SARS-CoV-2 (8.65 uM), Hughes 2020</span></span>
 <span></span>
@@ -433,7 +434,7 @@ EC90.</p>
 <code class="sourceCode R"><span><span class="va">obs3</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">72</span>, by <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">73</span>, <span class="fl">24</span> <span class="op">*</span> <span class="fl">21</span>, by <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">ev3</span>    <span class="op">&lt;-</span> <span class="fu">make_events</span><span class="op">(</span><span class="fl">500</span>, ii_h <span class="op">=</span> <span class="fl">24</span>, addl <span class="op">=</span> <span class="fl">2</span>, obs_times <span class="op">=</span> <span class="va">obs3</span><span class="op">)</span></span>
 <span><span class="va">sim3</span>   <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">ev3</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>WT <span class="op">=</span> <span class="fl">79</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalkin', 'etaldf_muscle', 'etaldf_adipose', 'etaldf_pmn'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalk_plasma_tissue', 'etaldf_muscle', 'etaldf_adipose', 'etaldf_pmn'</span></span>
 <span></span>
 <span><span class="va">fig3</span> <span class="op">&lt;-</span> <span class="va">sim3</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">transmute</span><span class="op">(</span></span>
@@ -623,7 +624,7 @@ long terminal half-life.</p>
 <span><span class="co">#&gt; dosing ('ii': 24.000000, 'ss': 0; 'addl': 0), reset 'ii' to zero</span></span>
 <span><span class="va">sim_nca_raw</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">ev_nca</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>WT <span class="op">=</span> <span class="fl">79</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalkin', 'etaldf_muscle', 'etaldf_adipose', 'etaldf_pmn'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalk_plasma_tissue', 'etaldf_muscle', 'etaldf_adipose', 'etaldf_pmn'</span></span>
 <span></span>
 <span><span class="va">conc_df</span> <span class="op">&lt;-</span> <span class="va">sim_nca_raw</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">transmute</span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1L</span>, arm <span class="op">=</span> <span class="st">"AZ 500 mg PO single dose"</span>, <span class="va">time</span>, Cc <span class="op">=</span> <span class="va">Cplasma_total</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -716,24 +717,26 @@ compartment is coupled to the tissues (plasma loses
 <code>kout*A_tissue</code>), whereas the sibling
 <code>Zheng_2014_azithromycin.R</code> model treats the tissues as
 non-depleting probes. The derived ionization constant
-<code>funi_plasma</code> is the code’s 0.007581 (the paper rounds to
-0.0076), and the intracellular cytosol:total (0.351) and lysosome:total
-(13.33) ratios are from the code.</li>
+<code>f_unionized_plasma</code> is the code’s 0.007581 (the paper rounds
+to 0.0076), and the intracellular cytosol:total (0.351) and
+lysosome:total (13.33) ratios are from the code.</li>
 <li>
 <strong>Shared intracellular partitioning for AM and WBC.</strong>
 The paper assumes the alveolar macrophage uses the same cytosol:total
 and lysosome:total ratios and the same cytosol unionized fraction as the
 WBC; the model encodes that assumption (<code>rat_cell_cyto</code>,
-<code>rat_cell_lyso</code>, <code>funi_cell_cyto</code> are reused for
-both).</li>
+<code>rat_cell_lyso</code>, <code>f_unionized_cell_cyto</code> are
+reused for both).</li>
 <li>
-<strong>Shared tissue rate constants.</strong> <code>kin</code>,
-<code>kout</code>, <code>kon</code>, and <code>koff</code> are shared
-across muscle, subcutis, WBC, lung, and AM (Zheng 2014). The sensitivity
-analysis in the paper found AM AUC sensitive to
-<code>kin</code>/<code>kout</code> but there were insufficient data to
-estimate tissue-specific values, so the magnitude difference between
-sites is carried entirely by the distribution factors.</li>
+<strong>Shared tissue rate constants.</strong>
+<code>k_plasma_tissue</code>, <code>k_tissue_plasma</code>,
+<code>kon</code>, and <code>koff</code> are shared across muscle,
+subcutis, WBC, lung, and AM (Zheng 2014). The sensitivity analysis in
+the paper found AM AUC sensitive to
+<code>k_plasma_tissue</code>/<code>k_tissue_plasma</code> but there were
+insufficient data to estimate tissue-specific values, so the magnitude
+difference between sites is carried entirely by the distribution
+factors.</li>
 <li>
 <strong>Deep pools are nonspecific-binding states.</strong> Each
 <code>&lt;organ&gt;_deep</code> compartment is the slow
@@ -752,8 +755,8 @@ only on <code>Cc</code> (free plasma) and <code>Cwbc_total</code>.</li>
 The <code>mod25.R</code> <code>$OMEGA</code> block stores variances as
 CV^2 directly (e.g. 0.097969 = 0.313^2 for the 31.3% CV on CL/F), with a
 CL/F-Vc/F covariance of 0.28; these are used verbatim. The 0.22% CV
-boundary values on <code>kin</code> and the WBC distribution factor are
-the single-run estimates Zheng 2014 reported.</li>
+boundary values on <code>k_plasma_tissue</code> and the WBC distribution
+factor are the single-run estimates Zheng 2014 reported.</li>
 <li>
 <strong>Body weight is the only covariate.</strong> Allometric
 scaling with reference 70 kg is carried from Zhao 2014; all source

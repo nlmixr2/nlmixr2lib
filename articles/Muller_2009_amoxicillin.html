@@ -228,11 +228,12 @@ coefficients of variation above 51%, so V3 was constrained equal to
 V2;</li>
 <li>the venous umbilical cord compartment <code>cord_venous</code> (V4),
 exchanging with the maternal central compartment through the
-transplacental rate constants <code>k14</code> and
-<code>k41</code>;</li>
+transplacental rate constants <code>k_central_cord_venous</code> and
+<code>k_cord_venous_central</code>;</li>
 <li>the neonatal compartment <code>neonate</code> (V5), hanging off
-<code>cord_venous</code> through <code>k45</code> and <code>k54</code>
-and eliminating drug from the system through <code>k50</code>.</li>
+<code>cord_venous</code> through <code>k_cord_venous_neonate</code> and
+<code>k_neonate_cord_venous</code> and eliminating drug from the system
+through <code>kel_neonate</code>.</li>
 </ul>
 <p>Because “only venous cord blood enters the umbilical cord after
 passage through the placenta, the antibiotic exchange between the
@@ -304,44 +305,44 @@ circulation”.</p>
 <td>Table 2 row Q2 (SE 2.2, CI 6.3-15.1)</td>
 </tr>
 <tr class="odd">
-<td><code>lk14</code></td>
+<td><code>lk_central_cord_venous</code></td>
 <td>
 <code>log(0.76)</code> 1/h</td>
 <td>Table 2 row k14 (SE 0.28, CI 0.21-1.3)</td>
 </tr>
 <tr class="even">
-<td><code>lk41</code></td>
+<td><code>lk_cord_venous_central</code></td>
 <td>
 <code>log(1.4)</code> 1/h</td>
 <td>Table 2 row k41 (SE 0.31, CI 0.83-2.1)</td>
 </tr>
 <tr class="odd">
-<td><code>lk45</code></td>
+<td><code>lk_cord_venous_neonate</code></td>
 <td>
 <code>log(5.1)</code> 1/h</td>
 <td>Table 2 row k45 (SE 2, CI 1.1-9.1)</td>
 </tr>
 <tr class="even">
-<td><code>lk54</code></td>
+<td><code>lk_neonate_cord_venous</code></td>
 <td>
 <code>log(1.4)</code> 1/h</td>
 <td>Table 2 row k54 (SE 0.31, CI 0.83-2.1)</td>
 </tr>
 <tr class="odd">
-<td><code>lk50</code></td>
+<td><code>lkel_neonate</code></td>
 <td>
 <code>log(0.16)</code> 1/h</td>
 <td>Table 2 row k50 (SE 0.033, CI 0.098-0.23)</td>
 </tr>
 <tr class="even">
-<td><code>lv4</code></td>
+<td><code>lv_cord_venous</code></td>
 <td>
 <code>fixed(log(3.4))</code> L</td>
 <td>Results paragraph 4 (“3.4 liters for the venous umbilical
 cord”)</td>
 </tr>
 <tr class="odd">
-<td><code>lv5</code></td>
+<td><code>lv_neonate</code></td>
 <td>
 <code>fixed(log(11.9))</code> L</td>
 <td>Results paragraph 4 (“11.9 liters for the neonate”)</td>
@@ -395,15 +396,15 @@ analysis”)</td>
 transcription check on the rotated (landscape) table.</p>
 <p>The check has to respect the table’s own precision. Every entry is
 printed to two significant figures, so each printed number stands for an
-interval (<code>k45</code>’s SE of <code>2</code> means anything in
-[1.5, 2.5]), and a naive <code>Mean - 1.96 * SE</code> computed from the
-<em>rounded</em> values need not land on the <em>rounded</em> bound. The
-comparison below is therefore interval-valued: the range of
-<code>Mean +/- 1.96 * SE</code> attainable over the rounding intervals
-of the mean and the SE must overlap the rounding interval of the printed
-bound. This is strictly tighter than a blanket tolerance – a single
-mistyped digit in any of the four columns breaks the overlap – and all
-14 rows satisfy it.</p>
+interval (<code>k_cord_venous_neonate</code>’s SE of <code>2</code>
+means anything in [1.5, 2.5]), and a naive <code>Mean - 1.96 * SE</code>
+computed from the <em>rounded</em> values need not land on the
+<em>rounded</em> bound. The comparison below is therefore
+interval-valued: the range of <code>Mean +/- 1.96 * SE</code> attainable
+over the rounding intervals of the mean and the SE must overlap the
+rounding interval of the printed bound. This is strictly tighter than a
+blanket tolerance – a single mistyped digit in any of the four columns
+breaks the overlap – and all 14 rows satisfy it.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Values are carried as the strings Table 2 actually prints, so the</span></span>
 <span><span class="co"># rounding interval of each can be recovered from its precision.</span></span>
@@ -415,11 +416,11 @@ mistyped digit in any of the four columns breaks the overlap – and all
 <span>  <span class="st">"V3"</span>,       <span class="st">"5.88"</span>,  <span class="st">"0.83"</span>,  <span class="st">"4.2"</span>,   <span class="st">"7.5"</span>,</span>
 <span>  <span class="st">"Q1"</span>,       <span class="st">"56.6"</span>,  <span class="st">"9.5"</span>,   <span class="st">"38.0"</span>,  <span class="st">"75.2"</span>,</span>
 <span>  <span class="st">"Q2"</span>,       <span class="st">"10.7"</span>,  <span class="st">"2.2"</span>,   <span class="st">"6.3"</span>,   <span class="st">"15.1"</span>,</span>
-<span>  <span class="st">"k14"</span>,      <span class="st">"0.76"</span>,  <span class="st">"0.28"</span>,  <span class="st">"0.21"</span>,  <span class="st">"1.3"</span>,</span>
-<span>  <span class="st">"k41"</span>,      <span class="st">"1.4"</span>,   <span class="st">"0.31"</span>,  <span class="st">"0.83"</span>,  <span class="st">"2.1"</span>,</span>
-<span>  <span class="st">"k45"</span>,      <span class="st">"5.1"</span>,   <span class="st">"2"</span>,     <span class="st">"1.1"</span>,   <span class="st">"9.1"</span>,</span>
-<span>  <span class="st">"k54"</span>,      <span class="st">"1.4"</span>,   <span class="st">"0.31"</span>,  <span class="st">"0.83"</span>,  <span class="st">"2.1"</span>,</span>
-<span>  <span class="st">"k50"</span>,      <span class="st">"0.16"</span>,  <span class="st">"0.033"</span>, <span class="st">"0.098"</span>, <span class="st">"0.23"</span>,</span>
+<span>  <span class="st">"k_central_cord_venous"</span>,      <span class="st">"0.76"</span>,  <span class="st">"0.28"</span>,  <span class="st">"0.21"</span>,  <span class="st">"1.3"</span>,</span>
+<span>  <span class="st">"k_cord_venous_central"</span>,      <span class="st">"1.4"</span>,   <span class="st">"0.31"</span>,  <span class="st">"0.83"</span>,  <span class="st">"2.1"</span>,</span>
+<span>  <span class="st">"k_cord_venous_neonate"</span>,      <span class="st">"5.1"</span>,   <span class="st">"2"</span>,     <span class="st">"1.1"</span>,   <span class="st">"9.1"</span>,</span>
+<span>  <span class="st">"k_neonate_cord_venous"</span>,      <span class="st">"1.4"</span>,   <span class="st">"0.31"</span>,  <span class="st">"0.83"</span>,  <span class="st">"2.1"</span>,</span>
+<span>  <span class="st">"kel_neonate"</span>,      <span class="st">"0.16"</span>,  <span class="st">"0.033"</span>, <span class="st">"0.098"</span>, <span class="st">"0.23"</span>,</span>
 <span>  <span class="st">"IIV CL"</span>,   <span class="st">"0.076"</span>, <span class="st">"0.026"</span>, <span class="st">"0.026"</span>, <span class="st">"0.13"</span>,</span>
 <span>  <span class="st">"IIV V1"</span>,   <span class="st">"0.038"</span>, <span class="st">"0.013"</span>, <span class="st">"0.014"</span>, <span class="st">"0.063"</span>,</span>
 <span>  <span class="st">"Residual"</span>, <span class="st">"0.03"</span>,  <span class="st">"0.004"</span>, <span class="st">"0.022"</span>, <span class="st">"0.037"</span></span>
@@ -466,16 +467,16 @@ mistyped digit in any of the four columns breaks the overlap – and all
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <colgroup>
-<col width="6%">
+<col width="12%">
 <col width="3%">
 <col width="3%">
-<col width="11%">
-<col width="13%">
-<col width="13%">
+<col width="10%">
+<col width="12%">
+<col width="12%">
 <col width="5%">
-<col width="11%">
-<col width="13%">
-<col width="13%">
+<col width="10%">
+<col width="12%">
+<col width="12%">
 <col width="5%">
 </colgroup>
 <thead><tr class="header">
@@ -571,7 +572,7 @@ mistyped digit in any of the four columns breaks the overlap – and all
 <td align="left">TRUE</td>
 </tr>
 <tr class="odd">
-<td align="left">k14</td>
+<td align="left">k_central_cord_venous</td>
 <td align="left">0.76</td>
 <td align="left">0.28</td>
 <td align="left">0.21</td>
@@ -584,7 +585,7 @@ mistyped digit in any of the four columns breaks the overlap – and all
 <td align="left">TRUE</td>
 </tr>
 <tr class="even">
-<td align="left">k41</td>
+<td align="left">k_cord_venous_central</td>
 <td align="left">1.4</td>
 <td align="left">0.31</td>
 <td align="left">0.83</td>
@@ -597,7 +598,7 @@ mistyped digit in any of the four columns breaks the overlap – and all
 <td align="left">TRUE</td>
 </tr>
 <tr class="odd">
-<td align="left">k45</td>
+<td align="left">k_cord_venous_neonate</td>
 <td align="left">5.1</td>
 <td align="left">2</td>
 <td align="left">1.1</td>
@@ -610,7 +611,7 @@ mistyped digit in any of the four columns breaks the overlap – and all
 <td align="left">TRUE</td>
 </tr>
 <tr class="even">
-<td align="left">k54</td>
+<td align="left">k_neonate_cord_venous</td>
 <td align="left">1.4</td>
 <td align="left">0.31</td>
 <td align="left">0.83</td>
@@ -623,7 +624,7 @@ mistyped digit in any of the four columns breaks the overlap – and all
 <td align="left">TRUE</td>
 </tr>
 <tr class="odd">
-<td align="left">k50</td>
+<td align="left">kel_neonate</td>
 <td align="left">0.16</td>
 <td align="left">0.033</td>
 <td align="left">0.098</td>
@@ -689,12 +690,13 @@ exchange across a boundary carries the same clearance in each direction,
 so <code>k14 * V1 = k41 * V4</code> and
 <code>k45 * V4 = k54 * V5</code>.</p>
 <p>This is also the check that fixes the <em>direction</em> of every
-rate constant: transposing <code>k14</code> and <code>k41</code> would
-give V4 = 11.8 L, three and a half times the published value.</p>
+rate constant: transposing <code>k_central_cord_venous</code> and
+<code>k_cord_venous_central</code> would give V4 = 11.8 L, three and a
+half times the published value.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">k</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>V1 <span class="op">=</span> <span class="fl">6.4</span>, k14 <span class="op">=</span> <span class="fl">0.76</span>, k41 <span class="op">=</span> <span class="fl">1.4</span>, k45 <span class="op">=</span> <span class="fl">5.1</span>, k54 <span class="op">=</span> <span class="fl">1.4</span><span class="op">)</span></span>
-<span><span class="va">v4_calc</span> <span class="op">&lt;-</span> <span class="va">k</span><span class="op">$</span><span class="va">k14</span> <span class="op">*</span> <span class="va">k</span><span class="op">$</span><span class="va">V1</span> <span class="op">/</span> <span class="va">k</span><span class="op">$</span><span class="va">k41</span></span>
-<span><span class="va">v5_calc</span> <span class="op">&lt;-</span> <span class="va">k</span><span class="op">$</span><span class="va">k45</span> <span class="op">*</span> <span class="fl">3.4</span> <span class="op">/</span> <span class="va">k</span><span class="op">$</span><span class="va">k54</span></span>
+<code class="sourceCode R"><span><span class="va">k</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>V1 <span class="op">=</span> <span class="fl">6.4</span>, k_central_cord_venous <span class="op">=</span> <span class="fl">0.76</span>, k_cord_venous_central <span class="op">=</span> <span class="fl">1.4</span>, k_cord_venous_neonate <span class="op">=</span> <span class="fl">5.1</span>, k_neonate_cord_venous <span class="op">=</span> <span class="fl">1.4</span><span class="op">)</span></span>
+<span><span class="va">v4_calc</span> <span class="op">&lt;-</span> <span class="va">k</span><span class="op">$</span><span class="va">k_central_cord_venous</span> <span class="op">*</span> <span class="va">k</span><span class="op">$</span><span class="va">V1</span> <span class="op">/</span> <span class="va">k</span><span class="op">$</span><span class="va">k_cord_venous_central</span></span>
+<span><span class="va">v5_calc</span> <span class="op">&lt;-</span> <span class="va">k</span><span class="op">$</span><span class="va">k_cord_venous_neonate</span> <span class="op">*</span> <span class="fl">3.4</span> <span class="op">/</span> <span class="va">k</span><span class="op">$</span><span class="va">k_neonate_cord_venous</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="co"># Deterministic arithmetic on published point estimates -- no</span></span>
@@ -738,11 +740,11 @@ give V4 = 11.8 L, three and a half times the published value.</p>
 </tr>
 </tbody>
 </table>
-<p>Transposing <code>k14</code> and <code>k41</code> is ruled out
-explicitly:</p>
+<p>Transposing <code>k_central_cord_venous</code> and
+<code>k_cord_venous_central</code> is ruled out explicitly:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">k</span><span class="op">$</span><span class="va">k41</span> <span class="op">*</span> <span class="va">k</span><span class="op">$</span><span class="va">V1</span> <span class="op">/</span> <span class="va">k</span><span class="op">$</span><span class="va">k14</span> <span class="op">-</span> <span class="fl">3.4</span><span class="op">)</span> <span class="op">/</span> <span class="fl">3.4</span> <span class="op">&gt;</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">k</span><span class="op">$</span><span class="va">k41</span> <span class="op">*</span> <span class="va">k</span><span class="op">$</span><span class="va">V1</span> <span class="op">/</span> <span class="va">k</span><span class="op">$</span><span class="va">k14</span>, <span class="fl">4</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">k</span><span class="op">$</span><span class="va">k_cord_venous_central</span> <span class="op">*</span> <span class="va">k</span><span class="op">$</span><span class="va">V1</span> <span class="op">/</span> <span class="va">k</span><span class="op">$</span><span class="va">k_central_cord_venous</span> <span class="op">-</span> <span class="fl">3.4</span><span class="op">)</span> <span class="op">/</span> <span class="fl">3.4</span> <span class="op">&gt;</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">k</span><span class="op">$</span><span class="va">k_cord_venous_central</span> <span class="op">*</span> <span class="va">k</span><span class="op">$</span><span class="va">V1</span> <span class="op">/</span> <span class="va">k</span><span class="op">$</span><span class="va">k_central_cord_venous</span>, <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 11.79</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -920,8 +922,8 @@ asserted.</p>
 </h2>
 <p>Every milligram of the maternal dose leaves the system either through
 the maternal clearance CL or through the neonatal elimination rate
-constant <code>k50</code>. That gives an exact identity linking the two
-AUCs to the dose,</p>
+constant <code>kel_neonate</code>. That gives an exact identity linking
+the two AUCs to the dose,</p>
 <p><code>Dose = CL * AUC(0-Inf, maternal) + k50 * V5 * AUC(0-Inf, neonatal)</code>,</p>
 <p>which is an unusually sharp check because it exercises the ODE
 right-hand sides, both scaling volumes and the solver simultaneously. It
@@ -1031,13 +1033,13 @@ record that anchors AUC(0-Inf) is retained.</p>
 <span>  <span class="va">CL</span> <span class="op">&lt;-</span> <span class="fl">19.7</span>; <span class="va">V1</span> <span class="op">&lt;-</span> <span class="fl">6.4</span>; <span class="va">V2</span> <span class="op">&lt;-</span> <span class="fl">5.88</span>; <span class="va">V3</span> <span class="op">&lt;-</span> <span class="fl">5.88</span>; <span class="va">Q1</span> <span class="op">&lt;-</span> <span class="fl">56.6</span>; <span class="va">Q2</span> <span class="op">&lt;-</span> <span class="fl">10.7</span></span>
 <span>  <span class="va">k10</span> <span class="op">&lt;-</span> <span class="va">CL</span> <span class="op">/</span> <span class="va">V1</span>; <span class="va">k12</span> <span class="op">&lt;-</span> <span class="va">Q1</span> <span class="op">/</span> <span class="va">V1</span>; <span class="va">k21</span> <span class="op">&lt;-</span> <span class="va">Q1</span> <span class="op">/</span> <span class="va">V2</span></span>
 <span>  <span class="va">k13</span> <span class="op">&lt;-</span> <span class="va">Q2</span> <span class="op">/</span> <span class="va">V1</span>; <span class="va">k31</span> <span class="op">&lt;-</span> <span class="va">Q2</span> <span class="op">/</span> <span class="va">V3</span></span>
-<span>  <span class="va">k14</span> <span class="op">&lt;-</span> <span class="fl">0.76</span>; <span class="va">k41</span> <span class="op">&lt;-</span> <span class="fl">1.4</span>; <span class="va">k45</span> <span class="op">&lt;-</span> <span class="fl">5.1</span>; <span class="va">k54</span> <span class="op">&lt;-</span> <span class="fl">1.4</span>; <span class="va">k50</span> <span class="op">&lt;-</span> <span class="fl">0.16</span></span>
+<span>  <span class="va">k_central_cord_venous</span> <span class="op">&lt;-</span> <span class="fl">0.76</span>; <span class="va">k_cord_venous_central</span> <span class="op">&lt;-</span> <span class="fl">1.4</span>; <span class="va">k_cord_venous_neonate</span> <span class="op">&lt;-</span> <span class="fl">5.1</span>; <span class="va">k_neonate_cord_venous</span> <span class="op">&lt;-</span> <span class="fl">1.4</span>; <span class="va">kel_neonate</span> <span class="op">&lt;-</span> <span class="fl">0.16</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    <span class="op">-</span><span class="op">(</span><span class="va">k10</span> <span class="op">+</span> <span class="va">k12</span> <span class="op">+</span> <span class="va">k13</span> <span class="op">+</span> <span class="va">k14</span><span class="op">)</span>, <span class="va">k21</span>,  <span class="va">k31</span>,  <span class="va">k41</span>,          <span class="fl">0</span>,</span>
+<span>    <span class="op">-</span><span class="op">(</span><span class="va">k10</span> <span class="op">+</span> <span class="va">k12</span> <span class="op">+</span> <span class="va">k13</span> <span class="op">+</span> <span class="va">k_central_cord_venous</span><span class="op">)</span>, <span class="va">k21</span>,  <span class="va">k31</span>,  <span class="va">k_cord_venous_central</span>,          <span class="fl">0</span>,</span>
 <span>     <span class="va">k12</span>,                    <span class="op">-</span><span class="va">k21</span>,    <span class="fl">0</span>,    <span class="fl">0</span>,          <span class="fl">0</span>,</span>
 <span>     <span class="va">k13</span>,                       <span class="fl">0</span>, <span class="op">-</span><span class="va">k31</span>,    <span class="fl">0</span>,          <span class="fl">0</span>,</span>
-<span>     <span class="va">k14</span>,                       <span class="fl">0</span>,    <span class="fl">0</span>, <span class="op">-</span><span class="op">(</span><span class="va">k41</span> <span class="op">+</span> <span class="va">k45</span><span class="op">)</span>,  <span class="va">k54</span>,</span>
-<span>       <span class="fl">0</span>,                       <span class="fl">0</span>,    <span class="fl">0</span>,  <span class="va">k45</span>,        <span class="op">-</span><span class="op">(</span><span class="va">k54</span> <span class="op">+</span> <span class="va">k50</span><span class="op">)</span></span>
+<span>     <span class="va">k_central_cord_venous</span>,                       <span class="fl">0</span>,    <span class="fl">0</span>, <span class="op">-</span><span class="op">(</span><span class="va">k_cord_venous_central</span> <span class="op">+</span> <span class="va">k_cord_venous_neonate</span><span class="op">)</span>,  <span class="va">k_neonate_cord_venous</span>,</span>
+<span>       <span class="fl">0</span>,                       <span class="fl">0</span>,    <span class="fl">0</span>,  <span class="va">k_cord_venous_neonate</span>,        <span class="op">-</span><span class="op">(</span><span class="va">k_neonate_cord_venous</span> <span class="op">+</span> <span class="va">kel_neonate</span><span class="op">)</span></span>
 <span>  <span class="op">)</span>, nrow <span class="op">=</span> <span class="fl">5</span>, byrow <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
 <span><span class="va">lambda_z_analytic</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/complex.html" class="external-link">Re</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/eigen.html" class="external-link">eigen</a></span><span class="op">(</span><span class="va">rate_matrix</span><span class="op">)</span><span class="op">$</span><span class="va">values</span><span class="op">)</span><span class="op">)</span></span>
@@ -1271,10 +1273,10 @@ falls from its 88.7 mg/L peak at 0.5 h to the 0.01 mg/L axis floor at
 roughly 9.4 h – about 3.95 log10 units in 8.9 h, a terminal half-life
 near 0.68 h. The slowest eigenvalue of the rate matrix built from Table
 2 is 0.328 /h, a terminal half-life of 2.11 h. The maternal-only
-three-compartment sub-model (dropping <code>k14</code> /
-<code>k41</code>) gives 0.832 /h, i.e. 0.83 h, which is close to the
-figure. Figure 4’s maternal curve therefore behaves as though the fetal
-compartments returned no drug to the mother.</li>
+three-compartment sub-model (dropping <code>k_central_cord_venous</code>
+/ <code>k_cord_venous_central</code>) gives 0.832 /h, i.e. 0.83 h, which
+is close to the figure. Figure 4’s maternal curve therefore behaves as
+though the fetal compartments returned no drug to the mother.</li>
 <li>
 <em>Curve ordering.</em> In Figure 4 the cord and neonatal curves
 lie <strong>below</strong> the maternal curve at every time shown. In
@@ -1329,13 +1331,14 @@ model”, but the off-diagonal covariance between <code>etalcl</code> and
 paper. A diagonal OMEGA is used. Simulated cohorts will therefore have a
 slightly different joint CL / V1 spread than the published model.</li>
 <li>
-<strong><code>k41</code> and <code>k54</code> share a point
-estimate, SE and confidence interval.</strong> Table 2 gives both as 1.4
-(SE 0.31, CI 0.83-2.1) – identical to every printed digit. That is
-strong evidence they were a single constrained THETA, but the paper
-never says so. They are encoded here as two separate parameters carrying
-the same value, which is numerically identical for simulation and leaves
-the choice open for anyone re-fitting the model.</li>
+<strong><code>k_cord_venous_central</code> and
+<code>k_neonate_cord_venous</code> share a point estimate, SE and
+confidence interval.</strong> Table 2 gives both as 1.4 (SE 0.31, CI
+0.83-2.1) – identical to every printed digit. That is strong evidence
+they were a single constrained THETA, but the paper never says so. They
+are encoded here as two separate parameters carrying the same value,
+which is numerically identical for simulation and leaves the choice open
+for anyone re-fitting the model.</li>
 <li>
 <strong>V4 and V5 are <code>fixed()</code>.</strong> They are
 reported without a standard error, were “calculated” rather than
@@ -1371,9 +1374,10 @@ of <code>Fauchet_2015_lopinavir_placental.R</code> (<code>fetal</code>,
 maternal-fetal matrices.</li>
 <li>
 <strong>Rate constants keep the paper’s slot-index names</strong>
-(<code>k14</code>, <code>k41</code>, <code>k45</code>, <code>k54</code>,
-<code>k50</code>). The indices refer to Figure 2’s ADVAN5 slots: 1 =
-maternal central, 4 = venous umbilical cord, 5 = neonate, 0 =
+(<code>k_central_cord_venous</code>, <code>k_cord_venous_central</code>,
+<code>k_cord_venous_neonate</code>, <code>k_neonate_cord_venous</code>,
+<code>kel_neonate</code>). The indices refer to Figure 2’s ADVAN5 slots:
+1 = maternal central, 4 = venous umbilical cord, 5 = neonate, 0 =
 eliminated. The mapping is recorded in the model file’s
 <code>compartmentData</code> and in the parameter labels.</li>
 <li>

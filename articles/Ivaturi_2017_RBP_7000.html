@@ -199,13 +199,13 @@ table below collects them in one place for review.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>lka1</code> (fast first-order abs)</td>
+<code>lka</code> (fast first-order abs)</td>
 <td>log(0.005)</td>
 <td>Table 2 / A2: ka1 = 0.005 1/h</td>
 </tr>
 <tr class="even">
 <td>
-<code>lka2</code> (slow abs from transit5)</td>
+<code>lka_transit5</code> (slow abs from transit5)</td>
 <td>log(0.016)</td>
 <td>Table 2 / A2: ka2 = 0.016 1/h</td>
 </tr>
@@ -283,7 +283,8 @@ table below collects them in one place for review.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>pmax</code>, <code>t63_placebo</code>, <code>pow</code>
+<code>pmax</code>, <code>t63_placebo</code>,
+<code>shape_placebo</code>
 </td>
 <td>0.06, 1.7 wk, 2.1</td>
 <td>Table 3 exposure-response model</td>
@@ -369,7 +370,7 @@ most common phenotype in the trial, 82-88% of subjects across arms).</p>
 <span>  keep       <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"treatment"</span><span class="op">)</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka1', 'etalka2', 'etalktr', 'etalkmet', 'etalkel_9oh', 'etalk12', 'etalk21', 'etalvc', 'etarbase', 'etapmax', 'etaslope_time'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalka_transit5', 'etalktr', 'etalkmet', 'etalkel_9oh', 'etalk12', 'etalk21', 'etalvc', 'etarbase', 'etapmax', 'etaslope_time'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">sim</span><span class="op">$</span><span class="va">time_day</span> <span class="op">&lt;-</span> <span class="va">sim</span><span class="op">$</span><span class="va">time</span> <span class="op">/</span> <span class="fl">24</span></span></code></pre></div>
 </div>
@@ -416,7 +417,7 @@ pre-Day-29, 29-31, 36-42, 43-49, 55-57).
 <span>  keep       <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"treatment"</span><span class="op">)</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka1', 'etalka2', 'etalktr', 'etalkmet', 'etalkel_9oh', 'etalk12', 'etalk21', 'etalvc', 'etarbase', 'etapmax', 'etaslope_time'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalka_transit5', 'etalktr', 'etalkmet', 'etalkel_9oh', 'etalk12', 'etalk21', 'etalvc', 'etarbase', 'etapmax', 'etaslope_time'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">sim_panss</span><span class="op">$</span><span class="va">time_day</span> <span class="op">&lt;-</span> <span class="va">sim_panss</span><span class="op">$</span><span class="va">time</span> <span class="op">/</span> <span class="fl">24</span></span>
 <span></span>

@@ -247,7 +247,7 @@ pooled. The PFS model used the 203 patients progression-free at day 42
 <td>Supplementary Section S1a, Equation 1</td>
 </tr>
 <tr class="even">
-<td><code>lkgl</code></td>
+<td><code>ltumor_lin_growth</code></td>
 <td>1.03e-4 cm/h = 1.03e-3 mm/h, fixed</td>
 <td>Table S4 (population, from Ojara 2023)</td>
 </tr>
@@ -257,14 +257,14 @@ pooled. The PFS model used the 203 patients progression-free at day 42
 <td>Table S4; Results</td>
 </tr>
 <tr class="even">
-<td><code>lres</code></td>
+<td><code>lkdecay_drug_effect</code></td>
 <td>8.75e-4 1/h, fixed</td>
 <td>Table S4; Results (0.021 1/day)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>etalkgl</code>, <code>etalkkill</code>,
-<code>etalres</code>
+<code>etaltumor_lin_growth</code>, <code>etalkkill</code>,
+<code>etalkdecay_drug_effect</code>
 </td>
 <td>1.3689, 0.744769, 0.290521, fixed</td>
 <td>Ojara 2023 Table 1 (via <code>Ojara_2023_paclitaxel_tgi</code>)</td>
@@ -361,7 +361,7 @@ removed, Results)</td>
 </tr>
 <tr class="even">
 <td>
-<code>llam_haz</code>, <code>lalfa_haz</code>
+<code>lhaz_rate</code>, <code>lhaz_shape</code>
 </td>
 <td>1.6e-5 1/h, 1.68</td>
 <td>Table 4</td>
@@ -412,7 +412,7 @@ limit of quantification, 0.3 mg/L;</li>
 <span>    <span class="st">"CRP half-life ln2 / kout (h)"</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  Model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lres"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1008</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkdecay_drug_effect"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1008</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkin"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lslope"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>    <span class="fl">0.5</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkin"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lslope"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkin_basal"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lkout"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
@@ -508,7 +508,7 @@ after the end of cycle 6 (week 18).</p>
 <span>  covsInterpolation <span class="op">=</span> <span class="st">"locf"</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgl', 'etalkkill', 'etalres', 'etalkin', 'etalslope'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltumor_lin_growth', 'etalkkill', 'etalkdecay_drug_effect', 'etalkin', 'etalslope'</span></span>
 <span><span class="va">crp0_closed</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkin_basal"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkin"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lslope"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkout"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>simulated <span class="op">=</span> <span class="va">sim_typ</span><span class="op">$</span><span class="va">crp</span><span class="op">[</span><span class="va">sim_typ</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">0</span><span class="op">]</span>, closed_form <span class="op">=</span> <span class="va">crp0_closed</span><span class="op">)</span></span>

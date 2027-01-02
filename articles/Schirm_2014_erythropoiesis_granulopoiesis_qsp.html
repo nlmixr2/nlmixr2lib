@@ -382,8 +382,9 @@ by physiological baseline values.</p>
 <td><code>d/dt(S)</code></td>
 <td><code>unitless/h</code></td>
 <td>
-<code>(2p-1)*S*a_S/tau_S</code>: <code>1 * 1 * 1 / h</code>;
-<code>k_S*Psi_bm*S</code>: <code>(1/h) * 1 * 1</code>
+<code>(2p-1)*S*a_S/cycle_duration_stem_cell</code>:
+<code>1 * 1 * 1 / h</code>; <code>k_S*Psi_bm*S</code>:
+<code>(1/h) * 1 * 1</code>
 </td>
 <td>Consistent (<code>unitless/h</code>)</td>
 </tr>
@@ -500,7 +501,7 @@ by physiological baseline values.</p>
 <td>Consistent (<code>15 IU/L</code> at SS)</td>
 </tr>
 <tr class="even">
-<td><code>GCSF_fil_serum = GCSF_fil_cent / VD_F</code></td>
+<td><code>GCSF_fil_serum = GCSF_fil_cent / v_central_filgrastim</code></td>
 <td><code>ug/L</code></td>
 <td><code>ug / L = ug/L</code></td>
 <td>Consistent (<code>0.02 ug/L</code> at SS)</td>
@@ -512,7 +513,7 @@ by physiological baseline values.</p>
 <td>Consistent (<code>4000 cells/uL</code> at SS)</td>
 </tr>
 <tr class="even">
-<td><code>WBC = 3000*exp(-k_LY*Psi_ly) + ANC</code></td>
+<td><code>WBC = 3000*exp(-coef_toxicity_lymphocyte*Psi_ly) + ANC</code></td>
 <td><code>cells/uL</code></td>
 <td><code>(cells/uL)*1 + cells/uL</code></td>
 <td>Consistent (<code>7000 cells/uL</code> at SS)</td>
@@ -556,10 +557,10 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp (197 parameters;
 per-parameter source locations are also recorded as inline comments in
 the model file).</caption>
 <colgroup>
-<col width="14%">
+<col width="28%">
+<col width="6%">
 <col width="8%">
-<col width="9%">
-<col width="67%">
+<col width="56%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Parameter</th>
@@ -569,28 +570,28 @@ the model file).</caption>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">alpha_G</td>
+<td align="left">f_commit_myeloid</td>
 <td align="right">0.8000</td>
 <td align="left">Fixed / set</td>
 <td align="left">Fraction of stem cells committing to myeloid lineage
 (fraction)</td>
 </tr>
 <tr class="even">
-<td align="left">alpha_E</td>
+<td align="left">f_commit_erythroid</td>
 <td align="right">0.1500</td>
 <td align="left">Fixed / set</td>
 <td align="left">Fraction of stem cells committing to erythroid lineage
 (fraction)</td>
 </tr>
 <tr class="odd">
-<td align="left">tau_S</td>
+<td align="left">cycle_duration_stem_cell</td>
 <td align="right">8.0000</td>
 <td align="left">Fixed / set</td>
 <td align="left">Stem cell cycle duration; from Wichmann and Loeffler
 1985 (h)</td>
 </tr>
 <tr class="even">
-<td align="left">p_delta</td>
+<td align="left">prob_self_renewal_half_range</td>
 <td align="right">0.1000</td>
 <td align="left">Fixed / set</td>
 <td align="left">Stem cell self-renewal half-range; from Wichmann and
@@ -625,35 +626,35 @@ stimulation (fraction)</td>
 stimulation (fraction)</td>
 </tr>
 <tr class="odd">
-<td align="left">w_E</td>
+<td align="left">sf_proliferation_feedback_erythroid</td>
 <td align="right">0.3000</td>
 <td align="left">Fixed / set</td>
 <td align="left">Erythroid weight for proliferative fraction regulation
 (unitless)</td>
 </tr>
 <tr class="even">
-<td align="left">w_G</td>
+<td align="left">sf_proliferation_feedback_granulopoietic</td>
 <td align="right">0.1000</td>
 <td align="left">Fixed / set</td>
 <td align="left">Granulopoietic weight for proliferative fraction
 regulation (unitless)</td>
 </tr>
 <tr class="odd">
-<td align="left">w_S</td>
+<td align="left">sf_proliferation_feedback_stem_cell</td>
 <td align="right">1.0000</td>
 <td align="left">Fixed / set</td>
 <td align="left">Stem cell weight for proliferative fraction regulation
 (unitless)</td>
 </tr>
 <tr class="even">
-<td align="left">theta_E</td>
+<td align="left">gain_feedback_self_renewal_erythroid</td>
 <td align="right">-2.0000</td>
 <td align="left">Fixed / set</td>
 <td align="left">Erythroid weight for stem cell self-renewal regulation
 (unitless)</td>
 </tr>
 <tr class="odd">
-<td align="left">theta_G</td>
+<td align="left">gain_feedback_self_renewal_granuloid</td>
 <td align="right">-8.0000</td>
 <td align="left">Fixed / set</td>
 <td align="left">Granulopoietic weight for stem cell self-renewal
@@ -695,7 +696,7 @@ regulation (unitless)</td>
 (unitless)</td>
 </tr>
 <tr class="odd">
-<td align="left">w_G6</td>
+<td align="left">sf_gcsf_production_g6</td>
 <td align="right">0.2000</td>
 <td align="left">Fixed / set</td>
 <td align="left">Influence weight of G6 on endogenous G-CSF production
@@ -784,7 +785,7 @@ Scholz 2012 (1/h)</td>
 <td align="left">Filgrastim maximum rate of SC elimination (ug/h)</td>
 </tr>
 <tr class="even">
-<td align="left">k_u_F</td>
+<td align="left">k_unspecific_F</td>
 <td align="right">0.4408</td>
 <td align="left">Fitted</td>
 <td align="left">Filgrastim unspecific elimination rate constant
@@ -805,7 +806,7 @@ Scholz 2012 (1/h)</td>
 indeterminable (1/h)</td>
 </tr>
 <tr class="odd">
-<td align="left">VD_F</td>
+<td align="left">v_central_filgrastim</td>
 <td align="right">1.1560</td>
 <td align="left">Fitted</td>
 <td align="left">Filgrastim central volume of distribution (L)</td>
@@ -1091,7 +1092,7 @@ elimination (ug)</td>
 elimination (ug)</td>
 </tr>
 <tr class="even">
-<td align="left">VD_P</td>
+<td align="left">v_central_pegfilgrastim</td>
 <td align="right">4.0910</td>
 <td align="left">Fitted</td>
 <td align="left">Pegfilgrastim central volume of distribution (L)</td>
@@ -1111,14 +1112,14 @@ elimination (ug)</td>
 (1/h)</td>
 </tr>
 <tr class="odd">
-<td align="left">omega_P_nor</td>
+<td align="left">f_weight_pegfilgrastim_ref</td>
 <td align="right">0.4994</td>
 <td align="left">Fitted</td>
 <td align="left">Pegfilgrastim weighting factor at 1 ug reference
 (fraction)</td>
 </tr>
 <tr class="even">
-<td align="left">omega_P_b</td>
+<td align="left">pow_peg_fil_ratio</td>
 <td align="right">0.0680</td>
 <td align="left">Fitted</td>
 <td align="left">Sensitivity parameter of Pegfilgrastim weighting factor
@@ -1465,14 +1466,14 @@ age-structured ERY (fraction)</td>
 <td align="left">Normal arterial oxygen tension (mmHg)</td>
 </tr>
 <tr class="even">
-<td align="left">Delta_SO2</td>
+<td align="left">diff_so2_arteriovenous</td>
 <td align="right">20.0000</td>
 <td align="left">Fixed / set</td>
 <td align="left">Normal arteriovenous hemoglobin oxygen desaturation
 (%)</td>
 </tr>
 <tr class="odd">
-<td align="left">gamma_O2</td>
+<td align="left">hill_O2</td>
 <td align="right">2.6500</td>
 <td align="left">Fixed / set</td>
 <td align="left">Hill coefficient of hemoglobin oxygen dissociation
@@ -1593,14 +1594,14 @@ curve (unitless)</td>
 (unitless)</td>
 </tr>
 <tr class="odd">
-<td align="left">w_CE</td>
+<td align="left">sf_epor_density_cfu_e</td>
 <td align="right">3.8400</td>
 <td align="left">Fitted</td>
 <td align="left">EPO receptor density weighting factor for CE
 (unitless)</td>
 </tr>
 <tr class="even">
-<td align="left">w_BE</td>
+<td align="left">sf_epor_density_bfu_e</td>
 <td align="right">0.0881</td>
 <td align="left">Fitted</td>
 <td align="left">EPO receptor density weighting factor for BE
@@ -1842,7 +1843,7 @@ abdomen/upper arm (1/h)</td>
 arm (1/h)</td>
 </tr>
 <tr class="odd">
-<td align="left">k_FL</td>
+<td align="left">k_sc_lymph_EPO</td>
 <td align="right">1.0074</td>
 <td align="left">Fitted</td>
 <td align="left">EPO SC-to-lymphatic transfer rate constant; Alfa
@@ -1863,7 +1864,7 @@ CHOP age &gt;= 60 (1/h)</td>
 age &gt;= 60 (1/h)</td>
 </tr>
 <tr class="even">
-<td align="left">k_CG</td>
+<td align="left">kkill_cfu_gm</td>
 <td align="right">0.9150</td>
 <td align="left">Fitted</td>
 <td align="left">Chemotherapy toxicity parameter for CG; CHOP age &gt;=
@@ -1891,21 +1892,21 @@ age &gt;= 60 (1/h)</td>
 CHOP age &gt;= 60 (1/h)</td>
 </tr>
 <tr class="even">
-<td align="left">k_LY</td>
+<td align="left">coef_toxicity_lymphocyte</td>
 <td align="right">14.4900</td>
 <td align="left">Fitted</td>
 <td align="left">Chemotherapy toxicity scaling parameter for
 lymphocytes; CHOP age &gt;= 60 (unitless)</td>
 </tr>
 <tr class="odd">
-<td align="left">k_BE</td>
+<td align="left">kkill_bfu_e</td>
 <td align="right">0.0010</td>
 <td align="left">Fitted</td>
 <td align="left">Chemotherapy toxicity parameter for BE; CHOP age &gt;=
 60 (1/h)</td>
 </tr>
 <tr class="even">
-<td align="left">k_CE</td>
+<td align="left">kkill_cfu_e</td>
 <td align="right">0.0110</td>
 <td align="left">Fitted</td>
 <td align="left">Chemotherapy toxicity parameter for CE; CHOP age &gt;=
@@ -1946,7 +1947,7 @@ overrides.</p>
 <code class="sourceCode R"><span><span class="va">darbe_pkpd</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  Parameter <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    <span class="st">"k_el_EPO"</span>, <span class="st">"k_12_EPO"</span>, <span class="st">"k_21_EPO"</span>, <span class="st">"k_on_EPO"</span>, <span class="st">"k_off_EPO"</span>, <span class="st">"R_0_EPO"</span>, <span class="st">"k_int_EPO"</span>, <span class="st">"k_deg_EPO"</span>,</span>
-<span>    <span class="st">"w_RET"</span>, <span class="st">"w_MEB"</span>, <span class="st">"w_PEB"</span>, <span class="st">"w_CE"</span>, <span class="st">"w_BE"</span>,</span>
+<span>    <span class="st">"w_RET"</span>, <span class="st">"w_MEB"</span>, <span class="st">"w_PEB"</span>, <span class="st">"sf_epor_density_cfu_e"</span>, <span class="st">"sf_epor_density_bfu_e"</span>,</span>
 <span>    <span class="st">"T_BE_min"</span>, <span class="st">"T_BE_nor"</span>, <span class="st">"T_BE_max"</span>, <span class="st">"T_BE_b"</span>,</span>
 <span>    <span class="st">"A_BE_min"</span>, <span class="st">"A_BE_nor"</span>, <span class="st">"A_BE_max"</span>, <span class="st">"A_BE_b"</span>,</span>
 <span>    <span class="st">"A_CE_min"</span>, <span class="st">"A_CE_nor"</span>, <span class="st">"A_CE_max"</span>, <span class="st">"A_CE_b"</span>,</span>
@@ -1954,7 +1955,7 @@ overrides.</p>
 <span>    <span class="st">"T_PEB_min"</span>, <span class="st">"T_PEB_nor"</span>, <span class="st">"T_PEB_max"</span>, <span class="st">"T_PEB_b"</span>,</span>
 <span>    <span class="st">"A_PEB_min"</span>, <span class="st">"A_PEB_nor"</span>, <span class="st">"A_PEB_max"</span>, <span class="st">"A_PEB_b"</span>,</span>
 <span>    <span class="st">"T_MEB_min"</span>, <span class="st">"T_MEB_nor"</span>, <span class="st">"T_MEB_max"</span>, <span class="st">"T_MEB_b"</span>,</span>
-<span>    <span class="st">"k_a_F"</span>, <span class="st">"k_e_F"</span>, <span class="st">"k_Delay_L"</span>, <span class="st">"k_a_L"</span>, <span class="st">"kel_lymph"</span>, <span class="st">"k_Delay_F"</span>, <span class="st">"k_FL"</span></span>
+<span>    <span class="st">"k_a_F"</span>, <span class="st">"k_e_F"</span>, <span class="st">"k_Delay_L"</span>, <span class="st">"k_a_L"</span>, <span class="st">"kel_lymph"</span>, <span class="st">"k_Delay_F"</span>, <span class="st">"k_sc_lymph_EPO"</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  <span class="st">"EPO Alfa (abdomen/upper arm)"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    <span class="fl">0.102</span>, <span class="fl">0.079</span>, <span class="fl">0.084</span>, <span class="fl">0.070</span>, <span class="fl">14.27</span>, <span class="fl">64.31</span>, <span class="fl">2</span>, <span class="fl">0.101</span>,</span>
@@ -2052,12 +2053,12 @@ parameter overrides (Supplement Tables A.6 and A.7, pp. 22 and
 <td align="right">0.5090</td>
 </tr>
 <tr class="even">
-<td align="left">w_CE</td>
+<td align="left">sf_epor_density_cfu_e</td>
 <td align="right">3.8400</td>
 <td align="right">2.6900</td>
 </tr>
 <tr class="odd">
-<td align="left">w_BE</td>
+<td align="left">sf_epor_density_bfu_e</td>
 <td align="right">0.0881</td>
 <td align="right">0.1110</td>
 </tr>
@@ -2232,7 +2233,7 @@ parameter overrides (Supplement Tables A.6 and A.7, pp. 22 and
 <td align="right">0.1161</td>
 </tr>
 <tr class="even">
-<td align="left">k_FL</td>
+<td align="left">k_sc_lymph_EPO</td>
 <td align="right">1.0074</td>
 <td align="right">5.5404</td>
 </tr>
@@ -2241,7 +2242,7 @@ parameter overrides (Supplement Tables A.6 and A.7, pp. 22 and
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="va">epo_sc_sites</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
-<span>  Parameter <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"k_a_F"</span>, <span class="st">"k_e_F"</span>, <span class="st">"k_Delay_L"</span>, <span class="st">"k_a_L"</span>, <span class="st">"kel_lymph"</span>, <span class="st">"k_Delay_F"</span>, <span class="st">"k_FL"</span><span class="op">)</span>,</span>
+<span>  Parameter <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"k_a_F"</span>, <span class="st">"k_e_F"</span>, <span class="st">"k_Delay_L"</span>, <span class="st">"k_a_L"</span>, <span class="st">"kel_lymph"</span>, <span class="st">"k_Delay_F"</span>, <span class="st">"k_sc_lymph_EPO"</span><span class="op">)</span>,</span>
 <span>  <span class="st">"Alfa abd/u.arm"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5320</span>, <span class="fl">0.2713</span>, <span class="fl">0.0390</span>, <span class="fl">0.1172</span>, <span class="fl">0.4334</span>, <span class="fl">0.3275</span>, <span class="fl">1.0074</span><span class="op">)</span>,</span>
 <span>  <span class="st">"Alfa forearm"</span>   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.7786</span>, <span class="fl">0.1337</span>, <span class="fl">0.0510</span>, <span class="fl">0.0901</span>, <span class="fl">0.4904</span>, <span class="fl">0.3259</span>, <span class="fl">3.6252</span><span class="op">)</span>,</span>
 <span>  <span class="st">"Alfa shoulder"</span>  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.7119</span>, <span class="fl">0.1263</span>, <span class="fl">0.1460</span>, <span class="fl">0.1326</span>, <span class="fl">0.4066</span>, <span class="fl">0.6029</span>, <span class="fl">3.9596</span><span class="op">)</span>,</span>
@@ -2257,20 +2258,20 @@ parameter overrides (Supplement Tables A.6 and A.7, pp. 22 and
 <span>  <span class="va">epo_sc_sites</span>,</span>
 <span>  caption <span class="op">=</span> <span class="st">"EPO subcutaneous absorption parameters (1/h) across all nine modes of application (Supplement Table A.7, p. 24)."</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<table style="width:100%;" class="table">
+<table class="table">
 <caption>EPO subcutaneous absorption parameters (1/h) across all nine
 modes of application (Supplement Table A.7, p. 24).</caption>
 <colgroup>
-<col width="8%">
+<col width="12%">
 <col width="12%">
 <col width="10%">
 <col width="11%">
-<col width="9%">
+<col width="8%">
 <col width="10%">
-<col width="9%">
+<col width="8%">
 <col width="10%">
 <col width="5%">
-<col width="10%">
+<col width="9%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Parameter</th>
@@ -2358,7 +2359,7 @@ modes of application (Supplement Table A.7, p. 24).</caption>
 <td align="right">0.1161</td>
 </tr>
 <tr class="odd">
-<td align="left">k_FL</td>
+<td align="left">k_sc_lymph_EPO</td>
 <td align="right">1.0074</td>
 <td align="right">3.6252</td>
 <td align="right">3.9596</td>
@@ -2391,13 +2392,13 @@ modes of application (Supplement Table A.7, p. 24).</caption>
 <span>  FC <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.038</span>, <span class="fl">1.038</span>, <span class="fl">8.425</span>, <span class="fl">8.425</span>, <span class="fl">1.038</span>, <span class="fl">8.425</span>, <span class="fl">1.121</span>, <span class="fl">1.308</span>, <span class="fl">1.277</span>, <span class="fl">1.121</span>, <span class="fl">1.308</span>, <span class="fl">1.277</span><span class="op">)</span>,</span>
 <span>  k_Delay_bm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.061</span>, <span class="fl">0.061</span>, <span class="fl">0.116</span>, <span class="fl">0.116</span>, <span class="fl">0.061</span>, <span class="fl">0.116</span>, <span class="fl">0.064</span>, <span class="fl">0.050</span>, <span class="fl">0.018</span>, <span class="fl">0.064</span>, <span class="fl">0.050</span>, <span class="fl">0.018</span><span class="op">)</span>,</span>
 <span>  kkill_stem_cell <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.023</span>, <span class="fl">0.135</span>, <span class="fl">0.000</span>, <span class="fl">0.000</span>, <span class="fl">0.135</span>, <span class="fl">0.000</span>, <span class="fl">0.136</span>, <span class="fl">0.000</span>, <span class="fl">0.000</span>, <span class="fl">0.136</span>, <span class="fl">0.003</span>, <span class="fl">0.301</span><span class="op">)</span>,</span>
-<span>  k_CG <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.915</span>, <span class="fl">0.653</span>, <span class="fl">0.008</span>, <span class="fl">0.008</span>, <span class="fl">7.273</span>, <span class="fl">0.008</span>, <span class="fl">0.733</span>, <span class="fl">0.054</span>, <span class="fl">0.891</span>, <span class="fl">0.742</span>, <span class="fl">1.277</span>, <span class="fl">0.891</span><span class="op">)</span>,</span>
+<span>  kkill_cfu_gm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.915</span>, <span class="fl">0.653</span>, <span class="fl">0.008</span>, <span class="fl">0.008</span>, <span class="fl">7.273</span>, <span class="fl">0.008</span>, <span class="fl">0.733</span>, <span class="fl">0.054</span>, <span class="fl">0.891</span>, <span class="fl">0.742</span>, <span class="fl">1.277</span>, <span class="fl">0.891</span><span class="op">)</span>,</span>
 <span>  k_PGB <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.334</span>, <span class="fl">0.013</span>, <span class="fl">0.500</span>, <span class="fl">0.071</span>, <span class="fl">0.043</span>, <span class="fl">0.051</span>, <span class="fl">0.093</span>, <span class="fl">0.189</span>, <span class="fl">3.495</span>, <span class="fl">0.130</span>, <span class="fl">13.297</span>, <span class="fl">3.495</span><span class="op">)</span>,</span>
 <span>  k_MGB <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.040</span>, <span class="fl">0.001</span>, <span class="fl">0.002</span>, <span class="fl">0.002</span>, <span class="fl">0.001</span>, <span class="fl">0.001</span>, <span class="fl">0.000</span>, <span class="fl">0.001</span>, <span class="fl">0.001</span>, <span class="fl">0.000</span>, <span class="fl">0.008</span>, <span class="fl">0.001</span><span class="op">)</span>,</span>
 <span>  k_Delay_ly <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.008</span>, <span class="fl">0.008</span>, <span class="fl">0.106</span>, <span class="fl">0.106</span>, <span class="fl">0.008</span>, <span class="fl">0.106</span>, <span class="fl">0.028</span>, <span class="fl">0.030</span>, <span class="fl">0.140</span>, <span class="fl">0.028</span>, <span class="fl">0.030</span>, <span class="fl">0.140</span><span class="op">)</span>,</span>
-<span>  k_LY <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">14.49</span>, <span class="fl">17.68</span>, <span class="fl">0.042</span>, <span class="fl">0.042</span>, <span class="fl">40.00</span>, <span class="fl">3.602</span>, <span class="fl">4.747</span>, <span class="fl">2.697</span>, <span class="fl">0.334</span>, <span class="fl">12.59</span>, <span class="fl">42.26</span>, <span class="fl">0.350</span><span class="op">)</span>,</span>
-<span>  k_BE <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.001</span>, <span class="fl">0.001</span>, <span class="fl">0.000</span>, <span class="fl">0.000</span>, <span class="fl">0.001</span>, <span class="fl">0.000</span>, <span class="fl">0.001</span>, <span class="fl">0.000</span>, <span class="fl">0.000</span>, <span class="fl">0.017</span>, <span class="fl">1.549</span>, <span class="fl">0.001</span><span class="op">)</span>,</span>
-<span>  k_CE <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.011</span>, <span class="fl">0.011</span>, <span class="fl">0.000</span>, <span class="fl">0.000</span>, <span class="fl">0.012</span>, <span class="fl">0.000</span>, <span class="fl">0.003</span>, <span class="fl">0.023</span>, <span class="fl">1.423</span>, <span class="fl">0.010</span>, <span class="fl">9.670</span>, <span class="fl">1.797</span><span class="op">)</span>,</span>
+<span>  coef_toxicity_lymphocyte <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">14.49</span>, <span class="fl">17.68</span>, <span class="fl">0.042</span>, <span class="fl">0.042</span>, <span class="fl">40.00</span>, <span class="fl">3.602</span>, <span class="fl">4.747</span>, <span class="fl">2.697</span>, <span class="fl">0.334</span>, <span class="fl">12.59</span>, <span class="fl">42.26</span>, <span class="fl">0.350</span><span class="op">)</span>,</span>
+<span>  kkill_bfu_e <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.001</span>, <span class="fl">0.001</span>, <span class="fl">0.000</span>, <span class="fl">0.000</span>, <span class="fl">0.001</span>, <span class="fl">0.000</span>, <span class="fl">0.001</span>, <span class="fl">0.000</span>, <span class="fl">0.000</span>, <span class="fl">0.017</span>, <span class="fl">1.549</span>, <span class="fl">0.001</span><span class="op">)</span>,</span>
+<span>  kkill_cfu_e <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.011</span>, <span class="fl">0.011</span>, <span class="fl">0.000</span>, <span class="fl">0.000</span>, <span class="fl">0.012</span>, <span class="fl">0.000</span>, <span class="fl">0.003</span>, <span class="fl">0.023</span>, <span class="fl">1.423</span>, <span class="fl">0.010</span>, <span class="fl">9.670</span>, <span class="fl">1.797</span><span class="op">)</span>,</span>
 <span>  k_PEB <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.019</span>, <span class="fl">0.016</span>, <span class="fl">0.034</span>, <span class="fl">0.034</span>, <span class="fl">0.019</span>, <span class="fl">0.009</span>, <span class="fl">0.035</span>, <span class="fl">0.170</span>, <span class="fl">0.046</span>, <span class="fl">0.035</span>, <span class="fl">1.595</span>, <span class="fl">0.984</span><span class="op">)</span>,</span>
 <span>  k_MEB <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.319</span>, <span class="fl">0.319</span>, <span class="fl">0.028</span>, <span class="fl">0.028</span>, <span class="fl">0.363</span>, <span class="fl">0.019</span>, <span class="fl">0.018</span>, <span class="fl">0.023</span>, <span class="fl">0.010</span>, <span class="fl">0.749</span>, <span class="fl">0.249</span>, <span class="fl">0.153</span><span class="op">)</span>,</span>
 <span>  k_RET <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.000</span>, <span class="fl">0.000</span>, <span class="fl">0.000</span>, <span class="fl">0.000</span>, <span class="fl">0.000</span>, <span class="fl">0.000</span>, <span class="fl">0.001</span>, <span class="fl">0.001</span>, <span class="fl">0.000</span>, <span class="fl">0.007</span>, <span class="fl">0.085</span>, <span class="fl">0.001</span><span class="op">)</span></span>
@@ -2407,39 +2408,39 @@ modes of application (Supplement Table A.7, p. 24).</caption>
 <span>  <span class="va">chemo_tab</span>,</span>
 <span>  caption <span class="op">=</span> <span class="st">"Selected chemotherapy toxicity parameter sets from Supplement Tables A.8 and A.9 (pp. 25--26). Additional rows (Procarbazine, Bleomycin, high-CHOEP, Carboplatin-Paclitaxel, Doxorubicin-Docetaxel, ESHAP) are reported in Tables A.8--A.9 of Additional file 1."</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<table class="table">
+<table style="width:100%;" class="table">
 <caption>Selected chemotherapy toxicity parameter sets from Supplement
 Tables A.8 and A.9 (pp. 25–26). Additional rows (Procarbazine,
 Bleomycin, high-CHOEP, Carboplatin-Paclitaxel, Doxorubicin-Docetaxel,
 ESHAP) are reported in Tables A.8–A.9 of Additional file 1.</caption>
 <colgroup>
-<col width="32%">
-<col width="4%">
+<col width="25%">
+<col width="3%">
+<col width="5%">
+<col width="8%">
 <col width="7%">
-<col width="10%">
-<col width="4%">
-<col width="4%">
-<col width="4%">
-<col width="7%">
-<col width="4%">
-<col width="4%">
-<col width="4%">
-<col width="4%">
-<col width="4%">
-<col width="4%">
+<col width="3%">
+<col width="3%">
+<col width="5%">
+<col width="13%">
+<col width="6%">
+<col width="6%">
+<col width="3%">
+<col width="3%">
+<col width="3%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Regimen</th>
 <th align="right">FC</th>
 <th align="right">k_Delay_bm</th>
 <th align="right">kkill_stem_cell</th>
-<th align="right">k_CG</th>
+<th align="right">kkill_cfu_gm</th>
 <th align="right">k_PGB</th>
 <th align="right">k_MGB</th>
 <th align="right">k_Delay_ly</th>
-<th align="right">k_LY</th>
-<th align="right">k_BE</th>
-<th align="right">k_CE</th>
+<th align="right">coef_toxicity_lymphocyte</th>
+<th align="right">kkill_bfu_e</th>
+<th align="right">kkill_cfu_e</th>
 <th align="right">k_PEB</th>
 <th align="right">k_MEB</th>
 <th align="right">k_RET</th>
@@ -2794,12 +2795,12 @@ every cytokine production rate equals its total elimination rate:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">ui</span><span class="op">$</span><span class="va">iniDf</span><span class="op">$</span><span class="va">est</span>, <span class="va">ui</span><span class="op">$</span><span class="va">iniDf</span><span class="op">$</span><span class="va">name</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">S_out_nor</span>    <span class="op">&lt;-</span> <span class="fl">2</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1</span> <span class="op">*</span> <span class="va">p</span><span class="op">[</span><span class="st">"a_S_nor"</span><span class="op">]</span> <span class="op">/</span> <span class="va">p</span><span class="op">[</span><span class="st">"tau_S"</span><span class="op">]</span></span>
+<span><span class="va">S_out_nor</span>    <span class="op">&lt;-</span> <span class="fl">2</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1</span> <span class="op">*</span> <span class="va">p</span><span class="op">[</span><span class="st">"a_S_nor"</span><span class="op">]</span> <span class="op">/</span> <span class="va">p</span><span class="op">[</span><span class="st">"cycle_duration_stem_cell"</span><span class="op">]</span></span>
 <span><span class="va">A_in</span>         <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">A</span><span class="op">)</span> <span class="op">(</span><span class="va">A</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">A</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">A_out</span>        <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">A</span><span class="op">)</span> <span class="va">A</span> <span class="op">/</span> <span class="fu">A_in</span><span class="op">(</span><span class="va">A</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">BE_nor</span>       <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[</span><span class="st">"alpha_E"</span><span class="op">]</span> <span class="op">*</span> <span class="va">S_out_nor</span> <span class="op">*</span> <span class="fu">A_in</span><span class="op">(</span><span class="va">p</span><span class="op">[</span><span class="st">"A_BE_nor"</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">p</span><span class="op">[</span><span class="st">"T_BE_nor"</span><span class="op">]</span> <span class="op">/</span> <span class="va">p</span><span class="op">[</span><span class="st">"a_BE_nor"</span><span class="op">]</span></span>
-<span><span class="va">BE_flux_res</span>  <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[</span><span class="st">"alpha_E"</span><span class="op">]</span> <span class="op">*</span> <span class="va">S_out_nor</span> <span class="op">*</span> <span class="fu">A_in</span><span class="op">(</span><span class="va">p</span><span class="op">[</span><span class="st">"A_BE_nor"</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="va">BE_nor</span> <span class="op">*</span> <span class="va">p</span><span class="op">[</span><span class="st">"a_BE_nor"</span><span class="op">]</span> <span class="op">/</span> <span class="va">p</span><span class="op">[</span><span class="st">"T_BE_nor"</span><span class="op">]</span></span>
+<span><span class="va">BE_nor</span>       <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[</span><span class="st">"f_commit_erythroid"</span><span class="op">]</span> <span class="op">*</span> <span class="va">S_out_nor</span> <span class="op">*</span> <span class="fu">A_in</span><span class="op">(</span><span class="va">p</span><span class="op">[</span><span class="st">"A_BE_nor"</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">p</span><span class="op">[</span><span class="st">"T_BE_nor"</span><span class="op">]</span> <span class="op">/</span> <span class="va">p</span><span class="op">[</span><span class="st">"a_BE_nor"</span><span class="op">]</span></span>
+<span><span class="va">BE_flux_res</span>  <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[</span><span class="st">"f_commit_erythroid"</span><span class="op">]</span> <span class="op">*</span> <span class="va">S_out_nor</span> <span class="op">*</span> <span class="fu">A_in</span><span class="op">(</span><span class="va">p</span><span class="op">[</span><span class="st">"A_BE_nor"</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="va">BE_nor</span> <span class="op">*</span> <span class="va">p</span><span class="op">[</span><span class="st">"a_BE_nor"</span><span class="op">]</span> <span class="op">/</span> <span class="va">p</span><span class="op">[</span><span class="st">"T_BE_nor"</span><span class="op">]</span></span>
 <span><span class="va">BE_out_nor</span>   <span class="op">&lt;-</span> <span class="va">BE_nor</span> <span class="op">*</span> <span class="fu">A_out</span><span class="op">(</span><span class="va">p</span><span class="op">[</span><span class="st">"A_BE_nor"</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">p</span><span class="op">[</span><span class="st">"a_BE_nor"</span><span class="op">]</span> <span class="op">/</span> <span class="va">p</span><span class="op">[</span><span class="st">"T_BE_nor"</span><span class="op">]</span></span>
 <span></span>
 <span><span class="va">CE_nor</span>       <span class="op">&lt;-</span> <span class="va">BE_out_nor</span> <span class="op">*</span> <span class="fu">A_in</span><span class="op">(</span><span class="va">p</span><span class="op">[</span><span class="st">"A_CE_nor"</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">p</span><span class="op">[</span><span class="st">"T_CE_nor"</span><span class="op">]</span></span>
@@ -2809,7 +2810,7 @@ every cytokine production rate equals its total elimination rate:</p>
 <span><span class="va">ERY_nor</span>      <span class="op">&lt;-</span> <span class="va">PEB_out_nor</span> <span class="op">*</span> <span class="op">(</span><span class="va">p</span><span class="op">[</span><span class="st">"s_ERY_nor"</span><span class="op">]</span> <span class="op">*</span> <span class="va">p</span><span class="op">[</span><span class="st">"T_ERY_age"</span><span class="op">]</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">p</span><span class="op">[</span><span class="st">"s_ERY_nor"</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">p</span><span class="op">[</span><span class="st">"T_ERY_rnd"</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">q_RET_check</span>  <span class="op">&lt;-</span> <span class="va">RET_nor</span> <span class="op">/</span> <span class="op">(</span><span class="va">RET_nor</span> <span class="op">+</span> <span class="va">ERY_nor</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">PGB_out_nor</span>  <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[</span><span class="st">"alpha_G"</span><span class="op">]</span> <span class="op">*</span> <span class="va">S_out_nor</span> <span class="op">*</span> <span class="va">p</span><span class="op">[</span><span class="st">"A_CG_F_nor"</span><span class="op">]</span> <span class="op">*</span> <span class="va">p</span><span class="op">[</span><span class="st">"A_PGB_F_nor"</span><span class="op">]</span></span>
+<span><span class="va">PGB_out_nor</span>  <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[</span><span class="st">"f_commit_myeloid"</span><span class="op">]</span> <span class="op">*</span> <span class="va">S_out_nor</span> <span class="op">*</span> <span class="va">p</span><span class="op">[</span><span class="st">"A_CG_F_nor"</span><span class="op">]</span> <span class="op">*</span> <span class="va">p</span><span class="op">[</span><span class="st">"A_PGB_F_nor"</span><span class="op">]</span></span>
 <span><span class="va">G6_out_nor</span>   <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[</span><span class="st">"A_G6_F_nor"</span><span class="op">]</span> <span class="op">*</span> <span class="va">PGB_out_nor</span></span>
 <span><span class="va">GRA_nor</span>      <span class="op">&lt;-</span> <span class="va">G6_out_nor</span> <span class="op">*</span> <span class="va">p</span><span class="op">[</span><span class="st">"T_GRA_nor"</span><span class="op">]</span></span>
 <span><span class="va">GRA_flux_res</span> <span class="op">&lt;-</span> <span class="va">G6_out_nor</span> <span class="op">-</span> <span class="va">GRA_nor</span> <span class="op">/</span> <span class="va">p</span><span class="op">[</span><span class="st">"T_GRA_nor"</span><span class="op">]</span></span>
@@ -2821,9 +2822,9 @@ every cytokine production rate equals its total elimination rate:</p>
 <span><span class="va">EPO_cent_res</span> <span class="op">&lt;-</span> <span class="va">P_EPO_0</span> <span class="op">-</span> <span class="va">p</span><span class="op">[</span><span class="st">"k_on_EPO"</span><span class="op">]</span> <span class="op">*</span> <span class="va">p</span><span class="op">[</span><span class="st">"R_0_EPO"</span><span class="op">]</span> <span class="op">*</span> <span class="va">EPO_cent_0</span> <span class="op">+</span> <span class="va">p</span><span class="op">[</span><span class="st">"k_off_EPO"</span><span class="op">]</span> <span class="op">*</span> <span class="va">EPO_rb_0</span> <span class="op">-</span> <span class="va">p</span><span class="op">[</span><span class="st">"k_el_EPO"</span><span class="op">]</span> <span class="op">*</span> <span class="va">EPO_cent_0</span></span>
 <span><span class="va">EPO_R_res</span>    <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[</span><span class="st">"k_off_EPO"</span><span class="op">]</span> <span class="op">*</span> <span class="va">EPO_rb_0</span> <span class="op">-</span> <span class="va">p</span><span class="op">[</span><span class="st">"k_on_EPO"</span><span class="op">]</span> <span class="op">*</span> <span class="va">p</span><span class="op">[</span><span class="st">"R_0_EPO"</span><span class="op">]</span> <span class="op">*</span> <span class="va">EPO_cent_0</span> <span class="op">-</span> <span class="va">p</span><span class="op">[</span><span class="st">"k_deg_EPO"</span><span class="op">]</span> <span class="op">*</span> <span class="va">p</span><span class="op">[</span><span class="st">"R_0_EPO"</span><span class="op">]</span> <span class="op">+</span> <span class="va">k_syn_0</span></span>
 <span></span>
-<span><span class="va">GCSF_cent_0</span>  <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[</span><span class="st">"VD_F"</span><span class="op">]</span> <span class="op">*</span> <span class="va">p</span><span class="op">[</span><span class="st">"C_GCSF_cent_ref"</span><span class="op">]</span></span>
-<span><span class="va">P_GCSF_ref</span>   <span class="op">&lt;-</span> <span class="va">GCSF_cent_0</span> <span class="op">*</span> <span class="op">(</span><span class="va">p</span><span class="op">[</span><span class="st">"k_u_F"</span><span class="op">]</span> <span class="op">+</span> <span class="va">p</span><span class="op">[</span><span class="st">"v_max_GRA_F"</span><span class="op">]</span> <span class="op">/</span> <span class="op">(</span><span class="va">p</span><span class="op">[</span><span class="st">"k_m_GRA_F"</span><span class="op">]</span> <span class="op">+</span> <span class="va">GCSF_cent_0</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">GCSF_res</span>     <span class="op">&lt;-</span> <span class="va">P_GCSF_ref</span> <span class="op">-</span> <span class="va">p</span><span class="op">[</span><span class="st">"k_u_F"</span><span class="op">]</span> <span class="op">*</span> <span class="va">GCSF_cent_0</span> <span class="op">-</span> <span class="va">p</span><span class="op">[</span><span class="st">"v_max_GRA_F"</span><span class="op">]</span> <span class="op">*</span> <span class="va">GCSF_cent_0</span> <span class="op">/</span> <span class="op">(</span><span class="va">p</span><span class="op">[</span><span class="st">"k_m_GRA_F"</span><span class="op">]</span> <span class="op">+</span> <span class="va">GCSF_cent_0</span><span class="op">)</span></span>
+<span><span class="va">GCSF_cent_0</span>  <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[</span><span class="st">"v_central_filgrastim"</span><span class="op">]</span> <span class="op">*</span> <span class="va">p</span><span class="op">[</span><span class="st">"C_GCSF_cent_ref"</span><span class="op">]</span></span>
+<span><span class="va">P_GCSF_ref</span>   <span class="op">&lt;-</span> <span class="va">GCSF_cent_0</span> <span class="op">*</span> <span class="op">(</span><span class="va">p</span><span class="op">[</span><span class="st">"k_unspecific_F"</span><span class="op">]</span> <span class="op">+</span> <span class="va">p</span><span class="op">[</span><span class="st">"v_max_GRA_F"</span><span class="op">]</span> <span class="op">/</span> <span class="op">(</span><span class="va">p</span><span class="op">[</span><span class="st">"k_m_GRA_F"</span><span class="op">]</span> <span class="op">+</span> <span class="va">GCSF_cent_0</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">GCSF_res</span>     <span class="op">&lt;-</span> <span class="va">P_GCSF_ref</span> <span class="op">-</span> <span class="va">p</span><span class="op">[</span><span class="st">"k_unspecific_F"</span><span class="op">]</span> <span class="op">*</span> <span class="va">GCSF_cent_0</span> <span class="op">-</span> <span class="va">p</span><span class="op">[</span><span class="st">"v_max_GRA_F"</span><span class="op">]</span> <span class="op">*</span> <span class="va">GCSF_cent_0</span> <span class="op">/</span> <span class="op">(</span><span class="va">p</span><span class="op">[</span><span class="st">"k_m_GRA_F"</span><span class="op">]</span> <span class="op">+</span> <span class="va">GCSF_cent_0</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">flux_tab</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  Balance <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -3429,13 +3430,14 @@ tuning; multi-cycle CHOP-14 + 6000 ug Pegfilgrastim WBC and HB dynamics
 <li>
 <strong>Numerical solver guard for absent Pegfilgrastim:</strong>
 Power terms <code>C^b</code> with small exponents
-(<code>omega_P_b = 0.0680</code>, <code>T_CG_P_b = 0.0396</code>) have
-an infinite derivative at <code>C = 0</code>, which stalls LSODA in
-Pegfilgrastim-free runs. The model evaluates Pegfilgrastim regulatory
-functions only when <code>C_GCSF_peg_rel_del &gt; 1e-12</code>
-(returning <code>omega_P = 0</code> otherwise), leaving all
-Pegfilgrastim-free trajectories exact and Pegfilgrastim-dosed
-trajectories numerically unaffected.</li>
+(<code>pow_peg_fil_ratio = 0.0680</code>,
+<code>T_CG_P_b = 0.0396</code>) have an infinite derivative at
+<code>C = 0</code>, which stalls LSODA in Pegfilgrastim-free runs. The
+model evaluates Pegfilgrastim regulatory functions only when
+<code>C_GCSF_peg_rel_del &gt; 1e-12</code> (returning
+<code>omega_P = 0</code> otherwise), leaving all Pegfilgrastim-free
+trajectories exact and Pegfilgrastim-dosed trajectories numerically
+unaffected.</li>
 <li>
 <strong>Covariate interpolation and chemotherapy schedule
 representation:</strong> All event tables containing the time-varying

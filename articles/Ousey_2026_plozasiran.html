@@ -344,7 +344,7 @@ throughout and is not carried as a parameter.</p>
 <td align="left">Table 2, Imax,APOC3; fixed</td>
 </tr>
 <tr class="odd">
-<td align="left">ki50_apoc3</td>
+<td align="left">ic50_apoc3</td>
 <td align="left">17.4 mg/dL</td>
 <td align="left">Table 2, IC50,APOC3; RSE 59.9%</td>
 </tr>
@@ -364,12 +364,12 @@ throughout and is not carried as a parameter.</p>
 <td align="left">Table 2, (BMI/25)^theta on ke</td>
 </tr>
 <tr class="odd">
-<td align="left">cov_bmi_ki50_apoc3</td>
+<td align="left">cov_bmi_ic50_apoc3</td>
 <td align="left">-7.17</td>
 <td align="left">Table 2, (BMI/25)^theta on IC50,APOC3</td>
 </tr>
 <tr class="even">
-<td align="left">cov_conmed_tglower_ki50_apoc3</td>
+<td align="left">cov_conmed_tglower_ic50_apoc3</td>
 <td align="left">-1.79</td>
 <td align="left">Table 2, TG-lowering therapy on IC50,APOC3,
 exp(theta)</td>
@@ -395,7 +395,7 @@ exp(theta)</td>
 <td align="left">Table 2</td>
 </tr>
 <tr class="odd">
-<td align="left">IIV on ki50_apoc3</td>
+<td align="left">IIV on ic50_apoc3</td>
 <td align="left">SD 0.765 (89.2% CV)</td>
 <td align="left">Table 2</td>
 </tr>
@@ -423,12 +423,12 @@ parentheses, whereas <code>ini()</code> takes variances. Each
 reading is confirmed by reproducing the printed CV% exactly:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sd_pub</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kel <span class="op">=</span> <span class="fl">0.316</span>, rbase_apoc3 <span class="op">=</span> <span class="fl">0.176</span>, ic50_ploz <span class="op">=</span> <span class="fl">0.984</span>,</span>
-<span>            rbase_tg <span class="op">=</span> <span class="fl">0.337</span>, ki50_apoc3 <span class="op">=</span> <span class="fl">0.765</span><span class="op">)</span></span>
+<span>            rbase_tg <span class="op">=</span> <span class="fl">0.337</span>, ic50_apoc3 <span class="op">=</span> <span class="fl">0.765</span><span class="op">)</span></span>
 <span><span class="va">cv_pub</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kel <span class="op">=</span> <span class="fl">32.4</span>, rbase_apoc3 <span class="op">=</span> <span class="fl">17.7</span>, ic50_ploz <span class="op">=</span> <span class="fl">128</span>,</span>
-<span>            rbase_tg <span class="op">=</span> <span class="fl">34.6</span>, ki50_apoc3 <span class="op">=</span> <span class="fl">89.2</span><span class="op">)</span></span>
+<span>            rbase_tg <span class="op">=</span> <span class="fl">34.6</span>, ic50_apoc3 <span class="op">=</span> <span class="fl">89.2</span><span class="op">)</span></span>
 <span><span class="va">cv_derived</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">sd_pub</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>published <span class="op">=</span> <span class="va">cv_pub</span>, `from SD` <span class="op">=</span> <span class="va">cv_derived</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt;            kel rbase_apoc3 ic50_ploz rbase_tg ki50_apoc3</span></span>
+<span><span class="co">#&gt;            kel rbase_apoc3 ic50_ploz rbase_tg ic50_apoc3</span></span>
 <span><span class="co">#&gt; published 32.4        17.7     128.0     34.6       89.2</span></span>
 <span><span class="co">#&gt; from SD   32.4        17.7     127.8     34.7       89.2</span></span>
 <span></span>
@@ -586,7 +586,7 @@ baseline indefinitely. With no dose the biophase is empty,
 <code>drug_effect_ploz</code> is 1, and both states must hold.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pbo</span> <span class="op">&lt;-</span> <span class="fu">solve_typ</span><span class="op">(</span><span class="fu">make_ev</span><span class="op">(</span>dose <span class="op">=</span> <span class="cn">NULL</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">720</span>, by <span class="op">=</span> <span class="fl">5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalic50_ploz', 'etalki50_apoc3', 'etalrbase_apoc3', 'etalrbase_tg'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalic50_ploz', 'etalic50_apoc3', 'etalrbase_apoc3', 'etalrbase_tg'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">pbo</span><span class="op">$</span><span class="va">apoc3</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 30.9 30.9</span></span>
@@ -621,7 +621,7 @@ the published baseline.</p>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">nm</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">ref_cov</span><span class="op">)</span><span class="op">)</span> <span class="va">ev_up</span><span class="op">[[</span><span class="va">nm</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">ref_cov</span><span class="op">[[</span><span class="va">nm</span><span class="op">]</span><span class="op">]</span></span>
 <span></span>
 <span><span class="va">up</span> <span class="op">&lt;-</span> <span class="fu">solve_typ</span><span class="op">(</span><span class="va">ev_up</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalic50_ploz', 'etalki50_apoc3', 'etalrbase_apoc3', 'etalrbase_tg'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalic50_ploz', 'etalic50_apoc3', 'etalrbase_apoc3', 'etalrbase_tg'</span></span>
 <span></span>
 <span><span class="co"># First: the displacement actually happened. This is the assertion an ignored</span></span>
 <span><span class="co"># `inits =` would have failed, and without it the rest of the check is vacuous.</span></span>
@@ -649,7 +649,7 @@ inhibition is fully reversible and leaves no permanent change.</p>
 <code class="sourceCode R"><span><span class="va">down</span> <span class="op">&lt;-</span> <span class="fu">solve_typ</span><span class="op">(</span><span class="fu">make_ev</span><span class="op">(</span><span class="fl">25</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1825</span>, by <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, addl <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: 'ii' requires non zero additional doses ('addl') or steady state</span></span>
 <span><span class="co">#&gt; dosing ('ii': 90.000000, 'ss': 0; 'addl': 0), reset 'ii' to zero</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalic50_ploz', 'etalki50_apoc3', 'etalrbase_apoc3', 'etalrbase_tg'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalic50_ploz', 'etalic50_apoc3', 'etalrbase_apoc3', 'etalrbase_tg'</span></span>
 <span></span>
 <span><span class="va">i_a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="va">down</span><span class="op">$</span><span class="va">apoc3</span><span class="op">)</span></span>
 <span><span class="va">i_t</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="va">down</span><span class="op">$</span><span class="va">tg</span><span class="op">)</span></span>
@@ -739,7 +739,7 @@ near-exact typical-value target: because 25 mg is more than ten times
 therefore almost insensitive to the covariate and IIV distributions, so
 the typical-value prediction and the cohort median nearly coincide. The
 triglyceride arm is not – it depends strongly on
-<code>ki50_apoc3</code>, which carries both a large IIV and the two
+<code>ic50_apoc3</code>, which carries both a large IIV and the two
 retained covariate effects – so it is validated against the cohort
 simulation in the next section instead.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
@@ -758,8 +758,8 @@ simulation in the next section instead.</p>
 <span>    average <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">ss</span><span class="op">$</span><span class="va">apoc3</span><span class="op">)</span> <span class="op">/</span> <span class="va">BASE_APOC3</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalic50_ploz', 'etalki50_apoc3', 'etalrbase_apoc3', 'etalrbase_tg'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalic50_ploz', 'etalki50_apoc3', 'etalrbase_apoc3', 'etalrbase_tg'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalic50_ploz', 'etalic50_apoc3', 'etalrbase_apoc3', 'etalrbase_tg'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalic50_ploz', 'etalic50_apoc3', 'etalrbase_apoc3', 'etalrbase_tg'</span></span>
 <span></span>
 <span><span class="co"># Ousey 2026 Table 3, APOC3 "Percentage change from baseline" medians.</span></span>
 <span><span class="va">apoc3_pub</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
@@ -1308,7 +1308,7 @@ justifying that no loading dose is necessary to initiate plozasiran
 treatment.”</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">s25</span> <span class="op">&lt;-</span> <span class="fu">solve_typ</span><span class="op">(</span><span class="fu">make_ev</span><span class="op">(</span><span class="fl">25</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">360</span>, by <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalic50_ploz', 'etalki50_apoc3', 'etalrbase_apoc3', 'etalrbase_tg'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalic50_ploz', 'etalic50_apoc3', 'etalrbase_apoc3', 'etalrbase_tg'</span></span>
 <span><span class="va">first_nadir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">s25</span><span class="op">$</span><span class="va">apoc3</span><span class="op">[</span><span class="va">s25</span><span class="op">$</span><span class="va">time</span> <span class="op">&lt;=</span> <span class="fl">90</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">ss_nadir</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">s25</span><span class="op">$</span><span class="va">apoc3</span><span class="op">[</span><span class="va">s25</span><span class="op">$</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">270</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>
@@ -1355,8 +1355,8 @@ indistinguishable.</p>
 <span>    tg    <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">ss</span><span class="op">$</span><span class="va">tg</span><span class="op">)</span>    <span class="op">/</span> <span class="va">BASE_TG</span>    <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">form</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>`25 mg (vial)` <span class="op">=</span> <span class="fu">ss_pct</span><span class="op">(</span><span class="fl">25</span><span class="op">)</span>, `30.5 mg (PFS worst case)` <span class="op">=</span> <span class="fu">ss_pct</span><span class="op">(</span><span class="fl">30.5</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalic50_ploz', 'etalki50_apoc3', 'etalrbase_apoc3', 'etalrbase_tg'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalic50_ploz', 'etalki50_apoc3', 'etalrbase_apoc3', 'etalrbase_tg'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalic50_ploz', 'etalic50_apoc3', 'etalrbase_apoc3', 'etalrbase_tg'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalic50_ploz', 'etalic50_apoc3', 'etalrbase_apoc3', 'etalrbase_tg'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">form</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                           apoc3     tg</span></span>
 <span><span class="co">#&gt; 25 mg (vial)             -88.57 -80.96</span></span>
@@ -1378,7 +1378,7 @@ triglyceride reduction in the lowest BMI tertile versus -75% in the
 highest, with APOC3 reduction around -90% in the lowest tertile.</p>
 <p>Because this is a <em>paired</em> comparison across BMI at otherwise
 identical parameters, it is tested on typical-value subjects rather than
-on the cohort, where the 89% CV IIV on <code>ki50_apoc3</code> would
+on the cohort, where the 89% CV IIV on <code>ic50_apoc3</code> would
 swamp the covariate signal.</p>
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Tertile midpoints from Supplementary Figure S3 (active arms):</span></span>
@@ -1394,9 +1394,9 @@ swamp the covariate signal.</p>
 <span>         apoc3_avg_pct <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">ss</span><span class="op">$</span><span class="va">apoc3</span><span class="op">)</span> <span class="op">/</span> <span class="va">BASE_APOC3</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>,</span>
 <span>         tg_avg_pct    <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">ss</span><span class="op">$</span><span class="va">tg</span><span class="op">)</span>    <span class="op">/</span> <span class="va">BASE_TG</span>    <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalic50_ploz', 'etalki50_apoc3', 'etalrbase_apoc3', 'etalrbase_tg'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalic50_ploz', 'etalki50_apoc3', 'etalrbase_apoc3', 'etalrbase_tg'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalic50_ploz', 'etalki50_apoc3', 'etalrbase_apoc3', 'etalrbase_tg'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalic50_ploz', 'etalic50_apoc3', 'etalrbase_apoc3', 'etalrbase_tg'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalic50_ploz', 'etalic50_apoc3', 'etalrbase_apoc3', 'etalrbase_tg'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalic50_ploz', 'etalic50_apoc3', 'etalrbase_apoc3', 'etalrbase_tg'</span></span>
 <span></span>
 <span><span class="va">tert</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span><span class="fu">across</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">apoc3_avg_pct</span>, <span class="va">tg_avg_pct</span><span class="op">)</span>, \<span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">x</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1500,7 +1500,7 @@ median with a spread that puts the published range at roughly the
 central 99%, then truncated to that range. In reality BMI, body weight
 and the two baseline lipids are correlated, and background therapy
 status is likely correlated with baseline triglycerides. This matters
-for the triglyceride arm specifically, because <code>ki50_apoc3</code>
+for the triglyceride arm specifically, because <code>ic50_apoc3</code>
 carries a BMI exponent of -7.17 – an unusually steep power – so its
 cohort median is sensitive to the BMI distribution’s shape. It is the
 reason the triglyceride gate above is banded at 15 percentage points
@@ -1510,7 +1510,7 @@ simulated.</strong> The placebo arm is exercised as the
 steady-state-hold check (an undosed subject), which is what those
 records contribute to the fit. Only the 12-month double-blinded period
 was modelled by the authors.</p></li>
-<li><p><strong>Between-subject variability on <code>ki50_apoc3</code>
+<li><p><strong>Between-subject variability on <code>ic50_apoc3</code>
 and <code>ic50_ploz</code> is population-wide.</strong> The paper notes
 that “Estimates of IIV from placebo subjects were omitted from the
 shrinkage calculations of ke, IC50,ploz, and IC50,APOC3”, since those

@@ -253,7 +253,8 @@ together with their units.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>ld_sc</code> (<code>D_SC</code>)</td>
+<code>ldiffusion_coefficient_stratum_corneum</code>
+(<code>D_SC</code>)</td>
 <td>
 <code>log(1.49e-4)</code> (<code>1.49e-4</code>)</td>
 <td><code>cm^2/h</code></td>
@@ -263,7 +264,7 @@ together with their units.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lp1</code> (<code>P_1</code>)</td>
+<code>lkp_stratum_corneum_donor</code> (<code>P_1</code>)</td>
 <td>
 <code>log(4.84)</code> (<code>4.84</code>)</td>
 <td><code>unitless</code></td>
@@ -272,7 +273,7 @@ together with their units.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lp2</code> (<code>P_2</code>)</td>
+<code>lpartition_rs_sc</code> (<code>P_2</code>)</td>
 <td>
 <code>log(0.96)</code> (<code>0.96</code>)</td>
 <td><code>unitless</code></td>
@@ -281,7 +282,7 @@ together with their units.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lp3</code> (<code>P_3</code>)</td>
+<code>lkp_viable_skin_receptor</code> (<code>P_3</code>)</td>
 <td>
 <code>log(0.111)</code> (<code>0.111</code>)</td>
 <td><code>unitless</code></td>
@@ -290,7 +291,7 @@ together with their units.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lk3</code> (<code>K_3</code>)</td>
+<code>lperm_rs_rc</code> (<code>K_3</code>)</td>
 <td>
 <code>log(0.043)</code> (<code>0.043</code>)</td>
 <td><code>cm/h</code></td>
@@ -299,7 +300,8 @@ together with their units.</p>
 </tr>
 <tr class="even">
 <td>
-<code>d_rs</code> (<code>D_RS</code>)</td>
+<code>diffusion_coefficient_viable_skin</code>
+(<code>D_RS</code>)</td>
 <td><code>fixed(1.80e-3)</code></td>
 <td><code>cm^2/h</code></td>
 <td>Tables 2 and 3 (measured in ref 9)</td>
@@ -327,7 +329,7 @@ together with their units.</p>
 </tr>
 <tr class="even">
 <td>
-<code>h_sc</code> (<code>h_SC</code>)</td>
+<code>thickness_stratum_corneum</code> (<code>h_SC</code>)</td>
 <td><code>fixed(0.0035)</code></td>
 <td><code>cm</code></td>
 <td>Reconstructed from Figs 3b-c &amp; 4b-c and ref 9 (70 strips x 0.5
@@ -335,11 +337,11 @@ um = 35 um)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>h_rs</code> (<code>h_RS</code>)</td>
+<code>thickness_viable_skin</code> (<code>h_RS</code>)</td>
 <td><code>fixed(0.0965)</code></td>
 <td><code>cm</code></td>
 <td>Section 2.1 total thickness 1 mm (0.10 cm, Figs 3b &amp; 4b) minus
-<code>h_sc</code>
+<code>thickness_stratum_corneum</code>
 </td>
 </tr>
 <tr class="even">
@@ -394,7 +396,8 @@ units <code>mg/h</code>:</p>
 <td>Slab thickness <code>dx_sc</code>, <code>dx_rs</code>
 </td>
 <td>
-<code>h_sc / 5</code>, <code>h_rs / 20</code>
+<code>thickness_stratum_corneum / 5</code>,
+<code>thickness_viable_skin / 20</code>
 </td>
 <td><code>cm</code></td>
 </tr>
@@ -453,18 +456,18 @@ equilibrium, and method-of-lines grid convergence.</p>
 <code class="sourceCode R"><span><span class="va">mod_case2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Jonsdottir_2025_diclofenac"</span><span class="op">)</span></span>
 <span><span class="va">mod_case1</span> <span class="op">&lt;-</span> <span class="va">mod_case2</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ini</span><span class="op">(</span></span>
-<span>    ld_sc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.03e-4</span><span class="op">)</span>,</span>
-<span>    lp1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">4.97</span><span class="op">)</span>,</span>
-<span>    lp2 <span class="op">=</span> <span class="fu">fixed</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.00</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    lp3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.102</span><span class="op">)</span>,</span>
-<span>    lk3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.054</span><span class="op">)</span></span>
+<span>    ldiffusion_coefficient_stratum_corneum <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.03e-4</span><span class="op">)</span>,</span>
+<span>    lkp_stratum_corneum_donor <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">4.97</span><span class="op">)</span>,</span>
+<span>    lpartition_rs_sc <span class="op">=</span> <span class="fu">fixed</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.00</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    lkp_viable_skin_receptor <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.102</span><span class="op">)</span>,</span>
+<span>    lperm_rs_rc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.054</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `ld_sc` to `-9.18078156973464`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lp1` to `1.60341984010854`</span></span>
-<span><span class="co">#&gt; ℹ fix `lp2` to `-0.0408219945202552`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lp2` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lp3` to `-2.28278246569787`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lk3` to `-2.91877123241786`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ldiffusion_coefficient_stratum_corneum` to `-9.18078156973464`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkp_stratum_corneum_donor` to `1.60341984010854`</span></span>
+<span><span class="co">#&gt; ℹ fix `lpartition_rs_sc` to `-0.0408219945202552`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lpartition_rs_sc` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkp_viable_skin_receptor` to `-2.28278246569787`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lperm_rs_rc` to `-2.91877123241786`</span></span>
 <span></span>
 <span><span class="va">t_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">51.5</span>, by <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span>, <span class="fl">51.5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span>amt <span class="op">=</span> <span class="fl">5.0</span>, time <span class="op">=</span> <span class="fl">0</span>, cmt <span class="op">=</span> <span class="st">"donor"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -506,13 +509,13 @@ equilibrium, and method-of-lines grid convergence.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Replicates Figure 4b of Jonsdottir 2025: spatial concentration profiles across</span></span>
 <span><span class="co"># donor and skin layers at 15 min, 1 h, 5 h, 10 h, 25 h, and 51.5 h.</span></span>
-<span><span class="va">build_spatial_profiles</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">sim_df</span>, <span class="va">h_sc</span> <span class="op">=</span> <span class="fl">0.0035</span>, <span class="va">h_rs</span> <span class="op">=</span> <span class="fl">0.0965</span><span class="op">)</span> <span class="op">{</span></span>
+<span><span class="va">build_spatial_profiles</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">sim_df</span>, <span class="va">thickness_stratum_corneum</span> <span class="op">=</span> <span class="fl">0.0035</span>, <span class="va">thickness_viable_skin</span> <span class="op">=</span> <span class="fl">0.0965</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">snap_times</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.25</span>, <span class="fl">1</span>, <span class="fl">5</span>, <span class="fl">10</span>, <span class="fl">25</span>, <span class="fl">51.5</span><span class="op">)</span></span>
 <span>  <span class="va">snap_labels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"15 min"</span>, <span class="st">"1 h"</span>, <span class="st">"5 h"</span>, <span class="st">"10 h"</span>, <span class="st">"25 h"</span>, <span class="st">"51.5 h"</span><span class="op">)</span></span>
-<span>  <span class="va">dx_sc</span> <span class="op">&lt;-</span> <span class="va">h_sc</span> <span class="op">/</span> <span class="fl">5</span></span>
-<span>  <span class="va">dx_rs</span> <span class="op">&lt;-</span> <span class="va">h_rs</span> <span class="op">/</span> <span class="fl">20</span></span>
+<span>  <span class="va">dx_sc</span> <span class="op">&lt;-</span> <span class="va">thickness_stratum_corneum</span> <span class="op">/</span> <span class="fl">5</span></span>
+<span>  <span class="va">dx_rs</span> <span class="op">&lt;-</span> <span class="va">thickness_viable_skin</span> <span class="op">/</span> <span class="fl">20</span></span>
 <span>  <span class="va">x_sc</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span> <span class="op">-</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">*</span> <span class="va">dx_sc</span></span>
-<span>  <span class="va">x_rs</span> <span class="op">&lt;-</span> <span class="va">h_sc</span> <span class="op">+</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fl">20</span><span class="op">)</span> <span class="op">-</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">*</span> <span class="va">dx_rs</span></span>
+<span>  <span class="va">x_rs</span> <span class="op">&lt;-</span> <span class="va">thickness_stratum_corneum</span> <span class="op">+</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fl">20</span><span class="op">)</span> <span class="op">-</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">*</span> <span class="va">dx_rs</span></span>
 <span></span>
 <span>  <span class="va">rows</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">snap_times</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">idx</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">r</span> <span class="op">&lt;-</span> <span class="va">sim_df</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_df</span><span class="op">$</span><span class="va">time</span> <span class="op">-</span> <span class="va">snap_times</span><span class="op">[</span><span class="va">idx</span><span class="op">]</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span>, , drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span></span>
@@ -523,7 +526,7 @@ equilibrium, and method-of-lines grid convergence.</p>
 <span>    <span class="co"># SC entry/exit faces, slab centers, and RS entry/exit faces.</span></span>
 <span>    <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>      time_label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">snap_labels</span><span class="op">[</span><span class="va">idx</span><span class="op">]</span>, levels <span class="op">=</span> <span class="va">snap_labels</span><span class="op">)</span>,</span>
-<span>      x_cm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.02</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="va">x_sc</span>, <span class="va">h_sc</span>, <span class="va">h_sc</span>, <span class="va">x_rs</span>, <span class="va">h_sc</span> <span class="op">+</span> <span class="va">h_rs</span><span class="op">)</span>,</span>
+<span>      x_cm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.02</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="va">x_sc</span>, <span class="va">thickness_stratum_corneum</span>, <span class="va">thickness_stratum_corneum</span>, <span class="va">x_rs</span>, <span class="va">thickness_stratum_corneum</span> <span class="op">+</span> <span class="va">thickness_viable_skin</span><span class="op">)</span>,</span>
 <span>      conc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>        <span class="va">r</span><span class="op">$</span><span class="va">C_donor</span>, <span class="va">r</span><span class="op">$</span><span class="va">C_donor</span>,</span>
 <span>        <span class="va">r</span><span class="op">$</span><span class="va">C_sc_left</span>, <span class="va">sc_vals</span>, <span class="va">r</span><span class="op">$</span><span class="va">C_sc_right</span>,</span>
@@ -997,8 +1000,8 @@ method-of-lines Jacobian.</p>
 <code class="sourceCode R"><span><span class="va">solve_mol_matrix</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">N_sc</span>, <span class="va">N_rs</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">D_sc</span> <span class="op">&lt;-</span> <span class="fl">1.49e-4</span>; <span class="va">D_rs</span> <span class="op">&lt;-</span> <span class="fl">1.80e-3</span></span>
 <span>  <span class="va">P1</span> <span class="op">&lt;-</span> <span class="fl">4.84</span>; <span class="va">P2</span> <span class="op">&lt;-</span> <span class="fl">0.96</span>; <span class="va">P3</span> <span class="op">&lt;-</span> <span class="fl">0.111</span>; <span class="va">K3</span> <span class="op">&lt;-</span> <span class="fl">0.043</span></span>
-<span>  <span class="va">h_sc</span> <span class="op">&lt;-</span> <span class="fl">0.0035</span>; <span class="va">h_rs</span> <span class="op">&lt;-</span> <span class="fl">0.0965</span>; <span class="va">A</span> <span class="op">&lt;-</span> <span class="fl">0.64</span>; <span class="va">V_dc</span> <span class="op">&lt;-</span> <span class="fl">1.0</span>; <span class="va">V_rc</span> <span class="op">&lt;-</span> <span class="fl">12.0</span></span>
-<span>  <span class="va">dx_sc</span> <span class="op">&lt;-</span> <span class="va">h_sc</span> <span class="op">/</span> <span class="va">N_sc</span>; <span class="va">dx_rs</span> <span class="op">&lt;-</span> <span class="va">h_rs</span> <span class="op">/</span> <span class="va">N_rs</span></span>
+<span>  <span class="va">thickness_stratum_corneum</span> <span class="op">&lt;-</span> <span class="fl">0.0035</span>; <span class="va">thickness_viable_skin</span> <span class="op">&lt;-</span> <span class="fl">0.0965</span>; <span class="va">A</span> <span class="op">&lt;-</span> <span class="fl">0.64</span>; <span class="va">V_dc</span> <span class="op">&lt;-</span> <span class="fl">1.0</span>; <span class="va">V_rc</span> <span class="op">&lt;-</span> <span class="fl">12.0</span></span>
+<span>  <span class="va">dx_sc</span> <span class="op">&lt;-</span> <span class="va">thickness_stratum_corneum</span> <span class="op">/</span> <span class="va">N_sc</span>; <span class="va">dx_rs</span> <span class="op">&lt;-</span> <span class="va">thickness_viable_skin</span> <span class="op">/</span> <span class="va">N_rs</span></span>
 <span>  <span class="va">r_sc</span> <span class="op">&lt;-</span> <span class="va">dx_sc</span> <span class="op">/</span> <span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">D_sc</span><span class="op">)</span>; <span class="va">r_rs</span> <span class="op">&lt;-</span> <span class="va">dx_rs</span> <span class="op">/</span> <span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">D_rs</span><span class="op">)</span></span>
 <span>  <span class="va">g_dc_sc</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="va">r_sc</span>; <span class="va">g_sc</span> <span class="op">&lt;-</span> <span class="va">D_sc</span> <span class="op">/</span> <span class="va">dx_sc</span></span>
 <span>  <span class="va">g_sc_rs</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="va">r_sc</span> <span class="op">+</span> <span class="va">r_rs</span> <span class="op">/</span> <span class="va">P2</span><span class="op">)</span>; <span class="va">g_rs</span> <span class="op">&lt;-</span> <span class="va">D_rs</span> <span class="op">/</span> <span class="va">dx_rs</span></span>
@@ -1144,15 +1147,17 @@ is the adopted grid.</caption>
 </h2>
 <ul>
 <li>
-<strong>Stratum corneum thickness (<code>h_sc = 0.0035 cm</code>,
-<code>h_rs = 0.0965 cm</code>).</strong> Jonsdottir et al. (2025) state
-the nominal total porcine skin thickness (1 mm = 0.10 cm, Section 2.1
-and x-axis of Figures 3b and 4b) and that 70 tape strips were removed,
-but do not print the numerical value of <code>h_sc</code> in the main
-text or tables. The maintainers reconstructed
-<code>h_sc = 0.0035 cm</code> (35 um) from the paper’s own printed
-endpoint masses and boundary concentrations in Figures 3c and 4c
-(<code>M_SC = 0.014 mg</code>, mean SC concentration
+<strong>Stratum corneum thickness
+(<code>thickness_stratum_corneum = 0.0035 cm</code>,
+<code>thickness_viable_skin = 0.0965 cm</code>).</strong> Jonsdottir et
+al. (2025) state the nominal total porcine skin thickness (1 mm = 0.10
+cm, Section 2.1 and x-axis of Figures 3b and 4b) and that 70 tape strips
+were removed, but do not print the numerical value of
+<code>thickness_stratum_corneum</code> in the main text or tables. The
+maintainers reconstructed
+<code>thickness_stratum_corneum = 0.0035 cm</code> (35 um) from the
+paper’s own printed endpoint masses and boundary concentrations in
+Figures 3c and 4c (<code>M_SC = 0.014 mg</code>, mean SC concentration
 <code>6.29 mg/cm^3</code>, exposure area <code>0.64 cm^2</code>,
 yielding <code>0.00348 cm</code>), verified against the SC-RS boundary
 position in Figures 3b and 4b and against the cited companion

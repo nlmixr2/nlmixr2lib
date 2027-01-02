@@ -227,7 +227,7 @@ structural elements.</p>
 </tr>
 <tr class="odd">
 <td>Ceftazidime + avibactam PK estimates (correlated
-<code>ke</code>)</td>
+<code>kel</code>)</td>
 <td>Supplementary Table S2</td>
 </tr>
 <tr class="even">
@@ -306,11 +306,11 @@ zeroed).</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>regimen <span class="op">=</span> <span class="va">nm</span>, day <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">/</span> <span class="fl">24</span>, Cf <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">Cf</span>, SI <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">SI</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalke', 'etalk12', 'etalk21', 'etalkct', 'etalkt', 'etalkf', 'etalkt_dav', 'etalkcharc', 'etalkad', 'etalrbase', 'etalkout', 'etalemax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalkel', 'etalk12', 'etalk21', 'etalk_central_transit1', 'etalktr_intestine', 'etalkfeces', 'etalkt_dav', 'etalkcharc', 'etalk_adsorption_charcoal', 'etalrbase', 'etalkout', 'etalemax'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalke', 'etalke_avi', 'etalvc', 'etalk12', 'etalk21', 'etalkct', 'etalkt', 'etalkf', 'etalkad', 'etalvc_avi', 'etalk21_avi', 'etalkct_avi', 'etalkt_avi', 'etalkf_avi', 'etalrbase', 'etalkout', 'etalemax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalkel_avibactam', 'etalvc', 'etalk12', 'etalk21', 'etalk_central_transit1', 'etalktr_intestine', 'etalkfeces', 'etalk_adsorption_charcoal', 'etalvc_avi', 'etalk21_avi', 'etalkct_avi', 'etalktr_intestine_avibactam', 'etalkfeces_avi', 'etalrbase', 'etalkout', 'etalemax'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalke', 'etalk12', 'etalk21', 'etalkct', 'etalkt', 'etalkf', 'etalkad', 'etalke_taz', 'etalk12_taz', 'etalk21_taz', 'etalkct_taz', 'etalkt_taz', 'etalkf_taz', 'etalkad_taz', 'etalrbase', 'etalkout', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalk12', 'etalk21', 'etalk_central_transit1', 'etalktr_intestine', 'etalkfeces', 'etalk_adsorption_charcoal', 'etalkel_tazobactam', 'etalk12_taz', 'etalk21_taz', 'etalkct_taz', 'etalktr_intestine_tazobactam', 'etalkfeces_taz', 'etalk_adsorption_charcoal_tazobactam', 'etalrbase', 'etalkout', 'etalec50'</span></span>
 <span><span class="va">typ</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="va">typ</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">typ</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">day</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -553,11 +553,11 @@ washout and the no-accumulation once-daily / every-8-hour regimens).</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="op">-</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">[[</span><span class="st">"time"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalke', 'etalk12', 'etalk21', 'etalkct', 'etalkt', 'etalkf', 'etalkt_dav', 'etalkcharc', 'etalkad', 'etalrbase', 'etalkout', 'etalemax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalkel', 'etalk12', 'etalk21', 'etalk_central_transit1', 'etalktr_intestine', 'etalkfeces', 'etalkt_dav', 'etalkcharc', 'etalk_adsorption_charcoal', 'etalrbase', 'etalkout', 'etalemax'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalke', 'etalke_avi', 'etalvc', 'etalk12', 'etalk21', 'etalkct', 'etalkt', 'etalkf', 'etalkad', 'etalvc_avi', 'etalk21_avi', 'etalkct_avi', 'etalkt_avi', 'etalkf_avi', 'etalrbase', 'etalkout', 'etalemax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalkel_avibactam', 'etalvc', 'etalk12', 'etalk21', 'etalk_central_transit1', 'etalktr_intestine', 'etalkfeces', 'etalk_adsorption_charcoal', 'etalvc_avi', 'etalk21_avi', 'etalkct_avi', 'etalktr_intestine_avibactam', 'etalkfeces_avi', 'etalrbase', 'etalkout', 'etalemax'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalke', 'etalk12', 'etalk21', 'etalkct', 'etalkt', 'etalkf', 'etalkad', 'etalke_taz', 'etalk12_taz', 'etalk21_taz', 'etalkct_taz', 'etalkt_taz', 'etalkf_taz', 'etalkad_taz', 'etalrbase', 'etalkout', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalk12', 'etalk21', 'etalk_central_transit1', 'etalktr_intestine', 'etalkfeces', 'etalk_adsorption_charcoal', 'etalkel_tazobactam', 'etalk12_taz', 'etalk21_taz', 'etalkct_taz', 'etalktr_intestine_tazobactam', 'etalkfeces_taz', 'etalk_adsorption_charcoal_tazobactam', 'etalrbase', 'etalkout', 'etalec50'</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>Regimen <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">plasma_t12</span><span class="op">)</span>,</span>
 <span>             `Terminal half-life (h)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">plasma_t12</span>, <span class="fl">2</span><span class="op">)</span>, check.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>

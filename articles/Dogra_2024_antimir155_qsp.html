@@ -195,11 +195,12 @@ are recruited in proportion to <code>L / (k + L)</code> and die
 first-order.</li>
 <li>
 <strong>Transport layer.</strong> NPs extravasate by permeation
-(<code>p_np * sa_tumor</code>), diffuse to cells
-(<code>d_np / len_ic^2</code>) in proportion to their volume fraction
-and release anti-miR-155. Antibodies follow permeation and diffusion to
-the cell surfaces; cisplatin crosses the capillary wall by diffusion
-(<code>d_chemo / dx_cap</code>) and diffuses into cancer cells.</li>
+(<code>permeability_vascular_np * sa_tumor</code>), diffuse to cells
+(<code>diffusivity_np / len_ic^2</code>) in proportion to their volume
+fraction and release anti-miR-155. Antibodies follow permeation and
+diffusion to the cell surfaces; cisplatin crosses the capillary wall by
+diffusion (<code>d_chemo / dx_cap</code>) and diffuses into cancer
+cells.</li>
 <li>
 <strong>Tumor size.</strong> Total tumor volume is
 <code>(L + TAM + CD8) / (1 - fvol_tumor_interstitial - fvasc_tumor)</code>
@@ -392,7 +393,7 @@ its row in Supplementary Table S1, S2 or S3. Equations:</p>
 <td align="right">1.10000e+01</td>
 </tr>
 <tr class="even">
-<td align="left">eps_mir</td>
+<td align="left">slope_inhibition_mir</td>
 <td align="right">9.17000e+00</td>
 <td align="right">9.17000e+00</td>
 </tr>
@@ -457,17 +458,17 @@ its row in Supplementary Table S1, S2 or S3. Equations:</p>
 <td align="right">1.54360e+02</td>
 </tr>
 <tr class="odd">
-<td align="left">gamma0_tam</td>
+<td align="left">vmax_recruitment_tam</td>
 <td align="right">8.90000e-02</td>
 <td align="right">1.03000e-02</td>
 </tr>
 <tr class="even">
-<td align="left">gamma0_tam_chen2021</td>
+<td align="left">vmax_recruitment_tam_chen2021</td>
 <td align="right">8.60000e-02</td>
 <td align="right">NA</td>
 </tr>
 <tr class="odd">
-<td align="left">gamma0_tam_wang2018</td>
+<td align="left">vmax_recruitment_tam_wang2018</td>
 <td align="right">6.20000e-02</td>
 <td align="right">NA</td>
 </tr>
@@ -477,7 +478,7 @@ its row in Supplementary Table S1, S2 or S3. Equations:</p>
 <td align="right">2.08000e-02</td>
 </tr>
 <tr class="odd">
-<td align="left">gamma0_cd8</td>
+<td align="left">vmax_infiltration_cd8</td>
 <td align="right">1.04000e-01</td>
 <td align="right">1.35000e-02</td>
 </tr>
@@ -492,7 +493,7 @@ its row in Supplementary Table S1, S2 or S3. Equations:</p>
 <td align="right">3.00000e+00</td>
 </tr>
 <tr class="even">
-<td align="left">eps_cplx</td>
+<td align="left">slope_inhibition_pdl1pd1</td>
 <td align="right">9.80000e+06</td>
 <td align="right">4.49000e+09</td>
 </tr>
@@ -552,7 +553,7 @@ its row in Supplementary Table S1, S2 or S3. Equations:</p>
 <td align="right">1.90000e-01</td>
 </tr>
 <tr class="even">
-<td align="left">a_am</td>
+<td align="left">emax_antimir_mir_degradation</td>
 <td align="right">1.27800e+02</td>
 <td align="right">1.27800e+02</td>
 </tr>
@@ -562,7 +563,7 @@ its row in Supplementary Table S1, S2 or S3. Equations:</p>
 <td align="right">1.10000e+01</td>
 </tr>
 <tr class="even">
-<td align="left">p_np</td>
+<td align="left">permeability_vascular_np</td>
 <td align="right">9.30000e-03</td>
 <td align="right">9.30000e-03</td>
 </tr>
@@ -577,7 +578,7 @@ its row in Supplementary Table S1, S2 or S3. Equations:</p>
 <td align="right">6.12000e+00</td>
 </tr>
 <tr class="odd">
-<td align="left">d_np</td>
+<td align="left">diffusivity_np</td>
 <td align="right">1.12000e-02</td>
 <td align="right">1.12000e-02</td>
 </tr>
@@ -587,12 +588,12 @@ its row in Supplementary Table S1, S2 or S3. Equations:</p>
 <td align="right">1.00000e+00</td>
 </tr>
 <tr class="odd">
-<td align="left">p_ab</td>
+<td align="left">permeability_vascular_antibody</td>
 <td align="right">7.27000e-02</td>
 <td align="right">7.27000e-02</td>
 </tr>
 <tr class="even">
-<td align="left">d_ab</td>
+<td align="left">diffusivity_antibody</td>
 <td align="right">7.84000e-02</td>
 <td align="right">7.84000e-02</td>
 </tr>
@@ -924,12 +925,12 @@ residual difference is not attributed further.</p>
 </h3>
 <p>Before treatment the molecular species sit at the analytic equilibria
 of Eqs. S1-S7: miR-155 about 1.4 pM (Figure 2J), free PD-L1 at
-<code>g0_pdl1 / ((1 + eps_mir * M) * kdeg_pdl1)</code> and free PD-1
-near <code>g0_pd1 / kdeg_pd1</code>.</p>
+<code>g0_pdl1 / ((1 + slope_inhibition_mir * M) * kdeg_pdl1)</code> and
+free PD-1 near <code>g0_pd1 / kdeg_pd1</code>.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pre</span> <span class="op">&lt;-</span> <span class="va">sim_h</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">scenario</span> <span class="op">==</span> <span class="st">"Control"</span>, <span class="va">time</span> <span class="op">==</span> <span class="fl">100</span><span class="op">)</span></span>
 <span><span class="va">th</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">ui_h</span><span class="op">$</span><span class="va">iniDf</span><span class="op">$</span><span class="va">est</span>, <span class="va">ui_h</span><span class="op">$</span><span class="va">iniDf</span><span class="op">$</span><span class="va">name</span><span class="op">)</span></span>
-<span><span class="va">pdl1_eq</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"g0_pdl1"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="op">(</span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"eps_mir"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">pre</span><span class="op">$</span><span class="va">mir_tumor</span><span class="op">)</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kdeg_pdl1"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">pdl1_eq</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"g0_pdl1"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="op">(</span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"slope_inhibition_mir"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">pre</span><span class="op">$</span><span class="va">mir_tumor</span><span class="op">)</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kdeg_pdl1"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  quantity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"miR-155, cancer cells (pM)"</span>, <span class="st">"free PD-L1, cancer cells (pM)"</span>, <span class="st">"free PD-1 (pM)"</span><span class="op">)</span>,</span>
 <span>  simulated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">pre</span><span class="op">$</span><span class="va">mir_tumor</span>, <span class="va">pre</span><span class="op">$</span><span class="va">pdl1_tumor</span>, <span class="va">pre</span><span class="op">$</span><span class="va">pd1_tcell</span><span class="op">)</span>,</span>
@@ -1332,8 +1333,9 @@ not the level, with Figure 2E-G).
 against. The NCA below documents a property of the model that users
 should know: the plasma half-lives of the antibodies are hours, not the
 weeks known clinically, because Equations S17 and S23 remove antibody
-from plasma into the tumor at the rate <code>p_ab * sa_tumor</code>
-(about 41 per week) independent of tumor size.</p>
+from plasma into the tumor at the rate
+<code>permeability_vascular_antibody * sa_tumor</code> (about 41 per
+week) independent of tumor size.</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Fine grid over the first 0.25 week after a single dose at week 124 (the</span></span>
 <span><span class="co"># plasma half-lives are hours); the weekly grid up to week 124 carries the</span></span>

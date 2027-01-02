@@ -206,7 +206,7 @@ state <code>D</code>:</p>
 <ul>
 <li>growth of <code>S</code> at <code>kg</code> (reduced by
 <code>Redukg</code> percent in subpopulation 2);</li>
-<li>natural death of both states at <code>kd</code>;</li>
+<li>natural death of both states at <code>kdeath_bacteria</code>;</li>
 <li>density-dependent transfer <code>S -&gt; D</code> at
 <code>ksr = (kg - kd) * Btot / Bmax</code>, which drives the total count
 to <code>Bmax</code> at stationary phase; no back transfer;</li>
@@ -346,10 +346,10 @@ and bladder, respectively”</td>
 </td>
 </tr>
 <tr class="odd">
-<td><code>lkd</code></td>
+<td><code>lkdeath_bacteria</code></td>
 <td>0.179 /h FIXED</td>
-<td>Table 1, in vitro <code>kd</code>; Methods cite Nielsen 2011
-(reference 23)</td>
+<td>Table 1, in vitro <code>kdeath_bacteria</code>; Methods cite Nielsen
+2011 (reference 23)</td>
 </tr>
 <tr class="even">
 <td><code>lbmax</code></td>
@@ -358,13 +358,13 @@ and bladder, respectively”</td>
 </td>
 </tr>
 <tr class="odd">
-<td><code>linoc</code></td>
+<td><code>linoculum</code></td>
 <td>5.53 log10 CFU/mL</td>
 <td>Table 1, in vitro <code>Inoc</code>
 </td>
 </tr>
 <tr class="even">
-<td><code>gam</code></td>
+<td><code>pow_drug_effect</code></td>
 <td>1 FIXED</td>
 <td>Table 1, in vitro <code>gamma</code>
 </td>
@@ -445,7 +445,7 @@ parameters”</td>
 </tr>
 <tr class="even">
 <td>
-<code>lka30</code>, <code>powka</code>
+<code>lka_dose30</code>, <code>powka</code>
 </td>
 <td>2.17 /h, -0.160, both FIXED</td>
 <td>Sou 2021 Table 1 mouse column; Eq. 3
@@ -562,7 +562,7 @@ parameters”</td>
 </td>
 </tr>
 <tr class="odd">
-<td><code>gam</code></td>
+<td><code>pow_drug_effect</code></td>
 <td>1 FIXED</td>
 <td>Table 1, in vivo <code>gamma</code>
 </td>
@@ -1138,8 +1138,8 @@ pH: kidney against the in vitro pH-7.4 parameters and bladder against pH
 <code class="sourceCode R"><span><span class="va">th_iv</span> <span class="op">&lt;-</span> <span class="va">mod_invitro</span><span class="op">$</span><span class="va">theta</span></span>
 <span><span class="va">th_mo</span> <span class="op">&lt;-</span> <span class="va">mod_mouse</span><span class="op">$</span><span class="va">theta</span></span>
 <span></span>
-<span><span class="va">knet</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">kg</span>, <span class="va">kd</span><span class="op">)</span> <span class="va">kg</span> <span class="op">-</span> <span class="va">kd</span></span>
-<span><span class="va">kd_invitro</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th_iv</span><span class="op">[[</span><span class="st">"lkd"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">knet</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">kg</span>, <span class="va">kdeath_bacteria</span><span class="op">)</span> <span class="va">kg</span> <span class="op">-</span> <span class="va">kdeath_bacteria</span></span>
+<span><span class="va">kd_invitro</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th_iv</span><span class="op">[[</span><span class="st">"lkdeath_bacteria"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">translation</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">Strain</span>,        <span class="op">~</span><span class="va">Organ</span>,   <span class="op">~</span><span class="va">knet_invitro</span>, <span class="op">~</span><span class="va">knet_invivo</span>, <span class="op">~</span><span class="va">slope_invitro</span>, <span class="op">~</span><span class="va">slope_invivo</span>,</span>

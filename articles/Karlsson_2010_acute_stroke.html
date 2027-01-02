@@ -211,12 +211,12 @@ Figures 1 and 2), then – if the subject neither fully recovered nor
 dropped out – predicts <em>how much</em> the score moved:</p>
 <ol style="list-style-type: decimal">
 <li>
-<code>p_improve</code> – did the score improve, or decline? (An
+<code>prob_improve</code> – did the score improve, or decline? (An
 unchanged score counts as a decline, per Karlsson 2010 Data
 Preparation.)</li>
-<li>If it improved: <code>p_notmax</code> – did it stop short of the
+<li>If it improved: <code>prob_notmax</code> – did it stop short of the
 fully-recovered score, or reach it?</li>
-<li>If it declined: <code>p_dropout</code> – did the subject drop
+<li>If it declined: <code>prob_dropout</code> – did the subject drop
 out?</li>
 <li>
 <code>imz</code> / <code>dez</code> – the <em>relative</em>
@@ -338,10 +338,10 @@ Supplement B is used for <strong>model structure only</strong>.</p>
 <caption>Source trace: every packaged parameter and its Supplement A
 row.</caption>
 <colgroup>
-<col width="32%">
+<col width="34%">
 <col width="8%">
-<col width="15%">
-<col width="43%">
+<col width="14%">
+<col width="42%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Parameter</th>
@@ -351,55 +351,55 @@ row.</caption>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">logitp_improve</td>
+<td align="left">logitprob_improve</td>
 <td align="right">0.4190</td>
 <td align="left">THETA</td>
 <td align="left">Karlsson 2010 Supplement A, NIHSS table</td>
 </tr>
 <tr class="even">
-<td align="left">cov_age_p_improve</td>
+<td align="left">cov_age_prob_improve</td>
 <td align="right">-0.0225</td>
 <td align="left">THETA</td>
 <td align="left">Karlsson 2010 Supplement A, NIHSS table</td>
 </tr>
 <tr class="odd">
-<td align="left">logitp_notmax</td>
+<td align="left">logitprob_notmax</td>
 <td align="right">-1.7300</td>
 <td align="left">THETA</td>
 <td align="left">Karlsson 2010 Supplement A, NIHSS table</td>
 </tr>
 <tr class="even">
-<td align="left">logitp_notmax_dgt45</td>
+<td align="left">logitprob_notmax_dgt45</td>
 <td align="right">-2.6400</td>
 <td align="left">THETA</td>
 <td align="left">Karlsson 2010 Supplement A, NIHSS table</td>
 </tr>
 <tr class="odd">
-<td align="left">cov_score_nihss_prev_p_notmax</td>
+<td align="left">cov_score_nihss_prev_prob_notmax</td>
 <td align="right">0.4740</td>
 <td align="left">THETA</td>
 <td align="left">Karlsson 2010 Supplement A, NIHSS table</td>
 </tr>
 <tr class="even">
-<td align="left">cov_t_prevobs_p_notmax</td>
+<td align="left">cov_t_prevobs_prob_notmax</td>
 <td align="right">0.0277</td>
 <td align="left">THETA</td>
 <td align="left">Karlsson 2010 Supplement A, NIHSS table</td>
 </tr>
 <tr class="odd">
-<td align="left">logitp_dropout</td>
+<td align="left">logitprob_dropout</td>
 <td align="right">-4.1400</td>
 <td align="left">THETA</td>
 <td align="left">Karlsson 2010 Supplement A, NIHSS table</td>
 </tr>
 <tr class="even">
-<td align="left">logitp_dropout_d14to45</td>
+<td align="left">logitprob_dropout_d14to45</td>
 <td align="right">-2.9700</td>
 <td align="left">THETA</td>
 <td align="left">Karlsson 2010 Supplement A, NIHSS table</td>
 </tr>
 <tr class="odd">
-<td align="left">logitp_dropout_dgt45</td>
+<td align="left">logitprob_dropout_dgt45</td>
 <td align="right">-4.0500</td>
 <td align="left">THETA</td>
 <td align="left">Karlsson 2010 Supplement A, NIHSS table</td>
@@ -429,13 +429,13 @@ row.</caption>
 <td align="left">Karlsson 2010 Supplement A, NIHSS table</td>
 </tr>
 <tr class="even">
-<td align="left">logitdecl</td>
+<td align="left">logitf_decline</td>
 <td align="right">-3.5600</td>
 <td align="left">THETA</td>
 <td align="left">Karlsson 2010 Supplement A, NIHSS table</td>
 </tr>
 <tr class="odd">
-<td align="left">cov_score_nihss_prev_decl</td>
+<td align="left">cov_score_nihss_prev_f_decline</td>
 <td align="right">0.0765</td>
 <td align="left">THETA</td>
 <td align="left">Karlsson 2010 Supplement A, NIHSS table</td>
@@ -453,19 +453,19 @@ row.</caption>
 <td align="left">Karlsson 2010 Supplement A, NIHSS table</td>
 </tr>
 <tr class="even">
-<td align="left">addSd_p_improve</td>
+<td align="left">addSd_prob_improve</td>
 <td align="right">0.0010</td>
 <td align="left">THETA (fixed)</td>
 <td align="left">Karlsson 2010 Supplement A, NIHSS table</td>
 </tr>
 <tr class="odd">
-<td align="left">addSd_p_notmax</td>
+<td align="left">addSd_prob_notmax</td>
 <td align="right">0.0010</td>
 <td align="left">THETA (fixed)</td>
 <td align="left">Karlsson 2010 Supplement A, NIHSS table</td>
 </tr>
 <tr class="even">
-<td align="left">addSd_p_dropout</td>
+<td align="left">addSd_prob_dropout</td>
 <td align="right">0.0010</td>
 <td align="left">THETA (fixed)</td>
 <td align="left">Karlsson 2010 Supplement A, NIHSS table</td>
@@ -495,31 +495,31 @@ row.</caption>
 <td align="left">Karlsson 2010 Supplement A, NIHSS table</td>
 </tr>
 <tr class="odd">
-<td align="left">logitp_improve</td>
+<td align="left">logitprob_improve</td>
 <td align="right">-0.0270</td>
 <td align="left">THETA</td>
 <td align="left">Karlsson 2010 Supplement A, BI table</td>
 </tr>
 <tr class="even">
-<td align="left">cov_score_bi_prev_p_improve</td>
+<td align="left">cov_score_bi_prev_prob_improve</td>
 <td align="right">0.0113</td>
 <td align="left">THETA</td>
 <td align="left">Karlsson 2010 Supplement A, BI table</td>
 </tr>
 <tr class="odd">
-<td align="left">cov_age_p_improve</td>
+<td align="left">cov_age_prob_improve</td>
 <td align="right">-0.0357</td>
 <td align="left">THETA</td>
 <td align="left">Karlsson 2010 Supplement A, BI table</td>
 </tr>
 <tr class="even">
-<td align="left">logitp_notmax</td>
+<td align="left">logitprob_notmax</td>
 <td align="right">5.9200</td>
 <td align="left">THETA</td>
 <td align="left">Karlsson 2010 Supplement A, BI table</td>
 </tr>
 <tr class="odd">
-<td align="left">cov_score_bi_prev_p_notmax</td>
+<td align="left">cov_score_bi_prev_prob_notmax</td>
 <td align="right">-0.0984</td>
 <td align="left">THETA</td>
 <td align="left">Karlsson 2010 Supplement A, BI table</td>
@@ -531,7 +531,7 @@ row.</caption>
 <td align="left">Karlsson 2010 Supplement A, BI table</td>
 </tr>
 <tr class="odd">
-<td align="left">logitp_dropout</td>
+<td align="left">logitprob_dropout</td>
 <td align="right">-0.5110</td>
 <td align="left">THETA</td>
 <td align="left">Karlsson 2010 Supplement A, BI table</td>
@@ -543,37 +543,37 @@ row.</caption>
 <td align="left">Karlsson 2010 Supplement A, BI table</td>
 </tr>
 <tr class="odd">
-<td align="left">logitimpr</td>
+<td align="left">logitf_improvement</td>
 <td align="right">-0.6660</td>
 <td align="left">THETA</td>
 <td align="left">Karlsson 2010 Supplement A, BI table</td>
 </tr>
 <tr class="even">
-<td align="left">cov_score_bi_prev_impr</td>
+<td align="left">cov_score_bi_prev_f_improvement</td>
 <td align="right">0.0156</td>
 <td align="left">THETA</td>
 <td align="left">Karlsson 2010 Supplement A, BI table</td>
 </tr>
 <tr class="odd">
-<td align="left">cov_age_impr</td>
+<td align="left">cov_age_f_improvement</td>
 <td align="right">-0.0124</td>
 <td align="left">THETA</td>
 <td align="left">Karlsson 2010 Supplement A, BI table</td>
 </tr>
 <tr class="even">
-<td align="left">cov_score_nihss_impr</td>
+<td align="left">cov_score_nihss_f_improvement</td>
 <td align="right">-0.0325</td>
 <td align="left">THETA</td>
 <td align="left">Karlsson 2010 Supplement A, BI table</td>
 </tr>
 <tr class="odd">
-<td align="left">logitdecl</td>
+<td align="left">logitf_decline</td>
 <td align="right">0.0417</td>
 <td align="left">THETA</td>
 <td align="left">Karlsson 2010 Supplement A, BI table</td>
 </tr>
 <tr class="even">
-<td align="left">cov_t_prevobs_decl</td>
+<td align="left">cov_t_prevobs_f_decline</td>
 <td align="right">-0.0332</td>
 <td align="left">THETA</td>
 <td align="left">Karlsson 2010 Supplement A, BI table</td>
@@ -591,25 +591,25 @@ row.</caption>
 <td align="left">Karlsson 2010 Supplement A, BI table</td>
 </tr>
 <tr class="odd">
-<td align="left">addSd_p_improve</td>
+<td align="left">addSd_prob_improve</td>
 <td align="right">0.0010</td>
 <td align="left">THETA (fixed)</td>
 <td align="left">Karlsson 2010 Supplement A, BI table</td>
 </tr>
 <tr class="even">
-<td align="left">addSd_p_notmax</td>
+<td align="left">addSd_prob_notmax</td>
 <td align="right">0.0010</td>
 <td align="left">THETA (fixed)</td>
 <td align="left">Karlsson 2010 Supplement A, BI table</td>
 </tr>
 <tr class="odd">
-<td align="left">addSd_p_dropout</td>
+<td align="left">addSd_prob_dropout</td>
 <td align="right">0.0010</td>
 <td align="left">THETA (fixed)</td>
 <td align="left">Karlsson 2010 Supplement A, BI table</td>
 </tr>
 <tr class="even">
-<td align="left">etalogitdecl</td>
+<td align="left">etalogitf_decline</td>
 <td align="right">1.2500</td>
 <td align="left">OMEGA</td>
 <td align="left">Karlsson 2010 Supplement A, BI table</td>
@@ -682,7 +682,7 @@ values, not from a re-implementation of the equations.</p>
 <span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etalogitimpr_dlt14, etalogitimpr_dge14, etalogitdecl_dlt14, etalogitdecl_dge14</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="va">claim1</span> <span class="op">&lt;-</span> <span class="va">c1</span><span class="op">$</span><span class="va">p_improve</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="va">c1</span><span class="op">$</span><span class="va">p_improve</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span></span>
+<span><span class="va">claim1</span> <span class="op">&lt;-</span> <span class="va">c1</span><span class="op">$</span><span class="va">prob_improve</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="va">c1</span><span class="op">$</span><span class="va">prob_improve</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span></span>
 <span></span>
 <span><span class="co">## Claims 2 and 4 are both stated per unit of the model-PREDICTED declined</span></span>
 <span><span class="co">## score, which is a reconstruction of the previous score rather than an input.</span></span>
@@ -741,7 +741,7 @@ values, not from a re-implementation of the equations.</p>
 <span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etalogitimpr_dlt14, etalogitimpr_dge14, etalogitdecl_dlt14, etalogitdecl_dge14</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="va">claim2</span> <span class="op">&lt;-</span> <span class="va">c2</span><span class="op">$</span><span class="va">p_dropout</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">-</span> <span class="va">c2</span><span class="op">$</span><span class="va">p_dropout</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
+<span><span class="va">claim2</span> <span class="op">&lt;-</span> <span class="va">c2</span><span class="op">$</span><span class="va">prob_dropout</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">-</span> <span class="va">c2</span><span class="op">$</span><span class="va">prob_dropout</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
 <span></span>
 <span><span class="co">## Claim 3 -- BI: p(improvement) falls 0.07 between ages 64 and 74 at a</span></span>
 <span><span class="co">## previous BI of 50.</span></span>
@@ -750,7 +750,7 @@ values, not from a re-implementation of the equations.</p>
 <span>  SCORE_BI_PREV <span class="op">=</span> <span class="fl">50</span>, SCORE_NIHSS <span class="op">=</span> <span class="fl">16.8</span>, T_PREVOBS <span class="op">=</span> <span class="fl">23</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="va">claim3</span> <span class="op">&lt;-</span> <span class="va">c3</span><span class="op">$</span><span class="va">p_improve</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="va">c3</span><span class="op">$</span><span class="va">p_improve</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span></span>
+<span><span class="va">claim3</span> <span class="op">&lt;-</span> <span class="va">c3</span><span class="op">$</span><span class="va">prob_improve</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="va">c3</span><span class="op">$</span><span class="va">prob_improve</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span></span>
 <span></span>
 <span><span class="co">## Claim 4 -- BI: p(dropout) falls 0.035 per 5-point increase in the</span></span>
 <span><span class="co">## predicted declined BI score.</span></span>
@@ -759,7 +759,7 @@ values, not from a re-implementation of the equations.</p>
 <span>                 <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">c4</span> <span class="op">&lt;-</span> <span class="fu">solve_bi</span><span class="op">(</span><span class="va">prev_b</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="va">claim4</span> <span class="op">&lt;-</span> <span class="va">c4</span><span class="op">$</span><span class="va">p_dropout</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">-</span> <span class="va">c4</span><span class="op">$</span><span class="va">p_dropout</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span></code></pre></div>
+<span><span class="va">claim4</span> <span class="op">&lt;-</span> <span class="va">c4</span><span class="op">$</span><span class="va">prob_dropout</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">-</span> <span class="va">c4</span><span class="op">$</span><span class="va">prob_dropout</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span></code></pre></div>
 <p>The two dropout claims are evaluated at previous scores of 14.6 and
 15.5 (NIHSS) and 28.7 and 36.1 (Barthel Index), which are the values the
 model maps onto predicted declined scores of 16.8/17.8 and 20/25
@@ -945,9 +945,9 @@ reconstructed score forward.</p>
 <span>    <span class="va">imz</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="va">sim</span><span class="op">[[</span><span class="va">cfg</span><span class="op">$</span><span class="va">logit_improve</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="va">cfg</span><span class="op">$</span><span class="va">sd_imz</span><span class="op">)</span><span class="op">)</span></span>
 <span>    <span class="va">dez</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="va">sim</span><span class="op">[[</span><span class="va">cfg</span><span class="op">$</span><span class="va">logit_decline</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="va">cfg</span><span class="op">$</span><span class="va">sd_dez</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span>    <span class="va">improved</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">&lt;</span> <span class="va">sim</span><span class="op">$</span><span class="va">p_improve</span></span>
-<span>    <span class="va">not_max</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">&lt;</span> <span class="va">sim</span><span class="op">$</span><span class="va">p_notmax</span></span>
-<span>    <span class="va">drops</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">&lt;</span> <span class="va">sim</span><span class="op">$</span><span class="va">p_dropout</span></span>
+<span>    <span class="va">improved</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">&lt;</span> <span class="va">sim</span><span class="op">$</span><span class="va">prob_improve</span></span>
+<span>    <span class="va">not_max</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">&lt;</span> <span class="va">sim</span><span class="op">$</span><span class="va">prob_notmax</span></span>
+<span>    <span class="va">drops</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">&lt;</span> <span class="va">sim</span><span class="op">$</span><span class="va">prob_dropout</span></span>
 <span></span>
 <span>    <span class="va">new_score</span> <span class="op">&lt;-</span> <span class="va">cfg</span><span class="op">$</span><span class="fu">reconstruct</span><span class="op">(</span><span class="va">state</span><span class="op">$</span><span class="va">score</span>, <span class="va">imz</span>, <span class="va">dez</span>, <span class="va">improved</span>, <span class="va">not_max</span><span class="op">)</span></span>
 <span>    <span class="va">event</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span></span>
@@ -1001,7 +1001,7 @@ reconstructed score forward.</p>
 <span>    start_day      <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>    start_score    <span class="op">=</span> <span class="va">cohort</span><span class="op">$</span><span class="va">SCORE_NIHSS</span>,</span>
 <span>    prev_col       <span class="op">=</span> <span class="st">"SCORE_NIHSS_PREV"</span>,</span>
-<span>    logit_improve  <span class="op">=</span> <span class="st">"logitimpr"</span>,</span>
+<span>    logit_improve  <span class="op">=</span> <span class="st">"logitf_improvement"</span>,</span>
 <span>    logit_decline  <span class="op">=</span> <span class="st">"logitdecl_i"</span>,</span>
 <span>    sd_imz         <span class="op">=</span> <span class="fu">th</span><span class="op">(</span><span class="va">ui_nihss</span>, <span class="st">"addSd_imz"</span><span class="op">)</span>,</span>
 <span>    sd_dez         <span class="op">=</span> <span class="fu">th</span><span class="op">(</span><span class="va">ui_nihss</span>, <span class="st">"addSd_dez"</span><span class="op">)</span>,</span>
@@ -1010,7 +1010,225 @@ reconstructed score forward.</p>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '1'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '4'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '6'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '9'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '10'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '11'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '12'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '15'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '16'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '17'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '18'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '19'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '20'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '24'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '27'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '28'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '29'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '30'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '31'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '32'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '33'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '34'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '36'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '37'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '38'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '40'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '42'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '44'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '46'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '47'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '48'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '51'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '52'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '53'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '54'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '55'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '56'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '59'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '61'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '62'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '63'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '65'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '66'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '67'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '68'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '69'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '73'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '74'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '76'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '78'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '80'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '81'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '83'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '84'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '85'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '90'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '92'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '93'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '94'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '95'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '96'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '97'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '98'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '99'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '100'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '102'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '103'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '104'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '105'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '106'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '107'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '110'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '111'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '112'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '115'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '117'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '120'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '121'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '125'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '126'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '127'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '128'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '129'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '131'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '132'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '134'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '135'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '136'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '140'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '141'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '142'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '144'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '145'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '146'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '147'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '148'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '149'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '151'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '152'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '153'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '157'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '162'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '164'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '167'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '168'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '170'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '171'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '173'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '176'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '177'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '178'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '179'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '182'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '183'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '185'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '187'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '190'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '193'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '197'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '1'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '4'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '5'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '6'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '7'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '8'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '12'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '17'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '18'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '19'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '20'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '21'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '22'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '27'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '28'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '29'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '30'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '31'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '32'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '33'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '35'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '36'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '41'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '42'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '47'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '48'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '50'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '51'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '54'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '55'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '61'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '62'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '63'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '65'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '73'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '76'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '77'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '78'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '80'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '81'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '84'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '85'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '89'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '91'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '93'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '94'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '95'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '96'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '98'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '100'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '101'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '104'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '105'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '107'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '108'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '109'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '110'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '115'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '116'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '118'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '119'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '120'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '126'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '127'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '128'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '130'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '131'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '132'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '136'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '137'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '141'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '142'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '143'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '145'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '146'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '147'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '148'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '149'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '151'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '154'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '156'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '161'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '162'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '164'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '169'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '171'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '172'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '173'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '178'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '179'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '182'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '183'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '186'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '187'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '190'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '191'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '192'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '195'</span></span>
+<span><span class="co">#&gt; Warning: column 'SCORE_NIHSS_PREV' has only 'NA' values for id '200'</span></span>
 <span></span>
 <span><span class="co"># Barthel Index: no admission assessment, so the walk starts at the day-7 score.</span></span>
 <span><span class="co"># The paper reports no day-7 BI distribution, so it is seeded from each</span></span>
@@ -1150,11 +1368,11 @@ predicted declined score.</p>
 <span></span>
 <span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>scale <span class="op">=</span> <span class="st">"NIHSS (0-42)"</span>,</span>
-<span>                 predicted <span class="op">=</span> <span class="va">grid_n</span><span class="op">$</span><span class="va">nihss_decline</span>, p_dropout <span class="op">=</span> <span class="va">grid_n</span><span class="op">$</span><span class="va">p_dropout</span><span class="op">)</span>,</span>
+<span>                 predicted <span class="op">=</span> <span class="va">grid_n</span><span class="op">$</span><span class="va">nihss_decline</span>, prob_dropout <span class="op">=</span> <span class="va">grid_n</span><span class="op">$</span><span class="va">prob_dropout</span><span class="op">)</span>,</span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>scale <span class="op">=</span> <span class="st">"Barthel Index (0-100)"</span>,</span>
-<span>                 predicted <span class="op">=</span> <span class="va">grid_b</span><span class="op">$</span><span class="va">bi_decline</span>,    p_dropout <span class="op">=</span> <span class="va">grid_b</span><span class="op">$</span><span class="va">p_dropout</span><span class="op">)</span></span>
+<span>                 predicted <span class="op">=</span> <span class="va">grid_b</span><span class="op">$</span><span class="va">bi_decline</span>,    prob_dropout <span class="op">=</span> <span class="va">grid_b</span><span class="op">$</span><span class="va">prob_dropout</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">predicted</span>, <span class="va">p_dropout</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">predicted</span>, <span class="va">prob_dropout</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span><span class="va">scale</span>, scales <span class="op">=</span> <span class="st">"free_x"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Model-predicted declined score"</span>, y <span class="op">=</span> <span class="st">"p(dropout)"</span>,</span>
@@ -1229,7 +1447,7 @@ models.</caption>
 </tr>
 <tr class="odd">
 <td align="left">Median NIHSS improves from admission to day 90</td>
-<td align="left">17.0 -&gt; 8.9</td>
+<td align="left">17.0 -&gt; 0.0</td>
 <td align="left">lower is better</td>
 </tr>
 <tr class="even">
@@ -1239,7 +1457,7 @@ models.</caption>
 </tr>
 <tr class="odd">
 <td align="left">Fraction retained at day 90 (NIHSS model)</td>
-<td align="left">0.75</td>
+<td align="left">0.81</td>
 <td align="left">between 0.50 and 0.95</td>
 </tr>
 <tr class="even">
@@ -1320,8 +1538,8 @@ time-since-stroke clock cannot be. <code>TLS</code> is time since the
 of time since previous observation” and “Influence of time since
 baseline” as separate rows; the second clock is <code>TSS = DAY</code>,
 carried here by rxode2’s <code>time</code>. Taking the legend at face
-value would silently mis-specify <code>cov_t_prevobs_p_notmax</code>
-(NIHSS) and <code>cov_t_prevobs_decl</code> (BI).</li>
+value would silently mis-specify <code>cov_t_prevobs_prob_notmax</code>
+(NIHSS) and <code>cov_t_prevobs_f_decline</code> (BI).</li>
 <li>
 <strong>Four undefined variables in the BI control stream are
 omitted.</strong> That stream writes
@@ -1358,13 +1576,14 @@ data-coding convention, not model structure; supply a real age.</li>
 <ul>
 <li>
 <strong>Placeholder residuals on the three probability
-endpoints.</strong> The source likelihood for <code>p_improve</code>,
-<code>p_notmax</code> and <code>p_dropout</code> is Bernoulli on the
-observed binary event (NONMEM <code>F_FLAG = 1</code>), which carries no
-residual-error parameter. rxode2 requires an error model per endpoint,
-so each probability is emitted with a fixed additive residual SD of
-0.001, following <code>Fukae_2024_valemetostat_orr_investigator</code>.
-Do not read these as estimates.</li>
+endpoints.</strong> The source likelihood for <code>prob_improve</code>,
+<code>prob_notmax</code> and <code>prob_dropout</code> is Bernoulli on
+the observed binary event (NONMEM <code>F_FLAG = 1</code>), which
+carries no residual-error parameter. rxode2 requires an error model per
+endpoint, so each probability is emitted with a fixed additive residual
+SD of 0.001, following
+<code>Fukae_2024_valemetostat_orr_investigator</code>. Do not read these
+as estimates.</li>
 <li>
 <strong><code>addSd_imz</code> and <code>addSd_dez</code> are one
 source parameter written twice.</strong> The source declares

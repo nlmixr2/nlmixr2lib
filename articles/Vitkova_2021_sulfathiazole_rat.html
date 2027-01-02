@@ -302,7 +302,7 @@ triplets)</td>
 <tr class="odd">
 <td>Control (<code>Vitkova_2021_sulfathiazole_rat</code>)</td>
 <td>
-<code>lkfec</code> (<code>ke1</code>, Triplet 2)</td>
+<code>lkel_depot</code> (<code>ke1</code>, Triplet 2)</td>
 <td><code>0.308204 1/h</code></td>
 <td>Vitkova 2021, Section 3.3, Eq. (13), Triplet 2</td>
 </tr>
@@ -323,7 +323,7 @@ triplets)</td>
 <tr class="even">
 <td>0.001% MLS (<code>Vitkova_2021_sulfathiazole_mls_rat</code>)</td>
 <td>
-<code>lkfec</code> (<code>ke1</code>, Triplet 2)</td>
+<code>lkel_depot</code> (<code>ke1</code>, Triplet 2)</td>
 <td><code>0.197097 1/h</code></td>
 <td>Vitkova 2021, Section 3.4, Eq. (15), Triplet 2</td>
 </tr>
@@ -355,7 +355,7 @@ in absolute bioavailability in Section 3.4.2 (<code>4.384808 mg</code> /
 <code>8.76964%</code> without MLS to <code>8.919179 mg</code> /
 <code>17.83835%</code> with MLS). Users who wish to inspect the
 alternative GIT state trajectory from Triplet 1 can override
-<code>lkfec</code> and <code>lkel</code> via
+<code>lkel_depot</code> and <code>lkel</code> via
 <code><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">rxode2::ini()</a></code>.</p>
 </div>
 <div class="section level2">
@@ -437,11 +437,11 @@ Section 3.3 Remark 2 are simulated and compared.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">sim_pulse</span><span class="op">$</span><span class="va">Cc</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_pulse</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Verify structural non-identifiability: Triplet 1 reproduces identical blood x2(t) and Cc(t)</span></span>
-<span><span class="va">mod_ctrl_t1</span> <span class="op">&lt;-</span> <span class="va">mod_ctrl</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>lkfec <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.649656</span><span class="op">)</span>, lkel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.338477</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lkfec` to `-0.431312286953718`</span></span>
+<span><span class="va">mod_ctrl_t1</span> <span class="op">&lt;-</span> <span class="va">mod_ctrl</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>lkel_depot <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.649656</span><span class="op">)</span>, lkel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.338477</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkel_depot` to `-0.431312286953718`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lkel` to `-1.08329913576252`</span></span>
-<span><span class="va">mod_mls_t1</span>  <span class="op">&lt;-</span> <span class="va">mod_mls</span>  <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>lkfec <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.959041</span><span class="op">)</span>, lkel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.242913</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lkfec` to `-0.0418214521450062`</span></span>
+<span><span class="va">mod_mls_t1</span>  <span class="op">&lt;-</span> <span class="va">mod_mls</span>  <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>lkel_depot <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.959041</span><span class="op">)</span>, lkel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.242913</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkel_depot` to `-0.0418214521450062`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lkel` to `-1.41505192443909`</span></span>
 <span></span>
 <span><span class="va">sim_t1</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>

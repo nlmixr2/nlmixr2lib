@@ -249,27 +249,27 @@ comment naming its source location. Collected here for review.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lra</code> (paper <code>TD</code>)</td>
+<code>lrate_weibull</code> (paper <code>TD</code>)</td>
 <td>117 h, encoded <code>log(1/117)</code>
 </td>
 <td>Table 1, Fixed effect</td>
 </tr>
 <tr class="even">
 <td>
-<code>lgam1</code> (paper <code>SS</code>)</td>
+<code>lshape_weibull</code> (paper <code>SS</code>)</td>
 <td>1.4</td>
 <td>Table 1, Fixed effect</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lra2</code> (paper <code>TD1_0</code>)</td>
+<code>lrate_weibull_depot2</code> (paper <code>TD1_0</code>)</td>
 <td>323 h, encoded <code>log(1/323)</code>
 </td>
 <td>Table 1, Fixed effect</td>
 </tr>
 <tr class="even">
 <td>
-<code>lgam2</code> (paper <code>SS1</code>)</td>
+<code>lshape_weibull_depot2</code> (paper <code>SS1</code>)</td>
 <td>3.25</td>
 <td>Table 1, Fixed effect</td>
 </tr>
@@ -315,7 +315,7 @@ comment naming its source location. Collected here for review.</p>
 </tr>
 <tr class="even">
 <td>
-<code>cov_dose_ra2</code> (<code>TD1_1</code>)</td>
+<code>cov_dose_rate_weibull_depot2</code> (<code>TD1_1</code>)</td>
 <td>0.0939 h/mg</td>
 <td>Table 1, Fixed effect; footnote defines <code>TD1_0</code> /
 <code>TD1_1</code>
@@ -678,9 +678,9 @@ bioavailability of 1 (<code>frel</code> plus <code>1 - frel</code>),
 <code>AUC0-tau</code> at steady state equals <code>Dose/CL</code>
 identically, so dose-normalized AUC is flat by construction rather than
 by fit. Dose-normalized Cmax is not: the dose effect on the
-second-process release time (<code>cov_dose_ra2</code>) slows release as
-the dose rises, and it is that term the flat Cmax line actually
-tests.</p>
+second-process release time (<code>cov_dose_rate_weibull_depot2</code>)
+slows release as the dose rises, and it is that term the flat Cmax line
+actually tests.</p>
 </div>
 </div>
 <div class="section level2">
@@ -1023,9 +1023,9 @@ function directly confirms it is, across the whole simulated dose
 range.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">unreleased</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">lai_doses</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">ra</span>   <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">117</span></span>
-<span>  <span class="va">ra2</span>  <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">323</span> <span class="op">+</span> <span class="fl">0.0939</span> <span class="op">*</span> <span class="va">d</span><span class="op">)</span></span>
-<span>  <span class="fl">0.236</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="op">(</span><span class="va">ra</span> <span class="op">*</span> <span class="va">TAU_LAI</span><span class="op">)</span><span class="op">^</span><span class="fl">1.4</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0.764</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="op">(</span><span class="va">ra2</span> <span class="op">*</span> <span class="va">TAU_LAI</span><span class="op">)</span><span class="op">^</span><span class="fl">3.25</span><span class="op">)</span></span>
+<span>  <span class="va">rate_weibull</span>   <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">117</span></span>
+<span>  <span class="va">rate_weibull_depot2</span>  <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">323</span> <span class="op">+</span> <span class="fl">0.0939</span> <span class="op">*</span> <span class="va">d</span><span class="op">)</span></span>
+<span>  <span class="fl">0.236</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="op">(</span><span class="va">rate_weibull</span> <span class="op">*</span> <span class="va">TAU_LAI</span><span class="op">)</span><span class="op">^</span><span class="fl">1.4</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0.764</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="op">(</span><span class="va">rate_weibull_depot2</span> <span class="op">*</span> <span class="va">TAU_LAI</span><span class="op">)</span><span class="op">^</span><span class="fl">3.25</span><span class="op">)</span></span>
 <span><span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">unreleased</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">lai_doses</span>, <span class="st">"mg"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">unreleased</span>, <span class="fl">3</span><span class="op">)</span></span>
@@ -1289,16 +1289,17 @@ repeated injections.</p>
 <h3 id="parameter-naming-reciprocal-encoding-of-the-release-times">Parameter naming: reciprocal encoding of the release times<a class="anchor" aria-label="anchor" href="#parameter-naming-reciprocal-encoding-of-the-release-times"></a>
 </h3>
 <p>Following a maintainer ruling on the parameter naming, the release
-processes reuse the register’s existing Weibull stems <code>ra</code> /
-<code>gam1</code> (founded by <code>Desai_2016_isavuconazole</code>)
-plus new second-process partners <code>ra2</code> / <code>gam2</code>,
-rather than founding a parallel time-scale family. <code>ra</code> is a
-<em>rate</em> scaler and the paper reports <em>times</em>, so the two
-are reciprocals: the printed <code>TD = 117 h</code> is encoded as
-<code>lra &lt;- log(1/117)</code> and <code>TD1_0 = 323 h</code> as
-<code>lra2 &lt;- log(1/323)</code>. No <code>ini()</code> value on those
-two lines is a number printed in Table 1; each in-file comment spells
-the reciprocal out.</p>
+processes reuse the register’s existing Weibull stems
+<code>rate_weibull</code> / <code>shape_weibull</code> (founded by
+<code>Desai_2016_isavuconazole</code>) plus new second-process partners
+<code>rate_weibull_depot2</code> / <code>shape_weibull_depot2</code>,
+rather than founding a parallel time-scale family.
+<code>rate_weibull</code> is a <em>rate</em> scaler and the paper
+reports <em>times</em>, so the two are reciprocals: the printed
+<code>TD = 117 h</code> is encoded as <code>lra &lt;- log(1/117)</code>
+and <code>TD1_0 = 323 h</code> as <code>lra2 &lt;- log(1/323)</code>. No
+<code>ini()</code> value on those two lines is a number printed in Table
+1; each in-file comment spells the reciprocal out.</p>
 <p>The dose effect keeps the paper’s own units.
 <code>TD1 = TD1_0 + TD1_1 * DOSE</code> is additive on the release
 <em>time</em>, so it is applied on the reciprocal as

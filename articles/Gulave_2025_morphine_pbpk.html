@@ -500,7 +500,7 @@ influx / efflux branch selection on both sides of Kp,uu,BBB = 1.</p>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod_typ</span>, <span class="va">ev</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>INH_PGP_RATIO <span class="op">=</span> <span class="fl">0</span>, faf_bbb <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
 <span>    returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="va">s</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span>, <span class="op">]</span></span>
-<span>  <span class="fu">tibble</span><span class="op">(</span>cu <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">Ccu</span>, expected <span class="op">=</span> <span class="fu">kpuu_fun</span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Ccu</span><span class="op">)</span>, simulated <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">Cbrain_ecf</span> <span class="op">/</span> <span class="va">s</span><span class="op">$</span><span class="va">Ccu</span><span class="op">)</span></span>
+<span>  <span class="fu">tibble</span><span class="op">(</span>cu <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">Cc_unbound</span>, expected <span class="op">=</span> <span class="fu">kpuu_fun</span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">)</span>, simulated <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">Cbrain_ecf</span> <span class="op">/</span> <span class="va">s</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>err_pct <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">simulated</span> <span class="op">/</span> <span class="va">expected</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc'</span></span>
@@ -600,7 +600,7 @@ AUC_u,plasma) and the DDI ratio (Eq. 5).</p>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">conc3</span> <span class="op">&lt;-</span> <span class="va">sim3</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">treatment</span>, <span class="va">time</span>, ecf <span class="op">=</span> <span class="va">Cbrain_ecf</span>, plasma_u <span class="op">=</span> <span class="va">Ccu</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">treatment</span>, <span class="va">time</span>, ecf <span class="op">=</span> <span class="va">Cbrain_ecf</span>, plasma_u <span class="op">=</span> <span class="va">Cc_unbound</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">ecf</span>, <span class="va">plasma_u</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"matrix"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">conc3</span><span class="op">$</span><span class="va">conc</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">dose3</span> <span class="op">&lt;-</span> <span class="va">arms</span> <span class="op">|&gt;</span></span>
@@ -678,7 +678,7 @@ and efflux dominates.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim3</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="va">treatment</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">dose_mg</span>, `Unbound plasma` <span class="op">=</span> <span class="va">Ccu</span>, `Brain ECF` <span class="op">=</span> <span class="va">Cbrain_ecf</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">dose_mg</span>, `Unbound plasma` <span class="op">=</span> <span class="va">Cc_unbound</span>, `Brain ECF` <span class="op">=</span> <span class="va">Cbrain_ecf</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">dose_mg</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"site"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="op">(</span><span class="va">time</span> <span class="op">-</span> <span class="va">day7</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fl">60</span>, <span class="va">conc</span>, colour <span class="op">=</span> <span class="va">site</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1064,6 +1064,29 @@ Replicates Figure 4 of Gulave 2025.
 <h3 id="assumptions">Assumptions<a class="anchor" aria-label="anchor" href="#assumptions"></a>
 </h3>
 <ul>
+<li>
+<strong>Brain-cell-membrane binding (<code>CL_wo</code> /
+<code>CL_ow</code>) and lysosome (<code>Q_LYSO</code>) kinetics are an
+unverified reconstruction – a source limitation, not an extraction
+gap.</strong> The <em>computational form</em> of these LeiCNS-PK3.0
+clearances is printed in no available source (checked: this paper and
+its supplement, the LeiCNS-PK3.0 definition paper Saleh 2021, Saleh
+2022, and the LeiCNS-PK1.0 paper Yamamoto 2017 whose binding model PK3.0
+replaced). Only the steady-state ratio
+<code>CL_wo / CL_ow = 10^logP</code> and the permeability x surface-area
+convention are printed; the package reconstructs the magnitudes as
+<code>CL_wo = P0 x SA_BCM</code>, <code>CL_ow = CL_wo / 10^logP</code>,
+<code>Q_LYSO = P0 x SA_LYSO</code> (<code>P0</code> the computed passive
+permeability). The authors’ code – the only source of the actual form –
+has been requested and the dependent Saleh 2022 extraction is held for
+it (<code>AUTHOR_CODE_NEEDED</code>), so this form is provisional. It
+reproduces hydrophilic drugs’ brain-ECF profiles but is shown (Saleh
+2022 donepezil, logP 4.14) to mispredict lipophilic drugs’ brain-ICF and
+lysosome troughs 15-50x and to be structurally untunable there. Morphine
+(logP 0.99) is hydrophilic, so this path is negligible for this model;
+the caveat is recorded because the binding structure is shared across
+the LeiCNS-PK3.0 family. See the Saleh 2021 and Saleh 2023 vignettes for
+the full account.</li>
 <li>
 <strong>Kp,uu,BBB is evaluated at the instantaneous unbound plasma
 concentration.</strong> Table 1 writes the function in terms of

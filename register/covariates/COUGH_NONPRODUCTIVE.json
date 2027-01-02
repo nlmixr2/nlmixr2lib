@@ -1,1 +1,0 @@
-{"names":["COUGH_NONPRODUCTIVE"],"notes":"Table 2 'Time shift: productive cough, Nonproductive cough' multiplies the time to half-maximum by 0.784. Mutually exclusive with COUGH_NONE; both 0 is productive cough.","models":[{"n":"Gewitz_2021_rifampicin_ttp","v":"Gewitz_2021_tb_ttp"},{"n":"Gewitz_2021_rifapentine_ttp","v":"Gewitz_2021_tb_ttp"}]}

@@ -312,7 +312,7 @@ Berezhkovskiy 2004)</td>
 </tr>
 <tr class="even">
 <td>
-<code>mpl</code>, <code>msl</code>
+<code>mppgl</code>, <code>s9pgl</code>
 </td>
 <td>45 mg/g, 125 mg/g</td>
 <td>Methods &amp; Suppl. 1 (Houston and Galetin 2008)</td>
@@ -350,7 +350,7 @@ sulfation)</td>
 <code>15.58</code> in Table 1)</td>
 </tr>
 <tr class="odd">
-<td><code>fub_3oh8mbap</code></td>
+<td><code>fu_blood_3oh8mbap</code></td>
 <td>0.004</td>
 <td>Table 2 &amp; Suppl. 1 (Lobell and Sivarajah 2003)</td>
 </tr>
@@ -489,8 +489,8 @@ symbolically and numerically across all three exposure routes.</p>
 <span>      <span class="va">lung</span> <span class="op">+</span> <span class="va">venous</span> <span class="op">+</span> <span class="va">arterial</span> <span class="op">+</span> <span class="va">met_3oh8mbap</span> <span class="op">+</span> <span class="va">met_other</span>,</span>
 <span>    total_3oh8mbap <span class="op">=</span> <span class="va">liver_3oh8mbap</span> <span class="op">+</span> <span class="va">fat_3oh8mbap</span> <span class="op">+</span></span>
 <span>      <span class="va">rapidly_perfused_3oh8mbap</span> <span class="op">+</span> <span class="va">slowly_perfused_3oh8mbap</span> <span class="op">+</span></span>
-<span>      <span class="va">lung_3oh8mbap</span> <span class="op">+</span> <span class="va">venous_3oh8mbap</span> <span class="op">+</span> <span class="va">venous_bound_3oh8mbap</span> <span class="op">+</span></span>
-<span>      <span class="va">arterial_3oh8mbap</span> <span class="op">+</span> <span class="va">arterial_bound_3oh8mbap</span> <span class="op">+</span></span>
+<span>      <span class="va">lung_3oh8mbap</span> <span class="op">+</span> <span class="va">venous_3oh8mbap</span> <span class="op">+</span> <span class="va">venous_3oh8mbap_bound</span> <span class="op">+</span></span>
+<span>      <span class="va">arterial_3oh8mbap</span> <span class="op">+</span> <span class="va">arterial_3oh8mbap_bound</span> <span class="op">+</span></span>
 <span>      <span class="va">feces_3oh8mbap</span> <span class="op">+</span> <span class="va">sulf_3oh8mbap</span> <span class="op">+</span> <span class="va">gluc_3oh8mbap</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">treatment</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -667,15 +667,15 @@ computed for <code>Cmax</code> of 3-OH-8-MBaP.</p>
 <span>  <span class="st">"PR8MBaP"</span>     <span class="op">=</span> <span class="st">"lpc_rapidly_perfused"</span>,</span>
 <span>  <span class="st">"PS8MBaP"</span>     <span class="op">=</span> <span class="st">"lpc_slowly_perfused"</span>,</span>
 <span>  <span class="st">"PS3OH8MBaP"</span>  <span class="op">=</span> <span class="st">"lpc_slowly_perfused_3oh8mbap"</span>,</span>
-<span>  <span class="st">"MPL"</span>         <span class="op">=</span> <span class="st">"mpl"</span>,</span>
+<span>  <span class="st">"MPL"</span>         <span class="op">=</span> <span class="st">"mppgl"</span>,</span>
 <span>  <span class="st">"VMax1c"</span>      <span class="op">=</span> <span class="st">"vmax_hydroxylation"</span>,</span>
 <span>  <span class="st">"Km1"</span>         <span class="op">=</span> <span class="st">"km_hydroxylation"</span>,</span>
 <span>  <span class="st">"VMax2c"</span>      <span class="op">=</span> <span class="st">"vmax_other_metabolites"</span>,</span>
 <span>  <span class="st">"Km2"</span>         <span class="op">=</span> <span class="st">"km_other_metabolites"</span>,</span>
-<span>  <span class="st">"MSL"</span>         <span class="op">=</span> <span class="st">"msl"</span>,</span>
+<span>  <span class="st">"MSL"</span>         <span class="op">=</span> <span class="st">"s9pgl"</span>,</span>
 <span>  <span class="st">"VMax4c"</span>      <span class="op">=</span> <span class="st">"vmax_glucuronidation"</span>,</span>
 <span>  <span class="st">"Km4"</span>         <span class="op">=</span> <span class="st">"km_glucuronidation"</span>,</span>
-<span>  <span class="st">"fub3OH8MBaP"</span> <span class="op">=</span> <span class="st">"fub_3oh8mbap"</span></span>
+<span>  <span class="st">"fub3OH8MBaP"</span> <span class="op">=</span> <span class="st">"fu_blood_3oh8mbap"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">routes_map</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -1129,10 +1129,10 @@ for 3-OH-8-MBaP) rather than a volume-weighted blood average
 and Figures 5-6 confirm that the paper reported these unweighted sums;
 the packaged model preserves that exact definition in <code>Cc</code>
 and <code>C3oh8mbap</code> while also returning <code>Cven_8mbap</code>,
-<code>Cart_8mbap</code>, <code>Cven_3oh8mbap_free</code>,
-<code>Cven_3oh8mbap_bound</code>, <code>Cart_3oh8mbap_free</code>, and
-<code>Cart_3oh8mbap_bound</code> for users who want venous or arterial
-blood separately.</li>
+<code>Cart_8mbap</code>, <code>Cven_3oh8mbap_unbound</code>,
+<code>Cven_3oh8mbap_bound</code>, <code>Cart_3oh8mbap_unbound</code>,
+and <code>Cart_3oh8mbap_bound</code> for users who want venous or
+arterial blood separately.</li>
 <li>
 <strong>Faecal sink equation for 3-OH-8-MBaP.</strong> Line 558 of
 Supplementary file 1 writes

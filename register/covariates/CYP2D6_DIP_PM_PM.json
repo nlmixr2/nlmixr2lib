@@ -1,1 +1,0 @@
-{"names":["CYP2D6_DIP_PM_PM"],"notes":"Equivalent to the CYP2D6 PM phenotype; the diplotype and phenotype columns coexist in the founding source because the TAM -> 4-OHTAM rate constant keeps the phenotype coding.","models":[{"n":"Puszkiel_2021_tamoxifen_diplotype","v":"Puszkiel_2021_tamoxifen"}]}

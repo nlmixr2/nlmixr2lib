@@ -380,7 +380,7 @@ compartment”</td>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>b1</code></td>
+<td><code>lrbase_count</code></td>
 <td>1.40 (log), 4.05 untransformed</td>
 <td>-0.886 (log), 0.412 untransformed</td>
 <td>Table S5, “B1”</td>
@@ -398,7 +398,7 @@ compartment”</td>
 <td>Table S5, “EC50”; Results “ECave50: 0.0149 IU/mL”</td>
 </tr>
 <tr class="even">
-<td><code>gamma</code></td>
+<td><code>hill</code></td>
 <td>2.58</td>
 <td>n/a</td>
 <td>Table S5, “Gamma”; Results “gamma: 2.58”</td>
@@ -410,7 +410,7 @@ compartment”</td>
 <td>Table S5, “Slope”</td>
 </tr>
 <tr class="even">
-<td><code>etab1</code></td>
+<td><code>etalrbase_count</code></td>
 <td>3.67 (var)</td>
 <td>1.81 (var)</td>
 <td>Table S5, “BSV on B1”</td>
@@ -436,7 +436,7 @@ compartment”</td>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>llambda0</code></td>
+<td><code>lhaz_base</code></td>
 <td>log(0.0349) per day</td>
 <td>log(0.00923) per day</td>
 <td>Table S6, “Lambda0”</td>
@@ -454,13 +454,13 @@ compartment”</td>
 <td>Table S6, “EC50 (IU/mL)”</td>
 </tr>
 <tr class="even">
-<td><code>gamma</code></td>
+<td><code>hill</code></td>
 <td>2.58, fixed</td>
 <td>2.58, fixed</td>
 <td>Table S6, “Gamma … Fixed”</td>
 </tr>
 <tr class="odd">
-<td><code>etallambda0</code></td>
+<td><code>etalhaz_base</code></td>
 <td>1.0946 (var)</td>
 <td>0.9018 (var)</td>
 <td>Table S6, “IIV Lambda0” 141% / 121% CV, back-transformed via the
@@ -1111,10 +1111,10 @@ strong multi-point regression test of both count models at once.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>abs_diff <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">predicted</span> <span class="op">-</span> <span class="va">published</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etab1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_count'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etab1'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_count'</span></span></code></pre></div>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">s7</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">percentile</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"5%"</span>, <span class="st">"50%"</span>, <span class="st">"95%"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1344,7 +1344,7 @@ arm’s mean Cave.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>predicted <span class="op">=</span> <span class="fu">count_lambda</span><span class="op">(</span><span class="va">cnt_thr</span>, <span class="va">cav</span><span class="op">)</span>,</span>
 <span>                abs_diff <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">predicted</span> <span class="op">-</span> <span class="va">published</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etab1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_count'</span></span>
 <span><span class="co">#&gt; Warning: There was 1 warning in `dplyr::mutate()`.</span></span>
 <span><span class="co">#&gt; ℹ In argument: `predicted = count_lambda(cnt_thr, cav)`.</span></span>
 <span><span class="co">#&gt; Caused by warning:</span></span>
@@ -1433,7 +1433,7 @@ end, including the units of the baseline hazard.</p>
 <span><span class="va">surv</span> <span class="op">&lt;-</span> <span class="fu">rtte_survival</span><span class="op">(</span><span class="va">rtte_ldh</span>, <span class="va">s8_arms</span><span class="op">$</span><span class="va">cav</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallambda0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_base'</span></span>
 <span><span class="va">s8</span> <span class="op">&lt;-</span> <span class="va">s8_arms</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    pred_m6  <span class="op">=</span> <span class="va">surv</span><span class="op">$</span><span class="va">sur</span><span class="op">[</span><span class="va">surv</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">183</span><span class="op">]</span>,</span>
@@ -1699,9 +1699,9 @@ packaged count model, which is the integration the paper performs.</p>
 <span>    pct_protection <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">lambda</span> <span class="op">/</span> <span class="va">lambda_0</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etab1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_count'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etab1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_count'</span></span>
 <span><span class="co">#&gt; Warning: There were 2 warnings in `dplyr::mutate()`.</span></span>
 <span><span class="co">#&gt; The first warning was:</span></span>
 <span><span class="co">#&gt; ℹ In argument: `lambda = count_lambda(cnt_thr, median_cav)`.</span></span>

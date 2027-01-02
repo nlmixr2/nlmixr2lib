@@ -692,9 +692,9 @@ the paper’s sequential PK-then-PD fitting strategy and the limited
 number of events per patient (one observed PN onset, or right-censoring)
 preclude estimating IIV on PD. The model file therefore records the TTE
 PD parameters as typical-value-only (no <code>eta*</code> terms on
-<code>lalpha_haz</code>, <code>lbeta_haz</code>, <code>lk1e_haz</code>,
-or any of the <code>cov_*_haz</code> covariate effects). The PK side
-retains the Lu 2019 acMMAE IIVs.</li>
+<code>lslope_haz_rate</code>, <code>lhaz_shape</code>,
+<code>lke0_haz</code>, or any of the <code>cov_*_haz</code> covariate
+effects). The PK side retains the Lu 2019 acMMAE IIVs.</li>
 <li>
 <strong>CONMED_RITUX double-duty.</strong> The Lu 2017 paper’s
 <code>rituximab</code> covariate and the Lu 2019 PK-side

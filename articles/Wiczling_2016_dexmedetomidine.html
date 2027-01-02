@@ -178,7 +178,7 @@ clearance 1.3-fold larger.</p>
 <span><span class="co">#&gt;    3.728100    4.039536    3.951244    4.254193    3.749504    0.896088 </span></span>
 <span><span class="co">#&gt;   cov_wt_cl    cov_wt_q   cov_wt_vc   cov_wt_vp cov_occ2_cl  cov_occ2_q </span></span>
 <span><span class="co">#&gt;    0.750000    0.750000    1.000000    1.000000    0.310000    0.020000 </span></span>
-<span><span class="co">#&gt; cov_occ2_vc cov_occ2_vp       expSd          nu </span></span>
+<span><span class="co">#&gt; cov_occ2_vc cov_occ2_vp       expSd   dof_resid </span></span>
 <span><span class="co">#&gt;    0.500000   -0.140000    0.275000    1.750000 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Omega ($omega): </span></span>
@@ -227,7 +227,6 @@ clearance 1.3-fold larger.</p>
 <span><span class="co">#&gt;         units = "(binary)", type = "binary", notes = "Explored graphically against the individual random effects (Figure 7S); not retained."))</span></span>
 <span><span class="co">#&gt;     description &lt;- "Two-compartment population PK model for intravenous dexmedetomidine given as a long-term continuous infusion (45-229 h) to critically ill children in a paediatric intensive care unit (Wiczling 2016). Fully Bayesian fit (WinBUGS) with informative priors from a pooled paediatric analysis; typical values are posterior means. Allometric weight scaling on CL, Q, V1 and V2 (exponents 0.75 and 1, 70 kg reference) and a Hill maturation of CL on postmenstrual age. All four disposition parameters differ between the two sampling occasions (0-24 h after infusion start and 0-8 h after infusion end) by fractional changes that the authors' code switches in smoothly at 30 h after infusion start. Full 4 x 4 log-normal IIV block; residual error additive on the log scale with a Student-t distribution."</span></span>
 <span><span class="co">#&gt;     dosing &lt;- "central"</span></span>
-<span><span class="co">#&gt;     paper_specific_parameters &lt;- "nu"</span></span>
 <span><span class="co">#&gt;     population &lt;- list(species = "human", n_subjects = 38L, n_studies = 1L, </span></span>
 <span><span class="co">#&gt;         n_observations = 470L, age_range = "1.4-188.6 months", </span></span>
 <span><span class="co">#&gt;         age_median = "70 months", weight_range = "4.7-60 kg", </span></span>
@@ -269,7 +268,7 @@ clearance 1.3-fold larger.</p>
 <span><span class="co">#&gt;         label("Fractional change in V2 on occasion 2 (unitless)")</span></span>
 <span><span class="co">#&gt;         expSd &lt;- c(0, 0.275)</span></span>
 <span><span class="co">#&gt;         label("Residual scale on the log concentration; Student-t (unitless)")</span></span>
-<span><span class="co">#&gt;         nu &lt;- c(0, 1.75)</span></span>
+<span><span class="co">#&gt;         dof_resid &lt;- c(0, 1.75)</span></span>
 <span><span class="co">#&gt;         label("Degrees of freedom of the Student-t residual error (unitless)")</span></span>
 <span><span class="co">#&gt;         etalcl ~ 0.272</span></span>
 <span><span class="co">#&gt;         etalq ~ c(-0.018, 0.527)</span></span>
@@ -297,7 +296,7 @@ clearance 1.3-fold larger.</p>
 <span><span class="co">#&gt;         d/dt(central) &lt;- -(kel + k12) * central + k21 * peripheral1</span></span>
 <span><span class="co">#&gt;         d/dt(peripheral1) &lt;- k12 * central - k21 * peripheral1</span></span>
 <span><span class="co">#&gt;         Cc &lt;- central/vc</span></span>
-<span><span class="co">#&gt;         Cc ~ lnorm(expSd) + dt(nu)</span></span>
+<span><span class="co">#&gt;         Cc ~ lnorm(expSd) + dt(dof_resid)</span></span>
 <span><span class="co">#&gt;     })</span></span>
 <span><span class="co">#&gt; }</span></span></code></pre></div>
 </div>
@@ -446,7 +445,7 @@ analysed.</p>
 <td>Table 2S, sigma C</td>
 </tr>
 <tr class="even">
-<td><code>nu</code></td>
+<td><code>dof_resid</code></td>
 <td>1.75</td>
 <td>Table 2S, nu</td>
 </tr>
@@ -1000,9 +999,10 @@ distribution on the log scale with scale 0.275 and 1.75 degrees of
 freedom, encoded as <code>lnorm(expSd) + dt(nu)</code>. With fewer than
 2 degrees of freedom the residual variance is infinite, so simulated
 observations (<code>sim</code>) have very heavy tails; summarise them
-with medians and percentiles, not means. <code>nu</code> is the paper’s
-name for the degrees of freedom, so <code><a href="../reference/checkModelConventions.html">checkModelConventions()</a></code>
-warns that it is not one of the canonical residual-error names.</li>
+with medians and percentiles, not means. <code>dof_resid</code> is the
+paper’s name for the degrees of freedom, so
+<code><a href="../reference/checkModelConventions.html">checkModelConventions()</a></code> warns that it is not one of the
+canonical residual-error names.</li>
 <li>
 <strong>Covariate screen.</strong> Sex, dose, infusion duration and
 PRISM score were examined graphically against the random effects and not

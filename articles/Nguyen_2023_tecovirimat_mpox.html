@@ -287,26 +287,27 @@ source. The table below collects them.</p>
 </tr>
 <tr class="even">
 <td>cyno</td>
-<td><code>lpt0</code></td>
+<td><code>lprod_virus_rbase_target</code></td>
 <td>log(2.5e8) copies/mL/day</td>
 <td>S1 Table ‘pT0’</td>
 </tr>
 <tr class="odd">
 <td>cyno</td>
-<td><code>ldelta</code></td>
+<td><code>lkdeath_infected</code></td>
 <td>log(0.3) 1/day</td>
 <td>S1 Table</td>
 </tr>
 <tr class="even">
 <td>cyno</td>
-<td><code>mu</code></td>
+<td><code>f_virus_infectious</code></td>
 <td>0.09</td>
 <td>S1 Table</td>
 </tr>
 <tr class="odd">
 <td>cyno</td>
 <td>
-<code>etalpt0</code>, <code>etaldelta</code>
+<code>etalprod_virus_rbase_target</code>,
+<code>etalkdeath_infected</code>
 </td>
 <td>1.62^2, 0.41^2</td>
 <td>S1 Table</td>
@@ -357,15 +358,15 @@ source. The table below collects them.</p>
 </tr>
 <tr class="odd">
 <td>human</td>
-<td><code>ldelta</code></td>
+<td><code>lkdeath_infected</code></td>
 <td>log(0.64) 1/day</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
 <td>human</td>
 <td>
-<code>etalr0</code>, <code>etalpmut0</code>,
-<code>etaldelta</code>
+<code>etalreproduction_basic</code>, <code>etalpmut0</code>,
+<code>etalkdeath_infected</code>
 </td>
 <td>0.22^2, 0.57^2, 0.30^2</td>
 <td>Table 1</td>
@@ -380,7 +381,7 @@ source. The table below collects them.</p>
 <td>human</td>
 <td>
 <code>lktr_eclipse</code>, <code>lkel_virus</code>,
-<code>mu</code>
+<code>f_virus_infectious</code>
 </td>
 <td>log(4), log(10) 1/day, 1e-3 (fixed)</td>
 <td>‘Assumptions on parameter values’; ‘Model building and parameter
@@ -479,17 +480,17 @@ deposited curve each. The individual parameters are those of the re-fit
 deposited predictions.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ind_human</span> <span class="op">&lt;-</span> <span class="va">mod_human</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">ini</span><span class="op">(</span>lr0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">5.378632</span><span class="op">)</span>, lpmut0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2840108</span> <span class="op">*</span> <span class="fl">0.5</span><span class="op">)</span>, ldelta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.6798383</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">ini</span><span class="op">(</span>lreproduction_basic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">5.378632</span><span class="op">)</span>, lpmut0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2840108</span> <span class="op">*</span> <span class="fl">0.5</span><span class="op">)</span>, lkdeath_infected <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.6798383</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">zeroRe</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lr0` to `1.68243406674736`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lreproduction_basic` to `1.68243406674736`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lpmut0` to `14.1662054570234`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `ldelta` to `-0.385900303207136`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkdeath_infected` to `-0.385900303207136`</span></span>
 <span><span class="va">ev_h</span> <span class="op">&lt;-</span> <span class="fu">et</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1</span>, <span class="fl">5</span>, <span class="fl">8.9</span>, <span class="fl">15</span>, <span class="fl">20</span>, <span class="fl">30</span><span class="op">)</span>, cmt <span class="op">=</span> <span class="st">"central"</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">ev_h</span><span class="op">$</span><span class="va">WT</span> <span class="op">&lt;-</span> <span class="fl">78.4</span></span>
 <span><span class="va">ev_h</span><span class="op">$</span><span class="va">dvid</span> <span class="op">&lt;-</span> <span class="fl">1L</span></span>
 <span><span class="va">sim_h</span> <span class="op">&lt;-</span> <span class="fu">rxSolve</span><span class="op">(</span><span class="va">ind_human</span>, <span class="va">ev_h</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etaltlag', 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalr0', 'etalpmut0', 'etaldelta', 'etalke0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etaltlag', 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalreproduction_basic', 'etalpmut0', 'etalkdeath_infected', 'etalke0'</span></span>
 <span><span class="va">chk_h</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1</span>, <span class="fl">5</span>, <span class="fl">8.9</span>, <span class="fl">15</span>, <span class="fl">20</span>, <span class="fl">30</span><span class="op">)</span>,</span>
 <span>  deposited <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3.07191</span>, <span class="fl">3.42670</span>, <span class="fl">6.17193</span>, <span class="fl">8.05301</span>, <span class="fl">6.55265</span>, <span class="fl">5.12589</span>, <span class="fl">2.26972</span><span class="op">)</span>,</span>
@@ -547,22 +548,22 @@ lesion viral load.</caption>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">chk_h</span><span class="op">$</span><span class="va">deposited</span> <span class="op">-</span> <span class="va">chk_h</span><span class="op">$</span><span class="va">packaged</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-3</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ind_cyno</span> <span class="op">&lt;-</span> <span class="va">mod_cyno</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">ini</span><span class="op">(</span>lr0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">3.9456401</span><span class="op">)</span>, lpt0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1506745400</span><span class="op">)</span>, ldelta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.4480375</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">ini</span><span class="op">(</span>lreproduction_basic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">3.9456401</span><span class="op">)</span>, lprod_virus_rbase_target <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1506745400</span><span class="op">)</span>, lkdeath_infected <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.4480375</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">zeroRe</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lr0` to `1.37261119715603`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpt0` to `21.1332177973943`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `ldelta` to `-0.802878344713107`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lreproduction_basic` to `1.37261119715603`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lprod_virus_rbase_target` to `21.1332177973943`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkdeath_infected` to `-0.802878344713107`</span></span>
 <span><span class="va">t_c</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.48</span>, <span class="fl">1.01926</span>, <span class="fl">3</span>, <span class="fl">6</span>, <span class="fl">9</span>, <span class="fl">12</span><span class="op">)</span></span>
 <span><span class="va">ev_c</span> <span class="op">&lt;-</span> <span class="fu">et</span><span class="op">(</span><span class="va">t_c</span>, cmt <span class="op">=</span> <span class="st">"central"</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">ev_c</span><span class="op">$</span><span class="va">WT</span> <span class="op">&lt;-</span> <span class="fl">3.105</span></span>
 <span><span class="va">ev_c</span><span class="op">$</span><span class="va">DOSE_TECOVIRIMAT_MGKG</span> <span class="op">&lt;-</span> <span class="fl">10</span></span>
 <span><span class="va">ev_c</span><span class="op">$</span><span class="va">dvid</span> <span class="op">&lt;-</span> <span class="fl">1L</span></span>
 <span><span class="va">sim_c</span> <span class="op">&lt;-</span> <span class="fu">rxSolve</span><span class="op">(</span><span class="va">ind_cyno</span>, <span class="va">ev_c</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalpt0', 'etaldelta', 'etalke0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalprod_virus_rbase_target', 'etalkdeath_infected', 'etalke0'</span></span>
 <span><span class="va">sim_c4</span> <span class="op">&lt;-</span> <span class="fu">rxSolve</span><span class="op">(</span><span class="va">ind_cyno</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>lktr_eclipse <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span><span class="op">)</span>, <span class="va">ev_c</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lktr_eclipse` to `1.38629436111989`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalpt0', 'etaldelta', 'etalke0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalprod_virus_rbase_target', 'etalkdeath_infected', 'etalke0'</span></span>
 <span><span class="va">chk_c</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  time <span class="op">=</span> <span class="va">t_c</span>,</span>
 <span>  deposited <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4.73856</span>, <span class="fl">5.04851</span>, <span class="fl">5.63987</span>, <span class="fl">6.48452</span>, <span class="fl">7.23739</span>, <span class="fl">7.62179</span><span class="op">)</span>,</span>
@@ -1202,7 +1203,7 @@ here for reference, with PKNCA on the simulated plasma concentrations
 <span><span class="va">ev_typ</span><span class="op">$</span><span class="va">dvid</span> <span class="op">&lt;-</span> <span class="fl">1L</span></span>
 <span><span class="va">sim_typ</span> <span class="op">&lt;-</span> <span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod_human</span> <span class="op">|&gt;</span> <span class="fu">zeroRe</span><span class="op">(</span><span class="op">)</span>, <span class="va">ev_typ</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etaltlag', 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalr0', 'etalpmut0', 'etaldelta', 'etalke0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etaltlag', 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalreproduction_basic', 'etalpmut0', 'etalkdeath_infected', 'etalke0'</span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_typ</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">log10_viral_load</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_hline</span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.9</span>, <span class="fl">6.5</span><span class="op">)</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1318,7 +1319,7 @@ simulated below; the variant is built from the packaged model with one
 <span></span>
 <span><span class="co"># Variant matching the published projections: infectious virion production</span></span>
 <span><span class="co"># is not inhibited.</span></span>
-<span><span class="va">mod_human_fig4</span> <span class="op">&lt;-</span> <span class="va">mod_human</span> <span class="op">|&gt;</span> <span class="fu">model</span><span class="op">(</span><span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">virus</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">mu</span> <span class="op">*</span> <span class="va">p</span> <span class="op">*</span> <span class="va">infected</span> <span class="op">-</span> <span class="va">kel_virus</span> <span class="op">*</span> <span class="va">virus</span><span class="op">)</span></span>
+<span><span class="va">mod_human_fig4</span> <span class="op">&lt;-</span> <span class="va">mod_human</span> <span class="op">|&gt;</span> <span class="fu">model</span><span class="op">(</span><span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">virus</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">f_virus_infectious</span> <span class="op">*</span> <span class="va">p</span> <span class="op">*</span> <span class="va">infected</span> <span class="op">-</span> <span class="va">kel_virus</span> <span class="op">*</span> <span class="va">virus</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSetSeed.html" class="external-link">rxSetSeed</a></span><span class="op">(</span><span class="fl">20231224</span><span class="op">)</span></span>
 <span><span class="va">sim4_alt</span> <span class="op">&lt;-</span> <span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod_human_fig4</span> <span class="op">|&gt;</span> <span class="fu">zeroRe</span><span class="op">(</span><span class="st">"sigma"</span><span class="op">)</span>, <span class="va">ev4</span>,</span>
@@ -1631,12 +1632,13 @@ starting value of every deposited macaque prediction. The observed blood
 viral load is the sum of the inoculum and the de novo virions, as the
 deposited curves require.</li>
 <li>
-<strong>Infectious fraction <code>mu</code> in macaques.</strong> In
-the printed equations <code>mu</code> only splits the produced virions
-into infectious and non-infectious pools: the infection terms depend on
+<strong>Infectious fraction <code>f_virus_infectious</code> in
+macaques.</strong> In the printed equations
+<code>f_virus_infectious</code> only splits the produced virions into
+infectious and non-infectious pools: the infection terms depend on
 <code>beta * mu</code>, which the R0 definition fixes, so changing
-<code>mu</code> with R0 held constant leaves the viral load unchanged.
-<code>mu = 0.09</code> is kept as published.</li>
+<code>f_virus_infectious</code> with R0 held constant leaves the viral
+load unchanged. <code>mu = 0.09</code> is kept as published.</li>
 <li>
 <strong>Human infection start and lesion volume.</strong> One
 eclipse-phase cell among <code>T0 = 2e5</code> target cells at

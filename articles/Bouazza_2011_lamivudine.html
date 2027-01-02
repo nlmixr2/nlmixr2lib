@@ -228,7 +228,7 @@ table below collects them in one place for review.</p>
 </tr>
 <tr class="even">
 <td>
-<code>gamma_cl</code> (Hill exponent on PMA)</td>
+<code>pma_hill</code> (Hill exponent on PMA)</td>
 <td>3.02</td>
 <td>Table 1, “gamma”</td>
 </tr>
@@ -287,9 +287,9 @@ standardised to 70 kg) against age. The visualisation below reproduces
 that shape from the packaged model.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pma_weeks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">36</span>, <span class="fl">600</span>, by <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">gamma_cl</span>  <span class="op">&lt;-</span> <span class="fl">3.02</span></span>
+<span><span class="va">pma_hill</span>  <span class="op">&lt;-</span> <span class="fl">3.02</span></span>
 <span><span class="va">tmat50_cl</span>  <span class="op">&lt;-</span> <span class="fl">59</span></span>
-<span><span class="va">mat</span>       <span class="op">&lt;-</span> <span class="va">pma_weeks</span><span class="op">^</span><span class="va">gamma_cl</span> <span class="op">/</span> <span class="op">(</span><span class="va">tmat50_cl</span><span class="op">^</span><span class="va">gamma_cl</span> <span class="op">+</span> <span class="va">pma_weeks</span><span class="op">^</span><span class="va">gamma_cl</span><span class="op">)</span></span>
+<span><span class="va">mat</span>       <span class="op">&lt;-</span> <span class="va">pma_weeks</span><span class="op">^</span><span class="va">pma_hill</span> <span class="op">/</span> <span class="op">(</span><span class="va">tmat50_cl</span><span class="op">^</span><span class="va">pma_hill</span> <span class="op">+</span> <span class="va">pma_weeks</span><span class="op">^</span><span class="va">pma_hill</span><span class="op">)</span></span>
 <span><span class="va">cl_70kg</span>   <span class="op">&lt;-</span> <span class="fl">31</span> <span class="op">*</span> <span class="va">mat</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="va">pma_weeks</span>, <span class="va">cl_70kg</span><span class="op">)</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">pma_weeks</span>, <span class="va">cl_70kg</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>

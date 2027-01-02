@@ -207,7 +207,7 @@ stored <code>C_*</code> matrix-log eigenvalues via
 <tbody>
 <tr class="odd">
 <td>
-<code>delta_mrna</code> (mRNA degradation, 1/h)</td>
+<code>kdeg_mrna</code> (mRNA degradation, 1/h)</td>
 <td>0.8096 (=&gt; ln(2)/0.8096 = 0.857 h half-life)</td>
 <td>results_ribo.mat M_delta1 (log10 = -0.0917). Paper Table S2 reports
 0.8 h.</td>
@@ -227,7 +227,7 @@ stored <code>C_*</code> matrix-log eigenvalues via
 6.6 h.</td>
 </tr>
 <tr class="even">
-<td><code>k2_m0_scale</code></td>
+<td><code>ktranslation_m0_scale</code></td>
 <td>6.198e8</td>
 <td>results_ribo.mat M_k2_m0_scale (log10 = 8.7923). Combined
 identifiable parameter <code>k2 * m0 * scale</code>; not separately
@@ -235,7 +235,7 @@ reported in the paper.</td>
 </tr>
 <tr class="odd">
 <td>
-<code>t0</code> (transfection-onset, h)</td>
+<code>tlag_mrna</code> (transfection-onset, h)</td>
 <td>0.873</td>
 <td>results_ribo.mat M_t0 (log10 = -0.0590). Matches the paper’s 1-h
 lipoplex-incubation washout.</td>
@@ -248,7 +248,7 @@ lipoplex-incubation washout.</td>
 </tr>
 <tr class="odd">
 <td>
-<code>k1_m0</code> (1/h x m0)</td>
+<code>kon_ribosome_m0</code> (1/h x m0)</td>
 <td>2010</td>
 <td>results_ribo.mat M_k1_m0 (log10 = 3.3032). Combined identifiable
 parameter <code>k1 * m0</code>.</td>
@@ -262,13 +262,13 @@ ratio.</td>
 </tr>
 <tr class="odd">
 <td>
-<code>k2</code> (ribosome catalytic rate, 1/h)</td>
+<code>ktranslation</code> (ribosome catalytic rate, 1/h)</td>
 <td>0.586</td>
 <td>results_ribo.mat M_k2 (log10 = -0.2323).</td>
 </tr>
 <tr class="even">
 <td>
-<code>D[delta_mrna]</code> (variance log10)</td>
+<code>D[kdeg_mrna]</code> (variance log10)</td>
 <td>0.1549 (=&gt; Var[ln] = 0.821)</td>
 <td>results_ribo.mat C_delta1 = -1.8647 -&gt; exp(-1.8647).</td>
 </tr>
@@ -377,7 +377,7 @@ throughout.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>-delta_mrna * mrna</code></td>
+<td><code>-kdeg_mrna * mrna</code></td>
 <td>
 <code>(1/h) * (m0-unit) = (m0-unit)/h</code> – matches
 <code>d/dt(mrna)</code>.</td>
@@ -499,7 +499,7 @@ deterministic / typical-value simulation (random effects zeroed).</p>
 <span>                               returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta_mrna', 'etalkdeg_egfp', 'etalkdeg_d2egfp', 'etalk2_m0_scale', 'etalt0', 'etalk1_m0', 'etalfracr0_m0', 'etalk2'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeg_mrna', 'etalkdeg_egfp', 'etalkdeg_d2egfp', 'etalktranslation_m0_scale', 'etaltlag_mrna', 'etalkon_ribosome_m0', 'etalfracr0_m0', 'etalktranslation'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_typical</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">logfluor</span><span class="op">)</span>, colour <span class="op">=</span> <span class="va">arm</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -623,7 +623,7 @@ time. Confirm numerically:</p>
 <span>                             returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">0</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta_mrna', 'etalkdeg_egfp', 'etalkdeg_d2egfp', 'etalk2_m0_scale', 'etalt0', 'etalk1_m0', 'etalfracr0_m0', 'etalk2'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeg_mrna', 'etalkdeg_egfp', 'etalkdeg_d2egfp', 'etalktranslation_m0_scale', 'etaltlag_mrna', 'etalkon_ribosome_m0', 'etalfracr0_m0', 'etalktranslation'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">fracr0_m0</span> <span class="op">&lt;-</span> <span class="fl">6.235e-7</span></span>
 <span><span class="va">ribo_range</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">state_sim</span><span class="op">$</span><span class="va">ribo</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -652,7 +652,7 @@ observation rows.</p>
 <span>                             keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"arm"</span>, <span class="st">"STUDY_d2eGFP"</span><span class="op">)</span>,</span>
 <span>                             returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldelta_mrna', 'etalkdeg_egfp', 'etalkdeg_d2egfp', 'etalk2_m0_scale', 'etalt0', 'etalk1_m0', 'etalfracr0_m0', 'etalk2'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkdeg_mrna', 'etalkdeg_egfp', 'etalkdeg_d2egfp', 'etalktranslation_m0_scale', 'etaltlag_mrna', 'etalkon_ribosome_m0', 'etalfracr0_m0', 'etalktranslation'</span></span>
 <span><span class="va">max_pre</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_early</span><span class="op">$</span><span class="va">gfp</span><span class="op">[</span><span class="va">sim_early</span><span class="op">$</span><span class="va">time</span> <span class="op">&lt;</span> <span class="fl">0.5</span><span class="op">]</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"Pre-t0 GFP max (typical, eGFP arm) = %.3e (expected ~0 with the alag(mrna) = t0 lag)\n"</span>,</span>
 <span>            <span class="va">max_pre</span><span class="op">)</span><span class="op">)</span></span>
@@ -666,7 +666,7 @@ observation rows.</p>
 numerical table (Table S2) are reproduced here from the packaged
 model:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ldelta_mrna</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.80958</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">lkdeg_mrna</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.80958</span><span class="op">)</span></span>
 <span><span class="va">lkdeg_egfp</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.03031</span><span class="op">)</span></span>
 <span><span class="va">lkdeg_d2egfp</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.10546</span><span class="op">)</span></span>
 <span><span class="va">half_life</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">lrate</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">lrate</span><span class="op">)</span></span>
@@ -676,7 +676,7 @@ model:</p>
 <span>                            <span class="st">"eGFP protein half-life (h)"</span>,</span>
 <span>                            <span class="st">"d2eGFP protein half-life (h)"</span><span class="op">)</span>,</span>
 <span>  paper_TableS2        <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.8</span>, <span class="fl">22.8</span>, <span class="fl">6.6</span><span class="op">)</span>,</span>
-<span>  packaged_model       <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">half_life</span><span class="op">(</span><span class="va">ldelta_mrna</span><span class="op">)</span>,</span>
+<span>  packaged_model       <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">half_life</span><span class="op">(</span><span class="va">lkdeg_mrna</span><span class="op">)</span>,</span>
 <span>                            <span class="fu">half_life</span><span class="op">(</span><span class="va">lkdeg_egfp</span><span class="op">)</span>,</span>
 <span>                            <span class="fu">half_life</span><span class="op">(</span><span class="va">lkdeg_d2egfp</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -748,7 +748,7 @@ dosing event of <code>amt = 1</code> to the <code>mrna</code>
 compartment with <code>alag(mrna) = t0</code> (per-cell lag). For the
 validation cohort the dose is placed at <code>time = 0</code> in the
 event table; the lag attribute slides the realised dose time to each
-cell’s individual <code>t0</code>.</li>
+cell’s individual <code>tlag_mrna</code>.</li>
 <li>
 <strong>Half-life recovery from a saturating curve.</strong> eGFP
 saturates within the 32-h observation window because its degradation

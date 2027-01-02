@@ -374,13 +374,13 @@ collates them:</p>
 </tr>
 <tr class="even">
 <td>
-<code>lbeta</code> → β</td>
+<code>lkdecay_dar</code> → β</td>
 <td align="right">0.0785 /d</td>
 <td>Table 4</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lfm</code> → Fm</td>
+<code>lpow_cycle</code> → Fm</td>
 <td align="right">−0.261</td>
 <td>Table 4 (Fm by cycle)</td>
 </tr>
@@ -579,7 +579,7 @@ MMAE.</p>
 <span>    Cc_ug_mL   <span class="op">=</span> <span class="va">Cc</span>    <span class="op">*</span> <span class="va">MW_ADC_kDa</span> <span class="op">/</span> <span class="fl">1000</span>,  <span class="co"># pmol/mL -&gt; ug/mL (MW_kDa / 1000)</span></span>
 <span>    Cmmae_ng_mL <span class="op">=</span> <span class="va">Cc_mmae</span> <span class="op">*</span> <span class="va">MW_MMAE_Da</span> <span class="op">/</span> <span class="fl">1000</span>  <span class="co"># pmol/mL -&gt; ng/mL</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalq2', 'etalvp2', 'etalcl_mmae', 'etalvc_mmae', 'etalbeta', 'etalfm'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalq2', 'etalvp2', 'etalcl_mmae', 'etalvc_mmae', 'etalkdecay_dar', 'etalpow_cycle'</span></span></code></pre></div>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">typ_sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc_ug_mL</span>, <span class="va">Cmmae_ng_mL</span><span class="op">)</span>,</span>

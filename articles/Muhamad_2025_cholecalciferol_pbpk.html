@@ -332,7 +332,7 @@ collected here.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lc50</code> (C50)</td>
+<code>lec50_cl</code> (C50)</td>
 <td>86.3 nmol/L, fixed</td>
 <td>Table S4; Table S6 model 9d “FIXED”</td>
 </tr>
@@ -478,7 +478,7 @@ constants, so the units are tabulated explicitly.</p>
 <td>L/h (see Errata)</td>
 </tr>
 <tr class="odd">
-<td><code>c50</code></td>
+<td><code>ec50_cl</code></td>
 <td>half-maximal 25(OH)D3 concentration</td>
 <td>nmol/L</td>
 </tr>
@@ -799,8 +799,8 @@ numerically from the packaged parameters.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">flux_check</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">bl_conc</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">clmax</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">th</span><span class="op">(</span><span class="st">"lclmax"</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">c50</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">th</span><span class="op">(</span><span class="st">"lc50"</span><span class="op">)</span><span class="op">)</span>; <span class="va">hill</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">th</span><span class="op">(</span><span class="st">"lhill"</span><span class="op">)</span><span class="op">)</span>; <span class="va">fm</span> <span class="op">&lt;-</span> <span class="fu">th</span><span class="op">(</span><span class="st">"fm_25d3"</span><span class="op">)</span></span>
-<span>  <span class="va">sig</span> <span class="op">&lt;-</span> <span class="va">bl_conc</span><span class="op">^</span><span class="va">hill</span> <span class="op">/</span> <span class="op">(</span><span class="va">c50</span><span class="op">^</span><span class="va">hill</span> <span class="op">+</span> <span class="va">bl_conc</span><span class="op">^</span><span class="va">hill</span><span class="op">)</span></span>
+<span>  <span class="va">ec50_cl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">th</span><span class="op">(</span><span class="st">"lec50_cl"</span><span class="op">)</span><span class="op">)</span>; <span class="va">hill</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">th</span><span class="op">(</span><span class="st">"lhill"</span><span class="op">)</span><span class="op">)</span>; <span class="va">fm</span> <span class="op">&lt;-</span> <span class="fu">th</span><span class="op">(</span><span class="st">"fm_25d3"</span><span class="op">)</span></span>
+<span>  <span class="va">sig</span> <span class="op">&lt;-</span> <span class="va">bl_conc</span><span class="op">^</span><span class="va">hill</span> <span class="op">/</span> <span class="op">(</span><span class="va">ec50_cl</span><span class="op">^</span><span class="va">hill</span> <span class="op">+</span> <span class="va">bl_conc</span><span class="op">^</span><span class="va">hill</span><span class="op">)</span></span>
 <span>  <span class="va">endog</span> <span class="op">&lt;-</span> <span class="va">clmax</span> <span class="op">*</span> <span class="va">sig</span> <span class="op">*</span> <span class="va">bl_conc</span> <span class="op">/</span> <span class="va">fm</span>            <span class="co"># nmol/h, vitamin D3 input</span></span>
 <span>  <span class="va">formation</span> <span class="op">&lt;-</span> <span class="va">endog</span> <span class="op">*</span> <span class="va">fm</span>                        <span class="co"># nmol/h into 25(OH)D3</span></span>
 <span>  <span class="va">elimination</span> <span class="op">&lt;-</span> <span class="va">clmax</span> <span class="op">*</span> <span class="va">sig</span> <span class="op">*</span> <span class="va">bl_conc</span>           <span class="co"># nmol/h out of 25(OH)D3</span></span>
@@ -1268,12 +1268,12 @@ finding that the three-year concentration is “sensitive to C50 &gt;= 30
 nmol/L but the relationship was not monotonic”.</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">conc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">250</span>, length.out <span class="op">=</span> <span class="fl">400</span><span class="op">)</span></span>
-<span><span class="va">clmax</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">th</span><span class="op">(</span><span class="st">"lclmax"</span><span class="op">)</span><span class="op">)</span>; <span class="va">c50</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">th</span><span class="op">(</span><span class="st">"lc50"</span><span class="op">)</span><span class="op">)</span>; <span class="va">hill</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">th</span><span class="op">(</span><span class="st">"lhill"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">clmax</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">th</span><span class="op">(</span><span class="st">"lclmax"</span><span class="op">)</span><span class="op">)</span>; <span class="va">ec50_cl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">th</span><span class="op">(</span><span class="st">"lec50_cl"</span><span class="op">)</span><span class="op">)</span>; <span class="va">hill</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">th</span><span class="op">(</span><span class="st">"lhill"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>conc <span class="op">=</span> <span class="va">conc</span>,</span>
-<span>               rate <span class="op">=</span> <span class="va">clmax</span> <span class="op">*</span> <span class="va">conc</span><span class="op">^</span><span class="va">hill</span> <span class="op">/</span> <span class="op">(</span><span class="va">c50</span><span class="op">^</span><span class="va">hill</span> <span class="op">+</span> <span class="va">conc</span><span class="op">^</span><span class="va">hill</span><span class="op">)</span> <span class="op">*</span> <span class="va">conc</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>               rate <span class="op">=</span> <span class="va">clmax</span> <span class="op">*</span> <span class="va">conc</span><span class="op">^</span><span class="va">hill</span> <span class="op">/</span> <span class="op">(</span><span class="va">ec50_cl</span><span class="op">^</span><span class="va">hill</span> <span class="op">+</span> <span class="va">conc</span><span class="op">^</span><span class="va">hill</span><span class="op">)</span> <span class="op">*</span> <span class="va">conc</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">conc</span>, <span class="va">rate</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_vline</span><span class="op">(</span>xintercept <span class="op">=</span> <span class="va">c50</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_vline</span><span class="op">(</span>xintercept <span class="op">=</span> <span class="va">ec50_cl</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_x_log10</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu">scale_y_log10</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Serum 25(OH)D (nmol/L)"</span>, y <span class="op">=</span> <span class="st">"25(OH)D clearance rate (nmol/h)"</span>,</span>
 <span>       title <span class="op">=</span> <span class="st">"Sigmoidal 25(OH)D clearance"</span>,</span>
@@ -1293,38 +1293,38 @@ nmol/L but the relationship was not monotonic”.</p>
 <span></span>
 <span><span class="va">c50_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">15</span>, <span class="fl">20</span>, <span class="fl">25</span>, <span class="fl">30</span>, <span class="fl">40</span>, <span class="fl">50</span>, <span class="fl">60</span>, <span class="fl">70</span>, <span class="fl">86.3</span>, <span class="fl">100</span>, <span class="fl">110</span>, <span class="fl">130</span>, <span class="fl">160</span>, <span class="fl">200</span><span class="op">)</span></span>
 <span><span class="va">s16</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">c50_grid</span>, <span class="kw">function</span><span class="op">(</span><span class="va">v</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">SOLVE</span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mod</span>, lc50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">v</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, <span class="va">s16_ev</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">SOLVE</span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mod</span>, lec50_cl <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">v</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, <span class="va">s16_ev</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>C50 <span class="op">=</span> <span class="va">v</span>, final <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">Cc</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lc50` to `2.30258509299405`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lec50_cl` to `2.30258509299405`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclmax'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lc50` to `2.70805020110221`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lec50_cl` to `2.70805020110221`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclmax'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lc50` to `2.99573227355399`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lec50_cl` to `2.99573227355399`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclmax'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lc50` to `3.2188758248682`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lec50_cl` to `3.2188758248682`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclmax'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lc50` to `3.40119738166216`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lec50_cl` to `3.40119738166216`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclmax'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lc50` to `3.68887945411394`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lec50_cl` to `3.68887945411394`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclmax'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lc50` to `3.91202300542815`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lec50_cl` to `3.91202300542815`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclmax'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lc50` to `4.0943445622221`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lec50_cl` to `4.0943445622221`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclmax'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lc50` to `4.24849524204936`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lec50_cl` to `4.24849524204936`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclmax'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lc50` to `4.45782959808938`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lec50_cl` to `4.45782959808938`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclmax'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lc50` to `4.60517018598809`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lec50_cl` to `4.60517018598809`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclmax'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lc50` to `4.70048036579242`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lec50_cl` to `4.70048036579242`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclmax'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lc50` to `4.86753445045558`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lec50_cl` to `4.86753445045558`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclmax'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lc50` to `5.07517381523383`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lec50_cl` to `5.07517381523383`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclmax'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lc50` to `5.29831736654804`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lec50_cl` to `5.29831736654804`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclmax'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">s16</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">C50</span>, <span class="va">final</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>

@@ -287,14 +287,14 @@ table below collects them in one place for review.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lkbm</code> (biliary)</td>
+<code>lk_central_gluc_gut_gluc</code> (biliary)</td>
 <td>
 <code>log(11.7)</code> 1/h</td>
 <td>Table 2 kbm = 11.7 1/h (RSE 5.9%)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lkicv</code> (interconversion)</td>
+<code>lk_gut_gluc_central</code> (interconversion)</td>
 <td>
 <code>log(0.79)</code> 1/h</td>
 <td>Table 2 kint = 0.79 1/h (RSE 7.3%); renamed to kicv</td>
@@ -1008,16 +1008,18 @@ initialised to the same -0.75 value so that each covariate-parameter
 pair follows the canonical <code>cov_&lt;cov&gt;_&lt;param&gt;</code>
 naming. Numerically identical to the source paper’s encoding for any
 simulation use case; the deviation is structural only.</p></li>
-<li><p><strong><code>kint</code> (paper) -&gt; <code>kicv</code>
-(canonical) rename for the interconversion rate constant.</strong>
-Hamren 2008 names the gut-hydrolysis-and-parent- reabsorption rate
-constant <code>kint = 0.79 1/h</code>. nlmixr2lib already has a
-canonical <code>kint</code> for TMDD complex internalisation, which is a
+<li><p><strong><code>kint</code> (paper) -&gt;
+<code>k_gut_gluc_central</code> (canonical) rename for the
+interconversion rate constant.</strong> Hamren 2008 names the
+gut-hydrolysis-and-parent- reabsorption rate constant
+<code>kint = 0.79 1/h</code>. nlmixr2lib already has a canonical
+<code>kint</code> for TMDD complex internalisation, which is a
 mechanistically distinct concept. The interconversion rate is renamed to
-the canonical <code>kicv</code> (registered alongside this extraction in
-<code>data-raw/registers/parameters/</code>) so the two roles are kept
-semantically distinct. The packaged value of <code>kicv</code> is
-unchanged from Hamren’s <code>kint = 0.79 1/h</code>.</p></li>
+the canonical <code>k_gut_gluc_central</code> (registered alongside this
+extraction in <code>data-raw/registers/parameters/</code>) so the two
+roles are kept semantically distinct. The packaged value of
+<code>k_gut_gluc_central</code> is unchanged from Hamren’s
+<code>kint = 0.79 1/h</code>.</p></li>
 <li><p><strong>CLiohexol encoded under CRCL with broadened
 scope.</strong> The Hamren 2008 Methods describes renal function
 assessment by plasma iohexol clearance, the clinical gold-standard
@@ -1036,10 +1038,11 @@ before this extraction. The <code>FU</code> canonical was added to
 <code>data-raw/registers/covariates/</code> (in the protein-binding
 cluster after <code>TPRO</code>) with Hamren 2008 as the founding
 example, per a maintainer decision.</p></li>
-<li><p><strong><code>kbm</code> and <code>kicv</code> registered as new
-canonical paper-mechanistic parameters.</strong> Hamren 2008’s
-biliary-excretion rate constant <code>kbm</code> and interconversion
-rate constant (renamed <code>kicv</code> to avoid the TMDD
+<li><p><strong><code>k_central_gluc_gut_gluc</code> and
+<code>k_gut_gluc_central</code> registered as new canonical
+paper-mechanistic parameters.</strong> Hamren 2008’s biliary-excretion
+rate constant <code>k_central_gluc_gut_gluc</code> and interconversion
+rate constant (renamed <code>k_gut_gluc_central</code> to avoid the TMDD
 <code>kint</code> clash) were not in
 <code>data-raw/registers/parameters/</code> before this extraction. Both
 were registered as new canonical paper-named parameters (under the

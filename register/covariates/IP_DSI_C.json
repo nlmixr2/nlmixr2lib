@@ -1,1 +1,0 @@
-{"names":["IP_DSI_C"],"notes":"Reference: NULL -- continuous per-subject residence time. Specific scope. Time-zero-referenced; effective DSI residence time is IP_DSI_C - IP_PSI_DSI.","models":[{"n":"Henin_2012_felodipine","v":"Henin_2012_gastrointestinal_transit_time_absorption"},{"n":"Henin_2012_diclofenac","v":"Henin_2012_gastrointestinal_transit_time_absorption"}]}

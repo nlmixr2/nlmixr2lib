@@ -259,7 +259,7 @@ reports <code>13 nM</code>, Fig. 2c scatter <code>13.8e-9 M</code>)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lrcap</code> (<code>Rcap</code>)</td>
+<code>lr_capillary</code> (<code>Rcap</code>)</td>
 <td><code>log(8e-6)</code></td>
 <td>m</td>
 <td>Supplementary Table 1 (<code>8 um</code>); <code>Inputs.m</code>
@@ -490,7 +490,7 @@ every ODE right-hand side must have units of <code>M/s</code>:</p>
 <td><code>nm</code></td>
 </tr>
 <tr class="even">
-<td><code>dfree</code></td>
+<td><code>d_solution</code></td>
 <td><code>3e-6 / mol_r</code></td>
 <td><code>(cm^2 * nm / s) / nm</code></td>
 <td><code>cm^2/s</code></td>
@@ -508,13 +508,13 @@ every ODE right-hand side must have units of <code>M/s</code>:</p>
 <td><code>1/s</code></td>
 </tr>
 <tr class="odd">
-<td><code>bind_col_free</code></td>
+<td><code>bind_col_unbound</code></td>
 <td><code>kon_col * collagen * tumor_free / eps_void - koff_col * complex_col</code></td>
 <td><code>(1/(M*s)) * M * M / 1 - (1/s) * M</code></td>
 <td><code>M/s</code></td>
 </tr>
 <tr class="even">
-<td><code>bind_il2r_free</code></td>
+<td><code>bind_il2r_unbound</code></td>
 <td><code>kon_il2r * il2r * tumor_free / eps_void - koff_il2r * complex_il2r</code></td>
 <td><code>(1/(M*s)) * M * M / 1 - (1/s) * M</code></td>
 <td><code>M/s</code></td>

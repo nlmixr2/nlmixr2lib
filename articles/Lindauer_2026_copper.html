@@ -909,7 +909,7 @@ and urinary copper excretion (ug/day).</p>
 <span><span class="va">s8_long</span> <span class="op">&lt;-</span> <span class="va">sim_s8</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">select</span><span class="op">(</span><span class="va">arm</span>, <span class="va">time</span>,</span>
-<span>    <span class="st">"Total serum Cu (umol/L)"</span> <span class="op">=</span> <span class="va">cu_total_umol_l</span>, <span class="st">"CuEXC (umol/L)"</span> <span class="op">=</span> <span class="va">ncc_umol_l</span>,</span>
+<span>    <span class="st">"Total serum Cu (umol/L)"</span> <span class="op">=</span> <span class="va">copper_total_umol_l</span>, <span class="st">"CuEXC (umol/L)"</span> <span class="op">=</span> <span class="va">ncc_umol_l</span>,</span>
 <span>    <span class="st">"REC (%)"</span> <span class="op">=</span> <span class="va">rec</span>, <span class="st">"Liver Cu (ug/g)"</span> <span class="op">=</span> <span class="va">liver_ug_g</span>, <span class="st">"Urine excr. (ug/day)"</span> <span class="op">=</span> <span class="va">urine_ug_day</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">arm</span>, <span class="va">time</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"biomarker"</span><span class="op">)</span></span>
@@ -925,13 +925,13 @@ the figure at day 990 (before treatment) and day 1500.</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">s8_ref</span> <span class="op">&lt;-</span> <span class="fu">tribble</span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">arm</span>, <span class="op">~</span><span class="va">time</span>, <span class="op">~</span><span class="va">biomarker</span>, <span class="op">~</span><span class="va">published</span>,</span>
-<span>  <span class="st">"Healthy"</span>, <span class="fl">1500</span>, <span class="st">"cu_total_umol_l"</span>, <span class="fl">8.7</span>,</span>
+<span>  <span class="st">"Healthy"</span>, <span class="fl">1500</span>, <span class="st">"copper_total_umol_l"</span>, <span class="fl">8.7</span>,</span>
 <span>  <span class="st">"Healthy"</span>, <span class="fl">1500</span>, <span class="st">"liver_ug_g"</span>, <span class="fl">8.3</span>,</span>
-<span>  <span class="st">"WD - gene therapy (AF=0.4)"</span>, <span class="fl">990</span>, <span class="st">"cu_total_umol_l"</span>, <span class="fl">1.8</span>,</span>
+<span>  <span class="st">"WD - gene therapy (AF=0.4)"</span>, <span class="fl">990</span>, <span class="st">"copper_total_umol_l"</span>, <span class="fl">1.8</span>,</span>
 <span>  <span class="st">"WD - gene therapy (AF=0.4)"</span>, <span class="fl">990</span>, <span class="st">"ncc_umol_l"</span>, <span class="fl">1.82</span>,</span>
 <span>  <span class="st">"WD - gene therapy (AF=0.4)"</span>, <span class="fl">990</span>, <span class="st">"liver_ug_g"</span>, <span class="fl">74</span>,</span>
 <span>  <span class="st">"WD - gene therapy (AF=0.4)"</span>, <span class="fl">990</span>, <span class="st">"urine_ug_day"</span>, <span class="fl">135</span>,</span>
-<span>  <span class="st">"WD - gene therapy (AF=0.4)"</span>, <span class="fl">1500</span>, <span class="st">"cu_total_umol_l"</span>, <span class="fl">15.5</span>,</span>
+<span>  <span class="st">"WD - gene therapy (AF=0.4)"</span>, <span class="fl">1500</span>, <span class="st">"copper_total_umol_l"</span>, <span class="fl">15.5</span>,</span>
 <span>  <span class="st">"WD - gene therapy (AF=0.4)"</span>, <span class="fl">1500</span>, <span class="st">"ncc_umol_l"</span>, <span class="fl">0.90</span>,</span>
 <span>  <span class="st">"WD - gene therapy (AF=0.4)"</span>, <span class="fl">1500</span>, <span class="st">"liver_ug_g"</span>, <span class="fl">35</span>,</span>
 <span>  <span class="st">"WD - gene therapy (AF=0.4)"</span>, <span class="fl">1500</span>, <span class="st">"urine_ug_day"</span>, <span class="fl">70</span>,</span>
@@ -944,13 +944,13 @@ the figure at day 990 (before treatment) and day 1500.</p>
 <span><span class="va">s8_cmp</span> <span class="op">&lt;-</span> <span class="va">sim_s8</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">990</span>, <span class="fl">1500</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>arm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">arm</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">arm</span>, <span class="va">time</span>, <span class="va">cu_total_umol_l</span>, <span class="va">ncc_umol_l</span>, <span class="va">liver_ug_g</span>, <span class="va">urine_ug_day</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">arm</span>, <span class="va">time</span>, <span class="va">copper_total_umol_l</span>, <span class="va">ncc_umol_l</span>, <span class="va">liver_ug_g</span>, <span class="va">urine_ug_day</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">arm</span>, <span class="va">time</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"biomarker"</span>, values_to <span class="op">=</span> <span class="st">"simulated"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">inner_join</span><span class="op">(</span><span class="va">s8_ref</span>, by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"arm"</span>, <span class="st">"time"</span>, <span class="st">"biomarker"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>pct_diff <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">simulated</span> <span class="op">-</span> <span class="va">published</span><span class="op">)</span> <span class="op">/</span> <span class="va">published</span><span class="op">)</span></span>
 <span><span class="co"># Half a minor gridline of the corresponding Figure S8 panel: how precisely a</span></span>
 <span><span class="co"># value can be read off the figure.</span></span>
-<span><span class="va">read_precision</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>cu_total_umol_l <span class="op">=</span> <span class="fl">0.5</span>, ncc_umol_l <span class="op">=</span> <span class="fl">0.05</span>, liver_ug_g <span class="op">=</span> <span class="fl">2.5</span>, urine_ug_day <span class="op">=</span> <span class="fl">25</span><span class="op">)</span></span>
+<span><span class="va">read_precision</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>copper_total_umol_l <span class="op">=</span> <span class="fl">0.5</span>, ncc_umol_l <span class="op">=</span> <span class="fl">0.05</span>, liver_ug_g <span class="op">=</span> <span class="fl">2.5</span>, urine_ug_day <span class="op">=</span> <span class="fl">25</span><span class="op">)</span></span>
 <span><span class="va">s8_cmp</span><span class="op">$</span><span class="va">tolerance</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="fl">0.1</span> <span class="op">*</span> <span class="va">s8_cmp</span><span class="op">$</span><span class="va">published</span>, <span class="va">read_precision</span><span class="op">[</span><span class="va">s8_cmp</span><span class="op">$</span><span class="va">biomarker</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">s8_cmp</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rename</span><span class="op">(</span></span>
@@ -961,12 +961,12 @@ the figure at day 990 (before treatment) and day 1500.</p>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <colgroup>
-<col width="25%">
+<col width="24%">
 <col width="4%">
-<col width="15%">
+<col width="18%">
 <col width="9%">
 <col width="20%">
-<col width="14%">
+<col width="13%">
 <col width="9%">
 </colgroup>
 <thead><tr class="header">
@@ -982,7 +982,7 @@ the figure at day 990 (before treatment) and day 1500.</p>
 <tr class="odd">
 <td align="left">Healthy</td>
 <td align="right">1500</td>
-<td align="left">cu_total_umol_l</td>
+<td align="left">copper_total_umol_l</td>
 <td align="right">8.70</td>
 <td align="right">8.70</td>
 <td align="right">0.04</td>
@@ -1000,7 +1000,7 @@ the figure at day 990 (before treatment) and day 1500.</p>
 <tr class="odd">
 <td align="left">WD - gene therapy (AF=0.4)</td>
 <td align="right">990</td>
-<td align="left">cu_total_umol_l</td>
+<td align="left">copper_total_umol_l</td>
 <td align="right">1.84</td>
 <td align="right">1.80</td>
 <td align="right">2.28</td>
@@ -1036,7 +1036,7 @@ the figure at day 990 (before treatment) and day 1500.</p>
 <tr class="odd">
 <td align="left">WD - gene therapy (AF=0.4)</td>
 <td align="right">1500</td>
-<td align="left">cu_total_umol_l</td>
+<td align="left">copper_total_umol_l</td>
 <td align="right">15.46</td>
 <td align="right">15.50</td>
 <td align="right">-0.27</td>

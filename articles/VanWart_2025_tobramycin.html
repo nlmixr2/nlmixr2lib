@@ -186,7 +186,7 @@ serum drug concentrations to drive appearance in and subsequent removal
 of drug from the ELF without impacting the serum PK data fitting”. That
 makes it a partitioned effect compartment rather than a distribution
 compartment, and it is encoded here in the canonical <code>ke0</code> /
-<code>ppc</code> form.</p>
+<code>ratio_elf_plasma</code> form.</p>
 </div>
 <div class="section level2">
 <h2 id="population">Population<a class="anchor" aria-label="anchor" href="#population"></a>
@@ -384,7 +384,7 @@ have the same value”); control stream <code>VP = TVVC</code>
 </td>
 </tr>
 <tr class="odd">
-<td><code>lppc</code></td>
+<td><code>lratio_elf_plasma</code></td>
 <td>1.81 / 3.69 = 0.4905</td>
 <td>Table 1, “k13 (h-1)” = 1.81 (%RSE 23.1) and “k30 (h-1)” = 3.69;
 control stream <code>THETA(4)</code> / <code>THETA(5)</code>
@@ -455,19 +455,20 @@ by the ELF scaling <code>S3 = VC</code> gives an ODE in concentration
 units,</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><msub><mi>C</mi><mrow><mi>E</mi><mi>L</mi><mi>F</mi></mrow></msub></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><msub><mi>k</mi><mn>13</mn></msub><mspace width="0.167em"></mspace><msub><mi>C</mi><mi>c</mi></msub><mo>−</mo><msub><mi>k</mi><mn>30</mn></msub><mspace width="0.167em"></mspace><msub><mi>C</mi><mrow><mi>E</mi><mi>L</mi><mi>F</mi></mrow></msub><mo>=</mo><msub><mi>k</mi><mrow><mi>e</mi><mn>0</mn></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mi>p</mi><mi>c</mi><mo>⋅</mo><msub><mi>C</mi><mi>c</mi></msub><mo>−</mo><msub><mi>C</mi><mrow><mi>E</mi><mi>L</mi><mi>F</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">\frac{d C_{ELF}}{dt} = k_{13}\,C_c - k_{30}\,C_{ELF}
   = k_{e0}\left(ppc \cdot C_c - C_{ELF}\right),</annotation></semantics></math></p>
-<p>with <code>ke0</code> = <code>k30</code> and <code>ppc</code> =
-<code>k13 / k30</code>. Those are the canonical nlmixr2lib names for a
-partitioned effect compartment, so the model file uses them. Two
-independent numbers in the paper confirm the mapping.</p>
+<p>with <code>ke0</code> = <code>k30</code> and
+<code>ratio_elf_plasma</code> = <code>k13 / k30</code>. Those are the
+canonical nlmixr2lib names for a partitioned effect compartment, so the
+model file uses them. Two independent numbers in the paper confirm the
+mapping.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">k13</span> <span class="op">&lt;-</span> <span class="fl">1.81</span></span>
 <span><span class="va">k30</span> <span class="op">&lt;-</span> <span class="fl">3.69</span></span>
 <span><span class="va">ppc_tv</span> <span class="op">&lt;-</span> <span class="va">k13</span> <span class="op">/</span> <span class="va">k30</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>`ppc = k13/k30` <span class="op">=</span> <span class="va">ppc_tv</span>,</span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>`ratio_elf_plasma = k13/k30` <span class="op">=</span> <span class="va">ppc_tv</span>,</span>
 <span>  `paper median penetration ratio (Table 2)` <span class="op">=</span> <span class="fl">0.49</span>,</span>
 <span>  `equilibration half-life (min) = log(2)/k30` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="va">k30</span> <span class="op">*</span> <span class="fl">60</span>,</span>
 <span>  `paper equilibrium half-life (min, Results text)` <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span>
-<span><span class="co">#&gt;                                   ppc = k13/k30 </span></span>
+<span><span class="co">#&gt;                      ratio_elf_plasma = k13/k30 </span></span>
 <span><span class="co">#&gt;                                       0.4905149 </span></span>
 <span><span class="co">#&gt;        paper median penetration ratio (Table 2) </span></span>
 <span><span class="co">#&gt;                                       0.4900000 </span></span>
@@ -603,7 +604,7 @@ single number.</p>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"firebrick"</span>, linewidth <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_hline</span><span class="op">(</span>yintercept <span class="op">=</span> <span class="va">ppc_tv</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">annotate</span><span class="op">(</span><span class="st">"text"</span>, x <span class="op">=</span> <span class="fl">0.3</span>, y <span class="op">=</span> <span class="va">ppc_tv</span> <span class="op">*</span> <span class="fl">1.12</span>, hjust <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>           label <span class="op">=</span> <span class="st">"AUC-based penetration ratio (ppc = 0.49)"</span>, size <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">+</span></span>
+<span>           label <span class="op">=</span> <span class="st">"AUC-based penetration ratio (ratio_elf_plasma = 0.49)"</span>, size <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span></span>
 <span>    x <span class="op">=</span> <span class="st">"Time since last dose (h)"</span>, y <span class="op">=</span> <span class="st">"Median ELF:serum concentration ratio"</span>,</span>
 <span>    title <span class="op">=</span> <span class="st">"Time-matched concentration ratio rises across the dosing interval"</span>,</span>
@@ -617,13 +618,13 @@ single number.</p>
 </div>
 </div>
 <div class="section level2">
-<h2 id="structural-identity-the-auc-penetration-ratio-is-exactly-ppc">Structural identity: the AUC penetration ratio is exactly
-<code>ppc</code><a class="anchor" aria-label="anchor" href="#structural-identity-the-auc-penetration-ratio-is-exactly-ppc"></a>
+<h2 id="structural-identity-the-auc-penetration-ratio-is-exactly-ratio_elf_plasma">Structural identity: the AUC penetration ratio is exactly
+<code>ratio_elf_plasma</code><a class="anchor" aria-label="anchor" href="#structural-identity-the-auc-penetration-ratio-is-exactly-ratio_elf_plasma"></a>
 </h2>
 <p>At steady state the ELF concentration returns to its starting value
 over one dosing interval, so integrating the ELF ODE across the interval
 gives <code>0 = ke0 * (ppc * AUC_serum - AUC_ELF)</code>, i.e. the
-AUC-based penetration ratio equals <code>ppc</code>
+AUC-based penetration ratio equals <code>ratio_elf_plasma</code>
 <strong>exactly</strong>, for every subject, independent of
 <code>ke0</code>, dose, weight, and renal function. That makes it a hard
 identity rather than an approximation, and it is the tightest available
@@ -635,7 +636,7 @@ check on the ELF half of the model.</p>
 <span>  <span class="fu">summarise</span><span class="op">(</span></span>
 <span>    auc_serum <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">tsld</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span>,</span>
 <span>    auc_elf   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">tsld</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">Celf</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">Celf</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span>,</span>
-<span>    ppc_i     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">ppc</span><span class="op">)</span>,</span>
+<span>    ppc_i     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">ratio_elf_plasma</span><span class="op">)</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span> <span class="op">%&gt;%</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>ratio <span class="op">=</span> <span class="va">auc_elf</span> <span class="op">/</span> <span class="va">auc_serum</span><span class="op">)</span></span>
@@ -1037,7 +1038,8 @@ from serum. This is deliberate and is stated in the paper (“without
 impacting the serum PK data fitting”): the ELF compartment is a
 partitioned effect compartment used to read out a site-of-action
 exposure, not a physiologic distribution compartment. Do not interpret
-<code>ke0</code> and <code>ppc</code> as transfer clearances.</p></li>
+<code>ke0</code> and <code>ratio_elf_plasma</code> as transfer
+clearances.</p></li>
 </ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

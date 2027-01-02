@@ -214,8 +214,9 @@ mapped to <code>k / 720</code> with <code>k = 0, ..., 720</code> and
 treated as an ordered categorical variable with</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">PPPASI</mtext><mo>=</mo><mi>k</mi><mi>/</mi><mn>10</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>B</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mstyle displaystyle="false"><mfrac><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><mn>721</mn></mfrac></mstyle><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>B</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mstyle displaystyle="false"><mfrac><mi>k</mi><mn>721</mn></mfrac></mstyle><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">P(\text{PPPASI} = k/10) = B\!\left(\tfrac{k+1}{721}\right) - B\!\left(\tfrac{k}{721}\right),</annotation></semantics></math></p>
 <p>where <code>B</code> is the CDF of a beta distribution with mean
-<code>mu</code> and precision <code>tau</code> (shape parameters
-<code>mu * tau</code> and <code>(1 - mu) * tau</code>). The mean is</p>
+<code>mu</code> and precision <code>precision_pppasi</code> (shape
+parameters <code>mu * tau</code> and <code>(1 - mu) * tau</code>). The
+mean is</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">logit</mtext><mo stretchy="false" form="prefix">(</mo><mi>μ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mtext mathvariant="normal">logit</mtext><mo stretchy="false" form="prefix">(</mo><msub><mi>μ</mi><mi>b</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>P</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mi>−</mi><msub><mi>k</mi><mi>p</mi></msub><mi>t</mi></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>D</mi><mi>E</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>R</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>k</mi><mrow><mi>d</mi><mi>s</mi><mi>p</mi><mi>g</mi></mrow></msub><mspace width="0.167em"></mspace><mi>t</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">\text{logit}(\mu) = \text{logit}(\mu_b) - P_{max}\left(1 - e^{-k_p t}\right) - DE\,(1 - R(t)) + k_{dspg}\,t,</annotation></semantics></math></p>
 <p>with a type I indirect-response latent variable</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><mi>R</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><msub><mi>k</mi><mrow><mi>o</mi><mi>u</mi><mi>t</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mfrac><msub><mi>C</mi><mi>p</mi></msub><mrow><mi>I</mi><msub><mi>C</mi><mn>50</mn></msub><mo>+</mo><msub><mi>C</mi><mi>p</mi></msub></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>k</mi><mrow><mi>o</mi><mi>u</mi><mi>t</mi></mrow></msub><mi>R</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>R</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{dR}{dt} = k_{out}\left(1 - \frac{C_p}{IC_{50} + C_p}\right) - k_{out} R, \qquad R(0) = 1.</annotation></semantics></math></p>
@@ -334,7 +335,7 @@ source. They are collected here.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>ltau</code> (PhiBeta)</td>
+<code>lprecision_pppasi</code> (PhiBeta)</td>
 <td>log(64.7)</td>
 <td>Iwaki 2021 Table 1; Supplemental <code>THETA(1)</code>
 </td>

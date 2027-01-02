@@ -299,7 +299,7 @@ studies (Middleton 1 mg; Li 0.5 and 1 mg).</p>
 </tr>
 <tr class="even">
 <td>Plasma</td>
-<td>partitioning rate <code>ktr</code> = CLpar/V1</td>
+<td>partitioning rate <code>k_transit1_central</code> = CLpar/V1</td>
 <td>0.1 /min (fixed)</td>
 <td>Table 3 (CLpar 0.0006, V1 0.006); Discussion</td>
 </tr>
@@ -338,7 +338,7 @@ studies (Middleton 1 mg; Li 0.5 and 1 mg).</p>
 <span><span class="co"># kel = CLpar/V1 and the plasma-model partitioning rate ktr must agree: this is</span></span>
 <span><span class="co"># the paper's own validation argument (Discussion: CLpar/V1 ~ ka2 ~ 0.1 /min).</span></span>
 <span><span class="va">kel_hild</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lcl"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lvc"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">ktr_plasma</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode</a></span><span class="op">(</span><span class="va">modp</span><span class="op">)</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lktr"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">ktr_plasma</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode</a></span><span class="op">(</span><span class="va">modp</span><span class="op">)</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lk_transit1_central"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">kel_hild</span> <span class="op">-</span> <span class="fl">0.1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ktr_plasma</span> <span class="op">-</span> <span class="fl">0.1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"kel (HILD) = %.3f /min; ktr (plasma) = %.3f /min\n"</span>, <span class="va">kel_hild</span>, <span class="va">ktr_plasma</span><span class="op">)</span><span class="op">)</span></span>
@@ -506,7 +506,7 @@ absorption-rate-limited (flip-flop), with a half-life near
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">120</span>, by <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">simp_t</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">modp</span><span class="op">)</span>, <span class="va">evp</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalktr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalk_transit1_central'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">simp_t</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
@@ -622,11 +622,11 @@ in <code>Liu_2016_histamine_plasma</code> (Table 3).</li>
 <strong>Plasma-model partitioning rate.</strong> In the plasma model
 the local-to-plasma transfer <code>(A1/V1) * CLpar</code> is first-order
 at <code>CLpar/V1 = 0.1 /min</code> because V1 is fixed. It is encoded
-as a transit rate <code>ktr</code>, with the CLpar between-subject
-variability (Table 3) carried on <code>ktr</code>. Dosing is carried in
-micrograms so that <code>central / vc</code> is directly in ug/L,
-matching the paper’s units; the 0.5 and 1 mg subcutaneous doses are 500
-and 1000 ug.</li>
+as a transit rate <code>k_transit1_central</code>, with the CLpar
+between-subject variability (Table 3) carried on
+<code>k_transit1_central</code>. Dosing is carried in micrograms so that
+<code>central / vc</code> is directly in ug/L, matching the paper’s
+units; the 0.5 and 1 mg subcutaneous doses are 500 and 1000 ug.</li>
 <li>
 <strong>Plasma model data source.</strong> The plasma model was
 fitted to averaged plasma histamine profiles digitised from published

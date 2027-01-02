@@ -263,7 +263,7 @@ modelling paragraph and the final-model equation block).</p>
 </tr>
 <tr class="even">
 <td>
-<code>lkbt</code> (KBT)</td>
+<code>lk_central_mhd_central</code> (KBT)</td>
 <td>log(0.0622) -&gt; 0.0622 1/h</td>
 <td>Table 3 + final-model equation; RSE 15%</td>
 </tr>
@@ -336,7 +336,7 @@ modelling paragraph and the final-model equation block).</p>
 </tr>
 <tr class="odd">
 <td>
-<code>etalkbt</code> variance</td>
+<code>etalk_central_mhd_central</code> variance</td>
 <td>0.63^2 = 0.3969</td>
 <td>Table 3, empirical model; omega_KBT = 0.63, RSE 16%</td>
 </tr>
@@ -475,7 +475,7 @@ profile, zero out the random effects:</p>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalcl_mhd', 'etalvc_mhd', 'etalkbt'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalcl_mhd', 'etalvc_mhd', 'etalk_central_mhd_central'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -514,7 +514,7 @@ with EIAED comedication, at the two trial dose levels.</p>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalcl_mhd', 'etalvc_mhd', 'etalkbt'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalcl_mhd', 'etalvc_mhd', 'etalk_central_mhd_central'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">sim_typ_long</span> <span class="op">&lt;-</span> <span class="va">sim_typ</span> <span class="op">|&gt;</span></span>
@@ -1831,7 +1831,7 @@ with the parent’s elimination flux requires that the same first-order
 rate be subtracted from the MHD compartment and added to the OXC central
 compartment, which is what the packaged ODE does. The paper reports an
 IIV on KBT (omega = 0.63), so the packaged <code>ini()</code> carries an
-<code>etalkbt</code>.</li>
+<code>etalk_central_mhd_central</code>.</li>
 <li>
 <strong>Steady-state validation cohort is virtual.</strong>
 Rodrigues 2017’s Tables 4 and 5 are themselves Monte-Carlo predictions

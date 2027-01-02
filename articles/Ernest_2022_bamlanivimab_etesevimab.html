@@ -274,9 +274,9 @@ place.</p>
 </td>
 </tr>
 <tr class="even">
-<td>Viral rates <code>beta</code>, <code>p</code> (<code>PV</code>),
-<code>c</code> (<code>CV</code>), <code>delta</code>
-(<code>DI</code>)</td>
+<td>Viral rates <code>kinfect</code>, <code>prod_virus</code>
+(<code>PV</code>), <code>kel_virus</code> (<code>CV</code>),
+<code>kdeath_infected</code> (<code>DI</code>)</td>
 <td>3.63194e-7, 0.103235 /d, 1.50492 /d, 0.254381 /d (fixed)</td>
 <td>Supplement 1 NONMEM <code>$THETA(3)-(6)</code>
 </td>
@@ -292,8 +292,9 @@ place.</p>
 </tr>
 <tr class="even">
 <td>Viral-load IIV (<code>virus0</code>,
-<code>beta</code>/<code>p</code>/<code>c</code> block,
-<code>delta</code>, <code>emax</code>, <code>ec50</code>)</td>
+<code>kinfect</code>/<code>prod_virus</code>/<code>kel_virus</code>
+block, <code>kdeath_infected</code>, <code>emax</code>,
+<code>ec50</code>)</td>
 <td>0.0225; block(3) 4.36082 / 0.666808, 0.102553 / 0.505048, 0.0929574,
 0.514235; 0.0225 each (fixed)</td>
 <td>Supplement 1 NONMEM <code>$OMEGA</code>
@@ -481,13 +482,13 @@ identically 0.00% because change in viral load enters only its
 <code>P(Y &gt;= 2)</code> logit and not <code>P(Y &gt;= 1)</code>.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim_pbo</span> <span class="op">&lt;-</span> <span class="fu">solve_typ</span><span class="op">(</span><span class="fu">make_events</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_ete', 'etalvc_ete', 'etalvirus0', 'etalbeta', 'etalp', 'etalc', 'etaldelta', 'etalemax', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_ete', 'etalvc_ete', 'etalvirus0', 'etalkinfect', 'etalprod_virus', 'etalkel_virus', 'etalkdeath_infected', 'etalemax', 'etalec50'</span></span>
 <span><span class="va">sim_d1</span> <span class="op">&lt;-</span> <span class="fu">solve_typ</span><span class="op">(</span><span class="fu">make_events</span><span class="op">(</span>t_dose <span class="op">=</span> <span class="fl">1</span>, bam <span class="op">=</span> <span class="fl">700</span>, ete <span class="op">=</span> <span class="fl">1400</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_ete', 'etalvc_ete', 'etalvirus0', 'etalbeta', 'etalp', 'etalc', 'etaldelta', 'etalemax', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_ete', 'etalvc_ete', 'etalvirus0', 'etalkinfect', 'etalprod_virus', 'etalkel_virus', 'etalkdeath_infected', 'etalemax', 'etalec50'</span></span>
 <span><span class="va">sim_d3</span> <span class="op">&lt;-</span> <span class="fu">solve_typ</span><span class="op">(</span><span class="fu">make_events</span><span class="op">(</span>t_dose <span class="op">=</span> <span class="fl">3</span>, bam <span class="op">=</span> <span class="fl">700</span>, ete <span class="op">=</span> <span class="fl">1400</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_ete', 'etalvc_ete', 'etalvirus0', 'etalbeta', 'etalp', 'etalc', 'etaldelta', 'etalemax', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_ete', 'etalvc_ete', 'etalvirus0', 'etalkinfect', 'etalprod_virus', 'etalkel_virus', 'etalkdeath_infected', 'etalemax', 'etalec50'</span></span>
 <span><span class="va">sim_d5</span> <span class="op">&lt;-</span> <span class="fu">solve_typ</span><span class="op">(</span><span class="fu">make_events</span><span class="op">(</span>t_dose <span class="op">=</span> <span class="fl">5</span>, bam <span class="op">=</span> <span class="fl">700</span>, ete <span class="op">=</span> <span class="fl">1400</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_ete', 'etalvc_ete', 'etalvirus0', 'etalbeta', 'etalp', 'etalc', 'etaldelta', 'etalemax', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_ete', 'etalvc_ete', 'etalvirus0', 'etalkinfect', 'etalprod_virus', 'etalkel_virus', 'etalkdeath_infected', 'etalemax', 'etalec50'</span></span>
 <span></span>
 <span><span class="va">symptom_map</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">token</span>,       <span class="op">~</span><span class="va">label</span>,</span>

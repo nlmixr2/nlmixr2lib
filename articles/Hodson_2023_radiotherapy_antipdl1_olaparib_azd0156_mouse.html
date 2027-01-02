@@ -225,37 +225,37 @@ its source. The table collects them.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lp</code> (lambda)</td>
+<code>lkgrow_rim</code> (lambda)</td>
 <td>log(0.239) 1/day</td>
 <td>Table 2, lambda = 0.239 (RSE 3%)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lalpha_rt</code> (alpha)</td>
+<code>lkprod_apc_rt</code> (alpha)</td>
 <td>log(3.06)</td>
 <td>Table 2, alpha = 3.06 (RSE 2%)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lkexh</code> (beta)</td>
+<code>lk_exhaustion_cd8</code> (beta)</td>
 <td>log(0.278) 1/day</td>
 <td>Table 2, beta = 0.278 (RSE 23%)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>cov_trt_olaparib_kexh</code> (gamma_PARPi)</td>
+<code>cov_trt_olaparib_k_exhaustion_cd8</code> (gamma_PARPi)</td>
 <td>2.03</td>
 <td>Table 2 (RSE 46%)</td>
 </tr>
 <tr class="even">
 <td>
-<code>cov_trt_azd0156_kexh</code> (gamma_ATMi)</td>
+<code>cov_trt_azd0156_k_exhaustion_cd8</code> (gamma_ATMi)</td>
 <td>4.34</td>
 <td>Table 2 (RSE 40%)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>cov_trt_antipdl1_kexh</code> (gamma_ICI)</td>
+<code>cov_trt_antipdl1_k_exhaustion_cd8</code> (gamma_ICI)</td>
 <td>11.9</td>
 <td>Table 2 (RSE 32%)</td>
 </tr>
@@ -268,13 +268,14 @@ its source. The table collects them.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>kkill_cd8</code>, <code>kptq</code> (KPT, KPTQ)</td>
+<code>kkill_cd8</code>, <code>k_core_rim_transfer_cd8</code> (KPT,
+KPTQ)</td>
 <td>0.001 1/(cell day), fixed</td>
 <td>Table 2 (literature, ref 21)</td>
 </tr>
 <tr class="even">
 <td>
-<code>kr</code> (KR)</td>
+<code>km_core_rim_transfer</code> (KR)</td>
 <td>0.1 mm, fixed</td>
 <td>Table 2 (assumed, footnote b)</td>
 </tr>
@@ -366,7 +367,7 @@ them from the packaged parameters checks the transcription.</p>
 <code class="sourceCode R"><span><span class="va">ini_df</span> <span class="op">&lt;-</span> <span class="va">mod</span><span class="op">$</span><span class="va">iniDf</span></span>
 <span><span class="va">th</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">ini_df</span><span class="op">$</span><span class="va">est</span>, <span class="va">ini_df</span><span class="op">$</span><span class="va">name</span><span class="op">)</span></span>
 <span><span class="va">q0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lrbase_core"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">beta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkexh"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">beta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lk_exhaustion_cd8"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">omega_beta</span> <span class="op">&lt;-</span> <span class="va">ini_df</span><span class="op">$</span><span class="va">est</span><span class="op">[</span><span class="va">ini_df</span><span class="op">$</span><span class="va">neta1</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fl">3</span> <span class="op">&amp;</span> <span class="va">ini_df</span><span class="op">$</span><span class="va">neta2</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fl">3</span><span class="op">]</span></span>
 <span></span>
 <span><span class="va">derived</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
@@ -374,9 +375,9 @@ them from the packaged parameters checks the transcription.</p>
 <span>  <span class="st">"Initial diameter P0 + Q0 (mm)"</span>, <span class="va">th</span><span class="op">[[</span><span class="st">"rbase_rim"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">q0</span>, <span class="fl">6.23</span>,</span>
 <span>  <span class="st">"beta, lower 95% (1/day)"</span>, <span class="va">beta</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.96</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">omega_beta</span><span class="op">)</span><span class="op">)</span>, <span class="fl">0.03</span>,</span>
 <span>  <span class="st">"beta, upper 95% (1/day)"</span>, <span class="va">beta</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">1.96</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">omega_beta</span><span class="op">)</span><span class="op">)</span>, <span class="fl">2.48</span>,</span>
-<span>  <span class="st">"Typical exhaustion with PARPi (1/day)"</span>, <span class="va">beta</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"cov_trt_olaparib_kexh"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="fl">0.09</span>,</span>
-<span>  <span class="st">"Typical exhaustion with ATMi (1/day)"</span>, <span class="va">beta</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"cov_trt_azd0156_kexh"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="fl">0.05</span>,</span>
-<span>  <span class="st">"Exhaustion reduction by ICI (%)"</span>, <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"cov_trt_antipdl1_kexh"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>, <span class="fl">93</span></span>
+<span>  <span class="st">"Typical exhaustion with PARPi (1/day)"</span>, <span class="va">beta</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"cov_trt_olaparib_k_exhaustion_cd8"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="fl">0.09</span>,</span>
+<span>  <span class="st">"Typical exhaustion with ATMi (1/day)"</span>, <span class="va">beta</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"cov_trt_azd0156_k_exhaustion_cd8"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="fl">0.05</span>,</span>
+<span>  <span class="st">"Exhaustion reduction by ICI (%)"</span>, <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"cov_trt_antipdl1_k_exhaustion_cd8"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>, <span class="fl">93</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">derived</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -446,8 +447,8 @@ therefore <code>6.23 + 0.239 * 2.4 * t</code> mm.</p>
 <span>  TRT_RADIOTHERAPY <span class="op">=</span> <span class="fl">0</span>, TRT_OLAPARIB <span class="op">=</span> <span class="fl">0</span>, TRT_AZD0156 <span class="op">=</span> <span class="fl">0</span>, TRT_ANTIPDL1 <span class="op">=</span> <span class="fl">0</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">sim_ctrl</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, <span class="va">ev_ctrl</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_core', 'etalp', 'etalkexh'</span></span>
-<span><span class="va">closed_form</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"rbase_rim"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">q0</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lp"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kcap_rim"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">sim_ctrl</span><span class="op">$</span><span class="va">time</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_core', 'etalkgrow_rim', 'etalk_exhaustion_cd8'</span></span>
+<span><span class="va">closed_form</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"rbase_rim"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">q0</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkgrow_rim"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kcap_rim"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">sim_ctrl</span><span class="op">$</span><span class="va">time</span></span>
 <span><span class="va">rel_err</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_ctrl</span><span class="op">$</span><span class="va">tumor_size</span> <span class="op">-</span> <span class="va">closed_form</span><span class="op">)</span> <span class="op">/</span> <span class="va">closed_form</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">rel_err</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.0001063942</span></span>
@@ -496,13 +497,13 @@ treatments enter as time-fixed indicators.</p>
 <span>  <span class="va">ev_i</span> <span class="op">&lt;-</span> <span class="fu">make_cohort</span><span class="op">(</span><span class="va">cohorts</span><span class="op">[</span><span class="va">i</span>, <span class="op">]</span>, <span class="fl">1L</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">34</span>, by <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span>, id_offset <span class="op">=</span> <span class="fl">0L</span><span class="op">)</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, <span class="va">ev_i</span>, keep <span class="op">=</span> <span class="st">"cohort"</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_core', 'etalp', 'etalkexh'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_core', 'etalp', 'etalkexh'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_core', 'etalp', 'etalkexh'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_core', 'etalp', 'etalkexh'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_core', 'etalp', 'etalkexh'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_core', 'etalp', 'etalkexh'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_core', 'etalp', 'etalkexh'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_core', 'etalkgrow_rim', 'etalk_exhaustion_cd8'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_core', 'etalkgrow_rim', 'etalk_exhaustion_cd8'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_core', 'etalkgrow_rim', 'etalk_exhaustion_cd8'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_core', 'etalkgrow_rim', 'etalk_exhaustion_cd8'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_core', 'etalkgrow_rim', 'etalk_exhaustion_cd8'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_core', 'etalkgrow_rim', 'etalk_exhaustion_cd8'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_core', 'etalkgrow_rim', 'etalk_exhaustion_cd8'</span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_typ</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">tumor_size</span>, colour <span class="op">=</span> <span class="va">cohort</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_hline</span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">2.4</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, colour <span class="op">=</span> <span class="st">"grey50"</span><span class="op">)</span> <span class="op">+</span></span>
@@ -783,7 +784,7 @@ days. The chunk below therefore sets <code>rt_end = 4</code>.</p>
 <span><span class="va">fig4_events</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">fig4_cohorts</span><span class="op">)</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu">make_cohort</span><span class="op">(</span><span class="va">fig4_cohorts</span><span class="op">[</span><span class="va">i</span>, <span class="op">]</span>, <span class="va">n_per_arm</span>, <span class="fl">0</span><span class="op">:</span><span class="fl">34</span>, id_offset <span class="op">=</span> <span class="op">(</span><span class="va">i</span> <span class="op">-</span> <span class="fl">1L</span><span class="op">)</span> <span class="op">*</span> <span class="va">n_per_arm</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">rename</span><span class="op">(</span>cov_trt_antipdl1_kexh <span class="op">=</span> <span class="va">gamma_ici</span><span class="op">)</span></span>
+<span>  <span class="fu">rename</span><span class="op">(</span>cov_trt_antipdl1_k_exhaustion_cd8 <span class="op">=</span> <span class="va">gamma_ici</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSetSeed.html" class="external-link">rxSetSeed</a></span><span class="op">(</span><span class="fl">34</span><span class="op">)</span></span>
 <span><span class="va">sim_fig4</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>

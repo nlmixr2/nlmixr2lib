@@ -279,6 +279,7 @@ response directly, without a two-step simulate-then-feed workflow.</p>
 <span><span class="co">#&gt;         units = "(binary)", type = "binary", notes = "Tested on the GCDCA-S synthesis rate ksyn as ksyn,sex = ksyn,male * (1 - SEX * COVSEX) (Supplementary Material S1 Eq. 2, with SEX = 1 for women). The estimate COVSEX = 0.065 carried an RSE of 404% and moved the objective function by only 3 points (OFV -642 -&gt; -639, p &gt; 0.9; Table S3), so sex was excluded from the final model despite the paper's observation that baseline GCDCA-S is higher in men."))</span></span>
 <span><span class="co">#&gt;     description &lt;- "Coupled three-drug turnover model for the endogenous OATP1B3 / OAT3 biomarker glycochenodeoxycholic acid 3-O-sulfate (GCDCA-S) in healthy adults (Ujihira 2025), fit simultaneously with the perpetrator PK of rifampicin and probenecid. GCDCA-S is produced at a zero-order synthesis rate ksyn and eliminated by hepatobiliary clearance CLh (the dominant route, ~98% of total systemic clearance, giving fe &lt; 5%) and renal clearance CLR, with plasma concentration and cumulative urinary amount as the two biomarker outputs. Rifampicin competitively inhibits CLh through the unbound OATP1B3 constant Ki,u,OATP1B3 driven by its own one-compartment zero-order-absorption PK; probenecid competitively inhibits CLR through the unbound OAT3 constant Ki,u,OAT3 driven by its own one-compartment first-order-absorption PK, and additionally reduces CLh by a concentration-independent 1.7-fold factor X gated by the binary CONMED_PROBENECID indicator. All three drugs live in this one file because the paper fit them as a single coupled system (Figure 2); dosing rifampicin or probenecid alone drives the corresponding interaction, and dosing neither collapses the model to the inhibitor-free steady-state baseline of about 65 nmol/L (typical value). Perpetrator doses are given in umol, not mg, because the whole system runs in umol / umol per L."</span></span>
 <span><span class="co">#&gt;     dosing &lt;- c("central_rif", "central", "depot_prob")</span></span>
+<span><span class="co">#&gt;     paper_specific_parameters &lt;- c("lkiu_oatp1b3", "lkiu_oat3")</span></span>
 <span><span class="co">#&gt;     population &lt;- list(species = "human", n_subjects = 24L, n_studies = 3L, </span></span>
 <span><span class="co">#&gt;         age_range = "20-71 years across the three model-development studies (study #1 50-71; study #2 48-58; study #3 20-55).", </span></span>
 <span><span class="co">#&gt;         weight_range = "(not extracted; Ujihira 2025 Table 1 does not tabulate body weight, and no allometric or weight covariate appears in the final model.)", </span></span>
@@ -370,11 +371,11 @@ response directly, without a two-step simulate-then-feed workflow.</p>
 <span><span class="co">#&gt;         alag(central_rif) &lt;- tlag_rif</span></span>
 <span><span class="co">#&gt;         Cc_rif &lt;- central_rif/vc_rif</span></span>
 <span><span class="co">#&gt;         Cc_prob &lt;- central_prob/vc_prob</span></span>
-<span><span class="co">#&gt;         cu_rif &lt;- fu_rif * Cc_rif</span></span>
-<span><span class="co">#&gt;         cu_prob &lt;- fu_prob * Cc_prob</span></span>
-<span><span class="co">#&gt;         cl_nonren_eff &lt;- cl_nonrenal/(1 + cu_rif/kiu_oatp1b3) * </span></span>
+<span><span class="co">#&gt;         Cc_rif_unbound &lt;- fu_rif * Cc_rif</span></span>
+<span><span class="co">#&gt;         Cc_prob_unbound &lt;- fu_prob * Cc_prob</span></span>
+<span><span class="co">#&gt;         cl_nonren_eff &lt;- cl_nonrenal/(1 + Cc_rif_unbound/kiu_oatp1b3) * </span></span>
 <span><span class="co">#&gt;             (1 + cov_prob_clh * CONMED_PROBENECID)</span></span>
-<span><span class="co">#&gt;         cl_renal_eff &lt;- cl_renal/(1 + cu_prob/kiu_oat3)</span></span>
+<span><span class="co">#&gt;         cl_renal_eff &lt;- cl_renal/(1 + Cc_prob_unbound/kiu_oat3)</span></span>
 <span><span class="co">#&gt;         Cc &lt;- central/vc</span></span>
 <span><span class="co">#&gt;         d/dt(central) &lt;- ksyn - (cl_nonren_eff + cl_renal_eff) * </span></span>
 <span><span class="co">#&gt;             Cc</span></span>

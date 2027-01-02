@@ -308,7 +308,7 @@ and the IIV convention.</p>
 <td>biomarkers_sld</td>
 <td>
 <code>lkgrow</code>, <code>k_svegfr3</code>,
-<code>llambda</code>
+<code>lk_resistance_on</code>
 </td>
 <td>log(0.00361), -0.174, log(0.101) /week</td>
 <td>Table 3 ‘Tumor size model’</td>
@@ -384,7 +384,7 @@ and the IIV convention.</p>
 <tr class="even">
 <td>os</td>
 <td>
-<code>beta0_os</code>, <code>lgamma_os</code>,
+<code>lhaz_time_os</code>, <code>lshape_reciprocal_os</code>,
 <code>cov_sld_os</code>
 </td>
 <td>7.09, log(0.298), 0.0115 /mm</td>
@@ -393,7 +393,8 @@ and the IIV convention.</p>
 <tr class="odd">
 <td>os</td>
 <td>
-<code>beta0_cens</code>, <code>lgamma_cens</code>
+<code>lhaz_time_cens</code>,
+<code>lshape_reciprocal_cens</code>
 </td>
 <td>6.21, log(0.162)</td>
 <td>Supplement 2 OS control stream <code>$THETA</code>
@@ -592,7 +593,7 @@ typical-value solve.</p>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
 <span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etarbase_tumor</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_vegf', 'etalrbase_svegfr1', 'etalrbase_svegfr2', 'etalrbase_svegfr3', 'etalmrt_svegfr2', 'etalec50_vegf', 'etalec50_svegfr', 'etaldp_slope_vegf', 'etalkgrow', 'etallambda', 'etapropSd_tumor_size', 'etarbase_tumor'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_vegf', 'etalrbase_svegfr1', 'etalrbase_svegfr2', 'etalrbase_svegfr3', 'etalmrt_svegfr2', 'etalec50_vegf', 'etalec50_svegfr', 'etaldp_slope_vegf', 'etalkgrow', 'etalk_resistance_on', 'etapropSd_tumor_size', 'etarbase_tumor'</span></span>
 <span></span>
 <span><span class="va">p</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">nm</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p_bm</span><span class="op">[[</span><span class="va">nm</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">recep_exact</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">base</span>, <span class="va">mrt</span>, <span class="va">ec50</span>, <span class="va">hill</span>, <span class="va">t</span><span class="op">)</span> <span class="op">{</span></span>

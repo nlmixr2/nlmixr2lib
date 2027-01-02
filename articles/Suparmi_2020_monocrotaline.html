@@ -364,7 +364,7 @@ Table 1)</td>
 <td>Supplement 1 <code>KmLM1 = 9.22</code> (Table 2 rounds to 9.2)</td>
 </tr>
 <tr class="odd">
-<td><code>mpsi</code></td>
+<td><code>microsomal_protein_per_g_intestine</code></td>
 <td>20.6 mg/g</td>
 <td>Methods, Table 2 footnote a; Supplement 1
 <code>MPSi = 20.6</code>
@@ -390,7 +390,7 @@ Table 1)</td>
 </td>
 </tr>
 <tr class="odd">
-<td><code>fub</code></td>
+<td><code>fu_serum</code></td>
 <td>0.53 (unitless)</td>
 <td>Results p. 3288 (RED assay <code>0.53 +/- 0.12</code>); Eq. 3</td>
 </tr>
@@ -473,9 +473,9 @@ saturable Michaelis-Menten clearance.</li>
 <p>Observation rows are placed on the ODE state <code>a_blood</code> so
 <code>rxSolve()</code> computes all algebraic observables
 (<code>Cc</code>, <code>Cc_ngmL</code>, <code>Cliver</code>,
-<code>Cliver_venous</code>, <code>Cu_blood</code>,
-<code>Cu_liver</code>, <code>Cu_liver_venous</code>, <code>Amass</code>)
-cleanly at every time point.</p>
+<code>Cliver_venous</code>, <code>c_blood_unbound</code>,
+<code>c_liver_unbound</code>, <code>c_liver_venous_unbound</code>,
+<code>Amass</code>) cleanly at every time point.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mw_mct</span> <span class="op">&lt;-</span> <span class="fl">325.36</span></span>
 <span><span class="va">wt_ref</span> <span class="op">&lt;-</span> <span class="fl">0.25</span></span>
@@ -610,7 +610,7 @@ hepatic-to-intestinal ratio):</p>
 <span></span>
 <span><span class="co"># Scaled Vmax (nmol/min/g tissue) and kcat (mL/min/tissue)</span></span>
 <span><span class="va">vmax_liv_g</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"vmax_liver_c"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"mppgl"</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="va">vmax_si_g</span>  <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"vmax_intestine_c"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"mpsi"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">vmax_si_g</span>  <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"vmax_intestine_c"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"microsomal_protein_per_g_intestine"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">kcat_liv_tissue</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">vmax_liv_g</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"km_liver"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">liver_wt_g</span></span>
 <span><span class="va">kcat_si_tissue</span>  <span class="op">&lt;-</span> <span class="op">(</span><span class="va">vmax_si_g</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"km_intestine"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">si_wt_g</span></span>
 <span></span>
@@ -886,7 +886,7 @@ parameter on both liver tissue concentration
 <span>  <span class="st">"fq_fat"</span>, <span class="st">"lkp_liver"</span>, <span class="st">"lkp_fat"</span>, <span class="st">"lkp_rapidly_perfused"</span>,</span>
 <span>  <span class="st">"lkp_slowly_perfused"</span>, <span class="st">"lkp_intestine"</span>, <span class="st">"lka"</span>,</span>
 <span>  <span class="st">"mppgl"</span>, <span class="st">"vmax_liver_c"</span>, <span class="st">"km_liver"</span>,</span>
-<span>  <span class="st">"mpsi"</span>, <span class="st">"vmax_intestine_c"</span>, <span class="st">"km_intestine"</span></span>
+<span>  <span class="st">"microsomal_protein_per_g_intestine"</span>, <span class="st">"vmax_intestine_c"</span>, <span class="st">"km_intestine"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">log_scaled</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -948,7 +948,7 @@ parameter on both liver tissue concentration
 <span>  <span class="op">)</span></span>
 <span></span>
 <span><span class="va">si_max</span> <span class="op">&lt;-</span> <span class="va">sens_df</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">param</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"fvol_intestine"</span>, <span class="st">"lkp_intestine"</span>, <span class="st">"mpsi"</span>, <span class="st">"vmax_intestine_c"</span>, <span class="st">"km_intestine"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">param</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"fvol_intestine"</span>, <span class="st">"lkp_intestine"</span>, <span class="st">"microsomal_protein_per_g_intestine"</span>, <span class="st">"vmax_intestine_c"</span>, <span class="st">"km_intestine"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>max_abs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">SC_Cliver</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/pull.html" class="external-link">pull</a></span><span class="op">(</span><span class="va">max_abs</span><span class="op">)</span></span>
 <span></span>
@@ -1103,9 +1103,9 @@ concentration via Eq. 3
 <code>fub,in vivo = 0.53</code>) and mapped by the PBK model to the
 single oral dose whose peak liver concentration equals
 <code>Ctotal</code>. Below we plot this dose-concentration curve for
-both <code>Cu_liver</code> (<code>Cliver * fub</code>) and
-<code>Cu_liver_venous</code> (<code>Cliver_venous * fub</code>) and
-highlight the EFSA 1-3 mg/kg bw/day range and the paper’s predicted
+both <code>c_liver_unbound</code> (<code>Cliver * fub</code>) and
+<code>c_liver_venous_unbound</code> (<code>Cliver_venous * fub</code>)
+and highlight the EFSA 1-3 mg/kg bw/day range and the paper’s predicted
 <code>BMD10 = 2.8 mg/kg bw/day</code>
 (<code>BMDL10-BMDU10 = 1.1-4.9</code>).</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
@@ -1118,9 +1118,9 @@ highlight the EFSA 1-3 mg/kg bw/day range and the paper’s predicted
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_ui</span>, events <span class="op">=</span> <span class="va">ev</span>, atol <span class="op">=</span> <span class="fl">1e-10</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span><span class="op">)</span></span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>    dose_mgkg      <span class="op">=</span> <span class="va">d</span>,</span>
-<span>    cmax_cu_liver  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Cu_liver</span><span class="op">)</span>,</span>
-<span>    cmax_cu_cvl    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Cu_liver_venous</span><span class="op">)</span>,</span>
-<span>    cmax_cu_blood  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Cu_blood</span><span class="op">)</span></span>
+<span>    cmax_cu_liver  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">c_liver_unbound</span><span class="op">)</span>,</span>
+<span>    cmax_cu_cvl    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">c_liver_venous_unbound</span><span class="op">)</span>,</span>
+<span>    cmax_cu_blood  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">c_blood_unbound</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
 <span><span class="va">rd_df</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="va">rd_rows</span><span class="op">)</span></span>
@@ -1435,8 +1435,8 @@ monocrotaline in Figure 6 (~243 mg/kg bw for
 <code>600 uM / 0.53 = 1132 uM</code>) all quantitatively correspond to
 liver tissue concentration <code>Cliver</code> (<code>AL / VL</code>).
 Both <code>Cliver</code> and <code>Cliver_venous</code> (and their
-<code>fub</code>-scaled counterparts <code>Cu_liver</code> and
-<code>Cu_liver_venous</code>) are provided as outputs.</li>
+<code>fu_serum</code>-scaled counterparts <code>c_liver_unbound</code>
+and <code>c_liver_venous_unbound</code>) are provided as outputs.</li>
 <li>
 <strong>Combined metabolic integrator.</strong> Supplement 1 carries
 separate cumulative integrators <code>AMLM1</code> and

@@ -411,7 +411,8 @@ Table 1</td>
 </tr>
 <tr class="even">
 <td>
-<code>lrelf</code>, <code>lrelf_sbt</code>
+<code>lratio_elf_plasma</code>,
+<code>lratio_elf_plasma_sbt</code>
 </td>
 <td>log(0.372), log(0.533)</td>
 <td>Not in the poster’s equations; Cammarata 2024 Table S6</td>
@@ -858,7 +859,7 @@ alongside (NA where the adult model has no such parameter).</caption>
 <span>                 <span class="st">"cov_bacteremia_cl_sbt"</span>, <span class="st">"cov_ap_cl_sbt"</span>,</span>
 <span>                 <span class="st">"cov_habp_vc_sbt"</span>, <span class="st">"cov_vabp_vc_sbt"</span>, <span class="st">"cov_cuti_vc_sbt"</span>,</span>
 <span>                 <span class="st">"cov_bacteremia_vc_sbt"</span>, <span class="st">"cov_ap_vc_sbt"</span>,</span>
-<span>                 <span class="st">"lrelf"</span>, <span class="st">"lrelf_sbt"</span><span class="op">)</span></span>
+<span>                 <span class="st">"lratio_elf_plasma"</span>, <span class="st">"lratio_elf_plasma_sbt"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setequal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">b</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">poster_allo</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>           <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">not_printed</span>, <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="st">"Sd"</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">b</span><span class="op">)</span>, value <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>

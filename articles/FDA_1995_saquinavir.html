@@ -245,10 +245,12 @@ time-fixed covariate <code>AUC_SAQUINAVIR</code> (ug*h/L), and time
 <span><span class="co">#&gt;     )</span></span>
 <span><span class="co">#&gt;   )</span></span>
 <span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   paper_specific_compartments &lt;- c("cd4cfb")</span></span>
+<span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   ini({</span></span>
 <span><span class="co">#&gt;     int_max &lt;- 84.3</span></span>
 <span><span class="co">#&gt;     label("Asymptotic magnitude A of the time-dependent intercept, Int = -A at t -&gt; infinity (cells/uL)") # Review p. 39: 'A = 84.3'</span></span>
-<span><span class="co">#&gt;     lkint &lt;- log(0.264)</span></span>
+<span><span class="co">#&gt;     lkdecay_intercept &lt;- log(0.264)</span></span>
 <span><span class="co">#&gt;     label("Rate constant B of the intercept time course (1/day)") # Review p. 39: 'B = 0.264'</span></span>
 <span><span class="co">#&gt;     slope_drug &lt;- 38.6</span></span>
 <span><span class="co">#&gt;     label("Asymptotic slope C of CD4 change per unit log10 AUC (cells/uL)") # Review p. 39: 'C = 38.6'</span></span>
@@ -262,16 +264,16 @@ time-fixed covariate <code>AUC_SAQUINAVIR</code> (ug*h/L), and time
 <span><span class="co">#&gt;     # Time t is days since the start of saquinavir; the unit is not printed</span></span>
 <span><span class="co">#&gt;     # and is inferred from the review's statement that the maximum change</span></span>
 <span><span class="co">#&gt;     # occurs on day 7 (see the vignette).</span></span>
-<span><span class="co">#&gt;     kint &lt;- exp(lkint)</span></span>
+<span><span class="co">#&gt;     kdecay_intercept &lt;- exp(lkdecay_intercept)</span></span>
 <span><span class="co">#&gt;     kslope_drug &lt;- exp(lkslope_drug)</span></span>
 <span><span class="co">#&gt;     # Int = A * (exp(-B * t) - 1); Grad = C * (1 - exp(-K * t)) (review p. 39)</span></span>
-<span><span class="co">#&gt;     intercept &lt;- int_max * (exp(-kint * t) - 1)</span></span>
+<span><span class="co">#&gt;     intercept &lt;- int_max * (exp(-kdecay_intercept * t) - 1)</span></span>
 <span><span class="co">#&gt;     gradient &lt;- slope_drug * (1 - exp(-kslope_drug * t))</span></span>
 <span><span class="co">#&gt;     cd4cfb &lt;- intercept + gradient * log10(AUC_SAQUINAVIR)</span></span>
 <span><span class="co">#&gt;     cd4cfb ~ add(addSd)</span></span>
 <span><span class="co">#&gt;   })</span></span>
 <span><span class="co">#&gt; }</span></span>
-<span><span class="co">#&gt; &lt;environment: 0x55f1df5babd8&gt;</span></span></code></pre></div>
+<span><span class="co">#&gt; &lt;environment: 0x555a611833c0&gt;</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="population">Population<a class="anchor" aria-label="anchor" href="#population"></a>
@@ -329,7 +331,7 @@ and that value is used for the 600 mg arm below.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lkint</code> (B)</td>
+<code>lkdecay_intercept</code> (B)</td>
 <td>log(0.264), 1/day</td>
 <td>Review p. 39; day unit inferred (below)</td>
 </tr>

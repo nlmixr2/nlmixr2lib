@@ -249,14 +249,15 @@ group; there is no between-subject random-effect structure.</td>
 <li>
 <strong>distal</strong> (<code>D</code>) – the distal lung
 (small/intermediate airways and alveoli), cleared only by absorption
-into blood at rate <code>kdb</code>.</li>
+into blood at rate <code>ka_distal_lung</code>.</li>
 <li>
 <strong>largeFunc</strong> (<code>LF</code>) and
 <strong>largeNonfunc</strong> (<code>LN</code>) – the functional-MCC and
 non-functional-MCC sub-compartments of the large airway, split by the
-fraction <code>ffca</code>. Both absorb into blood at rate
-<code>klb</code>; only <code>LF</code> additionally clears to the
-trachea by MCC at rate <code>klt</code>.</li>
+fraction <code>f_large_airway_functional</code>. Both absorb into blood
+at rate <code>ka_large_airway</code>; only <code>LF</code> additionally
+clears to the trachea by MCC at rate
+<code>k_largeFunc_trachea</code>.</li>
 <li>
 <strong>trachea</strong> (<code>T</code>) – receives the MCC flux
 from <code>LF</code>.</li>
@@ -272,11 +273,12 @@ this timescale). The ODE system (Equations 1-5) is</p>
 <span><span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">largeFunc</span><span class="op">)</span>    <span class="op">=</span> <span class="op">-</span><span class="va">klb</span><span class="op">*</span><span class="va">largeFunc</span> <span class="op">-</span> <span class="va">klt</span><span class="op">*</span><span class="va">largeFunc</span></span>
 <span><span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">trachea</span><span class="op">)</span>      <span class="op">=</span>  <span class="va">klt</span><span class="op">*</span><span class="va">largeFunc</span></span>
 <span><span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">blood</span><span class="op">)</span>        <span class="op">=</span>  <span class="va">kdb</span><span class="op">*</span><span class="va">distal</span> <span class="op">+</span> <span class="va">klb</span><span class="op">*</span><span class="op">(</span><span class="va">largeNonfunc</span> <span class="op">+</span> <span class="va">largeFunc</span><span class="op">)</span></span></code></pre>
-<p>The two probes share deposition, <code>klt</code>, and
-<code>ffca</code>; the particle probe (Tc-SC) is obtained by setting
-<code>klb = kdb = 0</code>, so it clears only by MCC. Amounts are
-normalised radioactivity counts (fraction of the deposited dose), and
-the two observables are percentages of the initial lung counts:</p>
+<p>The two probes share deposition, <code>k_largeFunc_trachea</code>,
+and <code>f_large_airway_functional</code>; the particle probe (Tc-SC)
+is obtained by setting <code>klb = kdb = 0</code>, so it clears only by
+MCC. Amounts are normalised radioactivity counts (fraction of the
+deposited dose), and the two observables are percentages of the initial
+lung counts:</p>
 <ul>
 <li><code>lungRetention = 100 * (distal + largeNonfunc + largeFunc) / (dep_central + dep_peripheral)</code></li>
 <li><code>absorption    = 100 * blood / (dep_central + dep_peripheral)</code></li>
@@ -305,22 +307,22 @@ the two observables are percentages of the initial lung counts:</p>
 </tr>
 <tr class="even">
 <td>MCC rate constant</td>
-<td><code>klt</code></td>
+<td><code>k_largeFunc_trachea</code></td>
 <td>Table 3, column 1 (per group)</td>
 </tr>
 <tr class="odd">
 <td>Distal absorption rate</td>
-<td><code>kdb</code></td>
+<td><code>ka_distal_lung</code></td>
 <td>Table 3, column 2 (per group)</td>
 </tr>
 <tr class="even">
 <td>Large-airway absorption rate</td>
-<td><code>klb</code></td>
+<td><code>ka_large_airway</code></td>
 <td>Figure 7D (per group; graphical only)</td>
 </tr>
 <tr class="odd">
 <td>Functional-cilia fraction</td>
-<td><code>ffca</code></td>
+<td><code>f_large_airway_functional</code></td>
 <td>Figure 7B (per group; graphical only)</td>
 </tr>
 <tr class="even">
@@ -337,22 +339,25 @@ the two observables are percentages of the initial lung counts:</p>
 </tr>
 </tbody>
 </table>
-<p>Units: <code>klt</code>, <code>klb</code>, <code>kdb</code> are
-first-order rate constants in 1/min; <code>ffca</code> and the
-deposition fractions are dimensionless; the state amounts are normalised
-counts; time is minutes. Every ODE term therefore has units of
-(normalised counts)/min, consistent with <code>d/dt(state)</code>.</p>
+<p>Units: <code>k_largeFunc_trachea</code>,
+<code>ka_large_airway</code>, <code>ka_distal_lung</code> are
+first-order rate constants in 1/min;
+<code>f_large_airway_functional</code> and the deposition fractions are
+dimensionless; the state amounts are normalised counts; time is minutes.
+Every ODE term therefore has units of (normalised counts)/min,
+consistent with <code>d/dt(state)</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="group-parameter-sets">Group parameter sets<a class="anchor" aria-label="anchor" href="#group-parameter-sets"></a>
 </h2>
-<p><code>klt</code> and <code>kdb</code> are the exact Table 3 point
-estimates; <code>klb</code> and <code>ffca</code> are digitised from
-Figure 7 (reported graphically only). The model defaults are the non-CF
+<p><code>k_largeFunc_trachea</code> and <code>ka_distal_lung</code> are
+the exact Table 3 point estimates; <code>ka_large_airway</code> and
+<code>f_large_airway_functional</code> are digitised from Figure 7
+(reported graphically only). The model defaults are the non-CF
 group.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">groups</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">Group</span>,                 <span class="op">~</span><span class="va">klt</span>,    <span class="op">~</span><span class="va">kdb</span>,    <span class="op">~</span><span class="va">klb</span>,    <span class="op">~</span><span class="va">ffca</span>,</span>
+<span>  <span class="op">~</span><span class="va">Group</span>,                 <span class="op">~</span><span class="va">k_largeFunc_trachea</span>,    <span class="op">~</span><span class="va">ka_distal_lung</span>,    <span class="op">~</span><span class="va">ka_large_airway</span>,    <span class="op">~</span><span class="va">f_large_airway_functional</span>,</span>
 <span>  <span class="st">"Non-CF (NCF)"</span>,         <span class="fl">0.0450</span>,  <span class="fl">0.0071</span>,  <span class="fl">0.0024</span>,  <span class="fl">0.75</span>,</span>
 <span>  <span class="st">"CF isotonic (CF IS)"</span>,  <span class="fl">0.0349</span>,  <span class="fl">0.0181</span>,  <span class="fl">0.0187</span>,  <span class="fl">0.53</span>,</span>
 <span>  <span class="st">"CF hypertonic (CF HS)"</span>,<span class="fl">0.0393</span>,  <span class="fl">0.0105</span>,  <span class="fl">0.0182</span>,  <span class="fl">1.00</span>,</span>
@@ -365,12 +370,19 @@ group.</p>
 <table class="table">
 <caption>Per-group parameters (Table 3 for klt/kdb; Figure 7 for
 klb/ffca).</caption>
+<colgroup>
+<col width="22%">
+<col width="20%">
+<col width="15%">
+<col width="16%">
+<col width="26%">
+</colgroup>
 <thead><tr class="header">
 <th align="left">Group</th>
-<th align="right">klt</th>
-<th align="right">kdb</th>
-<th align="right">klb</th>
-<th align="right">ffca</th>
+<th align="right">k_largeFunc_trachea</th>
+<th align="right">ka_distal_lung</th>
+<th align="right">ka_large_airway</th>
+<th align="right">f_large_airway_functional</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
@@ -415,8 +427,8 @@ klb/ffca).</caption>
 <span><span class="co"># Helper: solve one group for one probe. probe = "tcsc" zeroes absorption.</span></span>
 <span><span class="va">solve_group</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">g</span>, <span class="va">probe</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"dtpa"</span>, <span class="st">"tcsc"</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">probe</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/match.arg.html" class="external-link">match.arg</a></span><span class="op">(</span><span class="va">probe</span><span class="op">)</span></span>
-<span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>klt <span class="op">=</span> <span class="va">g</span><span class="op">$</span><span class="va">klt</span>, klb <span class="op">=</span> <span class="va">g</span><span class="op">$</span><span class="va">klb</span>, kdb <span class="op">=</span> <span class="va">g</span><span class="op">$</span><span class="va">kdb</span>, ffca <span class="op">=</span> <span class="va">g</span><span class="op">$</span><span class="va">ffca</span><span class="op">)</span></span>
-<span>  <span class="kw">if</span> <span class="op">(</span><span class="va">probe</span> <span class="op">==</span> <span class="st">"tcsc"</span><span class="op">)</span> <span class="va">p</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"klb"</span>, <span class="st">"kdb"</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
+<span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>k_largeFunc_trachea <span class="op">=</span> <span class="va">g</span><span class="op">$</span><span class="va">k_largeFunc_trachea</span>, ka_large_airway <span class="op">=</span> <span class="va">g</span><span class="op">$</span><span class="va">ka_large_airway</span>, ka_distal_lung <span class="op">=</span> <span class="va">g</span><span class="op">$</span><span class="va">ka_distal_lung</span>, f_large_airway_functional <span class="op">=</span> <span class="va">g</span><span class="op">$</span><span class="va">f_large_airway_functional</span><span class="op">)</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="va">probe</span> <span class="op">==</span> <span class="st">"tcsc"</span><span class="op">)</span> <span class="va">p</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ka_large_airway"</span>, <span class="st">"ka_distal_lung"</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">ev</span>, params <span class="op">=</span> <span class="va">p</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 <div class="section level3">
@@ -453,8 +465,8 @@ the closed form to solver precision.</p>
 <span>  <span class="va">g</span> <span class="op">&lt;-</span> <span class="va">groups</span><span class="op">[</span><span class="va">i</span>, <span class="op">]</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">solve_group</span><span class="op">(</span><span class="va">g</span>, <span class="st">"tcsc"</span><span class="op">)</span></span>
 <span>  <span class="va">lung0</span> <span class="op">&lt;-</span> <span class="va">dep_central</span> <span class="op">+</span> <span class="va">dep_peripheral</span></span>
-<span>  <span class="va">analytic</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">dep_peripheral</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">g</span><span class="op">$</span><span class="va">ffca</span><span class="op">)</span> <span class="op">*</span> <span class="va">dep_central</span> <span class="op">+</span></span>
-<span>                       <span class="va">g</span><span class="op">$</span><span class="va">ffca</span> <span class="op">*</span> <span class="va">dep_central</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">g</span><span class="op">$</span><span class="va">klt</span> <span class="op">*</span> <span class="va">tgrid</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="va">lung0</span></span>
+<span>  <span class="va">analytic</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">dep_peripheral</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">g</span><span class="op">$</span><span class="va">f_large_airway_functional</span><span class="op">)</span> <span class="op">*</span> <span class="va">dep_central</span> <span class="op">+</span></span>
+<span>                       <span class="va">g</span><span class="op">$</span><span class="va">f_large_airway_functional</span> <span class="op">*</span> <span class="va">dep_central</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">g</span><span class="op">$</span><span class="va">k_largeFunc_trachea</span> <span class="op">*</span> <span class="va">tgrid</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="va">lung0</span></span>
 <span>  <span class="va">max_err</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">max_err</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">lungRetention</span> <span class="op">-</span> <span class="va">analytic</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="co"># Pure solver error on a 0-100 scale (rtol ~1e-6 gives ~1e-4 absolute here).</span></span>
@@ -468,7 +480,8 @@ the closed form to solver precision.</p>
 <p>The particle-probe retention curves reproduce the whole-lung Tc-SC
 retention of Figure 3. The 80-minute retention is compared against the
 values read from the published figure. This check exercises
-<code>klt</code>, <code>ffca</code>, and the deposition split.</p>
+<code>k_largeFunc_trachea</code>,
+<code>f_large_airway_functional</code>, and the deposition split.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fig3_t80</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Non-CF (NCF)"</span> <span class="op">=</span> <span class="fl">68</span>, <span class="st">"CF isotonic (CF IS)"</span> <span class="op">=</span> <span class="fl">77</span>,</span>
 <span>              <span class="st">"CF hypertonic (CF HS)"</span> <span class="op">=</span> <span class="fl">55</span>, <span class="st">"Pediatric CF (CFP)"</span> <span class="op">=</span> <span class="fl">78</span><span class="op">)</span></span>
@@ -510,7 +523,8 @@ only).
 <p>With the small-molecule probe, probe reaches the bloodstream. The
 absorption <em>ordering</em> the paper reports is reproduced: the CF
 groups absorb more than non-CF, and hypertonic saline lowers peripheral
-(<code>kdb</code>) absorption relative to isotonic saline.</p>
+(<code>ka_distal_lung</code>) absorption relative to isotonic
+saline.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">abs_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">groups</span><span class="op">)</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">g</span> <span class="op">&lt;-</span> <span class="va">groups</span><span class="op">[</span><span class="va">i</span>, <span class="op">]</span></span>
@@ -524,8 +538,8 @@ groups absorb more than non-CF, and hypertonic saline lowers peripheral
 <span><span class="co"># Structural ordering: both CF arms absorb more than non-CF; HS kdb &lt; IS kdb.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">abs_t80</span><span class="op">[[</span><span class="st">"CF isotonic (CF IS)"</span><span class="op">]</span><span class="op">]</span> <span class="op">&gt;</span> <span class="va">abs_t80</span><span class="op">[[</span><span class="st">"Non-CF (NCF)"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">abs_t80</span><span class="op">[[</span><span class="st">"Pediatric CF (CFP)"</span><span class="op">]</span><span class="op">]</span> <span class="op">&gt;</span> <span class="va">abs_t80</span><span class="op">[[</span><span class="st">"Non-CF (NCF)"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">groups</span><span class="op">$</span><span class="va">kdb</span><span class="op">[</span><span class="va">groups</span><span class="op">$</span><span class="va">Group</span> <span class="op">==</span> <span class="st">"CF hypertonic (CF HS)"</span><span class="op">]</span> <span class="op">&lt;</span></span>
-<span>          <span class="va">groups</span><span class="op">$</span><span class="va">kdb</span><span class="op">[</span><span class="va">groups</span><span class="op">$</span><span class="va">Group</span> <span class="op">==</span> <span class="st">"CF isotonic (CF IS)"</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">groups</span><span class="op">$</span><span class="va">ka_distal_lung</span><span class="op">[</span><span class="va">groups</span><span class="op">$</span><span class="va">Group</span> <span class="op">==</span> <span class="st">"CF hypertonic (CF HS)"</span><span class="op">]</span> <span class="op">&lt;</span></span>
+<span>          <span class="va">groups</span><span class="op">$</span><span class="va">ka_distal_lung</span><span class="op">[</span><span class="va">groups</span><span class="op">$</span><span class="va">Group</span> <span class="op">==</span> <span class="st">"CF isotonic (CF IS)"</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">abs_df</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">absorption</span>, colour <span class="op">=</span> <span class="va">Group</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.9</span><span class="op">)</span> <span class="op">+</span></span>
@@ -555,23 +569,26 @@ central-to-whole-lung count ratio in Table S1. Users with subject-level
 deposition can override <code>dep_central</code>,
 <code>dep_peripheral</code>, and <code>dep_trachea</code>.</li>
 <li>
-<strong><code>klb</code> and <code>ffca</code> are digitised from
-Figure 7</strong> (panels D and B); they are reported graphically only,
-with no numeric table. <code>klt</code> and <code>kdb</code> are the
-exact Table 3 point estimates.</li>
+<strong><code>ka_large_airway</code> and
+<code>f_large_airway_functional</code> are digitised from Figure
+7</strong> (panels D and B); they are reported graphically only, with no
+numeric table. <code>k_largeFunc_trachea</code> and
+<code>ka_distal_lung</code> are the exact Table 3 point estimates.</li>
 <li>
 <strong>DTPA absorption magnitude is reproduced only
 qualitatively.</strong> The Tc-SC retention curves are reproduced
-quantitatively (Validation 3), which fixes <code>klt</code>,
-<code>ffca</code>, and the deposition split. Under that same deposition
-split the absorbed fraction predicted by the reported
-<code>klb</code>/<code>kdb</code> is larger than the absorption shown in
-Figure 4; the two published curves cannot be reconciled under a single
-deposition split, and the figure’s “absorption” (the Tc-SC minus In-DTPA
-clearance difference) carries imaging-normalisation details that depend
-on the per-subject data of ref [10], which is not reported here.
-Parameters were taken as published and <strong>not</strong> tuned to
-match the absorption figure; only the group ordering is asserted.</li>
+quantitatively (Validation 3), which fixes
+<code>k_largeFunc_trachea</code>,
+<code>f_large_airway_functional</code>, and the deposition split. Under
+that same deposition split the absorbed fraction predicted by the
+reported <code>ka_large_airway</code>/<code>ka_distal_lung</code> is
+larger than the absorption shown in Figure 4; the two published curves
+cannot be reconciled under a single deposition split, and the figure’s
+“absorption” (the Tc-SC minus In-DTPA clearance difference) carries
+imaging-normalisation details that depend on the per-subject data of ref
+[10], which is not reported here. Parameters were taken as published and
+<strong>not</strong> tuned to match the absorption figure; only the
+group ordering is asserted.</li>
 <li>
 <strong>No random effects or residual error.</strong> Parameters
 were fit per group by least-squares, so the model is deterministic by

@@ -306,40 +306,40 @@ source. Collected:</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lrbase_tumor_size</code>, <code>lrgrowth</code>
+<code>lrbase_tumor_size</code>, <code>lslope_grow</code>
 </td>
 <td>SLD0 4.75 cm, RGrowth 0.0169 cm/week</td>
 <td>Table 1, TGI model</td>
 </tr>
 <tr class="even">
 <td>
-<code>lkshr_drug</code>, <code>llambda_drug</code>
+<code>lkshrink_drug</code>, <code>lk_effect_decay_drug</code>
 </td>
 <td>KShr,Drug 2.75e-6 L/mg/day/week, lambdaDrug 0.0609 1/week</td>
 <td>Table 1, TGI model</td>
 </tr>
 <tr class="odd">
-<td><code>lkshr_il18</code></td>
+<td><code>lkshrink_il18</code></td>
 <td>KShr,IL-18 0.00282 1/week</td>
 <td>Table 1, TGI model</td>
 </tr>
 <tr class="even">
 <td>
-<code>cov_lmet_rgrowth</code>,
+<code>cov_lmet_slope_grow</code>,
 <code>cov_met_ge3_rbase_tumor_size</code>
 </td>
 <td>8.48, 0.927 (as 1 + theta)</td>
 <td>Table 1; Results quote 0.16 vs 0.017 cm/week and 9.1 vs 4.8 cm</td>
 </tr>
 <tr class="odd">
-<td><code>kshr_drug_smoke_never</code></td>
+<td><code>kshrink_drug_smoke_never</code></td>
 <td>0 fixed</td>
 <td>Table 1; Results “set to 0 in the final model”</td>
 </tr>
 <tr class="even">
 <td>
-<code>etalrbase_tumor_size</code>, <code>etalrgrowth</code>,
-<code>etalkshr_drug</code>, <code>etalkshr_il18</code>
+<code>etalrbase_tumor_size</code>, <code>etalslope_grow</code>,
+<code>etalkshrink_drug</code>, <code>etalkshrink_il18</code>
 </td>
 <td>IIV 62%, 93%, 124%, 181%</td>
 <td>Table 1, TGI model</td>

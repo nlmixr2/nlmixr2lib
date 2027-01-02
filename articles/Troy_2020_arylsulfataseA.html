@@ -287,7 +287,7 @@ a predose trough; serum was sampled densely over 48 h at week 0 and week
 </tr>
 <tr class="even">
 <td>
-<code>lvcns</code> (proportionality of V_CNS)</td>
+<code>lv_scale_cns_tissue</code> (proportionality of V_CNS)</td>
 <td>1.69</td>
 <td>Table 1, theta2 (RSE 121%)</td>
 </tr>
@@ -343,7 +343,7 @@ cns_tissue)</td>
 <tr class="even">
 <td>
 <code>etalvc</code> / <code>etalv_csf</code> /
-<code>etalvcns</code>
+<code>etalv_scale_cns_tissue</code>
 </td>
 <td>0.162 / 0.409 / 0.425</td>
 <td>Table 1, omega(4,4) / (5,5) / (6,6)</td>
@@ -549,7 +549,7 @@ correct comparator, and is what is gated here.</p>
 <span><span class="co"># Closed-form half-lives, exactly as Data S1 $PK computes them.</span></span>
 <span><span class="va">tv</span> <span class="op">&lt;-</span> <span class="va">tv</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
-<span>    k14 <span class="op">=</span> <span class="va">q_csf_cns_tissue</span> <span class="op">/</span> <span class="va">v_csf</span>, k41 <span class="op">=</span> <span class="va">q_csf_cns_tissue</span> <span class="op">/</span> <span class="va">vcns</span>, k13 <span class="op">=</span> <span class="va">ktr</span>,</span>
+<span>    k14 <span class="op">=</span> <span class="va">q_csf_cns_tissue</span> <span class="op">/</span> <span class="va">v_csf</span>, k41 <span class="op">=</span> <span class="va">q_csf_cns_tissue</span> <span class="op">/</span> <span class="va">v_scale_cns_tissue</span>, k13 <span class="op">=</span> <span class="va">ktr</span>,</span>
 <span>    sum1 <span class="op">=</span> <span class="va">k13</span> <span class="op">+</span> <span class="va">k14</span> <span class="op">+</span> <span class="va">k41</span>,</span>
 <span>    root1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">sum1</span><span class="op">^</span><span class="fl">2</span> <span class="op">-</span> <span class="fl">4</span> <span class="op">*</span> <span class="va">k41</span> <span class="op">*</span> <span class="va">k13</span><span class="op">)</span>,</span>
 <span>    thalf_a  <span class="op">=</span> <span class="fl">0.693</span> <span class="op">/</span> <span class="op">(</span><span class="fl">0.5</span> <span class="op">*</span> <span class="op">(</span><span class="va">sum1</span> <span class="op">+</span> <span class="va">root1</span><span class="op">)</span><span class="op">)</span>,   <span class="co"># CNS distributive</span></span>
@@ -561,7 +561,7 @@ correct comparator, and is what is gated here.</p>
 <span><span class="va">published_t2</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">Parameter</span>,                          <span class="op">~</span><span class="va">var</span>,        <span class="op">~</span><span class="va">Published</span>,</span>
 <span>  <span class="st">"Distribution volume CSF (L)"</span>,       <span class="st">"v_csf"</span>,      <span class="fl">0.0272</span>,</span>
-<span>  <span class="st">"Distribution volume CNS (L)"</span>,       <span class="st">"vcns"</span>,      <span class="fl">1.58</span>,</span>
+<span>  <span class="st">"Distribution volume CNS (L)"</span>,       <span class="st">"v_scale_cns_tissue"</span>,      <span class="fl">1.58</span>,</span>
 <span>  <span class="st">"Clearance systemic (L/h)"</span>,          <span class="st">"cl"</span>,        <span class="fl">2.80</span>,</span>
 <span>  <span class="st">"Distribution volume systemic (L)"</span>,  <span class="st">"vc"</span>,        <span class="fl">71.5</span>,</span>
 <span>  <span class="st">"Transit rate constant K_trans (/h)"</span>,<span class="st">"ktr"</span>,       <span class="fl">0.581</span>,</span>

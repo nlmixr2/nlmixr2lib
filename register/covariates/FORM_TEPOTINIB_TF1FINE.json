@@ -1,1 +1,0 @@
-{"names":["FORM_TEPOTINIB_TF1FINE"],"notes":"Time-varying per dose record. Mutually exclusive with `FORM_TEPOTINIB_TF1`. Development formulation.","models":[{"n":"Xiong_2022_tepotinib","v":"Xiong_2022_tepotinib"}]}

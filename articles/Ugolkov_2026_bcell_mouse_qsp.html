@@ -239,9 +239,10 @@ file cites line by line.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>kmat_1</code>, <code>k1</code>, <code>k3</code>,
-<code>kmat_2</code>, <code>k7</code>, <code>k5</code>,
-<code>kdeg_spl</code>
+<code>kmat_1</code>, <code>k_t1_bone_t1_blood</code>,
+<code>k_t1_blood_t1_spleen</code>, <code>kmat_2</code>,
+<code>k_naive_ln_naive_blood</code>,
+<code>k_naive_blood_naive_spleen</code>, <code>kdeg_spl</code>
 </td>
 <td>Supp Eq 1-7</td>
 <td>The seven parameters solved analytically from steady state</td>
@@ -319,7 +320,7 @@ file cites line by line.</p>
 <td>ASC in non-lymphoid peripheral tissues</td>
 </tr>
 <tr class="even">
-<td><code>ascTotal</code></td>
+<td><code>asc_total</code></td>
 <td>Supp Eq 27</td>
 <td>ASC pool driving systemic IgG</td>
 </tr>
@@ -349,10 +350,10 @@ file cites line by line.</p>
 five parameters Ugolkov 2026 estimated; every other entry is fixed or a
 steady-state anchor.</caption>
 <colgroup>
-<col width="14%">
-<col width="13%">
-<col width="9%">
-<col width="62%">
+<col width="23%">
+<col width="11%">
+<col width="8%">
+<col width="56%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Parameter</th>
@@ -410,19 +411,19 @@ cell)</td>
 cell)</td>
 </tr>
 <tr class="even">
-<td align="left">k2</td>
+<td align="left">k_t1_spleen_t1_blood</td>
 <td align="right">1.01000</td>
 <td align="left">fixed</td>
 <td align="left">T1 B cell migration, spleen to blood (1/day)</td>
 </tr>
 <tr class="odd">
-<td align="left">k4</td>
+<td align="left">k_naive_spleen_naive_blood</td>
 <td align="right">10.08000</td>
 <td align="left">fixed</td>
 <td align="left">Naive B cell migration, spleen to blood (1/day)</td>
 </tr>
 <tr class="even">
-<td align="left">k6</td>
+<td align="left">k_naive_blood_naive_ln</td>
 <td align="right">4.90000</td>
 <td align="left">fixed</td>
 <td align="left">Naive B cell migration, blood to lymph nodes
@@ -443,25 +444,25 @@ cell/day)</td>
 (1/day)</td>
 </tr>
 <tr class="odd">
-<td align="left">k8</td>
+<td align="left">k_asc_spleen_asc_blood</td>
 <td align="right">2.52000</td>
 <td align="left">fixed</td>
 <td align="left">ASC migration, spleen to blood (1/day)</td>
 </tr>
 <tr class="even">
-<td align="left">k10</td>
+<td align="left">k_asc_blood_asc_ln</td>
 <td align="right">143.60000</td>
 <td align="left">fixed</td>
 <td align="left">ASC migration, blood to lymph nodes (1/day)</td>
 </tr>
 <tr class="odd">
-<td align="left">k11</td>
+<td align="left">k_asc_ln_asc_blood</td>
 <td align="right">2.72000</td>
 <td align="left">fixed</td>
 <td align="left">ASC migration, lymph nodes to blood (1/day)</td>
 </tr>
 <tr class="even">
-<td align="left">k14</td>
+<td align="left">k_asc_peripheral_asc_blood</td>
 <td align="right">0.02000</td>
 <td align="left">fixed</td>
 <td align="left">ASC migration, peripheral tissues to blood (1/day)</td>
@@ -493,19 +494,19 @@ cell/day)</td>
 (day)</td>
 </tr>
 <tr class="odd">
-<td align="left">lk9</td>
+<td align="left">lk_asc_blood_asc_spleen</td>
 <td align="right">2.14359</td>
 <td align="left">estimated</td>
 <td align="left">ASC migration, blood to spleen (1/day)</td>
 </tr>
 <tr class="even">
-<td align="left">lk12</td>
+<td align="left">lk_asc_bone_asc_blood</td>
 <td align="right">-3.91202</td>
 <td align="left">estimated</td>
 <td align="left">ASC migration, bone marrow to blood (1/day)</td>
 </tr>
 <tr class="odd">
-<td align="left">lk13</td>
+<td align="left">lk_asc_blood_asc_peripheral</td>
 <td align="right">2.78871</td>
 <td align="left">estimated</td>
 <td align="left">ASC migration, blood to peripheral tissues (1/day)</td>
@@ -583,8 +584,9 @@ anchors.</p>
 </tr>
 <tr class="even">
 <td>
-<code>k1</code>-<code>k14</code>, <code>kmat_1..3</code>,
-<code>kdeg_spl</code>, <code>kdeg_ln</code>, <code>kdeg_igg</code>
+<code>k_t1_bone_t1_blood</code>-<code>k_asc_peripheral_asc_blood</code>,
+<code>kmat_1..3</code>, <code>kdeg_spl</code>, <code>kdeg_ln</code>,
+<code>kdeg_igg</code>
 </td>
 <td>1/day</td>
 <td></td>
@@ -769,14 +771,14 @@ parameters:</p>
 <span>               <span class="st">"Supp Eq 14 (naive_ln)"</span><span class="op">)</span>,</span>
 <span>  `d/dt at baseline` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    <span class="fl">20</span> <span class="op">-</span> <span class="va">p</span><span class="op">$</span><span class="va">kmat_1</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"imm_bone"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    <span class="va">p</span><span class="op">$</span><span class="va">kmat_1</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"imm_bone"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">p</span><span class="op">$</span><span class="va">k1</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"t1_bone"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    <span class="va">p</span><span class="op">$</span><span class="va">k1</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"t1_bone"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="fl">1.01</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"t1_spleen"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">p</span><span class="op">$</span><span class="va">k3</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"t1_blood"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    <span class="va">p</span><span class="op">$</span><span class="va">k3</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"t1_blood"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="fl">1.01</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"t1_spleen"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">p</span><span class="op">$</span><span class="va">kmat_2</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"t1_spleen"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    <span class="fl">10.08</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"naive_spleen"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">p</span><span class="op">$</span><span class="va">k5</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"naive_blood"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span></span>
-<span>      <span class="va">p</span><span class="op">$</span><span class="va">k7</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"naive_ln"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="fl">4.9</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"naive_blood"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    <span class="va">p</span><span class="op">$</span><span class="va">kmat_1</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"imm_bone"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">p</span><span class="op">$</span><span class="va">k_t1_bone_t1_blood</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"t1_bone"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    <span class="va">p</span><span class="op">$</span><span class="va">k_t1_bone_t1_blood</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"t1_bone"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="fl">1.01</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"t1_spleen"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">p</span><span class="op">$</span><span class="va">k_t1_blood_t1_spleen</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"t1_blood"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    <span class="va">p</span><span class="op">$</span><span class="va">k_t1_blood_t1_spleen</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"t1_blood"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="fl">1.01</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"t1_spleen"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">p</span><span class="op">$</span><span class="va">kmat_2</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"t1_spleen"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    <span class="fl">10.08</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"naive_spleen"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">p</span><span class="op">$</span><span class="va">k_naive_blood_naive_spleen</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"naive_blood"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span></span>
+<span>      <span class="va">p</span><span class="op">$</span><span class="va">k_naive_ln_naive_blood</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"naive_ln"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="fl">4.9</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"naive_blood"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>    <span class="va">p</span><span class="op">$</span><span class="va">kmat_2</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"t1_spleen"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">p</span><span class="op">$</span><span class="va">kdeg_spl</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"naive_spleen"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span></span>
-<span>      <span class="fl">10.08</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"naive_spleen"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">p</span><span class="op">$</span><span class="va">k5</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"naive_blood"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    <span class="fl">4.9</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"naive_blood"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">p</span><span class="op">$</span><span class="va">k7</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"naive_ln"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="fl">0.01</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"naive_ln"</span><span class="op">]</span><span class="op">]</span></span>
+<span>      <span class="fl">10.08</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"naive_spleen"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">p</span><span class="op">$</span><span class="va">k_naive_blood_naive_spleen</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"naive_blood"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    <span class="fl">4.9</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"naive_blood"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">p</span><span class="op">$</span><span class="va">k_naive_ln_naive_blood</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"naive_ln"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="fl">0.01</span> <span class="op">*</span> <span class="va">bl</span><span class="op">[[</span><span class="st">"naive_ln"</span><span class="op">]</span><span class="op">]</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">flux</span> <span class="op">|&gt;</span> <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">8</span>, caption <span class="op">=</span> <span class="st">"Net flux at the reported steady state (10^6 cell/day)."</span><span class="op">)</span></span></code></pre></div>
@@ -1056,7 +1058,7 @@ survival-niche capacity <code>Vmax</code>. Figure 4 varies each by
 parameters, plotting the percentage change in the day-200 ASC level from
 a +/-20% change in each. Reproducing that analysis:</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">base_par</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lk9 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">8.53</span><span class="op">)</span>, lk12 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.02</span><span class="op">)</span>, lk13 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">16.26</span><span class="op">)</span>,</span>
+<code class="sourceCode R"><span><span class="va">base_par</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lk_asc_blood_asc_spleen <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">8.53</span><span class="op">)</span>, lk_asc_bone_asc_blood <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.02</span><span class="op">)</span>, lk_asc_blood_asc_peripheral <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">16.26</span><span class="op">)</span>,</span>
 <span>              lkmat_3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">294.19</span><span class="op">)</span>, lvmax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">490.60</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">at_day200</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">pars</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">ui</span>, <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">200</span><span class="op">)</span><span class="op">)</span>, params <span class="op">=</span> <span class="va">pars</span>,</span>
@@ -1096,42 +1098,42 @@ Replicates the tornado panels G-I of Figure 4 of Ugolkov 2026.</caption>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">k9</td>
+<td align="left">k_asc_blood_asc_spleen</td>
 <td align="left">-20%</td>
 <td align="right">-19.9</td>
 <td align="right">0.1</td>
 <td align="right">0.0</td>
 </tr>
 <tr class="even">
-<td align="left">k9</td>
+<td align="left">k_asc_blood_asc_spleen</td>
 <td align="left">+20%</td>
 <td align="right">19.9</td>
 <td align="right">-0.1</td>
 <td align="right">0.0</td>
 </tr>
 <tr class="odd">
-<td align="left">k12</td>
+<td align="left">k_asc_bone_asc_blood</td>
 <td align="left">-20%</td>
 <td align="right">-0.5</td>
 <td align="right">-0.5</td>
 <td align="right">21.8</td>
 </tr>
 <tr class="even">
-<td align="left">k12</td>
+<td align="left">k_asc_bone_asc_blood</td>
 <td align="left">+20%</td>
 <td align="right">0.3</td>
 <td align="right">0.3</td>
 <td align="right">-15.7</td>
 </tr>
 <tr class="odd">
-<td align="left">k13</td>
+<td align="left">k_asc_blood_asc_peripheral</td>
 <td align="left">-20%</td>
 <td align="right">23.0</td>
 <td align="right">23.0</td>
 <td align="right">0.0</td>
 </tr>
 <tr class="even">
-<td align="left">k13</td>
+<td align="left">k_asc_blood_asc_peripheral</td>
 <td align="left">+20%</td>
 <td align="right">-15.7</td>
 <td align="right">-15.7</td>
@@ -1190,23 +1192,25 @@ Replicates the tornado panels G-I of Figure 4 of Ugolkov 2026.</caption>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu">cell</span><span class="op">(</span><span class="st">"vmax"</span>, <span class="st">"+20%"</span>, <span class="st">"Spleen"</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">2</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu">cell</span><span class="op">(</span><span class="st">"vmax"</span>, <span class="st">"+20%"</span>, <span class="st">"Lymph nodes"</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">2</span>,</span>
 <span>  <span class="co"># k12 acts on bone marrow with the INVERTED sign the paper reports.</span></span>
-<span>  <span class="fu">cell</span><span class="op">(</span><span class="st">"k12"</span>, <span class="st">"+20%"</span>, <span class="st">"Bone marrow"</span><span class="op">)</span> <span class="op">&lt;</span> <span class="op">-</span><span class="fl">10</span>,</span>
+<span>  <span class="fu">cell</span><span class="op">(</span><span class="st">"k_asc_bone_asc_blood"</span>, <span class="st">"+20%"</span>, <span class="st">"Bone marrow"</span><span class="op">)</span> <span class="op">&lt;</span> <span class="op">-</span><span class="fl">10</span>,</span>
 <span>  <span class="co"># k9 is blood-to-spleen, so it moves the spleen and not the lymph nodes</span></span>
 <span>  <span class="co"># (Figure 4H shows no k9 bar).</span></span>
-<span>  <span class="fu">cell</span><span class="op">(</span><span class="st">"k9"</span>, <span class="st">"+20%"</span>, <span class="st">"Spleen"</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">15</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu">cell</span><span class="op">(</span><span class="st">"k9"</span>, <span class="st">"+20%"</span>, <span class="st">"Lymph nodes"</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1</span>,</span>
+<span>  <span class="fu">cell</span><span class="op">(</span><span class="st">"k_asc_blood_asc_spleen"</span>, <span class="st">"+20%"</span>, <span class="st">"Spleen"</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">15</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu">cell</span><span class="op">(</span><span class="st">"k_asc_blood_asc_spleen"</span>, <span class="st">"+20%"</span>, <span class="st">"Lymph nodes"</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1</span>,</span>
 <span>  <span class="co"># k13 diverts ASC to peripheral tissue, depleting both lymphoid organs.</span></span>
-<span>  <span class="fu">cell</span><span class="op">(</span><span class="st">"k13"</span>, <span class="st">"+20%"</span>, <span class="st">"Spleen"</span><span class="op">)</span> <span class="op">&lt;</span> <span class="op">-</span><span class="fl">10</span>,</span>
-<span>  <span class="fu">cell</span><span class="op">(</span><span class="st">"k13"</span>, <span class="st">"+20%"</span>, <span class="st">"Lymph nodes"</span><span class="op">)</span> <span class="op">&lt;</span> <span class="op">-</span><span class="fl">10</span></span>
+<span>  <span class="fu">cell</span><span class="op">(</span><span class="st">"k_asc_blood_asc_peripheral"</span>, <span class="st">"+20%"</span>, <span class="st">"Spleen"</span><span class="op">)</span> <span class="op">&lt;</span> <span class="op">-</span><span class="fl">10</span>,</span>
+<span>  <span class="fu">cell</span><span class="op">(</span><span class="st">"k_asc_blood_asc_peripheral"</span>, <span class="st">"+20%"</span>, <span class="st">"Lymph nodes"</span><span class="op">)</span> <span class="op">&lt;</span> <span class="op">-</span><span class="fl">10</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p>The <strong>direction</strong> of every effect, and the set of
 parameters with <strong>no</strong> effect, match Figure 4G-I exactly:
 <code>kmat_3</code> and <code>Vmax</code> partition control between the
-secondary lymphoid organs and the bone marrow; <code>k12</code> acts on
-the bone marrow with the inverted sign the paper highlights;
-<code>k9</code> moves the spleen but not the lymph nodes;
-<code>k13</code> depletes both. The <strong>magnitudes</strong> do not
-match, and that is recorded as a deviation below.</p>
+secondary lymphoid organs and the bone marrow;
+<code>k_asc_bone_asc_blood</code> acts on the bone marrow with the
+inverted sign the paper highlights; <code>k_asc_blood_asc_spleen</code>
+moves the spleen but not the lymph nodes;
+<code>k_asc_blood_asc_peripheral</code> depletes both. The
+<strong>magnitudes</strong> do not match, and that is recorded as a
+deviation below.</p>
 </div>
 <div class="section level3">
 <h3 id="figure-5-inter-study-heterogeneity-through-vmax">Figure 5 – inter-study heterogeneity through Vmax<a class="anchor" aria-label="anchor" href="#figure-5-inter-study-heterogeneity-through-vmax"></a>
@@ -1258,9 +1262,10 @@ observation that the maximal bone marrow ASC count reported by Slifka
 <p><strong>This is the one substantive deviation in this
 extraction.</strong> Table 1 prints <code>kdeg_ln = 0.05</code> and
 <code>k7 = 62.62</code>, but the deposited Supplementary RxODE model
-code sets <code>kdeg_ln = 0.01</code> and derives <code>k7</code> from
-Supp Eq 5. The model file uses the deposited code, because only the code
-reproduces the paper’s own published outputs. The evidence:</p>
+code sets <code>kdeg_ln = 0.01</code> and derives
+<code>k_naive_ln_naive_blood</code> from Supp Eq 5. The model file uses
+the deposited code, because only the code reproduces the paper’s own
+published outputs. The evidence:</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># A compact standalone re-implementation lets k5, k7 and kdeg_spl be supplied</span></span>
 <span><span class="co"># directly, which the packaged model does not allow (it derives them inside</span></span>
@@ -1271,11 +1276,11 @@ reproduces the paper’s own published outputs. The evidence:</p>
 <span>  <span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">t1_bone</span><span class="op">)</span>      <span class="op">&lt;-</span> <span class="fl">10.152284</span> <span class="op">*</span> <span class="va">imm_bone</span> <span class="op">-</span> <span class="fl">26.315789</span> <span class="op">*</span> <span class="va">t1_bone</span></span>
 <span>  <span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">t1_blood</span><span class="op">)</span>     <span class="op">&lt;-</span> <span class="fl">26.315789</span> <span class="op">*</span> <span class="va">t1_bone</span> <span class="op">+</span> <span class="fl">1.01</span> <span class="op">*</span> <span class="va">t1_spleen</span> <span class="op">-</span> <span class="fl">6111</span> <span class="op">*</span> <span class="va">t1_blood</span></span>
 <span>  <span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">t1_spleen</span><span class="op">)</span>    <span class="op">&lt;-</span> <span class="fl">6111</span> <span class="op">*</span> <span class="va">t1_blood</span> <span class="op">-</span> <span class="fl">1.01</span> <span class="op">*</span> <span class="va">t1_spleen</span> <span class="op">-</span> <span class="fl">4.5454545</span> <span class="op">*</span> <span class="va">t1_spleen</span></span>
-<span>  <span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">naive_blood</span><span class="op">)</span>  <span class="op">&lt;-</span> <span class="fl">10.08</span> <span class="op">*</span> <span class="va">naive_spleen</span> <span class="op">-</span> <span class="va">k5</span> <span class="op">*</span> <span class="va">naive_blood</span> <span class="op">+</span></span>
-<span>    <span class="va">k7</span> <span class="op">*</span> <span class="va">naive_ln</span> <span class="op">-</span> <span class="fl">4.9</span> <span class="op">*</span> <span class="va">naive_blood</span></span>
+<span>  <span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">naive_blood</span><span class="op">)</span>  <span class="op">&lt;-</span> <span class="fl">10.08</span> <span class="op">*</span> <span class="va">naive_spleen</span> <span class="op">-</span> <span class="va">k_naive_blood_naive_spleen</span> <span class="op">*</span> <span class="va">naive_blood</span> <span class="op">+</span></span>
+<span>    <span class="va">k_naive_ln_naive_blood</span> <span class="op">*</span> <span class="va">naive_ln</span> <span class="op">-</span> <span class="fl">4.9</span> <span class="op">*</span> <span class="va">naive_blood</span></span>
 <span>  <span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">naive_spleen</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fl">4.5454545</span> <span class="op">*</span> <span class="va">t1_spleen</span> <span class="op">-</span> <span class="va">kdeg_spl</span> <span class="op">*</span> <span class="va">naive_spleen</span> <span class="op">-</span></span>
-<span>    <span class="fl">10.08</span> <span class="op">*</span> <span class="va">naive_spleen</span> <span class="op">+</span> <span class="va">k5</span> <span class="op">*</span> <span class="va">naive_blood</span></span>
-<span>  <span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">naive_ln</span><span class="op">)</span>     <span class="op">&lt;-</span> <span class="fl">4.9</span> <span class="op">*</span> <span class="va">naive_blood</span> <span class="op">-</span> <span class="va">k7</span> <span class="op">*</span> <span class="va">naive_ln</span> <span class="op">-</span> <span class="va">kdeg_ln</span> <span class="op">*</span> <span class="va">naive_ln</span></span>
+<span>    <span class="fl">10.08</span> <span class="op">*</span> <span class="va">naive_spleen</span> <span class="op">+</span> <span class="va">k_naive_blood_naive_spleen</span> <span class="op">*</span> <span class="va">naive_blood</span></span>
+<span>  <span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">naive_ln</span><span class="op">)</span>     <span class="op">&lt;-</span> <span class="fl">4.9</span> <span class="op">*</span> <span class="va">naive_blood</span> <span class="op">-</span> <span class="va">k_naive_ln_naive_blood</span> <span class="op">*</span> <span class="va">naive_ln</span> <span class="op">-</span> <span class="va">kdeg_ln</span> <span class="op">*</span> <span class="va">naive_ln</span></span>
 <span>  <span class="va">tclamp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">t</span>, <span class="fl">1e-3</span><span class="op">)</span></span>
 <span>  <span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">antigen0</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">393.12</span> <span class="op">/</span> <span class="va">tclamp</span><span class="op">^</span><span class="fl">2</span> <span class="op">-</span> <span class="fl">66.98</span> <span class="op">/</span> <span class="va">tclamp</span><span class="op">)</span> <span class="op">*</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">189.1</span> <span class="op">-</span> <span class="fl">393.12</span> <span class="op">/</span> <span class="va">tclamp</span> <span class="op">-</span> <span class="fl">66.98</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">tclamp</span><span class="op">)</span><span class="op">)</span></span>
@@ -1298,10 +1303,10 @@ reproduces the paper’s own published outputs. The evidence:</p>
 <span>  <span class="fu">naive_spleen</span><span class="op">(</span><span class="fl">0</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fl">24.30</span>; <span class="fu">naive_ln</span><span class="op">(</span><span class="fl">0</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fl">1.90</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">run_variant</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">kdeg_ln</span>, <span class="va">k7</span>, <span class="va">k5</span>, <span class="va">kdeg_spl</span>, <span class="va">label</span><span class="op">)</span> <span class="op">{</span></span>
+<span><span class="va">run_variant</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">kdeg_ln</span>, <span class="va">k_naive_ln_naive_blood</span>, <span class="va">k_naive_blood_naive_spleen</span>, <span class="va">kdeg_spl</span>, <span class="va">label</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>    <span class="va">errata_mod</span>, <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">350</span>, by <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kdeg_ln <span class="op">=</span> <span class="va">kdeg_ln</span>, k7 <span class="op">=</span> <span class="va">k7</span>, k5 <span class="op">=</span> <span class="va">k5</span>, kdeg_spl <span class="op">=</span> <span class="va">kdeg_spl</span><span class="op">)</span>,</span>
+<span>    params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kdeg_ln <span class="op">=</span> <span class="va">kdeg_ln</span>, k_naive_ln_naive_blood <span class="op">=</span> <span class="va">k_naive_ln_naive_blood</span>, k_naive_blood_naive_spleen <span class="op">=</span> <span class="va">k_naive_blood_naive_spleen</span>, kdeg_spl <span class="op">=</span> <span class="va">kdeg_spl</span><span class="op">)</span>,</span>
 <span>    atol <span class="op">=</span> <span class="fl">1e-10</span>, rtol <span class="op">=</span> <span class="fl">1e-8</span>, maxsteps <span class="op">=</span> <span class="fl">500000</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1426,14 +1431,15 @@ and that in turn into Supp Eq 7 gives 4.78. The packaged model applies
 those same two equations to its own <code>k7 = 11.84</code> and
 therefore derives <code>k5 = 52.74</code> and
 <code>kdeg_spl = 0.813</code> instead. So the whole Table 1 divergence
-propagates from just two printed entries – <code>k7</code> and
-<code>kdeg_ln</code> – while the four derived values that Table 1
-<em>does</em> reproduce are unaffected:</p>
+propagates from just two printed entries –
+<code>k_naive_ln_naive_blood</code> and <code>kdeg_ln</code> – while the
+four derived values that Table 1 <em>does</em> reproduce are
+unaffected:</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">derived</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
-<span>  Parameter <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"kmat_1"</span>, <span class="st">"k1"</span>, <span class="st">"k3"</span>, <span class="st">"kmat_2"</span>, <span class="st">"k7"</span>, <span class="st">"k5"</span>, <span class="st">"kdeg_spl"</span><span class="op">)</span>,</span>
-<span>  `In model file` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">kmat_1</span>, <span class="va">p</span><span class="op">$</span><span class="va">k1</span>, <span class="va">p</span><span class="op">$</span><span class="va">k3</span>, <span class="va">p</span><span class="op">$</span><span class="va">kmat_2</span>,</span>
-<span>                             <span class="va">p</span><span class="op">$</span><span class="va">k7</span>, <span class="va">p</span><span class="op">$</span><span class="va">k5</span>, <span class="va">p</span><span class="op">$</span><span class="va">kdeg_spl</span><span class="op">)</span>, <span class="fl">6</span><span class="op">)</span>,</span>
+<span>  Parameter <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"kmat_1"</span>, <span class="st">"k_t1_bone_t1_blood"</span>, <span class="st">"k_t1_blood_t1_spleen"</span>, <span class="st">"kmat_2"</span>, <span class="st">"k_naive_ln_naive_blood"</span>, <span class="st">"k_naive_blood_naive_spleen"</span>, <span class="st">"kdeg_spl"</span><span class="op">)</span>,</span>
+<span>  `In model file` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">kmat_1</span>, <span class="va">p</span><span class="op">$</span><span class="va">k_t1_bone_t1_blood</span>, <span class="va">p</span><span class="op">$</span><span class="va">k_t1_blood_t1_spleen</span>, <span class="va">p</span><span class="op">$</span><span class="va">kmat_2</span>,</span>
+<span>                             <span class="va">p</span><span class="op">$</span><span class="va">k_naive_ln_naive_blood</span>, <span class="va">p</span><span class="op">$</span><span class="va">k_naive_blood_naive_spleen</span>, <span class="va">p</span><span class="op">$</span><span class="va">kdeg_spl</span><span class="op">)</span>, <span class="fl">6</span><span class="op">)</span>,</span>
 <span>  `Table 1` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10.15</span>, <span class="fl">26.32</span>, <span class="fl">6111</span>, <span class="fl">4.55</span>, <span class="fl">62.62</span>, <span class="fl">73.53</span>, <span class="fl">4.78</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>Agrees <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span></span>
@@ -1457,13 +1463,13 @@ against Table 1.</caption>
 <td align="left">yes</td>
 </tr>
 <tr class="even">
-<td align="left">k1</td>
+<td align="left">k_t1_bone_t1_blood</td>
 <td align="right">26.315800</td>
 <td align="right">26.32</td>
 <td align="left">yes</td>
 </tr>
 <tr class="odd">
-<td align="left">k3</td>
+<td align="left">k_t1_blood_t1_spleen</td>
 <td align="right">6111.000000</td>
 <td align="right">6111.00</td>
 <td align="left">yes</td>
@@ -1475,13 +1481,13 @@ against Table 1.</caption>
 <td align="left">yes</td>
 </tr>
 <tr class="odd">
-<td align="left">k7</td>
+<td align="left">k_naive_ln_naive_blood</td>
 <td align="right">11.838400</td>
 <td align="right">62.62</td>
 <td align="left">NO – see above</td>
 </tr>
 <tr class="even">
-<td align="left">k5</td>
+<td align="left">k_naive_blood_naive_spleen</td>
 <td align="right">52.737300</td>
 <td align="right">73.53</td>
 <td align="left">NO – see above</td>
@@ -1501,8 +1507,8 @@ against Table 1.</caption>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="va">derived</span><span class="op">$</span><span class="va">Agrees</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"yes"</span>, <span class="st">"yes"</span>, <span class="st">"yes"</span>, <span class="st">"yes"</span>,</span>
 <span>                      <span class="st">"NO -- see above"</span>, <span class="st">"NO -- see above"</span>, <span class="st">"NO -- see above"</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">k7</span> <span class="op">-</span> <span class="fl">11.8384</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-3</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">k5</span> <span class="op">-</span> <span class="fl">52.7373</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-3</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">k_naive_ln_naive_blood</span> <span class="op">-</span> <span class="fl">11.8384</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-3</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">k_naive_blood_naive_spleen</span> <span class="op">-</span> <span class="fl">52.7373</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-3</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">kdeg_spl</span> <span class="op">-</span> <span class="fl">0.8130453</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -1538,8 +1544,9 @@ as a <strong>constant</strong> influx, so the bone marrow steady state
 is simply <code>Vmax / k12</code>. That makes bone marrow ASC exactly
 linear in <code>Vmax</code> (+20% -&gt; +20%) and exactly proportional
 to <code>1 / k12</code> (+20% -&gt; -16.7%), and makes it entirely
-independent of <code>kmat_3</code>, <code>k9</code> and <code>k13</code>
-– which is precisely the pattern of empty bars in Figure 4I.</li>
+independent of <code>kmat_3</code>, <code>k_asc_blood_asc_spleen</code>
+and <code>k_asc_blood_asc_peripheral</code> – which is precisely the
+pattern of empty bars in Figure 4I.</li>
 </ul>
 <p>So the saturable term cited as the source of ultrasensitivity is, at
 the published <code>khalf</code>, the one term that cannot produce it.

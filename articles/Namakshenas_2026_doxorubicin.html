@@ -174,9 +174,9 @@ The dominant tumor-delivery route is the intravascular burst
 <code>floss</code> during the 5 s tumor transit (Equation 1b): heating
 converts ~73% of the transiting liposomal payload to free DOX right in
 the tumor vasculature. Cellular uptake (Equation 6b) is a linear +
-saturable influx minus a <code>k5ci</code>-controlled efflux;
-<code>k5ci</code> is the paper’s MDR control variable (baseline 1,
-raised to 10 for strongly resistant cells).</p>
+saturable influx minus a <code>slope_efflux</code>-controlled efflux;
+<code>slope_efflux</code> is the paper’s MDR control variable (baseline
+1, raised to 10 for strongly resistant cells).</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Namakshenas_2026_doxorubicin_qsp"</span><span class="op">)</span></span></code></pre></div>
 <p>The dose enters as the initial systemic liposomal concentration
@@ -205,9 +205,9 @@ scenario.</p>
 <code class="sourceCode R"><span><span class="co"># The three cellular-uptake parameter sets (Table 2). L-DAN is the default</span></span>
 <span><span class="co"># baked into the model (used for the Lewis lung carcinoma validation).</span></span>
 <span><span class="va">cell_lines</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  <span class="st">"L-DAN"</span>   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>k1ci <span class="op">=</span> <span class="fl">0.3274</span>, k2ci <span class="op">=</span> <span class="fl">7.9109</span>, k3ci <span class="op">=</span> <span class="fl">0.9599</span>, kici <span class="op">=</span> <span class="fl">0.5861</span><span class="op">)</span>,</span>
-<span>  <span class="st">"MCF-7"</span>   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>k1ci <span class="op">=</span> <span class="fl">0.017</span>,  k2ci <span class="op">=</span> <span class="fl">284.46</span>, k3ci <span class="op">=</span> <span class="fl">0.334</span>,  kici <span class="op">=</span> <span class="fl">3.15</span><span class="op">)</span>,</span>
-<span>  <span class="st">"MDA-468"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>k1ci <span class="op">=</span> <span class="fl">114.07</span>, k2ci <span class="op">=</span> <span class="fl">27.44</span>,  k3ci <span class="op">=</span> <span class="fl">0.2189</span>, kici <span class="op">=</span> <span class="fl">35.22</span><span class="op">)</span></span>
+<span>  <span class="st">"L-DAN"</span>   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>slope_uptake <span class="op">=</span> <span class="fl">0.3274</span>, bmax_uptake <span class="op">=</span> <span class="fl">7.9109</span>, k_uptake_efflux <span class="op">=</span> <span class="fl">0.9599</span>, km_uptake <span class="op">=</span> <span class="fl">0.5861</span><span class="op">)</span>,</span>
+<span>  <span class="st">"MCF-7"</span>   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>slope_uptake <span class="op">=</span> <span class="fl">0.017</span>,  bmax_uptake <span class="op">=</span> <span class="fl">284.46</span>, k_uptake_efflux <span class="op">=</span> <span class="fl">0.334</span>,  km_uptake <span class="op">=</span> <span class="fl">3.15</span><span class="op">)</span>,</span>
+<span>  <span class="st">"MDA-468"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>slope_uptake <span class="op">=</span> <span class="fl">114.07</span>, bmax_uptake <span class="op">=</span> <span class="fl">27.44</span>,  k_uptake_efflux <span class="op">=</span> <span class="fl">0.2189</span>, km_uptake <span class="op">=</span> <span class="fl">35.22</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -338,12 +338,13 @@ Table 1 value and converts the per-second quantities inside
 <p>The cellular-uptake constants K1ci, K2ci (Table 2) are reported per
 10<sup>5</sup> cells. The intracellular state <code>cdox_it</code> is
 carried in µg/mL “consistent with the other compartments” (Methods), so
-the influx terms are converted with <code>conv = rho_cells / 1e8</code>
-(a per-cell amount of 1 ng/10<sup>5</sup> cells at 5 × 10<sup>8</sup>
-cells/mL is 5 µg/mL). The efflux term <code>k3ci * k5ci * cdox_it</code>
-carries <strong>no</strong> <code>conv</code> factor:
-<code>cdox_it</code> is already in µg/mL and <code>k5ci</code> acts on
-the per-cell intracellular amount, so the conversion cancels
+the influx terms are converted with
+<code>conv = density_cell_tumor / 1e8</code> (a per-cell amount of 1
+ng/10<sup>5</sup> cells at 5 × 10<sup>8</sup> cells/mL is 5 µg/mL). The
+efflux term <code>k3ci * k5ci * cdox_it</code> carries
+<strong>no</strong> <code>conv</code> factor: <code>cdox_it</code> is
+already in µg/mL and <code>slope_efflux</code> acts on the per-cell
+intracellular amount, so the conversion cancels
 (<code>conv * k5ci * (cdox_it / conv) = k5ci * cdox_it</code>).</p>
 </div>
 </div>
@@ -362,15 +363,15 @@ dimensional / implementation self-check of Equation 6b.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">conv</span> <span class="op">&lt;-</span> <span class="fl">5e8</span> <span class="op">/</span> <span class="fl">1e8</span> <span class="co"># rho_cells / 1e8</span></span>
 <span><span class="va">equil</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">pars</span>, <span class="va">ce</span>, <span class="va">k5</span> <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">conv</span> <span class="op">*</span> <span class="op">(</span><span class="va">pars</span><span class="op">[</span><span class="st">"k1ci"</span><span class="op">]</span> <span class="op">*</span> <span class="va">ce</span> <span class="op">+</span> <span class="va">pars</span><span class="op">[</span><span class="st">"k2ci"</span><span class="op">]</span> <span class="op">*</span> <span class="va">ce</span> <span class="op">/</span> <span class="op">(</span><span class="va">pars</span><span class="op">[</span><span class="st">"kici"</span><span class="op">]</span> <span class="op">+</span> <span class="va">ce</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="va">k5</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">conv</span> <span class="op">*</span> <span class="op">(</span><span class="va">pars</span><span class="op">[</span><span class="st">"slope_uptake"</span><span class="op">]</span> <span class="op">*</span> <span class="va">ce</span> <span class="op">+</span> <span class="va">pars</span><span class="op">[</span><span class="st">"bmax_uptake"</span><span class="op">]</span> <span class="op">*</span> <span class="va">ce</span> <span class="op">/</span> <span class="op">(</span><span class="va">pars</span><span class="op">[</span><span class="st">"km_uptake"</span><span class="op">]</span> <span class="op">+</span> <span class="va">ce</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="va">k5</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="co"># Clamp the EES by dosing a tiny model: solve uptake alone against a fixed ce.</span></span>
 <span><span class="va">check_equil</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">pars</span>, <span class="va">ce</span> <span class="op">=</span> <span class="fl">1</span>, <span class="va">k5</span> <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode2</a></span><span class="op">(</span><span class="op">{</span></span>
-<span>    <span class="va">d</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">ci</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">conv</span> <span class="op">*</span> <span class="va">k3ci</span> <span class="op">*</span> <span class="op">(</span><span class="va">k1ci</span> <span class="op">*</span> <span class="va">ce</span> <span class="op">+</span> <span class="va">k2ci</span> <span class="op">*</span> <span class="va">ce</span> <span class="op">/</span> <span class="op">(</span><span class="va">kici</span> <span class="op">+</span> <span class="va">ce</span><span class="op">)</span><span class="op">)</span> <span class="op">-</span> <span class="va">k3ci</span> <span class="op">*</span> <span class="va">k5ci</span> <span class="op">*</span> <span class="va">ci</span></span>
+<span>    <span class="va">d</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">ci</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">conv</span> <span class="op">*</span> <span class="va">k_uptake_efflux</span> <span class="op">*</span> <span class="op">(</span><span class="va">slope_uptake</span> <span class="op">*</span> <span class="va">ce</span> <span class="op">+</span> <span class="va">bmax_uptake</span> <span class="op">*</span> <span class="va">ce</span> <span class="op">/</span> <span class="op">(</span><span class="va">km_uptake</span> <span class="op">+</span> <span class="va">ce</span><span class="op">)</span><span class="op">)</span> <span class="op">-</span> <span class="va">k_uptake_efflux</span> <span class="op">*</span> <span class="va">slope_efflux</span> <span class="op">*</span> <span class="va">ci</span></span>
 <span>  <span class="op">}</span><span class="op">)</span></span>
-<span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>conv <span class="op">=</span> <span class="va">conv</span>, ce <span class="op">=</span> <span class="va">ce</span>, k5ci <span class="op">=</span> <span class="va">k5</span>, <span class="va">pars</span><span class="op">[</span><span class="st">"k1ci"</span><span class="op">]</span>, <span class="va">pars</span><span class="op">[</span><span class="st">"k2ci"</span><span class="op">]</span>,</span>
-<span>         <span class="va">pars</span><span class="op">[</span><span class="st">"k3ci"</span><span class="op">]</span>, <span class="va">pars</span><span class="op">[</span><span class="st">"kici"</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>conv <span class="op">=</span> <span class="va">conv</span>, ce <span class="op">=</span> <span class="va">ce</span>, slope_efflux <span class="op">=</span> <span class="va">k5</span>, <span class="va">pars</span><span class="op">[</span><span class="st">"slope_uptake"</span><span class="op">]</span>, <span class="va">pars</span><span class="op">[</span><span class="st">"bmax_uptake"</span><span class="op">]</span>,</span>
+<span>         <span class="va">pars</span><span class="op">[</span><span class="st">"k_uptake_efflux"</span><span class="op">]</span>, <span class="va">pars</span><span class="op">[</span><span class="st">"km_uptake"</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">m</span>, params <span class="op">=</span> <span class="va">p</span>, events <span class="op">=</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">200</span>, by <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">ci</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
@@ -423,7 +424,7 @@ closed form.</caption>
 <span>  <span class="va">tmax_h</span> <span class="op">&lt;-</span> <span class="va">tmax_h</span> <span class="op">%or%</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fl">2</span>, <span class="va">tend_heat</span><span class="op">)</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">tmax_h</span>, by <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">600</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">cell_lines</span><span class="op">[[</span><span class="va">cell</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>         theat_start <span class="op">=</span> <span class="va">start_min</span> <span class="op">/</span> <span class="fl">60</span>, theat_end <span class="op">=</span> <span class="va">tend_heat</span>, k5ci <span class="op">=</span> <span class="va">k5</span><span class="op">)</span></span>
+<span>         theat_start <span class="op">=</span> <span class="va">start_min</span> <span class="op">/</span> <span class="fl">60</span>, theat_end <span class="op">=</span> <span class="va">tend_heat</span>, slope_efflux <span class="op">=</span> <span class="va">k5</span><span class="op">)</span></span>
 <span>  <span class="co"># Square-wave heating window in t: cap hmax at the sub-window resolution so</span></span>
 <span>  <span class="co"># the solver does not step over the 42 C burst (see Assumptions).</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, params <span class="op">=</span> <span class="va">p</span>, events <span class="op">=</span> <span class="va">ev</span>, hmax <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">600</span>,</span>
@@ -712,15 +713,15 @@ heating.</caption>
 </h2>
 <ul>
 <li>
-<strong><code>k5ci</code> baseline and units.</strong> Table 2 does
-not tabulate an efflux constant, because K5ci is the quantity the paper
-<em>varies</em> (Figures 5-9, over 1-10, with 1 the DOX-sensitive
+<strong><code>slope_efflux</code> baseline and units.</strong> Table
+2 does not tabulate an efflux constant, because K5ci is the quantity the
+paper <em>varies</em> (Figures 5-9, over 1-10, with 1 the DOX-sensitive
 baseline and Figure 9 using the mid-range 5). It is therefore encoded as
 a parameter with baseline 1.0. In the El-Kareh and Secomb uptake law the
 efflux coefficient is dimensionless and acts on the per-cell
 intracellular amount; the influx constants K1ci/K2ci are converted to
-the µg/mL state basis via <code>conv = rho_cells/1e8</code>, and the
-conversion cancels on the efflux term. The baseline-1 reading is
+the µg/mL state basis via <code>conv = density_cell_tumor/1e8</code>,
+and the conversion cancels on the efflux term. The baseline-1 reading is
 validated by the Figure 6 gate above: it reproduces the paper’s L-DAN
 C<sub>i,max</sub> at all nine (duration, efflux) conditions within ~15%
 at the centre.</li>

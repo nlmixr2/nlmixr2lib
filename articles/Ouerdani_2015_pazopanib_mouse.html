@@ -212,7 +212,7 @@ Pharmacology Review for pazopanib NDA 022465 (cited in the paper).</p>
 </tr>
 <tr class="even">
 <td>
-<code>lk_cap</code> (b)</td>
+<code>lkgrow_carrying_capacity</code> (b)</td>
 <td><code>log(0.0183)</code></td>
 <td>Table 1 preclinical b = 0.0183 (RSE 58%); IIV fixed to 0</td>
 </tr>
@@ -252,7 +252,7 @@ Pharmacology Review for pazopanib NDA 022465 (cited in the paper).</p>
 <td>Paper text: ba initially estimated at 0.0002 then fixed to 0</td>
 </tr>
 <tr class="odd">
-<td><code>n</code></td>
+<td><code>pow_tumor_capacity</code></td>
 <td><code>fixed(1)</code></td>
 <td>Methods + Results: best preclinical fit at n = 1 (profile-tested
 0.5-3)</td>
@@ -503,33 +503,33 @@ monotonic tumour expansion across the 24-day window.</p>
 <span>  digits <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>  caption <span class="op">=</span> <span class="st">"Typical vehicle-arm trajectory (no drug effect, pure logistic growth)."</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<table style="width:100%;" class="table">
+<table class="table">
 <caption>Typical vehicle-arm trajectory (no drug effect, pure logistic
 growth).</caption>
 <colgroup>
-<col width="2%">
+<col width="1%">
 <col width="3%">
-<col width="5%">
 <col width="4%">
-<col width="4%">
-<col width="4%">
-<col width="4%">
-<col width="9%">
+<col width="14%">
+<col width="3%">
+<col width="3%">
+<col width="3%">
+<col width="8%">
 <col width="6%">
+<col width="4%">
+<col width="5%">
+<col width="4%">
+<col width="6%">
+<col width="10%">
+<col width="4%">
 <col width="5%">
 <col width="6%">
-<col width="5%">
-<col width="7%">
-<col width="12%">
-<col width="5%">
-<col width="6%">
-<col width="7%">
 </colgroup>
 <thead><tr class="header">
 <th align="right">id</th>
 <th align="right">time</th>
 <th align="right">k_tumor</th>
-<th align="right">k_cap</th>
+<th align="right">kgrow_carrying_capacity</th>
 <th align="right">a0</th>
 <th align="right">c0</th>
 <th align="right">k_res</th>
@@ -1411,11 +1411,11 @@ drug arm.</caption>
 <p>Both ODE right-hand sides come out as <code>mm^3 / day</code>,
 consistent with <code>d/dt(state)</code> where <code>state</code> is in
 <code>mm^3</code> and <code>t</code> is in days. The mouse fit’s
-<code>n = 1</code> makes <code>k_cap</code>’s units cleanly
-<code>1/day</code>; in the paired clinical model <code>n = 0.5</code> so
-<code>k_cap</code>’s units carry an implicit <code>mm^(0.5)</code>
-scaling that absorbs the source paper’s preclinical-to-clinical
-re-parameterisation.</p>
+<code>n = 1</code> makes <code>kgrow_carrying_capacity</code>’s units
+cleanly <code>1/day</code>; in the paired clinical model
+<code>n = 0.5</code> so <code>kgrow_carrying_capacity</code>’s units
+carry an implicit <code>mm^(0.5)</code> scaling that absorbs the source
+paper’s preclinical-to-clinical re-parameterisation.</p>
 </div>
 </div>
 <div class="section level2">

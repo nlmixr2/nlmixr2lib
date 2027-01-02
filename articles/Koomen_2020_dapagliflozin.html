@@ -228,7 +228,7 @@ incorporated”), and it is 0 throughout for placebo.</p>
 <span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etalrbase_dapa</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaalpha_drug</span></span>
+<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etacoef_drug</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
@@ -236,7 +236,7 @@ incorporated”), and it is 0 throughout for placebo.</p>
 <span><span class="va">typ</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">mods</span>, <span class="fu">rxode2</span><span class="fu">::</span><span class="va"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etalrbase_dapa</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaalpha_drug</span></span>
+<span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etacoef_drug</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
 <span><span class="co">#&gt; Warning: No omega parameters in the model</span></span>
 <span><span class="co">#&gt; No omega parameters in the model</span></span></code></pre></div>
@@ -296,8 +296,8 @@ residual SDs below are their square roots.</p>
 <tr class="even">
 <td>creatinine</td>
 <td>
-<code>emax</code>, <code>lthalfrec</code>, <code>lthalfon</code>,
-<code>lec50</code>
+<code>emax</code>, <code>lthalf_onset_creatinine</code>,
+<code>lthalfon</code>, <code>lec50</code>
 </td>
 <td>0.0797, log(0.994 d), log(123 d), log(0.0607)</td>
 <td>Supplemental Table 1, theta5-theta8</td>
@@ -323,7 +323,7 @@ residual SDs below are their square roots.</p>
 <tr class="odd">
 <td>fpg</td>
 <td>
-<code>alpha_pbo</code>, <code>lbeta_pbo</code>,
+<code>emax_pbo</code>, <code>lpow_pbo</code>,
 <code>ltd_pbo</code>
 </td>
 <td>0.0386, log(0.927), log(42.5 d)</td>
@@ -341,7 +341,7 @@ residual SDs below are their square roots.</p>
 <tr class="odd">
 <td>fpg</td>
 <td>
-<code>etalrbase_placebo</code>, <code>etaalpha_pbo</code>,
+<code>etalrbase_placebo</code>, <code>etaemax_pbo</code>,
 <code>etalrbase_dapa</code>, <code>propSd</code>
 </td>
 <td>0.0459, 0.0335, 0.0328, sqrt(0.024)</td>
@@ -359,7 +359,7 @@ residual SDs below are their square roots.</p>
 <tr class="odd">
 <td>hct</td>
 <td>
-<code>alpha_drug</code>, <code>power_drug</code>,
+<code>coef_drug</code>, <code>power_drug</code>,
 <code>slope_drug</code>
 </td>
 <td>0.232, 0.475, 0.0193</td>
@@ -368,7 +368,7 @@ residual SDs below are their square roots.</p>
 <tr class="even">
 <td>hct</td>
 <td>
-<code>etarbase</code>, <code>etaalpha_drug</code>,
+<code>etarbase</code>, <code>etacoef_drug</code>,
 <code>propSd</code>, <code>addSd</code>
 </td>
 <td>0.00587, 0.0277, sqrt(0.000232), sqrt(1.66)/100</td>
@@ -394,8 +394,8 @@ residual SDs below are their square roots.</p>
 <tr class="odd">
 <td>uacr</td>
 <td>
-<code>lrbase</code>, <code>alpha_pbo</code>,
-<code>lpower_pbo</code>, <code>slope_drug</code>
+<code>lrbase</code>, <code>coef_pbo</code>, <code>lpower_pbo</code>,
+<code>slope_drug</code>
 </td>
 <td>log(5.62), -0.0931, log(0.0801), -0.054</td>
 <td>Supplemental Table 5, theta1-theta4</td>
@@ -436,7 +436,7 @@ sqrt(0.309)</td>
 <tr class="even">
 <td>gti</td>
 <td>
-<code>llam_haz</code>, <code>lgam_haz</code>,
+<code>lhaz_rate</code>, <code>lhaz_shape</code>,
 <code>lec50</code>
 </td>
 <td>log(7.26e-6 / 1000 / 24 per h), log(0.3591), log(0.164)</td>
@@ -446,7 +446,7 @@ sqrt(0.309)</td>
 <td>gti</td>
 <td>
 <code>cov_region_europe_haz</code>,
-<code>cov_sexf_lam_haz</code>
+<code>cov_sexf_haz_rate</code>
 </td>
 <td>0.9329 (non-European), 1.39</td>
 <td>Supplemental Table 7, theta4-theta5</td>
@@ -454,8 +454,8 @@ sqrt(0.309)</td>
 <tr class="even">
 <td>uti</td>
 <td>
-<code>llam_haz</code>, <code>lgam_haz</code>,
-<code>cov_sexf_gam_haz</code>
+<code>lhaz_rate</code>, <code>lhaz_shape</code>,
+<code>cov_sexf_haz_shape</code>
 </td>
 <td>log(4.14e-5 / 1000 / 24 per h), log(0.0084), 9.2</td>
 <td>Supplemental Table 8, theta1-theta3</td>
@@ -527,13 +527,13 @@ mg/dL.</p>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaemax'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_placebo', 'etaalpha_pbo', 'etalrbase_dapa'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_placebo', 'etaemax_pbo', 'etalrbase_dapa'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etarbase', 'etaalpha_drug'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etarbase', 'etacoef_drug'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaalpha_pbo', 'etalpower_pbo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etacoef_pbo', 'etalpower_pbo'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
@@ -590,13 +590,13 @@ y-axis label “Predicted change from baseline (%)” carries (see
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaemax'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_placebo', 'etaalpha_pbo', 'etalrbase_dapa'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_placebo', 'etaemax_pbo', 'etalrbase_dapa'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etarbase', 'etaalpha_drug'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etarbase', 'etacoef_drug'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaalpha_pbo', 'etalpower_pbo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etacoef_pbo', 'etalpower_pbo'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span></code></pre></div>
@@ -718,13 +718,13 @@ and uric acid are stated only to be below 10% at 10 mg.</p>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaemax'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_placebo', 'etaalpha_pbo', 'etalrbase_dapa'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_placebo', 'etaemax_pbo', 'etalrbase_dapa'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etarbase', 'etaalpha_drug'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etarbase', 'etacoef_drug'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaalpha_pbo', 'etalpower_pbo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etacoef_pbo', 'etalpower_pbo'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
@@ -811,11 +811,11 @@ the spread of exposure. Evaluating the same ratio at the limits of the
 <span>  <span class="va">eff</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">s</span> <span class="op">==</span> <span class="st">"uacr"</span><span class="op">)</span> <span class="va">e24</span> <span class="op">-</span> <span class="va">b</span> <span class="kw">else</span> <span class="va">e24</span> <span class="op">-</span> <span class="va">e24</span><span class="op">[[</span><span class="st">"a0"</span><span class="op">]</span><span class="op">]</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>marker <span class="op">=</span> <span class="va">s</span>, lower <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">eff</span><span class="op">[[</span><span class="st">"lo"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">eff</span><span class="op">[[</span><span class="st">"ainf"</span><span class="op">]</span><span class="op">]</span>, upper <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">eff</span><span class="op">[[</span><span class="st">"hi"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">eff</span><span class="op">[[</span><span class="st">"ainf"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_placebo', 'etaalpha_pbo', 'etalrbase_dapa'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_placebo', 'etaemax_pbo', 'etalrbase_dapa'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaemax'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaalpha_pbo', 'etalpower_pbo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etacoef_pbo', 'etalpower_pbo'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">pi_tab</span><span class="op">$</span><span class="va">published_lower</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">57.9</span>, <span class="fl">85.4</span>, <span class="fl">23.5</span><span class="op">)</span></span>
 <span><span class="va">pi_tab</span><span class="op">$</span><span class="va">published_upper</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">80.5</span>, <span class="fl">94.6</span>, <span class="fl">28.3</span><span class="op">)</span></span>

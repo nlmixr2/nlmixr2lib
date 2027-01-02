@@ -271,15 +271,15 @@ paper Table 2 row sVEGFR-3</td>
 sVEGFR-3”</td>
 </tr>
 <tr class="even">
-<td><code>llam_haz = log(0.00596 / 24 / 7)</code></td>
+<td><code>lhaz_rate = log(0.00596 / 24 / 7)</code></td>
 <td>-10.25</td>
-<td><code>lam_haz = exp(llam_haz)</code></td>
+<td><code>haz_rate = exp(lhaz_rate)</code></td>
 <td>Paper Table 3 Survival “lambda (per week)” = 0.00596 (RSE 49%)</td>
 </tr>
 <tr class="odd">
-<td><code>lalfa_haz = log(1.23)</code></td>
+<td><code>lhaz_shape = log(1.23)</code></td>
 <td>0.207</td>
-<td><code>alfa_haz = exp(lalfa_haz)</code></td>
+<td><code>haz_shape = exp(lhaz_shape)</code></td>
 <td>Paper Table 3 Survival “alpha” = 1.23 (RSE 6.9%)</td>
 </tr>
 <tr class="even">
@@ -296,16 +296,16 @@ sVEGFR-3”</td>
 28%)</td>
 </tr>
 <tr class="even">
-<td><code>llam_cens = log(0.0017 / 24 / 7)</code></td>
+<td><code>lhaz_rate_cens = log(0.0017 / 24 / 7)</code></td>
 <td>-11.51</td>
-<td><code>lam_cens = exp(llam_cens)</code></td>
+<td><code>haz_rate_cens = exp(lhaz_rate_cens)</code></td>
 <td>Paper Table 3 Survival “lambda_cens (per week)” = 0.0017 (RSE 46%);
 Figure 4 caption</td>
 </tr>
 <tr class="odd">
-<td><code>lalfa_cens = log(1.27)</code></td>
+<td><code>lhaz_shape_cens = log(1.27)</code></td>
 <td>0.239</td>
-<td><code>alfa_cens = exp(lalfa_cens)</code></td>
+<td><code>haz_shape_cens = exp(lhaz_shape_cens)</code></td>
 <td>Paper Table 3 Survival “alpha_cens” = 1.27 (RSE 6.6%); Figure 4
 caption rounded to 1.3</td>
 </tr>

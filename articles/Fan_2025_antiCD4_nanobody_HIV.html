@@ -266,7 +266,7 @@ quadratic and is what is fitted to the serum ELISA:</p>
   \sqrt{\left(\tfrac{A_3}{V_3} - A_4 - K_M\right)^2 + 4 K_M \tfrac{A_3}{V_3}}\right]</annotation></semantics></math></p>
 <p>Free drug is cleared linearly at <code>CL</code>; the complex, whose
 amount is <code>central - Cc * vc</code>, is internalized at
-<code>kint</code>. Total CD4 receptor (<code>total_target</code>,
+<code>kint</code>. Total CD4 receptor (<code>target_total</code>,
 expressed as a drug-equivalent concentration) turns over with zero-order
 synthesis and first-order degradation. The authors fixed
 <code>kdeg = kint</code> to avoid over-parameterization, which makes
@@ -386,14 +386,14 @@ source cell. The table below collects them.</p>
 </td>
 </tr>
 <tr class="odd">
-<td><code>lkm</code></td>
+<td><code>lkd</code></td>
 <td>0.14 ug/mL</td>
 <td>12.73 ug/mL</td>
 <td>Table 1, row <code>K M (ug/mL)</code>
 </td>
 </tr>
 <tr class="even">
-<td><code>lrbase_total_target</code></td>
+<td><code>lrbase_target_total</code></td>
 <td>174.7 ug/mL</td>
 <td>11.73 ug/mL</td>
 <td>Table 1, row <code>RTOT 0 (ug/mL)</code>
@@ -441,28 +441,28 @@ source cell. The table below collects them.</p>
 <td>Table 1, row <code>sigma 2</code> (variance; footnote a)</td>
 </tr>
 <tr class="odd">
-<td><code>lkpv</code></td>
+<td><code>lkgrow_infected</code></td>
 <td>0.041 /h</td>
 <td>0.027 /h</td>
 <td>Table 2, row <code>k PV (1/h)</code>
 </td>
 </tr>
 <tr class="even">
-<td><code>lkcv</code></td>
+<td><code>lkdeath_infected</code></td>
 <td>0.025 /h</td>
 <td>0.0072 /h</td>
 <td>Table 2, row <code>k CV (1/h)</code>
 </td>
 </tr>
 <tr class="odd">
-<td><code>lbeta_virus</code></td>
+<td><code>lkel_virus</code></td>
 <td>8.12e-7 /h</td>
 <td>2.09e-7 /h</td>
 <td>Table 2, row <code>beta (1/h)</code>
 </td>
 </tr>
 <tr class="even">
-<td><code>llambda_virus</code></td>
+<td><code>lratio_virus_infected</code></td>
 <td>0.81</td>
 <td>2.001</td>
 <td>Table 2, row <code>lambda</code>
@@ -556,9 +556,9 @@ decompose into free plus QE-bound drug.</p>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc'</span></span>
 <span></span>
 <span><span class="va">rtot0</span> <span class="op">&lt;-</span> <span class="fl">174.7</span></span>
-<span><span class="va">km</span>    <span class="op">&lt;-</span> <span class="fl">0.14</span></span>
-<span><span class="va">maxReceptorDrift</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">chk</span><span class="op">$</span><span class="va">total_target</span> <span class="op">-</span> <span class="va">rtot0</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">bound</span>     <span class="op">&lt;-</span> <span class="va">chk</span><span class="op">$</span><span class="va">total_target</span> <span class="op">*</span> <span class="va">chk</span><span class="op">$</span><span class="va">Cc</span> <span class="op">/</span> <span class="op">(</span><span class="va">km</span> <span class="op">+</span> <span class="va">chk</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span></span>
+<span><span class="va">kd</span>    <span class="op">&lt;-</span> <span class="fl">0.14</span></span>
+<span><span class="va">maxReceptorDrift</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">chk</span><span class="op">$</span><span class="va">target_total</span> <span class="op">-</span> <span class="va">rtot0</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">bound</span>     <span class="op">&lt;-</span> <span class="va">chk</span><span class="op">$</span><span class="va">target_total</span> <span class="op">*</span> <span class="va">chk</span><span class="op">$</span><span class="va">Cc</span> <span class="op">/</span> <span class="op">(</span><span class="va">kd</span> <span class="op">+</span> <span class="va">chk</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span></span>
 <span><span class="va">ctotModel</span> <span class="op">&lt;-</span> <span class="va">chk</span><span class="op">$</span><span class="va">central</span> <span class="op">/</span> <span class="fl">0.73</span>   <span class="co"># vc, Table 1 Nb457 row "V 3 (mL)"</span></span>
 <span><span class="va">maxMassBalanceError</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ctotModel</span> <span class="op">-</span> <span class="op">(</span><span class="va">chk</span><span class="op">$</span><span class="va">Cc</span> <span class="op">+</span> <span class="va">bound</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">ctotModel</span>, <span class="fl">1e-12</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>

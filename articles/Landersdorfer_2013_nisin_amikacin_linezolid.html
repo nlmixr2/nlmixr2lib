@@ -279,8 +279,9 @@ populations</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lk2s</code>, <code>lk2i</code>, <code>lk2r</code> (nisin
-second-order killing)</td>
+<code>lkkill_nisin_susceptible</code>,
+<code>lkkill_nisin_intermediate</code>,
+<code>lkkill_nisin_resistant</code> (nisin second-order killing)</td>
 <td>5.67 / 0.0664 / 0.00691 L/(mg*h)</td>
 <td>Table 1</td>
 </tr>
@@ -364,8 +365,9 @@ Ami susceptibility)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lk2s</code>, <code>lk2i</code>, <code>lk2r</code> (nisin
-re-estimated here)</td>
+<code>lkkill_nisin_susceptible</code>,
+<code>lkkill_nisin_intermediate</code>,
+<code>lkkill_nisin_resistant</code> (nisin re-estimated here)</td>
 <td>4.49 / 0.0209 / 0.00318 L/(mg*h)</td>
 <td>Table 1</td>
 </tr>
@@ -454,7 +456,9 @@ re-estimated here)</td>
 </tr>
 <tr class="even">
 <td>
-<code>k2s</code>, <code>k2i</code>, <code>k2r</code>
+<code>kkill_nisin_susceptible</code>,
+<code>kkill_nisin_intermediate</code>,
+<code>kkill_nisin_resistant</code>
 </td>
 <td>second-order nisin killing</td>
 <td>L/(mg*h)</td>
@@ -477,7 +481,7 @@ re-estimated here)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>cfumax</code>, <code>total0</code>
+<code>cfumax</code>, <code>cfu0_total</code>
 </td>
 <td>population scale / inoculum</td>
 <td>CFU/mL</td>
@@ -564,15 +568,15 @@ model file (Landersdorfer 2013 Table 1).</caption>
 <td align="right">0.4130000</td>
 </tr>
 <tr class="odd">
-<td align="left">lk2s</td>
+<td align="left">lkkill_nisin_susceptible</td>
 <td align="right">1.7351891</td>
 </tr>
 <tr class="even">
-<td align="left">lk2i</td>
+<td align="left">lkkill_nisin_intermediate</td>
 <td align="right">-2.7120582</td>
 </tr>
 <tr class="odd">
-<td align="left">lk2r</td>
+<td align="left">lkkill_nisin_resistant</td>
 <td align="right">-4.9747856</td>
 </tr>
 <tr class="even">
@@ -639,15 +643,15 @@ linezolid model file (Landersdorfer 2013 Table 1).</caption>
 <td align="right">0.1440000</td>
 </tr>
 <tr class="even">
-<td align="left">lk2s</td>
+<td align="left">lkkill_nisin_susceptible</td>
 <td align="right">1.5018527</td>
 </tr>
 <tr class="odd">
-<td align="left">lk2i</td>
+<td align="left">lkkill_nisin_intermediate</td>
 <td align="right">-3.8680061</td>
 </tr>
 <tr class="even">
-<td align="left">lk2r</td>
+<td align="left">lkkill_nisin_resistant</td>
 <td align="right">-5.7508741</td>
 </tr>
 <tr class="odd">
@@ -738,7 +742,7 @@ nisin-susceptibility classes. Table 1’s S-ADAPT estimates for the nisin
 <code class="sourceCode R"><span><span class="va">fr</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">k2</span>, <span class="va">C</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">k2</span> <span class="op">*</span> <span class="va">C</span> <span class="op">*</span> <span class="fl">1.5</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Nisin + amikacin model nisin second-order constants</span></span>
-<span><span class="va">k2s_na</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mod_na</span><span class="op">$</span><span class="va">theta</span><span class="op">[</span><span class="st">"lk2s"</span><span class="op">]</span><span class="op">)</span>; <span class="va">k2i_na</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mod_na</span><span class="op">$</span><span class="va">theta</span><span class="op">[</span><span class="st">"lk2i"</span><span class="op">]</span><span class="op">)</span>; <span class="va">k2r_na</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mod_na</span><span class="op">$</span><span class="va">theta</span><span class="op">[</span><span class="st">"lk2r"</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">k2s_na</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mod_na</span><span class="op">$</span><span class="va">theta</span><span class="op">[</span><span class="st">"lkkill_nisin_susceptible"</span><span class="op">]</span><span class="op">)</span>; <span class="va">k2i_na</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mod_na</span><span class="op">$</span><span class="va">theta</span><span class="op">[</span><span class="st">"lkkill_nisin_intermediate"</span><span class="op">]</span><span class="op">)</span>; <span class="va">k2r_na</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mod_na</span><span class="op">$</span><span class="va">theta</span><span class="op">[</span><span class="st">"lkkill_nisin_resistant"</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">surv_na</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  Cnis_mgL <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">32</span><span class="op">)</span>,</span>

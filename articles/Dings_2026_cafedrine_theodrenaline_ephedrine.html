@@ -424,9 +424,9 @@ location.</p>
 <span>  <span class="st">"d/dt(depot_kpd) = -kel * depot_kpd"</span>,                    <span class="st">"Eq. A1"</span>,  <span class="st">"Virtual K/PD compartment, IV bolus; kel = CL/V"</span>,</span>
 <span>  <span class="st">"Slow cascade, 3 stages at ktr_slow"</span>,                    <span class="st">"Eqs A2-A4"</span>, <span class="st">"Sign corrected; see Errata item 1"</span>,</span>
 <span>  <span class="st">"Fast cascade, 4 stages at ktr_fast"</span>,                    <span class="st">"Eqs A5-A8"</span>, <span class="st">"Sign corrected; see Errata item 1"</span>,</span>
-<span>  <span class="st">"d/dt(effect_anaesthesia) = -kdel * effect_anaesthesia"</span>, <span class="st">"Eq. A9"</span>,  <span class="st">"Unit amount dosed at anaesthesia"</span>,</span>
+<span>  <span class="st">"d/dt(effect_anaesthesia) = -kdecay_anaesthesia * effect_anaesthesia"</span>, <span class="st">"Eq. A9"</span>,  <span class="st">"Unit amount dosed at anaesthesia"</span>,</span>
 <span>  <span class="st">"conc = effect_slow3 + effect_fast4"</span>,                    <span class="st">"Eq. A10"</span>, <span class="st">"Printed as A4 + A9; see Errata item 2"</span>,</span>
-<span>  <span class="st">"anaes_eff = exp(-kdel*T_ANAESTHESIA) - effect_anaesthesia"</span>, <span class="st">"Eq. A11"</span>, <span class="st">"Rises from 0 at t = 0"</span>,</span>
+<span>  <span class="st">"anaes_eff = exp(-kdecay_anaesthesia*T_ANAESTHESIA) - effect_anaesthesia"</span>, <span class="st">"Eq. A11"</span>, <span class="st">"Rises from 0 at t = 0"</span>,</span>
 <span>  <span class="st">"hr  = HR_BL  + (rmax_hr - HR_BL)*conc/(conc+ec50_hr) + eff_event_hr*iu"</span>,  <span class="st">"Eq. A12"</span>, <span class="st">"Emax on the subject's own baseline"</span>,</span>
 <span>  <span class="st">"map = MEAN_ARTERIAL_PRESSURE_BL + (rmax_map - MEAN_ARTERIAL_PRESSURE_BL)*conc/(conc+ec50_map) + eff_bp*anaes_eff + eff_event_pp/3*iu"</span>, <span class="st">"Eq. A13"</span>, <span class="st">"MAP receives one third of the pulse-pressure step"</span>,</span>
 <span>  <span class="st">"sbp = SBP_BL + (rmax_sbp - SBP_BL)*conc/(conc+ec50_sbp) + eff_bp*anaes_eff + eff_event_pp*iu"</span>,   <span class="st">"Eq. A14"</span>, <span class="st">"SBP receives the full pulse-pressure step"</span>,</span>
@@ -464,7 +464,7 @@ A.1).</caption>
 <td align="left">Sign corrected; see Errata item 1</td>
 </tr>
 <tr class="even">
-<td align="left">d/dt(effect_anaesthesia) = -kdel *
+<td align="left">d/dt(effect_anaesthesia) = -kdecay_anaesthesia *
 effect_anaesthesia</td>
 <td align="left">Eq. A9</td>
 <td align="left">Unit amount dosed at anaesthesia</td>
@@ -475,7 +475,7 @@ effect_anaesthesia</td>
 <td align="left">Printed as A4 + A9; see Errata item 2</td>
 </tr>
 <tr class="even">
-<td align="left">anaes_eff = exp(-kdel*T_ANAESTHESIA) -
+<td align="left">anaes_eff = exp(-kdecay_anaesthesia*T_ANAESTHESIA) -
 effect_anaesthesia</td>
 <td align="left">Eq. A11</td>
 <td align="left">Rises from 0 at t = 0</td>
@@ -606,7 +606,7 @@ model file.</caption>
 (mg/L)</td>
 </tr>
 <tr class="odd">
-<td align="left">lkdel</td>
+<td align="left">lkdecay_anaesthesia</td>
 <td align="right">-1.7660900</td>
 <td align="left"></td>
 <td align="left">Rate constant of the anaesthesia blood-pressure effect

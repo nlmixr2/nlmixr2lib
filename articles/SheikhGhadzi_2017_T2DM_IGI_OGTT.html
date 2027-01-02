@@ -227,25 +227,25 @@ simulated studies of 15 subjects. The model carries no covariates.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>lgss</code>, <code>etalgss</code>
+<code>lrbase_glucose</code>, <code>etalrbase_glucose</code>
 </td>
 <td>169 mg/dL, IIV 14</td>
 <td>Table 1 ‘Gss’; Supplement 3 ‘<span class="math inline">$OMEGA 0.0196
 ;OM1 GSS' |
-| `lvg`, `lvp_glucose`, `lq_glucose` | 9.33 L, 8.56 L, 0.442 L/min |
-Table 1 'VG', 'Vp', 'Q' (footnote a) |
-| `lclg`, `lclgi` | 0.0287 L/min, 0.0059 L/min per mU/L | Table 1 'CLG',
-'CLGI' |
-| `lkge`, `liprg` | 0.0289 1/min, 1.42 | Table 1 'KGE', 'IPRG' (footnote
-a) |
-| `lbiog`, `lkabs` | 0.811, 0.0364 1/min | Table 1 'BIOG', 'KABS'
-(footnote a) |
+| `lvc_glucose`, `lvp_glucose`, `lq_glucose` | 9.33 L, 8.56 L, 0.442
+L/min | Table 1 'VG', 'Vp', 'Q' (footnote a) |
+| `lcl_glucose`, `lcl_glucose_insulin_dependent` | 0.0287 L/min, 0.0059
+L/min per mU/L | Table 1 'CLG', 'CLGI' |
+| `lke0_glucose`, `lpow_glucose_secretion` | 0.0289 1/min, 1.42 | Table
+1 'KGE', 'IPRG' (footnote a) |
+| `lfdepot_glucose`, `lka_glucose` | 0.811, 0.0364 1/min | Table 1
+'BIOG', 'KABS' (footnote a) |
 | `lincrmax`, `lincr50` | 1.47, 14.8 | Table 1 'INCRmax', 'INCR50'
 (footnote a) |
-| `liss`, `lcli` | 8.71 mU/L, 1.22 L/min | Table 1 'Iss', 'CLI'
-(footnote c) |
-| `lvi`, `lke0_insulin` | 6.09 L, 0.0213 1/min | Table 1 'VI', 'KIE'
-(footnote a) |
+| `lrbase_insulin`, `lcl_insulin` | 8.71 mU/L, 1.22 L/min | Table 1
+'Iss', 'CLI' (footnote c) |
+| `lvc_insulin`, `lke0_insulin` | 6.09 L, 0.0213 1/min | Table 1 'VI',
+'KIE' (footnote a) |
 | `lka`, `lcl`, `lvc` | 0.0365 1/min, 0.682 L/min, 155 L | Table 1
 'KaD', 'CLD', 'VD' (footnote a) |
 | `lec50` | 0.1 mg/L | Table 1 'EC50D'; Methods 'EC50 set to 0.1 mg/L' |
@@ -306,7 +306,7 @@ glucose load glucose and insulin stay at GSS and ISS.</p>
 <span>  <span class="va">d</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">ss</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, <span class="fu">obs_grid</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">600</span>, by <span class="op">=</span> <span class="fl">60</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalgss', 'etalclg', 'etalclgi', 'etalvp_glucose', 'etalkge', 'etaliprg', 'etalkabs', 'etalincrmax', 'etalincr50', 'etalvg', 'etalq_glucose', 'etalvi', 'etaliss', 'etalcli', 'etalke0_insulin', 'etalka', 'etalcl', 'etalvc', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_glucose', 'etalcl_glucose', 'etalcl_glucose_insulin_dependent', 'etalvp_glucose', 'etalke0_glucose', 'etalpow_glucose_secretion', 'etalka_glucose', 'etalincrmax', 'etalincr50', 'etalvc_glucose', 'etalq_glucose', 'etalvc_insulin', 'etalrbase_insulin', 'etalcl_insulin', 'etalke0_insulin', 'etalka', 'etalcl', 'etalvc', 'etalec50'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ss</span><span class="op">$</span><span class="va">Gc</span> <span class="op">/</span> <span class="fl">169</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-4</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ss</span><span class="op">$</span><span class="va">Ic</span> <span class="op">/</span> <span class="fl">8.71</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-4</span></span>
@@ -328,7 +328,7 @@ and a 4-hour concentration of 0.127 mg/L after a dose of 50 mg’.</p>
 <span>  <span class="fu">mutate</span><span class="op">(</span>dvid <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">evid</span> <span class="op">==</span> <span class="fl">0</span>, <span class="fl">1L</span>, <span class="cn">NA_integer_</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">pk_sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, <span class="va">pk_ev</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1L</span>, treatment <span class="op">=</span> <span class="st">"50 mg oral"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalgss', 'etalclg', 'etalclgi', 'etalvp_glucose', 'etalkge', 'etaliprg', 'etalkabs', 'etalincrmax', 'etalincr50', 'etalvg', 'etalq_glucose', 'etalvi', 'etaliss', 'etalcli', 'etalke0_insulin', 'etalka', 'etalcl', 'etalvc', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_glucose', 'etalcl_glucose', 'etalcl_glucose_insulin_dependent', 'etalvp_glucose', 'etalke0_glucose', 'etalpow_glucose_secretion', 'etalka_glucose', 'etalincrmax', 'etalincr50', 'etalvc_glucose', 'etalq_glucose', 'etalvc_insulin', 'etalrbase_insulin', 'etalcl_insulin', 'etalke0_insulin', 'etalka', 'etalcl', 'etalvc', 'etalec50'</span></span>
 <span></span>
 <span><span class="va">conc_df</span> <span class="op">&lt;-</span> <span class="va">pk_sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -413,7 +413,7 @@ minute (Tmax); the concentration exceeds the EC50 of 0.1 mg/L from about
 <span>    <span class="fu">mutate</span><span class="op">(</span>dvid <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">evid</span> <span class="op">==</span> <span class="fl">0</span>, <span class="fl">1L</span>, <span class="cn">NA_integer_</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">placebo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, <span class="fu">ogtt_events</span><span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalgss', 'etalclg', 'etalclgi', 'etalvp_glucose', 'etalkge', 'etaliprg', 'etalkabs', 'etalincrmax', 'etalincr50', 'etalvg', 'etalq_glucose', 'etalvi', 'etaliss', 'etalcli', 'etalke0_insulin', 'etalka', 'etalcl', 'etalvc', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_glucose', 'etalcl_glucose', 'etalcl_glucose_insulin_dependent', 'etalvp_glucose', 'etalke0_glucose', 'etalpow_glucose_secretion', 'etalka_glucose', 'etalincrmax', 'etalincr50', 'etalvc_glucose', 'etalq_glucose', 'etalvc_insulin', 'etalrbase_insulin', 'etalcl_insulin', 'etalke0_insulin', 'etalka', 'etalcl', 'etalvc', 'etalec50'</span></span>
 <span><span class="va">typ</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">moas</span>, <span class="kw">function</span><span class="op">(</span><span class="va">mo</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">drug</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">with_moa</span><span class="op">(</span><span class="va">mod_typ</span>, <span class="va">mo</span><span class="op">)</span>, <span class="fu">ogtt_events</span><span class="op">(</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="fu">bind_rows</span><span class="op">(</span></span>
@@ -429,7 +429,7 @@ minute (Tmax); the concentration exceeds the EC50 of 0.1 mg/L from about
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_egp` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_gabs` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_gsen` to `0`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalgss', 'etalclg', 'etalclgi', 'etalvp_glucose', 'etalkge', 'etaliprg', 'etalkabs', 'etalincrmax', 'etalincr50', 'etalvg', 'etalq_glucose', 'etalvi', 'etaliss', 'etalcli', 'etalke0_insulin', 'etalka', 'etalcl', 'etalvc', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_glucose', 'etalcl_glucose', 'etalcl_glucose_insulin_dependent', 'etalvp_glucose', 'etalke0_glucose', 'etalpow_glucose_secretion', 'etalka_glucose', 'etalincrmax', 'etalincr50', 'etalvc_glucose', 'etalq_glucose', 'etalvc_insulin', 'etalrbase_insulin', 'etalcl_insulin', 'etalke0_insulin', 'etalka', 'etalcl', 'etalvc', 'etalec50'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_incr` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_bins` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_clg` to `0`</span></span>
@@ -437,7 +437,7 @@ minute (Tmax); the concentration exceeds the EC50 of 0.1 mg/L from about
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_egp` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_gabs` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_gsen` to `0`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalgss', 'etalclg', 'etalclgi', 'etalvp_glucose', 'etalkge', 'etaliprg', 'etalkabs', 'etalincrmax', 'etalincr50', 'etalvg', 'etalq_glucose', 'etalvi', 'etaliss', 'etalcli', 'etalke0_insulin', 'etalka', 'etalcl', 'etalvc', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_glucose', 'etalcl_glucose', 'etalcl_glucose_insulin_dependent', 'etalvp_glucose', 'etalke0_glucose', 'etalpow_glucose_secretion', 'etalka_glucose', 'etalincrmax', 'etalincr50', 'etalvc_glucose', 'etalq_glucose', 'etalvc_insulin', 'etalrbase_insulin', 'etalcl_insulin', 'etalke0_insulin', 'etalka', 'etalcl', 'etalvc', 'etalec50'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_incr` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_bins` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_clg` to `1`</span></span>
@@ -445,7 +445,7 @@ minute (Tmax); the concentration exceeds the EC50 of 0.1 mg/L from about
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_egp` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_gabs` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_gsen` to `0`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalgss', 'etalclg', 'etalclgi', 'etalvp_glucose', 'etalkge', 'etaliprg', 'etalkabs', 'etalincrmax', 'etalincr50', 'etalvg', 'etalq_glucose', 'etalvi', 'etaliss', 'etalcli', 'etalke0_insulin', 'etalka', 'etalcl', 'etalvc', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_glucose', 'etalcl_glucose', 'etalcl_glucose_insulin_dependent', 'etalvp_glucose', 'etalke0_glucose', 'etalpow_glucose_secretion', 'etalka_glucose', 'etalincrmax', 'etalincr50', 'etalvc_glucose', 'etalq_glucose', 'etalvc_insulin', 'etalrbase_insulin', 'etalcl_insulin', 'etalke0_insulin', 'etalka', 'etalcl', 'etalvc', 'etalec50'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_incr` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_bins` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_clg` to `0`</span></span>
@@ -453,7 +453,7 @@ minute (Tmax); the concentration exceeds the EC50 of 0.1 mg/L from about
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_egp` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_gabs` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_gsen` to `0`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalgss', 'etalclg', 'etalclgi', 'etalvp_glucose', 'etalkge', 'etaliprg', 'etalkabs', 'etalincrmax', 'etalincr50', 'etalvg', 'etalq_glucose', 'etalvi', 'etaliss', 'etalcli', 'etalke0_insulin', 'etalka', 'etalcl', 'etalvc', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_glucose', 'etalcl_glucose', 'etalcl_glucose_insulin_dependent', 'etalvp_glucose', 'etalke0_glucose', 'etalpow_glucose_secretion', 'etalka_glucose', 'etalincrmax', 'etalincr50', 'etalvc_glucose', 'etalq_glucose', 'etalvc_insulin', 'etalrbase_insulin', 'etalcl_insulin', 'etalke0_insulin', 'etalka', 'etalcl', 'etalvc', 'etalec50'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_incr` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_bins` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_clg` to `0`</span></span>
@@ -461,7 +461,7 @@ minute (Tmax); the concentration exceeds the EC50 of 0.1 mg/L from about
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_egp` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_gabs` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_gsen` to `0`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalgss', 'etalclg', 'etalclgi', 'etalvp_glucose', 'etalkge', 'etaliprg', 'etalkabs', 'etalincrmax', 'etalincr50', 'etalvg', 'etalq_glucose', 'etalvi', 'etaliss', 'etalcli', 'etalke0_insulin', 'etalka', 'etalcl', 'etalvc', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_glucose', 'etalcl_glucose', 'etalcl_glucose_insulin_dependent', 'etalvp_glucose', 'etalke0_glucose', 'etalpow_glucose_secretion', 'etalka_glucose', 'etalincrmax', 'etalincr50', 'etalvc_glucose', 'etalq_glucose', 'etalvc_insulin', 'etalrbase_insulin', 'etalcl_insulin', 'etalke0_insulin', 'etalka', 'etalcl', 'etalvc', 'etalec50'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_incr` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_bins` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_clg` to `0`</span></span>
@@ -469,7 +469,7 @@ minute (Tmax); the concentration exceeds the EC50 of 0.1 mg/L from about
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_egp` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_gabs` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_gsen` to `0`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalgss', 'etalclg', 'etalclgi', 'etalvp_glucose', 'etalkge', 'etaliprg', 'etalkabs', 'etalincrmax', 'etalincr50', 'etalvg', 'etalq_glucose', 'etalvi', 'etaliss', 'etalcli', 'etalke0_insulin', 'etalka', 'etalcl', 'etalvc', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_glucose', 'etalcl_glucose', 'etalcl_glucose_insulin_dependent', 'etalvp_glucose', 'etalke0_glucose', 'etalpow_glucose_secretion', 'etalka_glucose', 'etalincrmax', 'etalincr50', 'etalvc_glucose', 'etalq_glucose', 'etalvc_insulin', 'etalrbase_insulin', 'etalcl_insulin', 'etalke0_insulin', 'etalka', 'etalcl', 'etalvc', 'etalec50'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_incr` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_bins` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_clg` to `0`</span></span>
@@ -477,7 +477,7 @@ minute (Tmax); the concentration exceeds the EC50 of 0.1 mg/L from about
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_egp` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_gabs` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_gsen` to `1`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalgss', 'etalclg', 'etalclgi', 'etalvp_glucose', 'etalkge', 'etaliprg', 'etalkabs', 'etalincrmax', 'etalincr50', 'etalvg', 'etalq_glucose', 'etalvi', 'etaliss', 'etalcli', 'etalke0_insulin', 'etalka', 'etalcl', 'etalvc', 'etalec50'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_glucose', 'etalcl_glucose', 'etalcl_glucose_insulin_dependent', 'etalvp_glucose', 'etalke0_glucose', 'etalpow_glucose_secretion', 'etalka_glucose', 'etalincrmax', 'etalincr50', 'etalvc_glucose', 'etalq_glucose', 'etalvc_insulin', 'etalrbase_insulin', 'etalcl_insulin', 'etalke0_insulin', 'etalka', 'etalcl', 'etalvc', 'etalec50'</span></span></code></pre></div>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">typ</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">arm</span>, <span class="va">moa</span>, Glucose <span class="op">=</span> <span class="va">Gc</span>, Insulin <span class="op">=</span> <span class="va">Ic</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -623,7 +623,7 @@ curve’, and the true drug/placebo AUCG ratios ‘are expected to be around
 <span></span>
 <span><span class="co"># The glucose-absorption term as printed in Supplement 3, for comparison.</span></span>
 <span><span class="va">mod_gabs_printed</span> <span class="op">&lt;-</span> <span class="fu">with_moa</span><span class="op">(</span><span class="va">mod_typ</span>, <span class="st">"gabs"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/model.html" class="external-link">model</a></span><span class="op">(</span><span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">glucose_transit</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">kabs</span> <span class="op">*</span> <span class="op">(</span><span class="va">glucose_depot</span> <span class="op">-</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">dgabs</span><span class="op">)</span> <span class="op">*</span> <span class="va">glucose_transit</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/model.html" class="external-link">model</a></span><span class="op">(</span><span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">glucose_transit</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">ka_glucose</span> <span class="op">*</span> <span class="op">(</span><span class="va">glucose_depot</span> <span class="op">-</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">dgabs</span><span class="op">)</span> <span class="op">*</span> <span class="va">glucose_transit</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_incr` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_bins` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_clg` to `0`</span></span>
@@ -632,7 +632,7 @@ curve’, and the true drug/placebo AUCG ratios ‘are expected to be around
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_gabs` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `moa_gsen` to `0`</span></span>
 <span><span class="va">gabs_printed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_gabs_printed</span>, <span class="fu">ogtt_events</span><span class="op">(</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalgss', 'etalclg', 'etalclgi', 'etalvp_glucose', 'etalkge', 'etaliprg', 'etalkabs', 'etalincrmax', 'etalincr50', 'etalvg', 'etalq_glucose', 'etalvi', 'etaliss', 'etalcli', 'etalke0_insulin', 'etalka', 'etalcl', 'etalvc', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_glucose', 'etalcl_glucose', 'etalcl_glucose_insulin_dependent', 'etalvp_glucose', 'etalke0_glucose', 'etalpow_glucose_secretion', 'etalka_glucose', 'etalincrmax', 'etalincr50', 'etalvc_glucose', 'etalq_glucose', 'etalvc_insulin', 'etalrbase_insulin', 'etalcl_insulin', 'etalke0_insulin', 'etalka', 'etalcl', 'etalvc', 'etalec50'</span></span>
 <span><span class="va">ratio_gabs_printed</span> <span class="op">&lt;-</span> <span class="fu">auc_trap</span><span class="op">(</span><span class="va">gabs_printed</span><span class="op">$</span><span class="va">time</span>, <span class="va">gabs_printed</span><span class="op">$</span><span class="va">Gc</span><span class="op">)</span> <span class="op">/</span></span>
 <span>  <span class="fu">auc_trap</span><span class="op">(</span><span class="va">placebo</span><span class="op">$</span><span class="va">time</span>, <span class="va">placebo</span><span class="op">$</span><span class="va">Gc</span><span class="op">)</span></span>
 <span></span>
@@ -922,7 +922,7 @@ at most 2 percent of the oral glucose and lowers the glucose AUC by
 under 1 percent, against the 10 percent titration stated in Methods and
 the visible GABS effect in Supplementary Figure S1. The packaged model
 reads the drug term as a first-order loss rate of transit glucose,
-<code>kabs * glucose_depot - (kabs + dgabs) * glucose_transit</code>,
+<code>ka_glucose * glucose_depot - (ka_glucose + dgabs) * glucose_transit</code>,
 with EmaxD(GABS) in 1/min; this gives a typical AUCG ratio of about
 0.92, in line with the other six mechanisms.</li>
 <li>

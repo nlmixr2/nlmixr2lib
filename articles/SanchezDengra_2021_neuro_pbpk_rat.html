@@ -302,7 +302,7 @@ source. They are collected here.</p>
 </tr>
 <tr class="odd">
 <td>Unbound brain concentration</td>
-<td><code>Cu_brain &lt;- sc3 * fu_brain * Cbrain</code></td>
+<td><code>Cu_brain &lt;- sf_fu_brain * fu_brain * Cbrain</code></td>
 <td>Equation 14</td>
 </tr>
 <tr class="even">
@@ -323,7 +323,8 @@ source. They are collected here.</p>
 <code>SC1</code>, <code>SC2</code>, <code>SC3</code> per cell line
 (fitted)</td>
 <td>
-<code>sc1</code>, <code>sc2</code>, <code>sc3</code>
+<code>sf_ps_in</code>, <code>sf_ps_out</code>,
+<code>sf_fu_brain</code>
 </td>
 <td>Table 3</td>
 </tr>
@@ -404,9 +405,9 @@ values of all eighteen, read back out of the packaged models:</p>
 <span>    Papp_AB <span class="op">=</span> <span class="va">v</span><span class="op">[[</span><span class="st">"papp_ab"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>    Papp_BA <span class="op">=</span> <span class="va">v</span><span class="op">[[</span><span class="st">"papp_ba"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>    fu_brain <span class="op">=</span> <span class="va">v</span><span class="op">[[</span><span class="st">"fu_brain"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    SC1 <span class="op">=</span> <span class="va">v</span><span class="op">[[</span><span class="st">"sc1"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    SC2 <span class="op">=</span> <span class="va">v</span><span class="op">[[</span><span class="st">"sc2"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    SC3 <span class="op">=</span> <span class="va">v</span><span class="op">[[</span><span class="st">"sc3"</span><span class="op">]</span><span class="op">]</span></span>
+<span>    SC1 <span class="op">=</span> <span class="va">v</span><span class="op">[[</span><span class="st">"sf_ps_in"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    SC2 <span class="op">=</span> <span class="va">v</span><span class="op">[[</span><span class="st">"sf_ps_out"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    SC3 <span class="op">=</span> <span class="va">v</span><span class="op">[[</span><span class="st">"sf_fu_brain"</span><span class="op">]</span><span class="op">]</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">params</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">grid</span><span class="op">$</span><span class="va">model</span>, <span class="va">param_row</span><span class="op">)</span><span class="op">)</span></span>
@@ -714,19 +715,19 @@ brain lines of Figure 2B peak.</li>
 <span>  stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co"># Which concentrations Figure 2 plots for each drug (legends of Figure 2)</span></span>
-<span><span class="va">design</span><span class="op">$</span><span class="va">plasma_var</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cc"</span>, <span class="st">"Cc"</span>, <span class="st">"Cu"</span>, <span class="st">"Cc"</span>, <span class="st">"Cc"</span>, <span class="st">"Cc"</span><span class="op">)</span></span>
-<span><span class="va">design</span><span class="op">$</span><span class="va">brain_var</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cbrain"</span>, <span class="st">"Cu_brain"</span>, <span class="st">"Cu_brain"</span>, <span class="st">"Cu_brain"</span>, <span class="st">"Cu_brain"</span>, <span class="st">"Cbrain"</span><span class="op">)</span></span>
+<span><span class="va">design</span><span class="op">$</span><span class="va">plasma_var</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cc"</span>, <span class="st">"Cc"</span>, <span class="st">"Cc_unbound"</span>, <span class="st">"Cc"</span>, <span class="st">"Cc"</span>, <span class="st">"Cc"</span><span class="op">)</span></span>
+<span><span class="va">design</span><span class="op">$</span><span class="va">brain_var</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cbrain"</span>, <span class="st">"Cbrain_unbound"</span>, <span class="st">"Cbrain_unbound"</span>, <span class="st">"Cbrain_unbound"</span>, <span class="st">"Cbrain_unbound"</span>, <span class="st">"Cbrain"</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">design</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <colgroup>
-<col width="17%">
+<col width="16%">
 <col width="12%">
 <col width="12%">
-<col width="11%">
 <col width="10%">
+<col width="9%">
 <col width="7%">
-<col width="14%">
-<col width="12%">
+<col width="13%">
+<col width="18%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">drug</th>
@@ -757,7 +758,7 @@ brain lines of Figure 2B peak.</li>
 <td align="right">14400</td>
 <td align="right">28800</td>
 <td align="left">Cc</td>
-<td align="left">Cu_brain</td>
+<td align="left">Cbrain_unbound</td>
 </tr>
 <tr class="odd">
 <td align="left">carbamazepine</td>
@@ -766,8 +767,8 @@ brain lines of Figure 2B peak.</li>
 <td align="right">0.000</td>
 <td align="right">0</td>
 <td align="right">50400</td>
-<td align="left">Cu</td>
-<td align="left">Cu_brain</td>
+<td align="left">Cc_unbound</td>
+<td align="left">Cbrain_unbound</td>
 </tr>
 <tr class="even">
 <td align="left">fleroxacin</td>
@@ -777,7 +778,7 @@ brain lines of Figure 2B peak.</li>
 <td align="right">14400</td>
 <td align="right">14400</td>
 <td align="left">Cc</td>
-<td align="left">Cu_brain</td>
+<td align="left">Cbrain_unbound</td>
 </tr>
 <tr class="odd">
 <td align="left">pefloxacin</td>
@@ -787,7 +788,7 @@ brain lines of Figure 2B peak.</li>
 <td align="right">14400</td>
 <td align="right">14400</td>
 <td align="left">Cc</td>
-<td align="left">Cu_brain</td>
+<td align="left">Cbrain_unbound</td>
 </tr>
 <tr class="even">
 <td align="left">zolpidem</td>
@@ -1193,7 +1194,7 @@ ratio of the total-brain AUCs equals the ratio of the printed
 <span>  <span class="va">v</span> <span class="op">&lt;-</span> <span class="va">params</span><span class="op">[</span><span class="va">params</span><span class="op">$</span><span class="va">model</span> <span class="op">==</span> <span class="va">m</span>, <span class="op">]</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    model <span class="op">=</span> <span class="va">m</span>,</span>
-<span>    auc_unbound <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">time</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Cu_brain</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Cu_brain</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span>,</span>
+<span>    auc_unbound <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">time</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Cbrain_unbound</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Cbrain_unbound</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span>,</span>
 <span>    auc_total <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">time</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Cbrain</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Cbrain</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span>,</span>
 <span>    binding <span class="op">=</span> <span class="va">v</span><span class="op">$</span><span class="va">SC3</span> <span class="op">*</span> <span class="va">v</span><span class="op">$</span><span class="va">fu_brain</span></span>
 <span>  <span class="op">)</span></span>
@@ -1461,8 +1462,8 @@ and the simulated ratios are compared with the closed forms.</p>
 <span>    <span class="op">(</span><span class="va">v</span><span class="op">$</span><span class="va">SC2</span> <span class="op">*</span> <span class="va">v</span><span class="op">$</span><span class="va">Papp_BA</span> <span class="op">*</span> <span class="fl">1e-6</span> <span class="op">*</span> <span class="fl">0.0375</span> <span class="op">+</span> <span class="fl">0.132</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    model <span class="op">=</span> <span class="va">grid</span><span class="op">$</span><span class="va">model</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>,</span>
-<span>    kpuu_closed <span class="op">=</span> <span class="va">kpuu</span>, kpuu_sim <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">Cu_brain</span> <span class="op">/</span> <span class="va">s</span><span class="op">$</span><span class="va">Cu</span>,</span>
-<span>    csf_closed <span class="op">=</span> <span class="va">csf_ratio</span>, csf_sim <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">Ccsf</span> <span class="op">/</span> <span class="va">s</span><span class="op">$</span><span class="va">Cu</span></span>
+<span>    kpuu_closed <span class="op">=</span> <span class="va">kpuu</span>, kpuu_sim <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">Cbrain_unbound</span> <span class="op">/</span> <span class="va">s</span><span class="op">$</span><span class="va">Cc_unbound</span>,</span>
+<span>    csf_closed <span class="op">=</span> <span class="va">csf_ratio</span>, csf_sim <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">Ccsf</span> <span class="op">/</span> <span class="va">s</span><span class="op">$</span><span class="va">Cc_unbound</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
 <span><span class="va">kp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="va">kp</span><span class="op">)</span></span>
@@ -1682,7 +1683,7 @@ Figure 3 and the logP values are in Supplementary Table S2.</p>
 <span><span class="co"># scaling factor, with the printed R^2.</span></span>
 <span><span class="va">qspr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  cell <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mdck"</span>, <span class="st">"mdckmdr1"</span>, <span class="st">"hcmec"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>,</span>
-<span>  sc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sc1"</span>, <span class="st">"sc2"</span>, <span class="st">"sc3"</span><span class="op">)</span>, times <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>,</span>
+<span>  sc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sf_ps_in"</span>, <span class="st">"sf_ps_out"</span>, <span class="st">"sf_fu_brain"</span><span class="op">)</span>, times <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>,</span>
 <span>  a3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.019</span>, <span class="fl">0.080</span>, <span class="fl">0</span>, <span class="op">-</span><span class="fl">0.044</span>, <span class="fl">0.083</span>, <span class="fl">0</span>, <span class="op">-</span><span class="fl">0.055</span>, <span class="fl">0.020</span>, <span class="fl">0</span><span class="op">)</span>,</span>
 <span>  a2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.284</span>, <span class="op">-</span><span class="fl">0.63</span>, <span class="op">-</span><span class="fl">0.291</span>, <span class="fl">0.470</span>, <span class="op">-</span><span class="fl">0.488</span>, <span class="op">-</span><span class="fl">0.308</span>, <span class="fl">0.380</span>, <span class="op">-</span><span class="fl">0.275</span>, <span class="op">-</span><span class="fl">0.247</span><span class="op">)</span>,</span>
 <span>  a1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.048</span>, <span class="fl">2.016</span>, <span class="fl">0.967</span>, <span class="op">-</span><span class="fl">0.020</span>, <span class="fl">1.794</span>, <span class="fl">0.844</span>, <span class="fl">0.184</span>, <span class="fl">1.946</span>, <span class="fl">0.180</span><span class="op">)</span>,</span>
@@ -1690,26 +1691,37 @@ Figure 3 and the logP values are in Supplementary Table S2.</p>
 <span>  r2_printed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.969</span>, <span class="fl">0.955</span>, <span class="fl">0.854</span>, <span class="fl">0.894</span>, <span class="fl">0.831</span>, <span class="fl">0.959</span>, <span class="fl">0.643</span>, <span class="fl">0.855</span>, <span class="fl">0.895</span><span class="op">)</span>,</span>
 <span>  stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
+<span><span class="co"># Parameter name of each scaling factor &lt;-&gt; its column in `params`.</span></span>
+<span><span class="va">sc_column</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>sf_ps_in <span class="op">=</span> <span class="st">"SC1"</span>, sf_ps_out <span class="op">=</span> <span class="st">"SC2"</span>, sf_fu_brain <span class="op">=</span> <span class="st">"SC3"</span><span class="op">)</span></span>
+<span><span class="va">sc_name</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">sc_column</span><span class="op">)</span>, <span class="va">sc_column</span><span class="op">)</span></span>
 <span><span class="va">qspr_predict</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">row</span>, <span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">row</span><span class="op">$</span><span class="va">a3</span> <span class="op">*</span> <span class="va">x</span><span class="op">^</span><span class="fl">3</span> <span class="op">+</span> <span class="va">row</span><span class="op">$</span><span class="va">a2</span> <span class="op">*</span> <span class="va">x</span><span class="op">^</span><span class="fl">2</span> <span class="op">+</span> <span class="va">row</span><span class="op">$</span><span class="va">a1</span> <span class="op">*</span> <span class="va">x</span> <span class="op">+</span> <span class="va">row</span><span class="op">$</span><span class="va">a0</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">qspr_check</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">qspr</span><span class="op">)</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">k</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">q</span> <span class="op">&lt;-</span> <span class="va">qspr</span><span class="op">[</span><span class="va">k</span>, <span class="op">]</span></span>
 <span>  <span class="va">fitted_sc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">drugs</span>, <span class="kw">function</span><span class="op">(</span><span class="va">dr</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="va">params</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/chartr.html" class="external-link">toupper</a></span><span class="op">(</span><span class="va">q</span><span class="op">$</span><span class="va">sc</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="va">params</span><span class="op">$</span><span class="va">model</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"SanchezDengra_2021_%s_rat_pbpk_%s"</span>, <span class="va">dr</span>, <span class="va">q</span><span class="op">$</span><span class="va">cell</span><span class="op">)</span><span class="op">]</span></span>
+<span>    <span class="va">params</span><span class="op">[[</span><span class="va">sc_column</span><span class="op">[[</span><span class="va">q</span><span class="op">$</span><span class="va">sc</span><span class="op">]</span><span class="op">]</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="va">params</span><span class="op">$</span><span class="va">model</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"SanchezDengra_2021_%s_rat_pbpk_%s"</span>, <span class="va">dr</span>, <span class="va">q</span><span class="op">$</span><span class="va">cell</span><span class="op">)</span><span class="op">]</span></span>
 <span>  <span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">fitted_sc</span><span class="op">)</span></span>
 <span>  <span class="va">yhat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu">qspr_predict</span><span class="op">(</span><span class="va">q</span>, <span class="va">logp</span><span class="op">[</span><span class="va">drugs</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">refit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/stats/poly.html" class="external-link">poly</a></span><span class="op">(</span><span class="va">logp</span><span class="op">[</span><span class="va">drugs</span><span class="op">]</span>, <span class="kw">if</span> <span class="op">(</span><span class="va">q</span><span class="op">$</span><span class="va">sc</span> <span class="op">==</span> <span class="st">"sc3"</span><span class="op">)</span> <span class="fl">2</span> <span class="kw">else</span> <span class="fl">3</span>, raw <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">refit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/stats/poly.html" class="external-link">poly</a></span><span class="op">(</span><span class="va">logp</span><span class="op">[</span><span class="va">drugs</span><span class="op">]</span>, <span class="kw">if</span> <span class="op">(</span><span class="va">q</span><span class="op">$</span><span class="va">sc</span> <span class="op">==</span> <span class="st">"sf_fu_brain"</span><span class="op">)</span> <span class="fl">2</span> <span class="kw">else</span> <span class="fl">3</span>, raw <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    cell <span class="op">=</span> <span class="va">q</span><span class="op">$</span><span class="va">cell</span>, sc <span class="op">=</span> <span class="va">q</span><span class="op">$</span><span class="va">sc</span>, r2_printed <span class="op">=</span> <span class="va">q</span><span class="op">$</span><span class="va">r2_printed</span>,</span>
 <span>    r2_printed_coefs <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">(</span><span class="va">y</span> <span class="op">-</span> <span class="va">yhat</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">(</span><span class="va">y</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span>,</span>
 <span>    r2_refit <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">refit</span><span class="op">)</span><span class="op">$</span><span class="va">r.squared</span>,</span>
-<span>    max_coef_diff <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rev.html" class="external-link">rev</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">refit</span><span class="op">)</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">q</span><span class="op">$</span><span class="va">a3</span>, <span class="va">q</span><span class="op">$</span><span class="va">a2</span>, <span class="va">q</span><span class="op">$</span><span class="va">a1</span>, <span class="va">q</span><span class="op">$</span><span class="va">a0</span><span class="op">)</span><span class="op">[</span><span class="kw">if</span> <span class="op">(</span><span class="va">q</span><span class="op">$</span><span class="va">sc</span> <span class="op">==</span> <span class="st">"sc3"</span><span class="op">)</span> <span class="fl">2</span><span class="op">:</span><span class="fl">4</span> <span class="kw">else</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span>    max_coef_diff <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rev.html" class="external-link">rev</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">refit</span><span class="op">)</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">q</span><span class="op">$</span><span class="va">a3</span>, <span class="va">q</span><span class="op">$</span><span class="va">a2</span>, <span class="va">q</span><span class="op">$</span><span class="va">a1</span>, <span class="va">q</span><span class="op">$</span><span class="va">a0</span><span class="op">)</span><span class="op">[</span><span class="kw">if</span> <span class="op">(</span><span class="va">q</span><span class="op">$</span><span class="va">sc</span> <span class="op">==</span> <span class="st">"sf_fu_brain"</span><span class="op">)</span> <span class="fl">2</span><span class="op">:</span><span class="fl">4</span> <span class="kw">else</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
 <span><span class="va">qspr_check</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="va">qspr_check</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">qspr_check</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
+<colgroup>
+<col width="12%">
+<col width="16%">
+<col width="15%">
+<col width="23%">
+<col width="12%">
+<col width="19%">
+</colgroup>
 <thead><tr class="header">
 <th align="left">cell</th>
 <th align="left">sc</th>
@@ -1721,7 +1733,7 @@ Figure 3 and the logP values are in Supplementary Table S2.</p>
 <tbody>
 <tr class="odd">
 <td align="left">mdck</td>
-<td align="left">sc1</td>
+<td align="left">sf_ps_in</td>
 <td align="right">0.969</td>
 <td align="right">0.969</td>
 <td align="right">0.970</td>
@@ -1729,7 +1741,7 @@ Figure 3 and the logP values are in Supplementary Table S2.</p>
 </tr>
 <tr class="even">
 <td align="left">mdck</td>
-<td align="left">sc2</td>
+<td align="left">sf_ps_out</td>
 <td align="right">0.955</td>
 <td align="right">0.955</td>
 <td align="right">0.955</td>
@@ -1737,7 +1749,7 @@ Figure 3 and the logP values are in Supplementary Table S2.</p>
 </tr>
 <tr class="odd">
 <td align="left">mdck</td>
-<td align="left">sc3</td>
+<td align="left">sf_fu_brain</td>
 <td align="right">0.854</td>
 <td align="right">0.859</td>
 <td align="right">0.860</td>
@@ -1745,7 +1757,7 @@ Figure 3 and the logP values are in Supplementary Table S2.</p>
 </tr>
 <tr class="even">
 <td align="left">mdckmdr1</td>
-<td align="left">sc1</td>
+<td align="left">sf_ps_in</td>
 <td align="right">0.894</td>
 <td align="right">0.895</td>
 <td align="right">0.895</td>
@@ -1753,7 +1765,7 @@ Figure 3 and the logP values are in Supplementary Table S2.</p>
 </tr>
 <tr class="odd">
 <td align="left">mdckmdr1</td>
-<td align="left">sc2</td>
+<td align="left">sf_ps_out</td>
 <td align="right">0.831</td>
 <td align="right">0.832</td>
 <td align="right">0.832</td>
@@ -1761,7 +1773,7 @@ Figure 3 and the logP values are in Supplementary Table S2.</p>
 </tr>
 <tr class="even">
 <td align="left">mdckmdr1</td>
-<td align="left">sc3</td>
+<td align="left">sf_fu_brain</td>
 <td align="right">0.959</td>
 <td align="right">0.961</td>
 <td align="right">0.961</td>
@@ -1769,7 +1781,7 @@ Figure 3 and the logP values are in Supplementary Table S2.</p>
 </tr>
 <tr class="odd">
 <td align="left">hcmec</td>
-<td align="left">sc1</td>
+<td align="left">sf_ps_in</td>
 <td align="right">0.643</td>
 <td align="right">0.643</td>
 <td align="right">0.643</td>
@@ -1777,7 +1789,7 @@ Figure 3 and the logP values are in Supplementary Table S2.</p>
 </tr>
 <tr class="even">
 <td align="left">hcmec</td>
-<td align="left">sc2</td>
+<td align="left">sf_ps_out</td>
 <td align="right">0.855</td>
 <td align="right">0.856</td>
 <td align="right">0.856</td>
@@ -1785,7 +1797,7 @@ Figure 3 and the logP values are in Supplementary Table S2.</p>
 </tr>
 <tr class="odd">
 <td align="left">hcmec</td>
-<td align="left">sc3</td>
+<td align="left">sf_fu_brain</td>
 <td align="right">0.895</td>
 <td align="right">0.892</td>
 <td align="right">0.895</td>
@@ -1802,7 +1814,7 @@ Figure 3 and the logP values are in Supplementary Table S2.</p>
 <span>  <span class="co"># A least-squares refit recovers the printed coefficients (rounded to</span></span>
 <span>  <span class="co"># 3 decimals) of every SC1 and SC2 panel (measured max 0.001); the SC3</span></span>
 <span>  <span class="co"># panels carry the rounding of amitriptyline's SC3, see below.</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">qspr_check</span><span class="op">$</span><span class="va">max_coef_diff</span><span class="op">[</span><span class="va">qspr_check</span><span class="op">$</span><span class="va">sc</span> <span class="op">!=</span> <span class="st">"sc3"</span><span class="op">]</span> <span class="op">&lt;</span> <span class="fl">0.01</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">qspr_check</span><span class="op">$</span><span class="va">max_coef_diff</span><span class="op">[</span><span class="va">qspr_check</span><span class="op">$</span><span class="va">sc</span> <span class="op">!=</span> <span class="st">"sf_fu_brain"</span><span class="op">]</span> <span class="op">&lt;</span> <span class="fl">0.01</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p>The three data sets that enter each regression – the Table 3 scaling
 factors, the Table S2 logP values and the Figure 3 coefficients – are
@@ -1828,8 +1840,8 @@ below.</p>
 <span>    cell <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">"^.*_rat_pbpk_"</span>, <span class="st">""</span>, <span class="va">model</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">SC1</span>, <span class="va">SC2</span>, <span class="va">SC3</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"sc"</span>, values_to <span class="op">=</span> <span class="st">"value"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>sc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/chartr.html" class="external-link">tolower</a></span><span class="op">(</span><span class="va">sc</span><span class="op">)</span>, logp <span class="op">=</span> <span class="va">logp</span><span class="op">[</span><span class="va">drug</span><span class="op">]</span>, lnsc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">value</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">lab</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">cells</span>, sc1 <span class="op">=</span> <span class="st">"ln SC1"</span>, sc2 <span class="op">=</span> <span class="st">"ln SC2"</span>, sc3 <span class="op">=</span> <span class="st">"ln SC3"</span><span class="op">)</span><span class="op">[</span><span class="va">x</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>sc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">sc_name</span><span class="op">[</span><span class="va">sc</span><span class="op">]</span><span class="op">)</span>, logp <span class="op">=</span> <span class="va">logp</span><span class="op">[</span><span class="va">drug</span><span class="op">]</span>, lnsc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">value</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">lab</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">cells</span>, sf_ps_in <span class="op">=</span> <span class="st">"ln SC1"</span>, sf_ps_out <span class="op">=</span> <span class="st">"ln SC2"</span>, sf_fu_brain <span class="op">=</span> <span class="st">"ln SC3"</span><span class="op">)</span><span class="op">[</span><span class="va">x</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span>mapping <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">logp</span>, <span class="va">lnsc</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">qspr_curves</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">qspr_points</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">drug</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1856,7 +1868,7 @@ with <code><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="
 <span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="va">design</span><span class="op">[</span><span class="va">design</span><span class="op">$</span><span class="va">drug</span> <span class="op">==</span> <span class="va">grid</span><span class="op">$</span><span class="va">drug</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="op">]</span></span>
 <span>  <span class="va">rows</span> <span class="op">&lt;-</span> <span class="va">qspr</span><span class="op">[</span><span class="va">qspr</span><span class="op">$</span><span class="va">cell</span> <span class="op">==</span> <span class="va">grid</span><span class="op">$</span><span class="va">cell</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="op">]</span></span>
 <span>  <span class="va">sc_pred</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/split.html" class="external-link">split</a></span><span class="op">(</span><span class="va">rows</span>, <span class="va">rows</span><span class="op">$</span><span class="va">sc</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">r</span><span class="op">)</span> <span class="fu">qspr_predict</span><span class="op">(</span><span class="va">r</span>, <span class="va">logp</span><span class="op">[[</span><span class="va">grid</span><span class="op">$</span><span class="va">drug</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">m_qspr</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mods</span><span class="op">[[</span><span class="va">grid</span><span class="op">$</span><span class="va">model</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span><span class="op">]</span>, sc1 <span class="op">=</span> <span class="va">sc_pred</span><span class="op">[[</span><span class="st">"sc1"</span><span class="op">]</span><span class="op">]</span>, sc2 <span class="op">=</span> <span class="va">sc_pred</span><span class="op">[[</span><span class="st">"sc2"</span><span class="op">]</span><span class="op">]</span>, sc3 <span class="op">=</span> <span class="va">sc_pred</span><span class="op">[[</span><span class="st">"sc3"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="va">m_qspr</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mods</span><span class="op">[[</span><span class="va">grid</span><span class="op">$</span><span class="va">model</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span><span class="op">]</span>, sf_ps_in <span class="op">=</span> <span class="va">sc_pred</span><span class="op">[[</span><span class="st">"sf_ps_in"</span><span class="op">]</span><span class="op">]</span>, sf_ps_out <span class="op">=</span> <span class="va">sc_pred</span><span class="op">[[</span><span class="st">"sf_ps_out"</span><span class="op">]</span><span class="op">]</span>, sf_fu_brain <span class="op">=</span> <span class="va">sc_pred</span><span class="op">[[</span><span class="st">"sf_fu_brain"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="va">obs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">d</span><span class="op">$</span><span class="va">t_end</span>, length.out <span class="op">=</span> <span class="fl">401</span><span class="op">)</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">120</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">obs</span> <span class="op">&lt;-</span> <span class="va">obs</span><span class="op">[</span><span class="va">obs</span> <span class="op">&lt;=</span> <span class="va">d</span><span class="op">$</span><span class="va">t_end</span><span class="op">]</span></span>
 <span>  <span class="va">s_fit</span> <span class="op">&lt;-</span> <span class="fu">solve_one</span><span class="op">(</span><span class="va">grid</span><span class="op">$</span><span class="va">model</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="va">grid</span><span class="op">$</span><span class="va">drug</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="va">obs</span><span class="op">)</span></span>
@@ -1866,60 +1878,60 @@ with <code><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>drug <span class="op">=</span> <span class="va">grid</span><span class="op">$</span><span class="va">drug</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, cell <span class="op">=</span> <span class="va">grid</span><span class="op">$</span><span class="va">cell_label</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, scaling <span class="op">=</span> <span class="st">"QSPR (Figure 3)"</span>, time <span class="op">=</span> <span class="va">s_qspr</span><span class="op">$</span><span class="va">time</span>, brain <span class="op">=</span> <span class="va">s_qspr</span><span class="op">[[</span><span class="va">d</span><span class="op">$</span><span class="va">brain_var</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc1` to `235.653904194412`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc2` to `205.200649808563`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc3` to `0.0513374332458645`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc1` to `883.810608583178`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc2` to `2189.32466476364`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc3` to `0.0213804398635012`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc1` to `136.197051476877`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc2` to `571.649087654199`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc3` to `0.0116224500744908`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc1` to `3.8669694986738`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc2` to `0.987395115499673`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc3` to `0.221379357340252`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc1` to `2.89647795321618`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc2` to `0.968381531740523`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc3` to `0.262797895603704`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc1` to `3.9784831358289`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc2` to `0.968685772371473`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc3` to `1.24642879699081`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc1` to `17.8021435285496`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc2` to `42.5511822673498`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc3` to `0.642605739921859`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc1` to `33.7401980841461`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc2` to `60.64767130365`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc3` to `0.447368249115635`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc1` to `37.1296441778978`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc2` to `125.267463576745`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc3` to `0.366921885364807`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc1` to `4.24113512680616`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc2` to `15.5789923112935`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc3` to `0.802666153940649`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc1` to `3.64506993560694`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc2` to `11.9838958502066`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc3` to `0.780607200471536`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc1` to `6.3694074291132`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc2` to `16.2289038380435`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc3` to `1.39540012206541`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc1` to `3.86798761239766`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc2` to `12.077871782013`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc3` to `0.721489466731154`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc1` to `3.10748121707528`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc2` to `9.22590810824632`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc3` to `0.72669385313198`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc1` to `5.4007988348017`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc2` to `11.452980479345`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc3` to `1.47707310806705`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc1` to `23.5448013823868`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc2` to `46.8034369813749`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc3` to `0.537032642254208`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc1` to `50.2630014099727`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc2` to `78.9839181482007`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc3` to `0.353736426881636`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc1` to `47.6810269068001`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc2` to `155.194964191038`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sc3` to `0.268437061589189`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_in` to `235.653904194412`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_out` to `205.200649808563`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_fu_brain` to `0.0513374332458645`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_in` to `883.810608583178`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_out` to `2189.32466476364`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_fu_brain` to `0.0213804398635012`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_in` to `136.197051476877`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_out` to `571.649087654199`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_fu_brain` to `0.0116224500744908`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_in` to `3.8669694986738`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_out` to `0.987395115499673`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_fu_brain` to `0.221379357340252`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_in` to `2.89647795321618`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_out` to `0.968381531740523`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_fu_brain` to `0.262797895603704`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_in` to `3.9784831358289`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_out` to `0.968685772371473`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_fu_brain` to `1.24642879699081`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_in` to `17.8021435285496`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_out` to `42.5511822673498`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_fu_brain` to `0.642605739921859`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_in` to `33.7401980841461`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_out` to `60.64767130365`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_fu_brain` to `0.447368249115635`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_in` to `37.1296441778978`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_out` to `125.267463576745`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_fu_brain` to `0.366921885364807`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_in` to `4.24113512680616`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_out` to `15.5789923112935`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_fu_brain` to `0.802666153940649`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_in` to `3.64506993560694`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_out` to `11.9838958502066`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_fu_brain` to `0.780607200471536`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_in` to `6.3694074291132`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_out` to `16.2289038380435`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_fu_brain` to `1.39540012206541`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_in` to `3.86798761239766`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_out` to `12.077871782013`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_fu_brain` to `0.721489466731154`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_in` to `3.10748121707528`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_out` to `9.22590810824632`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_fu_brain` to `0.72669385313198`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_in` to `5.4007988348017`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_out` to `11.452980479345`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_fu_brain` to `1.47707310806705`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_in` to `23.5448013823868`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_out` to `46.8034369813749`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_fu_brain` to `0.537032642254208`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_in` to `50.2630014099727`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_out` to `78.9839181482007`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_fu_brain` to `0.353736426881636`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_in` to `47.6810269068001`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_ps_out` to `155.194964191038`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_fu_brain` to `0.268437061589189`</span></span>
 <span><span class="va">fig4</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="va">fig4</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">fig4</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">brain</span>, colour <span class="op">=</span> <span class="va">cell</span>, linetype <span class="op">=</span> <span class="va">scaling</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>

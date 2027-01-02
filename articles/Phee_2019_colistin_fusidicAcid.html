@@ -313,12 +313,13 @@ the M3 method.</p>
 <tr class="odd">
 <td>Combination loss of effect (<code>tde</code>)</td>
 <td>Eq 8</td>
-<td><code>1 - beta * (1 - exp(-t * (tau_col C_col + tau_fus C_fus + tau_comb C_col C_fus)))</code></td>
+<td><code>1 - beta * (1 - exp(-t * (slope_kdecay_effect_col C_col + slope_kdecay_effect_fus C_fus + slope_kdecay_effect_comb C_col C_fus)))</code></td>
 </tr>
 <tr class="even">
 <td>
 <code>ec50_col</code>, <code>emax_col</code>, <code>hill_col</code>,
-<code>tau_col</code>, <code>beta_col</code>
+<code>slope_kdecay_effect_col</code>,
+<code>imax_effect_loss_col</code>
 </td>
 <td>Table 2</td>
 <td>9.86, 39.5 1/h, 0.855, 0.177, 0.895</td>
@@ -331,19 +332,20 @@ the M3 method.</p>
 <tr class="even">
 <td>
 <code>ec50_fus</code>, <code>emax_fus</code>, <code>hill_fus</code>,
-<code>tau_fus</code>
+<code>slope_kdecay_effect_fus</code>
 </td>
 <td>Table 2</td>
 <td>310, 23.2 1/h, 0.776, 0.0102</td>
 </tr>
 <tr class="odd">
-<td><code>beta_fus</code></td>
+<td><code>imax_effect_loss_fus</code></td>
 <td>Table 2; Methods after Eq 6</td>
 <td>0.895, fixed to the colistin value</td>
 </tr>
 <tr class="even">
 <td>
-<code>cov_ab205_tau_fus</code>, <code>cov_ab205_beta_fus</code>
+<code>cov_ab205_slope_kdecay_effect_fus</code>,
+<code>cov_ab205_imax_effect_loss_fus</code>
 </td>
 <td>Table 2</td>
 <td>2.12, -0.124</td>
@@ -362,17 +364,17 @@ the M3 method.</p>
 <td>0.579</td>
 </tr>
 <tr class="odd">
-<td><code>tau_comb</code></td>
+<td><code>slope_kdecay_effect_comb</code></td>
 <td>Table 2</td>
 <td>1.44</td>
 </tr>
 <tr class="even">
-<td><code>beta_comb</code></td>
+<td><code>imax_effect_loss_comb</code></td>
 <td>Table 2; Methods after Eq 6</td>
 <td>0.895, fixed to the colistin value</td>
 </tr>
 <tr class="odd">
-<td><code>cov_ab12_beta_comb</code></td>
+<td><code>cov_ab12_imax_effect_loss_comb</code></td>
 <td>Table 2</td>
 <td>-0.0523</td>
 </tr>
@@ -501,17 +503,17 @@ the difference is pure solver error and the bound is tight.</p>
 <span>  <span class="va">e_fus</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">ab205</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span> <span class="va">p</span><span class="op">[[</span><span class="st">"cov_fus_ec50_col_ab205"</span><span class="op">]</span><span class="op">]</span> <span class="kw">else</span> <span class="va">p</span><span class="op">[[</span><span class="st">"cov_fus_ec50_col"</span><span class="op">]</span><span class="op">]</span></span>
 <span>  <span class="va">ec50c</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"ec50_col"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"cov_ab205_ec50_col"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">ab205</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">e_fus</span> <span class="op">*</span> <span class="va">on_fus</span><span class="op">)</span></span>
 <span>  <span class="va">emaxf</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"emax_fus"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"cov_col_emax_fus"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">on_col</span><span class="op">)</span></span>
-<span>  <span class="va">tauf</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"tau_fus"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"cov_ab205_tau_fus"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">ab205</span><span class="op">)</span></span>
+<span>  <span class="va">tauf</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"slope_kdecay_effect_fus"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"cov_ab205_slope_kdecay_effect_fus"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">ab205</span><span class="op">)</span></span>
 <span>  <span class="va">beta</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">on_col</span> <span class="op">&amp;&amp;</span> <span class="va">on_fus</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"beta_comb"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"cov_ab12_beta_comb"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">ab12</span><span class="op">)</span></span>
+<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"imax_effect_loss_comb"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"cov_ab12_imax_effect_loss_comb"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">ab12</span><span class="op">)</span></span>
 <span>  <span class="op">}</span> <span class="kw">else</span> <span class="kw">if</span> <span class="op">(</span><span class="va">on_fus</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"beta_fus"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"cov_ab205_beta_fus"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">ab205</span><span class="op">)</span></span>
+<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"imax_effect_loss_fus"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"cov_ab205_imax_effect_loss_fus"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">ab205</span><span class="op">)</span></span>
 <span>  <span class="op">}</span> <span class="kw">else</span> <span class="op">{</span></span>
-<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"beta_col"</span><span class="op">]</span><span class="op">]</span></span>
+<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"imax_effect_loss_col"</span><span class="op">]</span><span class="op">]</span></span>
 <span>  <span class="op">}</span></span>
 <span>  <span class="va">e0</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"emax_col"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">col</span><span class="op">^</span><span class="va">p</span><span class="op">[[</span><span class="st">"hill_col"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="op">(</span><span class="va">ec50c</span><span class="op">^</span><span class="va">p</span><span class="op">[[</span><span class="st">"hill_col"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">col</span><span class="op">^</span><span class="va">p</span><span class="op">[[</span><span class="st">"hill_col"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="va">emaxf</span> <span class="op">*</span> <span class="va">fus</span><span class="op">^</span><span class="va">p</span><span class="op">[[</span><span class="st">"hill_fus"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"ec50_fus"</span><span class="op">]</span><span class="op">]</span><span class="op">^</span><span class="va">p</span><span class="op">[[</span><span class="st">"hill_fus"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">fus</span><span class="op">^</span><span class="va">p</span><span class="op">[[</span><span class="st">"hill_fus"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span>  <span class="va">a</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"tau_col"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">col</span> <span class="op">+</span> <span class="va">tauf</span> <span class="op">*</span> <span class="va">fus</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"tau_comb"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">col</span> <span class="op">*</span> <span class="va">fus</span></span>
+<span>  <span class="va">a</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"slope_kdecay_effect_col"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">col</span> <span class="op">+</span> <span class="va">tauf</span> <span class="op">*</span> <span class="va">fus</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"slope_kdecay_effect_comb"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">col</span> <span class="op">*</span> <span class="va">fus</span></span>
 <span>  <span class="va">int_e</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">a</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="va">e0</span> <span class="op">*</span> <span class="op">(</span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">beta</span><span class="op">)</span> <span class="op">*</span> <span class="va">time</span> <span class="op">+</span> <span class="va">beta</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">a</span> <span class="op">*</span> <span class="va">time</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="va">a</span><span class="op">)</span> <span class="kw">else</span> <span class="fl">0</span> <span class="op">*</span> <span class="va">time</span></span>
 <span>  <span class="va">lagfun</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">s</span><span class="op">)</span> <span class="va">s</span><span class="op">^</span><span class="fl">20</span> <span class="op">/</span> <span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"tlag50"</span><span class="op">]</span><span class="op">]</span><span class="op">^</span><span class="fl">20</span> <span class="op">+</span> <span class="va">s</span><span class="op">^</span><span class="fl">20</span><span class="op">)</span></span>
 <span>  <span class="va">int_k</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="va">p</span><span class="op">[[</span><span class="st">"kgrow"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">time</span> <span class="op">+</span></span>
@@ -627,9 +629,9 @@ parameters the model computes reproduce these numbers.</p>
 <p>Table 2 prints both EC50 values in ng/mL, while the experimental
 concentrations are in mg/L. If the model were fitted with concentrations
 in ng/mL, the equivalent mg/L parameters would be an EC50 1000-fold
-lower and every <code>tau</code> 1000-fold (and <code>tau_comb</code>
-10^6-fold) higher. That reading contradicts the paper in three
-independent ways:</p>
+lower and every <code>tau</code> 1000-fold (and
+<code>slope_kdecay_effect_comb</code> 10^6-fold) higher. That reading
+contradicts the paper in three independent ways:</p>
 <ol style="list-style-type: decimal">
 <li>
 <strong>Figure 2 colistin VPC.</strong> The colistin median falls to
@@ -641,22 +643,22 @@ steadily, with no regrowth.</li>
 Under the mg/L reading its colistin EC50 is 9.86 x 66.2 = 653 mg/L;
 under the ng/mL reading, 0.65 mg/L, far below its MIC.</li>
 <li>
-<strong><code>tau_comb</code>.</strong> Under the ng/mL reading,
-<code>tau_comb * C_col * C_fus</code> at 0.5 mg/L colistin and 32 mg/L
-fusidic acid would be 1.44 x 500 x 32000 = 2.3e7 1/h, which removes the
-combination effect almost at once.</li>
+<strong><code>slope_kdecay_effect_comb</code>.</strong> Under the
+ng/mL reading, <code>slope_kdecay_effect_comb * C_col * C_fus</code> at
+0.5 mg/L colistin and 32 mg/L fusidic acid would be 1.44 x 500 x 32000 =
+2.3e7 1/h, which removes the combination effect almost at once.</li>
 </ol>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod_ng</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span></span>
 <span>    ec50_col <span class="op">=</span> <span class="fl">9.86</span> <span class="op">/</span> <span class="fl">1000</span>, ec50_fus <span class="op">=</span> <span class="fl">310</span> <span class="op">/</span> <span class="fl">1000</span>,</span>
-<span>    tau_col <span class="op">=</span> <span class="fl">0.177</span> <span class="op">*</span> <span class="fl">1000</span>, tau_fus <span class="op">=</span> <span class="fl">0.0102</span> <span class="op">*</span> <span class="fl">1000</span>, tau_comb <span class="op">=</span> <span class="fl">1.44</span> <span class="op">*</span> <span class="fl">1e6</span></span>
+<span>    slope_kdecay_effect_col <span class="op">=</span> <span class="fl">0.177</span> <span class="op">*</span> <span class="fl">1000</span>, slope_kdecay_effect_fus <span class="op">=</span> <span class="fl">0.0102</span> <span class="op">*</span> <span class="fl">1000</span>, slope_kdecay_effect_comb <span class="op">=</span> <span class="fl">1.44</span> <span class="op">*</span> <span class="fl">1e6</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ec50_col` to `0.00986`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `ec50_fus` to `0.31`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `tau_col` to `177`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `tau_fus` to `10.2`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `tau_comb` to `1440000`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `slope_kdecay_effect_col` to `177`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `slope_kdecay_effect_fus` to `10.2`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `slope_kdecay_effect_comb` to `1440000`</span></span>
 <span><span class="va">cond_u</span> <span class="op">&lt;-</span> <span class="fu">default_cov</span><span class="op">(</span>col <span class="op">=</span> <span class="fl">0.5</span>, fus <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="va">u_mg</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">mod</span>, <span class="fu">make_events</span><span class="op">(</span><span class="va">cond_u</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">24</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">u_ng</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">mod_ng</span>, <span class="fu">make_events</span><span class="op">(</span><span class="va">cond_u</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">24</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -849,8 +851,9 @@ paper itself did not extrapolate beyond 24 h.</p>
 <strong>EC50 units.</strong> Table 2 prints both EC50 values in
 ng/mL. The packaged model uses mg/L (the units of the experimental
 concentrations), for the three reasons shown in “EC50 units” above. The
-<code>tau</code> values are read in L/mg/h (<code>tau_comb</code> in
-L<sup>2/mg</sup>2/h), consistently with the same concentrations.</li>
+<code>tau</code> values are read in L/mg/h
+(<code>slope_kdecay_effect_comb</code> in L<sup>2/mg</sup>2/h),
+consistently with the same concentrations.</li>
 <li>
 <strong>Carrying capacity.</strong> Table 2 prints theta_cfumax =
 9.41 “cfu/mL”. The value is log10 CFU/mL: the logistic model runs on the

@@ -707,7 +707,7 @@ undershoot beyond the relative solver tolerance
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>model <span class="op">=</span> <span class="st">"TMDD Quasi-equilibrium"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="va">sim_mabel</span>      <span class="op">&lt;-</span> <span class="fu">solve_checked</span><span class="op">(</span><span class="va">mod_qe_human</span>, <span class="va">events_mabel</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_mabel</span><span class="op">$</span><span class="va">free_target_frac</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_mabel</span><span class="op">$</span><span class="va">frac_target_unbound</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Typical-value (zeroRe) deterministic simulations for structural assertions</span></span>
 <span><span class="va">ev_monkey_typ</span> <span class="op">&lt;-</span> <span class="va">events_monkey</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">id</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1L</span>, <span class="va">n_sub</span> <span class="op">+</span> <span class="fl">1L</span>, <span class="fl">2L</span> <span class="op">*</span> <span class="va">n_sub</span> <span class="op">+</span> <span class="fl">1L</span>, <span class="fl">3L</span> <span class="op">*</span> <span class="va">n_sub</span> <span class="op">+</span> <span class="fl">1L</span><span class="op">)</span><span class="op">)</span></span>
@@ -743,9 +743,9 @@ undershoot beyond the relative solver tolerance
 <span><span class="co">#    and returns above 0.99 by day 5.</span></span>
 <span><span class="va">mabel_005</span> <span class="op">&lt;-</span> <span class="va">sim_mabel_typ</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">dose_mgkg</span> <span class="op">==</span> <span class="fl">0.005</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">mabel_005</span><span class="op">$</span><span class="va">free_target_frac</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0.70</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">mabel_005</span><span class="op">$</span><span class="va">free_target_frac</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.85</span>,</span>
-<span>  <span class="va">mabel_005</span><span class="op">$</span><span class="va">free_target_frac</span><span class="op">[</span><span class="va">mabel_005</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">5</span><span class="op">]</span> <span class="op">&gt;</span> <span class="fl">0.99</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">mabel_005</span><span class="op">$</span><span class="va">frac_target_unbound</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0.70</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">mabel_005</span><span class="op">$</span><span class="va">frac_target_unbound</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.85</span>,</span>
+<span>  <span class="va">mabel_005</span><span class="op">$</span><span class="va">frac_target_unbound</span><span class="op">[</span><span class="va">mabel_005</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">5</span><span class="op">]</span> <span class="op">&gt;</span> <span class="fl">0.99</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 3. At 0.5 mg/kg in humans (day 10 typical value), TMDD-MM &lt; TMDD-QE &lt; 2-compartment</span></span>
@@ -884,9 +884,9 @@ MABEL panel across 0.005 to 3 mg/kg.</p>
 <span><span class="va">mabel_pi</span> <span class="op">&lt;-</span> <span class="va">sim_mabel</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">treatment</span>, <span class="va">time</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
-<span>    Q05 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">free_target_frac</span>, <span class="fl">0.05</span><span class="op">)</span>,</span>
-<span>    Q50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">free_target_frac</span>, <span class="fl">0.50</span><span class="op">)</span>,</span>
-<span>    Q95 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">free_target_frac</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
+<span>    Q05 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">frac_target_unbound</span>, <span class="fl">0.05</span><span class="op">)</span>,</span>
+<span>    Q50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">frac_target_unbound</span>, <span class="fl">0.50</span><span class="op">)</span>,</span>
+<span>    Q95 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">frac_target_unbound</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>treatment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">treatment</span>, levels <span class="op">=</span> <span class="va">mabel_dose_levels</span><span class="op">)</span><span class="op">)</span></span>
@@ -1240,7 +1240,7 @@ administration in Goff et al. 2016).</li>
 <strong>Observed species in TMDD-QE</strong>: Because ALK1 is a
 membrane-bound endothelial receptor and the poster QE scheme defines
 <code>L</code> as free ligand in plasma, <code>Cc</code> is defined as
-free plasma drug concentration (<code>lfree</code>), and
+free plasma drug concentration (<code>ligand_unbound</code>), and
 <code>free_target_frac = rfree / rbase_target</code> is exposed as a
 derived output for MABEL evaluation.</li>
 <li>
@@ -1257,9 +1257,9 @@ citation.</li>
 prose defines MABEL as a 10% decrease of free receptor at peak and
 states “around 0.005 mg/kg”. Both the poster’s plotted Simulx MABEL
 panel for 0.005 mg/kg and <code>Magnard_2021_PF03446962_qe_human</code>
-show a median nadir <code>free_target_frac</code> near <code>0.77</code>
-(~23% peak decrease, returning above 90% free receptor within about 12
-hours).</li>
+show a median nadir <code>frac_target_unbound</code> near
+<code>0.77</code> (~23% peak decrease, returning above 90% free receptor
+within about 12 hours).</li>
 <li>
 <strong>Erratum check</strong>: No published erratum or corrigendum
 for PAGE 29 (2021) Abstr 9613 was identified as of 2026-12-29.</li>

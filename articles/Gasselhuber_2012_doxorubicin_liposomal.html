@@ -218,30 +218,30 @@ below solve the model over 0-50 h on an observation grid.</p>
 <span><span class="va">peak</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">d</span>, <span class="va">col</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">d</span><span class="op">[[</span><span class="va">col</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, tmax_h <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">time</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">d</span><span class="op">[[</span><span class="va">col</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">at_h</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">d</span>, <span class="va">col</span>, <span class="va">h</span><span class="op">)</span> <span class="va">d</span><span class="op">[[</span><span class="va">col</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">time</span> <span class="op">-</span> <span class="va">h</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
 <p>The formulations are distinguished entirely by the release and switch
-parameters. <code>tsl</code> selects the TSL systemic-plasma liposome
-balance (Equation 1) over the Stealth balance (Equation 2);
-<code>is_free</code> puts the bolus into free plasma instead of the
-liposomal pool; <code>rrel_heat</code> is the heat-triggered tumor
-release rate that is active only inside the heating window
-<code>[theat_on, theat_off)</code>; <code>rrel_base_sys</code> is the
-body-temperature leak (<code>R37</code>); <code>clip</code> is the
-liposome clearance; <code>k5ci</code> is 1 for DOX-sensitive and 10 for
-MDR cells.</p>
+parameters. <code>flag_thermosensitive_liposome</code> selects the TSL
+systemic-plasma liposome balance (Equation 1) over the Stealth balance
+(Equation 2); <code>is_unencapsulated</code> puts the bolus into free
+plasma instead of the liposomal pool; <code>rrel_heat</code> is the
+heat-triggered tumor release rate that is active only inside the heating
+window <code>[theat_on, theat_off)</code>; <code>rrel_base_sys</code> is
+the body-temperature leak (<code>R37</code>); <code>kel_liposome</code>
+is the liposome clearance; <code>slope_efflux</code> is 1 for
+DOX-sensitive and 10 for MDR cells.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">k_rel</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">454.4</span> <span class="co"># Stealth release, 1/tau (tau = 454.4 h, Table 1)</span></span>
 <span><span class="va">tau_e</span> <span class="op">&lt;-</span> <span class="fl">10.9</span> <span class="op">/</span> <span class="fl">60</span> <span class="co"># TSL-e optimal release time constant, 10.9 min -&gt; h</span></span>
 <span><span class="va">forms</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  <span class="st">"Free-DOX"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>is_free <span class="op">=</span> <span class="fl">1</span>, k5ci <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
+<span>  <span class="st">"Free-DOX"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>is_unencapsulated <span class="op">=</span> <span class="fl">1</span>, slope_efflux <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
 <span>  <span class="st">"Stealth (Doxil)"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    tsl <span class="op">=</span> <span class="fl">0</span>, is_free <span class="op">=</span> <span class="fl">0</span>, rrel_base_tumor <span class="op">=</span> <span class="va">k_rel</span>, rrel_heat <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>    rrel_base_sys <span class="op">=</span> <span class="va">k_rel</span>, rrel_heat_sys <span class="op">=</span> <span class="fl">0</span>, clip <span class="op">=</span> <span class="fl">0.0339</span>, k5ci <span class="op">=</span> <span class="fl">1</span></span>
+<span>    flag_thermosensitive_liposome <span class="op">=</span> <span class="fl">0</span>, is_unencapsulated <span class="op">=</span> <span class="fl">0</span>, rrel_base_tumor <span class="op">=</span> <span class="va">k_rel</span>, rrel_heat <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>    rrel_base_sys <span class="op">=</span> <span class="va">k_rel</span>, rrel_heat_sys <span class="op">=</span> <span class="fl">0</span>, kel_liposome <span class="op">=</span> <span class="fl">0.0339</span>, slope_efflux <span class="op">=</span> <span class="fl">1</span></span>
 <span>  <span class="op">)</span>,</span>
-<span>  <span class="st">"TSL-i (fast)"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>k5ci <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, <span class="co"># model defaults</span></span>
-<span>  <span class="st">"TSL-i (slow)"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>rrel_heat <span class="op">=</span> <span class="fl">90</span>, k5ci <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, <span class="co"># slow TSL-i R = 0.025 1/s = 90 1/h</span></span>
+<span>  <span class="st">"TSL-i (fast)"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>slope_efflux <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, <span class="co"># model defaults</span></span>
+<span>  <span class="st">"TSL-i (slow)"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>rrel_heat <span class="op">=</span> <span class="fl">90</span>, slope_efflux <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, <span class="co"># slow TSL-i R = 0.025 1/s = 90 1/h</span></span>
 <span>  <span class="st">"TSL-e"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    tsl <span class="op">=</span> <span class="fl">1</span>, is_free <span class="op">=</span> <span class="fl">0</span>, rrel_base_tumor <span class="op">=</span> <span class="fl">0</span>, rrel_heat <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="va">tau_e</span>,</span>
-<span>    rrel_base_sys <span class="op">=</span> <span class="fl">0</span>, rrel_heat_sys <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="va">tau_e</span>, clip <span class="op">=</span> <span class="fl">0.0339</span>,</span>
-<span>    theat_on <span class="op">=</span> <span class="fl">24</span>, theat_off <span class="op">=</span> <span class="fl">24.5</span>, k5ci <span class="op">=</span> <span class="fl">1</span></span>
+<span>    flag_thermosensitive_liposome <span class="op">=</span> <span class="fl">1</span>, is_unencapsulated <span class="op">=</span> <span class="fl">0</span>, rrel_base_tumor <span class="op">=</span> <span class="fl">0</span>, rrel_heat <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="va">tau_e</span>,</span>
+<span>    rrel_base_sys <span class="op">=</span> <span class="fl">0</span>, rrel_heat_sys <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="va">tau_e</span>, kel_liposome <span class="op">=</span> <span class="fl">0.0339</span>,</span>
+<span>    theat_on <span class="op">=</span> <span class="fl">24</span>, theat_off <span class="op">=</span> <span class="fl">24.5</span>, slope_efflux <span class="op">=</span> <span class="fl">1</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">sims</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">forms</span>, <span class="va">solve_form</span><span class="op">)</span></span></code></pre></div>
@@ -301,8 +301,8 @@ exchange <code>Fpv</code>, release <code>R</code>
 <tr class="odd">
 <td>Free DOX in systemic plasma (<code>central</code>, Eq 9)</td>
 <td>SI Eq 9: perfusion exchange, clearance <code>ke</code>, tissue
-exchange <code>kp</code>/<code>kt</code>, body-temperature release
-<code>R37</code>
+exchange <code>k_central_tissue</code>/<code>kt</code>, body-temperature
+release <code>R37</code>
 </td>
 </tr>
 <tr class="even">
@@ -311,7 +311,8 @@ exchange <code>kp</code>/<code>kt</code>, body-temperature release
 </tr>
 <tr class="odd">
 <td>Free DOX in heart (<code>heart</code>, Eq 11)</td>
-<td>SI Eq 11: <code>kph</code>/<code>khp</code>
+<td>SI Eq 11:
+<code>k_central_heart</code>/<code>k_heart_central</code>
 </td>
 </tr>
 <tr class="even">

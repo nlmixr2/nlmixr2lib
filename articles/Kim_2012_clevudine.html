@@ -257,7 +257,7 @@ I E</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lbeta_infect</code> (b)</td>
+<code>lkinfect</code> (b)</td>
 <td>4e-10 mL/(copies day) (fixed)</td>
 <td>Table 1</td>
 </tr>
@@ -287,7 +287,7 @@ I E</td>
 </tr>
 <tr class="even">
 <td>
-<code>lalpha_immune</code> (alpha)</td>
+<code>lkkill_infected</code> (alpha)</td>
 <td>7.54e-4</td>
 <td>Table 3 median</td>
 </tr>
@@ -565,7 +565,7 @@ phase.</p>
 <span><span class="va">e_t</span> <span class="op">&lt;-</span> <span class="va">sim</span><span class="op">$</span><span class="va">immune</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">7.83</span>, <span class="fl">33.17</span>, <span class="fl">168</span><span class="op">)</span>, <span class="va">sim</span><span class="op">$</span><span class="va">time</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co"># Net first-order loss of infected cells: d_I - m + alpha E</span></span>
 <span><span class="va">loss_i</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkdeg_infected"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkprol_infected"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lalpha_immune"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">e_t</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkkill_infected"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">e_t</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  `Time (days)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">7.83</span>, <span class="fl">33.17</span>, <span class="fl">168</span><span class="op">)</span>,</span>
 <span>  `Immune effectors` <span class="op">=</span> <span class="va">e_t</span>,</span>

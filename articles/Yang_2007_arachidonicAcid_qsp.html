@@ -230,7 +230,7 @@ x 10^6 cells/mL.</p>
 <td>Table S1 Ki13; SBML R22</td>
 </tr>
 <tr class="odd">
-<td>Product inhibition of every enzyme (<code>ks_prod</code> = 500
+<td>Product inhibition of every enzyme (<code>ki_product</code> = 500
 uM)</td>
 <td>SBML parameter <code>ks</code>
 </td>
@@ -267,9 +267,9 @@ uM)</td>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <colgroup>
-<col width="14%">
-<col width="10%">
-<col width="74%">
+<col width="22%">
+<col width="9%">
+<col width="67%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Parameter</th>
@@ -395,7 +395,7 @@ uM)</td>
 <td align="left">First-order loss of free AA (1/min)</td>
 </tr>
 <tr class="even">
-<td align="left">ks_prod</td>
+<td align="left">ki_product</td>
 <td align="right">5.000e+02</td>
 <td align="left">Competitive product-inhibition constant shared by every
 enzyme (uM)</td>
@@ -441,128 +441,128 @@ enzyme (uM)</td>
 <td align="left">Degradation of 15-LOX (1/min)</td>
 </tr>
 <tr class="odd">
-<td align="left">ki1</td>
+<td align="left">ki_pges_aa</td>
 <td align="right">3.000e-01</td>
 <td align="left">Competitive inhibition of PGES by AA (uM)</td>
 </tr>
 <tr class="even">
-<td align="left">ki2</td>
+<td align="left">ki_pges_hete15</td>
 <td align="right">3.000e+01</td>
 <td align="left">Competitive inhibition of PGES by 15-HETE (uM)</td>
 </tr>
 <tr class="odd">
-<td align="left">ki3</td>
+<td align="left">ki_cox2_pge2</td>
 <td align="right">3.000e+01</td>
 <td align="left">Competitive inhibition of COX-2 by PGE2 (uM)</td>
 </tr>
 <tr class="even">
-<td align="left">ki4</td>
+<td align="left">kinact_txas_hpete15</td>
 <td align="right">6.000e-01</td>
 <td align="left">Inactivation of TXAS by 15-HPETE (1/(uM*min))</td>
 </tr>
 <tr class="odd">
-<td align="left">ki5</td>
+<td align="left">kinact_txas_pgh2</td>
 <td align="right">1.000e-01</td>
 <td align="left">Suicide inactivation of TXAS by PGH2 (1/(uM*min))</td>
 </tr>
 <tr class="even">
-<td align="left">ki6</td>
+<td align="left">kinact_lox5_hpete15</td>
 <td align="right">1.000e-02</td>
 <td align="left">Inactivation of 5-LOX by 15-HPETE (1/(uM*min))</td>
 </tr>
 <tr class="odd">
-<td align="left">ki7</td>
+<td align="left">ki_lox5_hete12</td>
 <td align="right">3.000e+01</td>
 <td align="left">Competitive inhibition of 5-LOX by 12-HETE (uM)</td>
 </tr>
 <tr class="even">
-<td align="left">ki8</td>
+<td align="left">ki_lox5_hete15</td>
 <td align="right">4.000e+00</td>
 <td align="left">Competitive inhibition of 5-LOX by 15-HETE (uM)</td>
 </tr>
 <tr class="odd">
-<td align="left">ki9</td>
+<td align="left">kinact_lox5_lta4</td>
 <td align="right">1.750e-01</td>
 <td align="left">Inactivation of 5-LOX by LTA4 (1/(uM*min))</td>
 </tr>
 <tr class="even">
-<td align="left">ki10</td>
+<td align="left">kinact_lox5_hpete5</td>
 <td align="right">1.000e-02</td>
 <td align="left">Inactivation of 5-LOX by 5-HPETE (1/(uM*min))</td>
 </tr>
 <tr class="odd">
-<td align="left">ki11</td>
+<td align="left">ki_lox5_pge2</td>
 <td align="right">1.500e+01</td>
 <td align="left">Competitive inhibition of 5-LOX by PGE2 (uM)</td>
 </tr>
 <tr class="even">
-<td align="left">ki12</td>
+<td align="left">ki_lox5_hete5</td>
 <td align="right">6.300e+00</td>
 <td align="left">Competitive inhibition of 5-LOX by 5-HETE (uM)</td>
 </tr>
 <tr class="odd">
-<td align="left">ki13</td>
+<td align="left">partition_ratio_lta4h</td>
 <td align="right">1.290e+02</td>
 <td align="left">LTA4 turnovers per LTA4H inactivation (unitless)</td>
 </tr>
 <tr class="even">
-<td align="left">ki14</td>
+<td align="left">ki_cyp4f3_hete12</td>
 <td align="right">2.000e-01</td>
 <td align="left">Competitive inhibition of CYP4F3 by 12-HETE (uM)</td>
 </tr>
 <tr class="odd">
-<td align="left">ki15</td>
+<td align="left">ki_cyp4f3_hete5</td>
 <td align="right">8.600e-01</td>
 <td align="left">Competitive inhibition of CYP4F3 by 5-HETE (uM)</td>
 </tr>
 <tr class="even">
-<td align="left">ki16</td>
+<td align="left">ki_lox12_hete15</td>
 <td align="right">1.000e+01</td>
 <td align="left">Competitive inhibition of 12-LOX by 15-HETE (uM)</td>
 </tr>
 <tr class="odd">
-<td align="left">ki17</td>
+<td align="left">kinact_lox12_hpete15</td>
 <td align="right">1.000e+01</td>
 <td align="left">Inactivation of 12-LOX by 15-HPETE (1/(uM*min))</td>
 </tr>
 <tr class="even">
-<td align="left">ki18</td>
+<td align="left">ki_lox12_hpete12</td>
 <td align="right">1.000e+01</td>
 <td align="left">Competitive inhibition of 12-LOX by 12-HPETE (uM)</td>
 </tr>
 <tr class="odd">
-<td align="left">ki19</td>
+<td align="left">kact_pla2_hpete12</td>
 <td align="right">5.000e+02</td>
 <td align="left">Activation of PLA2 by 12-HPETE (uM)</td>
 </tr>
 <tr class="even">
-<td align="left">ki20</td>
+<td align="left">kact_pla2_hpete15</td>
 <td align="right">2.000e+02</td>
 <td align="left">Activation of PLA2 by 15-HPETE (uM)</td>
 </tr>
 <tr class="odd">
-<td align="left">ki21</td>
+<td align="left">kact_pla2_ltb4</td>
 <td align="right">5.000e+02</td>
 <td align="left">Activation of PLA2 by LTB4 (uM)</td>
 </tr>
 <tr class="even">
-<td align="left">ki22</td>
+<td align="left">kact_pla2_hete5</td>
 <td align="right">5.000e+02</td>
 <td align="left">Activation of PLA2 by 5-HETE (uM)</td>
 </tr>
 <tr class="odd">
-<td align="left">ki23</td>
+<td align="left">k_activation_lox5_ltb4</td>
 <td align="right">5.300e-02</td>
 <td align="left">Activation of 5-LOX by LTB4 (1/(uM*min))</td>
 </tr>
 <tr class="even">
-<td align="left">a24</td>
+<td align="left">ksyn_max_lox15</td>
 <td align="right">1.500e-01</td>
 <td align="left">Maximal PGE2-induced 15-LOX synthesis rate
 (uM/min)</td>
 </tr>
 <tr class="odd">
-<td align="left">ki24</td>
+<td align="left">ec50_lox15_pge2</td>
 <td align="right">2.300e-05</td>
 <td align="left">PGE2 concentration giving half-maximal 15-LOX induction
 (uM)</td>
@@ -588,7 +588,7 @@ enzyme (uM)</td>
 </table>
 <p>Kcat and Km come from Table S2. The feedback constants Ki1-KI24 and
 a24 come from Table S1, which uses the same numbering. The decay
-constants (<code>kdeg_*</code>), <code>ks_prod</code>,
+constants (<code>kdeg_*</code>), <code>ki_product</code>,
 <code>pl_substrate</code>, the AA entry and loss constants, and the
 initial concentrations are in the SBML file only.</p>
 </div>
@@ -960,8 +960,8 @@ the Errata.</p>
 <strong>SBML file as the model of record.</strong> The ODEs in
 Protocol S1 are embedded equation objects that cannot be read as text.
 The rate laws, decay constants, product-inhibition constant
-<code>ks_prod</code>, PLA2 substrate <code>pl_substrate</code>, the AA
-loss and entry constants, and the initial concentrations come from
+<code>ki_product</code>, PLA2 substrate <code>pl_substrate</code>, the
+AA loss and entry constants, and the initial concentrations come from
 Dataset S1. Every parameter in Tables S1 and S2 agrees with the SBML
 file.</li>
 <li>

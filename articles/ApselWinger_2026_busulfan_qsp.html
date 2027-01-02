@@ -175,11 +175,12 @@ maturation pathways – one for host neutrophils (<code>hpc</code>,
 neutrophils (<code>dpc_central</code>, <code>dpc_marrow</code>,
 <code>dn1</code>-<code>dn4</code>, <code>danc</code>) – coupled through
 bone-marrow crowding feedback (<code>FBspace</code>), reciprocal
-donor-host immune cross-killing (<code>dikr</code>, <code>hikr</code>),
-direct and 5-stage delayed busulfan cytotoxicity (<code>EC50</code>,
+donor-host immune cross-killing (<code>kkill_host_cells</code>,
+<code>kkill_donor_cells</code>), direct and 5-stage delayed busulfan
+cytotoxicity (<code>EC50</code>,
 <code>ddamage1</code>-<code>ddamage5</code>, <code>DD50</code>,
-<code>dkr</code>), five concomitant conditioning chemotherapy effect
-states (fludarabine, clofarabine, melphalan, thiotepa,
+<code>kkill_busulfan</code>), five concomitant conditioning chemotherapy
+effect states (fludarabine, clofarabine, melphalan, thiotepa,
 cyclophosphamide), and a receptor-binding endogenous/exogenous
 granulocyte colony-stimulating factor (G-CSF) feedback loop adapted from
 Melhem et al.</p>
@@ -249,12 +250,12 @@ Methods.</p>
 <caption>Source trace for all 45 parameters in
 ApselWinger_2026_busulfan_qsp.</caption>
 <colgroup>
-<col width="12%">
-<col width="15%">
-<col width="12%">
-<col width="7%">
-<col width="26%">
-<col width="26%">
+<col width="19%">
+<col width="17%">
+<col width="10%">
+<col width="6%">
+<col width="22%">
+<col width="22%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Model parameter</th>
@@ -298,15 +299,15 @@ ApselWinger_2026_busulfan_qsp.</caption>
 <td align="left">Appendix 2 Tab 3 row 28</td>
 </tr>
 <tr class="odd">
-<td align="left">ldkr</td>
-<td align="left">dkr</td>
+<td align="left">lkkill_busulfan</td>
+<td align="left">kkill_busulfan</td>
 <td align="left">0.041667 (1/24)</td>
 <td align="left">1/h</td>
 <td align="left">1.389e-3 to 1.25</td>
 <td align="left">Appendix 2 Tab 3 row 23; Tab 5 row 3</td>
 </tr>
 <tr class="even">
-<td align="left">ldd50</td>
+<td align="left">lec50_delayed_damage</td>
 <td align="left">DD50</td>
 <td align="left">1e7</td>
 <td align="left">ng/L</td>
@@ -314,7 +315,7 @@ ApselWinger_2026_busulfan_qsp.</caption>
 <td align="left">Appendix 2 Tab 5 row 4; Tab 3 row 19</td>
 </tr>
 <tr class="odd">
-<td align="left">ltau_damage</td>
+<td align="left">lmtt_damage</td>
 <td align="left">tau</td>
 <td align="left">168</td>
 <td align="left">h</td>
@@ -354,23 +355,23 @@ ApselWinger_2026_busulfan_qsp.</caption>
 <td align="left">Appendix 2 Tab 3 row 6; Tab 5 row 10</td>
 </tr>
 <tr class="even">
-<td align="left">ldikr</td>
-<td align="left">dikr</td>
+<td align="left">lkkill_host_cells</td>
+<td align="left">kkill_host_cells</td>
 <td align="left">5.952e-3 (1/168)</td>
 <td align="left">1/h</td>
 <td align="left">5.952e-4 to 5.952e-2</td>
 <td align="left">Appendix 2 Tab 3 row 21; Tab 5 row 6</td>
 </tr>
 <tr class="odd">
-<td align="left">lhikr</td>
-<td align="left">hikr</td>
+<td align="left">lkkill_donor_cells</td>
+<td align="left">kkill_donor_cells</td>
 <td align="left">1.786e-2 (3/168)</td>
 <td align="left">1/h</td>
 <td align="left">1.786e-3 to 0.1786 (Tab 3: 5.952e-3)</td>
 <td align="left">Appendix 2 Tab 5 row 7; Tab 3 row 35</td>
 </tr>
 <tr class="even">
-<td align="left">lpc50</td>
+<td align="left">lec50_allee_proliferating_cells</td>
 <td align="left">PC50</td>
 <td align="left">7.5e7</td>
 <td align="left">cell/L</td>
@@ -418,15 +419,15 @@ ApselWinger_2026_busulfan_qsp.</caption>
 <td align="left">Appendix 2 Tab 3 row 75</td>
 </tr>
 <tr class="even">
-<td align="left">lbr50</td>
-<td align="left">br50</td>
+<td align="left">lec50_gcsf_receptor_occupancy</td>
+<td align="left">ec50_gcsf_receptor_occupancy</td>
 <td align="left">0.05</td>
 <td align="left">unitless</td>
 <td align="left">Fixed</td>
 <td align="left">Appendix 2 Tab 3 row 13</td>
 </tr>
 <tr class="odd">
-<td align="left">lgcsf0</td>
+<td align="left">lrbase_gcsf</td>
 <td align="left">GCSF0</td>
 <td align="left">24.3</td>
 <td align="left">ng/L</td>
@@ -458,8 +459,8 @@ ApselWinger_2026_busulfan_qsp.</caption>
 <td align="left">Appendix 2 Tab 3 row 61</td>
 </tr>
 <tr class="odd">
-<td align="left">lrtotsmall</td>
-<td align="left">rtotsmall</td>
+<td align="left">ltarget_small_total</td>
+<td align="left">target_small_total</td>
 <td align="left">1e-10</td>
 <td align="left">nmol/L</td>
 <td align="left">Fixed</td>
@@ -1017,9 +1018,9 @@ Tab 5)<a class="anchor" aria-label="anchor" href="#virtual-cohort-and-prior-boun
 <p>To mirror the uniform prior ensemble used by Apsel Winger et
 al. (<code>Appendix 2.xlsx</code> Tab 5), we sample 60 virtual patients
 (well below the 200-subject per-arm limit) uniformly across the nine key
-parameter ranges (<code>EC50</code>, <code>dkr</code>,
-<code>DD50</code>, <code>tau</code>, <code>dikr</code>,
-<code>hikr</code>, <code>MMT</code>, <code>t12circ</code>,
+parameter ranges (<code>EC50</code>, <code>kkill_busulfan</code>,
+<code>DD50</code>, <code>tau</code>, <code>kkill_host_cells</code>,
+<code>kkill_donor_cells</code>, <code>MMT</code>, <code>t12circ</code>,
 <code>ANC0ss</code>) under a representative allogeneic
 busulfan/fludarabine conditioning protocol (busulfan cAUC = 68 mg*h/L on
 Days -8 to -5, fludarabine on Days -5 to -2, donor graft on Day 0, G-CSF
@@ -1039,11 +1040,11 @@ from Day +5 to +20).</p>
 <span>  WT <span class="op">=</span> <span class="fl">22</span>,</span>
 <span>  NEUT <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n_virt</span>, <span class="fl">1.5</span>, <span class="fl">4.0</span><span class="op">)</span>,</span>
 <span>  lec50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n_virt</span>, <span class="fl">1e5</span>, <span class="fl">2e6</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  ldkr <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n_virt</span>, <span class="fl">1.388889e-3</span>, <span class="fl">1.25</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  ldd50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n_virt</span>, <span class="fl">1e6</span>, <span class="fl">3e7</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  ltau_damage <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n_virt</span>, <span class="fl">12</span>, <span class="fl">504</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  ldikr <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n_virt</span>, <span class="fl">5.952381e-4</span>, <span class="fl">5.952381e-2</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  lhikr <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n_virt</span>, <span class="fl">1.785714e-3</span>, <span class="fl">0.1785714</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  lkkill_busulfan <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n_virt</span>, <span class="fl">1.388889e-3</span>, <span class="fl">1.25</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  lec50_delayed_damage <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n_virt</span>, <span class="fl">1e6</span>, <span class="fl">3e7</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  lmtt_damage <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n_virt</span>, <span class="fl">12</span>, <span class="fl">504</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  lkkill_host_cells <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n_virt</span>, <span class="fl">5.952381e-4</span>, <span class="fl">5.952381e-2</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  lkkill_donor_cells <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n_virt</span>, <span class="fl">1.785714e-3</span>, <span class="fl">0.1785714</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  lmtt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n_virt</span>, <span class="fl">150</span>, <span class="fl">300</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  lt12_circ <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n_virt</span>, <span class="fl">3</span>, <span class="fl">12</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  lrbase_anc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n_virt</span>, <span class="fl">1e9</span>, <span class="fl">3e9</span><span class="op">)</span><span class="op">)</span></span>
@@ -1293,11 +1294,11 @@ host-donor immune antagonism).</li>
 <span><span class="co"># - Patient 83 (autologous): minimal immune cross-killing (dikr = 6e-4, hikr = 1.8e-3)</span></span>
 <span><span class="va">case_params</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>,</span>
-<span>  ldd50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1e7</span>, <span class="fl">1e6</span>, <span class="fl">1e7</span>, <span class="fl">1e7</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  ldkr <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="fl">24</span>, <span class="fl">0.50</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">24</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">24</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  ltau_damage <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">168</span>, <span class="fl">400</span>, <span class="fl">168</span>, <span class="fl">168</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  ldikr <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="fl">168</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">168</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">168</span>, <span class="fl">6e-4</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  lhikr <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span> <span class="op">/</span> <span class="fl">168</span>, <span class="fl">0.15</span>, <span class="fl">3</span> <span class="op">/</span> <span class="fl">168</span>, <span class="fl">1.8e-3</span><span class="op">)</span><span class="op">)</span></span>
+<span>  lec50_delayed_damage <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1e7</span>, <span class="fl">1e6</span>, <span class="fl">1e7</span>, <span class="fl">1e7</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  lkkill_busulfan <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="fl">24</span>, <span class="fl">0.50</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">24</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">24</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  lmtt_damage <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">168</span>, <span class="fl">400</span>, <span class="fl">168</span>, <span class="fl">168</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  lkkill_host_cells <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="fl">168</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">168</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">168</span>, <span class="fl">6e-4</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  lkkill_donor_cells <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span> <span class="op">/</span> <span class="fl">168</span>, <span class="fl">0.15</span>, <span class="fl">3</span> <span class="op">/</span> <span class="fl">168</span>, <span class="fl">1.8e-3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim_cases</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
@@ -1365,12 +1366,12 @@ host-donor immune antagonism).</li>
 <span>  <span class="fu">theme</span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="ApselWinger_2026_busulfan_qsp_files/figure-html/figure-5-1.png" class="r-plt" alt="" width="768"></p>
 <div class="section level3">
-<h3 id="sensitivity-to-tab-3-vs--tab-5-nominal-parameters-dd50-and-hikr">Sensitivity to Tab 3 vs. Tab 5 nominal parameters (<code>DD50</code>
-and <code>hikr</code>)<a class="anchor" aria-label="anchor" href="#sensitivity-to-tab-3-vs--tab-5-nominal-parameters-dd50-and-hikr"></a>
+<h3 id="sensitivity-to-tab-3-vs--tab-5-nominal-parameters-dd50-and-kkill_donor_cells">Sensitivity to Tab 3 vs. Tab 5 nominal parameters (<code>DD50</code>
+and <code>kkill_donor_cells</code>)<a class="anchor" aria-label="anchor" href="#sensitivity-to-tab-3-vs--tab-5-nominal-parameters-dd50-and-kkill_donor_cells"></a>
 </h3>
 <p><code>Appendix 2.xlsx</code> reports two slightly different initial
 values for <code>DD50</code> (<code>1e6 ng/L</code> in Tab 3
-vs. <code>1e7 ng/L</code> in Tab 5) and <code>hikr</code>
+vs. <code>1e7 ng/L</code> in Tab 5) and <code>kkill_donor_cells</code>
 (<code>5.952e-3 1/h</code> in Tab 3 vs. <code>1.786e-2 1/h</code> in Tab
 5). The table below compares both parameterisations on the Patient 7
 protocol (<code>WT = 22 kg</code>, <code>NEUT = 4.0</code>, donor graft
@@ -1382,8 +1383,8 @@ protocol (<code>WT = 22 kg</code>, <code>NEUT = 4.0</code>, donor graft
 <span><span class="op">)</span></span>
 <span><span class="va">params_sens</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>,</span>
-<span>  ldd50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1e7</span>, <span class="fl">1e6</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  lhikr <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span> <span class="op">/</span> <span class="fl">168</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">168</span><span class="op">)</span><span class="op">)</span></span>
+<span>  lec50_delayed_damage <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1e7</span>, <span class="fl">1e6</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  lkkill_donor_cells <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span> <span class="op">/</span> <span class="fl">168</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">168</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">sim_sens</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="va">mod</span>, events <span class="op">=</span> <span class="va">ev_sens</span>, params <span class="op">=</span> <span class="va">params_sens</span>,</span>
@@ -1464,8 +1465,8 @@ lists <code>DD50 = 1e6 ng/L</code> and <code>hikr = 5.952e-3 1/h</code>
 (1/168), whereas Tab 5 (<code>Key parameters ranges</code>) lists
 <code>DD50</code> initial value <code>1e7 ng/L</code> (range
 <code>1e6-3e7</code>, making <code>1e6</code> the lower bound) and
-<code>hikr</code> initial value <code>1.786e-2 1/h</code> (3/168, the
-geometric midpoint of its symmetric 10x range
+<code>kkill_donor_cells</code> initial value <code>1.786e-2 1/h</code>
+(3/168, the geometric midpoint of its symmetric 10x range
 <code>1.786e-3-0.1786</code>). The packaged model adopts Tab 5’s nominal
 initial values (<code>DD50 = 1e7</code>, <code>hikr = 3/168</code>) and
 documents the Tab 3 values in the <code>ini()</code> comments and the

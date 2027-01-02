@@ -289,7 +289,7 @@ Supplementary Table S3.</li>
 <span><span class="co">#&gt;     # koff 'was optimized to 1.2 x 10^-5 s^-1 from its original literature</span></span>
 <span><span class="co">#&gt;     # value to improve the fit between observed and predicted BO'.</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     btk0 &lt;- fixed(100)</span></span>
+<span><span class="co">#&gt;     target_total &lt;- fixed(100)</span></span>
 <span><span class="co">#&gt;     label("Initial (total) BTK concentration (nmol/L)")</span></span>
 <span><span class="co">#&gt;     # Yan 2026 Table 1, BO parameters block, 'Initial BTK (uM)' = 0.10</span></span>
 <span><span class="co">#&gt;     # (from Xu 2022, ref 15); Methods: 'set to a default value of 0.1 uM'.</span></span>
@@ -300,24 +300,24 @@ Supplementary Table S3.</li>
 <span><span class="co">#&gt;     # Free rilzabrutinib driving BTK binding. Eq. 1 calls C_RIL 'the free</span></span>
 <span><span class="co">#&gt;     # RIL concentration' without naming the matrix; free plasma is used.</span></span>
 <span><span class="co">#&gt;     #   C[nmol/L] = C[ng/mL] / MW[g/mol] * 1000</span></span>
-<span><span class="co">#&gt;     cu_nm &lt;- CP_RILZABRUTINIB_NGML * fu / mw_ril * 1000</span></span>
+<span><span class="co">#&gt;     cc_unbound_nm &lt;- CP_RILZABRUTINIB_NGML * fu / mw_ril * 1000</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # Yan 2026 Eq. 1:</span></span>
 <span><span class="co">#&gt;     #   dN/dt = koff/Ki * BTK_free * C_RIL - koff * BTK_complex</span></span>
 <span><span class="co">#&gt;     # with BTK_free = BTK_0 - BTK_complex (BTK is not resynthesised or</span></span>
 <span><span class="co">#&gt;     # degraded in Eq. 1, so the total pool is constant).</span></span>
 <span><span class="co">#&gt;     kon &lt;- koff / kd</span></span>
-<span><span class="co">#&gt;     btk_free &lt;- btk0 - complex</span></span>
-<span><span class="co">#&gt;     d/dt(complex) &lt;- kon * btk_free * cu_nm - koff * complex</span></span>
+<span><span class="co">#&gt;     btk_unbound &lt;- target_total - complex</span></span>
+<span><span class="co">#&gt;     d/dt(complex) &lt;- kon * btk_unbound * cc_unbound_nm - koff * complex</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # BTK occupancy: Yan 2026 Methods, 'the percentage of BTK targets bound</span></span>
 <span><span class="co">#&gt;     # by RIL to form the drug-target complex'. occ is the fraction, bo the</span></span>
 <span><span class="co">#&gt;     # percentage the paper reports.</span></span>
-<span><span class="co">#&gt;     occ &lt;- complex / btk0</span></span>
+<span><span class="co">#&gt;     occ &lt;- complex / target_total</span></span>
 <span><span class="co">#&gt;     bo &lt;- 100 * occ</span></span>
 <span><span class="co">#&gt;   })</span></span>
 <span><span class="co">#&gt; }</span></span>
-<span><span class="co">#&gt; &lt;environment: 0x56269079abe8&gt;</span></span></code></pre></div>
+<span><span class="co">#&gt; &lt;environment: 0x559ebe048690&gt;</span></span></code></pre></div>
 <p>Rilzabrutinib (RIL) is an oral reversible covalent inhibitor of
 Bruton’s tyrosine kinase (BTK), approved for immune thrombocytopenia.
 Its plasma half-life is short (3-4 h), but it stays bound to BTK for
@@ -519,7 +519,7 @@ targets bound by RIL”</td>
 observed BO</td>
 </tr>
 <tr class="odd">
-<td><code>btk0</code></td>
+<td><code>target_total</code></td>
 <td>0.10 umol/L = 100 nmol/L</td>
 <td>Table 1, “Initial BTK (uM)”; Methods: default value from ref 15</td>
 </tr>
@@ -1256,10 +1256,10 @@ dose.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">treatment</span>, <span class="va">bo</span><span class="op">)</span></span>
 <span><span class="va">trough_240</span></span>
 <span><span class="co">#&gt;    treatment       bo</span></span>
-<span><span class="co">#&gt; 1  300 mg OD 22.89154</span></span>
-<span><span class="co">#&gt; 2  600 mg OD 33.00015</span></span>
-<span><span class="co">#&gt; 3 300 mg BID 44.15510</span></span>
-<span><span class="co">#&gt; 4 450 mg BID 52.14741</span></span>
+<span><span class="co">#&gt; 1  300 mg OD 22.89166</span></span>
+<span><span class="co">#&gt; 2  600 mg OD 33.00008</span></span>
+<span><span class="co">#&gt; 3 300 mg BID 44.15566</span></span>
+<span><span class="co">#&gt; 4 450 mg BID 52.14790</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="va">trough_240</span><span class="op">$</span><span class="va">bo</span><span class="op">[</span><span class="va">trough_240</span><span class="op">$</span><span class="va">treatment</span> <span class="op">==</span> <span class="st">"300 mg BID"</span><span class="op">]</span> <span class="op">&gt;</span></span>
 <span>    <span class="va">trough_240</span><span class="op">$</span><span class="va">bo</span><span class="op">[</span><span class="va">trough_240</span><span class="op">$</span><span class="va">treatment</span> <span class="op">==</span> <span class="st">"600 mg OD"</span><span class="op">]</span>,</span>
@@ -1282,7 +1282,7 @@ predictions zero:</p>
 <span><span class="va">fu_implied</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/uniroot.html" class="external-link">uniroot</a></span><span class="op">(</span><span class="va">mean_gap</span>, interval <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.03</span>, <span class="fl">0.3</span><span class="op">)</span>, tol <span class="op">=</span> <span class="fl">1e-4</span><span class="op">)</span><span class="op">$</span><span class="va">root</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>fu_implied <span class="op">=</span> <span class="va">fu_implied</span>, ratio_to_printed_fup <span class="op">=</span> <span class="va">fu_implied</span> <span class="op">/</span> <span class="va">p</span><span class="op">[[</span><span class="st">"fu"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;           fu_implied ratio_to_printed_fup </span></span>
-<span><span class="co">#&gt;           0.09427189           3.77087545</span></span>
+<span><span class="co">#&gt;           0.09427239           3.77089556</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">fu_implied</span> <span class="op">/</span> <span class="va">p</span><span class="op">[[</span><span class="st">"fu"</span><span class="op">]</span><span class="op">]</span> <span class="op">&gt;</span> <span class="fl">2.5</span>, <span class="va">fu_implied</span> <span class="op">/</span> <span class="va">p</span><span class="op">[[</span><span class="st">"fu"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;</span> <span class="fl">4.5</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">bo_implied</span> <span class="op">&lt;-</span> <span class="fu">solve_bo</span><span class="op">(</span><span class="va">fu_implied</span><span class="op">)</span></span>
@@ -1296,7 +1296,7 @@ predictions zero:</p>
 <span><span class="op">)</span></span>
 <span><span class="va">implied_fit</span></span>
 <span><span class="co">#&gt;         rmse_vs_predicted max_abs_diff_vs_predicted          rmse_vs_observed </span></span>
-<span><span class="co">#&gt;                  4.390951                 12.033627                  7.554500 </span></span>
+<span><span class="co">#&gt;                  4.390916                 12.033351                  7.554503 </span></span>
 <span><span class="co">#&gt;   n_within_15_of_observed </span></span>
 <span><span class="co">#&gt;                 27.000000</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">implied_fit</span><span class="op">[[</span><span class="st">"rmse_vs_predicted"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;</span> <span class="fl">8</span><span class="op">)</span></span></code></pre></div>

@@ -210,12 +210,13 @@ initial condition of the DNA state.</li>
 delays liver protein synthesis (<code>kTRAN</code>); the terminal
 transit compartment feeds hepatic synthesis at <code>kS</code>; liver
 protein degrades at <code>kD</code> and exchanges reversibly with serum
-(<code>kls</code>, <code>ksl</code>). IFNGFPApo additionally needs a
-peripheral serum compartment (<code>ksp</code>, <code>kps</code>).</li>
+(<code>k_liver_central</code>, <code>k_central_liver</code>). IFNGFPApo
+additionally needs a peripheral serum compartment (<code>k12</code>,
+<code>k_peripheral1_central</code>).</li>
 <li>
 <strong>Brain distribution (eq 11):</strong> serum protein enters
-the brain at <code>ksb</code> and is eliminated at
-<code>kb0</code>.</li>
+the brain at <code>k_central_brain</code> and is eliminated at
+<code>kel_brain</code>.</li>
 <li>
 <strong>ISG dynamics (eq 12):</strong> ISG15 and 2’-5’ OAS turn over
 with first-order degradation. Liver synthesis is
@@ -313,42 +314,42 @@ beside the corresponding <code>ini()</code> entry.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>kls</code> (1/h)</td>
+<code>k_liver_central</code> (1/h)</td>
 <td>120</td>
 <td>1720</td>
 <td>Table 1 (eqs 6-7/8-9)</td>
 </tr>
 <tr class="even">
 <td>
-<code>ksl</code> (1/h)</td>
+<code>k_central_liver</code> (1/h)</td>
 <td>0.406</td>
 <td>0.420</td>
 <td>Table 1 (eqs 6-7/8-9)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>ksp</code> (1/h)</td>
+<code>k12</code> (1/h)</td>
 <td>-</td>
 <td>1.54</td>
 <td>Table 1 (eqs 9-10)</td>
 </tr>
 <tr class="even">
 <td>
-<code>kps</code> (1/h)</td>
+<code>k_peripheral1_central</code> (1/h)</td>
 <td>-</td>
 <td>0.00994</td>
 <td>Table 1 (eqs 9-10)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>ksb</code> (1/h)</td>
+<code>k_central_brain</code> (1/h)</td>
 <td>1.08e-6</td>
 <td>3.75e-5</td>
 <td>Table 1 (eqs 7/9, 11)</td>
 </tr>
 <tr class="even">
 <td>
-<code>kb0</code> (1/h)</td>
+<code>kel_brain</code> (1/h)</td>
 <td>0.118</td>
 <td>0.509</td>
 <td>Table 1 (eq 11)</td>
@@ -495,8 +496,8 @@ authors needed for the ApoA-I-bearing construct (Figures 3B-C).</p>
 <h3 id="figure-3d-e---brain-protein">Figure 3D-E - brain protein<a class="anchor" aria-label="anchor" href="#figure-3d-e---brain-protein"></a>
 </h3>
 <p>Brain protein levels are higher for IFNGFPApo, reflecting its larger
-serum-to-brain input rate (<code>ksb</code>) and faster brain turnover
-(<code>kb0</code>).</p>
+serum-to-brain input rate (<code>k_central_brain</code>) and faster
+brain turnover (<code>kel_brain</code>).</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Replicates Figures 3D (IFNGFP) and 3E (IFNGFPApo): brain protein vs time.</span></span>
 <span><span class="va">sim</span> <span class="op">|&gt;</span></span>
@@ -550,7 +551,7 @@ three-compartment chain the mean transit time is
 <code>kTRAN</code> values reproduce both reported figures, confirming
 the chain length and <code>kTRAN</code>.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">mtt</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">ktran</span><span class="op">)</span> <span class="fl">4</span> <span class="op">/</span> <span class="va">ktran</span></span>
+<code class="sourceCode R"><span><span class="va">mtt</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">ktr</span><span class="op">)</span> <span class="fl">4</span> <span class="op">/</span> <span class="va">ktr</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu">mtt</span><span class="op">(</span><span class="fl">1.45</span><span class="op">)</span> <span class="op">-</span> <span class="fl">2.76</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.05</span>, <span class="co"># IFNGFP: 4/1.45 = 2.76 h</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu">mtt</span><span class="op">(</span><span class="fl">0.266</span><span class="op">)</span> <span class="op">-</span> <span class="fl">15.0</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.1</span> <span class="co"># IFNGFPApo: 4/0.266 = 15.0 h</span></span>
@@ -587,11 +588,12 @@ it.</li>
 <li>
 <strong>Equation 9 (peripheral return term).</strong> As typeset,
 the IFNGFPApo serum equation returns peripheral drug to serum at rate
-<code>ksp</code>, the same constant that governs the forward
+<code>k12</code>, the same constant that governs the forward
 serum-to-peripheral transfer. Equation 10 removes peripheral drug at
-<code>kps</code>, and Figure 4 defines <code>ksp</code> and
-<code>kps</code> as the forward and reverse distribution constants. The
-packaged model uses <code>kps</code> for the return term so that mass
+<code>k_peripheral1_central</code>, and Figure 4 defines
+<code>k12</code> and <code>k_peripheral1_central</code> as the forward
+and reverse distribution constants. The packaged model uses
+<code>k_peripheral1_central</code> for the return term so that mass
 balances between the two compartments.</li>
 <li>
 <strong>DNA initial condition.</strong> The effective amount of
@@ -607,13 +609,13 @@ between-subject variability, so the packaged models carry neither. The
 reported CV% values in Tables 1-2 are parameter-estimate precisions, not
 variance components.</li>
 <li>
-<strong><code>ksb</code> ratio vs the Discussion’s “three
-times”.</strong> The Discussion describes a “three times higher brain
-diffusion rate” for IFNGFPApo, whereas the tabulated <code>ksb</code>
-differs by roughly 35-fold (1.08e-6 vs 3.75e-5 /h). The packaged models
-use the Table 1 values, which are the fitted estimates; the “three
-times” in the Discussion is a looser characterisation and is not
-used.</li>
+<strong><code>k_central_brain</code> ratio vs the Discussion’s
+“three times”.</strong> The Discussion describes a “three times higher
+brain diffusion rate” for IFNGFPApo, whereas the tabulated
+<code>k_central_brain</code> differs by roughly 35-fold (1.08e-6 vs
+3.75e-5 /h). The packaged models use the Table 1 values, which are the
+fitted estimates; the “three times” in the Discussion is a looser
+characterisation and is not used.</li>
 <li>
 <strong>Gene-expression units.</strong> mRNA and ISG levels are
 2^deltaCt fold-changes, a dimensionless normalised quantity; the

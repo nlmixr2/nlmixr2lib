@@ -251,13 +251,13 @@ table below collects the entries in one place for review.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>lbeta_inf</code> (log target infection rate)</td>
+<code>lkinfect</code> (log target infection rate)</td>
 <td>log(7.41e-4)</td>
 <td>Table 2: beta = 7.41E-4 (TCID50/mL)^-1 day^-1, %SEM 10</td>
 </tr>
 <tr class="even">
 <td>
-<code>lp_prod</code> (log viral production rate)</td>
+<code>lprod_virus</code> (log viral production rate)</td>
 <td>log(2.0e-4)</td>
 <td>Table 2: p = 2.0E-4 (TCID50/mL) day^-1, %SEM 9</td>
 </tr>
@@ -269,7 +269,7 @@ table below collects the entries in one place for review.</p>
 </tr>
 <tr class="even">
 <td>
-<code>ldelta_clr</code> (log infected-cell clearance)</td>
+<code>lkdeath_infected</code> (log infected-cell clearance)</td>
 <td>log(2.49)</td>
 <td>Table 2: delta = 2.49 day^-1, %SEM 28</td>
 </tr>
@@ -287,7 +287,7 @@ table below collects the entries in one place for review.</p>
 footnote)</td>
 </tr>
 <tr class="odd">
-<td><code>etalp_prod</code></td>
+<td><code>etalprod_virus</code></td>
 <td>log(0.65^2 + 1)</td>
 <td>Table 2: IIV p = 65% CV</td>
 </tr>
@@ -408,7 +408,7 @@ Methods).</p>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="va">events_placebo</span> <span class="op">&lt;-</span> <span class="fu">make_cohort</span><span class="op">(</span>n_subjects <span class="op">=</span> <span class="fl">1</span>, dose_mg <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="va">sim_placebo</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, events <span class="op">=</span> <span class="va">events_placebo</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalp_prod', 'etalemax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalprod_virus', 'etalemax'</span></span>
 <span></span>
 <span><span class="va">placebo_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">sim_placebo</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">viral_load</span><span class="op">)</span></span>
@@ -455,7 +455,7 @@ only a small additional reduction in shedding duration.</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim_dr</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, events <span class="op">=</span> <span class="va">events_dr</span>, keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"DOSE"</span>, <span class="st">"dose_label"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalp_prod', 'etalemax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalprod_virus', 'etalemax'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">sim_dr_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">sim_dr</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>dose_label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">dose_label</span>,</span>
@@ -499,7 +499,7 @@ duration.</p>
 <span></span>
 <span><span class="va">sim_tx</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, events <span class="op">=</span> <span class="va">events_all</span>,</span>
 <span>                          keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"DOSE"</span>, <span class="st">"tx_label"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalp_prod', 'etalemax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalprod_virus', 'etalemax'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">sim_tx_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">sim_tx</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>tx_label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span></span>

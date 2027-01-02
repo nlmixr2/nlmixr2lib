@@ -245,17 +245,17 @@ below collects them in one place for review.</p>
 <td>Aksenov 2018, Table 1</td>
 </tr>
 <tr class="odd">
-<td><code>v_ua</code></td>
+<td><code>v_uric_acid</code></td>
 <td>19 L</td>
 <td>Aksenov 2018, Table 1</td>
 </tr>
 <tr class="even">
-<td><code>kp0</code></td>
+<td><code>kprod_uric_acid</code></td>
 <td>50.5 mg/h</td>
 <td>Aksenov 2018, Appendix 2 Table 2 (typical 75-kg adult)</td>
 </tr>
 <tr class="odd">
-<td><code>fe0</code></td>
+<td><code>rbase_fractional_excretion_uric_acid</code></td>
 <td>0.07</td>
 <td>Aksenov 2018, Appendix 2 Table 2</td>
 </tr>
@@ -339,8 +339,8 @@ models. The table below verifies that every term in
 <td><code>kp</code></td>
 <td>mg/h</td>
 <td>
-<code>kp0</code> (mg/h) x dimensionless production-inhibition
-factor</td>
+<code>kprod_uric_acid</code> (mg/h) x dimensionless
+production-inhibition factor</td>
 </tr>
 <tr class="even">
 <td><code>cl_intestine * sua_mgL</code></td>
@@ -399,7 +399,7 @@ covariates supplied by the user.</p>
 </h2>
 <p>With no drug intervention the model should hold the predose serum-UA
 value indefinitely. This verifies the initial condition
-<code>serum(0) &lt;- kp0/(cl_intestine + gfr_lh * fe0) * v_ua</code>
+<code>serum(0) &lt;- kp0/(cl_intestine + gfr_lh * fe0) * v_uric_acid</code>
 matches Eq. 5 and that the ODE drives no spurious drift.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">make_drug_free_events</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">gfr_mlmin</span>, <span class="va">t_end</span> <span class="op">=</span> <span class="fl">500</span>, <span class="va">dt</span> <span class="op">=</span> <span class="fl">4</span><span class="op">)</span> <span class="op">{</span></span>
@@ -476,12 +476,12 @@ production - intest. - renal
 0.27 L/h, GFR = 130 mL/min -&gt; gfr_lh = 7.8 L/h, fe0 = 0.07, V_UA = 19
 L):</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">kp0</span> <span class="op">&lt;-</span> <span class="fl">50.5</span>; <span class="va">cl_intestine</span> <span class="op">&lt;-</span> <span class="fl">0.27</span>; <span class="va">v_ua</span> <span class="op">&lt;-</span> <span class="fl">19</span>; <span class="va">fe0</span> <span class="op">&lt;-</span> <span class="fl">0.07</span></span>
+<code class="sourceCode R"><span><span class="va">kprod_uric_acid</span> <span class="op">&lt;-</span> <span class="fl">50.5</span>; <span class="va">cl_intestine</span> <span class="op">&lt;-</span> <span class="fl">0.27</span>; <span class="va">v_uric_acid</span> <span class="op">&lt;-</span> <span class="fl">19</span>; <span class="va">rbase_fractional_excretion_uric_acid</span> <span class="op">&lt;-</span> <span class="fl">0.07</span></span>
 <span><span class="va">gfr_lh</span> <span class="op">&lt;-</span> <span class="fl">130</span> <span class="op">*</span> <span class="fl">60</span> <span class="op">/</span> <span class="fl">1000</span></span>
-<span><span class="va">sua_mgL</span> <span class="op">&lt;-</span> <span class="va">kp0</span> <span class="op">/</span> <span class="op">(</span><span class="va">cl_intestine</span> <span class="op">+</span> <span class="va">gfr_lh</span> <span class="op">*</span> <span class="va">fe0</span><span class="op">)</span></span>
-<span><span class="va">prod</span>   <span class="op">&lt;-</span> <span class="va">kp0</span></span>
+<span><span class="va">sua_mgL</span> <span class="op">&lt;-</span> <span class="va">kprod_uric_acid</span> <span class="op">/</span> <span class="op">(</span><span class="va">cl_intestine</span> <span class="op">+</span> <span class="va">gfr_lh</span> <span class="op">*</span> <span class="va">rbase_fractional_excretion_uric_acid</span><span class="op">)</span></span>
+<span><span class="va">prod</span>   <span class="op">&lt;-</span> <span class="va">kprod_uric_acid</span></span>
 <span><span class="va">intest</span> <span class="op">&lt;-</span> <span class="va">cl_intestine</span> <span class="op">*</span> <span class="va">sua_mgL</span></span>
-<span><span class="va">renal</span>  <span class="op">&lt;-</span> <span class="va">gfr_lh</span> <span class="op">*</span> <span class="va">fe0</span> <span class="op">*</span> <span class="va">sua_mgL</span></span>
+<span><span class="va">renal</span>  <span class="op">&lt;-</span> <span class="va">gfr_lh</span> <span class="op">*</span> <span class="va">rbase_fractional_excretion_uric_acid</span> <span class="op">*</span> <span class="va">sua_mgL</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"Steady-state serum UA:"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">sua_mgL</span>, <span class="fl">2</span><span class="op">)</span>, <span class="st">"mg/L ="</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">sua_mgL</span> <span class="op">/</span> <span class="fl">10</span>, <span class="fl">3</span><span class="op">)</span>, <span class="st">"mg/dL\n"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Steady-state serum UA: 61.89 mg/L = 6.189 mg/dL</span></span>
@@ -1052,14 +1052,15 @@ the hyperuricemic / gout-patient values from Aksenov 2018 Table
 87 ng/mL and <code>p50_lsn</code> to 11000 ng/mL via
 <code><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">rxode2::ini()</a></code> (see the Figure 4 replication chunk).</li>
 <li>
-<strong><code>kp0</code> defaults to 50.5 mg/h, the typical-value
-estimate at GFR = 130 mL/min from Aksenov 2018 Appendix 2 Table
-2.</strong> The source paper documents that population <code>kp0</code>
-interpolates with GFR (Methods, p. 6), but the structural model itself
-does not embed this dependency; users with renal-impairment subjects
-should consider overriding <code>kp0</code> to a value appropriate for
-the target GFR (the paper provides Study 120 and Study 104 nonlinear
-regressions on p. 6 of the source).</li>
+<strong><code>kprod_uric_acid</code> defaults to 50.5 mg/h, the
+typical-value estimate at GFR = 130 mL/min from Aksenov 2018 Appendix 2
+Table 2.</strong> The source paper documents that population
+<code>kprod_uric_acid</code> interpolates with GFR (Methods, p. 6), but
+the structural model itself does not embed this dependency; users with
+renal-impairment subjects should consider overriding
+<code>kprod_uric_acid</code> to a value appropriate for the target GFR
+(the paper provides Study 120 and Study 104 nonlinear regressions on
+p. 6 of the source).</li>
 <li>
 <strong>Combined-XOI handling.</strong> Aksenov 2018 fits one XOI at
 a time and does not address combined oxypurinol + febuxostat dosing. The

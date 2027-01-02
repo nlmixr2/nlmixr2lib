@@ -246,7 +246,7 @@ amplitudes and residence times (see Assumptions).</p>
 <tr class="odd">
 <td>1-cmt</td>
 <td>
-<code>lfwb</code> (f’)</td>
+<code>lkp_breath_water</code> (f’)</td>
 <td>0.54e-3</td>
 <td>Table 3, f’ x10^3 = 0.54</td>
 </tr>
@@ -301,6 +301,11 @@ amplitudes and residence times (see Assumptions).</p>
 <h3 id="units">Units<a class="anchor" aria-label="anchor" href="#units"></a>
 </h3>
 <table class="table">
+<colgroup>
+<col width="40%">
+<col width="32%">
+<col width="28%">
+</colgroup>
 <thead><tr class="header">
 <th>Quantity</th>
 <th>Symbol</th>
@@ -322,7 +327,7 @@ amplitudes and residence times (see Assumptions).</p>
 <tr class="odd">
 <td>Breath:water ratio</td>
 <td>
-<code>fwb</code> (f’)</td>
+<code>kp_breath_water</code> (f’)</td>
 <td>unitless (both media in ng/L)</td>
 </tr>
 <tr class="even">
@@ -366,7 +371,7 @@ afterwards.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalfwb', 'etalkup', 'etalkel', 'etaltlag'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkp_breath_water', 'etalkup', 'etalkel', 'etaltlag'</span></span></code></pre></div>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Replicates Figure 6 of Gordon 1998: the mean normalised breath uptake/decay</span></span>
 <span><span class="co"># curve at ~40 C, normalised to the breath concentration reached at the end of</span></span>
@@ -387,8 +392,8 @@ afterwards.</p>
 6 and 8). These compare the solved ODE to its own analytic solution, so
 the tolerances are tight.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fwb</span> <span class="op">&lt;-</span> <span class="fl">0.54e-3</span></span>
-<span><span class="va">Css</span> <span class="op">&lt;-</span> <span class="va">fwb</span> <span class="op">*</span> <span class="va">Cw</span> <span class="op">*</span> <span class="fl">1000</span> <span class="co"># equilibrium breath concentration (ng/L)</span></span>
+<code class="sourceCode R"><span><span class="va">kp_breath_water</span> <span class="op">&lt;-</span> <span class="fl">0.54e-3</span></span>
+<span><span class="va">Css</span> <span class="op">&lt;-</span> <span class="va">kp_breath_water</span> <span class="op">*</span> <span class="va">Cw</span> <span class="op">*</span> <span class="fl">1000</span> <span class="co"># equilibrium breath concentration (ng/L)</span></span>
 <span><span class="va">tlag</span> <span class="op">&lt;-</span> <span class="fl">4.4</span></span>
 <span><span class="va">tau_up</span> <span class="op">&lt;-</span> <span class="fl">8.2</span></span>
 <span><span class="va">tau_de</span> <span class="op">&lt;-</span> <span class="fl">7.7</span></span>
@@ -402,7 +407,7 @@ the tolerances are tight.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalfwb', 'etalkup', 'etalkel', 'etaltlag'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkp_breath_water', 'etalkup', 'etalkel', 'etaltlag'</span></span>
 <span><span class="va">asymptote</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">sim_long</span><span class="op">$</span><span class="va">Cbreath</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">at</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">df</span>, <span class="va">tt</span><span class="op">)</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/approxfun.html" class="external-link">approx</a></span><span class="op">(</span><span class="va">df</span><span class="op">$</span><span class="va">time</span>, <span class="va">df</span><span class="op">$</span><span class="va">Cbreath</span>, <span class="va">tt</span><span class="op">)</span><span class="op">$</span><span class="va">y</span></span>
@@ -540,9 +545,9 @@ constants, which the paper does not tabulate.</li>
 <strong>Unit convention for f’.</strong> The breath assay is
 reported in ng/L and the bathwater concentration in ng/mL. The
 one-compartment model applies
-<code>Css = fwb * WATER_CHLOROFORM * 1000</code>, with <code>fwb</code>
-the dimensionless breath:water ratio taken with both media in ng/L (f’ =
-0.54e-3).</li>
+<code>Css = fwb * WATER_CHLOROFORM * 1000</code>, with
+<code>kp_breath_water</code> the dimensionless breath:water ratio taken
+with both media in ng/L (f’ = 0.54e-3).</li>
 <li>
 <strong>Immersion and lag.</strong> The model reads immersion off
 <code>WATER_CHLOROFORM &gt; 0</code> (set the covariate to 0 on

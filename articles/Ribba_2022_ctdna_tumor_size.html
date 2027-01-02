@@ -189,8 +189,8 @@ Data (Appendix), 4 pp</a>
 <td><code>Ribba_2022_ctdna_sld_joint</code></td>
 <td>both</td>
 <td>
-<code>zeta</code> and its IIV only; everything else fixed to the two
-fits above</td>
+<code>ratio_kse_ctdna_sld</code> and its IIV only; everything else
+fixed to the two fits above</td>
 </tr>
 </tbody>
 </table>
@@ -205,7 +205,8 @@ and to SLD):</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>y</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>e</mi><mrow><mi>−</mi><msub><mi>k</mi><mi>s</mi></msub><mi>t</mi></mrow></msup><mo>+</mo><msup><mi>e</mi><mrow><msub><mi>k</mi><mi>g</mi></msub><mi>t</mi></mrow></msup><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">y(t) = y_0 \left( e^{-k_s t} + e^{k_g t} - 1 \right)</annotation></semantics></math></p>
 <p>Ribba 2022 Eq. 2 (joint model). The ctDNA decay exponent is
 <em>not</em> free: it is the SLD decay rate scaled by the link parameter
-<code>zeta</code>, which is what couples the two endpoints.</p>
+<code>ratio_kse_ctdna_sld</code>, which is what couples the two
+endpoints.</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">D</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">D</mi></mrow><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>e</mi><mrow><mi>−</mi><msub><mi>k</mi><mrow><mi>s</mi><mi>T</mi></mrow></msub><mi>t</mi></mrow></msup><mo>+</mo><msup><mi>e</mi><mrow><msub><mi>k</mi><mrow><mi>g</mi><mi>T</mi></mrow></msub><mi>t</mi></mrow></msup><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathrm{SLD}(t) = \mathrm{SLD}_0 \left( e^{-k_{sT} t} + e^{k_{gT} t} - 1 \right)</annotation></semantics></math><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">N</mi><mi mathvariant="normal">A</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">N</mi><mi mathvariant="normal">A</mi></mrow><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>ζ</mi><msub><mi>k</mi><mrow><mi>s</mi><mi>T</mi></mrow></msub><mi>t</mi></mrow></msup><mo>+</mo><msup><mi>e</mi><mrow><msub><mi>k</mi><mi>g</mi></msub><mi>t</mi></mrow></msup><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathrm{ctDNA}(t) = \mathrm{ctDNA}_0 \left( e^{-\zeta k_{sT} t} + e^{k_g t} - 1 \right)</annotation></semantics></math></p>
 <p>In all three packaged models the closed form is encoded as two ODE
 sub-states sharing one initial condition, following the convention
@@ -424,14 +425,15 @@ paper.</p>
 <tr class="even">
 <td><code>Ribba_2022_ctdna_sld_joint</code></td>
 <td>
-<code>zeta</code> link parameter</td>
+<code>ratio_kse_ctdna_sld</code> link parameter</td>
 <td align="right">1.94 (RSE 37.3%)</td>
 <td>Appendix joint-model table</td>
 </tr>
 <tr class="odd">
 <td><code>Ribba_2022_ctdna_sld_joint</code></td>
 <td>
-<code>omega_zeta</code> -&gt; <code>etalzeta</code>
+<code>omega_zeta</code> -&gt;
+<code>etalratio_kse_ctdna_sld</code>
 </td>
 <td align="right">0.86 (RSE 35.0%) -&gt; 0.7396</td>
 <td>Appendix joint-model table</td>
@@ -495,7 +497,8 @@ entry is the tabulated omega squared (for example
 <td><code>zeta * kse</code></td>
 <td>dimensionless * (1/day) = 1/day</td>
 <td>
-<code>zeta</code> is a pure ratio of two rate constants – OK</td>
+<code>ratio_kse_ctdna_sld</code> is a pure ratio of two rate
+constants – OK</td>
 </tr>
 <tr class="odd">
 <td>
@@ -870,8 +873,8 @@ model’s random-effects structure, so it can be checked directly. The two
 endpoints share the decay rate <code>kse</code> (through
 <code>kse_ctdna = zeta * kse</code>) but have
 <strong>independent</strong> growth rates and an independent random
-effect on <code>zeta</code>, which is precisely what allows discordant
-profiles.</p>
+effect on <code>ratio_kse_ctdna_sld</code>, which is precisely what
+allows discordant profiles.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ev_joint</span> <span class="op">&lt;-</span> <span class="fu">make_events</span><span class="op">(</span><span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>dvid <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -1044,7 +1047,7 @@ output of it.</li>
 design.</strong> Appendix: “We assumed no correlation between the random
 effects associated to the two parameters.” Both single-endpoint models
 therefore use diagonal omega matrices, and the joint model adds only the
-independent <code>etalzeta</code>.</li>
+independent <code>etalratio_kse_ctdna_sld</code>.</li>
 <li>
 <strong>Publication-year skew.</strong> The DOI, journal volume (13)
 and the Europe PMC record all say 2022, while the Frontiers citation

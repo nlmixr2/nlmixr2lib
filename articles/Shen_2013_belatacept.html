@@ -268,7 +268,7 @@ residual</td>
 </tr>
 <tr class="odd">
 <td>
-<code>propSd_freeCD86</code> (PD)</td>
+<code>propSd_CD86_unbound</code> (PD)</td>
 <td>0.15</td>
 <td>Placeholder; Section 2.6 mentions exponential variance but the
 magnitude is not tabulated</td>
@@ -388,9 +388,9 @@ concentration)<a class="anchor" aria-label="anchor" href="#figure-3b-emax-pd-cur
 </h3>
 <p>The Emax fit of Eq. 2 maps belatacept concentration directly to free
 CD86 receptor expression. The model file exposes this relationship as
-the <code>freeCD86</code> output; here we sweep concentration across the
-clinically observed range (~ 0.1 to 300 ug/mL) and overlay the published
-95% CIs for E0 and Emax.</p>
+the <code>CD86_unbound</code> output; here we sweep concentration across
+the clinically observed range (~ 0.1 to 300 ug/mL) and overlay the
+published 95% CIs for E0 and Emax.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">e0</span>   <span class="op">&lt;-</span> <span class="fl">9820</span></span>
 <span><span class="va">emax</span> <span class="op">&lt;-</span> <span class="fl">9144</span></span>
@@ -399,11 +399,11 @@ clinically observed range (~ 0.1 to 300 ug/mL) and overlay the published
 <span><span class="va">conc_grid</span> <span class="op">&lt;-</span> <span class="fl">10</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="fl">300</span><span class="op">)</span>, length.out <span class="op">=</span> <span class="fl">200</span><span class="op">)</span></span>
 <span><span class="va">emax_curve</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  Cc       <span class="op">=</span> <span class="va">conc_grid</span>,</span>
-<span>  freeCD86 <span class="op">=</span> <span class="va">e0</span> <span class="op">-</span> <span class="va">emax</span> <span class="op">*</span> <span class="va">conc_grid</span> <span class="op">/</span> <span class="op">(</span><span class="va">ec50</span> <span class="op">+</span> <span class="va">conc_grid</span><span class="op">)</span>,</span>
+<span>  CD86_unbound <span class="op">=</span> <span class="va">e0</span> <span class="op">-</span> <span class="va">emax</span> <span class="op">*</span> <span class="va">conc_grid</span> <span class="op">/</span> <span class="op">(</span><span class="va">ec50</span> <span class="op">+</span> <span class="va">conc_grid</span><span class="op">)</span>,</span>
 <span>  ro86     <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">emax</span> <span class="op">*</span> <span class="va">conc_grid</span> <span class="op">/</span> <span class="op">(</span><span class="va">ec50</span> <span class="op">+</span> <span class="va">conc_grid</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="va">e0</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">emax_curve</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">Cc</span>, <span class="va">freeCD86</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">emax_curve</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">Cc</span>, <span class="va">CD86_unbound</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_hline</span><span class="op">(</span>yintercept <span class="op">=</span> <span class="va">e0</span>,            linetype <span class="op">=</span> <span class="fl">2</span>, colour <span class="op">=</span> <span class="st">"grey40"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_hline</span><span class="op">(</span>yintercept <span class="op">=</span> <span class="va">e0</span> <span class="op">-</span> <span class="va">emax</span>,     linetype <span class="op">=</span> <span class="fl">2</span>, colour <span class="op">=</span> <span class="st">"grey40"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_vline</span><span class="op">(</span>xintercept <span class="op">=</span> <span class="va">ec50</span>,          linetype <span class="op">=</span> <span class="fl">3</span>, colour <span class="op">=</span> <span class="st">"grey60"</span><span class="op">)</span> <span class="op">+</span></span>

@@ -292,19 +292,19 @@ paragraph</td>
 </tr>
 <tr class="even">
 <td>
-<code>theta1</code> (Eq. 1 slope exponent)</td>
+<code>slope_ptr_stroke</code> (Eq. 1 slope exponent)</td>
 <td align="right">6.96</td>
 <td>Yoshioka 2018 Table 2 (theta_1; RSE 15.4%; 95% CI 4.87, 9.06)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>theta2</code> (Eq. 1 steepness exponent)</td>
+<code>curvature_ptr_stroke</code> (Eq. 1 steepness exponent)</td>
 <td align="right">-14.1</td>
 <td>Yoshioka 2018 Table 2 (theta_2; RSE 8.43%; 95% CI -16.4, -11.8)</td>
 </tr>
 <tr class="even">
 <td>
-<code>theta3</code> (Eq. 2 log-PTR slope)</td>
+<code>slope_ptr_bleeding</code> (Eq. 2 log-PTR slope)</td>
 <td align="right">1.92</td>
 <td>Yoshioka 2018 Table 2 (theta_3; RSE 8.32%; 95% CI 1.61, 2.23)</td>
 </tr>
@@ -318,7 +318,8 @@ observed in the trials”)</td>
 </tr>
 <tr class="even">
 <td>
-<code>w_mb</code> (mortality weight on MB; FIXED)</td>
+<code>prob_death_given_major_bleeding</code> (mortality weight on
+MB; FIXED)</td>
 <td align="right">0.07</td>
 <td>Yoshioka 2018 Methods, simulation-for-dose-optimization paragraph
 (“0.07 for major bleeding”)</td>
@@ -529,10 +530,10 @@ i.e. P_ISSE ~ 0.82%.</li>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_e0_isse'</span></span>
 <span></span>
 <span><span class="co"># Analytical asymptote of the Eq. 1 multiplier (theta2 &lt; 0):</span></span>
-<span><span class="va">theta1</span> <span class="op">&lt;-</span>   <span class="fl">6.96</span></span>
-<span><span class="va">theta2</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">14.10</span></span>
+<span><span class="va">slope_ptr_stroke</span> <span class="op">&lt;-</span>   <span class="fl">6.96</span></span>
+<span><span class="va">curvature_ptr_stroke</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">14.10</span></span>
 <span><span class="va">e0_isse_ref</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">2.93</span></span>
-<span><span class="va">asymptote_mult</span>        <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">theta1</span> <span class="op">/</span> <span class="va">theta2</span><span class="op">)</span></span>
+<span><span class="va">asymptote_mult</span>        <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">slope_ptr_stroke</span> <span class="op">/</span> <span class="va">curvature_ptr_stroke</span><span class="op">)</span></span>
 <span><span class="va">asymptote_logit_isse</span>  <span class="op">&lt;-</span> <span class="va">e0_isse_ref</span> <span class="op">*</span> <span class="va">asymptote_mult</span></span>
 <span><span class="va">asymptote_prob_isse</span>   <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">asymptote_logit_isse</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -700,13 +701,13 @@ matches the paper’s MBMA scope. Drawing one eta per simulated SUBJECT
 (the default popPK rxSolve idiom) is <em>not</em> what the paper
 estimates and would misrepresent the variance scale.</p></li>
 <li><p><strong>Conditional mortality weights <code>w_isse</code>,
-<code>w_mb</code> encoded as fixed().</strong> Per Yoshioka 2018 Methods
-these were derived from the observed trial outcomes (“based on the
-mortality rates observed in the trials for the model development”)
-rather than estimated as free parameters in the MBMA fit, so they are
-wrapped in <code>fixed()</code> in <code>ini()</code>. Users who want to
-apply different conditional-mortality weights can clone the model and
-unfix.</p></li>
+<code>prob_death_given_major_bleeding</code> encoded as
+fixed().</strong> Per Yoshioka 2018 Methods these were derived from the
+observed trial outcomes (“based on the mortality rates observed in the
+trials for the model development”) rather than estimated as free
+parameters in the MBMA fit, so they are wrapped in <code>fixed()</code>
+in <code>ini()</code>. Users who want to apply different
+conditional-mortality weights can clone the model and unfix.</p></li>
 <li><p><strong>Algebraic / no-ODE model body.</strong> The Yoshioka 2018
 PT-response model has no compartments and no dynamic states; predictions
 are algebraic functions of PTR. The model body therefore contains no

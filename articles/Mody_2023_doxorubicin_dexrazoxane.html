@@ -277,25 +277,25 @@ place.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lkg</code> (AC16 growth rate, 1/h)</td>
+<code>lkgrow</code> (AC16 growth rate, 1/h)</td>
 <td>log(0.0115)</td>
 <td>Mody 2023 Table 1</td>
 </tr>
 <tr class="even">
 <td>
-<code>lr0</code> (AC16 baseline viability, %)</td>
+<code>lrbase</code> (AC16 baseline viability, %)</td>
 <td>log(101)</td>
 <td>Mody 2023 Table 1</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lsdex</code> (S_DEX growth inhibition slope, 1/uM)</td>
+<code>lslope_dex</code> (S_DEX growth inhibition slope, 1/uM)</td>
 <td>log(0.00968)</td>
 <td>Mody 2023 Table 1</td>
 </tr>
 <tr class="even">
 <td>
-<code>lsdox</code> (S_DOX growth inhibition slope, 1/uM)</td>
+<code>lslope_dox</code> (S_DOX growth inhibition slope, 1/uM)</td>
 <td>log(0.167)</td>
 <td>Mody 2023 Table 1</td>
 </tr>
@@ -439,7 +439,7 @@ equations from Table 1.</p>
 <span><span class="va">invitro_mod</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode2</a></span><span class="op">(</span><span class="op">{</span></span>
 <span>  <span class="va">kdeg_dox</span>  <span class="op">&lt;-</span> <span class="fl">0.022</span>    <span class="co"># Mody 2023 Results par 1 (Fig 2A caption)</span></span>
 <span>  <span class="va">kdeg_dex</span>  <span class="op">&lt;-</span> <span class="fl">0.054</span>    <span class="co"># Mody 2023 Results par 1 (Fig 2A caption)</span></span>
-<span>  <span class="va">kg</span>        <span class="op">&lt;-</span> <span class="fl">0.0115</span>   <span class="co"># Table 1</span></span>
+<span>  <span class="va">kgrow</span>        <span class="op">&lt;-</span> <span class="fl">0.0115</span>   <span class="co"># Table 1</span></span>
 <span>  <span class="va">r0_val</span>    <span class="op">&lt;-</span> <span class="fl">101</span>      <span class="co"># Table 1</span></span>
 <span>  <span class="va">s_dex</span>     <span class="op">&lt;-</span> <span class="fl">0.00968</span>  <span class="co"># Table 1</span></span>
 <span>  <span class="va">s_dox</span>     <span class="op">&lt;-</span> <span class="fl">0.167</span>    <span class="co"># Table 1</span></span>
@@ -459,7 +459,7 @@ equations from Table 1.</p>
 <span>  <span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">transit2</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">ktr</span> <span class="op">*</span> <span class="op">(</span><span class="va">transit1</span>   <span class="op">-</span> <span class="va">transit2</span><span class="op">)</span></span>
 <span>  <span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">transit3</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">ktr</span> <span class="op">*</span> <span class="op">(</span><span class="va">transit2</span>   <span class="op">-</span> <span class="va">transit3</span><span class="op">)</span></span>
 <span></span>
-<span>  <span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">viab</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">kg</span> <span class="op">*</span> <span class="va">viab</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">s_dox</span> <span class="op">*</span> <span class="va">bath_dox</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">s_dex</span> <span class="op">*</span> <span class="va">bath_dex</span><span class="op">)</span> <span class="op">-</span></span>
+<span>  <span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">viab</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">kgrow</span> <span class="op">*</span> <span class="va">viab</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">s_dox</span> <span class="op">*</span> <span class="va">bath_dox</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">s_dex</span> <span class="op">*</span> <span class="va">bath_dex</span><span class="op">)</span> <span class="op">-</span></span>
 <span>                <span class="va">transit3</span> <span class="op">*</span> <span class="va">viab</span></span>
 <span></span>
 <span>  <span class="fu">viab</span><span class="op">(</span><span class="fl">0</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">r0_val</span></span>

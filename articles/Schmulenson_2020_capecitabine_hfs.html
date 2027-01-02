@@ -166,20 +166,30 @@ covariate that may change between cycles.</p>
 <span><span class="co">#&gt;  ── rxode2-based free-form 4-cmt ODE model ────────────────────────────────────── </span></span>
 <span><span class="co">#&gt;  ── Initalization: ──  </span></span>
 <span><span class="co">#&gt; Fixed Effects ($theta): </span></span>
-<span><span class="co">#&gt;          alpha1              b2              b3            lmet cov_dose_alpha1 </span></span>
-<span><span class="co">#&gt;       1.8100000      -1.8000000      -2.0800000       0.0861777       0.0008330 </span></span>
+<span><span class="co">#&gt;              logit_grade_ge1             dlogit_grade_ge2 </span></span>
+<span><span class="co">#&gt;                    1.8100000                   -1.8000000 </span></span>
+<span><span class="co">#&gt;             dlogit_grade_ge3 ltime_constant_equilibration </span></span>
+<span><span class="co">#&gt;                   -2.0800000                    0.0861777 </span></span>
+<span><span class="co">#&gt;     cov_dose_logit_grade_ge1 </span></span>
+<span><span class="co">#&gt;                    0.0008330 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Omega ($omega): </span></span>
-<span><span class="co">#&gt;           etaalpha1  etalmet</span></span>
-<span><span class="co">#&gt; etaalpha1    1.2544 0.000000</span></span>
-<span><span class="co">#&gt; etalmet      0.0000 0.293764</span></span>
+<span><span class="co">#&gt;                                 etalogit_grade_ge1</span></span>
+<span><span class="co">#&gt; etalogit_grade_ge1                          1.2544</span></span>
+<span><span class="co">#&gt; etaltime_constant_equilibration             0.0000</span></span>
+<span><span class="co">#&gt;                                 etaltime_constant_equilibration</span></span>
+<span><span class="co">#&gt; etalogit_grade_ge1                                     0.000000</span></span>
+<span><span class="co">#&gt; etaltime_constant_equilibration                        0.293764</span></span>
 <span><span class="co">#&gt; attr(,"lotriLabels")</span></span>
 <span><span class="co">#&gt; [1] "Table 3: omega alpha1 = 1.12 SD, additive on the logit (Supplement OMEGA 1.25)"</span></span>
 <span><span class="co">#&gt; [2] "Table 3: omega MET = 0.542 SD, exponential (Supplement OMEGA 0.294)"           </span></span>
 <span><span class="co">#&gt; attr(,"lotriFix")</span></span>
-<span><span class="co">#&gt;           etaalpha1 etalmet</span></span>
-<span><span class="co">#&gt; etaalpha1     FALSE   FALSE</span></span>
-<span><span class="co">#&gt; etalmet       FALSE   FALSE</span></span>
+<span><span class="co">#&gt;                                 etalogit_grade_ge1</span></span>
+<span><span class="co">#&gt; etalogit_grade_ge1                           FALSE</span></span>
+<span><span class="co">#&gt; etaltime_constant_equilibration              FALSE</span></span>
+<span><span class="co">#&gt;                                 etaltime_constant_equilibration</span></span>
+<span><span class="co">#&gt; etalogit_grade_ge1                                        FALSE</span></span>
+<span><span class="co">#&gt; etaltime_constant_equilibration                           FALSE</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; States ($state or $stateDf): </span></span>
 <span><span class="co">#&gt;   Compartment Number Compartment Name</span></span>
@@ -188,9 +198,12 @@ covariate that may change between cycles.</p>
 <span><span class="co">#&gt; 3                  3           s_hfs2</span></span>
 <span><span class="co">#&gt; 4                  4           s_hfs3</span></span>
 <span><span class="co">#&gt;  ── μ-referencing ($muRefTable): ──  </span></span>
-<span><span class="co">#&gt;    theta       eta level                                    covariates</span></span>
-<span><span class="co">#&gt; 1 alpha1 etaalpha1    id -3000 + DOSE_CAPECITABINE_MGD*cov_dose_alpha1</span></span>
-<span><span class="co">#&gt; 2   lmet   etalmet    id                                              </span></span>
+<span><span class="co">#&gt;                          theta                             eta level</span></span>
+<span><span class="co">#&gt; 1              logit_grade_ge1              etalogit_grade_ge1    id</span></span>
+<span><span class="co">#&gt; 2 ltime_constant_equilibration etaltime_constant_equilibration    id</span></span>
+<span><span class="co">#&gt;                                               covariates</span></span>
+<span><span class="co">#&gt; 1 -3000 + DOSE_CAPECITABINE_MGD*cov_dose_logit_grade_ge1</span></span>
+<span><span class="co">#&gt; 2                                                       </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  ── Model (Normalized Syntax): ── </span></span>
 <span><span class="co">#&gt; function() {</span></span>
@@ -228,7 +241,6 @@ covariate that may change between cycles.</p>
 <span><span class="co">#&gt;     description &lt;- "Minimal continuous-time Markov model (mCTMM) of patient-reported hand-foot syndrome (HFS) severity (CTCAE-based grades 0 to 3) in adults with cancer (mainly colorectal and breast) on oral capecitabine monotherapy or combination therapy given 14 days on / 7 days off in 3-week cycles (Schmulenson 2020). Four probability states, one per grade, exchange probability only between adjacent grades; the transition rate constants follow from one mean equilibration time (MET) and the equilibrium grade probabilities of a proportional-odds model whose grade &gt;= 1 logit intercept rises linearly with the absolute daily capecitabine dose (centred on 3000 mg/day). Time is in therapy cycles. Every patient starts in grade 0; for the Markov property the four states are replaced one-hot by the observed grade after each observation (evid = 5 records in the event table placed after the observation record, solved with nonmem = TRUE so rxSolve keeps that order), as in the authors' NONMEM code."</span></span>
 <span><span class="co">#&gt;     paper_specific_compartments &lt;- c("s_hfs0", "s_hfs1", "s_hfs2", </span></span>
 <span><span class="co">#&gt;         "s_hfs3")</span></span>
-<span><span class="co">#&gt;     paper_specific_parameters &lt;- "lmet"</span></span>
 <span><span class="co">#&gt;     population &lt;- list(species = "human", n_subjects = 150L, </span></span>
 <span><span class="co">#&gt;         n_studies = 2L, n_observations = 911L, age_range = "28-93 years (median 62)", </span></span>
 <span><span class="co">#&gt;         weight_range = "not collected", sex_female_pct = 67.3333333333333, </span></span>
@@ -243,26 +255,26 @@ covariate that may change between cycles.</p>
 <span><span class="co">#&gt;         concentration = "(probability; HFS grade 0-3)")</span></span>
 <span><span class="co">#&gt;     vignette &lt;- "Schmulenson_2020_capecitabine_hfs"</span></span>
 <span><span class="co">#&gt;     ini({</span></span>
-<span><span class="co">#&gt;         alpha1 &lt;- 1.81</span></span>
+<span><span class="co">#&gt;         logit_grade_ge1 &lt;- 1.81</span></span>
 <span><span class="co">#&gt;         label("Logit intercept for HFS grade &gt;= 1 at 3000 mg/day (unitless)")</span></span>
-<span><span class="co">#&gt;         b2 &lt;- -1.8</span></span>
+<span><span class="co">#&gt;         dlogit_grade_ge2 &lt;- -1.8</span></span>
 <span><span class="co">#&gt;         label("Increment b2 such that alpha2 = alpha1 + b2; logit scale (unitless)")</span></span>
-<span><span class="co">#&gt;         b3 &lt;- -2.08</span></span>
+<span><span class="co">#&gt;         dlogit_grade_ge3 &lt;- -2.08</span></span>
 <span><span class="co">#&gt;         label("Increment b3 such that alpha3 = alpha2 + b3; logit scale (unitless)")</span></span>
-<span><span class="co">#&gt;         lmet &lt;- 0.0861776962410524</span></span>
+<span><span class="co">#&gt;         ltime_constant_equilibration &lt;- 0.0861776962410524</span></span>
 <span><span class="co">#&gt;         label("Mean equilibration time MET; in treatment cycles (not stated)")</span></span>
-<span><span class="co">#&gt;         cov_dose_alpha1 &lt;- 0.000833</span></span>
+<span><span class="co">#&gt;         cov_dose_logit_grade_ge1 &lt;- 0.000833</span></span>
 <span><span class="co">#&gt;         label("Linear effect of the absolute daily dose on the cumulative logits (1/(mg/day))")</span></span>
-<span><span class="co">#&gt;         etaalpha1 ~ 1.2544</span></span>
+<span><span class="co">#&gt;         etalogit_grade_ge1 ~ 1.2544</span></span>
 <span><span class="co">#&gt;         label("Table 3: omega alpha1 = 1.12 SD, additive on the logit (Supplement OMEGA 1.25)")</span></span>
-<span><span class="co">#&gt;         etalmet ~ 0.293764</span></span>
+<span><span class="co">#&gt;         etaltime_constant_equilibration ~ 0.293764</span></span>
 <span><span class="co">#&gt;         label("Table 3: omega MET = 0.542 SD, exponential (Supplement OMEGA 0.294)")</span></span>
 <span><span class="co">#&gt;     })</span></span>
 <span><span class="co">#&gt;     model({</span></span>
-<span><span class="co">#&gt;         lge1 &lt;- alpha1 + etaalpha1 + cov_dose_alpha1 * (DOSE_CAPECITABINE_MGD - </span></span>
-<span><span class="co">#&gt;             3000)</span></span>
-<span><span class="co">#&gt;         lge2 &lt;- lge1 + b2</span></span>
-<span><span class="co">#&gt;         lge3 &lt;- lge2 + b3</span></span>
+<span><span class="co">#&gt;         lge1 &lt;- logit_grade_ge1 + etalogit_grade_ge1 + cov_dose_logit_grade_ge1 * </span></span>
+<span><span class="co">#&gt;             (DOSE_CAPECITABINE_MGD - 3000)</span></span>
+<span><span class="co">#&gt;         lge2 &lt;- lge1 + dlogit_grade_ge2</span></span>
+<span><span class="co">#&gt;         lge3 &lt;- lge2 + dlogit_grade_ge3</span></span>
 <span><span class="co">#&gt;         pge1 &lt;- expit(lge1, 0, 1)</span></span>
 <span><span class="co">#&gt;         pge2 &lt;- expit(lge2, 0, 1)</span></span>
 <span><span class="co">#&gt;         pge3 &lt;- expit(lge3, 0, 1)</span></span>
@@ -270,12 +282,13 @@ covariate that may change between cycles.</p>
 <span><span class="co">#&gt;         pss1 &lt;- pge1 - pge2</span></span>
 <span><span class="co">#&gt;         pss2 &lt;- pge2 - pge3</span></span>
 <span><span class="co">#&gt;         pss3 &lt;- pge3</span></span>
-<span><span class="co">#&gt;         met &lt;- exp(lmet + etalmet)</span></span>
-<span><span class="co">#&gt;         lambda01 &lt;- 1/(met * (1 + pss0/pss1))</span></span>
+<span><span class="co">#&gt;         time_constant_equilibration &lt;- exp(ltime_constant_equilibration + </span></span>
+<span><span class="co">#&gt;             etaltime_constant_equilibration)</span></span>
+<span><span class="co">#&gt;         lambda01 &lt;- 1/(time_constant_equilibration * (1 + pss0/pss1))</span></span>
 <span><span class="co">#&gt;         lambda10 &lt;- lambda01 * pss0/pss1</span></span>
-<span><span class="co">#&gt;         lambda12 &lt;- 1/(met * (1 + pss1/pss2))</span></span>
+<span><span class="co">#&gt;         lambda12 &lt;- 1/(time_constant_equilibration * (1 + pss1/pss2))</span></span>
 <span><span class="co">#&gt;         lambda21 &lt;- lambda12 * pss1/pss2</span></span>
-<span><span class="co">#&gt;         lambda23 &lt;- 1/(met * (1 + pss2/pss3))</span></span>
+<span><span class="co">#&gt;         lambda23 &lt;- 1/(time_constant_equilibration * (1 + pss2/pss3))</span></span>
 <span><span class="co">#&gt;         lambda32 &lt;- lambda23 * pss2/pss3</span></span>
 <span><span class="co">#&gt;         d/dt(s_hfs0) &lt;- lambda10 * s_hfs1 - lambda01 * s_hfs0</span></span>
 <span><span class="co">#&gt;         d/dt(s_hfs1) &lt;- lambda01 * s_hfs0 + lambda21 * s_hfs2 - </span></span>
@@ -314,9 +327,9 @@ states; <code>nonmem = TRUE</code> keeps the data-frame order:</p>
 <span>  DOSE_CAPECITABINE_MGD <span class="op">=</span> <span class="fl">3000</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">reset_nonmem</span> <span class="op">&lt;-</span> <span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod_rx</span>, <span class="va">ev_reset</span>, omega <span class="op">=</span> <span class="cn">NA</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span>,</span>
-<span>                        params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>etaalpha1 <span class="op">=</span> <span class="fl">0</span>, etalmet <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, nonmem <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span>                        params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>etalogit_grade_ge1 <span class="op">=</span> <span class="fl">0</span>, etaltime_constant_equilibration <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, nonmem <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">reset_default</span> <span class="op">&lt;-</span> <span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod_rx</span>, <span class="va">ev_reset</span>, omega <span class="op">=</span> <span class="cn">NA</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span>,</span>
-<span>                         params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>etaalpha1 <span class="op">=</span> <span class="fl">0</span>, etalmet <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span>                         params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>etalogit_grade_ge1 <span class="op">=</span> <span class="fl">0</span>, etaltime_constant_equilibration <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">bind_rows</span><span class="op">(</span></span>
 <span>  <span class="va">reset_nonmem</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>ordering <span class="op">=</span> <span class="st">"nonmem = TRUE (data order)"</span><span class="op">)</span>,</span>
 <span>  <span class="va">reset_default</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>ordering <span class="op">=</span> <span class="st">"default (events first)"</span><span class="op">)</span></span>
@@ -460,37 +473,37 @@ normalised by body-surface area.</p>
 <td>Methods (‘patients were considered asymptomatic’)</td>
 </tr>
 <tr class="odd">
-<td><code>alpha1</code></td>
+<td><code>logit_grade_ge1</code></td>
 <td>1.81</td>
 <td>Table 3; Supplement THETA(1)</td>
 </tr>
 <tr class="even">
-<td><code>b2</code></td>
+<td><code>dlogit_grade_ge2</code></td>
 <td>-1.80</td>
 <td>Table 3; Supplement THETA(2)</td>
 </tr>
 <tr class="odd">
-<td><code>b3</code></td>
+<td><code>dlogit_grade_ge3</code></td>
 <td>-2.08</td>
 <td>Table 3; Supplement THETA(3)</td>
 </tr>
 <tr class="even">
-<td><code>lmet</code></td>
+<td><code>ltime_constant_equilibration</code></td>
 <td>log(1.09 cycle)</td>
 <td>Table 3; Supplement THETA(4)</td>
 </tr>
 <tr class="odd">
-<td><code>cov_dose_alpha1</code></td>
+<td><code>cov_dose_logit_grade_ge1</code></td>
 <td>8.33e-4 per mg/day</td>
 <td>Table 3 (Theta Dose); Supplement THETA(5)</td>
 </tr>
 <tr class="even">
-<td><code>etaalpha1</code></td>
+<td><code>etalogit_grade_ge1</code></td>
 <td>1.12^2 = 1.2544, additive</td>
 <td>Table 3 (SD); Supplement OMEGA 1.25</td>
 </tr>
 <tr class="odd">
-<td><code>etalmet</code></td>
+<td><code>etaltime_constant_equilibration</code></td>
 <td>0.542^2 = 0.2938, exponential</td>
 <td>Table 3 (SD); Supplement OMEGA 0.294</td>
 </tr>
@@ -520,7 +533,7 @@ ODE system is exactly the proportional-odds distribution.</p>
 <span>  DOSE_CAPECITABINE_MGD <span class="op">=</span> <span class="va">doses</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">eq</span> <span class="op">&lt;-</span> <span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod_rx</span>, <span class="va">ev_eq</span>, omega <span class="op">=</span> <span class="cn">NA</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span>,</span>
-<span>              params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>etaalpha1 <span class="op">=</span> <span class="fl">0</span>, etalmet <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span>              params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>etalogit_grade_ge1 <span class="op">=</span> <span class="fl">0</span>, etaltime_constant_equilibration <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">eq_tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  dose <span class="op">=</span> <span class="va">doses</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">eq</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"p_hfs0"</span>, <span class="st">"p_hfs1"</span>, <span class="st">"p_hfs2"</span>, <span class="st">"p_hfs3"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -1007,7 +1020,7 @@ comparison that carries the paper’s message (about one half).</p>
 <span>  <span class="fu">mutate</span><span class="op">(</span>id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">dose</span><span class="op">)</span><span class="op">)</span>, evid <span class="op">=</span> <span class="fl">0L</span>, cmt <span class="op">=</span> <span class="st">"s_hfs0"</span>, amt <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>         DOSE_CAPECITABINE_MGD <span class="op">=</span> <span class="va">dose</span><span class="op">)</span></span>
 <span><span class="va">typ</span> <span class="op">&lt;-</span> <span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod_rx</span>, <span class="va">ev_typ</span>, omega <span class="op">=</span> <span class="cn">NA</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span>,</span>
-<span>               params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>etaalpha1 <span class="op">=</span> <span class="fl">0</span>, etalmet <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, keep <span class="op">=</span> <span class="st">"dose"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>               params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>etalogit_grade_ge1 <span class="op">=</span> <span class="fl">0</span>, etaltime_constant_equilibration <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, keep <span class="op">=</span> <span class="st">"dose"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu">starts_with</span><span class="op">(</span><span class="st">"p_hfs"</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"grade"</span>, values_to <span class="op">=</span> <span class="st">"p"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>grade <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Grade"</span>, <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">"p_hfs"</span>, <span class="st">""</span>, <span class="va">grade</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">typ</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">p</span>, colour <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">dose</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>

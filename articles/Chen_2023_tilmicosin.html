@@ -871,7 +871,7 @@ published algebraic model.</p>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"Check 1  max |ODE drop - algebraic E| over 16 intervals: %.3e\n"</span>,</span>
 <span>            <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">check1</span><span class="op">$</span><span class="va">abs_err</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Check 1  max |ODE drop - algebraic E| over 16 intervals: 1.251e-04</span></span>
+<span><span class="co">#&gt; Check 1  max |ODE drop - algebraic E| over 16 intervals: 1.268e-04</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"Check 2  control per-interval change %.6f vs E0 %.6f; log10 CFU at 96 h = %.4f\n"</span>,</span>
 <span>            <span class="va">check2</span><span class="op">[[</span><span class="st">"per_interval_change"</span><span class="op">]</span><span class="op">]</span>, <span class="va">check2</span><span class="op">[[</span><span class="st">"e0_parameter"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>            <span class="va">check2</span><span class="op">[[</span><span class="st">"log10_cfu_at_96h"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
@@ -911,21 +911,21 @@ tolerance.</caption>
 <td align="right">1</td>
 <td align="right">0.173852</td>
 <td align="right">0.173852</td>
-<td align="right">2.00e-07</td>
+<td align="right">0.00e+00</td>
 </tr>
 <tr class="even">
 <td align="right">30</td>
 <td align="right">2</td>
 <td align="right">0.329840</td>
 <td align="right">0.329840</td>
-<td align="right">1.00e-07</td>
+<td align="right">2.00e-07</td>
 </tr>
 <tr class="odd">
 <td align="right">30</td>
 <td align="right">3</td>
+<td align="right">0.473748</td>
 <td align="right">0.473749</td>
-<td align="right">0.473749</td>
-<td align="right">1.00e-07</td>
+<td align="right">2.00e-07</td>
 </tr>
 <tr class="even">
 <td align="right">30</td>
@@ -939,56 +939,56 @@ tolerance.</caption>
 <td align="right">1</td>
 <td align="right">0.396627</td>
 <td align="right">0.396626</td>
-<td align="right">4.00e-07</td>
+<td align="right">3.00e-07</td>
 </tr>
 <tr class="even">
 <td align="right">40</td>
 <td align="right">2</td>
 <td align="right">0.573923</td>
 <td align="right">0.573923</td>
-<td align="right">3.00e-07</td>
+<td align="right">4.00e-07</td>
 </tr>
 <tr class="odd">
 <td align="right">40</td>
 <td align="right">3</td>
 <td align="right">0.726610</td>
 <td align="right">0.726612</td>
-<td align="right">2.60e-06</td>
+<td align="right">2.20e-06</td>
 </tr>
 <tr class="even">
 <td align="right">40</td>
 <td align="right">4</td>
-<td align="right">0.706386</td>
+<td align="right">0.706385</td>
 <td align="right">0.706395</td>
-<td align="right">8.40e-06</td>
+<td align="right">9.20e-06</td>
 </tr>
 <tr class="odd">
 <td align="right">50</td>
 <td align="right">1</td>
 <td align="right">0.631114</td>
 <td align="right">0.631114</td>
-<td align="right">1.00e-07</td>
+<td align="right">0.00e+00</td>
 </tr>
 <tr class="even">
 <td align="right">50</td>
 <td align="right">2</td>
 <td align="right">0.841259</td>
 <td align="right">0.841260</td>
-<td align="right">1.00e-06</td>
+<td align="right">1.90e-06</td>
 </tr>
 <tr class="odd">
 <td align="right">50</td>
 <td align="right">3</td>
 <td align="right">0.914606</td>
 <td align="right">0.914616</td>
-<td align="right">1.03e-05</td>
+<td align="right">1.04e-05</td>
 </tr>
 <tr class="even">
 <td align="right">50</td>
 <td align="right">4</td>
-<td align="right">0.893475</td>
+<td align="right">0.893474</td>
 <td align="right">0.893547</td>
-<td align="right">7.21e-05</td>
+<td align="right">7.33e-05</td>
 </tr>
 <tr class="odd">
 <td align="right">60</td>
@@ -1002,21 +1002,21 @@ tolerance.</caption>
 <td align="right">2</td>
 <td align="right">0.879637</td>
 <td align="right">0.879639</td>
-<td align="right">1.70e-06</td>
+<td align="right">2.60e-06</td>
 </tr>
 <tr class="odd">
 <td align="right">60</td>
 <td align="right">3</td>
-<td align="right">0.952012</td>
+<td align="right">0.952011</td>
 <td align="right">0.952027</td>
-<td align="right">1.51e-05</td>
+<td align="right">1.60e-05</td>
 </tr>
 <tr class="even">
 <td align="right">60</td>
 <td align="right">4</td>
-<td align="right">0.931684</td>
+<td align="right">0.931682</td>
 <td align="right">0.931809</td>
-<td align="right">1.25e-04</td>
+<td align="right">1.27e-04</td>
 </tr>
 </tbody>
 </table>

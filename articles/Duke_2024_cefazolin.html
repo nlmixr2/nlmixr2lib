@@ -165,8 +165,8 @@ three unusual features:</p>
 <strong>Explicit albumin binding.</strong> Rather than assuming a
 fixed unbound fraction, the model carries protein-bound cefazolin as its
 own state and exchanges it with unbound drug through second-order
-association (<code>k1</code>) and first-order dissociation
-(<code>k2</code>) rate constants. Both total and unbound plasma
+association (<code>kon_alb</code>) and first-order dissociation
+(<code>koff_alb</code>) rate constants. Both total and unbound plasma
 concentrations are model outputs. The measured unbound fraction in this
 cohort (median 0.38) was roughly double the 0.21 reported for healthy
 volunteers.</li>
@@ -252,13 +252,13 @@ Pmetrics model file reproduced in the supplementary data.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lk1</code> (Kon)</td>
+<code>lkon_alb</code> (Kon)</td>
 <td>2.17 L/mg/h</td>
 <td>Table 3, Mean column (SD 0.56, CV 25.86%, median 2.39)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lk2</code> (Koff)</td>
+<code>lkoff_alb</code> (Koff)</td>
 <td>92.13 1/h</td>
 <td>Table 3, Mean column (SD 15.15, CV 16.44%, median 89.83)</td>
 </tr>
@@ -299,14 +299,14 @@ same form in Results</td>
 </tr>
 <tr class="even">
 <td>
-<code>addSd</code>, <code>addSd_Cunbound</code>
+<code>addSd</code>, <code>addSd_Cc_unbound</code>
 </td>
 <td>0.3 mg/L</td>
 <td>Table S3 <code>#Error</code> block, C0 for both outputs</td>
 </tr>
 <tr class="odd">
 <td>
-<code>propSd</code>, <code>propSd_Cunbound</code>
+<code>propSd</code>, <code>propSd_Cc_unbound</code>
 </td>
 <td>0.1</td>
 <td>Table S3 <code>#Error</code> block, C1 for both outputs</td>
@@ -322,7 +322,7 @@ XP(3))</td>
 </tr>
 <tr class="odd">
 <td>
-<code>Cunbound</code>, <code>Cc</code>
+<code>Cc_unbound</code>, <code>Cc</code>
 </td>
 <td>n/a</td>
 <td>Table S3 <code>#Output equations</code> (Y(1), Y(2))</td>
@@ -451,11 +451,11 @@ transcribed.</p>
 <span><span class="co">#&gt;     label("Central volume of distribution Vc (L)")</span></span>
 <span><span class="co">#&gt;     # Duke 2024 Table 3: Vc mean 6.51, SD 1.30, CV 20.02%, median 6.74 L</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     lk1 &lt;- log(2.17)</span></span>
+<span><span class="co">#&gt;     lkon_alb &lt;- log(2.17)</span></span>
 <span><span class="co">#&gt;     label("Second-order cefazolin-albumin association rate constant Kon (L/mg/h)")</span></span>
 <span><span class="co">#&gt;     # Duke 2024 Table 3: Kon mean 2.17, SD 0.56, CV 25.86%, median 2.39 L/mg/h</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     lk2 &lt;- log(92.13)</span></span>
+<span><span class="co">#&gt;     lkoff_alb &lt;- log(92.13)</span></span>
 <span><span class="co">#&gt;     label("First-order cefazolin-albumin dissociation rate constant Koff (1/h)")</span></span>
 <span><span class="co">#&gt;     # Duke 2024 Table 3: Koff mean 92.13, SD 15.15, CV 16.44%, median 89.83 1/h</span></span>
 <span><span class="co">#&gt;     # Implied KD = Koff / Kon = 92.13 / 2.17 = 42.46 mg/L (Methods: KD = 1/KA = Koff/Kon)</span></span>
@@ -498,8 +498,8 @@ transcribed.</p>
 <span><span class="co">#&gt;     etalcl              ~ 0.191942  # Duke 2024 Table 3 (CLnHD, CV 46.00%)</span></span>
 <span><span class="co">#&gt;     etalcl_hemodialysis ~ 0.065608  # Duke 2024 Table 3 (CLHD,  CV 26.04%)</span></span>
 <span><span class="co">#&gt;     etalvc              ~ 0.039298  # Duke 2024 Table 3 (Vc,    CV 20.02%)</span></span>
-<span><span class="co">#&gt;     etalk1              ~ 0.064733  # Duke 2024 Table 3 (Kon,   CV 25.86%)</span></span>
-<span><span class="co">#&gt;     etalk2              ~ 0.026669  # Duke 2024 Table 3 (Koff,  CV 16.44%)</span></span>
+<span><span class="co">#&gt;     etalkon_alb              ~ 0.064733  # Duke 2024 Table 3 (Kon,   CV 25.86%)</span></span>
+<span><span class="co">#&gt;     etalkoff_alb              ~ 0.026669  # Duke 2024 Table 3 (Koff,  CV 16.44%)</span></span>
 <span><span class="co">#&gt;     etalk12             ~ 0.336332  # Duke 2024 Table 3 (Kcp,   CV 63.23%)</span></span>
 <span><span class="co">#&gt;     etalk21             ~ 0.555831  # Duke 2024 Table 3 (Kpc,   CV 86.22%)</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -523,10 +523,10 @@ transcribed.</p>
 <span><span class="co">#&gt;     propSd &lt;- 0.1</span></span>
 <span><span class="co">#&gt;     label("Proportional residual error on total Cc (fraction)")</span></span>
 <span><span class="co">#&gt;     # Duke 2024 Table S3 #Error, output 2 (total): C1 = 0.1</span></span>
-<span><span class="co">#&gt;     addSd_Cunbound &lt;- 0.3</span></span>
+<span><span class="co">#&gt;     addSd_Cc_unbound &lt;- 0.3</span></span>
 <span><span class="co">#&gt;     label("Additive residual error on unbound Cunbound (mg/L)")</span></span>
 <span><span class="co">#&gt;     # Duke 2024 Table S3 #Error, output 1 (unbound): C0 = 0.3</span></span>
-<span><span class="co">#&gt;     propSd_Cunbound &lt;- 0.1</span></span>
+<span><span class="co">#&gt;     propSd_Cc_unbound &lt;- 0.1</span></span>
 <span><span class="co">#&gt;     label("Proportional residual error on unbound Cunbound (fraction)")</span></span>
 <span><span class="co">#&gt;     # Duke 2024 Table S3 #Error, output 1 (unbound): C1 = 0.1</span></span>
 <span><span class="co">#&gt;   })</span></span>
@@ -550,8 +550,8 @@ transcribed.</p>
 <span><span class="co">#&gt;     cl              &lt;- exp(lcl + etalcl) * (toh_ref / T_HEMODIAL_INIT)^cov_t_hemodial_init_cl</span></span>
 <span><span class="co">#&gt;     cl_hemodialysis &lt;- exp(lcl_hemodialysis + etalcl_hemodialysis)</span></span>
 <span><span class="co">#&gt;     vc              &lt;- exp(lvc + etalvc)</span></span>
-<span><span class="co">#&gt;     k1              &lt;- exp(lk1 + etalk1)</span></span>
-<span><span class="co">#&gt;     k2              &lt;- exp(lk2 + etalk2)</span></span>
+<span><span class="co">#&gt;     kon_alb              &lt;- exp(lkon_alb + etalkon_alb)</span></span>
+<span><span class="co">#&gt;     koff_alb              &lt;- exp(lkoff_alb + etalkoff_alb)</span></span>
 <span><span class="co">#&gt;     k12             &lt;- exp(lk12 + etalk12)</span></span>
 <span><span class="co">#&gt;     k21             &lt;- exp(lk21 + etalk21)</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -582,22 +582,22 @@ transcribed.</p>
 <span><span class="co">#&gt;     # relation Ctotal = Cunbound + Bmax * Cunbound / (KD + Cunbound) with</span></span>
 <span><span class="co">#&gt;     # KD = Koff / Kon and Bmax = Alb * 4.1 mg/L.</span></span>
 <span><span class="co">#&gt;     d/dt(central) &lt;- -(kel + k12) * central -</span></span>
-<span><span class="co">#&gt;       (k1 / vc) * (bmax - complex) * central + k2 * complex + k21 * peripheral1</span></span>
+<span><span class="co">#&gt;       (kon_alb / vc) * (bmax - complex) * central + koff_alb * complex + k21 * peripheral1</span></span>
 <span><span class="co">#&gt;     d/dt(complex) &lt;-</span></span>
-<span><span class="co">#&gt;       (k1 / vc) * (bmax - complex) * central - k2 * complex</span></span>
+<span><span class="co">#&gt;       (kon_alb / vc) * (bmax - complex) * central - koff_alb * complex</span></span>
 <span><span class="co">#&gt;     d/dt(peripheral1) &lt;- k12 * central - k21 * peripheral1</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # Output equations (Table S3 '#Output equations').</span></span>
 <span><span class="co">#&gt;     #   Y(1) = X(1)/Vc          -&gt; unbound plasma concentration</span></span>
 <span><span class="co">#&gt;     #   Y(2) = (X(2)+X(1))/Vc   -&gt; total plasma concentration</span></span>
-<span><span class="co">#&gt;     Cunbound &lt;- central / vc</span></span>
+<span><span class="co">#&gt;     Cc_unbound &lt;- central / vc</span></span>
 <span><span class="co">#&gt;     Cc       &lt;- (complex + central) / vc</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     Cc       ~ add(addSd) + prop(propSd)</span></span>
-<span><span class="co">#&gt;     Cunbound ~ add(addSd_Cunbound) + prop(propSd_Cunbound)</span></span>
+<span><span class="co">#&gt;     Cc_unbound ~ add(addSd_Cc_unbound) + prop(propSd_Cc_unbound)</span></span>
 <span><span class="co">#&gt;   })</span></span>
 <span><span class="co">#&gt; }</span></span>
-<span><span class="co">#&gt; &lt;environment: 0x55df9be67590&gt;</span></span></code></pre></div>
+<span><span class="co">#&gt; &lt;environment: 0x555656bee2b8&gt;</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="virtual-cohort">Virtual cohort<a class="anchor" aria-label="anchor" href="#virtual-cohort"></a>
@@ -626,7 +626,7 @@ g/L.</p>
 <p>A helper builds event tables. Three points matter:</p>
 <ul>
 <li>This model declares <strong>two</strong> endpoints (<code>Cc</code>
-and <code>Cunbound</code>), each with its own residual-error term, and
+and <code>Cc_unbound</code>), each with its own residual-error term, and
 <strong>neither is an ODE state</strong> – both are algebraic
 observables built from <code>central</code>, <code>complex</code> and
 <code>peripheral1</code>. rxode2 injects a compartment slot for each
@@ -762,7 +762,7 @@ drops.</p>
 <span><span class="va">sess_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">wk_sess</span>, <span class="kw">function</span><span class="op">(</span><span class="va">s</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>xmin <span class="op">=</span> <span class="va">s</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, xmax <span class="op">=</span> <span class="va">s</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim_typ</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, Total <span class="op">=</span> <span class="va">Cc</span>, Unbound <span class="op">=</span> <span class="va">Cunbound</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, Total <span class="op">=</span> <span class="va">Cc</span>, Unbound <span class="op">=</span> <span class="va">Cc_unbound</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="op">-</span><span class="va">time</span>, names_to <span class="op">=</span> <span class="st">"Analyte"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">time</span> <span class="op">-</span> <span class="fl">504</span>, <span class="va">conc</span>, colour <span class="op">=</span> <span class="va">Analyte</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_rect</span><span class="op">(</span>data <span class="op">=</span> <span class="va">sess_df</span>, inherit.aes <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -820,7 +820,7 @@ parameter.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fu_df</span> <span class="op">&lt;-</span> <span class="va">sim_ss</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;</span> <span class="fl">504</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span>, <span class="va">Cc</span> <span class="op">&gt;</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">mutate</span><span class="op">(</span>fu <span class="op">=</span> <span class="va">Cunbound</span> <span class="op">/</span> <span class="va">Cc</span><span class="op">)</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>fu <span class="op">=</span> <span class="va">Cc_unbound</span> <span class="op">/</span> <span class="va">Cc</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">tibble</span><span class="op">(</span></span>
 <span>  Source <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Simulated"</span>, <span class="st">"Duke 2024 (observed)"</span><span class="op">)</span>,</span>
@@ -876,16 +876,16 @@ reduces exactly to the paper’s Methods relation
 <span><span class="va">Bmax</span> <span class="op">&lt;-</span> <span class="fl">38.5</span> <span class="op">*</span> <span class="fl">4.1</span>                   <span class="co"># mg/L at the median albumin of 38.5 g/L</span></span>
 <span><span class="va">cu</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">10</span>, <span class="fl">17.7</span>, <span class="fl">35.7</span>, <span class="fl">100</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  Cunbound <span class="op">=</span> <span class="va">cu</span>,</span>
+<span>  Cc_unbound <span class="op">=</span> <span class="va">cu</span>,</span>
 <span>  Ctotal   <span class="op">=</span> <span class="va">cu</span> <span class="op">+</span> <span class="va">Bmax</span> <span class="op">*</span> <span class="va">cu</span> <span class="op">/</span> <span class="op">(</span><span class="va">KD</span> <span class="op">+</span> <span class="va">cu</span><span class="op">)</span>,</span>
 <span>  fu       <span class="op">=</span> <span class="va">cu</span> <span class="op">/</span> <span class="op">(</span><span class="va">cu</span> <span class="op">+</span> <span class="va">Bmax</span> <span class="op">*</span> <span class="va">cu</span> <span class="op">/</span> <span class="op">(</span><span class="va">KD</span> <span class="op">+</span> <span class="va">cu</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt;   Cunbound     Ctotal        fu</span></span>
-<span><span class="co">#&gt; 1      2.0   9.101368 0.2197472</span></span>
-<span><span class="co">#&gt; 2     10.0  40.091760 0.2494278</span></span>
-<span><span class="co">#&gt; 3     17.7  64.144822 0.2759381</span></span>
-<span><span class="co">#&gt; 4     35.7 107.802322 0.3311617</span></span>
-<span><span class="co">#&gt; 5    100.0 210.805972 0.4743699</span></span></code></pre></div>
+<span><span class="co">#&gt;   Cc_unbound     Ctotal        fu</span></span>
+<span><span class="co">#&gt; 1        2.0   9.101368 0.2197472</span></span>
+<span><span class="co">#&gt; 2       10.0  40.091760 0.2494278</span></span>
+<span><span class="co">#&gt; 3       17.7  64.144822 0.2759381</span></span>
+<span><span class="co">#&gt; 4       35.7 107.802322 0.3311617</span></span>
+<span><span class="co">#&gt; 5      100.0 210.805972 0.4743699</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="dialysis-effect">Dialysis effect<a class="anchor" aria-label="anchor" href="#dialysis-effect"></a>
@@ -902,7 +902,7 @@ each session (Table 2: total by a median 72.6%, unbound by 83.3%).</p>
 <span>  <span class="va">pre</span>  <span class="op">&lt;-</span> <span class="fu">at</span><span class="op">(</span><span class="va">st</span> <span class="op">-</span> <span class="va">eps</span><span class="op">)</span></span>
 <span>  <span class="va">post</span> <span class="op">&lt;-</span> <span class="fu">at</span><span class="op">(</span><span class="va">st</span> <span class="op">+</span> <span class="va">SESSION_H</span> <span class="op">-</span> <span class="va">eps</span><span class="op">)</span>   <span class="co"># just BEFORE the post-dialysis dose</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id      <span class="op">=</span> <span class="va">pre</span><span class="op">$</span><span class="va">id</span>,</span>
-<span>             unbound <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">post</span><span class="op">$</span><span class="va">Cunbound</span> <span class="op">/</span> <span class="va">pre</span><span class="op">$</span><span class="va">Cunbound</span><span class="op">)</span>,</span>
+<span>             unbound <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">post</span><span class="op">$</span><span class="va">Cc_unbound</span> <span class="op">/</span> <span class="va">pre</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">)</span>,</span>
 <span>             total   <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">post</span><span class="op">$</span><span class="va">Cc</span>       <span class="op">/</span> <span class="va">pre</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -978,11 +978,11 @@ corresponding steady-state session.</p>
 <span></span>
 <span><span class="va">trough_tbl</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">Interval</span>, <span class="op">~</span><span class="va">Analyte</span>,  <span class="op">~</span><span class="va">Source</span>,      <span class="op">~</span><span class="va">Q1</span>,                                <span class="op">~</span><span class="va">Median</span>,                     <span class="op">~</span><span class="va">Q3</span>,</span>
-<span>  <span class="st">"72 h"</span>,    <span class="st">"Unbound"</span>, <span class="st">"Simulated"</span>,  <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">tr_72</span><span class="op">$</span><span class="va">Cunbound</span>, <span class="fl">0.25</span><span class="op">)</span>,     <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">tr_72</span><span class="op">$</span><span class="va">Cunbound</span><span class="op">)</span>,      <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">tr_72</span><span class="op">$</span><span class="va">Cunbound</span>, <span class="fl">0.75</span><span class="op">)</span>,</span>
+<span>  <span class="st">"72 h"</span>,    <span class="st">"Unbound"</span>, <span class="st">"Simulated"</span>,  <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">tr_72</span><span class="op">$</span><span class="va">Cc_unbound</span>, <span class="fl">0.25</span><span class="op">)</span>,     <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">tr_72</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">)</span>,      <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">tr_72</span><span class="op">$</span><span class="va">Cc_unbound</span>, <span class="fl">0.75</span><span class="op">)</span>,</span>
 <span>  <span class="st">"72 h"</span>,    <span class="st">"Unbound"</span>, <span class="st">"Duke 2024"</span>,  <span class="fl">13.5</span>,                               <span class="fl">17.7</span>,                        <span class="fl">31.4</span>,</span>
 <span>  <span class="st">"72 h"</span>,    <span class="st">"Total"</span>,   <span class="st">"Simulated"</span>,  <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">tr_72</span><span class="op">$</span><span class="va">Cc</span>, <span class="fl">0.25</span><span class="op">)</span>,           <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">tr_72</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>,            <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">tr_72</span><span class="op">$</span><span class="va">Cc</span>, <span class="fl">0.75</span><span class="op">)</span>,</span>
 <span>  <span class="st">"72 h"</span>,    <span class="st">"Total"</span>,   <span class="st">"Duke 2024"</span>,  <span class="fl">38.2</span>,                               <span class="fl">53.0</span>,                        <span class="fl">67.2</span>,</span>
-<span>  <span class="st">"48 h"</span>,    <span class="st">"Unbound"</span>, <span class="st">"Simulated"</span>,  <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">tr_48</span><span class="op">$</span><span class="va">Cunbound</span>, <span class="fl">0.25</span><span class="op">)</span>,     <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">tr_48</span><span class="op">$</span><span class="va">Cunbound</span><span class="op">)</span>,      <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">tr_48</span><span class="op">$</span><span class="va">Cunbound</span>, <span class="fl">0.75</span><span class="op">)</span>,</span>
+<span>  <span class="st">"48 h"</span>,    <span class="st">"Unbound"</span>, <span class="st">"Simulated"</span>,  <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">tr_48</span><span class="op">$</span><span class="va">Cc_unbound</span>, <span class="fl">0.25</span><span class="op">)</span>,     <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">tr_48</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">)</span>,      <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">tr_48</span><span class="op">$</span><span class="va">Cc_unbound</span>, <span class="fl">0.75</span><span class="op">)</span>,</span>
 <span>  <span class="st">"48 h"</span>,    <span class="st">"Unbound"</span>, <span class="st">"Duke 2024"</span>,  <span class="fl">27.5</span>,                               <span class="fl">35.7</span>,                        <span class="fl">45.7</span>,</span>
 <span>  <span class="st">"48 h"</span>,    <span class="st">"Total"</span>,   <span class="st">"Simulated"</span>,  <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">tr_48</span><span class="op">$</span><span class="va">Cc</span>, <span class="fl">0.25</span><span class="op">)</span>,           <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">tr_48</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>,            <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">tr_48</span><span class="op">$</span><span class="va">Cc</span>, <span class="fl">0.75</span><span class="op">)</span>,</span>
 <span>  <span class="st">"48 h"</span>,    <span class="st">"Total"</span>,   <span class="st">"Duke 2024"</span>,  <span class="fl">76.6</span>,                               <span class="fl">98.7</span>,                        <span class="fl">114.3</span></span>
@@ -1075,12 +1075,12 @@ high, and the reason is arithmetic rather than transcription – see
 extra 24 h is set by Table 3’s <code>t1/2nHD</code>, and the two
 reported trough medians are steeper than that half-life allows.</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>simulated_ratio <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">tr_48</span><span class="op">$</span><span class="va">Cunbound</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">tr_72</span><span class="op">$</span><span class="va">Cunbound</span><span class="op">)</span>,</span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>simulated_ratio <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">tr_48</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">tr_72</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">)</span>,</span>
 <span>  reported_ratio  <span class="op">=</span> <span class="fl">35.7</span> <span class="op">/</span> <span class="fl">17.7</span>,</span>
 <span>  implied_by_mean_t_half   <span class="op">=</span> <span class="fl">2</span><span class="op">^</span><span class="op">(</span><span class="fl">24</span> <span class="op">/</span> <span class="fl">65.31</span><span class="op">)</span>,   <span class="co"># Table 3 t1/2nHD mean</span></span>
 <span>  implied_by_median_t_half <span class="op">=</span> <span class="fl">2</span><span class="op">^</span><span class="op">(</span><span class="fl">24</span> <span class="op">/</span> <span class="fl">41.12</span><span class="op">)</span><span class="op">)</span>   <span class="co"># Table 3 t1/2nHD median</span></span>
 <span><span class="co">#&gt;          simulated_ratio           reported_ratio   implied_by_mean_t_half </span></span>
-<span><span class="co">#&gt;                 1.341471                 2.016949                 1.290096 </span></span>
+<span><span class="co">#&gt;                 1.341457                 2.016949                 1.290096 </span></span>
 <span><span class="co">#&gt; implied_by_median_t_half </span></span>
 <span><span class="co">#&gt;                 1.498644</span></span></code></pre></div>
 </div>
@@ -1102,12 +1102,12 @@ given at the end of a session.</p>
 <span></span>
 <span><span class="va">sim_nca</span> <span class="op">&lt;-</span> <span class="va">sim_72</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">Cc</span>, <span class="va">Cunbound</span>, <span class="va">treatment</span><span class="op">)</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">Cc</span>, <span class="va">Cc_unbound</span>, <span class="va">treatment</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Guarantee a time-zero record per subject so PKNCA can anchor AUC.</span></span>
 <span><span class="va">sim_nca</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span></span>
 <span>  <span class="va">sim_nca</span>,</span>
-<span>  <span class="va">sim_nca</span> <span class="op">|&gt;</span> <span class="fu">distinct</span><span class="op">(</span><span class="va">id</span>, <span class="va">treatment</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>time <span class="op">=</span> <span class="fl">0</span>, Cc <span class="op">=</span> <span class="fl">0</span>, Cunbound <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span>  <span class="va">sim_nca</span> <span class="op">|&gt;</span> <span class="fu">distinct</span><span class="op">(</span><span class="va">id</span>, <span class="va">treatment</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>time <span class="op">=</span> <span class="fl">0</span>, Cc <span class="op">=</span> <span class="fl">0</span>, Cc_unbound <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">distinct</span><span class="op">(</span><span class="va">id</span>, <span class="va">treatment</span>, <span class="va">time</span>, .keep_all <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">arrange</span><span class="op">(</span><span class="va">id</span>, <span class="va">treatment</span>, <span class="va">time</span><span class="op">)</span></span>
@@ -1128,7 +1128,7 @@ given at the end of a session.</p>
 <span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">nca_unbound</span> <span class="op">&lt;-</span> <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/pk.nca.html" class="external-link">pk.nca</a></span><span class="op">(</span><span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAdata.html" class="external-link">PKNCAdata</a></span><span class="op">(</span></span>
-<span>  <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAconc.html" class="external-link">PKNCAconc</a></span><span class="op">(</span><span class="va">sim_nca</span>, <span class="va">Cunbound</span> <span class="op">~</span> <span class="va">time</span> <span class="op">|</span> <span class="va">treatment</span> <span class="op">+</span> <span class="va">id</span><span class="op">)</span>,</span>
+<span>  <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAconc.html" class="external-link">PKNCAconc</a></span><span class="op">(</span><span class="va">sim_nca</span>, <span class="va">Cc_unbound</span> <span class="op">~</span> <span class="va">time</span> <span class="op">|</span> <span class="va">treatment</span> <span class="op">+</span> <span class="va">id</span><span class="op">)</span>,</span>
 <span>  <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAdose.html" class="external-link">PKNCAdose</a></span><span class="op">(</span><span class="va">dose_df</span>, <span class="va">amt</span> <span class="op">~</span> <span class="va">time</span> <span class="op">|</span> <span class="va">treatment</span> <span class="op">+</span> <span class="va">id</span><span class="op">)</span>,</span>
 <span>  intervals <span class="op">=</span> <span class="va">intervals</span></span>
 <span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -1271,8 +1271,8 @@ directly.</p>
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">Quantity</span>,                                        <span class="op">~</span><span class="va">Simulated</span>,                       <span class="op">~</span><span class="va">`Duke 2024 reported`</span>,</span>
-<span>  <span class="st">"Unbound trough, 48 h interval (mg/L)"</span>,           <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">tr_48</span><span class="op">$</span><span class="va">Cunbound</span><span class="op">)</span>,           <span class="fl">35.7</span>,</span>
-<span>  <span class="st">"Unbound trough, 72 h interval (mg/L)"</span>,           <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">tr_72</span><span class="op">$</span><span class="va">Cunbound</span><span class="op">)</span>,           <span class="fl">17.7</span>,</span>
+<span>  <span class="st">"Unbound trough, 48 h interval (mg/L)"</span>,           <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">tr_48</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">)</span>,           <span class="fl">35.7</span>,</span>
+<span>  <span class="st">"Unbound trough, 72 h interval (mg/L)"</span>,           <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">tr_72</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">)</span>,           <span class="fl">17.7</span>,</span>
 <span>  <span class="st">"Total trough, 48 h interval (mg/L)"</span>,             <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">tr_48</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>,                 <span class="fl">98.7</span>,</span>
 <span>  <span class="st">"Total trough, 72 h interval (mg/L)"</span>,             <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">tr_72</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>,                 <span class="fl">53.0</span>,</span>
 <span>  <span class="st">"Unbound fraction"</span>,                               <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">fu_df</span><span class="op">$</span><span class="va">fu</span><span class="op">)</span>,                 <span class="fl">0.38</span>,</span>
@@ -1378,7 +1378,7 @@ rather than sampled.</p>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">552</span>, <span class="va">time</span> <span class="op">&lt;=</span> <span class="fl">576</span><span class="op">)</span> <span class="op">|&gt;</span>          <span class="co"># final 24 h of the 72 h interval</span></span>
 <span>    <span class="fu">group_by</span><span class="op">(</span><span class="va">id</span>, <span class="va">treatment</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">summarise</span><span class="op">(</span>min_fC <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">Cunbound</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span>
+<span>    <span class="fu">summarise</span><span class="op">(</span>min_fC <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">Cc_unbound</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">pta_raw</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">pta_scenarios</span><span class="op">)</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
@@ -1437,7 +1437,7 @@ rather than sampled.</p>
 <td align="right">90.0</td>
 <td align="right">75.5</td>
 <td align="right">38.0</td>
-<td align="right">4.0</td>
+<td align="right">3.5</td>
 </tr>
 <tr class="even">
 <td align="left">1 g</td>
@@ -1449,7 +1449,7 @@ rather than sampled.</p>
 <td align="right">99.0</td>
 <td align="right">94.5</td>
 <td align="right">70.0</td>
-<td align="right">16.5</td>
+<td align="right">14.0</td>
 </tr>
 <tr class="odd">
 <td align="left">1 g</td>
@@ -1600,7 +1600,7 @@ unscaled.</strong> The Table S3 <code>#Error</code> block gives an
 assay-error polynomial of <code>0.3, 0.1, 0, 0</code> for each output
 (SD = 0.3 + 0.1 * concentration), which is encoded here as a 0.3 mg/L
 additive plus 10% proportional term on both <code>Cc</code> and
-<code>Cunbound</code>. Pmetrics multiplies that polynomial by an
+<code>Cc_unbound</code>. Pmetrics multiplies that polynomial by an
 estimated noise-inflation factor gamma; the model file sets only the
 gamma <em>starting</em> value (<code>G=2</code>) and the final estimated
 gamma is not reported anywhere in the paper or supplement. The

@@ -235,7 +235,7 @@ restate weight or sex distribution; the model has no covariates.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lkdiss</code> (kdiss)</td>
+<code>lk_dissolution_lung</code> (kdiss)</td>
 <td>1000 1/h, fixed</td>
 <td>Table 3; Methods (Eq 2 text)</td>
 </tr>
@@ -261,7 +261,7 @@ text 9.90 / 22.6 / 67.5 %</td>
 </tr>
 <tr class="even">
 <td>
-<code>lbpr</code>, <code>lfuelf</code>, <code>lfu</code>
+<code>lbpr</code>, <code>lfu_elf</code>, <code>lfu</code>
 </td>
 <td>0.96, 0.74, 0.65, fixed</td>
 <td>Table 3</td>
@@ -794,19 +794,19 @@ plasma.</p>
 <div class="section level2">
 <h2 id="dissolution-rate-paper-versus-supplement-code">Dissolution rate: paper versus supplement code<a class="anchor" aria-label="anchor" href="#dissolution-rate-paper-versus-supplement-code"></a>
 </h2>
-<p>Table 3 and the Methods fix <code>kdiss</code> at 1000 1/h; the
-NONMEM control stream in the supplement fixes the corresponding constant
-(<code>KA2</code>) at 31.6 1/h, the lung absorption rate of the earlier
-salbutamol meta-analysis model
+<p>Table 3 and the Methods fix <code>k_dissolution_lung</code> at 1000
+1/h; the NONMEM control stream in the supplement fixes the corresponding
+constant (<code>KA2</code>) at 31.6 1/h, the lung absorption rate of the
+earlier salbutamol meta-analysis model
 (<code>Courlet_2022_salbutamol_mbma</code>). The packaged model follows
 Table 3. Both values make dissolution complete within minutes, so the
 choice barely matters at the sampled times:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">typ_slow</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
-<span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">ui</span>, lkdiss <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">31.6</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">ui</span>, lk_dissolution_lung <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">31.6</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="va">ev_typ</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lkdiss` to `3.45315712059287`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lk_dissolution_lung` to `3.45315712059287`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalogitfdepot_lung'</span></span>
 <span><span class="va">kdiss_diff</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  time <span class="op">=</span> <span class="va">typ</span><span class="op">$</span><span class="va">time</span>,</span>
@@ -856,9 +856,9 @@ cm2, the same numbers as the epithelium volumes in mL two rows above.
 The NONMEM code uses 317.61, 2896.77 and 700000 cm2; the code’s values
 are used.</li>
 <li>
-<code>kdiss</code> is 1000 1/h in Table 3 and 31.6 1/h in the code;
-Table 3 is used (see the section above, which shows the difference is
-negligible).</li>
+<code>k_dissolution_lung</code> is 1000 1/h in Table 3 and 31.6 1/h
+in the code; Table 3 is used (see the section above, which shows the
+difference is negligible).</li>
 <li>The code’s <code>$THETA</code> records hold initial estimates
 (<code>Kp,u,lung</code> 11.16, <code>Peff</code> 0.563, V 212 L, oral ka
 2.03 1/h, the last two fixed from an earlier run). The final estimates

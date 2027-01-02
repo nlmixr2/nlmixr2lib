@@ -201,7 +201,7 @@ mass.</li>
 <li>
 <code>U</code> – a <strong>directly presented,
 non-regenerating</strong> antigen carried by donor antigen-presenting
-cells, with T-cells <code>Cu</code>. It is injected once and only
+cells, with T-cells <code>Tcell_U</code>. It is injected once and only
 decays.</li>
 <li>
 <code>Y</code> / <code>Z</code> – a <strong>non-regenerating,
@@ -209,14 +209,15 @@ indirectly presented</strong> antigen that must be processed
 (<code>Y</code> non-processed, <code>Z</code> processed) before it can
 prime T-cells <code>Cz</code>.</li>
 </ul>
-<p>Each T-cell pool is produced at a basal rate <code>kc</code>, expands
-clonally on antigen contact (shared rate <code>kcac</code>), and is lost
-both on antigen contact and to spontaneous apoptosis (<code>kxc</code>).
-The immunosuppressant acts by shrinking the shared clonal-expansion rate
-exponentially, <code>kcac = kcacF * exp(-lambda * cya)</code>, so
-therapy suppresses the whole T-cell repertoire – graft-specific and
-environmental alike – which is the paper’s central point about the
-rejection / infection trade-off.</p>
+<p>Each T-cell pool is produced at a basal rate <code>kin_tcell</code>,
+expands clonally on antigen contact (shared rate <code>kcac</code>), and
+is lost both on antigen contact and to spontaneous apoptosis
+(<code>kdeath_tcell</code>). The immunosuppressant acts by shrinking the
+shared clonal-expansion rate exponentially,
+<code>kcac = kcacF * exp(-lambda * cya)</code>, so therapy suppresses
+the whole T-cell repertoire – graft-specific and environmental alike –
+which is the paper’s central point about the rejection / infection
+trade-off.</p>
 <p>The same information is available programmatically via the model’s
 <code>population</code> metadata
 (<code>readModelDb("DeGaetano_2012_cyclosporine_qsp")()$population</code>).</p>
@@ -327,17 +328,17 @@ carries the same source pointer as an in-file comment. Time is in
 <td>Table 2 (ug/L/year)</td>
 </tr>
 <tr class="even">
-<td><code>kxec</code></td>
+<td><code>kkill_antigen_environmental</code></td>
 <td>1.5</td>
 <td>Table 2 (x10^-3 uL/cell/year)</td>
 </tr>
 <tr class="odd">
-<td><code>kxe</code></td>
+<td><code>kdeg_antigen_environmental</code></td>
 <td>1</td>
 <td>Table 2 (1/year)</td>
 </tr>
 <tr class="even">
-<td><code>ks</code></td>
+<td><code>kgrow_antigen_regenerating</code></td>
 <td>2</td>
 <td>Table 2 (1/year)</td>
 </tr>
@@ -347,78 +348,78 @@ carries the same source pointer as an in-file comment. Time is in
 <td>Table 2 (ug/L)</td>
 </tr>
 <tr class="even">
-<td><code>kxsc</code></td>
+<td><code>kkill_antigen_regenerating</code></td>
 <td>0.15</td>
 <td>Table 2 (x10^-3 uL/cell/year)</td>
 </tr>
 <tr class="odd">
-<td><code>kls</code></td>
+<td><code>k_s_l</code></td>
 <td>1.5</td>
 <td>Table 2 (1/year)</td>
 </tr>
 <tr class="even">
-<td><code>kxlc</code></td>
+<td><code>kkill_antigen_regenerating_processed</code></td>
 <td>0.7</td>
 <td>Table 2 (x10^-3 uL/cell/year)</td>
 </tr>
 <tr class="odd">
-<td><code>kxl</code></td>
+<td><code>kdeg_antigen_regenerating_processed</code></td>
 <td>0.7</td>
 <td>Table 2 (1/year)</td>
 </tr>
 <tr class="even">
-<td><code>kxuc</code></td>
+<td><code>kkill_antigen_direct</code></td>
 <td>0.5</td>
 <td>Table 2 (x10^-3 uL/cell/year)</td>
 </tr>
 <tr class="odd">
-<td><code>kxu</code></td>
+<td><code>kdeg_antigen_direct</code></td>
 <td>0.001</td>
 <td>Table 2 (1/year)</td>
 </tr>
 <tr class="even">
-<td><code>kxyc</code></td>
+<td><code>kkill_antigen_nonregenerating</code></td>
 <td>0.5</td>
 <td>Table 2 (x10^-3 uL/cell/year)</td>
 </tr>
 <tr class="odd">
-<td><code>kxy</code></td>
+<td><code>kdeg_antigen_nonregenerating</code></td>
 <td>0.001</td>
 <td>Table 2 (1/year)</td>
 </tr>
 <tr class="even">
-<td><code>kzy</code></td>
+<td><code>k_Y_Z</code></td>
 <td>6</td>
 <td>Table 2 (1/year)</td>
 </tr>
 <tr class="odd">
-<td><code>kxzc</code></td>
+<td><code>kkill_antigen_nonregenerating_processed</code></td>
 <td>1</td>
 <td>Table 2 (x10^-3 uL/cell/year)</td>
 </tr>
 <tr class="even">
-<td><code>kxz</code></td>
+<td><code>kdeg_antigen_nonregenerating_processed</code></td>
 <td>1</td>
 <td>Table 2 (1/year)</td>
 </tr>
 <tr class="odd">
-<td><code>kc</code></td>
+<td><code>kin_tcell</code></td>
 <td>0.3</td>
 <td>Table 2 (x10^3 cell/uL/year)</td>
 </tr>
 <tr class="even">
-<td><code>kxc</code></td>
+<td><code>kdeath_tcell</code></td>
 <td>1</td>
 <td>Table 2 (1/year)</td>
 </tr>
 <tr class="odd">
-<td><code>kxce</code></td>
+<td><code>kdeath_tcell_environmental</code></td>
 <td>1</td>
 <td>Table 2 (L/ug/year)</td>
 </tr>
 <tr class="even">
 <td>
-<code>kxcs</code>,<code>kxcl</code>,<code>kxcu</code>,<code>kxcy</code>,<code>kxcz</code>
+<code>kdeath_tcell_regenerating</code>,<code>kdeath_tcell_regenerating_processed</code>,<code>kdeath_tcell_direct</code>,<code>kdeath_tcell_nonregenerating</code>,<code>kdeath_tcell_nonregenerating_processed</code>
 </td>
 <td>0.02</td>
 <td>Table 2 (L/ug/year)</td>
@@ -434,7 +435,7 @@ carries the same source pointer as an in-file comment. Time is in
 <td>Table 2 (mL/ng)</td>
 </tr>
 <tr class="odd">
-<td><code>kxf</code></td>
+<td><code>kel</code></td>
 <td>365</td>
 <td>Table 2 (1/year)</td>
 </tr>
@@ -444,13 +445,13 @@ carries the same source pointer as an in-file comment. Time is in
 <td>Table 2 (ug/L)</td>
 </tr>
 <tr class="odd">
-<td><code>Ce0</code></td>
+<td><code>rbase_tcell_environmental</code></td>
 <td>1.1</td>
 <td>Table 2 (x10^3 cell/uL)</td>
 </tr>
 <tr class="even">
 <td>
-<code>Cl0</code>,<code>Cu0</code>,<code>Cz0</code>
+<code>rbase_tcell_regenerating_processed</code>,<code>Tcell_U0</code>,<code>rbase_tcell_nonregenerating_processed</code>
 </td>
 <td>0.3</td>
 <td>Table 2 (x10^3 cell/uL)</td>
@@ -474,12 +475,13 @@ carries the same source pointer as an in-file comment. Time is in
 <div class="section level3">
 <h3 id="units-note-dimensional-analysis">Units note (dimensional analysis)<a class="anchor" aria-label="anchor" href="#units-note-dimensional-analysis"></a>
 </h3>
-<p>The T-cell states (<code>Ce</code>, <code>Cl</code>, <code>Cu</code>,
-<code>Cz</code>) are expressed in units of <code>10^3 cells/uL</code>
-and the six second-order C-dependent antigen-elimination constants
-(<code>kxec</code> … <code>kxzc</code>) in
-<code>10^-3 uL/cell/year</code>; basal production <code>kc</code> is in
-<code>10^3 cell/uL/year</code>. In every ODE term these
+<p>The T-cell states (<code>Ce</code>, <code>Cl</code>,
+<code>Tcell_U</code>, <code>Cz</code>) are expressed in units of
+<code>10^3 cells/uL</code> and the six second-order C-dependent
+antigen-elimination constants (<code>kkill_antigen_environmental</code>
+… <code>kkill_antigen_nonregenerating_processed</code>) in
+<code>10^-3 uL/cell/year</code>; basal production <code>kin_tcell</code>
+is in <code>10^3 cell/uL/year</code>. In every ODE term these
 <code>10^3</code> and <code>10^-3</code> factors cancel against the
 state magnitudes, so the tabulated numeric values are used directly in
 <code>model()</code> with no further scaling. The steady-state checks
@@ -500,7 +502,7 @@ basal T-cell level by three orders of magnitude.</p>
 <li>for the drug, a loading bolus <code>kappaf / kxf</code> plus a
 continuous infusion at rate <code>kappaf</code> running from
 <code>t_tau</code> to the end of the simulation. First-order elimination
-<code>kxf</code> then holds <code>cya</code> at its steady state
+<code>kel</code> then holds <code>cya</code> at its steady state
 <code>kappaf / kxf</code> from transplantation onward (the paper’s
 Equation 11 loading-dose argument).</li>
 </ul>
@@ -510,7 +512,7 @@ Equation 11 loading-dose argument).</li>
 <span><span class="va">t0</span> <span class="op">&lt;-</span> <span class="fl">35</span> <span class="co"># simulation start (patient age, years)</span></span>
 <span><span class="va">ttau</span> <span class="op">&lt;-</span> <span class="fl">40</span> <span class="co"># transplantation</span></span>
 <span><span class="va">tend</span> <span class="op">&lt;-</span> <span class="fl">60</span> <span class="co"># simulation end</span></span>
-<span><span class="va">kxf</span> <span class="op">&lt;-</span> <span class="fl">365</span> <span class="co"># drug elimination rate (1/year), Table 2</span></span>
+<span><span class="va">kel</span> <span class="op">&lt;-</span> <span class="fl">365</span> <span class="co"># drug elimination rate (1/year), Table 2</span></span>
 <span></span>
 <span><span class="co"># Solve one therapy scenario. kappaf is the constant drug-delivery rate</span></span>
 <span><span class="co"># (ng/mL/year); 0 = no therapy. Returns a tidy data frame with a scenario</span></span>
@@ -519,7 +521,7 @@ Equation 11 loading-dose argument).</li>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">et</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="va">t0</span>, <span class="va">tend</span>, by <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="va">kappaf</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">ev</span> <span class="op">&lt;-</span> <span class="va">ev</span> <span class="op">|&gt;</span></span>
-<span>      <span class="fu">et</span><span class="op">(</span>amt <span class="op">=</span> <span class="va">kappaf</span> <span class="op">/</span> <span class="va">kxf</span>, cmt <span class="op">=</span> <span class="st">"cya"</span>, time <span class="op">=</span> <span class="va">ttau</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>      <span class="fu">et</span><span class="op">(</span>amt <span class="op">=</span> <span class="va">kappaf</span> <span class="op">/</span> <span class="va">kel</span>, cmt <span class="op">=</span> <span class="st">"cya"</span>, time <span class="op">=</span> <span class="va">ttau</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>      <span class="fu">et</span><span class="op">(</span>amt <span class="op">=</span> <span class="va">kappaf</span> <span class="op">*</span> <span class="op">(</span><span class="va">tend</span> <span class="op">-</span> <span class="va">ttau</span><span class="op">)</span>, rate <span class="op">=</span> <span class="va">kappaf</span>, cmt <span class="op">=</span> <span class="st">"cya"</span>, time <span class="op">=</span> <span class="va">ttau</span><span class="op">)</span></span>
 <span>  <span class="op">}</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="va">ev</span> <span class="op">|&gt;</span></span>
@@ -544,33 +546,33 @@ Equation 11 loading-dose argument).</li>
 </h2>
 <p>Before transplantation (<code>t &lt; t_tau</code>) there is no graft
 antigen and no drug. The <code>S</code>/<code>L</code>/<code>Cl</code>,
-<code>U</code>/<code>Cu</code> and
+<code>U</code>/<code>Tcell_U</code> and
 <code>Y</code>/<code>Z</code>/<code>Cz</code> subsystems must hold their
 basal T-cell equilibrium <code>kc / kxc = 0.3</code> with zero antigen,
 and the environmental <code>E</code> / <code>Ce</code> subsystem must
 relax to its own equilibrium. Solving Equations 1-2 at steady state with
 the no-drug clonal-expansion rate <code>kcac = kcacF = 2.92</code> gives
-<code>Ce ~ 1.1</code> (= <code>Ce0</code>) and <code>E ~ 0.38</code>.
-The tabulated <code>E0 = 1.38</code> is a starting value, not the
-equilibrium; the five-year burn-in from <code>t0 = 35</code> to
-<code>t_tau = 40</code> lets <code>E</code> settle, which is exactly the
-paper’s statement that “the choice of the time t0 … is irrelevant, as
-long as t0 &lt; t_tau”.</p>
+<code>Ce ~ 1.1</code> (= <code>rbase_tcell_environmental</code>) and
+<code>E ~ 0.38</code>. The tabulated <code>E0 = 1.38</code> is a
+starting value, not the equilibrium; the five-year burn-in from
+<code>t0 = 35</code> to <code>t_tau = 40</code> lets <code>E</code>
+settle, which is exactly the paper’s statement that “the choice of the
+time t0 … is irrelevant, as long as t0 &lt; t_tau”.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pre</span> <span class="op">&lt;-</span> <span class="va">scenarios</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">scenario</span> <span class="op">==</span> <span class="st">"no therapy"</span>, <span class="va">time</span> <span class="op">&gt;=</span> <span class="va">ttau</span> <span class="op">-</span> <span class="fl">0.1</span>, <span class="va">time</span> <span class="op">&lt;</span> <span class="va">ttau</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice_tail</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">ss</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>E <span class="op">=</span> <span class="va">pre</span><span class="op">$</span><span class="va">E</span>, Ce <span class="op">=</span> <span class="va">pre</span><span class="op">$</span><span class="va">Ce</span>, Cl <span class="op">=</span> <span class="va">pre</span><span class="op">$</span><span class="va">Cl</span>, Cu <span class="op">=</span> <span class="va">pre</span><span class="op">$</span><span class="va">Cu</span>, Cz <span class="op">=</span> <span class="va">pre</span><span class="op">$</span><span class="va">Cz</span><span class="op">)</span></span>
+<span><span class="va">ss</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>E <span class="op">=</span> <span class="va">pre</span><span class="op">$</span><span class="va">E</span>, Ce <span class="op">=</span> <span class="va">pre</span><span class="op">$</span><span class="va">Ce</span>, Cl <span class="op">=</span> <span class="va">pre</span><span class="op">$</span><span class="va">Cl</span>, Tcell_U <span class="op">=</span> <span class="va">pre</span><span class="op">$</span><span class="va">Tcell_U</span>, Cz <span class="op">=</span> <span class="va">pre</span><span class="op">$</span><span class="va">Cz</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">ss</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      E     Ce     Cl     Cu     Cz </span></span>
-<span><span class="co">#&gt; 0.3782 1.0958 0.3000 0.3000 0.3000</span></span>
+<span><span class="co">#&gt;       E      Ce      Cl Tcell_U      Cz </span></span>
+<span><span class="co">#&gt;  0.3782  1.0958  0.3000  0.3000  0.3000</span></span>
 <span></span>
 <span><span class="co"># Structural checks on the pre-transplant equilibrium:</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="co"># Each allograft-antigen T-cell pool sits at the basal level kc/kxc = 0.3.</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">pre</span><span class="op">$</span><span class="va">Cl</span> <span class="op">-</span> <span class="fl">0.3</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-3</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">pre</span><span class="op">$</span><span class="va">Cu</span> <span class="op">-</span> <span class="fl">0.3</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-3</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">pre</span><span class="op">$</span><span class="va">Tcell_U</span> <span class="op">-</span> <span class="fl">0.3</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-3</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">pre</span><span class="op">$</span><span class="va">Cz</span> <span class="op">-</span> <span class="fl">0.3</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-3</span>,</span>
 <span>  <span class="co"># Environmental T-cells relax to ~1.1 (= Ce0), environmental antigen to ~0.38</span></span>
 <span>  <span class="co"># (the algebraic solution of Eq 1-2 at kcac = 2.92). Bounds are generous</span></span>
@@ -582,7 +584,7 @@ long as t0 &lt; t_tau”.</p>
 <div class="section level2">
 <h2 id="drug-concentration-reaches-the-published-level">Drug concentration reaches the published level<a class="anchor" aria-label="anchor" href="#drug-concentration-reaches-the-published-level"></a>
 </h2>
-<p>With first-order elimination <code>kxf</code> and a constant delivery
+<p>With first-order elimination <code>kel</code> and a constant delivery
 rate <code>kappaf</code>, the steady-state drug concentration is
 <code>kappaf / kxf</code>: <code>36500 / 365 = 100</code> ng/mL for the
 moderate arm and <code>127750 / 365 = 350</code> ng/mL for the high arm.
@@ -671,9 +673,9 @@ T-cell response is progressively suppressed.</p>
 <span><span class="co"># cleared; Z is the processed form of Y, delayed behind it.</span></span>
 <span><span class="va">scenarios</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="va">ttau</span> <span class="op">-</span> <span class="fl">0.5</span>, <span class="va">time</span> <span class="op">&lt;=</span> <span class="va">ttau</span> <span class="op">+</span> <span class="fl">6</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">scenario</span>, <span class="va">U</span>, <span class="va">Cu</span>, <span class="va">Y</span>, <span class="va">Z</span>, <span class="va">Cz</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">U</span>, <span class="va">Cu</span>, <span class="va">Y</span>, <span class="va">Z</span>, <span class="va">Cz</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"state"</span>, values_to <span class="op">=</span> <span class="st">"value"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>state <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">state</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"U"</span>, <span class="st">"Cu"</span>, <span class="st">"Y"</span>, <span class="st">"Z"</span>, <span class="st">"Cz"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">scenario</span>, <span class="va">U</span>, <span class="va">Tcell_U</span>, <span class="va">Y</span>, <span class="va">Z</span>, <span class="va">Cz</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">U</span>, <span class="va">Tcell_U</span>, <span class="va">Y</span>, <span class="va">Z</span>, <span class="va">Cz</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"state"</span>, values_to <span class="op">=</span> <span class="st">"value"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>state <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">state</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"U"</span>, <span class="st">"Tcell_U"</span>, <span class="st">"Y"</span>, <span class="st">"Z"</span>, <span class="st">"Cz"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">value</span>, colour <span class="op">=</span> <span class="va">scenario</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span><span class="va">state</span>, scales <span class="op">=</span> <span class="st">"free_y"</span><span class="op">)</span> <span class="op">+</span></span>
@@ -731,7 +733,7 @@ the stable equilibrium.</p>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="cn">F</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">ev</span> <span class="op">&lt;-</span> <span class="va">ev</span> <span class="op">|&gt;</span></span>
 <span>      <span class="fu">et</span><span class="op">(</span>amt <span class="op">=</span> <span class="cn">F</span>, cmt <span class="op">=</span> <span class="st">"cya"</span>, time <span class="op">=</span> <span class="va">ttau</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>      <span class="fu">et</span><span class="op">(</span>amt <span class="op">=</span> <span class="cn">F</span> <span class="op">*</span> <span class="va">kxf</span> <span class="op">*</span> <span class="op">(</span><span class="va">run_to</span> <span class="op">-</span> <span class="va">ttau</span><span class="op">)</span>, rate <span class="op">=</span> <span class="cn">F</span> <span class="op">*</span> <span class="va">kxf</span>, cmt <span class="op">=</span> <span class="st">"cya"</span>, time <span class="op">=</span> <span class="va">ttau</span><span class="op">)</span></span>
+<span>      <span class="fu">et</span><span class="op">(</span>amt <span class="op">=</span> <span class="cn">F</span> <span class="op">*</span> <span class="va">kel</span> <span class="op">*</span> <span class="op">(</span><span class="va">run_to</span> <span class="op">-</span> <span class="va">ttau</span><span class="op">)</span>, rate <span class="op">=</span> <span class="cn">F</span> <span class="op">*</span> <span class="va">kel</span>, cmt <span class="op">=</span> <span class="st">"cya"</span>, time <span class="op">=</span> <span class="va">ttau</span><span class="op">)</span></span>
 <span>  <span class="op">}</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="va">ev</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">et</span><span class="op">(</span>amt <span class="op">=</span> <span class="fl">1000</span>, cmt <span class="op">=</span> <span class="st">"S"</span>, time <span class="op">=</span> <span class="va">ttau</span><span class="op">)</span> <span class="op">|&gt;</span></span>

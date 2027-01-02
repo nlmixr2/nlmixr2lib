@@ -178,8 +178,8 @@ not reproducible.</p>
 </tr>
 <tr class="even">
 <td><code>Zhang_2023_covid19_tcle_immune_age</code></td>
-<td>M7 with age on <code>delta</code>, fitted to unvaccinated patients
-(Supplement S2 simulation code)</td>
+<td>M7 with age on <code>kdeath_infected</code>, fitted to unvaccinated
+patients (Supplement S2 simulation code)</td>
 <td>Figure 4 (tixagevimab-cilgavimab phase III trial)</td>
 </tr>
 </tbody>
@@ -189,7 +189,7 @@ not reproducible.</p>
 <span><span class="va">mod_age</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Zhang_2023_covid19_tcle_immune_age"</span><span class="op">)</span></span></code></pre></div>
 <p>Both models are expressed in days since contact. The antiviral effect
 is the paper’s blockade of de novo infection (Eq. 3-7):
-<code>beta</code> is multiplied by <code>1 - eta * H(t)</code> with
+<code>kinfect</code> is multiplied by <code>1 - eta * H(t)</code> with
 <code>H(t) = 1</code> from the treatment start <code>t*</code> onward.
 In the model files <code>eta</code> is <code>imax_beta</code> and
 <code>t*</code> is <code>t_intervention</code>; both default to no
@@ -289,12 +289,12 @@ all-patient base model (12182).</p>
 </tr>
 <tr class="even">
 <td><code>R0</code></td>
-<td>13.74 (<code>beta</code> derived)</td>
+<td>13.74 (<code>kinfect</code> derived)</td>
 <td>derived output</td>
 <td>Table 3; Results ‘Parameter estimation’ (definition)</td>
 </tr>
 <tr class="odd">
-<td><code>beta</code></td>
+<td><code>kinfect</code></td>
 <td>from <code>R0</code>
 </td>
 <td>exp(-14.654) = 4.33e-7</td>
@@ -303,7 +303,7 @@ all-patient base model (12182).</p>
 </tr>
 <tr class="even">
 <td>
-<code>delta</code> (1/day)</td>
+<code>kdeath_infected</code> (1/day)</td>
 <td>1.04</td>
 <td>exp(-0.0242) = 0.976 at 35 y</td>
 <td>Table 3; Supplement S2 <code>tdelta</code>
@@ -311,14 +311,14 @@ all-patient base model (12182).</p>
 </tr>
 <tr class="odd">
 <td>
-<code>phi</code> (1/day)</td>
+<code>emax_clearance_immune</code> (1/day)</td>
 <td>0.24</td>
 <td>exp(-1.549) = 0.212</td>
 <td>Table 3; Supplement S2 <code>tphi</code>
 </td>
 </tr>
 <tr class="even">
-<td><code>theta</code></td>
+<td><code>ec50_clearance_immune</code></td>
 <td>542.46</td>
 <td>exp(6.281) = 534</td>
 <td>Table 3; Supplement S2 <code>ttheta</code>
@@ -333,7 +333,7 @@ all-patient base model (12182).</p>
 </td>
 </tr>
 <tr class="even">
-<td>Age on <code>delta</code>
+<td>Age on <code>kdeath_infected</code>
 </td>
 <td>none</td>
 <td><code>(AGE/35)^-0.11</code></td>
@@ -341,7 +341,7 @@ all-patient base model (12182).</p>
 </tr>
 <tr class="odd">
 <td>
-<code>rho</code> (copies/cell/day)</td>
+<code>k_production_virus</code> (copies/cell/day)</td>
 <td>6000 fixed</td>
 <td>6000 fixed</td>
 <td>Table 3</td>
@@ -375,8 +375,9 @@ all-patient base model (12182).</p>
 <td>Table 3; Methods</td>
 </tr>
 <tr class="even">
-<td>IIV variance on <code>beta</code>, <code>delta</code>,
-<code>V0</code>, <code>phi</code>, <code>theta</code>
+<td>IIV variance on <code>kinfect</code>, <code>kdeath_infected</code>,
+<code>V0</code>, <code>emax_clearance_immune</code>,
+<code>ec50_clearance_immune</code>
 </td>
 <td>0.01 each</td>
 <td>0.01 each</td>
@@ -401,28 +402,28 @@ all-patient base model (12182).</p>
 <p>The all-patient model is parameterised by the published basic
 reproductive number. With <code>F(0) = 0</code> the paper’s definition
 reduces to <code>R0 = rho beta T0 / (delta (c + beta T0))</code>, which
-the model inverts for <code>beta</code>. Recomputing <code>R0</code>
-from the solved <code>beta</code> must return the Table 3 value.</p>
+the model inverts for <code>kinfect</code>. Recomputing <code>R0</code>
+from the solved <code>kinfect</code> must return the Table 3 value.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ev0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1L</span>, time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">28</span>, by <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span>, evid <span class="op">=</span> <span class="fl">0L</span>, AGE <span class="op">=</span> <span class="fl">35</span><span class="op">)</span></span>
 <span><span class="va">typ_all</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Zhang_2023_covid19_tcle_immune"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  events <span class="op">=</span> <span class="va">ev0</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etaldelta', 'etalv0', 'etalphi', 'etaltheta'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkinfect', 'etalkdeath_infected', 'etalvirus0', 'etalemax_clearance_immune', 'etalec50_clearance_immune'</span></span>
 <span><span class="va">typ_age</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Zhang_2023_covid19_tcle_immune_age"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  events <span class="op">=</span> <span class="va">ev0</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etaldelta', 'etalv0', 'etalphi', 'etaltheta'</span></span>
-<span><span class="va">r0_back</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">typ_all</span><span class="op">[</span><span class="fl">1</span>, <span class="op">]</span>, <span class="va">rho</span> <span class="op">*</span> <span class="va">beta</span> <span class="op">*</span> <span class="va">T0</span> <span class="op">/</span> <span class="op">(</span><span class="va">delta</span> <span class="op">*</span> <span class="op">(</span><span class="va">kel_virus</span> <span class="op">+</span> <span class="va">beta</span> <span class="op">*</span> <span class="va">T0</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>beta_all <span class="op">=</span> <span class="va">typ_all</span><span class="op">$</span><span class="va">beta</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, R0_all <span class="op">=</span> <span class="va">r0_back</span>, beta_age <span class="op">=</span> <span class="va">typ_age</span><span class="op">$</span><span class="va">beta</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, R0_age_35y <span class="op">=</span> <span class="va">typ_age</span><span class="op">$</span><span class="va">R0</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkinfect', 'etalkdeath_infected', 'etalvirus0', 'etalemax_clearance_immune', 'etalec50_clearance_immune'</span></span>
+<span><span class="va">r0_back</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">typ_all</span><span class="op">[</span><span class="fl">1</span>, <span class="op">]</span>, <span class="va">k_production_virus</span> <span class="op">*</span> <span class="va">beta</span> <span class="op">*</span> <span class="va">T0</span> <span class="op">/</span> <span class="op">(</span><span class="va">kdeath_infected</span> <span class="op">*</span> <span class="op">(</span><span class="va">kel_virus</span> <span class="op">+</span> <span class="va">beta</span> <span class="op">*</span> <span class="va">T0</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>beta_all <span class="op">=</span> <span class="va">typ_all</span><span class="op">$</span><span class="va">beta</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, R0_all <span class="op">=</span> <span class="va">r0_back</span>, beta_age <span class="op">=</span> <span class="va">typ_age</span><span class="op">$</span><span class="va">kinfect</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, R0_age_35y <span class="op">=</span> <span class="va">typ_age</span><span class="op">$</span><span class="va">R0</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     beta_all       R0_all     beta_age   R0_age_35y </span></span>
 <span><span class="co">#&gt; 3.589903e-07 1.374000e+01 4.324206e-07 1.762616e+01</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">r0_back</span> <span class="op">/</span> <span class="fl">13.74</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span></span></code></pre></div>
 <p>The age model’s <code>R0</code> at 35 years (about 17.6) is higher
-than the all-patient 13.74, consistent with the higher <code>beta</code>
-of the unvaccinated fit. The Results text quotes <code>R0 = 13.36</code>
-in one sentence and 13.74 in Table 3 and the Discussion; the model uses
-the tabulated 13.74.</p>
+than the all-patient 13.74, consistent with the higher
+<code>kinfect</code> of the unvaccinated fit. The Results text quotes
+<code>R0 = 13.36</code> in one sentence and 13.74 in Table 3 and the
+Discussion; the model uses the tabulated 13.74.</p>
 </div>
 <div class="section level3">
 <h3 id="untreated-trajectory">Untreated trajectory<a class="anchor" aria-label="anchor" href="#untreated-trajectory"></a>
@@ -650,7 +651,7 @@ from day 0 to 28.</p>
 <tr class="even">
 <td align="left">90% from day 4: viral-load AUC (copies*day/mL)</td>
 <td align="right">3.700e+07</td>
-<td align="right">38,688,482.542</td>
+<td align="right">38,688,490.559</td>
 <td align="right">37,292,028.422</td>
 </tr>
 <tr class="odd">
@@ -705,7 +706,7 @@ Eq. 3-6.</p>
 <span>    auc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">time</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">virus</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">virus</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span>,</span>
 <span>    f28 <span class="op">=</span> <span class="va">f_target</span><span class="op">[</span><span class="va">time</span> <span class="op">==</span> <span class="fl">28</span><span class="op">]</span>, .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etaldelta', 'etalv0', 'etalphi', 'etaltheta'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkinfect', 'etalkdeath_infected', 'etalvirus0', 'etalemax_clearance_immune', 'etalec50_clearance_immune'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">p_auc</span> <span class="op">&lt;-</span> <span class="fu">ggplot</span><span class="op">(</span><span class="va">heat</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">t_start</span>, <span class="va">eff</span>, fill <span class="op">=</span> <span class="va">auc</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_tile</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -879,31 +880,33 @@ quantification before day 15.</p>
 <li>
 <strong>IIV and residual error.</strong> Neither is reported in the
 paper. Both models use the values in the authors’ simulation script
-(Supplement S2): variance 0.01 on <code>beta</code>, <code>delta</code>,
-<code>V0</code>, <code>phi</code> and <code>theta</code>, and residual
-SD 3 on the natural-log viral load
-(<code>exp(rnorm(mean = log(pred), sd = 3))</code>), stored as 3 /
-log(10) = 1.303 on the log10 scale of the <code>log10_viral_load</code>
-output. The IIV values equal the initial values in the estimation code,
-so they may not be the final estimates. The day-0 spread of Figure 4a is
-consistent with the residual SD.</li>
+(Supplement S2): variance 0.01 on <code>kinfect</code>,
+<code>kdeath_infected</code>, <code>V0</code>,
+<code>emax_clearance_immune</code> and
+<code>ec50_clearance_immune</code>, and residual SD 3 on the natural-log
+viral load (<code>exp(rnorm(mean = log(pred), sd = 3))</code>), stored
+as 3 / log(10) = 1.303 on the log10 scale of the
+<code>log10_viral_load</code> output. The IIV values equal the initial
+values in the estimation code, so they may not be the final estimates.
+The day-0 spread of Figure 4a is consistent with the residual SD.</li>
 <li>
 <strong>beta in the all-patient model.</strong> Table 3 reports
 <code>R0</code> rather than <code>beta</code>. <code>beta</code> is
 solved from the paper’s <code>R0</code> definition with
 <code>F(0) = 0</code>; IIV is applied to <code>beta</code>, as in the
 authors’ code, not to <code>R0</code>. The eta keeps the name
-<code>etalbeta</code> (matching the age model) even though this file has
-no <code>lbeta</code> fixed effect, which the naming-convention check
-reports as a warning.</li>
+<code>etalkinfect</code> (matching the age model) even though this file
+has no <code>lbeta</code> fixed effect, which the naming-convention
+check reports as a warning.</li>
 <li>
 <strong>Age model values.</strong> The parameters of the
-age-on-<code>delta</code> model are not tabulated in the paper. They are
-the “from NM” values coded in the Supplement S2 simulation script
-(<code>tbeta</code>, <code>tdelta</code>, <code>tv0</code>,
-<code>tphi</code>, <code>ttheta</code>, age exponent -0.11 on
-<code>log(age / 35)</code>). The fit’s population (the 114 unvaccinated
-patients) is inferred from the Methods and the Supplement S5 BICs.</li>
+age-on-<code>kdeath_infected</code> model are not tabulated in the
+paper. They are the “from NM” values coded in the Supplement S2
+simulation script (<code>tbeta</code>, <code>tdelta</code>,
+<code>tv0</code>, <code>tphi</code>, <code>ttheta</code>, age exponent
+-0.11 on <code>log(age / 35)</code>). The fit’s population (the 114
+unvaccinated patients) is inferred from the Methods and the Supplement
+S5 BICs.</li>
 <li>
 <strong>Which parameters generated Figure 3.</strong> The script’s
 default (age-model) values give a smaller benefit than the Results
@@ -929,11 +932,12 @@ reported mean viral load at treatment initiation (5.77 log10 copies/mL)
 as described above. Ages 18-78 follow the script’s simulated
 population.</li>
 <li>
-<strong>Units of <code>phi</code>.</strong> Table 3 gives no unit;
-<code>phi</code> multiplies the viral load in <code>dV/dt</code>, so it
-is a rate (1/day). The immune response <code>F</code> and
-<code>theta</code> are in arbitrary units because <code>F</code> is
-produced at unit rate by productively infected cells.</li>
+<strong>Units of <code>emax_clearance_immune</code>.</strong> Table
+3 gives no unit; <code>emax_clearance_immune</code> multiplies the viral
+load in <code>dV/dt</code>, so it is a rate (1/day). The immune response
+<code>F</code> and <code>ec50_clearance_immune</code> are in arbitrary
+units because <code>F</code> is produced at unit rate by productively
+infected cells.</li>
 <li>
 <strong>Other model structures.</strong> M1-M6 and M8 are reported
 by BIC only (Table 2), with no parameter estimates, and are not

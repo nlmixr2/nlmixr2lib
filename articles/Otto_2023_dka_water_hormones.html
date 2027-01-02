@@ -267,7 +267,7 @@ Table 2 and the Appendix S1 aldosterone control stream.</p>
 <tr class="odd">
 <td>copeptin</td>
 <td>
-<code>lbeta_osmolality</code> (beta)</td>
+<code>lslope_osmolality</code> (beta)</td>
 <td>0.0461 (mOsm/kg)^-1</td>
 <td>Table 1 CM3</td>
 </tr>
@@ -300,7 +300,7 @@ Table 2 and the Appendix S1 aldosterone control stream.</p>
 <tr class="even">
 <td>aldosterone</td>
 <td>
-<code>lbeta_fluid_deficit</code> (beta)</td>
+<code>lslope_fluid_deficit</code> (beta)</td>
 <td>0.441 %^-1</td>
 <td>Table 2 AM2</td>
 </tr>
@@ -372,7 +372,7 @@ expects.</p>
 <span>  covsInterpolation <span class="op">=</span> <span class="st">"linear"</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkin', 'etalbeta_osmolality', 'etalosmolality_ref'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkin', 'etalslope_osmolality', 'etalosmolality_ref'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_cop</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">sim_cop</span><span class="op">$</span><span class="va">Cc</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_cop</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co"># Structural checks against Figure 1a/b: the elevated DKA copeptin is several</span></span>
 <span><span class="co"># fold the normo-osmolar baseline, and the trajectory relaxes to that baseline</span></span>
@@ -416,7 +416,7 @@ of Otto 2023.
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalthalf_signal', 'etalbeta_fluid_deficit'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalthalf_signal', 'etalslope_fluid_deficit'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_ald</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">sim_ald</span><span class="op">$</span><span class="va">Cc</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_ald</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">sim_ald</span><span class="op">$</span><span class="va">fluid_deficit</span> <span class="op">&lt;-</span> <span class="fu">deficit_fun</span><span class="op">(</span><span class="va">sim_ald</span><span class="op">$</span><span class="va">time</span>, <span class="fl">35.5</span>, <span class="fl">6</span><span class="op">)</span></span>
 <span><span class="co"># Structural checks against Figure 1c/d: aldosterone is elevated (thousands of</span></span>
@@ -477,7 +477,7 @@ rate constants are self-consistent.</p>
 <span>  covsInterpolation <span class="op">=</span> <span class="st">"linear"</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkin', 'etalbeta_osmolality', 'etalosmolality_ref'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkin', 'etalslope_osmolality', 'etalosmolality_ref'</span></span>
 <span><span class="co"># After the deficit corrects (slope gated to 0) and osmolality == Osmref, the</span></span>
 <span><span class="co"># tail is flat at the baseline.</span></span>
 <span><span class="va">tail_cop</span> <span class="op">&lt;-</span> <span class="va">sim_cop_ss</span><span class="op">$</span><span class="va">Cc</span><span class="op">[</span><span class="va">sim_cop_ss</span><span class="op">$</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">30</span><span class="op">]</span></span>

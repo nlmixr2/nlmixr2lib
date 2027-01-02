@@ -218,19 +218,19 @@ compartments + 1st-order elimination</td>
 </tr>
 <tr class="odd">
 <td>
-<code>klag</code> (tablet reference)</td>
+<code>k_transit2_central</code> (tablet reference)</td>
 <td>0.087 1/h</td>
 <td>Table 13 row “k_lag - Reference value”</td>
 </tr>
 <tr class="even">
 <td>
-<code>klag</code> (oral solution)</td>
+<code>k_transit2_central</code> (oral solution)</td>
 <td>0.077 1/h</td>
 <td>Table 13 row “k_lag - Oral solution”</td>
 </tr>
 <tr class="odd">
 <td>
-<code>klag</code> (capsule)</td>
+<code>k_transit2_central</code> (capsule)</td>
 <td>0.077 1/h</td>
 <td>Table 13 row “k_lag - Capsules”</td>
 </tr>
@@ -454,7 +454,7 @@ evaluation at day 1 (single dose) and day 14 (steady state) (Kleideiter
 <span>                                <span class="st">"FORM_TABLET"</span>, <span class="st">"FORM_CAPSULE"</span>,</span>
 <span>                                <span class="st">"DIS_HEALTHY"</span>, <span class="st">"DIS_DPN"</span>, <span class="st">"DIS_BUNIONECTOMY"</span><span class="op">)</span><span class="op">)</span> <span class="op">%&gt;%</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka', 'etalklag'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka', 'etalk_transit2_central'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -710,9 +710,9 @@ dense vs sparse NCA terminal fits.</caption>
 geometric mean of the observed data (i.e. roughly equal to or slightly
 below the arithmetic mean). Tmax should fall within the observed 4-6 h
 window. The terminal half-life is a true terminal-phase property of the
-2-cmt disposition with slow <code>klag</code> re-feeding from
-<code>transit2</code>; it is sensitive to the late-time data window used
-in the NCA regression.</p>
+2-cmt disposition with slow <code>k_transit2_central</code> re-feeding
+from <code>transit2</code>; it is sensitive to the late-time data window
+used in the NCA regression.</p>
 </div>
 </div>
 <div class="section level2">
@@ -726,18 +726,18 @@ but does not write out the model equations. The packaged ODE system is
 <code>depot -&gt; transit1 -&gt; transit2 -&gt; central &lt;-&gt; peripheral1</code>,
 with the absorption rate constant <code>ka</code> governing the
 <code>depot -&gt; transit1 -&gt; transit2</code> chain and the
-transition-compartment rate constant <code>klag</code> governing the
-slower <code>transit2 -&gt; central</code> step. With the published
-values (ka_tablet = 0.864 1/h, klag_tablet = 0.087 1/h) this arrangement
-reproduces the descriptive Tmax of 4-6 h and the long half-value
-duration of 14-15 h reported in Trial 1 and Trial 5 (Kleideiter 2017
-Tables 4-5). Alternative literal interpretations - in particular,
-applying <code>klag</code> to both transition-compartment drainage steps
-- give an effective absorption MTT of ~23 h and a Tmax of ~12 h,
-inconsistent with both the published descriptive Tmax and the Figure 3
-visual predictive checks. Re-interpretation of the structure is
-straightforward if the original NONMEM control stream becomes
-available.</p></li>
+transition-compartment rate constant <code>k_transit2_central</code>
+governing the slower <code>transit2 -&gt; central</code> step. With the
+published values (ka_tablet = 0.864 1/h, klag_tablet = 0.087 1/h) this
+arrangement reproduces the descriptive Tmax of 4-6 h and the long
+half-value duration of 14-15 h reported in Trial 1 and Trial 5
+(Kleideiter 2017 Tables 4-5). Alternative literal interpretations - in
+particular, applying <code>k_transit2_central</code> to both
+transition-compartment drainage steps - give an effective absorption MTT
+of ~23 h and a Tmax of ~12 h, inconsistent with both the published
+descriptive Tmax and the Figure 3 visual predictive checks.
+Re-interpretation of the structure is straightforward if the original
+NONMEM control stream becomes available.</p></li>
 <li><p><strong>Bioavailability values reflect the 2018
 correction.</strong> The 2018 corrigendum (Clin Pharmacokinet
 57(8):1057-1058, <a href="doi:10.1007/s40262-018-0686-x" class="uri">doi:10.1007/s40262-018-0686-x</a>) revises Table 13 by

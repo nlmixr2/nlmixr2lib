@@ -392,7 +392,7 @@ a</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lthalfrec</code> (HL)</td>
+<code>lthalf_turnover_cdai</code> (HL)</td>
 <td>11.6 day</td>
 <td>Table 2, IL-22 column, “Half-life HL” (RSE 33%)</td>
 </tr>
@@ -461,7 +461,7 @@ placebo effect”</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lthalfrec</code> (HL)</td>
+<code>lthalf_turnover_cdai</code> (HL)</td>
 <td>11.7 day</td>
 <td>Table 2, CRP column (RSE 8%)</td>
 </tr>
@@ -1005,7 +1005,7 @@ switched off.</p>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">distinct</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, .keep_all <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">transmute</span><span class="op">(</span>model <span class="op">=</span> <span class="va">label</span>, biomarker_level <span class="op">=</span> <span class="va">grid</span><span class="op">[</span><span class="va">id</span><span class="op">]</span>,</span>
-<span>              placebo_only <span class="op">=</span> <span class="va">iplac_i</span>, total <span class="op">=</span> <span class="va">itotal</span><span class="op">)</span></span>
+<span>              placebo_only <span class="op">=</span> <span class="va">iplac_i</span>, total <span class="op">=</span> <span class="va">i_total</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">grid_il22</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">711</span><span class="op">)</span>, length.out <span class="op">=</span> <span class="fl">60</span><span class="op">)</span><span class="op">)</span></span>

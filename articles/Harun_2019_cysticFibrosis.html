@@ -212,8 +212,8 @@ supplement NMTRAN block (page 20)</td>
 </tr>
 <tr class="even">
 <td>
-<code>ldmax</code> (maximum lifetime change in FEV1% predicted,
-FIXED)</td>
+<code>lemax_fev1pp</code> (maximum lifetime change in FEV1%
+predicted, FIXED)</td>
 <td align="right">40 % predicted</td>
 <td>Supplement Table E3; FIXED to literature value from Harun 2016
 systematic review (PMID 26597232; cited as supplement reference 6)
@@ -247,8 +247,8 @@ baseline FEV1%)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>cov_hpe_dmax</code> (hospitalisation due to PE effect on
-dmax)</td>
+<code>cov_hpe_emax_fev1pp</code> (hospitalisation due to PE effect
+on dmax)</td>
 <td align="right">-0.22</td>
 <td>Supplement Table E3; $THETA(7)</td>
 </tr>
@@ -396,7 +396,7 @@ to replicate it analytically.</p>
 <span></span>
 <span><span class="va">sim_typical</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_fixed</span>, events <span class="op">=</span> <span class="va">ev_typical</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhill', 'etalfev1pp_baseline', 'etaldmax', 'etalt50max'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhill', 'etalfev1pp_baseline', 'etalemax_fev1pp', 'etalt50max'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_typical</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">time</span>, y <span class="op">=</span> <span class="va">fev1pp</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.8</span>, colour <span class="op">=</span> <span class="st">"steelblue"</span><span class="op">)</span> <span class="op">+</span></span>
@@ -516,7 +516,7 @@ BMIZ = 2; (always hospitalised) HOSPRA = 1.</p>
 <span><span class="va">sim_scen</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_fixed</span>, events <span class="op">=</span> <span class="va">scenario_df</span>,</span>
 <span>                            keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"label"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhill', 'etalfev1pp_baseline', 'etaldmax', 'etalt50max'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhill', 'etalfev1pp_baseline', 'etalemax_fev1pp', 'etalt50max'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_scen</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">time</span>, y <span class="op">=</span> <span class="va">fev1pp</span>,</span>
@@ -674,18 +674,19 @@ exponential <code>exp(eta)</code> for t50max (Eq E2 of the supplement).
 The OMEGA matrix values (variances and the dmax-t50max covariance) are
 the NMTRAN $OMEGA values from the supplement (page 20) and the
 bootstrap-median values from Table E3 are within rounding. Note that
-even though <code>etaldmax</code> and <code>etalt50max</code> form a
-correlated block in OMEGA, they enter the model via different functional
-forms (proportional and exponential respectively); this is the form of
-the published model.</li>
+even though <code>etalemax_fev1pp</code> and <code>etalt50max</code>
+form a correlated block in OMEGA, they enter the model via different
+functional forms (proportional and exponential respectively); this is
+the form of the published model.</li>
 <li>
 <strong>Maximum lifetime change in FEV1% predicted
-(<code>ldmax</code>)</strong>: FIXED to 40% predicted, the literature
-value from Harun 2016 (Paediatr Respir Rev 20:55-66, PMID 26597232;
-cited as supplement reference 6). The data could not support estimation
-of dmax because the longitudinal cohort was followed only between ages 5
-and 14, well below the age at which full lifetime FEV1% decline
-manifests. The model file marks this with <code>fixed()</code>.</li>
+(<code>lemax_fev1pp</code>)</strong>: FIXED to 40% predicted, the
+literature value from Harun 2016 (Paediatr Respir Rev 20:55-66, PMID
+26597232; cited as supplement reference 6). The data could not support
+estimation of dmax because the longitudinal cohort was followed only
+between ages 5 and 14, well below the age at which full lifetime FEV1%
+decline manifests. The model file marks this with
+<code>fixed()</code>.</li>
 <li>
 <strong>Severe air trapping covariate
 (<code>AIR_TRAP_5Y</code>)</strong>: Time-fixed per subject (the

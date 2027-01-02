@@ -250,12 +250,12 @@ CM.</li>
 <td>Table 4 ‘Atogepant Cmin EC50’; Data S1 THETA(1)</td>
 </tr>
 <tr class="even">
-<td><code>pbo</code></td>
+<td><code>placebo_effect</code></td>
 <td>0.852</td>
 <td>Table 4 ‘Placebo effect’; Data S1 THETA(2)</td>
 </tr>
 <tr class="odd">
-<td><code>lt50</code></td>
+<td><code>lthalf_onset</code></td>
 <td>log(0.407 month)</td>
 <td>Table 4 ‘TEF50 (month)’; Data S1 THETA(3)</td>
 </tr>
@@ -276,12 +276,12 @@ CM.</li>
 atogepant effect’; Data S1 THETA(6)</td>
 </tr>
 <tr class="odd">
-<td><code>cov_migraine_days_bl_t50</code></td>
+<td><code>cov_migraine_days_bl_thalf_onset</code></td>
 <td>log(1.02) per day/month</td>
 <td>Table 4 ‘Baseline MMD on TEF50’ (printed as exp(THETA(7)))</td>
 </tr>
 <tr class="even">
-<td><code>cov_migraine_oral_preventive_ir_t50</code></td>
+<td><code>cov_migraine_oral_preventive_ir_thalf_onset</code></td>
 <td>log(0.628)</td>
 <td>Table 4 ‘Previously failed treatments on TEF50’ (printed as
 exp(THETA(8)))</td>
@@ -293,7 +293,7 @@ exp(THETA(8)))</td>
 Data S1 THETA(9)</td>
 </tr>
 <tr class="even">
-<td><code>etapbo</code></td>
+<td><code>etaplacebo_effect</code></td>
 <td>0.793 (variance)</td>
 <td>Table 4 ‘IIV on placebo effect’ (110 %CV)</td>
 </tr>
@@ -388,7 +388,7 @@ tight.</p>
 <span>  <span class="op">)</span></span>
 <span></span>
 <span><span class="va">typ</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span>events <span class="op">=</span> <span class="va">grid</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etapbo', 'etaemax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaplacebo_effect', 'etaemax'</span></span>
 <span></span>
 <span><span class="va">hand</span> <span class="op">&lt;-</span> <span class="va">grid</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
@@ -397,8 +397,8 @@ tight.</p>
 <span>      <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">PLACEBO</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fl">0.665</span> <span class="op">-</span> <span class="fl">0.0166</span> <span class="op">*</span> <span class="va">bl_c</span><span class="op">)</span> <span class="op">*</span> <span class="va">CTROUGH</span> <span class="op">/</span> <span class="op">(</span><span class="va">CTROUGH</span> <span class="op">+</span> <span class="fl">0.412</span><span class="op">)</span> <span class="op">-</span></span>
 <span>      <span class="fl">0.410</span> <span class="op">*</span> <span class="va">MIGRAINE_ORAL_PREVENTIVE_IR</span> <span class="op">-</span> <span class="fl">0.326</span> <span class="op">*</span> <span class="va">RACE_ASIAN</span>,</span>
 <span>    e1 <span class="op">=</span> <span class="fl">2</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">eff</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">eff</span><span class="op">)</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span>,</span>
-<span>    t50 <span class="op">=</span> <span class="fl">0.407</span> <span class="op">*</span> <span class="fl">1.02</span><span class="op">^</span><span class="va">bl_c</span> <span class="op">*</span> <span class="fl">0.628</span><span class="op">^</span><span class="va">MIGRAINE_ORAL_PREVENTIVE_IR</span>,</span>
-<span>    mmd <span class="op">=</span> <span class="va">MIGRAINE_DAYS_BL</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">e1</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">time</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="va">t50</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>    thalf_onset <span class="op">=</span> <span class="fl">0.407</span> <span class="op">*</span> <span class="fl">1.02</span><span class="op">^</span><span class="va">bl_c</span> <span class="op">*</span> <span class="fl">0.628</span><span class="op">^</span><span class="va">MIGRAINE_ORAL_PREVENTIVE_IR</span>,</span>
+<span>    mmd <span class="op">=</span> <span class="va">MIGRAINE_DAYS_BL</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">e1</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">time</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="va">thalf_onset</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">typ</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">hand</span><span class="op">)</span><span class="op">)</span></span>
@@ -449,7 +449,7 @@ mean.</p>
 <span>  <span class="op">)</span></span>
 <span></span>
 <span><span class="va">s2</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span>events <span class="op">=</span> <span class="va">s2_events</span>, keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"population"</span>, <span class="st">"CTROUGH"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etapbo', 'etaemax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaplacebo_effect', 'etaemax'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">s2</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">CTROUGH</span>, <span class="va">migraine_days</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>

@@ -317,7 +317,7 @@ Eq. 3; Supplementary Eq. 11</td>
 <tr class="even">
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math></td>
 <td>
-<code>lc</code> = log(14.4) /day</td>
+<code>lkel_virus</code> = log(14.4) /day</td>
 <td>Table 1</td>
 </tr>
 <tr class="odd">
@@ -325,7 +325,7 @@ Eq. 3; Supplementary Eq. 11</td>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math>
 SOF + RBV or SOF + LDV + GS-9451</td>
 <td>
-<code>ldelta</code> = log(0.198) /day</td>
+<code>lkdeath_infected</code> = log(0.198) /day</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
@@ -335,37 +335,38 @@ SOF + LDV
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>±</mi><annotation encoding="application/x-tex">\pm</annotation></semantics></math>
 GS-9669</td>
 <td>
-<code>cov_trt_ledipasvir_delta</code> = log(0.141/0.198)</td>
+<code>cov_trt_ledipasvir_kdeath_infected</code> =
+log(0.141/0.198)</td>
 <td>Table 1 (0.141, p = 0.0025)</td>
 </tr>
 <tr class="odd">
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi>l</mi><mi>a</mi><mi>g</mi></mrow></msub><annotation encoding="application/x-tex">T_{lag}</annotation></semantics></math></td>
 <td>
-<code>ltau</code> = log(0.071) day</td>
+<code>ltlag_effect</code> = log(0.071) day</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></td>
 <td>
-<code>lalpha_r</code> = log(40) /day, fixed</td>
+<code>lkprod_vrna</code> = log(40) /day, fixed</td>
 <td>Table 1</td>
 </tr>
 <tr class="odd">
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math></td>
 <td>
-<code>lrho</code> = log(4.44) /day</td>
+<code>lk_assembly_secretion</code> = log(4.44) /day</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math></td>
 <td>
-<code>lmu</code> = log(0.87) /day</td>
+<code>lkdeg_vrna</code> = log(0.87) /day</td>
 <td>Table 1</td>
 </tr>
 <tr class="odd">
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi><annotation encoding="application/x-tex">\kappa</annotation></semantics></math></td>
 <td>
-<code>lkappa</code> = log(1), fixed</td>
+<code>lsf_kdeg_vrna</code> = log(1), fixed</td>
 <td>Table 1; Methods</td>
 </tr>
 <tr class="even">
@@ -375,8 +376,8 @@ SOF + RBV / SOF + LDV
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>±</mi><annotation encoding="application/x-tex">\pm</annotation></semantics></math>
 DAA</td>
 <td>
-<code>logiteps_alpha</code> = logit(0.9996);
-<code>cov_trt_ledipasvir_eps_alpha</code> = logit(0.98) -
+<code>logitefficacy_rna_production</code> = logit(0.9996);
+<code>cov_trt_ledipasvir_efficacy_rna_production</code> = logit(0.98) -
 logit(0.9996)</td>
 <td>Table 1</td>
 </tr>
@@ -387,7 +388,8 @@ SOF + LDV
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>±</mi><annotation encoding="application/x-tex">\pm</annotation></semantics></math>
 DAA / SOF + RBV</td>
 <td>
-<code>logiteps_s</code> = logit(0.997); 0 for SOF + RBV</td>
+<code>logitefficacy_assembly_secretion</code> = logit(0.997); 0 for
+SOF + RBV</td>
 <td>Table 1; Methods</td>
 </tr>
 <tr class="even">
@@ -403,9 +405,9 @@ at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mn>0</mn></msub><annotation encoding="application/x-tex">p_0</annotation></semantics></math>
 = 1%</td>
 <td>
-<code>llambda_finf</code> = log(0.166);
-<code>cov_trt_radalbuvir_lambda_finf</code> = log(0.247/0.166);
-<code>cov_trt_vedroprevir_lambda_finf</code> = log(0.217/0.166); 0 for
+<code>lkdecay_finf</code> = log(0.166);
+<code>cov_trt_radalbuvir_kdecay_finf</code> = log(0.247/0.166);
+<code>cov_trt_vedroprevir_kdecay_finf</code> = log(0.217/0.166); 0 for
 SOF + RBV</td>
 <td>Table 2</td>
 </tr>
@@ -422,10 +424,12 @@ SOF + RBV</td>
 <tr class="odd">
 <td>Between-subject SDs</td>
 <td>
-<code>etallog10rbase</code> 0.133, <code>etalc</code> 0.919,
-<code>etaldelta</code> 0.608, <code>etalrho</code> 0.75,
-<code>etalogiteps_alpha</code> 1.02, <code>etalogiteps_s</code> 0.852
-(variances are the squares)</td>
+<code>etallog10rbase</code> 0.133, <code>etalkel_virus</code> 0.919,
+<code>etalkdeath_infected</code> 0.608,
+<code>etalk_assembly_secretion</code> 0.75,
+<code>etalogitefficacy_rna_production</code> 1.02,
+<code>etalogitefficacy_assembly_secretion</code> 0.852 (variances are
+the squares)</td>
 <td>Table 1, Variability column</td>
 </tr>
 <tr class="even">
@@ -472,9 +476,9 @@ SOF + RBV</td>
 <span><span class="va">p0_params</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">row</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    finf0 <span class="op">=</span> <span class="va">row</span><span class="op">$</span><span class="va">p0</span>,</span>
-<span>    llambda_finf <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">row</span><span class="op">$</span><span class="va">lam_ldv</span><span class="op">)</span>,</span>
-<span>    cov_trt_radalbuvir_lambda_finf <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">row</span><span class="op">$</span><span class="va">lam_rad</span> <span class="op">/</span> <span class="va">row</span><span class="op">$</span><span class="va">lam_ldv</span><span class="op">)</span>,</span>
-<span>    cov_trt_vedroprevir_lambda_finf <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">row</span><span class="op">$</span><span class="va">lam_ved</span> <span class="op">/</span> <span class="va">row</span><span class="op">$</span><span class="va">lam_ldv</span><span class="op">)</span></span>
+<span>    lkdecay_finf <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">row</span><span class="op">$</span><span class="va">lam_ldv</span><span class="op">)</span>,</span>
+<span>    cov_trt_radalbuvir_kdecay_finf <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">row</span><span class="op">$</span><span class="va">lam_rad</span> <span class="op">/</span> <span class="va">row</span><span class="op">$</span><span class="va">lam_ldv</span><span class="op">)</span>,</span>
+<span>    cov_trt_vedroprevir_kdecay_finf <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">row</span><span class="op">$</span><span class="va">lam_ved</span> <span class="op">/</span> <span class="va">row</span><span class="op">$</span><span class="va">lam_ldv</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
@@ -2095,9 +2099,9 @@ was fixed at 0.1-100% and
 calibrated per regimen to 95% SVR. The model carries the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mn>0</mn></msub><annotation encoding="application/x-tex">p_0</annotation></semantics></math>
 = 1% row of Table 2, the paper’s main case; the other rows are applied
-by overriding <code>finf0</code>, <code>llambda_finf</code>,
-<code>cov_trt_radalbuvir_lambda_finf</code> and
-<code>cov_trt_vedroprevir_lambda_finf</code>, as the
+by overriding <code>finf0</code>, <code>lkdecay_finf</code>,
+<code>cov_trt_radalbuvir_kdecay_finf</code> and
+<code>cov_trt_vedroprevir_kdecay_finf</code>, as the
 <code>p0_params()</code> helper above does. No
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>
 or

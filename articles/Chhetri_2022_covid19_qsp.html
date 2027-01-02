@@ -330,7 +330,7 @@ al. (2022).</p>
 </tr>
 <tr class="odd">
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math></td>
-<td><code>k_infect</code></td>
+<td><code>kinfect</code></td>
 <td><code>0.05</code></td>
 <td>mL/(copies*day)</td>
 <td>Table 1 &amp; Table 8</td>
@@ -444,7 +444,7 @@ al. (2022).</p>
 <td>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ϵ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\epsilon_1</annotation></semantics></math>
 (Arbidol/umifenovir)</td>
-<td><code>eps_umifenovir</code></td>
+<td><code>efficacy_umifenovir</code></td>
 <td><code>0.7</code></td>
 <td>fraction</td>
 <td>Section 7 prose above Table 8</td>
@@ -453,7 +453,7 @@ al. (2022).</p>
 <td>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ϵ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\epsilon_2</annotation></semantics></math>
 (Remdesivir)</td>
-<td><code>eps_remdesivir</code></td>
+<td><code>efficacy_remdesivir</code></td>
 <td><code>0.38</code></td>
 <td>fraction</td>
 <td>Section 7 prose above Table 8</td>
@@ -462,7 +462,7 @@ al. (2022).</p>
 <td>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ϵ</mi><mn>3</mn></msub><annotation encoding="application/x-tex">\epsilon_3</annotation></semantics></math>
 (Interferon beta-1a)</td>
-<td><code>eps_ifnb1a</code></td>
+<td><code>efficacy_ifnb1a</code></td>
 <td><code>0.334</code></td>
 <td>fraction</td>
 <td>Section 7 prose above Table 8; Table 3</td>
@@ -471,7 +471,7 @@ al. (2022).</p>
 <td>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ϵ</mi><mn>4</mn></msub><annotation encoding="application/x-tex">\epsilon_4</annotation></semantics></math>
 (Lopinavir/ritonavir)</td>
-<td><code>eps_lopinavir_ritonavir</code></td>
+<td><code>efficacy_lopinavir_ritonavir</code></td>
 <td><code>0.313</code></td>
 <td>fraction</td>
 <td>Section 7 prose above Table 8</td>
@@ -480,7 +480,7 @@ al. (2022).</p>
 <td>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math>
 (Arbidol binding blockade)</td>
-<td><code>gamma_umifenovir</code></td>
+<td><code>efficacy_binding_umifenovir</code></td>
 <td><code>0.1</code></td>
 <td>fraction</td>
 <td>Table 9 (all 8 Arbidol rows; prose prints <code>0.3</code>, see
@@ -1489,8 +1489,8 @@ reduction, whereas
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>=</mo><mn>0.3</mn></mrow><annotation encoding="application/x-tex">\gamma = 0.3</annotation></semantics></math>
 yields <code>79.00%</code> for Row 2 and <code>94.04%</code> for Row 16.
 Following the paper’s published Table 9 evidence, the maintainers
-encoded <code>gamma_umifenovir = 0.1</code> and documented the
-<code>0.3</code> prose value as an apparent misprint pending author
+encoded <code>efficacy_binding_umifenovir = 0.1</code> and documented
+the <code>0.3</code> prose value as an apparent misprint pending author
 clarification.</li>
 <li>
 <strong>Sub-0.04 percentage-point offset in Table 9

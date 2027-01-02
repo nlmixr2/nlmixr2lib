@@ -299,7 +299,7 @@ an exposure.</p>
 </tr>
 <tr class="odd">
 <td>IRM item characteristic curves (<code>discr_i*</code>,
-<code>diff_i*_k</code>, <code>fr_i*_k</code>)</td>
+<code>diff_i*_k</code>, <code>f_lower_score_i*_cat*</code>)</td>
 <td>262 values, all FIX</td>
 <td>IRM code <code>$THETA</code> 1-262 (Gottipati 2019); table
 below</td>
@@ -311,7 +311,7 @@ below</td>
 </tr>
 <tr class="odd">
 <td>IRM UPDRS category mapping</td>
-<td>UP0-UP4 from P0-P4 and the <code>fr</code> fractions</td>
+<td>UP0-UP4 from P0-P4 and the <code>f_lower_score</code> fractions</td>
 <td>IRM code ‘Probabilities’, <code>ENDPT = 2</code> lines</td>
 </tr>
 <tr class="even">
@@ -322,8 +322,8 @@ below</td>
 </td>
 </tr>
 <tr class="odd">
-<td>IRM early-PD latent baselines (<code>psi0_prs</code>,
-<code>psi0_ndrs</code>, <code>psi0_drs</code>)</td>
+<td>IRM early-PD latent baselines (<code>rbase_severity_prs</code>,
+<code>rbase_severity_ndrs</code>, <code>rbase_severity_drs</code>)</td>
 <td>0.535086, 0.219256, 0.357909 FIX</td>
 <td>IRM code <code>$THETA</code> 263-265</td>
 </tr>
@@ -334,7 +334,7 @@ below</td>
 </tr>
 <tr class="odd">
 <td>IRM mixture probability, right side worse
-(<code>p_rightworse</code>)</td>
+(<code>prob_right_side_worse</code>)</td>
 <td>0.558</td>
 <td>Table S2 THETA 267; code <code>$MIX</code>
 </td>
@@ -345,7 +345,7 @@ below</td>
 <td>Table S2 THETA 268-271</td>
 </tr>
 <tr class="odd">
-<td>IRM placebo shifts (<code>plac_*</code>)</td>
+<td>IRM placebo shifts (<code>emax_placebo_*</code>)</td>
 <td>-0.167, -0.172, -0.300, -0.0591</td>
 <td>Table S2 THETA 272-275; Results</td>
 </tr>
@@ -361,8 +361,9 @@ below</td>
 <td>Table S2 THETA 280; code <code>$THETA</code> 281-283</td>
 </tr>
 <tr class="even">
-<td>IRM early-PD etas (<code>etapsi0_prs</code>,
-<code>etapsi0_ndrs</code>, <code>etapsi0_drs</code>)</td>
+<td>IRM early-PD etas (<code>etarbase_severity_prs</code>,
+<code>etarbase_severity_ndrs</code>,
+<code>etarbase_severity_drs</code>)</td>
 <td>block FIX</td>
 <td>IRM code <code>$OMEGA FIX BLOCK(3)</code>
 </td>
@@ -385,9 +386,9 @@ packaged (the THETA numbers run consecutively in the order of the
 rows):</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ini_irm</span> <span class="op">&lt;-</span> <span class="va">mod_irm</span><span class="op">$</span><span class="va">iniDf</span></span>
-<span><span class="va">icc</span> <span class="op">&lt;-</span> <span class="va">ini_irm</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"^(discr|diff|fr)_i[0-9]+"</span>, <span class="va">ini_irm</span><span class="op">$</span><span class="va">name</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"est"</span>, <span class="st">"label"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="va">icc</span><span class="op">$</span><span class="va">item</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">"^[a-z]+_i([0-9]+).*$"</span>, <span class="st">"\\1"</span>, <span class="va">icc</span><span class="op">$</span><span class="va">name</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">icc</span><span class="op">$</span><span class="va">what</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">"^([a-z]+)_i[0-9]+(_([0-9]))?$"</span>, <span class="st">"\\1\\3"</span>, <span class="va">icc</span><span class="op">$</span><span class="va">name</span><span class="op">)</span></span>
+<span><span class="va">icc</span> <span class="op">&lt;-</span> <span class="va">ini_irm</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"^(discr|diff|f_lower_score)_i[0-9]+"</span>, <span class="va">ini_irm</span><span class="op">$</span><span class="va">name</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"est"</span>, <span class="st">"label"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">icc</span><span class="op">$</span><span class="va">item</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">"^[a-z_]+_i([0-9]+).*$"</span>, <span class="st">"\\1"</span>, <span class="va">icc</span><span class="op">$</span><span class="va">name</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">icc</span><span class="op">$</span><span class="va">what</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">"^([a-z_]+)_i[0-9]+(_(cat)?([0-9]))?$"</span>, <span class="st">"\\1\\4"</span>, <span class="va">icc</span><span class="op">$</span><span class="va">name</span><span class="op">)</span></span>
 <span><span class="va">item_names</span> <span class="op">&lt;-</span> <span class="va">icc</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">what</span> <span class="op">==</span> <span class="st">"discr"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>item_name <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">"^UPDRS item [0-9]+ \\((.*)\\): discrimination.*$"</span>, <span class="st">"\\1"</span>, <span class="va">label</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -400,23 +401,23 @@ rows):</p>
 <span><span class="va">icc_wide</span><span class="op">$</span><span class="va">order</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">icc_wide</span><span class="op">$</span><span class="va">item</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">19</span>, <span class="fl">200</span><span class="op">:</span><span class="fl">219</span>, <span class="fl">27</span><span class="op">:</span><span class="fl">31</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">icc_wide</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">arrange</span><span class="op">(</span><span class="va">order</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">item</span>, <span class="va">item_name</span>, <span class="va">discr</span>, <span class="va">diff1</span>, <span class="va">diff2</span>, <span class="va">diff3</span>, <span class="va">diff4</span>, <span class="fu">any_of</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"fr0"</span>, <span class="st">"fr1"</span>, <span class="st">"fr2"</span>, <span class="st">"fr3"</span>, <span class="st">"fr4"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">item</span>, <span class="va">item_name</span>, <span class="va">discr</span>, <span class="va">diff1</span>, <span class="va">diff2</span>, <span class="va">diff3</span>, <span class="va">diff4</span>, <span class="fu">any_of</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"f_lower_score"</span>, <span class="fl">0</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rename</span><span class="op">(</span><span class="st">"Item code"</span> <span class="op">=</span> <span class="va">item</span>, <span class="st">"UPDRS item"</span> <span class="op">=</span> <span class="va">item_name</span>, <span class="st">"Discrimination"</span> <span class="op">=</span> <span class="va">discr</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <colgroup>
-<col width="6%">
-<col width="30%">
-<col width="10%">
-<col width="6%">
+<col width="5%">
+<col width="24%">
+<col width="8%">
+<col width="5%">
+<col width="3%">
 <col width="4%">
 <col width="5%">
-<col width="6%">
-<col width="4%">
-<col width="4%">
-<col width="6%">
-<col width="6%">
-<col width="6%">
+<col width="8%">
+<col width="8%">
+<col width="8%">
+<col width="8%">
+<col width="8%">
 </colgroup>
 <thead><tr class="header">
 <th align="right">Item code</th>
@@ -426,11 +427,11 @@ rows):</p>
 <th align="right">diff2</th>
 <th align="right">diff3</th>
 <th align="right">diff4</th>
-<th align="right">fr0</th>
-<th align="right">fr1</th>
-<th align="right">fr2</th>
-<th align="right">fr3</th>
-<th align="right">fr4</th>
+<th align="right">f_lower_score0</th>
+<th align="right">f_lower_score1</th>
+<th align="right">f_lower_score2</th>
+<th align="right">f_lower_score3</th>
+<th align="right">f_lower_score4</th>
 </tr></thead>
 <tbody>
 <tr class="odd">

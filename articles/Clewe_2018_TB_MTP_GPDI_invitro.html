@@ -259,42 +259,42 @@ below collects them for reviewer use.</p>
 </tr>
 <tr class="odd">
 <td>MTP growth</td>
-<td><code>lkfn</code></td>
+<td><code>lk_fbugs_nbugs</code></td>
 <td>log(8.97e-7) FIX</td>
 <td>1/day</td>
 <td>Clewe 2018 Table 1 footnote b</td>
 </tr>
 <tr class="even">
 <td>MTP growth</td>
-<td><code>lksn</code></td>
+<td><code>lk_sbugs_nbugs</code></td>
 <td>log(0.186) FIX</td>
 <td>1/day</td>
 <td>Clewe 2018 Table 1 footnote b</td>
 </tr>
 <tr class="odd">
 <td>MTP growth</td>
-<td><code>lksf</code></td>
+<td><code>lk_sbugs_fbugs</code></td>
 <td>log(0.0145) FIX</td>
 <td>1/day</td>
 <td>Clewe 2018 Table 1 footnote b</td>
 </tr>
 <tr class="even">
 <td>MTP growth</td>
-<td><code>lkns</code></td>
+<td><code>lk_nbugs_sbugs</code></td>
 <td>log(1.23e-3) FIX</td>
 <td>1/day</td>
 <td>Clewe 2018 Table 1 footnote b</td>
 </tr>
 <tr class="odd">
 <td>MTP init</td>
-<td><code>lf0</code></td>
+<td><code>lrbase_fbugs</code></td>
 <td>log(209000)</td>
 <td>CFU/mL</td>
 <td>Clewe 2018 Table 1 (RSE 17%)</td>
 </tr>
 <tr class="even">
 <td>MTP init</td>
-<td><code>ls0</code></td>
+<td><code>lrbase_sbugs</code></td>
 <td>log(324000)</td>
 <td>CFU/mL</td>
 <td>Clewe 2018 Table 1 (RSE 12%)</td>
@@ -645,8 +645,8 @@ between simulations.</p>
 <span><span class="op">)</span> <span class="op">%&gt;%</span></span>
 <span>  <span class="fu">as_tibble</span><span class="op">(</span><span class="op">)</span> <span class="op">%&gt;%</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
-<span>    total_bugs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">fbugs</span> <span class="op">+</span> <span class="va">sbugs</span> <span class="op">+</span> <span class="va">nbugs</span>, <span class="fl">1</span><span class="op">)</span>,</span>
-<span>    log10_total <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="va">total_bugs</span><span class="op">)</span></span>
+<span>    bugs_total <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">fbugs</span> <span class="op">+</span> <span class="va">sbugs</span> <span class="op">+</span> <span class="va">nbugs</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>    log10_total <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="va">bugs_total</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span></code></pre></div>
 </div>
@@ -745,7 +745,7 @@ top-left (terminal log10 ~ 7.5).</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ng_traj</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">%&gt;%</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">regimen</span> <span class="op">==</span> <span class="st">"Natural growth"</span>, <span class="va">time</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">5</span>, <span class="fl">6</span><span class="op">)</span><span class="op">)</span> <span class="op">%&gt;%</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">fbugs</span>, <span class="va">sbugs</span>, <span class="va">nbugs</span>, <span class="va">total_bugs</span>, <span class="va">log10_total</span><span class="op">)</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">fbugs</span>, <span class="va">sbugs</span>, <span class="va">nbugs</span>, <span class="va">bugs_total</span>, <span class="va">log10_total</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">ng_traj</span>, digits <span class="op">=</span> <span class="fl">3</span>, caption <span class="op">=</span> <span class="st">"Natural-growth trajectory of F, S, N (CFU/mL)."</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <caption>Natural-growth trajectory of F, S, N (CFU/mL).</caption>
@@ -754,7 +754,7 @@ top-left (terminal log10 ~ 7.5).</p>
 <th align="right">fbugs</th>
 <th align="right">sbugs</th>
 <th align="right">nbugs</th>
-<th align="right">total_bugs</th>
+<th align="right">bugs_total</th>
 <th align="right">log10_total</th>
 </tr></thead>
 <tbody>

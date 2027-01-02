@@ -295,22 +295,23 @@ from Methods and the Data S1 Monolix model.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lks</code> (Ks, 1/day)</td>
+<code>lkdeath</code> (Ks, 1/day)</td>
 <td>0.09 fixed</td>
 <td>0.09 fixed</td>
 <td>Table 3</td>
 </tr>
 <tr class="odd">
 <td>
-<code>logitre</code> (RE)</td>
+<code>logitratio_kdeath_kgrow</code> (RE)</td>
 <td>0.988</td>
 <td>0.992</td>
 <td>Table 3</td>
 </tr>
 <tr class="even">
 <td>
-<code>cov_albr_re</code>, <code>cov_met_lymphnode_re</code>,
-<code>cov_noprior_cdk46i_re</code>
+<code>cov_albr_ratio_kdeath_kgrow</code>,
+<code>cov_met_lymphnode_ratio_kdeath_kgrow</code>,
+<code>cov_noprior_cdk46i_ratio_kdeath_kgrow</code>
 </td>
 <td>5.77, -0.90, 1.73</td>
 <td>–</td>
@@ -318,7 +319,8 @@ from Methods and the Data S1 Monolix model.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>cov_ast_re</code>, <code>cov_lmet_re</code>
+<code>cov_ast_ratio_kdeath_kgrow</code>,
+<code>cov_lmet_ratio_kdeath_kgrow</code>
 </td>
 <td>–</td>
 <td>-0.57, -0.78</td>
@@ -360,14 +362,14 @@ from Methods and the Data S1 Monolix model.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>ltime_haz</code> (Te, day)</td>
+<code>lhaz_time</code> (Te, day)</td>
 <td>165</td>
 <td>297.73</td>
 <td>Table 3</td>
 </tr>
 <tr class="even">
 <td>
-<code>lalfa_haz</code> (s)</td>
+<code>lhaz_shape</code> (s)</td>
 <td>0.79</td>
 <td>0.84</td>
 <td>Table 3</td>
@@ -490,7 +492,7 @@ completeness.</p>
 <span>  <span class="co"># rxSolve() drops the id column for a single-subject solve</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1L</span>, treatment <span class="op">=</span> <span class="st">"400 mg QD"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalogitre', 'etalogitfres', 'etalke0'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalogitratio_kdeath_kgrow', 'etalogitfres', 'etalke0'</span></span></code></pre></div>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">conc</span> <span class="op">&lt;-</span> <span class="va">pk_sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -632,9 +634,9 @@ and AMEERA-1 (466 ng/mL) values.</p>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>week <span class="op">=</span> <span class="va">time</span> <span class="op">/</span> <span class="fl">7</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalogitre', 'etalogitfres', 'etalke0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalogitratio_kdeath_kgrow', 'etalogitfres', 'etalke0'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalogitre', 'etalogitfres', 'etalke0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalogitratio_kdeath_kgrow', 'etalogitfres', 'etalke0'</span></span>
 <span></span>
 <span><span class="va">onset</span> <span class="op">&lt;-</span> <span class="va">typ</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -744,23 +746,23 @@ maintainers (accuracy about +/- 1 mm and +/- 0.03).</p>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>week <span class="op">=</span> <span class="va">time</span> <span class="op">/</span> <span class="fl">7</span>, scenario <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">scenario</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">scenarios</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalogitre', 'etalogitfres', 'etalke0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalogitratio_kdeath_kgrow', 'etalogitfres', 'etalke0'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalogitre', 'etalogitfres', 'etalke0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalogitratio_kdeath_kgrow', 'etalogitfres', 'etalke0'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalogitre', 'etalogitfres', 'etalke0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalogitratio_kdeath_kgrow', 'etalogitfres', 'etalke0'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalogitre', 'etalogitfres', 'etalke0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalogitratio_kdeath_kgrow', 'etalogitfres', 'etalke0'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalogitre', 'etalogitfres', 'etalke0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalogitratio_kdeath_kgrow', 'etalogitfres', 'etalke0'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalogitre', 'etalogitfres', 'etalke0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalogitratio_kdeath_kgrow', 'etalogitfres', 'etalke0'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalogitre', 'etalogitfres', 'etalke0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalogitratio_kdeath_kgrow', 'etalogitfres', 'etalke0'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalogitre', 'etalogitfres', 'etalke0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalogitratio_kdeath_kgrow', 'etalogitfres', 'etalke0'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalogitre', 'etalogitfres', 'etalke0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalogitratio_kdeath_kgrow', 'etalogitfres', 'etalke0'</span></span>
 <span></span>
 <span><span class="co"># Read from Figure 3 by the maintainers.</span></span>
 <span><span class="va">fig3_digitised</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>

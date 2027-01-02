@@ -361,7 +361,7 @@ consolidated below.</p>
 </tr>
 <tr class="even">
 <td>
-<code>expSd</code>, <code>expSd_Cu</code>
+<code>expSd</code>, <code>expSd_Cc_unbound</code>
 </td>
 <td>
 <code>0.272</code>, <code>0.0764</code>
@@ -385,7 +385,7 @@ consolidated below.</p>
 <td>FDA Review Table 130, 0.869 (RSE 5.5%)</td>
 </tr>
 <tr class="odd">
-<td><code>gamma</code></td>
+<td><code>pow_erdafitinib_phosphate</code></td>
 <td><code>0.860</code></td>
 <td>FDA Review Table 130 &amp; Dosne 2022 Results, 0.860 (RSE 4.7%)</td>
 </tr>
@@ -674,7 +674,7 @@ log-normal mean 0.32% CV 64.0% [0.070-1.50%], mild renal impairment
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">sim_cohort</span><span class="op">$</span><span class="va">Cc</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_cohort</span><span class="op">$</span><span class="va">Cc</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">sim_cohort</span><span class="op">$</span><span class="va">Cu</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_cohort</span><span class="op">$</span><span class="va">Cu</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">sim_cohort</span><span class="op">$</span><span class="va">Cc_unbound</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_cohort</span><span class="op">$</span><span class="va">Cc_unbound</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">sim_cohort</span><span class="op">$</span><span class="va">serum_phosphorus</span> <span class="op">&gt;</span> <span class="fl">0</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
@@ -834,7 +834,7 @@ al. (2022) and FDA Review benchmarks.</caption>
 <span>  <span class="va">sim_8mg_1m</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">day</span>, value <span class="op">=</span> <span class="va">serum_phosphorus</span>, series <span class="op">=</span> <span class="st">"PO4 (left axis)"</span><span class="op">)</span>,</span>
 <span>  <span class="va">sim_8mg_1m</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">day</span>, value <span class="op">=</span> <span class="fu">scale_ce</span><span class="op">(</span><span class="va">Cu</span><span class="op">)</span>, series <span class="op">=</span> <span class="st">"Free erdafitinib plasma (right axis)"</span><span class="op">)</span>,</span>
+<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">day</span>, value <span class="op">=</span> <span class="fu">scale_ce</span><span class="op">(</span><span class="va">Cc_unbound</span><span class="op">)</span>, series <span class="op">=</span> <span class="st">"Free erdafitinib plasma (right axis)"</span><span class="op">)</span>,</span>
 <span>  <span class="va">sim_8mg_1m</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">day</span>, value <span class="op">=</span> <span class="fu">scale_ce</span><span class="op">(</span><span class="va">effect</span><span class="op">)</span>, series <span class="op">=</span> <span class="st">"Free erdafitinib biophase (right axis)"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
@@ -982,8 +982,8 @@ dosing.</caption>
 </h2>
 <p>Steady-state exposure metrics (<code>AUC0-24,ss</code> and
 <code>Ctrough,ss</code>) for both total (<code>Cc</code>) and free
-(<code>Cu</code>) erdafitinib at 8 mg QD (Day 28 interval, 648-672 h)
-are computed with <code>PKNCA</code> and compared against the
+(<code>Cc_unbound</code>) erdafitinib at 8 mg QD (Day 28 interval,
+648-672 h) are computed with <code>PKNCA</code> and compared against the
 dose-normalized (8 mg) cancer patient posthoc steady-state medians in US
 FDA NDA 212018 Review Table 128 (p. 222).</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
@@ -1018,9 +1018,9 @@ FDA NDA 212018 Review Table 128 (p. 222).</p>
 <span></span>
 <span><span class="co"># Free plasma erdafitinib (Cu, ng/mL)</span></span>
 <span><span class="va">sim_nca_free</span> <span class="op">&lt;-</span> <span class="va">sim_cohort</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cu</span><span class="op">)</span>, <span class="va">time</span> <span class="op">&gt;=</span> <span class="va">start_ss</span>, <span class="va">time</span> <span class="op">&lt;=</span> <span class="va">end_ss</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cc_unbound</span><span class="op">)</span>, <span class="va">time</span> <span class="op">&gt;=</span> <span class="va">start_ss</span>, <span class="va">time</span> <span class="op">&lt;=</span> <span class="va">end_ss</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
-<span>    Cc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">Cu</span>, <span class="fl">0</span><span class="op">)</span>,</span>
+<span>    Cc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">Cc_unbound</span>, <span class="fl">0</span><span class="op">)</span>,</span>
 <span>    treatment <span class="op">=</span> <span class="st">"8 mg QD (free)"</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">Cc</span>, <span class="va">treatment</span><span class="op">)</span></span>

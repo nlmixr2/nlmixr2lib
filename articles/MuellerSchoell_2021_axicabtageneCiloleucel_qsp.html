@@ -239,13 +239,13 @@ Supplementary Tables S1 and S2.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>KM1</code> (<code>lkm1</code>)</td>
+<code>KM1</code> (<code>lkm_expansion</code>)</td>
 <td>1.13</td>
 <td>Table 1 (RSE 22%)</td>
 </tr>
 <tr class="even">
 <td>
-<code>k12</code> / <code>k23</code> /
+<code>k12</code> / <code>k_tcm_tem</code> /
 <code>k_tem_effector</code>
 </td>
 <td>0.140 / 0.191 / 0.355</td>
@@ -253,7 +253,7 @@ Supplementary Tables S1 and S2.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>ke4</code> (<code>lke4</code>)</td>
+<code>kdeath_teff</code> (<code>lkdeath_teff</code>)</td>
 <td>0.518</td>
 <td>Table 1 (RSE 13%)</td>
 </tr>
@@ -266,7 +266,8 @@ Supplementary Tables S1 and S2.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>kp1</code> / <code>kp2</code> / <code>kp3</code>
+<code>kgrow_tn</code> / <code>kgrow_tcm</code> /
+<code>kgrow_tem</code>
 </td>
 <td>0.0005 / 0.007 / 0.007</td>
 <td>Table 1 (fixed, literature [47])</td>
@@ -287,13 +288,13 @@ Supplementary Tables S1 and S2.</p>
 </tr>
 <tr class="even">
 <td>
-<code>KM5</code> (<code>lkm5</code>)</td>
+<code>KM5</code> (<code>lkm_kill</code>)</td>
 <td>276</td>
 <td>Table 1 (RSE 33%)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>k5</code> / <code>K0</code>
+<code>kgrow_tumor</code> / <code>K0</code>
 </td>
 <td>0.0023 / 5000</td>
 <td>Table 1 (fixed, unidentifiable)</td>
@@ -637,16 +638,17 @@ CD19+ tumour volume starts at each patient’s measured baseline metabolic
 tumour volume (<code>TUM_VOL_TOTAL</code>).</li>
 <li>
 <strong>Fixed parameters.</strong>
-<code>kp1</code>/<code>kp2</code>/<code>kp3</code> (homeostatic
-proliferation) are fixed to literature values;
+<code>kgrow_tn</code>/<code>kgrow_tcm</code>/<code>kgrow_tem</code>
+(homeostatic proliferation) are fixed to literature values;
 <code>kdeath_tn</code>/<code>kdeath_tcm</code>/<code>kdeath_tem</code>
 are fixed at <code>ke4 * 0.02</code> (the short-/long-lived death-rate
 ratio from Stein et al. 2019); <code>Vmax5,1</code>,
 <code>Vmax5,3</code>, <code>Vmax5,4</code> are fixed at absolute values
 derived from the estimated <code>Vmax5,2</code> and digitised in-vitro
-killing ratios; <code>k5</code> and <code>K0</code> are fixed because
-undisturbed tumour growth was not identifiable from the data. All are
-wrapped in <code>fixed()</code> so their status is preserved.</li>
+killing ratios; <code>kgrow_tumor</code> and <code>K0</code> are fixed
+because undisturbed tumour growth was not identifiable from the data.
+All are wrapped in <code>fixed()</code> so their status is
+preserved.</li>
 <li>
 <strong>Interindividual variability</strong> is retained only on
 <code>Vmax1,base,ref</code> (150% CV) and <code>Vmax5,2</code> (307%

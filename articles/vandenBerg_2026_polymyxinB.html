@@ -504,13 +504,14 @@ numerical.</caption>
 <h2 id="reproducing-the-table-2-targets">Reproducing the Table 2 targets<a class="anchor" aria-label="anchor" href="#reproducing-the-table-2-targets"></a>
 </h2>
 <p>Each PK/PD model couples the typical PK to the variable-slope sigmoid
-Emax model of fAUC0-24/MIC. The internal state <code>fauc_0_24</code>
-integrates the unbound concentration over the first 24 h of treatment;
-<code>fauc_mic</code> divides it by the isolate MIC; the Emax change
-<code>dlog10cfu</code> is the 24 h change in thigh burden. The paper
-reports the fAUC0-24/MIC producing stasis, a 1-log kill and a 2-log kill
-(Table 2); feeding the reconstructed Emax curve those index values must
-return 0, -1 and -2 log10 cfu.</p>
+Emax model of fAUC0-24/MIC. The internal state
+<code>auc_0_24_unbound</code> integrates the unbound concentration over
+the first 24 h of treatment; <code>aucmic_unbound</code> divides it by
+the isolate MIC; the Emax change <code>dlog10cfu</code> is the 24 h
+change in thigh burden. The paper reports the fAUC0-24/MIC producing
+stasis, a 1-log kill and a 2-log kill (Table 2); feeding the
+reconstructed Emax curve those index values must return 0, -1 and -2
+log10 cfu.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">targets</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">model</span>,                                          <span class="op">~</span><span class="va">stasis</span>, <span class="op">~</span><span class="va">kill1</span>, <span class="op">~</span><span class="va">kill2</span>,</span>
@@ -682,12 +683,12 @@ near-vertical curve sits at stasis (dlog10cfu near 0), and the
 <span><span class="va">curves</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">targets</span><span class="op">$</span><span class="va">model</span>, <span class="kw">function</span><span class="op">(</span><span class="va">mn</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu">tibble</span><span class="op">(</span></span>
 <span>    isolate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">"vandenBerg_2026_polymyxinB_Abaumannii"</span>, <span class="st">""</span>, <span class="va">mn</span><span class="op">)</span>,</span>
-<span>    fauc_mic <span class="op">=</span> <span class="va">index_grid</span>,</span>
+<span>    aucmic_unbound <span class="op">=</span> <span class="va">index_grid</span>,</span>
 <span>    dlog10cfu <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">index_grid</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="fu">emax_change</span><span class="op">(</span><span class="va">mn</span>, <span class="va">i</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">curves</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">fauc_mic</span>, <span class="va">dlog10cfu</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">curves</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">aucmic_unbound</span>, <span class="va">dlog10cfu</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_hline</span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="op">-</span><span class="fl">1</span>, <span class="op">-</span><span class="fl">2</span><span class="op">)</span>, linetype <span class="op">=</span> <span class="st">"dotted"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span><span class="va">isolate</span>, ncol <span class="op">=</span> <span class="fl">4</span><span class="op">)</span> <span class="op">+</span></span>
@@ -703,7 +704,7 @@ near-vertical curve sits at stasis (dlog10cfu near 0), and the
 <h2 id="running-the-full-pkpd-model-end-to-end">Running the full PK/PD model end to end<a class="anchor" aria-label="anchor" href="#running-the-full-pkpd-model-end-to-end"></a>
 </h2>
 <p>The PK/PD files are driven by a dosing regimen: the PK layer
-accumulates the index <code>fauc_mic</code>, the Emax change
+accumulates the index <code>aucmic_unbound</code>, the Emax change
 <code>dlog10cfu</code> at <code>t = 24 h</code> is the predicted 24 h
 change in burden, and the observed output <code>log_cfu</code> adds that
 change to the start-of-therapy burden (6.28 log10 cfu/thigh, the shared
@@ -721,7 +722,7 @@ burden change and 24 h burden are:</p>
 <span><span class="va">end</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">8</span>, <span class="fl">16</span>, <span class="fl">32</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">D</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">r</span> <span class="op">&lt;-</span> <span class="fu">run_regimen</span><span class="op">(</span><span class="va">D</span><span class="op">)</span></span>
 <span>  <span class="fu">tibble</span><span class="op">(</span></span>
-<span>    dose_q12h <span class="op">=</span> <span class="va">D</span>, fauc_mic_24h <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">fauc_mic</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>    dose_q12h <span class="op">=</span> <span class="va">D</span>, fauc_mic_24h <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">aucmic_unbound</span>, <span class="fl">2</span><span class="op">)</span>,</span>
 <span>    dlog10cfu_24h <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">dlog10cfu</span>, <span class="fl">3</span><span class="op">)</span>, log_cfu_24h <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">log_cfu</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>

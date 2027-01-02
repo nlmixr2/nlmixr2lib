@@ -297,7 +297,7 @@ values (plasma / whole-blood).</p>
 </tr>
 <tr class="odd">
 <td>
-<code>plbase</code> (PLbase)</td>
+<code>rbase_parasitemia_log10</code> (PLbase)</td>
 <td>-3.36 log10/mL (shared)</td>
 <td>Table 3</td>
 </tr>
@@ -407,7 +407,7 @@ setting the eta columns to 0 and passing <code>omega = NA</code>.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">eta_cols_plasma</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"etalka"</span>, <span class="st">"etalfdepot"</span>, <span class="st">"etalcl"</span>, <span class="st">"etalvc"</span>, <span class="st">"etalcl_dcq"</span>,</span>
-<span>  <span class="st">"etaplbase"</span>, <span class="st">"etalkgrow"</span>, <span class="st">"etalemax"</span>, <span class="st">"etalec50"</span>, <span class="st">"etalke0"</span></span>
+<span>  <span class="st">"etarbase_parasitemia_log10"</span>, <span class="st">"etalkgrow"</span>, <span class="st">"etalemax"</span>, <span class="st">"etalec50"</span>, <span class="st">"etalke0"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">eta_cols_wb</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">eta_cols_plasma</span>, <span class="st">"etalvc_dcq"</span><span class="op">)</span></span>
 <span></span>

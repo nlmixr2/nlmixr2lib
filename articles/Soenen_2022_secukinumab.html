@@ -272,7 +272,8 @@ equation and parameter value for review.</p>
 <tr class="even">
 <td><code>Soenen_2022_secukinumab</code></td>
 <td>
-<code>lc0</code> (typical Week-24 trough at BMI 27.1 kg/m^2)</td>
+<code>lctrough_week24</code> (typical Week-24 trough at BMI 27.1
+kg/m^2)</td>
 <td>
 <code>log(39.1)</code> mg/L</td>
 <td>Equation 1; Supplementary Table S2, Final PK model Intercept = 39.1
@@ -281,7 +282,8 @@ equation and parameter value for review.</p>
 <tr class="odd">
 <td><code>Soenen_2022_secukinumab</code></td>
 <td>
-<code>cov_bmi_c0</code> (power exponent of BMI/27.1)</td>
+<code>cov_bmi_ctrough_week24</code> (power exponent of
+BMI/27.1)</td>
 <td><code>-0.785</code></td>
 <td>Equation 1; Supplementary Table S2, Final PK model BMI on intercept
 = -0.785 (32.7% RSE; bootstrap -0.780, 95% CI -1.33 to -0.330)</td>
@@ -298,7 +300,8 @@ equation and parameter value for review.</p>
 <tr class="odd">
 <td><code>Soenen_2022_secukinumab</code></td>
 <td>
-<code>etalc0</code> (IIV variance on Week-24 intercept)</td>
+<code>etalctrough_week24</code> (IIV variance on Week-24
+intercept)</td>
 <td>
 <code>0.06787</code> (<code>26.5%</code> CV)</td>
 <td>Supplementary Table S2, Final PK model IIV of intercept = 26.5%
@@ -500,7 +503,7 @@ at the reference BMI (<code>27.1 kg/m^2</code>) and high BMI
 <span>  keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"BMI"</span>, <span class="st">"bmi_label"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalc0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalctrough_week24'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span></code></pre></div>
 </div>
 <div class="section level3">
@@ -1035,7 +1038,8 @@ cardiovascular disorder row below).</li>
 footnote prints <code>sqrt(exp(variance^2) - 1) * 100%</code>, a
 typographical variant of the standard NONMEM log-normal formula
 <code>sqrt(exp(omega^2) - 1) * 100%</code> where <code>omega^2</code> is
-the variance; the standard formula is used for <code>etalc0</code>.</li>
+the variance; the standard formula is used for
+<code>etalctrough_week24</code>.</li>
 </ul>
 </li>
 <li>

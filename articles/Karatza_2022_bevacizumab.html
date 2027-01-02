@@ -445,7 +445,7 @@ sign of each effect.</p>
 <span><span class="op">}</span></span>
 <span><span class="va">typ_med</span> <span class="op">&lt;-</span> <span class="va">typ</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">model</span>, <span class="va">endpoint</span>, <span class="va">covariates</span>, <span class="va">genotype</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">summarise</span><span class="op">(</span>Te <span class="op">=</span> <span class="fu">first</span><span class="op">(</span><span class="va">time_haz</span><span class="op">)</span>, p <span class="op">=</span> <span class="fu">first</span><span class="op">(</span><span class="va">alfa_haz</span><span class="op">)</span>,</span>
+<span>  <span class="fu">summarise</span><span class="op">(</span>Te <span class="op">=</span> <span class="fu">first</span><span class="op">(</span><span class="va">haz_time</span><span class="op">)</span>, p <span class="op">=</span> <span class="fu">first</span><span class="op">(</span><span class="va">haz_shape</span><span class="op">)</span>,</span>
 <span>            median_model <span class="op">=</span> <span class="fu">median_at</span><span class="op">(</span><span class="va">time</span>, <span class="va">surv</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>median_closed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">endpoint</span> <span class="op">==</span> <span class="st">"PFS"</span>, <span class="va">Te</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span><span class="op">^</span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">p</span><span class="op">)</span>, <span class="va">Te</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span>,</span>
 <span>         rel_diff <span class="op">=</span> <span class="va">median_model</span> <span class="op">/</span> <span class="va">median_closed</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
@@ -836,7 +836,7 @@ median, weight and population-median checks above take its place.</p>
 The Methods describe continuous covariates as median-normalised power
 terms, but the printed estimates are only consistent with
 <code>Te = 139 * exp(0.0115 * WT)</code> (see “Body weight in the LRT
-PFS model”). The packaged <code>ltime_haz</code> of this model is
+PFS model”). The packaged <code>lhaz_time</code> of this model is
 therefore the intercept at <code>WT = 0</code>, not a typical value, and
 <code>WT</code> must be supplied in kg.</li>
 <li>

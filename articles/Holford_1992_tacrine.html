@@ -264,20 +264,20 @@ information is available programmatically via the model’s
 </tr>
 <tr class="even">
 <td>
-<code>lalpha</code> (log progression rate)</td>
+<code>lslope_progression</code> (log progression rate)</td>
 <td>log(6.17)</td>
 <td>Table 2, Disease class: a units/year = 6.17 (SE 1.27, CV 208%)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lbeta_a</code> (log absolute tacrine potency)</td>
+<code>lslope_tacrine</code> (log absolute tacrine potency)</td>
 <td>log(2.99)</td>
 <td>Table 2, Pharmacodynamic class: beta_a units/80 mg/day = -2.99 (SE
 0.67, CV 126%) – magnitude stored, sign applied in model()</td>
 </tr>
 <tr class="even">
 <td>
-<code>lbeta_p</code> (log absolute placebo potency)</td>
+<code>lemax_placebo</code> (log absolute placebo potency)</td>
 <td>log(1.42)</td>
 <td>Table 2, Pharmacodynamic class: beta_p units = -1.42 (SE 0.20, CV
 128%) – magnitude stored, sign applied in model()</td>
@@ -334,7 +334,7 @@ rho(beta_a,alpha) = 0.52</td>
 </tr>
 <tr class="odd">
 <td>
-<code>etalbeta_p</code> (diagonal)</td>
+<code>etalemax_placebo</code> (diagonal)</td>
 <td>0.9702</td>
 <td>Table 2 Population CV column: CV 128%</td>
 </tr>
@@ -463,29 +463,22 @@ an elderly Alzheimer’s cohort.</p>
 <span><span class="co">#&gt; 2 0.03316494 0.4387007 0.01136307 0.05134424 0.0000000 23.22855 23.22855</span></span>
 <span><span class="co">#&gt; 3 0.03316494 0.4387007 0.01136307 0.05134424 0.4748251 23.94005 23.94005</span></span>
 <span><span class="co">#&gt; 4 0.03316494 0.4387007 0.01136307 0.05134424 0.4748251 24.02663 24.02663</span></span>
-<span><span class="co">#&gt; 5 0.03316494 0.4387007 0.01136307 0.05134424 0.9496502 24.21944 24.21944</span></span>
+<span><span class="co">#&gt; 5 0.03316494 0.4387007 0.01136307 0.05134424 0.9496502 24.21945 24.21945</span></span>
 <span><span class="co">#&gt; 6 0.03316494 0.4387007 0.01136307 0.05134424 0.9496502 24.01014 24.01014</span></span>
-<span><span class="co">#&gt;        sim      effect1   effect2   effect3 DOSE TRT_PHASE      IBW</span></span>
-<span><span class="co">#&gt; 1 26.51144 0.000000e+00 0.0000000 0.0000000    0         1 63.18116</span></span>
-<span><span class="co">#&gt; 2 22.51809 0.000000e+00 0.9978489 0.5126727    0         1 63.18116</span></span>
-<span><span class="co">#&gt; 3 23.75241 2.156367e-09 0.9999954 0.7625107   40         1 63.18116</span></span>
-<span><span class="co">#&gt; 4 23.98319 1.763647e-01 1.0000000 0.8842651   40         1 63.18116</span></span>
-<span><span class="co">#&gt; 5 23.09588 2.872222e-01 0.9999999 0.9435990   80         1 63.18116</span></span>
-<span><span class="co">#&gt; 6 29.28667 5.332683e-01 1.0000000 0.9725143   80         1 63.18116</span></span>
-<span><span class="co">#&gt;   REGION_FRANCE</span></span>
-<span><span class="co">#&gt; 1             0</span></span>
-<span><span class="co">#&gt; 2             0</span></span>
-<span><span class="co">#&gt; 3             0</span></span>
-<span><span class="co">#&gt; 4             0</span></span>
-<span><span class="co">#&gt; 5             0</span></span>
-<span><span class="co">#&gt; 6             0</span></span></code></pre></div>
+<span><span class="co">#&gt;        sim   effect1   effect2   effect3 DOSE TRT_PHASE      IBW REGION_FRANCE</span></span>
+<span><span class="co">#&gt; 1 26.51144 0.0000000 0.0000000 0.0000000    0         1 63.18116             0</span></span>
+<span><span class="co">#&gt; 2 22.51809 0.0000000 0.9978489 0.5126727    0         1 63.18116             0</span></span>
+<span><span class="co">#&gt; 3 23.75241 0.0000000 0.9999954 0.7625116   40         1 63.18116             0</span></span>
+<span><span class="co">#&gt; 4 23.98319 0.1763646 1.0000002 0.8842653   40         1 63.18116             0</span></span>
+<span><span class="co">#&gt; 5 23.09588 0.2872220 0.9999998 0.9435993   80         1 63.18116             0</span></span>
+<span><span class="co">#&gt; 6 29.28667 0.5332682 1.0000000 0.9725145   80         1 63.18116             0</span></span></code></pre></div>
 <p>For deterministic typical-value replication (no between-subject
 variability), zero out the random effects:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod_typical</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">sim_typical</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, events <span class="op">=</span> <span class="va">events</span>,</span>
 <span>                               keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"DOSE"</span>, <span class="st">"TRT_PHASE"</span>, <span class="st">"REGION_FRANCE"</span>, <span class="st">"IBW"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalalpha', 'etalbeta_a', 'etalbeta_p'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalslope_progression', 'etalslope_tacrine', 'etalemax_placebo'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">sim_typical</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">sim_typical</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -512,7 +505,7 @@ throughout) by extracting the slope of ADAS_cog vs. time:</p>
 <span><span class="op">)</span></span>
 <span><span class="va">sim_untreated</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, events <span class="op">=</span> <span class="va">untreated_grid</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalalpha', 'etalbeta_a', 'etalbeta_p'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalslope_progression', 'etalslope_tacrine', 'etalemax_placebo'</span></span>
 <span></span>
 <span><span class="va">slope_per_year</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">sim_untreated</span>, <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">ADAS_cog</span> <span class="op">~</span> <span class="va">time</span><span class="op">)</span><span class="op">)</span><span class="op">[[</span><span class="st">"time"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="fl">365.25</span></span>
 <span><span class="va">slope_per_year</span>   <span class="co"># should be ~6.17 units/year</span></span>
@@ -524,12 +517,12 @@ throughout) by extracting the slope of ADAS_cog vs. time:</p>
 <p>The source paper reports a “delay” of 177 days at 80 mg/day, defined
 as the postponement of disease progression delivered by full-effect
 tacrine at the highest dose. Algebraically
-<code>delay = |beta_a| / alpha_day = 2.99 / (6.17/365.25) ~= 177 days</code>.
+<code>delay = |slope_tacrine| / alpha_day = 2.99 / (6.17/365.25) ~= 177 days</code>.
 Confirm from the packaged model:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">inst</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode</a></span><span class="op">(</span><span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Holford_1992_tacrine"</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">theta</span></span>
-<span><span class="va">beta_a_abs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">inst</span><span class="op">[[</span><span class="st">"lbeta_a"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">alpha_yr</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">inst</span><span class="op">[[</span><span class="st">"lalpha"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">beta_a_abs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">inst</span><span class="op">[[</span><span class="st">"lslope_tacrine"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">alpha_yr</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">inst</span><span class="op">[[</span><span class="st">"lslope_progression"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">delay_days</span> <span class="op">&lt;-</span> <span class="va">beta_a_abs</span> <span class="op">/</span> <span class="op">(</span><span class="va">alpha_yr</span> <span class="op">/</span> <span class="fl">365.25</span><span class="op">)</span></span>
 <span><span class="va">delay_days</span>    <span class="co"># should be ~177</span></span>
 <span><span class="co">#&gt; [1] 177.0012</span></span></code></pre></div>
@@ -540,9 +533,9 @@ Confirm from the packaged model:</p>
 <p>At long-time steady state on DOSE = 80 mg/day with IBW = 60 kg the
 tacrine effect compartment reaches effect1 = 1 (since
 <code>Dr_norm = (DOSE / 80) * (60 / IBW) = 1</code>), so the tacrine
-contribution to ADAS_cog is exactly <code>beta_a = -2.99</code> units.
-Verify with a long-time simulation in a single typical-value subject
-held on 80 mg/day:</p>
+contribution to ADAS_cog is exactly <code>slope_tacrine = -2.99</code>
+units. Verify with a long-time simulation in a single typical-value
+subject held on 80 mg/day:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ss_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  id            <span class="op">=</span> <span class="fl">1L</span>,</span>
@@ -555,7 +548,7 @@ held on 80 mg/day:</p>
 <span>  REGION_FRANCE <span class="op">=</span> <span class="fl">0L</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">sim_ss</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, events <span class="op">=</span> <span class="va">ss_grid</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalalpha', 'etalbeta_a', 'etalbeta_p'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalslope_progression', 'etalslope_tacrine', 'etalemax_placebo'</span></span>
 <span><span class="co"># Drug effect = ADAS_cog - (S0 + alpha_day*t + placebo*effect2*(1-effect3))</span></span>
 <span><span class="co"># Simpler: extract effect1 at the longest time point.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">sim_ss</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"time"</span>, <span class="st">"effect1"</span>, <span class="st">"effect2"</span>, <span class="st">"effect3"</span>, <span class="st">"ADAS_cog"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span>
@@ -587,7 +580,7 @@ removed.</p>
 <span>  REGION_FRANCE <span class="op">=</span> <span class="fl">0L</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">sim_pla</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, events <span class="op">=</span> <span class="va">placebo_grid</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalalpha', 'etalbeta_a', 'etalbeta_p'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalslope_progression', 'etalslope_tacrine', 'etalemax_placebo'</span></span>
 <span></span>
 <span><span class="va">placebo_long</span> <span class="op">&lt;-</span> <span class="va">sim_pla</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">effect2</span>, <span class="va">effect3</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -625,10 +618,10 @@ the same placebo schedule:</p>
 <span></span>
 <span><span class="va">sim_us</span>  <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, events <span class="op">=</span> <span class="fu">make_grid</span><span class="op">(</span><span class="fl">0L</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>region <span class="op">=</span> <span class="st">"US"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalalpha', 'etalbeta_a', 'etalbeta_p'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalslope_progression', 'etalslope_tacrine', 'etalemax_placebo'</span></span>
 <span><span class="va">sim_fr</span>  <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, events <span class="op">=</span> <span class="fu">make_grid</span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>region <span class="op">=</span> <span class="st">"France"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalalpha', 'etalbeta_a', 'etalbeta_p'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalslope_progression', 'etalslope_tacrine', 'etalemax_placebo'</span></span>
 <span><span class="va">sim_both</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="va">sim_us</span>, <span class="va">sim_fr</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_both</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">ADAS_cog</span>, colour <span class="op">=</span> <span class="va">region</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -692,13 +685,14 @@ titration sequence encoded in the virtual cohort (placebo -&gt; 40 mg
 <td>Disease-progression rate (untreated)</td>
 <td>6.17 ADAS-cog units/year</td>
 <td>6.17 units/year</td>
-<td>algebraic identity (typical-value <code>alpha</code>)</td>
+<td>algebraic identity (typical-value
+<code>kaccel_progression</code>)</td>
 </tr>
 <tr class="even">
 <td>Delay at 80 mg/day</td>
 <td>177 days</td>
 <td>177 days</td>
-<td>algebraic identity (<code>|beta_a| / alpha_day</code>)</td>
+<td>algebraic identity (<code>|slope_tacrine| / alpha_day</code>)</td>
 </tr>
 <tr class="odd">
 <td>Steady-state tacrine effect at 80 mg/day, IBW = 60</td>
@@ -793,8 +787,8 @@ compare.</p></li>
 parameters are negative in the source paper (tacrine and placebo reduce
 ADAS-cog, i.e., improve cognitive function). Log-normal IIV is
 well-defined for positive quantities; the model stores the absolute
-magnitudes (<code>lbeta_a = log(2.99)</code>,
-<code>lbeta_p = log(1.42)</code>) and applies the negative sign
+magnitudes (<code>lslope_tacrine = log(2.99)</code>,
+<code>lemax_placebo = log(1.42)</code>) and applies the negative sign
 multiplicatively in <code>model()</code>. This preserves the lognormal
 IIV shape (typical |beta| with CV 126 / 128 percent) and keeps the
 parameter values strictly negative across the population. The

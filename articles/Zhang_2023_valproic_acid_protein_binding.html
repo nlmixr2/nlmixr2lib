@@ -195,15 +195,16 @@ from their primary papers. One of them (Williams 2012) is already in the
 library as <code>Williams_2012_valproic_acid_pediatric</code>.</p>
 <p><strong>Two families of strategy.</strong> Models I, II and IV are
 mechanistic: they write an explicit binding isotherm relating the bound
-concentration <code>Cb</code> to the unbound concentration
-<code>Cu</code>, carry the disposition on <code>Cu</code>, and
-reconstruct the measured <em>total</em> concentration as
-<code>Cc = Cu + Cb</code>. Models III and V are empirical: they keep the
-model on total concentration and absorb the non-linearity into a
-dose-dependent <code>CL/F</code>. The paper’s conclusion is that the
-mechanistic Model IV (linear non-saturable binding) is the most
-suitable, and that Model V, despite the best prediction metrics, “did
-not describe the non-linear properties of the VPA PK process”.</p>
+concentration <code>Cc_bound</code> to the unbound concentration
+<code>Cc_unbound</code>, carry the disposition on
+<code>Cc_unbound</code>, and reconstruct the measured <em>total</em>
+concentration as <code>Cc = Cu + Cb</code>. Models III and V are
+empirical: they keep the model on total concentration and absorb the
+non-linearity into a dose-dependent <code>CL/F</code>. The paper’s
+conclusion is that the mechanistic Model IV (linear non-saturable
+binding) is the most suitable, and that Model V, despite the best
+prediction metrics, “did not describe the non-linear properties of the
+VPA PK process”.</p>
 <ul>
 <li>Citation: Zhang L, Liu M, Qin W, Shi D, Mao J, Li Z. Modeling the
 protein binding non-linearity in population pharmacokinetic model of
@@ -721,7 +722,7 @@ must hold to numerical precision. All the curvature lives in
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">model</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">binding_models</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">arrange</span><span class="op">(</span><span class="va">model</span>, <span class="va">id</span>, <span class="va">time</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">model</span>, <span class="va">arm</span>, <span class="va">id</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">summarise</span><span class="op">(</span>auc_cu <span class="op">=</span> <span class="fu">trapz</span><span class="op">(</span><span class="va">time</span>, <span class="va">Cu</span><span class="op">)</span>, cl <span class="op">=</span> <span class="fu">first</span><span class="op">(</span><span class="va">cl</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">summarise</span><span class="op">(</span>auc_cu <span class="op">=</span> <span class="fu">trapz</span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc_unbound</span><span class="op">)</span>, cl <span class="op">=</span> <span class="fu">first</span><span class="op">(</span><span class="va">cl</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">left_join</span><span class="op">(</span><span class="va">dose_per_id</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>auc_exact <span class="op">=</span> <span class="va">amt</span> <span class="op">/</span> <span class="va">cl</span>,</span>
 <span>         pct_err <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">auc_cu</span> <span class="op">-</span> <span class="va">auc_exact</span><span class="op">)</span> <span class="op">/</span> <span class="va">auc_exact</span><span class="op">)</span></span>
@@ -763,9 +764,9 @@ are linear.</caption>
 </h3>
 <p>Re-implementing each isotherm independently in R and evaluating it at
 the simulated unbound concentration must reproduce the model’s
-<code>Cb</code> – and hence <code>Cc</code> – to machine precision. This
-checks the published constants, the functional form, and the
-<code>Cc = Cu + Cb</code> coupling in one step.</p>
+<code>Cc_bound</code> – and hence <code>Cc</code> – to machine
+precision. This checks the published constants, the functional form, and
+the <code>Cc = Cu + Cb</code> coupling in one step.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cb_eq3</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">cu</span>, <span class="va">alb</span><span class="op">)</span> <span class="fl">1.98</span> <span class="op">*</span> <span class="fl">15.5</span> <span class="op">*</span> <span class="va">cu</span> <span class="op">*</span> <span class="va">alb</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fl">15.5</span> <span class="op">*</span> <span class="va">cu</span><span class="op">)</span>   <span class="co"># Eq. 3</span></span>
 <span><span class="va">cb_eq4</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">cu</span><span class="op">)</span>      <span class="fl">130.0</span> <span class="op">*</span> <span class="va">cu</span> <span class="op">/</span> <span class="op">(</span><span class="fl">7.8</span> <span class="op">+</span> <span class="va">cu</span><span class="op">)</span>                    <span class="co"># Eq. 4</span></span>
@@ -774,12 +775,12 @@ checks the published constants, the functional form, and the
 <span><span class="va">iso</span> <span class="op">&lt;-</span> <span class="va">typ</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">model</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">binding_models</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>cb_ref <span class="op">=</span> <span class="fu">case_when</span><span class="op">(</span></span>
-<span>    <span class="va">model</span> <span class="op">==</span> <span class="st">"Model I (one binding site)"</span>      <span class="op">~</span> <span class="fu">cb_eq3</span><span class="op">(</span><span class="va">Cu</span>, <span class="va">ALB</span><span class="op">)</span>,</span>
-<span>    <span class="va">model</span> <span class="op">==</span> <span class="st">"Model II (Langmuir)"</span>             <span class="op">~</span> <span class="fu">cb_eq4</span><span class="op">(</span><span class="va">Cu</span><span class="op">)</span>,</span>
-<span>    <span class="va">model</span> <span class="op">==</span> <span class="st">"Model IV (linear non-saturable)"</span> <span class="op">~</span> <span class="fu">cb_eq6</span><span class="op">(</span><span class="va">Cu</span><span class="op">)</span></span>
+<span>    <span class="va">model</span> <span class="op">==</span> <span class="st">"Model I (one binding site)"</span>      <span class="op">~</span> <span class="fu">cb_eq3</span><span class="op">(</span><span class="va">Cc_unbound</span>, <span class="va">ALB</span><span class="op">)</span>,</span>
+<span>    <span class="va">model</span> <span class="op">==</span> <span class="st">"Model II (Langmuir)"</span>             <span class="op">~</span> <span class="fu">cb_eq4</span><span class="op">(</span><span class="va">Cc_unbound</span><span class="op">)</span>,</span>
+<span>    <span class="va">model</span> <span class="op">==</span> <span class="st">"Model IV (linear non-saturable)"</span> <span class="op">~</span> <span class="fu">cb_eq6</span><span class="op">(</span><span class="va">Cc_unbound</span><span class="op">)</span></span>
 <span>  <span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">mutate</span><span class="op">(</span>err_cb <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">Cb</span> <span class="op">-</span> <span class="va">cb_ref</span><span class="op">)</span>,</span>
-<span>         err_cc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">Cc</span> <span class="op">-</span> <span class="op">(</span><span class="va">Cu</span> <span class="op">+</span> <span class="va">Cb</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>err_cb <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">Cc_bound</span> <span class="op">-</span> <span class="va">cb_ref</span><span class="op">)</span>,</span>
+<span>         err_cc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">Cc</span> <span class="op">-</span> <span class="op">(</span><span class="va">Cc_unbound</span> <span class="op">+</span> <span class="va">Cc_bound</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">iso</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">model</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -847,7 +848,7 @@ states, and it is what identified the coupling in the first place.</p>
 <span><span class="va">fu_sim</span> <span class="op">&lt;-</span> <span class="va">typ</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">model</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">binding_models</span>, <span class="va">arm</span> <span class="op">==</span> <span class="st">"25 mg/kg/day"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">model</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">summarise</span><span class="op">(</span>`fu from isotherm (%)` <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">Cu</span> <span class="op">/</span> <span class="va">Cc</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span>
+<span>  <span class="fu">summarise</span><span class="op">(</span>`fu from isotherm (%)` <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">Cc_unbound</span> <span class="op">/</span> <span class="va">Cc</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">pub</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">left_join</span><span class="op">(</span><span class="va">fu_sim</span>, by <span class="op">=</span> <span class="st">"model"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1290,11 +1291,11 @@ observed total-concentration range of 22.6-118.5 mg/L (shaded).</p>
 <code class="sourceCode R"><span><span class="va">cu_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0.001</span>, <span class="fl">12</span>, length.out <span class="op">=</span> <span class="fl">600</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">iso_curves</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span></span>
-<span>  <span class="fu">tibble</span><span class="op">(</span>model <span class="op">=</span> <span class="st">"Model I (one binding site)"</span>, Cu <span class="op">=</span> <span class="va">cu_grid</span>, Cb <span class="op">=</span> <span class="fu">cb_eq3</span><span class="op">(</span><span class="va">cu_grid</span>, <span class="fl">42.10</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  <span class="fu">tibble</span><span class="op">(</span>model <span class="op">=</span> <span class="st">"Model II (Langmuir)"</span>,        Cu <span class="op">=</span> <span class="va">cu_grid</span>, Cb <span class="op">=</span> <span class="fu">cb_eq4</span><span class="op">(</span><span class="va">cu_grid</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  <span class="fu">tibble</span><span class="op">(</span>model <span class="op">=</span> <span class="st">"Model IV (linear non-saturable)"</span>, Cu <span class="op">=</span> <span class="va">cu_grid</span>, Cb <span class="op">=</span> <span class="fu">cb_eq6</span><span class="op">(</span><span class="va">cu_grid</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu">tibble</span><span class="op">(</span>model <span class="op">=</span> <span class="st">"Model I (one binding site)"</span>, Cc_unbound <span class="op">=</span> <span class="va">cu_grid</span>, Cc_bound <span class="op">=</span> <span class="fu">cb_eq3</span><span class="op">(</span><span class="va">cu_grid</span>, <span class="fl">42.10</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu">tibble</span><span class="op">(</span>model <span class="op">=</span> <span class="st">"Model II (Langmuir)"</span>,        Cc_unbound <span class="op">=</span> <span class="va">cu_grid</span>, Cc_bound <span class="op">=</span> <span class="fu">cb_eq4</span><span class="op">(</span><span class="va">cu_grid</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu">tibble</span><span class="op">(</span>model <span class="op">=</span> <span class="st">"Model IV (linear non-saturable)"</span>, Cc_unbound <span class="op">=</span> <span class="va">cu_grid</span>, Cc_bound <span class="op">=</span> <span class="fu">cb_eq6</span><span class="op">(</span><span class="va">cu_grid</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">mutate</span><span class="op">(</span>Cc <span class="op">=</span> <span class="va">Cu</span> <span class="op">+</span> <span class="va">Cb</span>, fu <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">Cu</span> <span class="op">/</span> <span class="va">Cc</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>Cc <span class="op">=</span> <span class="va">Cc_unbound</span> <span class="op">+</span> <span class="va">Cc_bound</span>, fu <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">Cc_unbound</span> <span class="op">/</span> <span class="va">Cc</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">Cc</span> <span class="op">&lt;=</span> <span class="fl">200</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">iso_curves</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">Cc</span>, <span class="va">fu</span>, colour <span class="op">=</span> <span class="va">model</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1838,8 +1839,8 @@ reproduced as published and not adjusted.</li>
 <li>
 <strong>Models I, II and IV are carried on the unbound
 concentration.</strong> The paper prints Equations 3, 4 and 6 as bare
-<code>Cb</code>-versus-<code>Cu</code> isotherms and never says how they
-couple to the PK. The coupling used here –
+<code>Cc_bound</code>-versus-<code>Cc_unbound</code> isotherms and never
+says how they couple to the PK. The coupling used here –
 <code>Cu = central / (V/F)</code>, elimination <code>CL * Cu</code>,
 observation <code>Cc = Cu + Cb</code> – is not a guess: it is confirmed
 three times over per model by the <code>fu</code> reconciliation table
@@ -1849,15 +1850,16 @@ observed range.</li>
 <li>
 <strong>Model I’s units are dimensionally inconsistent as
 printed.</strong> The paper gives <code>K = 15.5 mM^-1</code> and
-<code>N = 1.98</code>. Evaluating Equation 3 with <code>Cu</code> and
-<code>ALB</code> converted to molar units gives a typical total
-concentration of 3.3 mg/L, 17-fold below the observed median of 50.4
-mg/L. Evaluating it with <code>Cu</code> in mg/L, <code>ALB</code> in
-g/L and <code>K</code> at its printed numeric value gives 59.9 mg/L and
-reproduces the 0.24% / 0.21% unbound fraction implied independently by
-the <code>CL/F</code> and <code>V/F</code> ratios. The
-numerically-consistent reading is implemented and the printed
-<code>mM^-1</code> label is treated as an error.</li>
+<code>N = 1.98</code>. Evaluating Equation 3 with
+<code>Cc_unbound</code> and <code>ALB</code> converted to molar units
+gives a typical total concentration of 3.3 mg/L, 17-fold below the
+observed median of 50.4 mg/L. Evaluating it with <code>Cc_unbound</code>
+in mg/L, <code>ALB</code> in g/L and <code>K</code> at its printed
+numeric value gives 59.9 mg/L and reproduces the 0.24% / 0.21% unbound
+fraction implied independently by the <code>CL/F</code> and
+<code>V/F</code> ratios. The numerically-consistent reading is
+implemented and the printed <code>mM^-1</code> label is treated as an
+error.</li>
 <li>
 <strong><code>DD</code> in Equation 7 is implemented on the
 mg/kg/day scale.</strong> The paper’s abbreviation list defines

@@ -428,13 +428,13 @@ Table 3 (unconjugated DXd). The table below collates them.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>ltheta</code> -&gt; Factor1</td>
+<code>lf_pir_late</code> -&gt; Factor1</td>
 <td align="right">0.648</td>
 <td>Table 3 (theta, factor 1 cycles &gt;= 2)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lbeta</code> -&gt; beta</td>
+<code>lkdecay_pir</code> -&gt; beta</td>
 <td align="right">4.32 1/d (= 0.180 1/h)</td>
 <td>Table 3 (converted h -&gt; d)</td>
 </tr>
@@ -1875,12 +1875,12 @@ Errata section below.</li>
 <li>
 <strong>Time-unit conversion for unconjugated-DXd
 parameters.</strong> Lu 2022 Table 3 reports <code>Krel</code> (1/h),
-<code>CLDXd</code> (L/h), and <code>beta</code> (1/h) on a per-hour
-basis, while the DXd-conjugated antibody parameters in Table 2 use a
-per-day basis. The model multiplies the per-hour rates / clearances by
-24 to bring them onto a single per-day time axis matching the antibody
-submodel; see in-file comments on <code>lkrel</code>,
-<code>lcl_dxd</code>, <code>lbeta</code>.</li>
+<code>CLDXd</code> (L/h), and <code>kdecay_pir</code> (1/h) on a
+per-hour basis, while the DXd-conjugated antibody parameters in Table 2
+use a per-day basis. The model multiplies the per-hour rates /
+clearances by 24 to bring them onto a single per-day time axis matching
+the antibody submodel; see in-file comments on <code>lkrel</code>,
+<code>lcl_dxd</code>, <code>lkdecay_pir</code>.</li>
 <li>
 <strong>Reference body weight 60 kg.</strong> Lu 2022 Table S2 notes
 the covariate reference is the population median; Table S4 reports the

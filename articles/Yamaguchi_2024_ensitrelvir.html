@@ -318,7 +318,7 @@ show up here.</p>
 <span><span class="op">}</span></span>
 <span><span class="va">pk_day</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod_high</span><span class="op">)</span>, <span class="fu">pk_ev</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>,</span>
 <span>  addlKeepsCov <span class="op">=</span> <span class="cn">FALSE</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltinf', 'etalp', 'etalimmpow', 'etalka', 'etalcl', 'etalvc', 'etalEmax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltime_infection_to_symptom_onset', 'etalprod_virus', 'etalimmpow', 'etalka', 'etalcl', 'etalvc', 'etalEmax'</span></span>
 <span><span class="va">pk_hour</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Ishibashi_2024_ensitrelvir"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="fu">pk_ev</span><span class="op">(</span><span class="fl">24</span><span class="op">)</span>, addlKeepsCov <span class="op">=</span> <span class="cn">FALSE</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
@@ -340,8 +340,8 @@ show up here.</p>
 days 2-5. We reproduce the typical-value trajectories for a vaccinated
 patient treated at different times from symptom onset
 (<code>Tot</code>), using the high-EC50 model. Symptom onset is at
-<code>tinf</code> = 86 h = 3.58 days after infection for a vaccinated
-patient.</p>
+<code>time_infection_to_symptom_onset</code> = 86 h = 3.58 days after
+infection for a vaccinated patient.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tinf_vacc</span> <span class="op">&lt;-</span> <span class="fl">86</span> <span class="op">/</span> <span class="fl">24</span> <span class="co"># days</span></span>
 <span><span class="va">regimen</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">375</span>, <span class="fl">125</span>, <span class="fl">125</span>, <span class="fl">125</span>, <span class="fl">125</span><span class="op">)</span> <span class="co"># 125-mg arm, days 1-5</span></span>
@@ -380,7 +380,7 @@ patient.</p>
 <span><span class="va">mod_high0</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod_high</span><span class="op">)</span></span>
 <span><span class="va">tots</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">24</span>, <span class="fl">48</span>, <span class="fl">72</span><span class="op">)</span></span>
 <span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu">sim_vl</span><span class="op">(</span><span class="va">mod_high0</span>, <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>Tot_h <span class="op">=</span> <span class="va">tots</span>, treat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">TRUE</span>, <span class="cn">FALSE</span><span class="op">)</span>, wt <span class="op">=</span> <span class="fl">62</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltinf', 'etalp', 'etalimmpow', 'etalka', 'etalcl', 'etalvc', 'etalEmax'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltime_infection_to_symptom_onset', 'etalprod_virus', 'etalimmpow', 'etalka', 'etalcl', 'etalvc', 'etalEmax'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">df</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">viral_load</span>, colour <span class="op">=</span> <span class="va">Tot</span>, linetype <span class="op">=</span> <span class="va">treat</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -426,13 +426,14 @@ infected-primary, recovered, susceptible-non-primary,
 infected-non-primary). The age-specific force of infection is built from
 a symmetrized, mean-normalized Japanese social-contact matrix (Li 2021).
 Ensitrelvir lowers the force of infection by the factor
-<code>(1 - sir * trt)</code>, where <code>trt</code> is the fraction of
-infected individuals treated and <code>sir</code> the per-treated-case
-secondary-infection reduction (the transmission-mitigation rate,
-0.10-0.15 in the paper). Immunity-loss rate <code>omega</code> switches
-the immune-duration scenario (6 months by default; override to
-<code>365/360</code> for 1 year). The model runs in
-<strong>years</strong>.</p>
+<code>(1 - f_transmission_reduction_treated * f_infected_treated)</code>,
+where <code>f_infected_treated</code> is the fraction of infected
+individuals treated and <code>f_transmission_reduction_treated</code>
+the per-treated-case secondary-infection reduction (the
+transmission-mitigation rate, 0.10-0.15 in the paper). Immunity-loss
+rate <code>k_rec_snp</code> switches the immune-duration scenario (6
+months by default; override to <code>365/360</code> for 1 year). The
+model runs in <strong>years</strong>.</p>
 <div class="section level3">
 <h3 id="source-trace-1">Source trace<a class="anchor" aria-label="anchor" href="#source-trace-1"></a>
 </h3>
@@ -501,7 +502,7 @@ immunity (Results, Fig. 5).</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ev20</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">20</span>, by <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">52</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">s6</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_sirs</span>, <span class="va">ev20</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="va">s12</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_sirs</span>, <span class="va">ev20</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>omega <span class="op">=</span> <span class="fl">365</span> <span class="op">/</span> <span class="fl">360</span><span class="op">)</span>,</span>
+<span><span class="va">s12</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_sirs</span>, <span class="va">ev20</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>k_rec_snp <span class="op">=</span> <span class="fl">365</span> <span class="op">/</span> <span class="fl">360</span><span class="op">)</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span><span class="va">plot_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">s6</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"time"</span>, <span class="st">"inf_fraction"</span><span class="op">)</span><span class="op">]</span>, immunity <span class="op">=</span> <span class="st">"6 months"</span><span class="op">)</span>,</span>
@@ -538,23 +539,23 @@ relative to no treatment, is almost constant over the 20-year horizon
 and scales with the treatment rate and the assumed
 transmission-mitigation rate (Table S5).</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">reduction</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">omega</span>, <span class="va">trt</span>, <span class="va">sir</span>, <span class="va">yr</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">i0</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_sirs</span>, <span class="va">ev20</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>omega <span class="op">=</span> <span class="va">omega</span>, trt <span class="op">=</span> <span class="fl">0</span>, sir <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
+<code class="sourceCode R"><span><span class="va">reduction</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">k_rec_snp</span>, <span class="va">f_infected_treated</span>, <span class="va">f_transmission_reduction_treated</span>, <span class="va">yr</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">i0</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_sirs</span>, <span class="va">ev20</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>k_rec_snp <span class="op">=</span> <span class="va">k_rec_snp</span>, f_infected_treated <span class="op">=</span> <span class="fl">0</span>, f_transmission_reduction_treated <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
 <span>    returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span>  <span class="va">i1</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_sirs</span>, <span class="va">ev20</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>omega <span class="op">=</span> <span class="va">omega</span>, trt <span class="op">=</span> <span class="va">trt</span>, sir <span class="op">=</span> <span class="va">sir</span><span class="op">)</span>,</span>
+<span>  <span class="va">i1</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_sirs</span>, <span class="va">ev20</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>k_rec_snp <span class="op">=</span> <span class="va">k_rec_snp</span>, f_infected_treated <span class="op">=</span> <span class="va">f_infected_treated</span>, f_transmission_reduction_treated <span class="op">=</span> <span class="va">f_transmission_reduction_treated</span><span class="op">)</span>,</span>
 <span>    returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span>  <span class="va">f0</span> <span class="op">&lt;-</span> <span class="va">i0</span><span class="op">$</span><span class="va">inf_fraction</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">i0</span><span class="op">$</span><span class="va">time</span> <span class="op">-</span> <span class="va">yr</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span>
 <span>  <span class="va">f1</span> <span class="op">&lt;-</span> <span class="va">i1</span><span class="op">$</span><span class="va">inf_fraction</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">i1</span><span class="op">$</span><span class="va">time</span> <span class="op">-</span> <span class="va">yr</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span>
 <span>  <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">f0</span> <span class="op">-</span> <span class="va">f1</span><span class="op">)</span> <span class="op">/</span> <span class="va">f0</span></span>
 <span><span class="op">}</span></span>
 <span></span>
-<span><span class="va">omega6</span> <span class="op">&lt;-</span> <span class="fl">365</span> <span class="op">/</span> <span class="fl">180</span></span>
-<span><span class="va">tabS5</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>mitigation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.10</span>, <span class="fl">0.15</span><span class="op">)</span>, trt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.7</span>, <span class="fl">0.4</span>, <span class="fl">0.1</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>reduction_pct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mapply.html" class="external-link">mapply</a></span><span class="op">(</span><span class="va">reduction</span>, <span class="va">omega6</span>, <span class="va">trt</span>, <span class="va">mitigation</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">k_rec_snp6</span> <span class="op">&lt;-</span> <span class="fl">365</span> <span class="op">/</span> <span class="fl">180</span></span>
+<span><span class="va">tabS5</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>mitigation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.10</span>, <span class="fl">0.15</span><span class="op">)</span>, f_infected_treated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.7</span>, <span class="fl">0.4</span>, <span class="fl">0.1</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>reduction_pct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mapply.html" class="external-link">mapply</a></span><span class="op">(</span><span class="va">reduction</span>, <span class="va">k_rec_snp6</span>, <span class="va">f_infected_treated</span>, <span class="va">mitigation</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">tabS5</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    Mitigation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%g%%"</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">mitigation</span><span class="op">)</span>,</span>
-<span>    `Treatment rate` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%g%%"</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">trt</span><span class="op">)</span></span>
+<span>    `Treatment rate` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%g%%"</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">f_infected_treated</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">Mitigation</span>, <span class="va">`Treatment rate`</span>, <span class="va">reduction_pct</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">3</span>, caption <span class="op">=</span> <span class="st">"Reduction in infections (%) at year 10 vs Table S5"</span><span class="op">)</span></span></code></pre></div>
@@ -602,7 +603,7 @@ transmission-mitigation rate (Table S5).</p>
 <code class="sourceCode R"><span><span class="co"># Table S5 (6-month immunity, year 10): 10% mitigation gives 2.086 / 1.156 /</span></span>
 <span><span class="co"># 0.284 % at 70 / 40 / 10% treatment; 15% mitigation gives 3.248 / 1.770 / 0.427.</span></span>
 <span><span class="co"># These are deterministic, so tight bounds apply.</span></span>
-<span><span class="va">r10</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">trt</span>, <span class="va">sir</span><span class="op">)</span> <span class="fu">reduction</span><span class="op">(</span><span class="va">omega6</span>, <span class="va">trt</span>, <span class="va">sir</span>, <span class="fl">10</span><span class="op">)</span></span>
+<span><span class="va">r10</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">f_infected_treated</span>, <span class="va">f_transmission_reduction_treated</span><span class="op">)</span> <span class="fu">reduction</span><span class="op">(</span><span class="va">k_rec_snp6</span>, <span class="va">f_infected_treated</span>, <span class="va">f_transmission_reduction_treated</span>, <span class="fl">10</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu">r10</span><span class="op">(</span><span class="fl">0.7</span>, <span class="fl">0.10</span><span class="op">)</span> <span class="op">-</span> <span class="fl">2.086</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.1</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu">r10</span><span class="op">(</span><span class="fl">0.4</span>, <span class="fl">0.10</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1.156</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.1</span>,</span>
@@ -634,12 +635,13 @@ ensitrelvir fumaric acid, 647.95 g/mol (Methods): 0.0114 -&gt;
 0.00738663 (low), 0.127 -&gt; 0.08228965 ug/mL (high).</li>
 <li>
 <strong>Viral-dynamic constants carried from Ref 17.</strong>
-<code>kia</code> is 9.32e4 /day (Table S1 prints 0.0932; the x10^6
-factor is applied in the Ref 17 NONMEM code), the immune-effector
-production coefficient is 24/day, and the initial conditions
-<code>T(0) = 1.33e5</code> and <code>I2(0) = 1/30</code> are the Ref 17
-Methods values. See <code>Yamaguchi_2024_covid19_viral_dynamics</code>
-for the source trace of these.</li>
+<code>kinactivate_virus</code> is 9.32e4 /day (Table S1 prints 0.0932;
+the x10^6 factor is applied in the Ref 17 NONMEM code), the
+immune-effector production coefficient is 24/day, and the initial
+conditions <code>T(0) = 1.33e5</code> and <code>I2(0) = 1/30</code> are
+the Ref 17 Methods values. See
+<code>Yamaguchi_2024_covid19_viral_dynamics</code> for the source trace
+of these.</li>
 <li>
 <strong>Time axis of the drug-effect models.</strong> The coupled
 model runs in days since infection; the per-hour ensitrelvir PK rate
@@ -679,13 +681,14 @@ transmission-mitigation percentages of Table S4 depend on the exact
 integration window and infectiousness scaling used by the authors, which
 this article does not re-derive. They are not needed to use the packaged
 models: the SIRS model takes the transmission-mitigation rate
-(<code>sir</code>) directly as a scenario input, at the 10% and 15%
-values the authors chose from Table S4.</li>
+(<code>f_transmission_reduction_treated</code>) directly as a scenario
+input, at the 10% and 15% values the authors chose from Table S4.</li>
 <li>
 <strong>SIRS not coupled to the drug-effect model.</strong> As in
 the paper, the SIRS model takes the transmission-mitigation effect as an
-assumed scalar (<code>sir</code> = 0.10-0.15) rather than computing it
-dynamically from the drug-effect model.</li>
+assumed scalar (<code>f_transmission_reduction_treated</code> =
+0.10-0.15) rather than computing it dynamically from the drug-effect
+model.</li>
 <li>
 <strong>No PKNCA.</strong> These are QSP models whose observables
 are viral load and population infected fraction, not plasma drug

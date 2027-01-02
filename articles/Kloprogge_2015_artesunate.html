@@ -490,8 +490,8 @@ post-partum oral conditions against published post hoc medians of 71.2%
 12.6% / 6.19% / 7.62%. That agreement is what establishes the
 multiplicative form
 <code>F = F_typ * (1 + 0.866 * acute) * (1 - 0.233 * pregnant)</code>
-and the role of <code>fp</code> as a split of the absorbed flux rather
-than of the dose.</p>
+and the role of <code>f_escape_first_pass</code> as a split of the
+absorbed flux rather than of the dose.</p>
 </div>
 <div class="section level2">
 <h2 id="typical-value-simulation">Typical-value simulation<a class="anchor" aria-label="anchor" href="#typical-value-simulation"></a>
@@ -575,9 +575,9 @@ check of the whole ODE system rather than of any single parameter:</p>
 <code>AUCinf(DHA) = Dose / CL_DHA</code>, because every mole given
 becomes a mole of DHA.</li>
 <li>Oral: <code>AUCinf(AS) = F * fp * Dose / CL_AS</code>, because only
-the <code>fp</code> share of the absorbed flux ever appears as AS, and
-<code>AUCinf(DHA) = F * Dose / CL_DHA</code>, because the pre-systemic
-and systemic conversion routes both end at DHA.</li>
+the <code>f_escape_first_pass</code> share of the absorbed flux ever
+appears as AS, and <code>AUCinf(DHA) = F * Dose / CL_DHA</code>, because
+the pre-systemic and systemic conversion routes both end at DHA.</li>
 </ul>
 <p>Both clearances carry the allometric factor
 <code>(WT / 46)^0.75</code>.</p>
@@ -1522,11 +1522,12 @@ and the one that keeps concentrations positive.</li>
 estimates IOV of 60.2% CV on the first-pass fraction BIO, and no IIV on
 it. Packaged library models do not carry IOV (the same convention as
 <code>Bukkems_2021_raltegravir</code> and
-<code>Kloprogge_2014_quinine</code>), so <code>fp</code> is a
-deterministic typical value here. Simulated between-subject spread in
-artesunate exposure is therefore narrower than the paper’s, and DHA
-exposure is essentially unaffected because the IOV redistributes flux
-between the two entry routes without changing the total.</li>
+<code>Kloprogge_2014_quinine</code>), so
+<code>f_escape_first_pass</code> is a deterministic typical value here.
+Simulated between-subject spread in artesunate exposure is therefore
+narrower than the paper’s, and DHA exposure is essentially unaffected
+because the IOV redistributes flux between the two entry routes without
+changing the total.</li>
 <li>
 <strong>Bioavailability can exceed 1 in a simulated cohort.</strong>
 F carries a 27.1% CV log-normal random effect on top of a typical value

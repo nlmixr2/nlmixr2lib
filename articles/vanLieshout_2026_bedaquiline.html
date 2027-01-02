@@ -242,7 +242,7 @@ THETA(9)-THETA(24) to Svensson 2016 Table 3.</p>
 IOV = 0</td>
 </tr>
 <tr class="even">
-<td><code>fr</code></td>
+<td><code>f_mat_transit</code></td>
 <td>0.466443</td>
 <td>THETA(10)</td>
 </tr>
@@ -304,7 +304,7 @@ IOV = 0</td>
 </tr>
 <tr class="even">
 <td>
-<code>lalb0</code>, <code>lalb_ss</code>
+<code>lrbase_alb</code>, <code>lalb_ss</code>
 </td>
 <td>3.64865, 4.04068 g/dL</td>
 <td>THETA(1), THETA(2)</td>
@@ -612,9 +612,9 @@ reports the 95% prediction interval for each 14-day arm.</p>
 <span>  <span class="va">s</span><span class="op">$</span><span class="va">log_cfu</span><span class="op">[</span><span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">0</span><span class="op">]</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="va">s</span><span class="op">$</span><span class="va">log_cfu</span><span class="op">[</span><span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">336</span><span class="op">]</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalb0', 'etalalb_ss', 'etalkrep_alb', 'etalfdepot', 'etalcl', 'etalcl_m2', 'etalvc', 'etalq', 'etalvc_m2'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_alb', 'etalalb_ss', 'etalkrep_alb', 'etalfdepot', 'etalcl', 'etalcl_m2', 'etalvc', 'etalq', 'etalvc_m2'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalb0', 'etalalb_ss', 'etalkrep_alb', 'etalfdepot', 'etalcl', 'etalcl_m2', 'etalvc', 'etalq', 'etalvc_m2'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_alb', 'etalalb_ss', 'etalkrep_alb', 'etalfdepot', 'etalcl', 'etalcl_m2', 'etalvc', 'etalq', 'etalvc_m2'</span></span>
 <span><span class="va">eba_typ</span></span>
 <span><span class="co">#&gt; [1] 2.242765 2.242765</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">eba_typ</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span><span class="op">)</span></span></code></pre></div>

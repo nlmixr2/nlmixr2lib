@@ -248,7 +248,7 @@ comments in
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>lkmg</code></td>
+<td><code>lkm</code></td>
 <td>
 <code>log(3.88)</code> mmol/L</td>
 <td>
@@ -280,7 +280,7 @@ comments in
 </td>
 </tr>
 <tr class="odd">
-<td><code>lkmi</code></td>
+<td><code>lec50_vmax_insulin</code></td>
 <td>
 <code>log(784)</code> pmol/L</td>
 <td>
@@ -288,7 +288,7 @@ comments in
 </td>
 </tr>
 <tr class="even">
-<td><code>lt12i</code></td>
+<td><code>lthalf_action_insulin</code></td>
 <td>
 <code>log(15.9)</code> min</td>
 <td>
@@ -296,7 +296,7 @@ comments in
 </td>
 </tr>
 <tr class="odd">
-<td><code>lt12g</code></td>
+<td><code>lthalf_action_glucose</code></td>
 <td>
 <code>fixed(log(0.7))</code> min</td>
 <td>
@@ -304,7 +304,7 @@ comments in
 (<code>fix = true</code>)</td>
 </tr>
 <tr class="even">
-<td><code>lvtot</code></td>
+<td><code>lv_total</code></td>
 <td>
 <code>log(12648)</code> mL</td>
 <td>
@@ -326,7 +326,7 @@ comments in
 </td>
 </tr>
 <tr class="odd">
-<td><code>lw1</code></td>
+<td><code>logitfq_channel1</code></td>
 <td><code>log(0.609  / 0.391)</code></td>
 <td>
 <code>STRUCTURAL</code> <code>typ_w1</code>
@@ -348,7 +348,7 @@ comments in
 3200*0.84)</td>
 </tr>
 <tr class="even">
-<td><code>etalkmg</code></td>
+<td><code>etalkm</code></td>
 <td>
 <code>~ 0.219</code> (log-scale variance)</td>
 <td>
@@ -372,14 +372,14 @@ comments in
 </td>
 </tr>
 <tr class="odd">
-<td><code>etalt12i</code></td>
+<td><code>etalthalf_action_insulin</code></td>
 <td><code>~ 0.151</code></td>
 <td>
 <code>VARIABILITY</code> <code>var_t12I</code>
 </td>
 </tr>
 <tr class="even">
-<td><code>etalvtot</code></td>
+<td><code>etalv_total</code></td>
 <td><code>~ 0.0557</code></td>
 <td>
 <code>VARIABILITY</code> <code>var_V</code>
@@ -393,7 +393,7 @@ comments in
 </td>
 </tr>
 <tr class="even">
-<td><code>etalw1</code></td>
+<td><code>etalogitfq_channel1</code></td>
 <td><code>~ 0.773</code></td>
 <td>
 <code>VARIABILITY</code> <code>var_w1</code>
@@ -582,7 +582,7 @@ throughout.</p>
 <span></span>
 <span><span class="va">sim_baseline</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">ev_baseline</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkmg', 'etalemax', 'etalhill', 'etalkmi', 'etalt12i', 'etalvtot', 'etalflambda3', 'etalw1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkm', 'etalemax', 'etalhill', 'etalec50_vmax_insulin', 'etalthalf_action_insulin', 'etalv_total', 'etalflambda3', 'etalogitfq_channel1'</span></span>
 <span></span>
 <span><span class="va">baseline_summary</span> <span class="op">&lt;-</span> <span class="va">sim_baseline</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span>, <span class="fl">10</span>, <span class="fl">30</span>, <span class="fl">60</span>, <span class="fl">120</span>, <span class="fl">240</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -716,7 +716,7 @@ channels (with rate constants
 <span></span>
 <span><span class="va">sim_impulse</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">ev_impulse</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkmg', 'etalemax', 'etalhill', 'etalkmi', 'etalt12i', 'etalvtot', 'etalflambda3', 'etalw1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkm', 'etalemax', 'etalhill', 'etalec50_vmax_insulin', 'etalthalf_action_insulin', 'etalv_total', 'etalflambda3', 'etalogitfq_channel1'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_impulse</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">G</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -855,7 +855,7 @@ infusion shows the Bizzotto 2016 saturation behaviour.</p>
 <span></span>
 <span><span class="va">sim_clamp</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">ev_clamp</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkmg', 'etalemax', 'etalhill', 'etalkmi', 'etalt12i', 'etalvtot', 'etalflambda3', 'etalw1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkm', 'etalemax', 'etalhill', 'etalec50_vmax_insulin', 'etalthalf_action_insulin', 'etalv_total', 'etalflambda3', 'etalogitfq_channel1'</span></span>
 <span></span>
 <span><span class="va">clamp_long</span> <span class="op">&lt;-</span> <span class="va">sim_clamp</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">INS</span>, <span class="va">GLU</span>, <span class="va">X</span>, <span class="va">Z</span>, <span class="va">G</span><span class="op">)</span> <span class="op">|&gt;</span></span>

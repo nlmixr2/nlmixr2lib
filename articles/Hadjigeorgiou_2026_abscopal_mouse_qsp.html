@@ -312,28 +312,28 @@ cytokine signaling.</p>
 <td>Supp Table 2, p. 9</td>
 </tr>
 <tr class="odd">
-<td><code>la_c</code></td>
-<td><code>a_c</code></td>
+<td><code>lradiosensitivity_linear_cancer</code></td>
+<td><code>radiosensitivity_linear_cancer</code></td>
 <td><code>log(4.28)</code></td>
 <td><code>1/Gy</code></td>
 <td>Supp Table 2, p. 9</td>
 </tr>
 <tr class="even">
-<td><code>lb_c</code></td>
-<td><code>b_c</code></td>
+<td><code>lradiosensitivity_quadratic_cancer</code></td>
+<td><code>radiosensitivity_quadratic_cancer</code></td>
 <td><code>log(0.17)</code></td>
 <td><code>1/Gy^2</code></td>
 <td>Supp Table 2, p. 9</td>
 </tr>
 <tr class="odd">
-<td><code>la_im</code></td>
+<td><code>lradiosensitivity_linear_immune</code></td>
 <td><code>a_IM</code></td>
 <td><code>log(3.23)</code></td>
 <td><code>1/Gy</code></td>
 <td>Supp Table 2, p. 9</td>
 </tr>
 <tr class="even">
-<td><code>lb_im</code></td>
+<td><code>lradiosensitivity_quadratic_immune</code></td>
 <td><code>b_IM</code></td>
 <td>
 <code>log(39.7)</code> (bimodal: 39.7 &amp; 48.3)</td>
@@ -482,7 +482,7 @@ right-hand side of every ODE family matches
 <td>Treg thymic production in lung vasculature
 (<code>treg_v_lung</code>)</td>
 <td><code>cells/cm^3</code></td>
-<td><code>(phi_treg_thymos * treg_v_lung * sat_v_im) / v_lung_vascular</code></td>
+<td><code>(kgrow_treg_thymos * treg_v_lung * sat_v_im) / v_lung_vascular</code></td>
 <td><code>(cm^3/day * cells/cm^3) / cm^3 = cells/(cm^3*day)</code></td>
 <td>Yes</td>
 </tr>
@@ -506,7 +506,7 @@ right-hand side of every ODE family matches
 <td>Radiotherapy linear-quadratic kill
 (<code>k_radio * rect1_val</code>)</td>
 <td><code>1/day</code></td>
-<td><code>(1 - exp(-a_c * D - b_c * D^2)) / dt_radio</code></td>
+<td><code>(1 - exp(-radiosensitivity_linear_cancer * D - radiosensitivity_quadratic_cancer * D^2)) / dt_radio</code></td>
 <td>
 <code>1 / day</code> (integrated over <code>dt_radio</code> gives
 <code>1 - S_f</code>)</td>

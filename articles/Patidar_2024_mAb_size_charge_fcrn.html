@@ -291,7 +291,7 @@ flow)</td>
 <td>Suppl. T1</td>
 </tr>
 <tr class="odd">
-<td><code>ltot</code></td>
+<td><code>q_lymph_total</code></td>
 <td>7.38e-4</td>
 <td>0.12</td>
 <td>L/h</td>
@@ -307,7 +307,7 @@ flow)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>ve1</code>, <code>ve2</code>
+<code>v_endosome_tight</code>, <code>v_endosome_leaky</code>
 </td>
 <td>0.09404, 0.03685 mL</td>
 <td>0.285, 0.056</td>
@@ -316,7 +316,7 @@ flow)</td>
 </tr>
 <tr class="even">
 <td>
-<code>vv1</code>, <code>vv2</code>
+<code>v_vascular_tight</code>, <code>v_vascular_leaky</code>
 </td>
 <td>0.4695, 0.3477 mL</td>
 <td>0.968, 0.745</td>
@@ -325,7 +325,7 @@ flow)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>vis1</code>, <code>vis2</code>
+<code>v_isf_tight</code>, <code>v_isf_leaky</code>
 </td>
 <td>3.554, 1.3539 mL</td>
 <td>10.14, 5.46</td>
@@ -334,7 +334,8 @@ flow)</td>
 </tr>
 <tr class="even">
 <td>
-<code>sigma_tight</code>, <code>sigma_leaky</code>
+<code>reflection_vascular_tight</code>,
+<code>reflection_vascular_leaky</code>
 </td>
 <td>0.9, 0.86 (estimated)</td>
 <td>0.94, 0.69</td>
@@ -342,7 +343,7 @@ flow)</td>
 <td>Suppl. T1; Results confirms 0.9 / 0.86</td>
 </tr>
 <tr class="odd">
-<td><code>fr</code></td>
+<td><code>f_recycling_vascular</code></td>
 <td>0.715</td>
 <td>0.715</td>
 <td>-</td>
@@ -476,7 +477,8 @@ variant</td>
 </tr>
 <tr class="even">
 <td>Two-pore constants <code>r_large</code>, <code>r_small</code>,
-<code>alpha_l</code>, <code>x_j</code>
+<code>f_hydraulic_conductance_large_pore</code>,
+<code>f_isogravimetric_flow</code>
 </td>
 <td>22.85, 4.44, 0.042, 0.38</td>
 <td>same</td>
@@ -1491,7 +1493,7 @@ interstitial state feeds itself</td>
 </tr>
 <tr class="odd">
 <td>A41, A43</td>
-<td><code>J_s = +J_iso + (1-alpha_l)*L</code></td>
+<td><code>J_s = +J_iso + (1-f_hydraulic_conductance_large_pore)*L</code></td>
 <td><code>-J_iso + ...</code></td>
 <td>large- and small-pore flows must sum to the tissue lymph flow; this
 is the form in Li &amp; Shah 2019 Suppl. Eq. 30</td>

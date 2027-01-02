@@ -197,12 +197,12 @@ CD55-deficient protein-losing enteropathy (CHAPLE disease). The
 structural model is a two-compartment TMDD with <strong>two binding
 sites</strong> based on the <strong>quasi-equilibrium (QE)</strong>
 approximation of Gibiansky and Gibiansky (2017, <a href="doi:10.1007/s10928-017-9533-1" class="uri">doi:10.1007/s10928-017-9533-1</a>): each pozelimab molecule
-can bind one or two C5 molecules, yielding free drug <code>Cu</code>,
-pozelimab-C5 complex <code>RC</code> (internalized at rate
-<code>kint1</code>), and pozelimab-C5-C5 complex <code>R2C</code>
-(internalized at rate <code>kint2</code>). Linear drug clearance acts on
-free drug only. Free C5 follows zero-order synthesis / first-order
-degradation turnover with a baseline correction factor
+can bind one or two C5 molecules, yielding free drug
+<code>c_unbound</code>, pozelimab-C5 complex <code>RC</code>
+(internalized at rate <code>kint1</code>), and pozelimab-C5-C5 complex
+<code>R2C</code> (internalized at rate <code>kint2</code>). Linear drug
+clearance acts on free drug only. Free C5 follows zero-order synthesis /
+first-order degradation turnover with a baseline correction factor
 <code>theta_R0</code> that accounts for the early (~1 hour post-dose)
 drop in observed total C5. Body weight is the dominant covariate,
 retained as a power exponent on <code>CL</code>, <code>Vc</code>, and
@@ -434,7 +434,7 @@ kg)</td>
 <td>Supplemental Text 1</td>
 </tr>
 <tr class="odd">
-<td>QE algebraic relations (<code>Cu</code>, <code>RC</code>,
+<td>QE algebraic relations (<code>c_unbound</code>, <code>RC</code>,
 <code>R2C</code>, <code>R</code>, <code>R0</code>)</td>
 <td>(Eq. S5-S9)</td>
 <td>Supplemental Text 1</td>
@@ -453,11 +453,11 @@ and
 2017 for the symmetric two-binding-site TMDD-QE derivation.</p>
 <p>The model file works in molar (µM) units internally to match
 Supplemental Text 1’s equations; observation outputs <code>Cc</code>
-(total pozelimab) and <code>Rtot</code> (total C5) are converted to mg/L
-using the published molecular weights (150 kDa pozelimab IgG4, 190 kDa
-C5; the 190 kDa C5 MW reproduces the paper’s own footnote conversions
-ksyn = 0.04922 µM/day = 9.352 mg/L/day and kD = 0.000189 µM = 0.0359
-mg/L).</p>
+(total pozelimab) and <code>Ctarget_total</code> (total C5) are
+converted to mg/L using the published molecular weights (150 kDa
+pozelimab IgG4, 190 kDa C5; the 190 kDa C5 MW reproduces the paper’s own
+footnote conversions ksyn = 0.04922 µM/day = 9.352 mg/L/day and kD =
+0.000189 µM = 0.0359 mg/L).</p>
 </div>
 <div class="section level2">
 <h2 id="covariate-column-naming">Covariate column naming<a class="anchor" aria-label="anchor" href="#covariate-column-naming"></a>
@@ -531,7 +531,7 @@ exposures.</p>
 <span><span class="va">with_dvid</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">ev</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">ev</span><span class="op">)</span></span>
 <span>  <span class="va">ev</span><span class="op">$</span><span class="va">dvid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">ev</span><span class="op">$</span><span class="va">evid</span> <span class="op">==</span> <span class="fl">0L</span>,</span>
-<span>                           <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>central <span class="op">=</span> <span class="fl">1L</span>, total_target <span class="op">=</span> <span class="fl">2L</span><span class="op">)</span><span class="op">[</span><span class="va">ev</span><span class="op">$</span><span class="va">cmt</span><span class="op">]</span>,</span>
+<span>                           <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>central <span class="op">=</span> <span class="fl">1L</span>, target_total <span class="op">=</span> <span class="fl">2L</span><span class="op">)</span><span class="op">[</span><span class="va">ev</span><span class="op">$</span><span class="va">cmt</span><span class="op">]</span>,</span>
 <span>                           <span class="cn">NA_integer_</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">ev</span></span>
 <span><span class="op">}</span></span>
@@ -546,7 +546,7 @@ exposures.</p>
 <span>    <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="va">ev</span>, amt <span class="op">=</span> <span class="va">sc_dose_mg</span>, cmt <span class="op">=</span> <span class="st">"depot"</span>, time <span class="op">=</span> <span class="va">t</span>, id <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span>  <span class="op">}</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="va">ev</span>, time <span class="op">=</span> <span class="va">obs_t</span>, cmt <span class="op">=</span> <span class="st">"central"</span>,      id <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="va">ev</span>, time <span class="op">=</span> <span class="va">obs_t</span>, cmt <span class="op">=</span> <span class="st">"total_target"</span>, id <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="va">ev</span>, time <span class="op">=</span> <span class="va">obs_t</span>, cmt <span class="op">=</span> <span class="st">"target_total"</span>, id <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>ev <span class="op">=</span> <span class="fu">with_dvid</span><span class="op">(</span><span class="va">ev</span><span class="op">)</span>, iCov <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1</span>, WT <span class="op">=</span> <span class="va">wt</span>, DIS_PNH <span class="op">=</span> <span class="va">pnh</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
@@ -584,7 +584,7 @@ takes over.</p>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span>amt <span class="op">=</span> <span class="va">mg_per_kg</span> <span class="op">*</span> <span class="fl">70</span>, cmt <span class="op">=</span> <span class="st">"central"</span>, time <span class="op">=</span> <span class="fl">0</span>, id <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span>time <span class="op">=</span> <span class="va">obs_t</span>, cmt <span class="op">=</span> <span class="st">"central"</span>,      id <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span>time <span class="op">=</span> <span class="va">obs_t</span>, cmt <span class="op">=</span> <span class="st">"total_target"</span>, id <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span>time <span class="op">=</span> <span class="va">obs_t</span>, cmt <span class="op">=</span> <span class="st">"target_total"</span>, id <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">with_dvid</span><span class="op">(</span><span class="op">)</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">ev</span>,</span>
 <span>                       iCov <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1</span>, WT <span class="op">=</span> <span class="fl">70</span>, DIS_PNH <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
@@ -602,12 +602,12 @@ takes over.</p>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalksyn', 'etalkint1'</span></span>
 <span></span>
 <span><span class="va">fig4_long</span> <span class="op">&lt;-</span> <span class="va">fig4</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">dose</span>, <span class="va">Cc</span>, <span class="va">free_drug</span>, <span class="va">free_target</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="va">free_drug</span>, <span class="va">free_target</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"species"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">dose</span>, <span class="va">Cc</span>, <span class="va">Cc_unbound</span>, <span class="va">target_unbound</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="va">Cc_unbound</span>, <span class="va">target_unbound</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"species"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>species <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/recode.html" class="external-link">recode</a></span><span class="op">(</span><span class="va">species</span>,</span>
 <span>                          Cc          <span class="op">=</span> <span class="st">"Total pozelimab (mg/L)"</span>,</span>
-<span>                          free_drug   <span class="op">=</span> <span class="st">"Free pozelimab (mg/L)"</span>,</span>
-<span>                          free_target <span class="op">=</span> <span class="st">"Free C5 (mg/L)"</span><span class="op">)</span>,</span>
+<span>                          Cc_unbound   <span class="op">=</span> <span class="st">"Free pozelimab (mg/L)"</span>,</span>
+<span>                          target_unbound <span class="op">=</span> <span class="st">"Free C5 (mg/L)"</span><span class="op">)</span>,</span>
 <span>         species <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">species</span>,</span>
 <span>                          levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Total pozelimab (mg/L)"</span>,</span>
 <span>                                     <span class="st">"Free pozelimab (mg/L)"</span>,</span>
@@ -642,9 +642,9 @@ PNH adult, CHAPLE child) over 24 weeks of QW SC maintenance after the 30
 mg/kg IV loading dose.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">hv_pnh_chaple</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
-<span>  <span class="va">sim_hv</span>     <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc</span>, <span class="va">Rtot</span>, scenario <span class="op">=</span> <span class="st">"HV adult, 800 mg SC QW"</span><span class="op">)</span>,</span>
-<span>  <span class="va">sim_pnh</span>    <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc</span>, <span class="va">Rtot</span>, scenario <span class="op">=</span> <span class="st">"PNH adult, 800 mg SC QW"</span><span class="op">)</span>,</span>
-<span>  <span class="va">sim_chaple</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc</span>, <span class="va">Rtot</span>, scenario <span class="op">=</span> <span class="st">"CHAPLE child (25 kg), 350 mg SC QW"</span><span class="op">)</span></span>
+<span>  <span class="va">sim_hv</span>     <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc</span>, <span class="va">Ctarget_total</span>, scenario <span class="op">=</span> <span class="st">"HV adult, 800 mg SC QW"</span><span class="op">)</span>,</span>
+<span>  <span class="va">sim_pnh</span>    <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc</span>, <span class="va">Ctarget_total</span>, scenario <span class="op">=</span> <span class="st">"PNH adult, 800 mg SC QW"</span><span class="op">)</span>,</span>
+<span>  <span class="va">sim_chaple</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc</span>, <span class="va">Ctarget_total</span>, scenario <span class="op">=</span> <span class="st">"CHAPLE child (25 kg), 350 mg SC QW"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>scenario <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">scenario</span>,</span>
 <span>                           levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"HV adult, 800 mg SC QW"</span>,</span>
@@ -665,7 +665,7 @@ mg/kg IV loading dose.</p>
 <p><img src="Lin_2024_pozelimab_files/figure-html/figures-2-3-1.png" class="r-plt" alt="" width="672"></p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">hv_pnh_chaple</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">Rtot</span>, colour <span class="op">=</span> <span class="va">scenario</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">hv_pnh_chaple</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">Ctarget_total</span>, colour <span class="op">=</span> <span class="va">scenario</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
 <span>    x       <span class="op">=</span> <span class="st">"Time (days)"</span>,</span>
@@ -1031,8 +1031,8 @@ model.</p></li>
 <li><p><strong>Free pozelimab and free C5 are exported but not
 residual-fit.</strong> The bioassays measure total drug and total target
 only (Methods); free pozelimab and free C5 are model-derived per the QE
-algebraic relations, surfaced as <code>free_drug</code> and
-<code>free_target</code> outputs in the model file for downstream
+algebraic relations, surfaced as <code>Cc_unbound</code> and
+<code>target_unbound</code> outputs in the model file for downstream
 simulation use, and not assigned residual error.</p></li>
 </ul>
 </div>

@@ -171,15 +171,15 @@ time-activity data of earlier patients. The model is a three-parameter
 biexponential (Bateman) curve (Eq. 3):</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><msub><mi>k</mi><mi>e</mi></msub><msub><mi>k</mi><mi>a</mi></msub></mrow><mrow><mi>c</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>k</mi><mi>a</mi></msub><mo>−</mo><msub><mi>k</mi><mi>e</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>e</mi><mrow><mi>−</mi><msub><mi>k</mi><mi>e</mi></msub><mi>t</mi></mrow></msup><mo>−</mo><msup><mi>e</mi><mrow><mi>−</mi><msub><mi>k</mi><mi>a</mi></msub><mi>t</mi></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>ε</mi><mo>,</mo><mspace width="2.0em"></mspace><mrow><mi mathvariant="normal">T</mi><mi mathvariant="normal">I</mi><mi mathvariant="normal">A</mi></mrow><mo>=</mo><mfrac><mn>1</mn><mi>c</mi></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">A(t) = \frac{k_e k_a}{c\,(k_a - k_e)}\left(e^{-k_e t} - e^{-k_a t}\right) + \varepsilon,
 \qquad \mathrm{TIA} = \frac{1}{c},</annotation></semantics></math></p>
-<p>with independent log-normal random effects on <code>ka</code>,
-<code>ke</code> and <code>c</code> for each kidney. Activity is
-normalized to the first measurement (~4 h), so <code>A(t)</code> is
-unitless and the TIA is in hours. The packaged model gives a unit
-impulse into <code>depot</code> and sets <code>f(depot) = ke / c</code>.
-The <code>kidney</code> state then equals Eq. 3 exactly. <code>ke</code>
-is the <em>effective</em> rate constant: it includes the physical decay
-of 177Lu (half-life 6.65 days), because the SPECT activities were not
-decay-corrected.</p>
+<p>with independent log-normal random effects on
+<code>kuptake_kidney</code>, <code>ke</code> and <code>c</code> for each
+kidney. Activity is normalized to the first measurement (~4 h), so
+<code>A(t)</code> is unitless and the TIA is in hours. The packaged
+model gives a unit impulse into <code>depot</code> and sets
+<code>f(depot) = ke / c</code>. The <code>kidney</code> state then
+equals Eq. 3 exactly. <code>ke</code> is the <em>effective</em> rate
+constant: it includes the physical decay of 177Lu (half-life 6.65 days),
+because the SPECT activities were not decay-corrected.</p>
 </div>
 <div class="section level2">
 <h2 id="population">Population<a class="anchor" aria-label="anchor" href="#population"></a>
@@ -231,13 +231,13 @@ an independent unit.</p>
 <td>Eq. 3 (Methods, “Nonlinear Mixed Model Formulation”)</td>
 </tr>
 <tr class="even">
-<td>Log-normal random effects on <code>ka</code>, <code>ke</code>,
-<code>c</code>; independent</td>
+<td>Log-normal random effects on <code>kuptake_kidney</code>,
+<code>ke</code>, <code>c</code>; independent</td>
 <td>n/a</td>
 <td>Eq. 3 and following text</td>
 </tr>
 <tr class="odd">
-<td><code>lka</code></td>
+<td><code>lkuptake_kidney</code></td>
 <td>log(0.667) 1/h</td>
 <td>Supplemental Table 2, <code>ka_fixed</code>
 </td>
@@ -255,7 +255,7 @@ an independent unit.</p>
 Assumptions)</td>
 </tr>
 <tr class="even">
-<td><code>etalka</code></td>
+<td><code>etalkuptake_kidney</code></td>
 <td>0.7532^2 = 0.56731</td>
 <td>Supplemental Table 2, <code>sigma_ka</code>
 </td>
@@ -303,15 +303,15 @@ appropriate.</p>
 <code class="sourceCode R"><span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Devasia_2021_lu177dotatate"</span><span class="op">)</span></span>
 <span><span class="va">mod_typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="va">th</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>ka <span class="op">=</span> <span class="fl">0.667</span>, kel <span class="op">=</span> <span class="fl">0.012</span>, c <span class="op">=</span> <span class="fl">0.01062</span><span class="op">)</span></span>
-<span><span class="va">eq3</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">t</span>, <span class="va">ka</span>, <span class="va">ke</span>, <span class="va">c</span><span class="op">)</span> <span class="va">ke</span> <span class="op">*</span> <span class="va">ka</span> <span class="op">/</span> <span class="op">(</span><span class="va">c</span> <span class="op">*</span> <span class="op">(</span><span class="va">ka</span> <span class="op">-</span> <span class="va">ke</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">ke</span> <span class="op">*</span> <span class="va">t</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">ka</span> <span class="op">*</span> <span class="va">t</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">th</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kuptake_kidney <span class="op">=</span> <span class="fl">0.667</span>, kel <span class="op">=</span> <span class="fl">0.012</span>, c <span class="op">=</span> <span class="fl">0.01062</span><span class="op">)</span></span>
+<span><span class="va">eq3</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">t</span>, <span class="va">kuptake_kidney</span>, <span class="va">ke</span>, <span class="va">c</span><span class="op">)</span> <span class="va">ke</span> <span class="op">*</span> <span class="va">kuptake_kidney</span> <span class="op">/</span> <span class="op">(</span><span class="va">c</span> <span class="op">*</span> <span class="op">(</span><span class="va">kuptake_kidney</span> <span class="op">-</span> <span class="va">ke</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">ke</span> <span class="op">*</span> <span class="va">t</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">kuptake_kidney</span> <span class="op">*</span> <span class="va">t</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">t_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">8</span>, <span class="fl">24</span>, <span class="fl">48</span>, <span class="fl">72</span>, <span class="fl">96</span>, <span class="fl">120</span>, <span class="fl">168</span>, <span class="fl">240</span>, <span class="fl">336</span><span class="op">)</span></span>
 <span><span class="va">ev_typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span>amt <span class="op">=</span> <span class="fl">1</span>, cmt <span class="op">=</span> <span class="st">"depot"</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="va">t_grid</span><span class="op">)</span></span>
 <span><span class="va">typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, <span class="va">ev_typ</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span>,</span>
 <span>                       returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalkel', 'etaltiainv_kidney'</span></span>
-<span><span class="va">cf</span> <span class="op">&lt;-</span> <span class="fu">eq3</span><span class="op">(</span><span class="va">typ</span><span class="op">$</span><span class="va">time</span>, <span class="va">th</span><span class="op">[[</span><span class="st">"ka"</span><span class="op">]</span><span class="op">]</span>, <span class="va">th</span><span class="op">[[</span><span class="st">"kel"</span><span class="op">]</span><span class="op">]</span>, <span class="va">th</span><span class="op">[[</span><span class="st">"c"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkuptake_kidney', 'etalkel', 'etaltiainv_kidney'</span></span>
+<span><span class="va">cf</span> <span class="op">&lt;-</span> <span class="fu">eq3</span><span class="op">(</span><span class="va">typ</span><span class="op">$</span><span class="va">time</span>, <span class="va">th</span><span class="op">[[</span><span class="st">"kuptake_kidney"</span><span class="op">]</span><span class="op">]</span>, <span class="va">th</span><span class="op">[[</span><span class="st">"kel"</span><span class="op">]</span><span class="op">]</span>, <span class="va">th</span><span class="op">[[</span><span class="st">"c"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">rel_err</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">typ</span><span class="op">$</span><span class="va">kidney</span> <span class="op">/</span> <span class="va">cf</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">rel_err</span></span>
 <span><span class="co">#&gt; [1] 6.726847e-10</span></span>
@@ -325,7 +325,7 @@ appropriate.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">a4</span><span class="op">)</span> <span class="op">==</span> <span class="fl">1</span>, <span class="va">a4</span> <span class="op">&gt;</span> <span class="fl">0.9</span>, <span class="va">a4</span> <span class="op">&lt;</span> <span class="fl">1.1</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># TIA = integral of A(t) = 1 / c, in hours of normalized activity.</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>TIA_numeric <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/integrate.html" class="external-link">integrate</a></span><span class="op">(</span><span class="va">eq3</span>, <span class="fl">0</span>, <span class="cn">Inf</span>, ka <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"ka"</span><span class="op">]</span><span class="op">]</span>, ke <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kel"</span><span class="op">]</span><span class="op">]</span>, c <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"c"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">$</span><span class="va">value</span>,</span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>TIA_numeric <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/integrate.html" class="external-link">integrate</a></span><span class="op">(</span><span class="va">eq3</span>, <span class="fl">0</span>, <span class="cn">Inf</span>, kuptake_kidney <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kuptake_kidney"</span><span class="op">]</span><span class="op">]</span>, ke <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kel"</span><span class="op">]</span><span class="op">]</span>, c <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"c"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">$</span><span class="va">value</span>,</span>
 <span>  TIA_1_over_c <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"c"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  TIA_numeric TIA_1_over_c </span></span>
 <span><span class="co">#&gt;     94.16196     94.16196</span></span>
@@ -341,13 +341,13 @@ appropriate.</p>
 <p>Supplemental Table 1 lists every patient’s kidney activities (MBq)
 and the biexponential parameters fitted to each kidney’s data after
 normalization to the first activity. Solving the packaged model with
-each kidney’s <code>ka</code>, <code>ke</code> and <code>c</code> should
-reproduce that kidney’s normalized observations. This check confirms the
-parameterization, the normalization and the 1/h scale of
-<code>c</code>.</p>
+each kidney’s <code>kuptake_kidney</code>, <code>ke</code> and
+<code>c</code> should reproduce that kidney’s normalized observations.
+This check confirms the parameterization, the normalization and the 1/h
+scale of <code>c</code>.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ind</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">patient</span>, <span class="op">~</span><span class="va">kidney</span>, <span class="op">~</span><span class="va">ka</span>,   <span class="op">~</span><span class="va">ke</span>,   <span class="op">~</span><span class="va">c</span>,</span>
+<span>  <span class="op">~</span><span class="va">patient</span>, <span class="op">~</span><span class="va">kidney</span>, <span class="op">~</span><span class="va">kuptake_kidney</span>,   <span class="op">~</span><span class="va">ke</span>,   <span class="op">~</span><span class="va">c</span>,</span>
 <span>  <span class="fl">1</span>,  <span class="st">"L"</span>, <span class="fl">0.488</span>, <span class="fl">0.013</span>, <span class="fl">0.011</span>,</span>
 <span>  <span class="fl">1</span>,  <span class="st">"R"</span>, <span class="fl">0.460</span>, <span class="fl">0.014</span>, <span class="fl">0.011</span>,</span>
 <span>  <span class="fl">2</span>,  <span class="st">"L"</span>, <span class="fl">0.535</span>, <span class="fl">0.014</span>, <span class="fl">0.012</span>,</span>
@@ -397,7 +397,7 @@ parameterization, the normalization and the 1/h scale of
 <span></span>
 <span><span class="co"># One solve per kidney with that kidney's printed parameters.</span></span>
 <span><span class="va">ind_params</span> <span class="op">&lt;-</span> <span class="va">ind</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">transmute</span><span class="op">(</span><span class="va">id</span>, lka <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">ka</span><span class="op">)</span>, lkel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">ke</span><span class="op">)</span>, ltiainv_kidney <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">c</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu">transmute</span><span class="op">(</span><span class="va">id</span>, lkuptake_kidney <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">kuptake_kidney</span><span class="op">)</span>, lkel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">ke</span><span class="op">)</span>, ltiainv_kidney <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">c</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">ev_ind</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span></span>
 <span>  <span class="va">ind</span> <span class="op">|&gt;</span> <span class="fu">transmute</span><span class="op">(</span><span class="va">id</span>, time <span class="op">=</span> <span class="fl">0</span>, amt <span class="op">=</span> <span class="fl">1</span>, evid <span class="op">=</span> <span class="fl">1L</span>, cmt <span class="op">=</span> <span class="st">"depot"</span><span class="op">)</span>,</span>
 <span>  <span class="va">obs</span> <span class="op">|&gt;</span> <span class="fu">transmute</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, amt <span class="op">=</span> <span class="fl">0</span>, evid <span class="op">=</span> <span class="fl">0L</span>, cmt <span class="op">=</span> <span class="st">"kidney"</span><span class="op">)</span></span>
@@ -405,7 +405,7 @@ parameterization, the normalization and the 1/h scale of
 <span>  <span class="fu">arrange</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="fu">desc</span><span class="op">(</span><span class="va">evid</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">fit_ind</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, <span class="va">ev_ind</span>, params <span class="op">=</span> <span class="va">ind_params</span>,</span>
 <span>                           returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalkel', 'etaltiainv_kidney'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkuptake_kidney', 'etalkel', 'etaltiainv_kidney'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">chk_ind</span> <span class="op">&lt;-</span> <span class="va">obs</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>pred <span class="op">=</span> <span class="va">fit_ind</span><span class="op">$</span><span class="va">kidney</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">fit_ind</span><span class="op">$</span><span class="va">id</span>, <span class="va">fit_ind</span><span class="op">$</span><span class="va">time</span><span class="op">)</span><span class="op">)</span><span class="op">]</span>,</span>
@@ -435,7 +435,7 @@ parameterization, the normalization and the 1/h scale of
 <span>                          returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="co"># The solve's `kidney` column is the state; carry the side as `side`.</span></span>
 <span>  <span class="fu">left_join</span><span class="op">(</span><span class="va">ind</span> <span class="op">|&gt;</span> <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">patient</span>, side <span class="op">=</span> <span class="va">kidney</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalkel', 'etaltiainv_kidney'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkuptake_kidney', 'etalkel', 'etaltiainv_kidney'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>data <span class="op">=</span> <span class="va">curves</span>,</span>
@@ -643,11 +643,11 @@ Two independent facts from the paper fix this scale.
 <ol style="list-style-type: decimal">
 <li>Supplemental Table 1 lists the 20 individual fits on the same
 normalized data with <code>c</code> in h-1: 0.004-0.018 (geometric mean
-0.0102). (2) With <code>ka</code> 0.667 and <code>ke</code> 0.012,
-<code>c = 0.01062</code> gives a typical normalized activity of 1.02 at
-the 4-h first scan, as normalized data must. The printed 1.062 gives
-0.0102. The authors renormalized every virtual curve to its 4-h value,
-so their simulations do not depend on the absolute scale of
+0.0102). (2) With <code>kuptake_kidney</code> 0.667 and <code>ke</code>
+0.012, <code>c = 0.01062</code> gives a typical normalized activity of
+1.02 at the 4-h first scan, as normalized data must. The printed 1.062
+gives 0.0102. The authors renormalized every virtual curve to its 4-h
+value, so their simulations do not depend on the absolute scale of
 <code>c</code>. That is presumably why the misprint did not affect their
 results. The other Supplemental Table 2 values sit on the same scale as
 Supplemental Table 1 and were used as printed.</li>
@@ -672,14 +672,14 @@ parameter values for the clinical dataset”. They are the population
 fixed effects and random-effect SDs of the mixed model. They sit close
 to, but are shrunk relative to, the spread of the individual fits (for
 example <code>sigma_ka</code> 0.75 vs. an SD of 0.98 for log individual
-<code>ka</code>). No standard errors are printed.</li>
+<code>kuptake_kidney</code>). No standard errors are printed.</li>
 <li>
 <strong>Parameter ranges.</strong> For the virtual patients the
-authors truncated the sampled kidney parameters to <code>ka</code>
-0.200-4.600 1/h, <code>ke</code> 0.005-0.022 1/h and <code>c</code>
-0.500-1.800 (printed scale) “to ensure that simulated data were
-reflective of the clinical data”. The packaged model does not truncate:
-its random effects are plain log-normal.</li>
+authors truncated the sampled kidney parameters to
+<code>kuptake_kidney</code> 0.200-4.600 1/h, <code>ke</code> 0.005-0.022
+1/h and <code>c</code> 0.500-1.800 (printed scale) “to ensure that
+simulated data were reflective of the clinical data”. The packaged model
+does not truncate: its random effects are plain log-normal.</li>
 <li>
 <strong>Kidneys as independent units.</strong> As in the paper, the
 two kidneys of a patient are independent subjects. No correlation

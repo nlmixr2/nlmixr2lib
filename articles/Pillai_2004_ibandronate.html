@@ -337,14 +337,14 @@ KDE_no_supp)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lvit</code> &lt;-&gt; VIT (max supplement-induced suppression
-fraction)</td>
+<code>limax_supplement</code> &lt;-&gt; VIT (max supplement-induced
+suppression fraction)</td>
 <td>log(0.314)</td>
 <td>Pillai 2004 Table 4 (VIT)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lkvit</code> &lt;-&gt; KVIT (1/day)</td>
+<code>lkonset_supplement</code> &lt;-&gt; KVIT (1/day)</td>
 <td>log(0.012)</td>
 <td>Pillai 2004 Table 4 (KVIT)</td>
 </tr>
@@ -390,13 +390,13 @@ reflects compliance variability and is not used)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>etalvit</code> ~ log(0.50^2 + 1)</td>
+<code>etalimax_supplement</code> ~ log(0.50^2 + 1)</td>
 <td>0.2231 (var)</td>
 <td>Pillai 2004 Table 4 (BSV VIT = 50% CV)</td>
 </tr>
 <tr class="even">
 <td>
-<code>etalkvit</code> ~ log(1.92^2 + 1)</td>
+<code>etalkonset_supplement</code> ~ log(1.92^2 + 1)</td>
 <td>1.5446 (var)</td>
 <td>Pillai 2004 Table 4 (BSV KVIT = 192% CV; high; reflects
 supplement-compliance variability per paper Discussion)</td>
@@ -625,7 +625,7 @@ that bone turnover in untreated postmenopausal women rises slowly.</p>
 <span></span>
 <span><span class="va">sim_baseline</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">ev_baseline</span>,</span>
 <span>                                returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalkel', 'etaledk50', 'etalvit', 'etalkvit', 'etalfdepot', 'etaslope_pbo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalkel', 'etaledk50', 'etalimax_supplement', 'etalkonset_supplement', 'etalfdepot', 'etaslope_pbo'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"Baseline uCTX (t=0):     "</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">sim_baseline</span><span class="op">$</span><span class="va">Cc</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="fl">2</span><span class="op">)</span>,</span>
 <span>    <span class="st">"(expected 255/1.06 = 240.57)\n"</span><span class="op">)</span></span>
@@ -655,7 +655,7 @@ calcium / vitamin D supplementation):</p>
 <span><span class="va">sim_iv</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">ev_iv</span>,</span>
 <span>                          keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"dose_mg"</span>, <span class="st">"CONMED_CAVITD"</span><span class="op">)</span>,</span>
 <span>                          returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalkel', 'etaledk50', 'etalvit', 'etalkvit', 'etalfdepot', 'etaslope_pbo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalkel', 'etaledk50', 'etalimax_supplement', 'etalkonset_supplement', 'etalfdepot', 'etaslope_pbo'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_iv</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc</span>, color <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">dose_mg</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -698,7 +698,7 @@ long times.</p>
 <span><span class="va">sim_supp</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">ev_supp</span>,</span>
 <span>                            keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"dose_mg"</span>, <span class="st">"CONMED_CAVITD"</span><span class="op">)</span>,</span>
 <span>                            returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalkel', 'etaledk50', 'etalvit', 'etalkvit', 'etalfdepot', 'etaslope_pbo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalkel', 'etaledk50', 'etalimax_supplement', 'etalkonset_supplement', 'etalfdepot', 'etaslope_pbo'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_supp</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">Cc</span> <span class="op">-</span> <span class="fl">240.57</span><span class="op">)</span> <span class="op">/</span> <span class="fl">240.57</span>,</span>
@@ -737,7 +737,7 @@ to <code>log(0.008)</code>:</p>
 <span><span class="co">#&gt; ℹ change initial estimate of `lfdepot` to `-4.8283137373023`</span></span>
 <span><span class="va">sim_oral</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_oral</span>, events <span class="op">=</span> <span class="va">ev_oral</span>,</span>
 <span>                            returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalkel', 'etaledk50', 'etalvit', 'etalkvit', 'etalfdepot', 'etaslope_pbo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalkel', 'etaledk50', 'etalimax_supplement', 'etalkonset_supplement', 'etalfdepot', 'etaslope_pbo'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_oral</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">Cc</span> <span class="op">-</span> <span class="fl">240.57</span><span class="op">)</span> <span class="op">/</span> <span class="fl">240.57</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.8</span>, color <span class="op">=</span> <span class="st">"steelblue"</span><span class="op">)</span> <span class="op">+</span></span>

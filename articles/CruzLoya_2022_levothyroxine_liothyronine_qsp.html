@@ -236,12 +236,12 @@ and euthyroid reference initial conditions are sourced directly from
 <caption>Source trace for p-THYROSIM parameters updated or introduced in
 Cruz-Loya 2022.</caption>
 <colgroup>
+<col width="19%">
+<col width="9%">
 <col width="14%">
+<col width="12%">
 <col width="9%">
-<col width="15%">
-<col width="13%">
-<col width="9%">
-<col width="37%">
+<col width="35%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Model parameter</th>
@@ -253,7 +253,7 @@ Cruz-Loya 2022.</caption>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">s4</td>
+<td align="left">k_secretion_t4</td>
 <td align="left">S4</td>
 <td align="left">0.00278</td>
 <td align="left">0.00277854</td>
@@ -277,7 +277,7 @@ Cruz-Loya 2022.</caption>
 <td align="left">Table 1; thyrosim_odes.jl p[29]</td>
 </tr>
 <tr class="even">
-<td align="left">a0</td>
+<td align="left">amp_circadian_tsh</td>
 <td align="left">A0</td>
 <td align="left">220</td>
 <td align="left">219.70853</td>
@@ -333,7 +333,7 @@ Cruz-Loya 2022.</caption>
 <td align="left">Table 1, Eq. 8; thyrosim_odes.jl p[52]</td>
 </tr>
 <tr class="odd">
-<td align="left">k_f4</td>
+<td align="left">ic50_t3_t4_conversion_brain</td>
 <td align="left">Kf4</td>
 <td align="left">8.5</td>
 <td align="left">8.4983437</td>
@@ -381,7 +381,7 @@ Cruz-Loya 2022.</caption>
 <td align="left">Table 1, Eq. 5/7; thyrosim_odes.jl p[79]</td>
 </tr>
 <tr class="odd">
-<td align="left">c_m</td>
+<td align="left">cov_male_k_t3_fast_elim</td>
 <td align="left">CM</td>
 <td align="left">1.05</td>
 <td align="left">1.0499391</td>
@@ -723,14 +723,14 @@ HT = 167 cm).</caption>
 <span></span>
 <span><span class="co"># Cycle-averaged T4 and T3 mass-balance check over day 60</span></span>
 <span><span class="va">th</span> <span class="op">&lt;-</span> <span class="va">ui</span><span class="op">$</span><span class="va">theta</span></span>
-<span><span class="va">t4_prod</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"s4"</span><span class="op">]</span> <span class="op">*</span> <span class="va">th</span><span class="op">[</span><span class="st">"dial_t4_sec"</span><span class="op">]</span> <span class="op">*</span> <span class="va">d60</span><span class="op">$</span><span class="va">tsh_delay6</span><span class="op">)</span></span>
+<span><span class="va">t4_prod</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"k_secretion_t4"</span><span class="op">]</span> <span class="op">*</span> <span class="va">th</span><span class="op">[</span><span class="st">"dial_t4_sec"</span><span class="op">]</span> <span class="op">*</span> <span class="va">d60</span><span class="op">$</span><span class="va">tsh_delay6</span><span class="op">)</span></span>
 <span><span class="va">t4_d1_fast</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"vmax_d1_fast"</span><span class="op">]</span> <span class="op">*</span> <span class="va">d60</span><span class="op">$</span><span class="va">t4_fast</span> <span class="op">/</span> <span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"km_d1_fast"</span><span class="op">]</span> <span class="op">+</span> <span class="va">d60</span><span class="op">$</span><span class="va">t4_fast</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">t4_d1_slow</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"vmax_d1_slow"</span><span class="op">]</span> <span class="op">*</span> <span class="va">d60</span><span class="op">$</span><span class="va">t4_slow</span> <span class="op">/</span> <span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"km_d1_slow"</span><span class="op">]</span> <span class="op">+</span> <span class="va">d60</span><span class="op">$</span><span class="va">t4_slow</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">t4_d2_slow</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"vmax_d2_slow"</span><span class="op">]</span> <span class="op">*</span> <span class="va">d60</span><span class="op">$</span><span class="va">t4_slow</span> <span class="op">/</span> <span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"km_d2_slow"</span><span class="op">]</span> <span class="op">+</span> <span class="va">d60</span><span class="op">$</span><span class="va">t4_slow</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">t4_elim</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"k_t4_fast_elim"</span><span class="op">]</span> <span class="op">*</span> <span class="va">d60</span><span class="op">$</span><span class="va">t4_fast</span><span class="op">)</span></span>
 <span><span class="va">t4_loss</span> <span class="op">&lt;-</span> <span class="va">t4_d1_fast</span> <span class="op">+</span> <span class="va">t4_d1_slow</span> <span class="op">+</span> <span class="va">t4_d2_slow</span> <span class="op">+</span> <span class="va">t4_elim</span></span>
 <span></span>
-<span><span class="va">t3_prod</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"s3"</span><span class="op">]</span> <span class="op">*</span> <span class="va">th</span><span class="op">[</span><span class="st">"dial_t3_sec"</span><span class="op">]</span> <span class="op">*</span> <span class="va">d60</span><span class="op">$</span><span class="va">tsh_delay6</span><span class="op">)</span> <span class="op">+</span> <span class="va">t4_d1_fast</span> <span class="op">+</span> <span class="va">t4_d1_slow</span> <span class="op">+</span> <span class="va">t4_d2_slow</span></span>
+<span><span class="va">t3_prod</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"k_secretion_t3"</span><span class="op">]</span> <span class="op">*</span> <span class="va">th</span><span class="op">[</span><span class="st">"dial_t3_sec"</span><span class="op">]</span> <span class="op">*</span> <span class="va">d60</span><span class="op">$</span><span class="va">tsh_delay6</span><span class="op">)</span> <span class="op">+</span> <span class="va">t4_d1_fast</span> <span class="op">+</span> <span class="va">t4_d1_slow</span> <span class="op">+</span> <span class="va">t4_d2_slow</span></span>
 <span><span class="va">bw_f_ref</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[</span><span class="st">"bmi_f_ref"</span><span class="op">]</span> <span class="op">*</span> <span class="va">th</span><span class="op">[</span><span class="st">"h_f_ref"</span><span class="op">]</span><span class="op">^</span><span class="fl">2</span></span>
 <span><span class="va">k05_eff_f63</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[</span><span class="st">"k_t3_fast_elim"</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="fl">63</span> <span class="op">/</span> <span class="va">bw_f_ref</span><span class="op">)</span><span class="op">^</span><span class="va">th</span><span class="op">[</span><span class="st">"cov_wt_k05"</span><span class="op">]</span></span>
 <span><span class="va">t3_loss</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">k05_eff_f63</span> <span class="op">*</span> <span class="va">d60</span><span class="op">$</span><span class="va">t3_fast</span><span class="op">)</span></span>
@@ -964,7 +964,7 @@ p-THYROSIM against the exponential function in the original THYROSIM
 <span></span>
 <span><span class="va">fig1_df</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  t3_lag <span class="op">=</span> <span class="va">t3_lag_grid</span>,</span>
-<span>  `p-THYROSIM (Hill)` <span class="op">=</span> <span class="va">th</span><span class="op">[</span><span class="st">"b0"</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"k_sr_tsh"</span><span class="op">]</span><span class="op">^</span><span class="va">th</span><span class="op">[</span><span class="st">"hill_sr_tsh"</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span></span>
+<span>  `p-THYROSIM (Hill)` <span class="op">=</span> <span class="va">th</span><span class="op">[</span><span class="st">"ksyn_tsh_max"</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"k_sr_tsh"</span><span class="op">]</span><span class="op">^</span><span class="va">th</span><span class="op">[</span><span class="st">"hill_sr_tsh"</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span></span>
 <span>    <span class="op">(</span><span class="va">th</span><span class="op">[</span><span class="st">"k_sr_tsh"</span><span class="op">]</span><span class="op">^</span><span class="va">th</span><span class="op">[</span><span class="st">"hill_sr_tsh"</span><span class="op">]</span> <span class="op">+</span> <span class="va">t3_lag_grid</span><span class="op">^</span><span class="va">th</span><span class="op">[</span><span class="st">"hill_sr_tsh"</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>  `Original THYROSIM (exp)` <span class="op">=</span> <span class="fl">1166</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">t3_lag_grid</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>

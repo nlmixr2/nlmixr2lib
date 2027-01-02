@@ -299,7 +299,7 @@ the chain.</p>
 <td>Transition rate S1 to S2,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mn>2</mn></msub><annotation encoding="application/x-tex">r_2</annotation></semantics></math>
 </td>
-<td><code>kadj</code></td>
+<td><code>k_unadjusted_adjusted</code></td>
 <td>0.0102 /day</td>
 <td>Table S2, row 5</td>
 </tr>
@@ -343,7 +343,7 @@ CFU/cm<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semanti
 <td>Individual effective dose,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>i</mi><mrow><mi>t</mi><mi>h</mi><mi>r</mi><mi>e</mi><mi>s</mi><mi>h</mi></mrow></msub><annotation encoding="application/x-tex">i_{thresh}</annotation></semantics></math>
 </td>
-<td><code>ied</code></td>
+<td><code>threshold_lesion_load</code></td>
 <td>7.97e6 CFU</td>
 <td>Table S2, row 5</td>
 </tr>
@@ -351,7 +351,7 @@ CFU/cm<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semanti
 <td>Inoculated area,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
 </td>
-<td><code>area</code></td>
+<td><code>area_skin_inoculated</code></td>
 <td>3
 cm<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mn>2</mn></msup><annotation encoding="application/x-tex">^2</annotation></semantics></math>
 </td>
@@ -394,7 +394,7 @@ critical threshold
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>c</mi></msub><annotation encoding="application/x-tex">n_c</annotation></semantics></math>
 </td>
 <td>
-<code>tau_eps</code>, <code>ncrit</code>
+<code>tol_tauleap</code>, <code>ncrit</code>
 </td>
 <td>0.03, 10</td>
 <td>authors’ code, <code>tau_twocomp.py</code>
@@ -402,7 +402,7 @@ critical threshold
 </tr>
 <tr class="odd">
 <td>Simulation end</td>
-<td><code>tend</code></td>
+<td><code>time_end_output</code></td>
 <td>6 days</td>
 <td>authors’ code (<code>t_max = 6.0</code>); lesions scored by day
 6</td>

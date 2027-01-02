@@ -279,7 +279,8 @@ is switched on:</p>
 <td><strong>off</strong></td>
 </tr>
 <tr class="odd">
-<td>LNP disassembly (<code>kdis</code>) in liver / spleen</td>
+<td>LNP disassembly (<code>k_disassembly_lnp</code>) in liver /
+spleen</td>
 <td>on</td>
 <td><strong>off</strong></td>
 <td><strong>off</strong></td>
@@ -307,7 +308,7 @@ is switched on:</p>
 <p>The cellular model (paper Figure 3, right panel) is a linear
 trafficking chain: early endosome to late endosome to lysosome, with the
 late endosome additionally egressing material out of the cell
-(<code>keg</code>) and undergoing an endosomal-escape event
+(<code>k_le_medium</code>) and undergoing an endosomal-escape event
 (<code>krel</code>) that sends a fraction <code>frel</code> of its siRNA
 into the cytoplasm and the remainder, plus all the lipid, into an
 autophagosome that matures into an autolysosome.</p>
@@ -401,7 +402,7 @@ hematocrit</td>
 <tr class="odd">
 <td>rat</td>
 <td>
-<code>lp_liver_mc3</code>, <code>lp_liver_lipid5</code>
+<code>lperm_liver_mc3</code>, <code>lperm_liver_lipid5</code>
 </td>
 <td>2.6112, 0.5222</td>
 <td>Figure 4A, “P to liver”</td>
@@ -435,7 +436,7 @@ hematocrit</td>
 <tr class="even">
 <td>rat</td>
 <td>
-<code>lkin</code>, <code>lkdis</code>
+<code>lkuptake_lnp</code>, <code>lk_disassembly_lnp</code>
 </td>
 <td>20.0013, 0.0193</td>
 <td>Figure 4A, “kin”, “kdis”</td>
@@ -481,7 +482,8 @@ hematocrit</td>
 <tr class="even">
 <td>mouse</td>
 <td>
-<code>lkf_dmap78</code>, <code>lkf_dmap45</code>
+<code>lk_disassembly_lnp_dmap78</code>,
+<code>lk_disassembly_lnp_dmap45</code>
 </td>
 <td>0.0414, 0.1089</td>
 <td>Figure 6A</td>
@@ -489,7 +491,8 @@ hematocrit</td>
 <tr class="odd">
 <td>human</td>
 <td>
-<code>lp_liver</code>, <code>lp_other</code>, <code>lkin</code>
+<code>lperm_liver</code>, <code>lperm_other</code>,
+<code>lkuptake_lnp</code>
 </td>
 <td>5.7e-4, 3.6e-5, 10.8241</td>
 <td>Figure 7</td>
@@ -497,7 +500,7 @@ hematocrit</td>
 <tr class="even">
 <td>human</td>
 <td>
-<code>p_spleen</code>, <code>kel_other</code> switched off</td>
+<code>perm_spleen</code>, <code>kel_other</code> switched off</td>
 <td>0</td>
 <td>Section 3.1.4</td>
 </tr>
@@ -511,7 +514,8 @@ hematocrit</td>
 <tr class="even">
 <td>cell</td>
 <td>
-<code>lkee_le</code>, <code>lkle_ly</code>, <code>lkeg</code>
+<code>lkee_le</code>, <code>lkle_ly</code>,
+<code>lk_le_medium</code>
 </td>
 <td>3.3820, 0.2094, 0.5222</td>
 <td>Figure 8C, “Reduced model” column</td>
@@ -816,7 +820,7 @@ perfusion-limited liver - but every other liver curve collapses under
 the 3600 factor:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ps_arms</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">lipid</span>,    <span class="op">~</span><span class="va">sm102</span>, <span class="op">~</span><span class="va">lipid5</span>, <span class="op">~</span><span class="va">dose</span>,           <span class="op">~</span><span class="va">p_liver</span>, <span class="op">~</span><span class="va">p_spleen</span>, <span class="op">~</span><span class="va">p_other</span>, <span class="op">~</span><span class="va">published</span>,</span>
+<span>  <span class="op">~</span><span class="va">lipid</span>,    <span class="op">~</span><span class="va">sm102</span>, <span class="op">~</span><span class="va">lipid5</span>, <span class="op">~</span><span class="va">dose</span>,           <span class="op">~</span><span class="va">perm_liver</span>, <span class="op">~</span><span class="va">perm_spleen</span>, <span class="op">~</span><span class="va">perm_other</span>, <span class="op">~</span><span class="va">published</span>,</span>
 <span>  <span class="st">"MC3"</span>,     <span class="fl">0L</span>,     <span class="fl">0L</span>,      <span class="va">dose_rat_mc3</span>,    <span class="fl">2.6112</span>,   <span class="fl">0.0026</span>,    <span class="fl">0.0135</span>,   <span class="fl">0.037</span>,</span>
 <span>  <span class="st">"SM-102"</span>,  <span class="fl">1L</span>,     <span class="fl">0L</span>,      <span class="va">dose_rat_other</span>,  <span class="fl">2.6112</span>,   <span class="fl">0.0020</span>,    <span class="fl">2.1e-5</span>,   <span class="fl">0.017</span>,</span>
 <span>  <span class="st">"Lipid 5"</span>, <span class="fl">0L</span>,     <span class="fl">1L</span>,      <span class="va">dose_rat_other</span>,  <span class="fl">0.5222</span>,   <span class="fl">5.0e-4</span>,    <span class="fl">0.0020</span>,   <span class="fl">0.0060</span></span>
@@ -826,11 +830,11 @@ the 3600 factor:</p>
 <span>  <span class="va">a</span> <span class="op">&lt;-</span> <span class="va">ps_arms</span><span class="op">[</span><span class="va">i</span>, <span class="op">]</span></span>
 <span>  <span class="va">peaks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3600</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">sc</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">rat_arm</span><span class="op">(</span><span class="va">a</span><span class="op">$</span><span class="va">lipid</span>, <span class="va">a</span><span class="op">$</span><span class="va">sm102</span>, <span class="va">a</span><span class="op">$</span><span class="va">lipid5</span>, <span class="va">a</span><span class="op">$</span><span class="va">dose</span><span class="op">)</span></span>
-<span>    <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lp_liver_mc3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2.6112</span> <span class="op">*</span> <span class="va">sc</span><span class="op">)</span>, lp_liver_lipid5 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.5222</span> <span class="op">*</span> <span class="va">sc</span><span class="op">)</span>,</span>
-<span>           lp_spleen_mc3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0026</span> <span class="op">*</span> <span class="va">sc</span><span class="op">)</span>, lp_spleen_sm102 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0020</span> <span class="op">*</span> <span class="va">sc</span><span class="op">)</span>,</span>
-<span>           lp_spleen_lipid5 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">5.0e-4</span> <span class="op">*</span> <span class="va">sc</span><span class="op">)</span>,</span>
-<span>           lp_other_mc3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0135</span> <span class="op">*</span> <span class="va">sc</span><span class="op">)</span>, lp_other_sm102 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2.1e-5</span> <span class="op">*</span> <span class="va">sc</span><span class="op">)</span>,</span>
-<span>           lp_other_lipid5 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0020</span> <span class="op">*</span> <span class="va">sc</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lperm_liver_mc3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2.6112</span> <span class="op">*</span> <span class="va">sc</span><span class="op">)</span>, lperm_liver_lipid5 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.5222</span> <span class="op">*</span> <span class="va">sc</span><span class="op">)</span>,</span>
+<span>           lperm_spleen_mc3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0026</span> <span class="op">*</span> <span class="va">sc</span><span class="op">)</span>, lperm_spleen_sm102 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0020</span> <span class="op">*</span> <span class="va">sc</span><span class="op">)</span>,</span>
+<span>           lperm_spleen_lipid5 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">5.0e-4</span> <span class="op">*</span> <span class="va">sc</span><span class="op">)</span>,</span>
+<span>           lperm_other_mc3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0135</span> <span class="op">*</span> <span class="va">sc</span><span class="op">)</span>, lperm_other_sm102 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2.1e-5</span> <span class="op">*</span> <span class="va">sc</span><span class="op">)</span>,</span>
+<span>           lperm_other_lipid5 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0020</span> <span class="op">*</span> <span class="va">sc</span><span class="op">)</span><span class="op">)</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_rat</span>, <span class="va">d</span>, params <span class="op">=</span> <span class="va">p</span>,</span>
 <span>                                      useLinCmt <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">Cliver</span><span class="op">)</span></span>
 <span>  <span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
@@ -849,8 +853,8 @@ the 3600 factor:</p>
 <span></span>
 <span><span class="va">mouse_ps</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3600</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">sc</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="va">mouse_ps_events</span></span>
-<span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lp_liver_mc3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">5.7086</span> <span class="op">*</span> <span class="va">sc</span><span class="op">)</span>, lp_spleen_mc3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">5.0e-4</span> <span class="op">*</span> <span class="va">sc</span><span class="op">)</span>,</span>
-<span>         lp_other_mc3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">6.6e-4</span> <span class="op">*</span> <span class="va">sc</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lperm_liver_mc3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">5.7086</span> <span class="op">*</span> <span class="va">sc</span><span class="op">)</span>, lperm_spleen_mc3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">5.0e-4</span> <span class="op">*</span> <span class="va">sc</span><span class="op">)</span>,</span>
+<span>         lperm_other_mc3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">6.6e-4</span> <span class="op">*</span> <span class="va">sc</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_mouse</span>, <span class="va">d</span>, params <span class="op">=</span> <span class="va">p</span>, useLinCmt <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">r</span><span class="op">$</span><span class="va">Cliver</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">time</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
@@ -1056,7 +1060,7 @@ appear either in an organ or in the free-lipid accumulators.</p>
 <span><span class="va">np_states</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"venous_np"</span>, <span class="st">"arterial_np"</span>, <span class="st">"vp_lung_np"</span>, <span class="st">"vp_liver_np"</span>,</span>
 <span>               <span class="st">"is_liver_np"</span>, <span class="st">"int_liver_np"</span>, <span class="st">"vp_spleen_np"</span>, <span class="st">"is_spleen_np"</span>,</span>
 <span>               <span class="st">"int_spleen_np"</span>, <span class="st">"vp_other_np"</span>, <span class="st">"int_other_np"</span><span class="op">)</span></span>
-<span><span class="va">total</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">mb</span><span class="op">[</span>, <span class="va">np_states</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span> <span class="va">mb</span><span class="op">$</span><span class="va">freeLipid</span></span>
+<span><span class="va">total</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">mb</span><span class="op">[</span>, <span class="va">np_states</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span> <span class="va">mb</span><span class="op">$</span><span class="va">releasedLipid</span></span>
 <span></span>
 <span><span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  Quantity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Dose (mg)"</span>, <span class="st">"Total lipid at 25 h (mg)"</span>,</span>
@@ -1419,7 +1423,7 @@ the closed form and the published number must all agree.</p>
 </li>
 </ul>
 <div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">kle_ly</span> <span class="op">&lt;-</span> <span class="fl">0.2094</span>; <span class="va">keg</span> <span class="op">&lt;-</span> <span class="fl">0.5222</span>; <span class="va">frel_v</span> <span class="op">&lt;-</span> <span class="fl">0.5</span></span>
+<code class="sourceCode R"><span><span class="va">kle_ly</span> <span class="op">&lt;-</span> <span class="fl">0.2094</span>; <span class="va">k_le_medium</span> <span class="op">&lt;-</span> <span class="fl">0.5222</span>; <span class="va">frel_v</span> <span class="op">&lt;-</span> <span class="fl">0.5</span></span>
 <span><span class="va">krels</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>`C12-200` <span class="op">=</span> <span class="fl">0.0080</span>, MC3 <span class="op">=</span> <span class="fl">0.0058</span>, L319 <span class="op">=</span> <span class="fl">0.0157</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">cell_final</span> <span class="op">&lt;-</span> <span class="va">cell_sim</span> <span class="op">|&gt;</span></span>
@@ -1432,7 +1436,7 @@ the closed form and the published number must all agree.</p>
 <span>    krel <span class="op">=</span> <span class="va">krels</span><span class="op">[</span><span class="va">lipid</span><span class="op">]</span>,</span>
 <span>    cf_release <span class="op">=</span> <span class="va">krel</span> <span class="op">/</span> <span class="op">(</span><span class="va">krel</span> <span class="op">+</span> <span class="va">kle_ly</span><span class="op">)</span>,</span>
 <span>    cf_cyto    <span class="op">=</span> <span class="va">frel_v</span> <span class="op">*</span> <span class="va">krel</span> <span class="op">/</span> <span class="op">(</span><span class="va">krel</span> <span class="op">+</span> <span class="va">kle_ly</span><span class="op">)</span>,</span>
-<span>    cf_prob    <span class="op">=</span> <span class="va">krel</span> <span class="op">/</span> <span class="op">(</span><span class="va">krel</span> <span class="op">+</span> <span class="va">kle_ly</span> <span class="op">+</span> <span class="va">keg</span><span class="op">)</span></span>
+<span>    cf_prob    <span class="op">=</span> <span class="va">krel</span> <span class="op">/</span> <span class="op">(</span><span class="va">krel</span> <span class="op">+</span> <span class="va">kle_ly</span> <span class="op">+</span> <span class="va">k_le_medium</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">lipid</span>,</span>
 <span>                sim_release <span class="op">=</span> <span class="va">fracReleaseEvent</span>, <span class="va">cf_release</span>,</span>
@@ -1666,18 +1670,18 @@ exactly.</li>
 <li>
 <strong>Complex cellular model not packaged.</strong> Figure 3 also
 defines a “complex” cellular structure that models LNP disassembly
-explicitly, fitted only to C12-200 (<code>kdis</code> 0.4462 1/h,
-<code>keg</code> 33.6746 1/h; Figure 8C). Two things stop it from being
-reproducible: its re-association rate <code>kass</code> has no reported
-value (Figure 3 draws the disassembly arrow as unidirectional, implying
-zero, but the paper never says so), and C12-200’s cytoplasmic-delivery
-fraction <code>frel</code> “could not be obtained since related results
-were not reported from the source literature”, so its cytoplasmic output
-is undefined. The reduced structure packaged here is the one the paper
-describes as universal and is the source of every cross-formulation
-parameter; Figure 8C reports the same <code>krel</code> of 0.0080 for
-C12-200 under both structures, so nothing is lost for that
-formulation.</li>
+explicitly, fitted only to C12-200 (<code>k_disassembly_lnp</code>
+0.4462 1/h, <code>k_le_medium</code> 33.6746 1/h; Figure 8C). Two things
+stop it from being reproducible: its re-association rate
+<code>kass</code> has no reported value (Figure 3 draws the disassembly
+arrow as unidirectional, implying zero, but the paper never says so),
+and C12-200’s cytoplasmic-delivery fraction <code>frel</code> “could not
+be obtained since related results were not reported from the source
+literature”, so its cytoplasmic output is undefined. The reduced
+structure packaged here is the one the paper describes as universal and
+is the source of every cross-formulation parameter; Figure 8C reports
+the same <code>krel</code> of 0.0080 for C12-200 under both structures,
+so nothing is lost for that formulation.</li>
 <li>
 <strong>Cellular uptake encoded as a dose.</strong> See the
 uptake-shape independence check above.</li>
@@ -1700,7 +1704,8 @@ model.</li>
 rows “not applicable” for the human column because the spleen route is
 switched off. The liver anchor keeps the assumed 1 mmol/mL used for rat
 and mouse; it is an arbitrary scale absorbed into the fitted
-<code>kin</code>, so the choice does not affect the predictions.</li>
+<code>kuptake_lnp</code>, so the choice does not affect the
+predictions.</li>
 <li>
 <strong>No residual error and no between-subject
 variability.</strong> The models were fitted with <code>lsqnonlin</code>
@@ -1733,7 +1738,7 @@ single change closes the gap:</li>
 <span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">mouse_arm</span><span class="op">(</span><span class="st">"MC3, 80 nm"</span>, <span class="fl">0L</span>, <span class="fl">0L</span>, <span class="va">dose_mouse_mc3</span><span class="op">)</span></span>
 <span>  <span class="va">r</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>    <span class="va">mod_mouse</span>, <span class="va">d</span>,</span>
-<span>    params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lp_spleen_mc3   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">5.0e-4</span> <span class="op">*</span> <span class="va">gap</span><span class="op">$</span><span class="va">p_scale</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>    params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lperm_spleen_mc3   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">5.0e-4</span> <span class="op">*</span> <span class="va">gap</span><span class="op">$</span><span class="va">p_scale</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>               lscale_receptor <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">gap</span><span class="op">$</span><span class="va">receptor_scale</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    useLinCmt <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice_max</a></span><span class="op">(</span><span class="va">time</span>, n <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>`Spleen P scaling` <span class="op">=</span> <span class="va">gap</span><span class="op">$</span><span class="va">p_scale</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>,</span>
@@ -1842,13 +1847,14 @@ section 3.1.3 gives them as “0.33, 3, 11.1 mg/kg”. Only the 11.1 mg/kg
 arm was fitted and both sections agree on it, so the discrepancy does
 not affect the model.</p></li>
 <li><p><strong>Supplement naming note.</strong> The Supporting
-Information opens with “Note: The parameter <code>kdis</code> is
-referred to as <code>krel</code> in the following code.” That applies to
-the <em>in vivo</em> model, where the code’s <code>krel</code> is the
-LNP disassembly rate. In the cellular model the code’s <code>prel</code>
-is the RNA release rate <code>krel</code> of the article text and
-<code>kdis</code> keeps its disassembly meaning. Both mappings are
-applied in the packaged models.</p></li>
+Information opens with “Note: The parameter
+<code>k_disassembly_lnp</code> is referred to as <code>krel</code> in
+the following code.” That applies to the <em>in vivo</em> model, where
+the code’s <code>krel</code> is the LNP disassembly rate. In the
+cellular model the code’s <code>prel</code> is the RNA release rate
+<code>krel</code> of the article text and <code>k_disassembly_lnp</code>
+keeps its disassembly meaning. Both mappings are applied in the packaged
+models.</p></li>
 </ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

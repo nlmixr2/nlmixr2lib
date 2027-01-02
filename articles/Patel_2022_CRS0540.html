@@ -415,7 +415,7 @@ AUC equals <code>Dose * F / CL</code>, and
 <span><span class="va">trapz</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">y</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">y</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">auc_ss_iv</span> <span class="op">&lt;-</span> <span class="fu">trapz</span><span class="op">(</span><span class="va">ss_iv</span><span class="op">$</span><span class="va">time</span>, <span class="va">ss_iv</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span></span>
 <span><span class="va">auc_ss_po</span> <span class="op">&lt;-</span> <span class="fu">trapz</span><span class="op">(</span><span class="va">ss_po</span><span class="op">$</span><span class="va">time</span>, <span class="va">ss_po</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span></span>
-<span><span class="va">fauc_ss_iv</span> <span class="op">&lt;-</span> <span class="fu">trapz</span><span class="op">(</span><span class="va">ss_iv</span><span class="op">$</span><span class="va">time</span>, <span class="va">ss_iv</span><span class="op">$</span><span class="va">Cu</span><span class="op">)</span></span>
+<span><span class="va">fauc_ss_iv</span> <span class="op">&lt;-</span> <span class="fu">trapz</span><span class="op">(</span><span class="va">ss_iv</span><span class="op">$</span><span class="va">time</span>, <span class="va">ss_iv</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">closed_checks</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  Metric <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Half-life (h)"</span>, <span class="st">"Day-7 IV total AUC0-24 (mg*h/L)"</span>, <span class="st">"Day-7 oral total AUC0-24 (mg*h/L)"</span>, <span class="st">"Day-7 IV unbound fAUC0-24 (mg*h/L)"</span><span class="op">)</span>,</span>
@@ -589,11 +589,11 @@ mg/L, closely matching Figure 5(a) and 5(b).</p>
 </h3>
 <p>PKNCA is run on total plasma CRS0540 (<code>Cc</code>) for Day 1
 (0-24 h) and Day 7 steady state (144-168 h), and on unbound plasma
-CRS0540 (<code>Cu</code>) on Day 7 to evaluate target attainment. Note
-that for IV bolus dosing, <code>evid = 1</code> precedes the
-<code>time = 0</code> observation in the event table, so <code>Cc</code>
-at <code>time = 0</code> already equals the post-bolus peak
-<code>Dose / V</code>; for oral dosing, <code>Cc</code> at
+CRS0540 (<code>Cc_unbound</code>) on Day 7 to evaluate target
+attainment. Note that for IV bolus dosing, <code>evid = 1</code>
+precedes the <code>time = 0</code> observation in the event table, so
+<code>Cc</code> at <code>time = 0</code> already equals the post-bolus
+peak <code>Dose / V</code>; for oral dosing, <code>Cc</code> at
 <code>time = 0</code> is 0.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Day-1 single-dose simulation and NCA on total plasma Cc (0-24 h) so t = 24 h</span></span>
@@ -638,9 +638,9 @@ at <code>time = 0</code> already equals the post-bolus peak
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    time_rel <span class="op">=</span> <span class="va">time</span> <span class="op">-</span> <span class="fl">144</span>,</span>
 <span>    Cc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="fl">0</span><span class="op">)</span>,</span>
-<span>    Cu <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">Cu</span>, <span class="fl">0</span><span class="op">)</span></span>
+<span>    Cc_unbound <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">Cc_unbound</span>, <span class="fl">0</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time_rel</span>, <span class="va">Cc</span>, <span class="va">Cu</span>, <span class="va">treatment</span>, <span class="va">route</span>, <span class="va">dose</span><span class="op">)</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time_rel</span>, <span class="va">Cc</span>, <span class="va">Cc_unbound</span>, <span class="va">treatment</span>, <span class="va">route</span>, <span class="va">dose</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">nca_dose_d7</span> <span class="op">&lt;-</span> <span class="va">pk_events</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">evid</span> <span class="op">==</span> <span class="fl">1L</span>, <span class="va">time</span> <span class="op">==</span> <span class="fl">144</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -648,7 +648,7 @@ at <code>time = 0</code> already equals the post-bolus peak
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time_rel</span>, <span class="va">amt</span>, <span class="va">treatment</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">conc_obj_d7</span> <span class="op">&lt;-</span> <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAconc.html" class="external-link">PKNCAconc</a></span><span class="op">(</span><span class="va">nca_conc_d7</span>, <span class="va">Cc</span> <span class="op">~</span> <span class="va">time_rel</span> <span class="op">|</span> <span class="va">treatment</span> <span class="op">+</span> <span class="va">id</span>, concu <span class="op">=</span> <span class="st">"mg/L"</span>, timeu <span class="op">=</span> <span class="st">"h"</span><span class="op">)</span></span>
-<span><span class="va">conc_obj_d7_u</span> <span class="op">&lt;-</span> <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAconc.html" class="external-link">PKNCAconc</a></span><span class="op">(</span><span class="va">nca_conc_d7</span>, <span class="va">Cu</span> <span class="op">~</span> <span class="va">time_rel</span> <span class="op">|</span> <span class="va">treatment</span> <span class="op">+</span> <span class="va">id</span>, concu <span class="op">=</span> <span class="st">"mg/L"</span>, timeu <span class="op">=</span> <span class="st">"h"</span><span class="op">)</span></span>
+<span><span class="va">conc_obj_d7_u</span> <span class="op">&lt;-</span> <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAconc.html" class="external-link">PKNCAconc</a></span><span class="op">(</span><span class="va">nca_conc_d7</span>, <span class="va">Cc_unbound</span> <span class="op">~</span> <span class="va">time_rel</span> <span class="op">|</span> <span class="va">treatment</span> <span class="op">+</span> <span class="va">id</span>, concu <span class="op">=</span> <span class="st">"mg/L"</span>, timeu <span class="op">=</span> <span class="st">"h"</span><span class="op">)</span></span>
 <span><span class="va">dose_obj_d7</span> <span class="op">&lt;-</span> <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAdose.html" class="external-link">PKNCAdose</a></span><span class="op">(</span><span class="va">nca_dose_d7</span>, <span class="va">amt</span> <span class="op">~</span> <span class="va">time_rel</span> <span class="op">|</span> <span class="va">treatment</span> <span class="op">+</span> <span class="va">id</span>, doseu <span class="op">=</span> <span class="st">"mg/kg"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">intervals_d7</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -895,8 +895,8 @@ half-life (6.74 h). * differs from reference by &gt;20%.</caption>
 attainment<a class="anchor" aria-label="anchor" href="#replicating-figure-5c-and-5d-probability-of-target-attainment"></a>
 </h3>
 <p>Using each virtual patient’s Day-7 unbound <code>fAUC0-24</code> from
-PKNCA (<code>Cu</code>), the probability of target attainment (PTA) for
-achieving the Day-1 HFS-Lister EC80 target
+PKNCA (<code>Cc_unbound</code>), the probability of target attainment
+(PTA) for achieving the Day-1 HFS-Lister EC80 target
 (<code>fAUC0-24/MIC &gt;= 36.4</code>) is evaluated across MICs from
 0.0625 to 8 mg/L.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">

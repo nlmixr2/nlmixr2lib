@@ -473,8 +473,8 @@ figure.</p>
 <span></span>
 <span><span class="va">cupc_grid</span> <span class="op">&lt;-</span> <span class="va">cc_wbc</span> <span class="op">*</span> <span class="va">kd_pop</span> <span class="op">/</span> <span class="op">(</span><span class="va">bmax_pop</span> <span class="op">*</span> <span class="va">hct_grid</span> <span class="op">-</span> <span class="va">cc_wbc</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1000</span>  <span class="co"># pg/mL</span></span>
 <span></span>
-<span><span class="fu">ggplot</span><span class="op">(</span><span class="fu">tibble</span><span class="op">(</span>HCT <span class="op">=</span> <span class="va">hct_grid</span>, Cupc <span class="op">=</span> <span class="va">cupc_grid</span><span class="op">)</span>,</span>
-<span>       <span class="fu">aes</span><span class="op">(</span><span class="va">HCT</span>, <span class="va">Cupc</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="fu">ggplot</span><span class="op">(</span><span class="fu">tibble</span><span class="op">(</span>HCT <span class="op">=</span> <span class="va">hct_grid</span>, Cplasma_unbound <span class="op">=</span> <span class="va">cupc_grid</span><span class="op">)</span>,</span>
+<span>       <span class="fu">aes</span><span class="op">(</span><span class="va">HCT</span>, <span class="va">Cplasma_unbound</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Hematocrit (fraction)"</span>,</span>
 <span>       y <span class="op">=</span> <span class="st">"Unbound tacrolimus plasma concentration (pg/mL)"</span>,</span>
@@ -519,12 +519,12 @@ representative subject (heart-recipient cohort, 2 mg dose, hematocrit
 <span></span>
 <span><span class="va">typ_long</span> <span class="op">&lt;-</span> <span class="va">typ_sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_longer</span><span class="op">(</span></span>
-<span>    cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="va">Cupc</span>, <span class="va">Ctpc</span><span class="op">)</span>,</span>
+<span>    cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="va">Cplasma_unbound</span>, <span class="va">Cplasma_total</span><span class="op">)</span>,</span>
 <span>    names_to <span class="op">=</span> <span class="st">"matrix"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
 <span>    matrix <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">matrix</span>,</span>
-<span>                    levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cc"</span>, <span class="st">"Ctpc"</span>, <span class="st">"Cupc"</span><span class="op">)</span>,</span>
+<span>                    levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cc"</span>, <span class="st">"Cplasma_total"</span>, <span class="st">"Cplasma_unbound"</span><span class="op">)</span>,</span>
 <span>                    labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Whole blood (ng/mL)"</span>,</span>
 <span>                               <span class="st">"Total plasma (pg/mL)"</span>,</span>
 <span>                               <span class="st">"Unbound plasma (pg/mL)"</span><span class="op">)</span><span class="op">)</span></span>

@@ -406,15 +406,15 @@ inactive (<code>init_rules</code>)</td>
 Every <code><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini()</a></code> value is converted to one base system: day,
 litre (dm^3), dm^2, nmol, cell and ug. Each line keeps the tabulated
 value and unit in its trailing comment. The authors’ driver script
-defines two user units. <code>cell</code> is a molecule-like count, and
-<code>mU</code> (arginase-I activity) is a concentration equal to
+defines two user units. <code>unit_cell</code> is a molecule-like count,
+and <code>mU</code> (arginase-I activity) is a concentration equal to
 mole/liter. Dimensional analysis of every rate law and rule in the
-export is consistent in this system with <code>cell</code> kept as its
-own dimension. Of the 1428 rate laws, 1170 are amount rates as written.
-The other 258 are concentration rates whose species all sit in one
-compartment: 226 binding reactions on the synapse surfaces and 32 tumour
-reactions (first-order decay of the angiogenic factor, IFN-gamma, CCL2,
-NO, arginase-I, IL-12 and IL-10, and the baseline turnover of the
+export is consistent in this system with <code>unit_cell</code> kept as
+its own dimension. Of the 1428 rate laws, 1170 are amount rates as
+written. The other 258 are concentration rates whose species all sit in
+one compartment: 226 binding reactions on the synapse surfaces and 32
+tumour reactions (first-order decay of the angiogenic factor, IFN-gamma,
+CCL2, NO, arginase-I, IL-12 and IL-10, and the baseline turnover of the
 cytokine <code>c</code>). SimBiology multiplies such a rate by that
 compartment’s capacity, and so does the port. No reaction needs a volume
 factor that the export does not record.</p>
@@ -468,18 +468,19 @@ converts with a molar mass of 1.49e8 mg/mol.</p>
 <p>The paper takes its pembrolizumab PK from Ahamadi et al. (PMID
 27863186). In the QSP form, clearance acts on the central concentration
 and the plasma concentration is the central concentration over the
-available volume fraction <code>gamma_c_apd1</code>. The plasma
-clearance is therefore <code>k_cl_apd1 * gamma_c_apd1</code>, the plasma
-volume is <code>vol_v_c * gamma_c_apd1</code>, and the peripheral volume
-is <code>vol_v_p * gamma_p_apd1</code>. These reproduce Ahamadi’s
-typical values, which the package also ships as
+available volume fraction <code>f_volume_available_c_apd1</code>. The
+plasma clearance is therefore
+<code>k_cl_apd1 * f_volume_available_c_apd1</code>, the plasma volume is
+<code>vol_v_c * f_volume_available_c_apd1</code>, and the peripheral
+volume is <code>vol_v_p * f_volume_available_p_apd1</code>. These
+reproduce Ahamadi’s typical values, which the package also ships as
 <code>Ahamadi_2017_pembrolizumab</code>:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">qsp_pk</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  CL <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"k_cl_apd1"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"gamma_c_apd1"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>  Vc <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"vol_v_c"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"gamma_c_apd1"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>  CL <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"k_cl_apd1"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"f_volume_available_c_apd1"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>  Vc <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"vol_v_c"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"f_volume_available_c_apd1"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>  Q <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"q_P_aPD1"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>  Vp <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"vol_v_p"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"gamma_p_apd1"</span><span class="op">]</span><span class="op">]</span></span>
+<span>  Vp <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"vol_v_p"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"f_volume_available_p_apd1"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">aha</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode2</a></span><span class="op">(</span><span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Ahamadi_2017_pembrolizumab"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
@@ -541,7 +542,7 @@ configuration.</p>
 <span></span>
 <span><span class="va">cmp_t</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">7</span>, <span class="fl">20</span>, <span class="fl">22</span>, <span class="fl">42</span><span class="op">)</span></span>
 <span><span class="va">pk_cmp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  day <span class="op">=</span> <span class="va">cmp_t</span>,</span>
+<span>  unit_day <span class="op">=</span> <span class="va">cmp_t</span>,</span>
 <span>  QSP <span class="op">=</span> <span class="va">pk</span><span class="op">$</span><span class="va">Cp_ug_mL</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">cmp_t</span>, <span class="va">pk</span><span class="op">$</span><span class="va">time</span><span class="op">)</span><span class="op">]</span>,</span>
 <span>  Ahamadi_2017 <span class="op">=</span> <span class="va">aha_sim</span><span class="op">$</span><span class="va">Cc</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">cmp_t</span>, <span class="va">aha_sim</span><span class="op">$</span><span class="va">time</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="op">)</span></span>
@@ -552,7 +553,7 @@ configuration.</p>
 <caption>Plasma pembrolizumab (ug/mL) after 200 mg every 3 weeks: QSP vs
 Ahamadi 2017 typical patient.</caption>
 <thead><tr class="header">
-<th align="right">day</th>
+<th align="right">unit_day</th>
 <th align="right">QSP</th>
 <th align="right">Ahamadi_2017</th>
 <th align="right">pct_diff</th>
@@ -810,7 +811,7 @@ re-initialisation.</p>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="Arulraj_2023_pembrolizumab_qsp_files/figure-html/typical_treat-1.png" class="r-plt" alt="" width="672"></p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">at</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">d</span>, <span class="va">arm</span>, <span class="va">day</span>, <span class="va">col</span><span class="op">)</span> <span class="va">d</span><span class="op">[[</span><span class="va">col</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="va">d</span><span class="op">$</span><span class="va">Arm</span> <span class="op">==</span> <span class="va">arm</span> <span class="op">&amp;</span> <span class="va">d</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="va">day</span><span class="op">]</span></span>
+<code class="sourceCode R"><span><span class="va">at</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">d</span>, <span class="va">arm</span>, <span class="va">unit_day</span>, <span class="va">col</span><span class="op">)</span> <span class="va">d</span><span class="op">[[</span><span class="va">col</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="va">d</span><span class="op">$</span><span class="va">Arm</span> <span class="op">==</span> <span class="va">arm</span> <span class="op">&amp;</span> <span class="va">d</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="va">unit_day</span><span class="op">]</span></span>
 <span><span class="va">tr</span> <span class="op">&lt;-</span> <span class="st">"Pembrolizumab 200 mg Q3W"</span></span>
 <span><span class="va">un</span> <span class="op">&lt;-</span> <span class="st">"No treatment"</span></span>
 <span><span class="va">typ_tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -1077,13 +1078,13 @@ export does not say whether a rule is an initial or a repeated
 assignment. In the code, the checkpoint-molecule densities on the
 synapses are initial assignments (80 rules; these species also take part
 in reactions) and every other rule is repeated.</p></li>
-<li><p><strong>User units and constants.</strong> <code>cell</code> is a
-molecule-like count and <code>mU</code> is mole/liter, both defined in
-the authors’ driver script. Molecule counts are converted to nmol with
-the SI Avogadro constant. All 501 converted <code><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini()</a></code> values
-were re-derived independently with udunits from the tabulated value and
-unit. Pembrolizumab doses use the 1.49e8 mg/mol molar mass of the
-authors’ dosing script.</p></li>
+<li><p><strong>User units and constants.</strong> <code>unit_cell</code>
+is a molecule-like count and <code>mU</code> is mole/liter, both defined
+in the authors’ driver script. Molecule counts are converted to nmol
+with the SI Avogadro constant. All 501 converted <code><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini()</a></code>
+values were re-derived independently with udunits from the tabulated
+value and unit. Pembrolizumab doses use the 1.49e8 mg/mol molar mass of
+the authors’ dosing script.</p></li>
 <li><p><strong>Unused export rows.</strong> <code>c50</code> and
 <code>A_syn</code> are referenced by no reaction or rule.
 <code>initial_tumour_diameter</code> only drives the primary-tumour

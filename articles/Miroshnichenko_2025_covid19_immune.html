@@ -434,9 +434,9 @@ naive-lymphocyte counts (Table 4). Severe uses an efficacy multiplier of
 0.9 with naive counts at 80% of baseline; critical uses 0.8 with naive
 counts at 70%. The efficacy processes map to these rate parameters:</p>
 <ul>
-<li>CD4+ / CD8+ / B-cell proliferation: <code>p_CD4_lnl</code>,
-<code>p_CD8_lnl</code>, <code>p_CD8_lnua</code>, <code>p_B_lnl</code>,
-<code>p_B_lnua</code>
+<li>CD4+ / CD8+ / B-cell proliferation: <code>kgrow_CD4_lnl</code>,
+<code>kgrow_CD8_lnl</code>, <code>kgrow_CD8_lnua</code>,
+<code>kgrow_B_lnl</code>, <code>kgrow_B_lnua</code>
 </li>
 <li>CD8+ differentiation into CTL: <code>a_cd8_ctl_lnl</code>,
 <code>a_cd8_ctl_lnua</code>
@@ -456,7 +456,7 @@ counts at 70%. The efficacy processes map to these rate parameters:</p>
 </ul>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">eff_params</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  <span class="st">"p_CD4_lnl"</span>, <span class="st">"p_CD8_lnl"</span>, <span class="st">"p_CD8_lnua"</span>, <span class="st">"p_B_lnl"</span>, <span class="st">"p_B_lnua"</span>,</span>
+<span>  <span class="st">"kgrow_CD4_lnl"</span>, <span class="st">"kgrow_CD8_lnl"</span>, <span class="st">"kgrow_CD8_lnua"</span>, <span class="st">"kgrow_B_lnl"</span>, <span class="st">"kgrow_B_lnua"</span>,</span>
 <span>  <span class="st">"a_cd8_ctl_lnl"</span>, <span class="st">"a_cd8_ctl_lnua"</span>, <span class="st">"m_idc_ln_lnl"</span>, <span class="st">"m_idc_ln_lnua"</span>,</span>
 <span>  <span class="st">"e_V_IgA_l"</span>, <span class="st">"e_V_IgG_l"</span>, <span class="st">"e_V_IgM_l"</span>, <span class="st">"e_V_Ig_ua"</span>,</span>
 <span>  <span class="st">"e_EPi_CTL_l"</span>, <span class="st">"e_EPi_CTL_ua"</span>, <span class="st">"a_mr_ma_l"</span></span>

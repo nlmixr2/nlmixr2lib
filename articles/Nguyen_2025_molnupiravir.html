@@ -171,7 +171,7 @@ naturally and, under molnupiravir, through an effect compartment,
 lowering viral production; and</li>
 <li>a <strong>direct molnupiravir effect</strong> on viral production
 that follows a phenomenologic intracellular-concentration time course
-between <code>tstart</code> and <code>tend</code>.</li>
+between <code>tstart</code> and <code>time_treatment_stop</code>.</li>
 </ul>
 <p>The model has four outputs: <code>log10_viral_load</code> (log10
 copies/mL), <code>log10_spike_ab</code> (log10 IU/mL),
@@ -331,18 +331,18 @@ PANORAMIC regimen.</p>
 <span></span>
 <span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span>, events <span class="op">=</span> <span class="va">ev</span>,</span>
-<span>                  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>tstart <span class="op">=</span> <span class="fl">1e6</span>, tend <span class="op">=</span> <span class="fl">1e6</span><span class="op">)</span>,</span>
+<span>                  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>tstart <span class="op">=</span> <span class="fl">1e6</span>, time_treatment_stop <span class="op">=</span> <span class="fl">1e6</span><span class="op">)</span>,</span>
 <span>                  returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>arm <span class="op">=</span> <span class="st">"Usual care"</span><span class="op">)</span>,</span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span>, events <span class="op">=</span> <span class="va">ev</span>,</span>
-<span>                  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>tstart <span class="op">=</span> <span class="fl">3</span>, tend <span class="op">=</span> <span class="fl">8</span><span class="op">)</span>,</span>
+<span>                  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>tstart <span class="op">=</span> <span class="fl">3</span>, time_treatment_stop <span class="op">=</span> <span class="fl">8</span><span class="op">)</span>,</span>
 <span>                  returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>arm <span class="op">=</span> <span class="st">"Molnupiravir"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalphi', 'etalrho', 'etalp0', 'etalogit_eps_mv', 'etalantibody_max', 'etalgompertz_asymptote', 'etalgompertz_production', 'etalepsa', 'etalk_mutation_growth', 'etalke0', 'etaleps_mp', 'etalepsp', 'etala0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_target_refractory', 'etalk_refractory_target', 'etalk_production_virus', 'etalogit_eps_mv', 'etalantibody_max', 'etalgompertz_asymptote', 'etalgompertz_production', 'etalemax_antibody', 'etalk_mutation_growth', 'etalke0', 'etalslope_mutation_effect', 'etalslope_mutation_production', 'etaintercept_logit_culture_positive'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalphi', 'etalrho', 'etalp0', 'etalogit_eps_mv', 'etalantibody_max', 'etalgompertz_asymptote', 'etalgompertz_production', 'etalepsa', 'etalk_mutation_growth', 'etalke0', 'etaleps_mp', 'etalepsp', 'etala0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_target_refractory', 'etalk_refractory_target', 'etalk_production_virus', 'etalogit_eps_mv', 'etalantibody_max', 'etalgompertz_asymptote', 'etalgompertz_production', 'etalemax_antibody', 'etalk_mutation_growth', 'etalke0', 'etalslope_mutation_effect', 'etalslope_mutation_production', 'etaintercept_logit_culture_positive'</span></span>
 <span></span>
 <span><span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">tsymptom</span>, <span class="va">arm</span>,</span>
@@ -454,14 +454,15 @@ paper’s reported <strong>population medians</strong> by a modest amount
 (peak viral load ~9 vs 8.2 log10, untreated clearance ~3 days later,
 day-5 transition proportion ~97% vs 88%). This is expected: the random
 effects are very large (for example the SD of the log random effect on
-the target-to-refractory rate <code>phi</code> is 3.17 and on the direct
-molnupiravir effect <code>epsMV</code> is 1.07), so the median of these
-nonlinear outputs over the cohort differs from the fixed-effects
-trajectory, and the tight population-median confidence intervals in the
-paper additionally reflect the Monolix parameter correlations and the
-trial-specific sampling of infection and treatment times, neither of
-which is reported. The structural direction and magnitude of every
-molnupiravir effect are reproduced (see Assumptions and deviations).</p>
+the target-to-refractory rate <code>k_target_refractory</code> is 3.17
+and on the direct molnupiravir effect <code>epsMV</code> is 1.07), so
+the median of these nonlinear outputs over the cohort differs from the
+fixed-effects trajectory, and the tight population-median confidence
+intervals in the paper additionally reflect the Monolix parameter
+correlations and the trial-specific sampling of infection and treatment
+times, neither of which is reported. The structural direction and
+magnitude of every molnupiravir effect are reproduced (see Assumptions
+and deviations).</p>
 </div>
 <div class="section level2">
 <h2 id="spike-antibodies-rise-monotonically-and-drive-infected-cell-clearance">Spike antibodies rise monotonically and drive infected-cell
@@ -469,10 +470,10 @@ clearance<a class="anchor" aria-label="anchor" href="#spike-antibodies-rise-mono
 </h2>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ab</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span>, events <span class="op">=</span> <span class="va">ev</span>,</span>
-<span>                      params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>tstart <span class="op">=</span> <span class="fl">1e6</span>, tend <span class="op">=</span> <span class="fl">1e6</span><span class="op">)</span>,</span>
+<span>                      params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>tstart <span class="op">=</span> <span class="fl">1e6</span>, time_treatment_stop <span class="op">=</span> <span class="fl">1e6</span><span class="op">)</span>,</span>
 <span>                      returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalphi', 'etalrho', 'etalp0', 'etalogit_eps_mv', 'etalantibody_max', 'etalgompertz_asymptote', 'etalgompertz_production', 'etalepsa', 'etalk_mutation_growth', 'etalke0', 'etaleps_mp', 'etalepsp', 'etala0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_target_refractory', 'etalk_refractory_target', 'etalk_production_virus', 'etalogit_eps_mv', 'etalantibody_max', 'etalgompertz_asymptote', 'etalgompertz_production', 'etalemax_antibody', 'etalk_mutation_growth', 'etalke0', 'etalslope_mutation_effect', 'etalslope_mutation_production', 'etaintercept_logit_culture_positive'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="co"># Gompertz antibody is monotone increasing toward Amax.</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">ab</span><span class="op">$</span><span class="va">log10_spike_ab</span><span class="op">)</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-8</span><span class="op">)</span>,</span>
@@ -505,7 +506,7 @@ symptom onset, as in PANORAMIC.</p>
 <span>    <span class="va">tstart</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">treated</span><span class="op">)</span> <span class="fl">3</span> <span class="op">+</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">2</span><span class="op">)</span> <span class="kw">else</span> <span class="fl">1e6</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="va">ids</span><span class="op">[</span><span class="va">k</span><span class="op">]</span>, time <span class="op">=</span> <span class="va">tt</span>, evid <span class="op">=</span> <span class="fl">0L</span>, dvid <span class="op">=</span> <span class="fl">1L</span>,</span>
 <span>               cmt <span class="op">=</span> <span class="cn">NA_integer_</span>, AGE <span class="op">=</span> <span class="fl">50</span>, SEXF <span class="op">=</span> <span class="fl">1L</span>,</span>
-<span>               tstart <span class="op">=</span> <span class="va">tstart</span>, tend <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="va">treated</span><span class="op">)</span> <span class="va">tstart</span> <span class="op">+</span> <span class="fl">5</span> <span class="kw">else</span> <span class="fl">1e6</span><span class="op">)</span></span>
+<span>               tstart <span class="op">=</span> <span class="va">tstart</span>, time_treatment_stop <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="va">treated</span><span class="op">)</span> <span class="va">tstart</span> <span class="op">+</span> <span class="fl">5</span> <span class="kw">else</span> <span class="fl">1e6</span><span class="op">)</span></span>
 <span>  <span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">ev_unt</span> <span class="op">&lt;-</span> <span class="fu">mk_arm</span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="va">n_arm</span>, <span class="cn">FALSE</span><span class="op">)</span></span>
@@ -600,10 +601,10 @@ symptom onset, as in PANORAMIC.</p>
 </h2>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">inh</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span>, events <span class="op">=</span> <span class="va">ev</span>,</span>
-<span>                       params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>tstart <span class="op">=</span> <span class="fl">3</span>, tend <span class="op">=</span> <span class="fl">8</span><span class="op">)</span>,</span>
+<span>                       params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>tstart <span class="op">=</span> <span class="fl">3</span>, time_treatment_stop <span class="op">=</span> <span class="fl">8</span><span class="op">)</span>,</span>
 <span>                       returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalphi', 'etalrho', 'etalp0', 'etalogit_eps_mv', 'etalantibody_max', 'etalgompertz_asymptote', 'etalgompertz_production', 'etalepsa', 'etalk_mutation_growth', 'etalke0', 'etaleps_mp', 'etalepsp', 'etala0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_target_refractory', 'etalk_refractory_target', 'etalk_production_virus', 'etalogit_eps_mv', 'etalantibody_max', 'etalgompertz_asymptote', 'etalgompertz_production', 'etalemax_antibody', 'etalk_mutation_growth', 'etalke0', 'etalslope_mutation_effect', 'etalslope_mutation_production', 'etaintercept_logit_culture_positive'</span></span>
 <span><span class="va">inh</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">tsymptom</span> <span class="op">&gt;=</span> <span class="fl">0</span>, <span class="va">tsymptom</span> <span class="op">&lt;=</span> <span class="fl">12</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">tsymptom</span>, <span class="va">repl_inhibition_pct</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -632,18 +633,19 @@ trajectory overshoots the paper’s reported population medians modestly
 (peak viral load ~9 vs 8.2 log10 copies/mL, untreated clearance ~16 vs
 13.5 days after symptom onset, day-5 transition proportion ~97% vs 88%,
 day-5 replication inhibition ~98% vs 93%). The random-effect SDs are
-very large (<code>phi</code> 3.17, <code>epsMV</code> 1.07,
-<code>ke0</code> 0.85 on the log/logit scale), so the cohort median of
-these nonlinear outputs is below the fixed-effects curve; the paper’s
-tight median confidence intervals also depend on the Monolix
+very large (<code>k_target_refractory</code> 3.17, <code>epsMV</code>
+1.07, <code>ke0</code> 0.85 on the log/logit scale), so the cohort
+median of these nonlinear outputs is below the fixed-effects curve; the
+paper’s tight median confidence intervals also depend on the Monolix
 inter-parameter correlation matrix and on the trial’s sampled infection-
 and treatment-initiation times, none of which are reported. Values were
 transcribed exactly from Table 1 and the supplement and were not
 tuned.</li>
 <li>
 <strong>Framework constants and initial conditions.</strong>
-<code>T0</code>, <code>mu0</code>, <code>kappa</code>, <code>c</code>,
-the infection-to-symptom delay <code>tI</code>, and the seed of one
+<code>T0</code>, <code>f_virus_infectious</code>,
+<code>k_eclipse_infected</code>, <code>c</code>, the
+infection-to-symptom delay <code>tI</code>, and the seed of one
 productively infected cell per 30 mL (<code>infected(0) = 1/30</code>)
 are taken from Neant et al. (PNAS 2021), the framework paper that Nguyen
 et al. cite for these fixed values; the framework also confirms the
@@ -654,16 +656,16 @@ concentration is the phenomenologic model of Supplementary Text 1 with
 the steady state normalised to 1 (so
 <code>EC50 = (1 - epsMV)/epsMV</code>); the direct efficacy
 <code>EMV</code> and the effect-compartment driver use this normalised
-concentration. <code>tstart</code>/<code>tend</code> are model inputs in
-days since infection; untreated subjects keep them at
+concentration. <code>tstart</code>/<code>time_treatment_stop</code> are
+model inputs in days since infection; untreated subjects keep them at
 <code>1e6</code>.</li>
 <li>
 <strong>Age-covariate centring.</strong> Table 1 gives the age
-effects on <code>phi</code> and <code>ke0</code> in natural-log units
-per year, i.e. linear in raw years, but the Monolix centring value was
-not reported. <code>AGEref</code> is held at 50 years (the lower
-PANORAMIC eligibility age) so the Table 1 typical values apply at
-<code>AGE = 50</code>; the covariate slopes are exact, only the
+effects on <code>k_target_refractory</code> and <code>ke0</code> in
+natural-log units per year, i.e. linear in raw years, but the Monolix
+centring value was not reported. <code>AGEref</code> is held at 50 years
+(the lower PANORAMIC eligibility age) so the Table 1 typical values
+apply at <code>AGE = 50</code>; the covariate slopes are exact, only the
 reference age is assumed.</li>
 <li>
 <strong>Sex covariate.</strong> The male category

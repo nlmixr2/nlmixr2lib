@@ -1,1 +1,0 @@
-{"names":["CONMED_ERVOGASTAT"],"notes":"Member of the auto-approved `CONMED_<INN>` family.","aliases":["`DOSE1` -- Hughes 2025 Supplement Code S2 (`IF (DOSE1.GT.0)`); derive `CONMED_ERVOGASTAT = as.integer(DOSE1 > 0)`."],"models":[{"n":"Hughes_2025_clesacostat","v":"Hughes_2025_ervogastat_clesacostat"}]}

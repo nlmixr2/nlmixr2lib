@@ -206,7 +206,7 @@ parameters are per kg.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>lfip</code> (FIP-RIS)</td>
+<code>lf_intraperitoneal</code> (FIP-RIS)</td>
 <td>0.412</td>
 <td>Table II</td>
 </tr>
@@ -317,13 +317,13 @@ Kd)</td>
 <tr class="even">
 <td>
 <code>lv_brain_vascular</code>, <code>lv_brain_extravascular</code>,
-<code>lvstr</code> (fixed)</td>
+<code>lv_striatum</code> (fixed)</td>
 <td>0.00024, 0.00656, 0.0002 L/kg</td>
 <td>Methods, PK-PD Modeling</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lvcor</code> (fixed)</td>
+<code>lv_frontal_cortex</code> (fixed)</td>
 <td>0.0035 L/kg</td>
 <td>Methods, PK-PD Modeling</td>
 </tr>
@@ -924,7 +924,7 @@ typical-value profiles of three risperidone regimens from Table I.</p>
 <span><span class="va">nca_res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">nca</span><span class="op">$</span><span class="va">result</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">PPTESTCD</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"aucinf.obs"</span>, <span class="st">"cmax"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">f_route</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"IV 2.5 mg/kg"</span> <span class="op">=</span> <span class="fl">1</span>, <span class="st">"SC 5 mg/kg"</span> <span class="op">=</span> <span class="va">p</span><span class="op">[[</span><span class="st">"lfdepot"</span><span class="op">]</span><span class="op">]</span>, <span class="st">"IP 3 mg/kg"</span> <span class="op">=</span> <span class="va">p</span><span class="op">[[</span><span class="st">"lfip"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">f_route</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"IV 2.5 mg/kg"</span> <span class="op">=</span> <span class="fl">1</span>, <span class="st">"SC 5 mg/kg"</span> <span class="op">=</span> <span class="va">p</span><span class="op">[[</span><span class="st">"lfdepot"</span><span class="op">]</span><span class="op">]</span>, <span class="st">"IP 3 mg/kg"</span> <span class="op">=</span> <span class="va">p</span><span class="op">[[</span><span class="st">"lf_intraperitoneal"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">cl_tot</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"lcl_nonmet"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"lcl_met"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">fm</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"lcl_met"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">cl_tot</span></span>
 <span><span class="va">reference</span> <span class="op">&lt;-</span> <span class="va">regs</span> <span class="op">|&gt;</span></span>

@@ -270,7 +270,7 @@ for review.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>lcli0</code> (CLi,0)</td>
+<code>lclint_uninhibited</code> (CLi,0)</td>
 <td>113 L/h</td>
 <td>Table 2, “CL i,0” row, Final model column</td>
 </tr>
@@ -335,7 +335,7 @@ for review.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lki</code> (Ki)</td>
+<code>lki_ritonavir</code> (Ki)</td>
 <td>0.028 ug/mL</td>
 <td>Table 2, “K i” row, Final model column</td>
 </tr>
@@ -540,7 +540,7 @@ dosing, with gradual recovery as ritonavir declines.</p>
 <span>                             <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">treatment</span> <span class="op">==</span> <span class="st">"RTV 100 mg simultaneous"</span><span class="op">)</span>,</span>
 <span>                           keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"treatment"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcli0', 'etalvc_iv', 'etalvc_oral', 'etalmat', 'etalfdepot', 'etalki'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclint_uninhibited', 'etalvc_iv', 'etalvc_oral', 'etalmat', 'etalfdepot', 'etalki_ritonavir'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="co"># Median CL and median Cc_rtv across subjects at each time.</span></span>

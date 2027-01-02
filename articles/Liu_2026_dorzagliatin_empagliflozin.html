@@ -332,7 +332,7 @@ table row. The values, by treatment period:</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>lfvg</code> F/VG (kg/dL)</td>
+<code>lratio_fdepot_v_glucose</code> F/VG (kg/dL)</td>
 <td>0.858</td>
 <td>0.601</td>
 <td>0.76 (bootstrap median; see deviations)</td>
@@ -340,7 +340,7 @@ table row. The values, by treatment period:</p>
 </tr>
 <tr class="even">
 <td>
-<code>lsg</code> SG (1/min)</td>
+<code>lglucose_effectiveness</code> SG (1/min)</td>
 <td>0.0177</td>
 <td>0.0072</td>
 <td>0.0105</td>
@@ -348,7 +348,7 @@ table row. The values, by treatment period:</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lp2</code> P2 (log, 1/min)</td>
+<code>lkdecay_insulin_action</code> P2 (log, 1/min)</td>
 <td>-4.41 fixed</td>
 <td>-4.41 fixed</td>
 <td>-4.41 fixed</td>
@@ -356,7 +356,7 @@ table row. The values, by treatment period:</p>
 </tr>
 <tr class="even">
 <td>
-<code>lp3</code> P3 (1/min^2 per uU/mL)</td>
+<code>lkprod_insulin_action</code> P3 (1/min^2 per uU/mL)</td>
 <td>2.69e-6</td>
 <td>4.65e-6</td>
 <td>4.58e-6</td>
@@ -379,21 +379,21 @@ table row. The values, by treatment period:</p>
 <td>Table S1 ‘kel’</td>
 </tr>
 <tr class="odd">
-<td><code>etalsg</code></td>
+<td><code>etalglucose_effectiveness</code></td>
 <td>0.106</td>
 <td>0.668</td>
 <td>0.394</td>
 <td>Table S1 ‘IIVSG’</td>
 </tr>
 <tr class="even">
-<td><code>etalp2</code></td>
+<td><code>etalkdecay_insulin_action</code></td>
 <td>none (0)</td>
 <td>0.01 fixed</td>
 <td>0.01 fixed</td>
 <td>Table S1 ‘IIVP2’</td>
 </tr>
 <tr class="odd">
-<td><code>etalp3</code></td>
+<td><code>etalkprod_insulin_action</code></td>
 <td>0.341</td>
 <td>0.169</td>
 <td>0.0441</td>
@@ -416,7 +416,8 @@ table row. The values, by treatment period:</p>
 </tr>
 <tr class="even">
 <td>
-<code>lkdyn</code> Kd (pmol/L per mg/dL)</td>
+<code>lresponsivity_dynamic_glucose</code> Kd (pmol/L per
+mg/dL)</td>
 <td>3.22</td>
 <td>11</td>
 <td>7.87</td>
@@ -424,7 +425,8 @@ table row. The values, by treatment period:</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lbeta</code> beta (pmol/L/min per mg/dL)</td>
+<code>lresponsivity_static_glucose</code> beta (pmol/L/min per
+mg/dL)</td>
 <td>0.527</td>
 <td>1.14</td>
 <td>0.715</td>
@@ -432,28 +434,28 @@ table row. The values, by treatment period:</p>
 </tr>
 <tr class="even">
 <td>
-<code>lalpha</code> alpha (1/min)</td>
+<code>lkout_provision</code> alpha (1/min)</td>
 <td>0.043</td>
 <td>0.0238</td>
 <td>0.0291</td>
 <td>Table S2 ‘ALPHA’</td>
 </tr>
 <tr class="odd">
-<td><code>etalkdyn</code></td>
+<td><code>etalresponsivity_dynamic_glucose</code></td>
 <td>0.939</td>
 <td>1.02</td>
 <td>1.15</td>
 <td>Table S2 ‘IIKD_0’</td>
 </tr>
 <tr class="even">
-<td><code>etalbeta</code></td>
+<td><code>etalresponsivity_static_glucose</code></td>
 <td>0.296</td>
 <td>0.557</td>
 <td>0.522</td>
 <td>Table S2 ‘IIVBETA’</td>
 </tr>
 <tr class="odd">
-<td><code>etalalpha</code></td>
+<td><code>etalkout_provision</code></td>
 <td>0.109</td>
 <td>0.136</td>
 <td>0.189</td>
@@ -627,7 +629,7 @@ PRED.</caption>
 <tr class="odd">
 <td align="left">Liu_2026_dorzagliatin_cpeptide</td>
 <td align="right">120</td>
-<td align="right">0.028</td>
+<td align="right">0.027</td>
 <td align="right">0.092</td>
 </tr>
 <tr class="even">
@@ -645,7 +647,7 @@ PRED.</caption>
 <tr class="even">
 <td align="left">Liu_2026_empagliflozin_glucose</td>
 <td align="right">120</td>
-<td align="right">0.021</td>
+<td align="right">0.022</td>
 <td align="right">0.234</td>
 </tr>
 </tbody>
@@ -665,7 +667,7 @@ PRED.</caption>
 <p>The printed dorzagliatin-period F/VG of 0.0433 cannot be what
 produced those predictions:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dorz_printed</span> <span class="op">&lt;-</span> <span class="va">uis</span><span class="op">$</span><span class="va">Liu_2026_dorzagliatin_glucose</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>lfvg <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0433</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">dorz_printed</span> <span class="op">&lt;-</span> <span class="va">uis</span><span class="op">$</span><span class="va">Liu_2026_dorzagliatin_glucose</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>lratio_fdepot_v_glucose <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0433</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">misprint</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">dorz_printed</span><span class="op">)</span>,</span>
 <span>  <span class="va">events_all</span><span class="op">[</span><span class="va">events_all</span><span class="op">$</span><span class="va">arm_key</span> <span class="op">==</span> <span class="st">"dorzagliatin"</span>, <span class="op">]</span>,</span>
@@ -677,7 +679,7 @@ produced those predictions:</p>
 <span>  max_abs_pct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">misprint</span><span class="op">$</span><span class="va">pct_diff</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; median_abs_pct    max_abs_pct </span></span>
-<span><span class="co">#&gt;       54.83286       73.83460</span></span>
+<span><span class="co">#&gt;       54.83290       73.83466</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">misprint</span><span class="op">$</span><span class="va">pct_diff</span><span class="op">)</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">50</span><span class="op">)</span></span></code></pre></div>
 <p>Nor can the C-peptide central equation as printed in the NONMEM code
 of Appendix B.6, which swaps the two transfer constants relative to its
@@ -685,7 +687,7 @@ own peripheral equation:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cp_code</span> <span class="op">&lt;-</span> <span class="va">uis</span><span class="op">$</span><span class="va">Liu_2026_empagliflozin_cpeptide</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/model.html" class="external-link">model</a></span><span class="op">(</span></span>
-<span>    <span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">central</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="op">(</span><span class="va">k01</span> <span class="op">+</span> <span class="va">k12</span><span class="op">)</span> <span class="op">*</span> <span class="va">central</span> <span class="op">+</span> <span class="va">k21</span> <span class="op">*</span> <span class="va">peripheral1</span> <span class="op">+</span> <span class="va">provision</span> <span class="op">+</span> <span class="va">kdyn</span> <span class="op">*</span> <span class="va">glu_rise</span></span>
+<span>    <span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">central</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="op">(</span><span class="va">k01</span> <span class="op">+</span> <span class="va">k12</span><span class="op">)</span> <span class="op">*</span> <span class="va">central</span> <span class="op">+</span> <span class="va">k21</span> <span class="op">*</span> <span class="va">peripheral1</span> <span class="op">+</span> <span class="va">provision</span> <span class="op">+</span> <span class="va">responsivity_dynamic_glucose</span> <span class="op">*</span> <span class="va">glu_rise</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="va">code_sol</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">cp_code</span><span class="op">)</span>,</span>
@@ -699,7 +701,7 @@ own peripheral equation:</p>
 <span>  max_abs_pct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">code_sol</span><span class="op">$</span><span class="va">pct_diff</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; median_abs_pct    max_abs_pct </span></span>
-<span><span class="co">#&gt;        63.9278       253.1744</span></span>
+<span><span class="co">#&gt;       63.92795      253.17454</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">code_sol</span><span class="op">$</span><span class="va">pct_diff</span><span class="op">)</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">50</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">typical</span> <span class="op">|&gt;</span></span>
@@ -779,7 +781,7 @@ is left out here, since a zero baseline starts its states at 0.</p>
 <span><span class="va">vpc_sum</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>endpoint <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">endpoint</span> <span class="op">==</span> <span class="st">"glucose"</span>, <span class="st">"Glucose (mg/dL)"</span>, <span class="st">"C-peptide (pmol/L)"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">time</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_ribbon.html" class="external-link">geom_ribbon</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">q05</span>, ymax <span class="op">=</span> <span class="va">q95</span><span class="op">)</span>, alpha <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_ribbon.html" class="external-link">geom_ribbon</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">q05</span>, ymax <span class="op">=</span> <span class="va">q95</span><span class="op">)</span>, kout_provision <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">q50</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">o50</span><span class="op">)</span>, colour <span class="op">=</span> <span class="st">"firebrick"</span>, linetype <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">o05</span><span class="op">)</span>, colour <span class="op">=</span> <span class="st">"firebrick"</span>, linetype <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">+</span></span>
@@ -792,7 +794,9 @@ is left out here, since a zero baseline starts its states at 0.</p>
 <span>      <span class="st">"Red: observed median (dashed) and 5th/95th percentiles (dotted)."</span>,</span>
 <span>      <span class="st">"Replicates the VPCs of Figures S3 and S4 of Liu 2026."</span></span>
 <span>    <span class="op">)</span></span>
-<span>  <span class="op">)</span></span></code></pre></div>
+<span>  <span class="op">)</span></span>
+<span><span class="co">#&gt; Warning in geom_ribbon(aes(ymin = q05, ymax = q95), kout_provision = 0.2):</span></span>
+<span><span class="co">#&gt; Ignoring unknown parameters: `kout_provision`</span></span></code></pre></div>
 <p><img src="Liu_2026_dorzagliatin_empagliflozin_files/figure-html/vpc-1.png" class="r-plt" alt="" width="672"></p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
@@ -825,10 +829,10 @@ cohort.</p>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    IS <span class="op">=</span> <span class="fu">lnmean</span><span class="op">(</span></span>
 <span>      <span class="va">uis</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"Liu_2026_"</span>, <span class="va">arm_key</span>, <span class="st">"_glucose"</span><span class="op">)</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>      <span class="fu"><a href="https://rdrr.io/r/base/substitute.html" class="external-link">quote</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">lp3</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">lp2</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1.45</span> <span class="op">*</span> <span class="fl">10000</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"etalp3"</span>, <span class="st">"etalp2"</span><span class="op">)</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/substitute.html" class="external-link">quote</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">lkprod_insulin_action</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">lkdecay_insulin_action</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1.45</span> <span class="op">*</span> <span class="fl">10000</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"etalkprod_insulin_action"</span>, <span class="st">"etalkdecay_insulin_action"</span><span class="op">)</span></span>
 <span>    <span class="op">)</span>,</span>
-<span>    phi_d <span class="op">=</span> <span class="fu">lnmean</span><span class="op">(</span><span class="va">uis</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"Liu_2026_"</span>, <span class="va">arm_key</span>, <span class="st">"_cpeptide"</span><span class="op">)</span><span class="op">]</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/substitute.html" class="external-link">quote</a></span><span class="op">(</span><span class="fl">18.016</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">lkdyn</span><span class="op">)</span><span class="op">)</span>, <span class="st">"etalkdyn"</span><span class="op">)</span>,</span>
-<span>    phi_s <span class="op">=</span> <span class="fu">lnmean</span><span class="op">(</span><span class="va">uis</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"Liu_2026_"</span>, <span class="va">arm_key</span>, <span class="st">"_cpeptide"</span><span class="op">)</span><span class="op">]</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/substitute.html" class="external-link">quote</a></span><span class="op">(</span><span class="fl">18.016</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">lbeta</span><span class="op">)</span><span class="op">)</span>, <span class="st">"etalbeta"</span><span class="op">)</span></span>
+<span>    phi_d <span class="op">=</span> <span class="fu">lnmean</span><span class="op">(</span><span class="va">uis</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"Liu_2026_"</span>, <span class="va">arm_key</span>, <span class="st">"_cpeptide"</span><span class="op">)</span><span class="op">]</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/substitute.html" class="external-link">quote</a></span><span class="op">(</span><span class="fl">18.016</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">lresponsivity_dynamic_glucose</span><span class="op">)</span><span class="op">)</span>, <span class="st">"etalresponsivity_dynamic_glucose"</span><span class="op">)</span>,</span>
+<span>    phi_s <span class="op">=</span> <span class="fu">lnmean</span><span class="op">(</span><span class="va">uis</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"Liu_2026_"</span>, <span class="va">arm_key</span>, <span class="st">"_cpeptide"</span><span class="op">)</span><span class="op">]</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/substitute.html" class="external-link">quote</a></span><span class="op">(</span><span class="fl">18.016</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">lresponsivity_static_glucose</span><span class="op">)</span><span class="op">)</span>, <span class="st">"etalresponsivity_static_glucose"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">ungroup</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>

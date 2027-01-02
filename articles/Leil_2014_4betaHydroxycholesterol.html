@@ -231,7 +231,7 @@ CYP3A4-independent formation of 4alpha-hydroxycholesterol
 </tbody>
 </table>
 <p>Outputs are <code>Cc</code> (midazolam, nmol/L),
-<code>total_cholesterol</code> (umol/L),
+<code>cholesterol_total</code> (umol/L),
 <code>hydroxycholesterol_4beta</code> and
 <code>hydroxycholesterol_4alpha</code> (nmol/L), and the relative CYP3A4
 pools <code>enzyme_liver</code> and <code>enzyme_gut</code> (1 at
@@ -280,7 +280,8 @@ in the Supplementary Data.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>lfpe</code> (FPE, gut first-pass scaling)</td>
+<code>lsf_cl_gut_first_pass</code> (FPE, gut first-pass
+scaling)</td>
 <td>1.0</td>
 <td>Table 1 ‘F_M’ posterior mean; <code>FPE</code> in
 <code>$PK</code>
@@ -397,14 +398,14 @@ in the Supplementary Data.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lthalf_total_cholesterol</code> (CH_HL)</td>
+<code>lthalf_cholesterol_total</code> (CH_HL)</td>
 <td>192 h, fixed</td>
 <td>Table 1; <code>$THETA (192 FIX)</code>
 </td>
 </tr>
 <tr class="even">
 <td>
-<code>lrbase_total_cholesterol</code> (BCH)</td>
+<code>lrbase_cholesterol_total</code> (BCH)</td>
 <td>4,244 umol/L</td>
 <td>Table 1</td>
 </tr>
@@ -423,7 +424,7 @@ in the Supplementary Data.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lki</code> (Ki, midazolam)</td>
+<code>lki_ketoconazole_unbound</code> (Ki, midazolam)</td>
 <td>0.125 nmol/L</td>
 <td>Table 1; Results text</td>
 </tr>
@@ -447,7 +448,7 @@ in the Supplementary Data.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>tind</code> (TIND)</td>
+<code>duration_induction</code> (TIND)</td>
 <td>312 h, fixed</td>
 <td>
 <code>$PK</code>: <code>INDEND - INDSTART = 360 - 48</code>
@@ -461,7 +462,7 @@ in the Supplementary Data.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>etalthalf_total_cholesterol</code>,
+<code>etalthalf_cholesterol_total</code>,
 <code>etalthalf_enzyme</code>
 </td>
 <td>0.001, fixed</td>
@@ -474,7 +475,7 @@ in the Supplementary Data.</p>
 <td>Table 1 sigma_1, sigma_2</td>
 </tr>
 <tr class="odd">
-<td><code>addSd_total_cholesterol</code></td>
+<td><code>addSd_cholesterol_total</code></td>
 <td>1,170 umol/L</td>
 <td>Table 1 sigma_3 (see deviations)</td>
 </tr>
@@ -644,7 +645,7 @@ cohort is 600 subjects.</p>
 <span>  useLinCmt <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalfpe', 'etalka', 'etalq', 'etalvc', 'etalvp', 'etalvmax', 'etalkm', 'etalfu', 'etalq_liver', 'etalmtt', 'etalogitfdepot_ketoconazole', 'etalka_ketoconazole', 'etalq_ketoconazole', 'etalvc_ketoconazole', 'etalvp_ketoconazole', 'etalvmax_ketoconazole', 'etalkm_ketoconazole', 'etalfu_ketoconazole', 'etalrbase_hydroxycholesterol_4beta', 'etalthalf_hydroxycholesterol_4beta', 'etalthalf_total_cholesterol', 'etalrbase_total_cholesterol', 'etalrbase_hydroxycholesterol_4alpha', 'etalthalf_enzyme', 'etalki', 'etalki_hydroxycholesterol_4beta', 'etalfoldind_liver', 'etalfoldind_gut'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsf_cl_gut_first_pass', 'etalka', 'etalq', 'etalvc', 'etalvp', 'etalvmax', 'etalkm', 'etalfu', 'etalq_liver', 'etalmtt', 'etalogitfdepot_ketoconazole', 'etalka_ketoconazole', 'etalq_ketoconazole', 'etalvc_ketoconazole', 'etalvp_ketoconazole', 'etalvmax_ketoconazole', 'etalkm_ketoconazole', 'etalfu_ketoconazole', 'etalrbase_hydroxycholesterol_4beta', 'etalthalf_hydroxycholesterol_4beta', 'etalthalf_cholesterol_total', 'etalrbase_cholesterol_total', 'etalrbase_hydroxycholesterol_4alpha', 'etalthalf_enzyme', 'etalki_ketoconazole_unbound', 'etalki_hydroxycholesterol_4beta', 'etalfoldind_liver', 'etalfoldind_gut'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -659,7 +660,7 @@ numerical.</p>
 <code class="sourceCode R"><span><span class="va">pl</span> <span class="op">&lt;-</span> <span class="va">sim_typ</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">arm</span> <span class="op">==</span> <span class="st">"Placebo"</span>, <span class="va">mdz_route</span> <span class="op">==</span> <span class="st">"oral"</span><span class="op">)</span></span>
 <span><span class="va">theta</span> <span class="op">&lt;-</span> <span class="va">mod</span><span class="op">$</span><span class="va">theta</span></span>
 <span><span class="va">ss_dev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  total_cholesterol <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">pl</span><span class="op">$</span><span class="va">total_cholesterol</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lrbase_total_cholesterol"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  cholesterol_total <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">pl</span><span class="op">$</span><span class="va">cholesterol_total</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lrbase_cholesterol_total"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  hydroxycholesterol_4beta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">pl</span><span class="op">$</span><span class="va">hydroxycholesterol_4beta</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lrbase_hydroxycholesterol_4beta"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  hydroxycholesterol_4alpha <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">pl</span><span class="op">$</span><span class="va">hydroxycholesterol_4alpha</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lrbase_hydroxycholesterol_4alpha"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  enzyme_liver <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">pl</span><span class="op">$</span><span class="va">enzyme_liver</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -684,8 +685,8 @@ over 0-720 h.</caption>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">total_cholesterol</td>
-<td align="left">total_cholesterol</td>
+<td align="left">cholesterol_total</td>
+<td align="left">cholesterol_total</td>
 <td align="right">0</td>
 </tr>
 <tr class="even">
@@ -1206,7 +1207,7 @@ carried in <code>ini()</code>.</li>
 labels <code>F_M</code> as “MDZ bioavailability”; in the control stream
 the same parameter (<code>FPE</code>) scales the gut-wall CYP3A4
 clearance in the first-pass transit state. It is encoded as
-<code>lfpe</code> with that role.</li>
+<code>lsf_cl_gut_first_pass</code> with that role.</li>
 <li>
 <strong>Between-subject variability as SD.</strong> Table 1’s
 “Posterior ISV” column is read as the SD of each eta and squared to a
@@ -1234,7 +1235,7 @@ lists sigma_3 as 1,170 “nmol/l”. The control stream holds cholesterol in
 nmol/L (<code>BCH = exp(...) * 1000</code> from a umol/L parameter) with
 an initial variance of 1.38E12 nmol<sup>2/L</sup>2 (SD 1.17E6 nmol/L),
 so the 1,170 is in umol/L, which is the unit the model uses for
-<code>total_cholesterol</code>. The baseline 4,244 umol/L is the same
+<code>cholesterol_total</code>. The baseline 4,244 umol/L is the same
 4.2 mmol/L.</li>
 <li>
 <strong>Intravenous midazolam dose.</strong> The Methods give 0.4

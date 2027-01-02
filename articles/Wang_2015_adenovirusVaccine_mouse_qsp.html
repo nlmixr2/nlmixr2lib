@@ -313,60 +313,64 @@ Results equations (1)-(9), and the impulsive vaccination is equation
 </tr>
 <tr class="odd">
 <td>
-<code>kd1</code>-<code>kd7</code> (death rates)</td>
+<code>kdeath_tn</code>-<code>kdeg_tnfa</code> (death rates)</td>
 <td>Table 1</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
 <td>
-<code>kp1</code>, <code>kp2</code>, <code>kp3</code>
-(proliferation)</td>
+<code>kgrow_te1</code>, <code>kgrow_tumor</code>,
+<code>kgrow_te3</code> (proliferation)</td>
 <td>Table 1</td>
 <td>Table 1</td>
 </tr>
 <tr class="odd">
 <td>
-<code>a12</code>, <code>a21</code>, <code>a23</code>,
-<code>a32</code> (T-cell flows)</td>
+<code>k_te1_te2</code>, <code>k_te2_te1</code>,
+<code>k_te2_te3</code>, <code>k_te3_te2</code> (T-cell flows)</td>
 <td>Table 1</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
 <td>
-<code>c1</code>-<code>c4</code> (production / transfer)</td>
+<code>ksyn_tn</code>-<code>kkill_cpos</code> (production /
+transfer)</td>
 <td>Table 1</td>
 <td>Table 1</td>
 </tr>
 <tr class="odd">
 <td>
-<code>alpha_sat</code>, <code>k1</code>, <code>k2</code>,
-<code>gamma</code> (saturation)</td>
+<code>halfsat_squared_te1</code>, <code>ec50_ifng</code>,
+<code>ec50_tnfa</code>, <code>km_adenovirus_antigen</code>
+(saturation)</td>
 <td>Table 1</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
 <td>
-<code>k3</code>, <code>kc1</code>, <code>kc2</code> (cytokine
-production)</td>
+<code>ksyn_tnfa_constitutive</code>, <code>ksyn_ifng</code>,
+<code>ksyn_tnfa_autocrine</code> (cytokine production)</td>
 <td>Table 1</td>
 <td>Table 1</td>
 </tr>
 <tr class="odd">
 <td>
-<code>r2</code>, <code>beta1</code>
+<code>k_crowding_cneg</code>, <code>sf_tcr_expression</code>
 </td>
 <td>Table 1</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
 <td>
-<code>volb</code> = 1400, <code>v_lymph_node</code> = 0.25 mm^3</td>
+<code>v_blood</code> = 1400, <code>v_lymph_node</code> = 0.25
+mm^3</td>
 <td>text</td>
 <td>Model calibration (refs 39, 40)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>st</code> = 6e-7, <code>vi</code> = 1e-7 mm^3</td>
+<code>v_tumor_cell</code> = 6e-7, <code>v_tcell_effector</code> =
+1e-7 mm^3</td>
 <td>text</td>
 <td>Model calibration (refs 41, 42)</td>
 </tr>
@@ -521,7 +525,7 @@ tumor-free equilibrium is unstable and a small implanted tumor grows
 </h3>
 <p>The day-5 vaccination raises the adenovirus antigen state to the
 administered dose, which then decays with rate constant
-<code>kd2</code>.</p>
+<code>kdeg_lv</code>.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lv_at_5</span> <span class="op">&lt;-</span> <span class="va">sim</span><span class="op">$</span><span class="va">lv</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">time</span> <span class="op">-</span> <span class="fl">5</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">lv_at_5</span> <span class="op">-</span> <span class="fl">1.100481e6</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1</span><span class="op">)</span> <span class="co"># impulse magnitude</span></span>
@@ -539,7 +543,7 @@ magnitude. The packaged model therefore carries no <code>eta</code>
 terms and no residual-error endpoint; its states are observed directly.
 This matches the paper, which presents point-trajectory comparisons
 rather than prediction intervals.</p></li>
-<li><p><strong>Small-volume regularizer <code>eps</code>
+<li><p><strong>Small-volume regularizer <code>floor_denominator</code>
 (epsilon).</strong> The paper describes <code>epsilon</code> only as “a
 small positive constant representing a small volume of tissue that
 excludes tumor and effector CD8+ T cells” and sets <code>epsilon</code>
@@ -556,32 +560,32 @@ cell count (in <code>epsilon + C</code>) and a volume in mm^3 (in
 <code>Vol_t</code>); the single small value serves both as a numerical
 guard.</p></li>
 <li><p><strong>TCR-alpha gene-expression scaling
-<code>beta1</code>.</strong> Table 1 lists <code>beta1</code>
-(<code>8.79e-6</code>, arbitrary units) as the “constant of
-proportionality in calculating TCR-alpha gene expression”; the
-lymph-node (<code>te1</code>) and blood (<code>te2</code>) CD8+ T-cell
-data were quantified by TCR-alpha gene expression. The paper does not
-print the gene-expression equation explicitly. The packaged model
-computes the natural proportional read-outs
-<code>tcr_ln = beta1 * te1</code> and
+<code>sf_tcr_expression</code>.</strong> Table 1 lists
+<code>sf_tcr_expression</code> (<code>8.79e-6</code>, arbitrary units)
+as the “constant of proportionality in calculating TCR-alpha gene
+expression”; the lymph-node (<code>te1</code>) and blood
+(<code>te2</code>) CD8+ T-cell data were quantified by TCR-alpha gene
+expression. The paper does not print the gene-expression equation
+explicitly. The packaged model computes the natural proportional
+read-outs <code>tcr_ln = beta1 * te1</code> and
 <code>tcr_blood = beta1 * te2</code> as derived outputs so that
-<code>beta1</code> is used as the paper intends; the proportional
-interpretation is the maintainers’ reading of “constant of
+<code>sf_tcr_expression</code> is used as the paper intends; the
+proportional interpretation is the maintainers’ reading of “constant of
 proportionality”.</p></li>
 <li><p><strong>Tumor approach to carrying capacity is slow.</strong> The
 paper’s analytic high-tumor equilibrium has <code>cpos = 0</code> and
 <code>cneg = (kp2 - kd4) / r2</code>. Because the
 interferon-gamma-driven conversion of MHC-I-negative to MHC-I-positive
 tumor cells stays saturated for as long as interferon-gamma exceeds
-<code>k1</code> (<code>3.69e-9</code>), and MHC-I-positive proliferation
-feeds back <code>2*kp2*cpos</code> into the MHC-I-negative pool, the
-total tumor transiently exceeds the <code>cpos = 0</code> analytic
-carrying capacity and approaches the published equilibrium only over
-several hundred days (the timescale on which interferon-gamma, fed by
-the decaying tumor effector pool, finally falls below <code>k1</code>).
-This is an inherent consequence of the published equations, not a
-transcription change; the packaged model reproduces them
-verbatim.</p></li>
+<code>ec50_ifng</code> (<code>3.69e-9</code>), and MHC-I-positive
+proliferation feeds back <code>2*kp2*cpos</code> into the MHC-I-negative
+pool, the total tumor transiently exceeds the <code>cpos = 0</code>
+analytic carrying capacity and approaches the published equilibrium only
+over several hundred days (the timescale on which interferon-gamma, fed
+by the decaying tumor effector pool, finally falls below
+<code>ec50_ifng</code>). This is an inherent consequence of the
+published equations, not a transcription change; the packaged model
+reproduces them verbatim.</p></li>
 <li><p><strong>Figures not digitized.</strong> Figure 2’s experimental
 points are not redistributable, so the vignette validates against the
 paper’s analytically stated quantities (naive-T equilibrium, carrying
@@ -592,9 +596,9 @@ Figures 3-6 explore repeated vaccinations and enhanced T-cell
 cytotoxicity / proliferation by changing dose timing or specific
 parameters at simulation time. These are simulation scenarios over the
 same calibrated model, reproducible by supplying a multi-dose event
-table into <code>lv</code> and/or overriding <code>c4</code> /
-<code>kp3</code> / <code>alpha_sat</code> at <code>rxSolve()</code>
-time; they are not separate models. ```</p></li>
+table into <code>lv</code> and/or overriding <code>kkill_cpos</code> /
+<code>kgrow_te3</code> / <code>halfsat_squared_te1</code> at
+<code>rxSolve()</code> time; they are not separate models. ```</p></li>
 </ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

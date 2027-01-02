@@ -233,9 +233,10 @@ cellular signaling model without clinical subject cohorts,
 between-subject variability, or residual error. Signaling rate constants
 and initial protein abundances (in molecules/cell) derive from Hornberg
 et al. (2005) and related EGFR-ERK literature. Drug-target dissociation
-rates (<code>kd401</code>, <code>kd402</code>, <code>kd403</code>) were
-fixed to <code>0.01 1/s</code>, and association rates
-(<code>k401</code>, <code>k402</code>, <code>k403</code>) were
+rates (<code>koff_drug1_mek</code>, <code>koff_drug2_egfr</code>,
+<code>koff_drug3_braf</code>) were fixed to <code>0.01 1/s</code>, and
+association rates (<code>kon_drug1_mek</code>,
+<code>kon_drug2_egfr</code>, <code>kon_drug3_braf</code>) were
 calibrated so that each inhibitor achieves a representative potent
 <code>IC50</code> (<code>10 nM</code> for EGFR, <code>30 nM</code> for
 BRaf, and <code>15 nM</code> for MEK). Model predictions were
@@ -270,9 +271,11 @@ flags, and <code>ERK-PP</code> readout flags</td>
 </tr>
 <tr class="even">
 <td>119 active kinetic rate constants
-(<code>k1</code>-<code>k403</code>, <code>kd1</code>-<code>kd403</code>,
-<code>kadd1</code>-<code>kdadd4</code>, <code>k288</code>,
-<code>kd288</code>)</td>
+(<code>kon_egf_egfr</code>-<code>kon_drug3_braf</code>,
+<code>koff_egf_egfr</code>-<code>koff_drug3_braf</code>,
+<code>kon_cdc25c_erk_pp</code>-<code>koff_cdc25cp_egfr_dimer</code>,
+<code>kon_craf_braf_drug3</code>,
+<code>koff_craf_braf_drug3</code>)</td>
 <td>Supplementary Table S1b (pp. 5-7 of Supplementary Information); 4
 unused zero rows (<code>k0</code>, <code>kd0</code>, <code>k63</code>,
 <code>kd16</code>) omitted</td>
@@ -342,10 +345,10 @@ Every elementary reaction rate <code>v_j</code> has units of
 <td>Zero-order synthesis (<code>0 -&gt; P</code> or
 <code>A &lt;- 0</code>)</td>
 <td>
-<code>molecules/cell/s</code> (<code>k13</code>)</td>
+<code>molecules/cell/s</code> (<code>ksyn_egfr</code>)</td>
 <td>
-<code>molecules/cell/s</code> (<code>k200</code>, <code>kd60</code>,
-<code>kd61</code>)</td>
+<code>molecules/cell/s</code> (<code>ksyn_basal</code>,
+<code>ksyn_egfri</code>, <code>ksyn_egfi</code>)</td>
 <td>
 <code>R4-R9</code>, <code>R10-R23</code>, <code>R156</code>
 </td>
@@ -371,11 +374,13 @@ Every elementary reaction rate <code>v_j</code> has units of
 <td>Bimolecular extracellular input + target
 (<code>A + Input &lt;-&gt; P</code>)</td>
 <td>
-<code>1/(M*s)</code> (<code>k1</code>, <code>k401</code>,
-<code>k402</code>, <code>k403</code>)</td>
+<code>1/(M*s)</code> (<code>kon_egf_egfr</code>,
+<code>kon_drug1_mek</code>, <code>kon_drug2_egfr</code>,
+<code>kon_drug3_braf</code>)</td>
 <td>
-<code>1/s</code> (<code>kd1</code>, <code>kd401</code>,
-<code>kd402</code>, <code>kd403</code>)</td>
+<code>1/s</code> (<code>koff_egf_egfr</code>,
+<code>koff_drug1_mek</code>, <code>koff_drug2_egfr</code>,
+<code>koff_drug3_braf</code>)</td>
 <td>
 <code>R1-R3</code>, <code>R146</code>
 </td>
@@ -394,14 +399,15 @@ Every elementary reaction rate <code>v_j</code> has units of
 <h3 id="complete-parameter-table">Complete parameter table<a class="anchor" aria-label="anchor" href="#complete-parameter-table"></a>
 </h3>
 <p>All 139 <code>ini()</code> parameters are listed below
-(back-transformed for <code>lk13</code> and <code>lk21</code>).</p>
+(back-transformed for <code>lksyn_egfr</code> and
+<code>lkon_ras_gdp_gtp_complex</code>).</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ini_df</span> <span class="op">&lt;-</span> <span class="va">mod</span><span class="op">$</span><span class="va">iniDf</span></span>
 <span><span class="va">ini_df</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span></span>
 <span>    parameter <span class="op">=</span> <span class="va">name</span>,</span>
-<span>    value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">name</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lk13"</span>, <span class="st">"lk21"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">est</span><span class="op">)</span>, <span class="fl">5</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">est</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    scale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">name</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lk13"</span>, <span class="st">"lk21"</span><span class="op">)</span>, <span class="st">"log (shown linear)"</span>, <span class="st">"linear"</span><span class="op">)</span>,</span>
+<span>    value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">name</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lksyn_egfr"</span>, <span class="st">"lkon_ras_gdp_gtp_complex"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">est</span><span class="op">)</span>, <span class="fl">5</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">est</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    scale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">name</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lksyn_egfr"</span>, <span class="st">"lkon_ras_gdp_gtp_complex"</span><span class="op">)</span>, <span class="st">"log (shown linear)"</span>, <span class="st">"linear"</span><span class="op">)</span>,</span>
 <span>    fixed <span class="op">=</span> <span class="va">fix</span>,</span>
 <span>    description <span class="op">=</span> <span class="va">label</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -415,11 +421,11 @@ Every elementary reaction rate <code>v_j</code> has units of
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <colgroup>
-<col width="7%">
+<col width="14%">
 <col width="5%">
 <col width="9%">
-<col width="3%">
-<col width="73%">
+<col width="2%">
+<col width="68%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Parameter</th>
@@ -430,7 +436,7 @@ Every elementary reaction rate <code>v_j</code> has units of
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">egf0</td>
+<td align="left">rbase_egf</td>
 <td align="right">0.0000e+00</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -589,7 +595,7 @@ Every elementary reaction rate <code>v_j</code> has units of
 (molecules/cell)</td>
 </tr>
 <tr class="odd">
-<td align="left">k401</td>
+<td align="left">kon_drug1_mek</td>
 <td align="right">8.5114e+05</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -597,7 +603,7 @@ Every elementary reaction rate <code>v_j</code> has units of
 MEK (1/(M*s))</td>
 </tr>
 <tr class="even">
-<td align="left">k402</td>
+<td align="left">kon_drug2_egfr</td>
 <td align="right">2.3392e+09</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -605,7 +611,7 @@ MEK (1/(M*s))</td>
 EGFR (1/(M*s))</td>
 </tr>
 <tr class="odd">
-<td align="left">k403</td>
+<td align="left">kon_drug3_braf</td>
 <td align="right">1.9055e+05</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -613,7 +619,7 @@ EGFR (1/(M*s))</td>
 BRaf (1/(M*s))</td>
 </tr>
 <tr class="even">
-<td align="left">k1</td>
+<td align="left">kon_egf_egfr</td>
 <td align="right">3.0000e+07</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -621,14 +627,14 @@ BRaf (1/(M*s))</td>
 (1/(M*s))</td>
 </tr>
 <tr class="odd">
-<td align="left">kd1</td>
+<td align="left">koff_egf_egfr</td>
 <td align="right">3.8400e-03</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
 <td align="left">EGF dissociation rate constant from EGF-EGFR (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">k10b</td>
+<td align="left">kon_egf_egfri</td>
 <td align="right">5.4300e-02</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -636,7 +642,7 @@ BRaf (1/(M*s))</td>
 EGF-EGFRi) (cell/(molecules*s))</td>
 </tr>
 <tr class="odd">
-<td align="left">kd10</td>
+<td align="left">koff_egf_egfri</td>
 <td align="right">1.1000e-02</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -644,7 +650,7 @@ EGF-EGFRi) (cell/(molecules*s))</td>
 EGFi) (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">k2</td>
+<td align="left">kon_egfr_dimer</td>
 <td align="right">1.6600e-05</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -652,7 +658,7 @@ EGFi) (1/s)</td>
 -&gt; (EGF-EGFR)2; 2 reactions) (cell/(molecules*s))</td>
 </tr>
 <tr class="odd">
-<td align="left">kd2</td>
+<td align="left">koff_egfr_dimer</td>
 <td align="right">1.0000e-01</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -660,7 +666,7 @@ EGFi) (1/s)</td>
 EGF-EGFR + EGF-EGFR; 2 reactions) (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">k3</td>
+<td align="left">k_phosphorylation_egfr</td>
 <td align="right">1.0000e+00</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -668,7 +674,7 @@ EGF-EGFR + EGF-EGFR; 2 reactions) (1/s)</td>
 (EGF-EGFR*)2; 2 reactions) (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">kd3</td>
+<td align="left">k_dephosphorylation_egfr</td>
 <td align="right">1.0000e-02</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -676,7 +682,7 @@ EGF-EGFR + EGF-EGFR; 2 reactions) (1/s)</td>
 (EGF-EGFR)2; 2 reactions) (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">k4</td>
+<td align="left">kon_prot</td>
 <td align="right">2.0000e-07</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -685,7 +691,7 @@ EGF-EGFR + EGF-EGFR; 2 reactions) (1/s)</td>
 reactions) (cell/(molecules*s))</td>
 </tr>
 <tr class="odd">
-<td align="left">kd4</td>
+<td align="left">koff_prot</td>
 <td align="right">1.6600e-03</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -694,7 +700,7 @@ reactions) (cell/(molecules*s))</td>
 reactions) (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">kd5</td>
+<td align="left">koff_proti</td>
 <td align="right">1.4800e-02</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -703,7 +709,7 @@ reactions) (1/s)</td>
 8 reactions) (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">k5</td>
+<td align="left">kon_proti</td>
 <td align="right">0.0000e+00</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -712,7 +718,7 @@ reactions) (1/s)</td>
 8 reactions) (cell/(molecules*s))</td>
 </tr>
 <tr class="even">
-<td align="left">k6</td>
+<td align="left">k_internalization_egfr</td>
 <td align="right">5.0000e-04</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -720,7 +726,7 @@ reactions) (1/s)</td>
 reactions) (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">kd6</td>
+<td align="left">k_recycling_egfr</td>
 <td align="right">5.0000e-03</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -728,7 +734,7 @@ reactions) (1/s)</td>
 reactions) (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">k8</td>
+<td align="left">kon_gap</td>
 <td align="right">1.7000e-06</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -736,7 +742,7 @@ reactions) (1/s)</td>
 -&gt; (EGF-EGFRi</em>)2-GAP; 2 reactions) (cell/(molecules*s))</td>
 </tr>
 <tr class="odd">
-<td align="left">kd8</td>
+<td align="left">koff_gap</td>
 <td align="right">2.0000e-01</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -744,7 +750,7 @@ reactions) (1/s)</td>
 -&gt; (EGF-EGFRi</em>)2 + GAP; 2 reactions) (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">lk13</td>
+<td align="left">lksyn_egfr</td>
 <td align="right">2.1700e+00</td>
 <td align="left">log (shown linear)</td>
 <td align="left">TRUE</td>
@@ -752,21 +758,21 @@ reactions) (1/s)</td>
 (molecules/cell/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">kd13</td>
+<td align="left">kdeg_egfr</td>
 <td align="right">0.0000e+00</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
 <td align="left">Surface EGFR basal loss rate constant (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">k15</td>
+<td align="left">k_proti_prot</td>
 <td align="right">1.0000e+04</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
 <td align="left">Forward rate constant k15 (Proti -&gt; Prot) (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">kd15</td>
+<td align="left">k_prot_proti</td>
 <td align="right">0.0000e+00</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -774,7 +780,7 @@ reactions) (1/s)</td>
 (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">k16</td>
+<td align="left">kon_grb2</td>
 <td align="right">1.6600e-05</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -783,7 +789,7 @@ reactions) (1/s)</td>
 (cell/(molecules*s))</td>
 </tr>
 <tr class="odd">
-<td align="left">k17</td>
+<td align="left">kon_sos</td>
 <td align="right">1.6600e-05</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -792,7 +798,7 @@ reactions) (1/s)</td>
 reactions) (cell/(molecules*s))</td>
 </tr>
 <tr class="even">
-<td align="left">kd17</td>
+<td align="left">koff_sos</td>
 <td align="right">6.0000e-02</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -801,7 +807,7 @@ reactions) (cell/(molecules*s))</td>
 reactions) (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">k18</td>
+<td align="left">kon_ras_gdp</td>
 <td align="right">2.5000e-05</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -811,7 +817,7 @@ reactions) (1/s)</td>
 (cell/(molecules*s))</td>
 </tr>
 <tr class="even">
-<td align="left">kd18</td>
+<td align="left">koff_ras_gdp</td>
 <td align="right">1.3000e+00</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -820,7 +826,7 @@ reactions) (1/s)</td>
 (EGF-EGFR</em>)2-GAP-Grb2-Sos; 4 reactions) (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">k19</td>
+<td align="left">kon_ras_gtp_gdp_complex</td>
 <td align="right">2.0000e-07</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -830,7 +836,7 @@ reactions) (1/s)</td>
 (cell/(molecules*s))</td>
 </tr>
 <tr class="even">
-<td align="left">kd19</td>
+<td align="left">koff_ras_gtp_gdp_complex</td>
 <td align="right">5.0000e-01</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -839,7 +845,7 @@ reactions) (1/s)</td>
 (EGF-EGFR</em>)2-GAP-Grb2-Sos; 4 reactions) (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">k20</td>
+<td align="left">kon_ras_gtp</td>
 <td align="right">3.5000e-06</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -849,7 +855,7 @@ reactions) (1/s)</td>
 (cell/(molecules</em>s))</td>
 </tr>
 <tr class="even">
-<td align="left">kd20</td>
+<td align="left">koff_ras_gtp</td>
 <td align="right">4.0000e-01</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -858,7 +864,7 @@ reactions) (1/s)</td>
 + Ras-GTP*; 8 reactions) (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">lk21</td>
+<td align="left">lkon_ras_gdp_gtp_complex</td>
 <td align="right">4.0000e-07</td>
 <td align="left">log (shown linear)</td>
 <td align="left">TRUE</td>
@@ -866,7 +872,7 @@ reactions) (1/s)</td>
 complex, k21 (cell/(molecules*s))</td>
 </tr>
 <tr class="even">
-<td align="left">kd21</td>
+<td align="left">koff_ras_gdp_gtp_complex</td>
 <td align="right">2.3000e-02</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -875,7 +881,7 @@ complex, k21 (cell/(molecules*s))</td>
 + Ras-GDP; 8 reactions) (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">k22</td>
+<td align="left">kon_shc</td>
 <td align="right">3.5000e-05</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -884,7 +890,7 @@ complex, k21 (cell/(molecules*s))</td>
 (cell/(molecules*s))</td>
 </tr>
 <tr class="even">
-<td align="left">kd22</td>
+<td align="left">koff_shc</td>
 <td align="right">1.0000e-01</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -893,7 +899,7 @@ complex, k21 (cell/(molecules*s))</td>
 (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">k23</td>
+<td align="left">k_phosphorylation_shc</td>
 <td align="right">6.0000e+00</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -902,7 +908,7 @@ complex, k21 (cell/(molecules*s))</td>
 (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">kd23</td>
+<td align="left">k_dephosphorylation_shc</td>
 <td align="right">6.0000e-02</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -911,7 +917,7 @@ complex, k21 (cell/(molecules*s))</td>
 (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">kd24</td>
+<td align="left">koff_grb2_shc</td>
 <td align="right">5.5000e-01</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -920,7 +926,7 @@ complex, k21 (cell/(molecules*s))</td>
 (EGF-EGFR<em>)2-GAP-SHC</em>; 3 reactions) (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">k25</td>
+<td align="left">kon_sos_shc</td>
 <td align="right">1.6600e-05</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -930,7 +936,7 @@ complex, k21 (cell/(molecules*s))</td>
 (cell/(molecules*s))</td>
 </tr>
 <tr class="odd">
-<td align="left">kd25</td>
+<td align="left">koff_sos_shc</td>
 <td align="right">2.1400e-02</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -939,7 +945,7 @@ complex, k21 (cell/(molecules*s))</td>
 (EGF-EGFR<em>)2-GAP-SHC</em>-Grb2; 2 reactions) (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">k28</td>
+<td align="left">kon_ras_gtp_raf</td>
 <td align="right">1.7000e-06</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -947,7 +953,7 @@ complex, k21 (cell/(molecules*s))</td>
 BRaf-Ras-GTP; 5 reactions) (cell/(molecules*s))</td>
 </tr>
 <tr class="odd">
-<td align="left">kd28</td>
+<td align="left">koff_ras_gtp_raf</td>
 <td align="right">5.3000e-03</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -955,7 +961,7 @@ BRaf-Ras-GTP; 5 reactions) (cell/(molecules*s))</td>
 Ras-GTP + BRaf; 5 reactions) (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">k29</td>
+<td align="left">kon_raf</td>
 <td align="right">1.2000e-06</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -963,7 +969,7 @@ Ras-GTP + BRaf; 5 reactions) (1/s)</td>
 BRaf-Ras-GTP; 6 reactions) (cell/(molecules*s))</td>
 </tr>
 <tr class="odd">
-<td align="left">kd29</td>
+<td align="left">koff_raf</td>
 <td align="right">1.0000e+00</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -971,7 +977,7 @@ BRaf-Ras-GTP; 6 reactions) (cell/(molecules*s))</td>
 Ras-GTP* + BRaf*; 6 reactions) (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">kd32</td>
+<td align="left">koff_shcp_grb2_sos</td>
 <td align="right">1.0000e-01</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -980,7 +986,7 @@ Ras-GTP* + BRaf*; 6 reactions) (1/s)</td>
 Shc</em>-Grb2-Sos; 2 reactions) (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">k32</td>
+<td align="left">kon_shcp_grb2_sos</td>
 <td align="right">4.0000e-07</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -989,7 +995,7 @@ Shc</em>-Grb2-Sos -&gt; (EGF-EGFR<em>)2-GAP-SHC</em>-Grb2-Sos; 2
 reactions) (cell/(molecules*s))</td>
 </tr>
 <tr class="even">
-<td align="left">kd33</td>
+<td align="left">koff_grb2_sos</td>
 <td align="right">2.0000e-01</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -997,7 +1003,7 @@ reactions) (cell/(molecules*s))</td>
 Shc</em> + Grb2-Sos) (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">k33</td>
+<td align="left">kon_grb2_sos</td>
 <td align="right">3.5000e-05</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1005,7 +1011,7 @@ Shc</em> + Grb2-Sos) (1/s)</td>
 Shc<em>-Grb2-Sos) (cell/(molecules</em>s))</td>
 </tr>
 <tr class="even">
-<td align="left">kd34</td>
+<td align="left">koff_grb2_sos_gap</td>
 <td align="right">3.0000e-02</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1014,7 +1020,7 @@ Shc<em>-Grb2-Sos) (cell/(molecules</em>s))</td>
 reactions) (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">k34</td>
+<td align="left">kon_grb2_sos_gap</td>
 <td align="right">7.5000e-06</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1023,7 +1029,7 @@ Grb2-Sos -&gt; (EGF-EGFR</em>)2-GAP-Grb2-Sos; 2 reactions)
 (cell/(molecules*s))</td>
 </tr>
 <tr class="even">
-<td align="left">kd35</td>
+<td align="left">koff_sos_grb2</td>
 <td align="right">1.5000e-03</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1031,7 +1037,7 @@ Grb2-Sos -&gt; (EGF-EGFR</em>)2-GAP-Grb2-Sos; 2 reactions)
 (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">k35</td>
+<td align="left">kon_sos_grb2</td>
 <td align="right">7.5000e-06</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1039,21 +1045,21 @@ Grb2-Sos -&gt; (EGF-EGFR</em>)2-GAP-Grb2-Sos; 2 reactions)
 (cell/(molecules*s))</td>
 </tr>
 <tr class="even">
-<td align="left">k36</td>
+<td align="left">k_shcp_shc</td>
 <td align="right">5.0000e-03</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
 <td align="left">Forward rate constant k36 (Shc* -&gt; Shc) (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">kd36</td>
+<td align="left">k_shc_shcp</td>
 <td align="right">0.0000e+00</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
 <td align="left">Reverse rate constant kd36 (Shc -&gt; Shc*) (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">kd37</td>
+<td align="left">koff_shcp</td>
 <td align="right">3.0000e-01</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1062,7 +1068,7 @@ Grb2-Sos -&gt; (EGF-EGFR</em>)2-GAP-Grb2-Sos; 2 reactions)
 reactions) (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">k37</td>
+<td align="left">kon_shcp</td>
 <td align="right">1.5000e-06</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1071,7 +1077,7 @@ Shc</em> -&gt; (EGF-EGFR<em>)2-GAP-SHC</em>; 4 reactions)
 (cell/(molecules*s))</td>
 </tr>
 <tr class="even">
-<td align="left">k40</td>
+<td align="left">kon_sos_shcp_grb2</td>
 <td align="right">5.0000e-05</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1079,7 +1085,7 @@ Shc</em> -&gt; (EGF-EGFR<em>)2-GAP-SHC</em>; 4 reactions)
 Shc</em>-Grb2-Sos) (cell/(molecules*s))</td>
 </tr>
 <tr class="odd">
-<td align="left">kd40</td>
+<td align="left">koff_sos_shcp_grb2</td>
 <td align="right">6.4000e-02</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1087,7 +1093,7 @@ Shc</em>-Grb2-Sos) (cell/(molecules*s))</td>
 + Shc</em>-Grb2) (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">k41</td>
+<td align="left">kon_grb2_sos_shcp</td>
 <td align="right">5.0000e-05</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1097,7 +1103,7 @@ Shc</em>-Grb2-Sos) (cell/(molecules*s))</td>
 (cell/(molecules*s))</td>
 </tr>
 <tr class="odd">
-<td align="left">kd41</td>
+<td align="left">koff_grb2_sos_shcp</td>
 <td align="right">4.2900e-02</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1106,7 +1112,7 @@ Shc</em>-Grb2-Sos) (cell/(molecules*s))</td>
 (EGF-EGFR<em>)2-GAP-SHC</em>; 2 reactions) (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">k42</td>
+<td align="left">kon_phosphatase1_rafp</td>
 <td align="right">1.1800e-04</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1114,7 +1120,7 @@ Shc</em>-Grb2-Sos) (cell/(molecules*s))</td>
 -&gt; BRaf<em>-phosphatase1; 4 reactions) (cell/(molecules</em>s))</td>
 </tr>
 <tr class="odd">
-<td align="left">kd42</td>
+<td align="left">koff_phosphatase1_rafp</td>
 <td align="right">2.0000e-01</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1122,7 +1128,7 @@ Shc</em>-Grb2-Sos) (cell/(molecules*s))</td>
 -&gt; Phosphatase1 + BRaf</em>; 4 reactions) (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">kd43</td>
+<td align="left">koff_phosphatase1_raf</td>
 <td align="right">1.0000e+00</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1130,7 +1136,7 @@ Shc</em>-Grb2-Sos) (cell/(molecules*s))</td>
 -&gt; BRaf + Phosphatase1; 4 reactions) (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">k43</td>
+<td align="left">kon_phosphatase1_raf</td>
 <td align="right">0.0000e+00</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1138,7 +1144,7 @@ Shc</em>-Grb2-Sos) (cell/(molecules*s))</td>
 -&gt; BRaf<em>-phosphatase1; 4 reactions) (cell/(molecules</em>s))</td>
 </tr>
 <tr class="even">
-<td align="left">kd44</td>
+<td align="left">koff_mek_erk</td>
 <td align="right">1.8300e-02</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1146,7 +1152,7 @@ Shc</em>-Grb2-Sos) (cell/(molecules*s))</td>
 + MEK-PP; 4 reactions) (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">kd45</td>
+<td align="left">koff_raf_mek_product</td>
 <td align="right">3.5000e+00</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1154,7 +1160,7 @@ Shc</em>-Grb2-Sos) (cell/(molecules*s))</td>
 + BRaf*; 4 reactions) (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">k45</td>
+<td align="left">kon_raf_mek_product</td>
 <td align="right">0.0000e+00</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1162,7 +1168,7 @@ Shc</em>-Grb2-Sos) (cell/(molecules*s))</td>
 MEK-BRaf<em>; 4 reactions) (cell/(molecules</em>s))</td>
 </tr>
 <tr class="odd">
-<td align="left">kd47</td>
+<td align="left">koff_raf_mek_pp</td>
 <td align="right">2.9000e+00</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1170,7 +1176,7 @@ MEK-BRaf<em>; 4 reactions) (cell/(molecules</em>s))</td>
 MEK-PP + BRaf*; 4 reactions) (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">k47</td>
+<td align="left">kon_raf_mek_pp</td>
 <td align="right">0.0000e+00</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1178,7 +1184,7 @@ MEK-PP + BRaf*; 4 reactions) (1/s)</td>
 MEK-P-BRaf<em>; 4 reactions) (cell/(molecules</em>s))</td>
 </tr>
 <tr class="odd">
-<td align="left">k48</td>
+<td align="left">kon_phosphatase2_mek_pp</td>
 <td align="right">2.3800e-05</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1186,7 +1192,7 @@ MEK-P-BRaf<em>; 4 reactions) (cell/(molecules</em>s))</td>
 -&gt; MEK-PP-phosphatase2; 2 reactions) (cell/(molecules*s))</td>
 </tr>
 <tr class="even">
-<td align="left">kd48</td>
+<td align="left">koff_phosphatase2_mek_pp</td>
 <td align="right">8.0000e-01</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1194,7 +1200,7 @@ MEK-P-BRaf<em>; 4 reactions) (cell/(molecules</em>s))</td>
 -&gt; MEK-PP + phosphatase2; 2 reactions) (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">kd49</td>
+<td align="left">koff_phosphatase2_mek_product</td>
 <td align="right">5.8000e-02</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1202,7 +1208,7 @@ MEK-P-BRaf<em>; 4 reactions) (cell/(molecules</em>s))</td>
 -&gt; MEK-P + phosphatase2; 4 reactions) (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">k49</td>
+<td align="left">kon_phosphatase2_mek_product</td>
 <td align="right">0.0000e+00</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1210,7 +1216,7 @@ MEK-P-BRaf<em>; 4 reactions) (cell/(molecules</em>s))</td>
 -&gt; MEK-PP-phosphatase2; 4 reactions) (cell/(molecules*s))</td>
 </tr>
 <tr class="odd">
-<td align="left">k50</td>
+<td align="left">kon_phosphatase2_mek_p</td>
 <td align="right">4.0000e-07</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1218,7 +1224,7 @@ MEK-P-BRaf<em>; 4 reactions) (cell/(molecules</em>s))</td>
 -&gt; MEK-P-phosphatase2; 2 reactions) (cell/(molecules*s))</td>
 </tr>
 <tr class="even">
-<td align="left">kd50</td>
+<td align="left">koff_phosphatase2_mek_p</td>
 <td align="right">5.0000e-01</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1226,7 +1232,7 @@ MEK-P-BRaf<em>; 4 reactions) (cell/(molecules</em>s))</td>
 -&gt; phosphatase2 + MEK-P; 2 reactions) (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">kd52</td>
+<td align="left">koff_raf_mek</td>
 <td align="right">3.3000e-02</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1234,7 +1240,7 @@ MEK-P-BRaf<em>; 4 reactions) (cell/(molecules</em>s))</td>
 BRaf*; 8 reactions) (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">kd53</td>
+<td align="left">koff_mek_erk_p</td>
 <td align="right">1.6000e+01</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1242,7 +1248,7 @@ BRaf*; 8 reactions) (1/s)</td>
 MEK-PP + ERK-P; 2 reactions) (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">k53</td>
+<td align="left">kon_mek_erk_p</td>
 <td align="right">0.0000e+00</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1250,7 +1256,7 @@ MEK-PP + ERK-P; 2 reactions) (1/s)</td>
 ERK-MEK-PP; 2 reactions) (cell/(molecules*s))</td>
 </tr>
 <tr class="even">
-<td align="left">kd55</td>
+<td align="left">koff_mek_erk_pp</td>
 <td align="right">5.7000e+00</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1258,7 +1264,7 @@ ERK-MEK-PP; 2 reactions) (cell/(molecules*s))</td>
 ERK-PP + MEK-PP; 2 reactions) (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">k55</td>
+<td align="left">kon_mek_erk_pp</td>
 <td align="right">0.0000e+00</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1266,7 +1272,7 @@ ERK-PP + MEK-PP; 2 reactions) (1/s)</td>
 ERK-P-MEK-PP; 2 reactions) (cell/(molecules*s))</td>
 </tr>
 <tr class="even">
-<td align="left">kd56</td>
+<td align="left">koff_phosphatase3_erk_pp</td>
 <td align="right">6.0000e-01</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1274,7 +1280,7 @@ ERK-P-MEK-PP; 2 reactions) (cell/(molecules*s))</td>
 -&gt; ERK-PP + phosphatase3; 2 reactions) (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">k56</td>
+<td align="left">kon_phosphatase3_erk_pp</td>
 <td align="right">2.3500e-05</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1282,7 +1288,7 @@ ERK-P-MEK-PP; 2 reactions) (cell/(molecules*s))</td>
 -&gt; ERK-PP-phosphatase3; 2 reactions) (cell/(molecules*s))</td>
 </tr>
 <tr class="even">
-<td align="left">kd57</td>
+<td align="left">koff_phosphatase3_erk_product</td>
 <td align="right">2.4600e-01</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1290,7 +1296,7 @@ ERK-P-MEK-PP; 2 reactions) (cell/(molecules*s))</td>
 -&gt; ERK-P + phosphatase3; 4 reactions) (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">k57</td>
+<td align="left">kon_phosphatase3_erk_product</td>
 <td align="right">0.0000e+00</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1298,7 +1304,7 @@ ERK-P-MEK-PP; 2 reactions) (cell/(molecules*s))</td>
 -&gt; ERK-PP-phosphatase3; 4 reactions) (cell/(molecules*s))</td>
 </tr>
 <tr class="even">
-<td align="left">k58</td>
+<td align="left">kon_phosphatase3_erk_p</td>
 <td align="right">8.3000e-06</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1306,7 +1312,7 @@ ERK-P-MEK-PP; 2 reactions) (cell/(molecules*s))</td>
 -&gt; ERK-P-phosphatase3; 2 reactions) (cell/(molecules*s))</td>
 </tr>
 <tr class="odd">
-<td align="left">kd58</td>
+<td align="left">koff_phosphatase3_erk_p</td>
 <td align="right">5.0000e-01</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1314,7 +1320,7 @@ ERK-P-MEK-PP; 2 reactions) (cell/(molecules*s))</td>
 -&gt; phosphatase3 + ERK-P; 2 reactions) (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">k52</td>
+<td align="left">kon_mek_erk</td>
 <td align="right">8.9100e-05</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1322,7 +1328,7 @@ ERK-P-MEK-PP; 2 reactions) (cell/(molecules*s))</td>
 ERK-MEK-PP; 4 reactions) (cell/(molecules*s))</td>
 </tr>
 <tr class="odd">
-<td align="left">k44</td>
+<td align="left">kon_raf_mek</td>
 <td align="right">1.9600e-05</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1330,7 +1336,7 @@ ERK-MEK-PP; 4 reactions) (cell/(molecules*s))</td>
 MEK-BRaf<em>; 8 reactions) (cell/(molecules</em>s))</td>
 </tr>
 <tr class="even">
-<td align="left">k60</td>
+<td align="left">kdeg_egfri</td>
 <td align="right">5.5000e-03</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1338,7 +1344,7 @@ MEK-BRaf<em>; 8 reactions) (cell/(molecules</em>s))</td>
 degradation; 13 reactions) (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">kd60</td>
+<td align="left">ksyn_egfri</td>
 <td align="right">0.0000e+00</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1346,7 +1352,7 @@ degradation; 13 reactions) (1/s)</td>
 EGFRi; 13 reactions) (molecules/cell/s)</td>
 </tr>
 <tr class="even">
-<td align="left">k61</td>
+<td align="left">kdeg_egfi</td>
 <td align="right">6.7000e-04</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1354,7 +1360,7 @@ EGFRi; 13 reactions) (molecules/cell/s)</td>
 (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">kd61</td>
+<td align="left">ksyn_egfi</td>
 <td align="right">0.0000e+00</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1362,7 +1368,7 @@ EGFRi; 13 reactions) (molecules/cell/s)</td>
 (molecules/cell/s)</td>
 </tr>
 <tr class="even">
-<td align="left">kd63</td>
+<td align="left">koff_grb2</td>
 <td align="right">2.7500e-01</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1371,7 +1377,7 @@ EGFRi; 13 reactions) (molecules/cell/s)</td>
 (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">k126</td>
+<td align="left">kon_erk_pp_sos</td>
 <td align="right">2.0000e-07</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1380,7 +1386,7 @@ EGFRi; 13 reactions) (molecules/cell/s)</td>
 6 reactions) (cell/(molecules*s))</td>
 </tr>
 <tr class="even">
-<td align="left">kd126</td>
+<td align="left">koff_erk_pp_sos</td>
 <td align="right">2.0000e+00</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1389,7 +1395,7 @@ EGFRi; 13 reactions) (molecules/cell/s)</td>
 (EGF-EGFR</em>)2-GAP-Grb2-Sos; 6 reactions) (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">kd127</td>
+<td align="left">k_phosphorylation_sos</td>
 <td align="right">1.0000e-04</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1397,7 +1403,7 @@ EGFRi; 13 reactions) (molecules/cell/s)</td>
 (EGF-EGFR*)2-GAP-Grb2-Sos-ERK-PP -&gt; ERK-PP; 6 reactions) (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">k127</td>
+<td align="left">kon_erk_pp_sosi</td>
 <td align="right">0.0000e+00</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1405,7 +1411,7 @@ EGFRi; 13 reactions) (molecules/cell/s)</td>
 complex release (inactive at 0) (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">k200</td>
+<td align="left">ksyn_basal</td>
 <td align="right">2.1700e+00</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1413,7 +1419,7 @@ complex release (inactive at 0) (1/s)</td>
 Sos, Ras-GDP, Shc, and Grb2-Sos (molecules/cell/s)</td>
 </tr>
 <tr class="even">
-<td align="left">kd214</td>
+<td align="left">kdeg_gap</td>
 <td align="right">1.8100e-04</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1421,7 +1427,7 @@ Sos, Ras-GDP, Shc, and Grb2-Sos (molecules/cell/s)</td>
 (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">kd222</td>
+<td align="left">kdeg_grb2</td>
 <td align="right">1.9700e-04</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1429,7 +1435,7 @@ Sos, Ras-GDP, Shc, and Grb2-Sos (molecules/cell/s)</td>
 (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">kd224</td>
+<td align="left">kdeg_sos</td>
 <td align="right">8.2500e-05</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1437,7 +1443,7 @@ Sos, Ras-GDP, Shc, and Grb2-Sos (molecules/cell/s)</td>
 (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">kd226</td>
+<td align="left">kdeg_ras_gdp</td>
 <td align="right">3.0100e-05</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1445,7 +1451,7 @@ Sos, Ras-GDP, Shc, and Grb2-Sos (molecules/cell/s)</td>
 (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">kd231</td>
+<td align="left">kdeg_shc</td>
 <td align="right">3.0000e-05</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1453,7 +1459,7 @@ Sos, Ras-GDP, Shc, and Grb2-Sos (molecules/cell/s)</td>
 (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">kd230</td>
+<td align="left">kdeg_grb2_sos</td>
 <td align="right">5.4300e-05</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1461,7 +1467,7 @@ Sos, Ras-GDP, Shc, and Grb2-Sos (molecules/cell/s)</td>
 degradation) (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">k300</td>
+<td align="left">kon_gap_ras_gtp</td>
 <td align="right">1.0000e-07</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1469,7 +1475,7 @@ degradation) (1/s)</td>
 GAP-Ras-GTP; 5 reactions) (cell/(molecules*s))</td>
 </tr>
 <tr class="odd">
-<td align="left">kd401</td>
+<td align="left">koff_drug1_mek</td>
 <td align="right">1.0000e-02</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1477,7 +1483,7 @@ GAP-Ras-GTP; 5 reactions) (cell/(molecules*s))</td>
 MEK-Drug1 (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">kd402</td>
+<td align="left">koff_drug2_egfr</td>
 <td align="right">1.0000e-02</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1485,7 +1491,7 @@ MEK-Drug1 (1/s)</td>
 EGFR-Drug2 (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">kd403</td>
+<td align="left">koff_drug3_braf</td>
 <td align="right">1.0000e-02</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1493,7 +1499,7 @@ EGFR-Drug2 (1/s)</td>
 BRaf-Drug3 (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">kadd1</td>
+<td align="left">kon_cdc25c_erk_pp</td>
 <td align="right">0.0000e+00</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1501,7 +1507,7 @@ BRaf-Drug3 (1/s)</td>
 CDC25C-ERK-PP) (cell/(molecules*s))</td>
 </tr>
 <tr class="odd">
-<td align="left">kadd2</td>
+<td align="left">kon_cdc25cp_erk_pp</td>
 <td align="right">1.6000e+00</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1509,7 +1515,7 @@ CDC25C-ERK-PP) (cell/(molecules*s))</td>
 CDC25C-ERK-PP) (cell/(molecules*s))</td>
 </tr>
 <tr class="even">
-<td align="left">kadd3</td>
+<td align="left">kon_cdc25cp_egfr_dimer_p</td>
 <td align="right">0.0000e+00</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1517,7 +1523,7 @@ CDC25C-ERK-PP) (cell/(molecules*s))</td>
 CDC25C</em> -&gt; (EGF-EGFR<em>)2-CDC25C</em>) (cell/(molecules*s))</td>
 </tr>
 <tr class="odd">
-<td align="left">kadd4</td>
+<td align="left">kon_cdc25cp_egfr_dimer</td>
 <td align="right">2.4600e-02</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1525,7 +1531,7 @@ CDC25C</em> -&gt; (EGF-EGFR<em>)2-CDC25C</em>) (cell/(molecules*s))</td>
 -&gt; (EGF-EGFR<em>)2-CDC25C</em>) (cell/(molecules*s))</td>
 </tr>
 <tr class="even">
-<td align="left">kdadd1</td>
+<td align="left">koff_cdc25c_erk_pp</td>
 <td align="right">1.8300e-02</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1533,7 +1539,7 @@ CDC25C</em> -&gt; (EGF-EGFR<em>)2-CDC25C</em>) (cell/(molecules*s))</td>
 CDC25C + ERK-PP) (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">kdadd2</td>
+<td align="left">koff_cdc25cp_erk_pp</td>
 <td align="right">1.6000e+01</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1541,7 +1547,7 @@ CDC25C + ERK-PP) (1/s)</td>
 CDC25C* + ERK-PP) (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">kdadd3</td>
+<td align="left">koff_cdc25cp_egfr_dimer_p</td>
 <td align="right">5.0000e-01</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1550,7 +1556,7 @@ CDC25C* + ERK-PP) (1/s)</td>
 (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">kdadd4</td>
+<td align="left">koff_cdc25cp_egfr_dimer</td>
 <td align="right">2.4600e-01</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1558,7 +1564,7 @@ CDC25C* + ERK-PP) (1/s)</td>
 ((EGF-EGFR<em>)2-CDC25C</em> -&gt; (EGF-EGFR)2 + CDC25C*) (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">k288</td>
+<td align="left">kon_craf_braf_drug3</td>
 <td align="right">0.0000e+00</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1566,7 +1572,7 @@ CDC25C* + ERK-PP) (1/s)</td>
 -&gt; BRaf-Drug3-CRaf-Ras-GTP) (cell/(molecules*s))</td>
 </tr>
 <tr class="odd">
-<td align="left">kd288</td>
+<td align="left">koff_craf_braf_drug3</td>
 <td align="right">5.3000e-03</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1590,13 +1596,13 @@ window. Surface <code>EGFR</code> relaxes from its initial
 <code>50,000 molecules/cell</code> toward its basal constitutive
 turnover balance between zero-order synthesis
 (<code>k13 = 2.17 molecules/cell/s</code>) and constitutive
-internalization/degradation (<code>k6</code>, <code>kd6</code>,
-<code>k60</code>).</p>
+internalization/degradation (<code>k_internalization_egfr</code>,
+<code>k_recycling_egfr</code>, <code>kdeg_egfri</code>).</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">theta0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">as.list</a></span><span class="op">(</span><span class="va">mod</span><span class="op">$</span><span class="va">theta</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">ev_rest</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1800</span>, <span class="fl">3600</span>, <span class="fl">7200</span><span class="op">)</span>, cmt <span class="op">=</span> <span class="st">"erk_pp"</span><span class="op">)</span></span>
 <span><span class="va">p_rest</span> <span class="op">&lt;-</span> <span class="va">theta0</span></span>
-<span><span class="va">p_rest</span><span class="op">$</span><span class="va">egf0</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
+<span><span class="va">p_rest</span><span class="op">$</span><span class="va">rbase_egf</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
 <span><span class="va">sim_rest</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="va">mod</span>, <span class="va">ev_rest</span>,</span>
 <span>  params <span class="op">=</span> <span class="va">p_rest</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span>,</span>
@@ -2285,9 +2291,9 @@ S1a flags <code>EGF</code>, <code>Drug1</code>, <code>Drug2</code>, and
 (<code>8.00E-09 M</code> for EGF), while all 122 intracellular species
 are in <code>molecules/cell</code>. In <code>model()</code>, these four
 inputs are held constant (<code>d/dt = 0</code>) and initialized from
-the unfixed scenario parameters <code>egf0</code>, <code>drug1_0</code>,
-<code>drug2_0</code>, and <code>drug3_0</code> (which may also be dosed
-at <code>t = 0</code>).</li>
+the unfixed scenario parameters <code>rbase_egf</code>,
+<code>drug1_0</code>, <code>drug2_0</code>, and <code>drug3_0</code>
+(which may also be dosed at <code>t = 0</code>).</li>
 <li>
 <strong>Continuous 2-hour AUC integrals and EGFR
 <code>IC50</code>.</strong> Four bookkeeping integral states
@@ -2311,19 +2317,21 @@ parameters listed in Supplementary Table S1b (<code>k0</code>,
 <code>0.00E+00</code>) do not appear in any of the 190 reactions of
 Table S1c and are omitted from <code>ini()</code>.</li>
 <li>
-<strong>Log-scale storage of <code>k13</code> and
-<code>k21</code>.</strong> Table S1b parameters <code>k13</code>
-(zero-order EGFR synthesis) and <code>k21</code> (Ras-GDP exchange
-catalysis) share names with canonical two-compartment PK micro-constants
-and are therefore stored on the log scale (<code>lk13</code>,
-<code>lk21</code>) and back-transformed inside
+<strong>Log-scale storage of <code>ksyn_egfr</code> and
+<code>kon_ras_gdp_gtp_complex</code>.</strong> Table S1b parameters
+<code>ksyn_egfr</code> (zero-order EGFR synthesis) and
+<code>kon_ras_gdp_gtp_complex</code> (Ras-GDP exchange catalysis) share
+names with canonical two-compartment PK micro-constants and are
+therefore stored on the log scale (<code>lksyn_egfr</code>,
+<code>lkon_ras_gdp_gtp_complex</code>) and back-transformed inside
 <code>model()</code>.</li>
 <li>
 <strong>Fixed vs. unfixed parameters.</strong> The four scenario
-concentrations (<code>egf0</code>, <code>drug1_0</code>,
+concentrations (<code>rbase_egf</code>, <code>drug1_0</code>,
 <code>drug2_0</code>, <code>drug3_0</code>) and the three drug-target
-association constants calibrated by Huang et al. (<code>k401</code>,
-<code>k402</code>, <code>k403</code>) are left unfixed; the 16 baseline
+association constants calibrated by Huang et
+al. (<code>kon_drug1_mek</code>, <code>kon_drug2_egfr</code>,
+<code>kon_drug3_braf</code>) are left unfixed; the 16 baseline
 intracellular abundances and 116 literature/fixed kinetic constants are
 wrapped in <code>fixed()</code>.</li>
 <li>
@@ -2351,8 +2359,8 @@ packaged model uses the tabulated Table S1a baseline
 <strong>Table S1c reaction R127 transcribed verbatim.</strong>
 Reaction <code>R127</code>
 (<code>BRaf-Ras-GTP + CRaf* &lt;-&gt; BRaf-Drug3-CRaf-Ras-GTP</code>,
-<code>k29</code>/<code>kd29</code>) is encoded verbatim as printed in
-Supplementary Table S1c (p. 13).</li>
+<code>kon_raf</code>/<code>koff_raf</code>) is encoded verbatim as
+printed in Supplementary Table S1c (p. 13).</li>
 <li>
 <strong>Errata check.</strong> The PMC JATS XML record
 (<code>PMC5244366.1</code>, <em>Sci. Rep.</em> 7:40752) carries no

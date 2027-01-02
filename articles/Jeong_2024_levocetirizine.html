@@ -240,27 +240,27 @@ compartments + Tlag on the dosing depot</td>
 depot 4 to central); Figure S2</td>
 </tr>
 <tr class="odd">
-<td><code>lka1</code></td>
+<td><code>lk_depot_transit1</code></td>
 <td>9.87 1/h</td>
 <td>Table S7, tv Ka1 (SE 1.53; bootstrap 9.86 [7.07-12.74])</td>
 </tr>
 <tr class="even">
-<td><code>lka2</code></td>
+<td><code>lk_transit1_transit2</code></td>
 <td>28.41 1/h</td>
 <td>Table S7, tv Ka2 (SE 5.39; bootstrap 28.60 [20.87-40.82])</td>
 </tr>
 <tr class="odd">
-<td><code>lka3</code></td>
+<td><code>lk_transit2_transit3</code></td>
 <td>11.53 1/h</td>
 <td>Table S7, tv Ka3 (SE 1.87; bootstrap 11.45 [7.91-15.35])</td>
 </tr>
 <tr class="even">
-<td><code>lka4</code></td>
+<td><code>lk_transit3_transit4</code></td>
 <td>11.29 1/h</td>
 <td>Table S7, tv Ka4 (SE 1.95; bootstrap 10.71 [8.29-15.67])</td>
 </tr>
 <tr class="odd">
-<td><code>lka5</code></td>
+<td><code>lk_transit4_central</code></td>
 <td>0.90 1/h</td>
 <td>Table S7, tv Ka5 (SE 0.15; bootstrap 0.90 [0.62-1.18])</td>
 </tr>
@@ -291,7 +291,7 @@ depot 4 to central); Figure S2</td>
 </tr>
 <tr class="odd">
 <td>
-<code>cov_wt_ka5</code>, applied as
+<code>cov_wt_k_transit4_central</code>, applied as
 <code>Ka5 = tvKa5 * (WT / 66.97)^0.69</code>
 </td>
 <td>0.69</td>
@@ -335,7 +335,8 @@ CLp/F</td>
 </tr>
 <tr class="odd">
 <td>
-<code>etalka1</code> … <code>etalka5</code>
+<code>etalk_depot_transit1</code> …
+<code>etalk_transit4_central</code>
 </td>
 <td>2.09, 4.14, 2.36, 2.11, 0.02</td>
 <td>Table S7, omega^2 Ka1 … Ka5</td>
@@ -521,10 +522,10 @@ mean biochemical parameter values in each gender”).</p>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">typical_sd</span> <span class="op">&lt;-</span> <span class="fu">typical_solve</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">36</span>, by <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl', 'etaltlag', 'etalvp', 'etalq', 'etalka1', 'etalka2', 'etalka3', 'etalka4', 'etalka5'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl', 'etaltlag', 'etalvp', 'etalq', 'etalk_depot_transit1', 'etalk_transit1_transit2', 'etalk_transit2_transit3', 'etalk_transit3_transit4', 'etalk_transit4_central'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">typical_md</span> <span class="op">&lt;-</span> <span class="fu">typical_solve</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">240</span>, by <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span>, n_doses <span class="op">=</span> <span class="fl">10L</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl', 'etaltlag', 'etalvp', 'etalq', 'etalka1', 'etalka2', 'etalka3', 'etalka4', 'etalka5'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl', 'etaltlag', 'etalvp', 'etalq', 'etalk_depot_transit1', 'etalk_transit1_transit2', 'etalk_transit2_transit3', 'etalk_transit3_transit4', 'etalk_transit4_central'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span></code></pre></div>
 </div>
 <div class="section level2">

@@ -329,14 +329,14 @@ files. They are collected here for review.</p>
 <tr class="odd">
 <td>RM</td>
 <td>
-<code>it50</code> (BAL/lung)</td>
+<code>ic50_sn_lung</code> (BAL/lung)</td>
 <td>5.84</td>
 <td>[5.21, 6.47]</td>
 <td>Table 2</td>
 </tr>
 <tr class="even">
 <td>RM</td>
-<td><code>it50_nasal</code></td>
+<td><code>ic50_sn_nasal</code></td>
 <td>8.32</td>
 <td>[7.11, 9.53]</td>
 <td>Table 2</td>
@@ -365,7 +365,7 @@ files. They are collected here for review.</p>
 </tr>
 <tr class="even">
 <td>calibrated</td>
-<td><code>fc</code></td>
+<td><code>sf_sn_titre_calibration</code></td>
 <td>143.9</td>
 <td>[90.9, 196.9]</td>
 <td>Figure 3 / Results</td>
@@ -526,11 +526,11 @@ property of Equation 1 at <code>suppr = 0.5</code>, and it is the
 tightest possible check on the RM structural block.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">log10_viral_load_max</span> <span class="op">&lt;-</span> <span class="fl">4.86</span>; <span class="va">vlmin</span> <span class="op">&lt;-</span> <span class="fl">1.6</span></span>
-<span><span class="va">it50_bal</span> <span class="op">&lt;-</span> <span class="fl">5.84</span>; <span class="va">it50_nasal</span> <span class="op">&lt;-</span> <span class="fl">8.32</span></span>
+<span><span class="va">it50_bal</span> <span class="op">&lt;-</span> <span class="fl">5.84</span>; <span class="va">ic50_sn_nasal</span> <span class="op">&lt;-</span> <span class="fl">8.32</span></span>
 <span></span>
 <span><span class="va">vl_at_it50_bal</span>   <span class="op">&lt;-</span> <span class="fu">solve_rm</span><span class="op">(</span><span class="va">tv_rm</span>, <span class="va">it50_bal</span>,   nasal <span class="op">=</span> <span class="fl">0L</span><span class="op">)</span><span class="op">$</span><span class="va">log10_viral_load</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_vlmax'</span></span>
-<span><span class="va">vl_at_it50_nasal</span> <span class="op">&lt;-</span> <span class="fu">solve_rm</span><span class="op">(</span><span class="va">tv_rm</span>, <span class="va">it50_nasal</span>, nasal <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span><span class="op">$</span><span class="va">log10_viral_load</span></span>
+<span><span class="va">vl_at_it50_nasal</span> <span class="op">&lt;-</span> <span class="fu">solve_rm</span><span class="op">(</span><span class="va">tv_rm</span>, <span class="va">ic50_sn_nasal</span>, nasal <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span><span class="op">$</span><span class="va">log10_viral_load</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_vlmax'</span></span>
 <span><span class="va">geomean</span>          <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">log10_viral_load_max</span> <span class="op">*</span> <span class="va">vlmin</span><span class="op">)</span></span>
 <span></span>
@@ -1015,7 +1015,7 @@ maintainers’ back-solved value, documented as such on the parameter
 line, not a figure read from the paper.</p></li>
 <li><p><strong>The RM model uses the BAL/lung parameters for clinical
 translation.</strong> The calibrated model carries
-<code>it50 = 5.84</code> (BAL/lung), not <code>it50_nasal</code>,
+<code>it50 = 5.84</code> (BAL/lung), not <code>ic50_sn_nasal</code>,
 because the paper translates the BAL/lung curve to clinical efficacy:
 the clinical endpoint is symptomatic disease of any severity, and the
 BAL/lung predictions had the lower prediction error (RMSPE 12% vs 21%

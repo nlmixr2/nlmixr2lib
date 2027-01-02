@@ -212,11 +212,13 @@ Dosing the perpetrator states with nothing recovers the metformin-alone
 interaction.</p>
 <p>Cimetidine uses the same transporter-resolved liver (hepatic blood +
 hepatocytes) and kidney (renal blood + tubule) structure as metformin
-(<code>p_tr = 1</code>); the other five perpetrators are described by a
-well-stirred liver and kidney (<code>p_tr = 0</code>). Both structures
-are present in every solve and the inactive one is held at zero by the
-<code>p_tr</code> / <code>1 - p_tr</code> multipliers. This follows the
-parameterised-perpetrator design of
+(<code>flag_transporter_perpetrator = 1</code>); the other five
+perpetrators are described by a well-stirred liver and kidney
+(<code>flag_transporter_perpetrator = 0</code>). Both structures are
+present in every solve and the inactive one is held at zero by the
+<code>flag_transporter_perpetrator</code> /
+<code>1 - flag_transporter_perpetrator</code> multipliers. This follows
+the parameterised-perpetrator design of
 <code>CherkaouiRbati_2017_midazolam_qsp</code> and
 <code>Stader_2021_bictegravir_ddi_pbpk</code>.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
@@ -276,18 +278,18 @@ loaded into the <code>p_*</code> / <code>ki_*_um</code> /
 <span>    <span class="op">)</span>,</span>
 <span>    digits <span class="op">=</span> <span class="fl">5</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
-<table style="width:100%;" class="table">
+<table class="table">
 <caption>Per-perpetrator inputs of the parameterised perpetrator slot
 (drugLibrary metadata). Units are those of the corresponding ini()
 labels.</caption>
 <colgroup>
-<col width="27%">
+<col width="35%">
+<col width="9%">
+<col width="12%">
+<col width="11%">
 <col width="10%">
-<col width="13%">
-<col width="12%">
+<col width="10%">
 <col width="11%">
-<col width="11%">
-<col width="12%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">parameter</th>
@@ -300,7 +302,7 @@ labels.</caption>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">p_tr</td>
+<td align="left">flag_transporter_perpetrator</td>
 <td align="right">1.00000</td>
 <td align="right">0.00000e+00</td>
 <td align="right">0.00000</td>
@@ -309,7 +311,7 @@ labels.</caption>
 <td align="right">0.000000e+00</td>
 </tr>
 <tr class="even">
-<td align="left">p_fub</td>
+<td align="left">fu_blood_perpetrator</td>
 <td align="right">0.82000</td>
 <td align="right">1.50000e-01</td>
 <td align="right">0.43000</td>
@@ -318,7 +320,7 @@ labels.</caption>
 <td align="right">1.400000e-01</td>
 </tr>
 <tr class="odd">
-<td align="left">p_rbp</td>
+<td align="left">rbp_perpetrator</td>
 <td align="right">0.97000</td>
 <td align="right">8.60000e-01</td>
 <td align="right">1.29000</td>
@@ -327,7 +329,7 @@ labels.</caption>
 <td align="right">6.800000e-01</td>
 </tr>
 <tr class="even">
-<td align="left">p_clmet</td>
+<td align="left">clint_hepatic_metabolism_perpetrator</td>
 <td align="right">188.30000</td>
 <td align="right">2.72900e+01</td>
 <td align="right">52.40000</td>
@@ -336,7 +338,7 @@ labels.</caption>
 <td align="right">1.788300e+04</td>
 </tr>
 <tr class="odd">
-<td align="left">p_ka_duodenum</td>
+<td align="left">ka_duodenum_perpetrator</td>
 <td align="right">0.01200</td>
 <td align="right">6.20000e-02</td>
 <td align="right">0.03550</td>
@@ -345,7 +347,7 @@ labels.</caption>
 <td align="right">1.560000e-02</td>
 </tr>
 <tr class="even">
-<td align="left">p_ka_jejunum</td>
+<td align="left">ka_jejunum_perpetrator</td>
 <td align="right">0.01472</td>
 <td align="right">6.20000e-02</td>
 <td align="right">0.03550</td>
@@ -354,7 +356,7 @@ labels.</caption>
 <td align="right">1.914000e-02</td>
 </tr>
 <tr class="odd">
-<td align="left">p_ka_ileum</td>
+<td align="left">ka_ileum_perpetrator</td>
 <td align="right">0.01655</td>
 <td align="right">6.20000e-02</td>
 <td align="right">0.03550</td>
@@ -399,7 +401,7 @@ labels.</caption>
 <td align="right">0.000000e+00</td>
 </tr>
 <tr class="even">
-<td align="left">p_clint_pd</td>
+<td align="left">cl_passive_diffusion_hepatic_perpetrator</td>
 <td align="right">0.00000</td>
 <td align="right">0.00000e+00</td>
 <td align="right">0.00000</td>
@@ -408,7 +410,7 @@ labels.</caption>
 <td align="right">0.000000e+00</td>
 </tr>
 <tr class="odd">
-<td align="left">p_mw</td>
+<td align="left">mw_perpetrator</td>
 <td align="right">252.34000</td>
 <td align="right">2.48710e+02</td>
 <td align="right">290.32000</td>

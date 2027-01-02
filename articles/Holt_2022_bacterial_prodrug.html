@@ -185,15 +185,16 @@ out-of-sample predictions.</p>
 E. coli DH5-alpha grown in LB broth (Lennox) at 30 or 37 C. Nine
 environmental conditions (A1-A3, B1-B3, C1-C3) were produced by varying
 temperature and broth concentration, which jointly set the growth rate
-<code>r</code> and the effective activation rate <code>kcat</code>
+<code>kgrow</code> and the effective activation rate <code>kcat</code>
 (Table EV3). The carrying capacity <code>Bmax = 5e5 CFU/uL</code> was
 confirmed across all conditions (Figure EV3).</li>
 <li>
 <strong>TM-TMP system</strong>
 (<code>Holt_2022_trimethoprim</code>): E. coli UTI89 (a uropathogenic
 strain) grown in LB broth or PBS at 37 C. The growth rate was controlled
-by broth concentration: <code>r</code> = 1.7 /h (75% broth, high growth)
-versus <code>r</code> = 0.1 /h (0% broth / PBS, low growth).</li>
+by broth concentration: <code>kgrow</code> = 1.7 /h (75% broth, high
+growth) versus <code>kgrow</code> = 0.1 /h (0% broth / PBS, low
+growth).</li>
 </ul>
 <p>The full metadata is available programmatically, e.g.
 <code>readModelDb("Holt_2022_polyarginine")()$population</code>.</p>
@@ -222,7 +223,7 @@ below it the prodrug <em>succeeds</em> (bacteria die). The paper reports
 <code>BAHcrit</code> is approximately <code>-11.37</code> for the AMP
 system and <code>-11.3</code> (range <code>-11.5</code> to
 <code>-11.1</code>) for the TM-TMP system, and depends only on the ratio
-<code>a/b</code>, not on <code>r</code>, <code>kcat</code>,
+<code>a/b</code>, not on <code>kgrow</code>, <code>kcat</code>,
 <code>Km</code> or <code>Bmax</code> (Figure EV9).</p>
 </div>
 <div class="section level2">
@@ -248,7 +249,7 @@ following the published MATLAB code.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>r</code> (growth rate, 1/h)</td>
+<code>kgrow</code> (growth rate, 1/h)</td>
 <td>0.1 (A1; range 0.1-3)</td>
 <td>1.7 (75% broth; 0.1 at 0%)</td>
 <td>Table EV3 / Results</td>
@@ -329,16 +330,16 @@ trajectories match the paper’s figures.</p>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="co"># Solve one (r, kcat) condition of a model; returns the time course.</span></span>
-<span><span class="va">solve_condition</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">mod</span>, <span class="va">amt</span>, <span class="va">r</span>, <span class="va">kcat</span>, <span class="va">times</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">24</span>, by <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span><span class="va">solve_condition</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">mod</span>, <span class="va">amt</span>, <span class="va">kgrow</span>, <span class="va">kcat</span>, <span class="va">times</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">24</span>, by <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>    <span class="va">mod</span>, <span class="fu">events</span><span class="op">(</span><span class="va">amt</span>, times <span class="op">=</span> <span class="va">times</span><span class="op">)</span>,</span>
-<span>    params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>r <span class="op">=</span> <span class="va">r</span>, kcat <span class="op">=</span> <span class="va">kcat</span><span class="op">)</span>,</span>
+<span>    params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kgrow <span class="op">=</span> <span class="va">kgrow</span>, kcat <span class="op">=</span> <span class="va">kcat</span><span class="op">)</span>,</span>
 <span>    addlKeepsCov <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span>  <span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"time"</span>, <span class="st">"cfu"</span>, <span class="st">"bacteria"</span>, <span class="st">"locked"</span>, <span class="st">"unlocked"</span>, <span class="st">"act"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="op">}</span></span>
 <span></span>
-<span><span class="va">bah</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">r</span>, <span class="va">kcat</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="va">r</span> <span class="op">/</span> <span class="va">kcat</span><span class="op">)</span></span>
+<span><span class="va">bah</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">kgrow</span>, <span class="va">kcat</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="va">kgrow</span> <span class="op">/</span> <span class="va">kcat</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">amp_bmax</span> <span class="op">&lt;-</span> <span class="fl">5e5</span></span>
 <span><span class="va">amp_dose</span> <span class="op">&lt;-</span> <span class="fl">4.8e14</span> <span class="co"># 800 uM prodrug in copies/uL</span></span>
@@ -354,14 +355,14 @@ bacteria escape (grow to <code>Bmax</code>).</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">conds</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A1"</span>, <span class="st">"A2"</span>, <span class="st">"A3"</span>, <span class="st">"B1"</span>, <span class="st">"B2"</span>, <span class="st">"B3"</span>, <span class="st">"C1"</span>, <span class="st">"C2"</span>, <span class="st">"C3"</span><span class="op">)</span>,</span>
-<span>  r <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.14</span>, <span class="fl">0.3</span>, <span class="fl">0.5</span>, <span class="fl">0.85</span>, <span class="fl">2.2</span>, <span class="fl">1.4</span>, <span class="fl">1.6</span>, <span class="fl">3</span><span class="op">)</span>,</span>
+<span>  kgrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.14</span>, <span class="fl">0.3</span>, <span class="fl">0.5</span>, <span class="fl">0.85</span>, <span class="fl">2.2</span>, <span class="fl">1.4</span>, <span class="fl">1.6</span>, <span class="fl">3</span><span class="op">)</span>,</span>
 <span>  kcat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">13.6</span>, <span class="fl">22</span>, <span class="fl">15</span>, <span class="fl">13.6</span>, <span class="fl">1</span>, <span class="fl">5.2</span>, <span class="fl">4</span>, <span class="fl">6</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1e10</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">mutate</span><span class="op">(</span>BAH <span class="op">=</span> <span class="fu">bah</span><span class="op">(</span><span class="va">r</span>, <span class="va">kcat</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>BAH <span class="op">=</span> <span class="fu">bah</span><span class="op">(</span><span class="va">kgrow</span>, <span class="va">kcat</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">amp_tc</span> <span class="op">&lt;-</span> <span class="va">conds</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rowwise</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">reframe</span><span class="op">(</span><span class="fu">solve_condition</span><span class="op">(</span><span class="va">amp</span>, <span class="va">amp_dose</span>, <span class="va">r</span>, <span class="va">kcat</span><span class="op">)</span>, label <span class="op">=</span> <span class="va">label</span>, BAH <span class="op">=</span> <span class="va">BAH</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">reframe</span><span class="op">(</span><span class="fu">solve_condition</span><span class="op">(</span><span class="va">amp</span>, <span class="va">amp_dose</span>, <span class="va">kgrow</span>, <span class="va">kcat</span><span class="op">)</span>, label <span class="op">=</span> <span class="va">label</span>, BAH <span class="op">=</span> <span class="va">BAH</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>norm <span class="op">=</span> <span class="va">bacteria</span> <span class="op">/</span> <span class="va">amp_bmax</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">amp_tc</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">norm</span>, colour <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/reorder.factor.html" class="external-link">reorder</a></span><span class="op">(</span><span class="va">label</span>, <span class="va">BAH</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -490,17 +491,18 @@ transition falls between B1 (<code>BAH = -11.48</code>, success) and B2
 <div class="section level2">
 <h2 id="deriving-bahcrit-by-simulation-figure-2-figure-ev7">Deriving BAHcrit by simulation (Figure 2 / Figure EV7)<a class="anchor" aria-label="anchor" href="#deriving-bahcrit-by-simulation-figure-2-figure-ev7"></a>
 </h2>
-<p>Sweeping <code>r</code> and <code>kcat</code> over the studied ranges
-and plotting the steady-state outcome against the BAH reproduces the
-sharp transition the paper derives from more than 2,500 simulations.</p>
+<p>Sweeping <code>kgrow</code> and <code>kcat</code> over the studied
+ranges and plotting the steady-state outcome against the BAH reproduces
+the sharp transition the paper derives from more than 2,500
+simulations.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span></span>
-<span>  r <span class="op">=</span> <span class="fl">10</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span>, length.out <span class="op">=</span> <span class="fl">14</span><span class="op">)</span>,</span>
+<span>  kgrow <span class="op">=</span> <span class="fl">10</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span>, length.out <span class="op">=</span> <span class="fl">14</span><span class="op">)</span>,</span>
 <span>  kcat <span class="op">=</span> <span class="fl">10</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">10.0</span>, <span class="fl">11.5</span>, length.out <span class="op">=</span> <span class="fl">14</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">mutate</span><span class="op">(</span>id <span class="op">=</span> <span class="fu">row_number</span><span class="op">(</span><span class="op">)</span>, BAH <span class="op">=</span> <span class="fu">bah</span><span class="op">(</span><span class="va">r</span>, <span class="va">kcat</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>id <span class="op">=</span> <span class="fu">row_number</span><span class="op">(</span><span class="op">)</span>, BAH <span class="op">=</span> <span class="fu">bah</span><span class="op">(</span><span class="va">kgrow</span>, <span class="va">kcat</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">pars</span> <span class="op">&lt;-</span> <span class="va">grid</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"r"</span>, <span class="st">"kcat"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">pars</span> <span class="op">&lt;-</span> <span class="va">grid</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"kgrow"</span>, <span class="st">"kcat"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">evg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">grid</span><span class="op">$</span><span class="va">id</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">events</span><span class="op">(</span><span class="va">amp_dose</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">48</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">d</span><span class="op">$</span><span class="va">id</span> <span class="op">&lt;-</span> <span class="va">i</span></span>
@@ -536,18 +538,19 @@ sharp transition the paper derives from more than 2,500 simulations.</p>
 <h2 id="figure-5-the-tm-tmp-prodrug-system">Figure 5: the TM-TMP prodrug system<a class="anchor" aria-label="anchor" href="#figure-5-the-tm-tmp-prodrug-system"></a>
 </h2>
 <p>For the UTI89 + TM-TMP system the growth rate is the lever: at high
-growth (75% broth, <code>r</code> = 1.7) the BAH sits above threshold
-and the bacteria escape; reducing growth (0% broth, <code>r</code> =
-0.1) drops the BAH below threshold and the prodrug succeeds.</p>
+growth (75% broth, <code>kgrow</code> = 1.7) the BAH sits above
+threshold and the bacteria escape; reducing growth (0% broth,
+<code>kgrow</code> = 0.1) drops the BAH below threshold and the prodrug
+succeeds.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tm_bmax</span> <span class="op">&lt;-</span> <span class="fl">1.5e9</span></span>
 <span><span class="va">tm_dose</span> <span class="op">&lt;-</span> <span class="fl">7.525e15</span> <span class="co"># 12.5 uM prodrug in copies/mL</span></span>
 <span><span class="va">tm_kcat</span> <span class="op">&lt;-</span> <span class="fl">1e11</span></span>
 <span></span>
 <span><span class="va">tm_tc</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span></span>
-<span>  <span class="fu">solve_condition</span><span class="op">(</span><span class="va">tmtmp</span>, <span class="va">tm_dose</span>, r <span class="op">=</span> <span class="fl">1.7</span>, kcat <span class="op">=</span> <span class="va">tm_kcat</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">25</span>, <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">solve_condition</span><span class="op">(</span><span class="va">tmtmp</span>, <span class="va">tm_dose</span>, kgrow <span class="op">=</span> <span class="fl">1.7</span>, kcat <span class="op">=</span> <span class="va">tm_kcat</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">25</span>, <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">mutate</span><span class="op">(</span>scenario <span class="op">=</span> <span class="st">"high growth (75% broth)"</span><span class="op">)</span>,</span>
-<span>  <span class="fu">solve_condition</span><span class="op">(</span><span class="va">tmtmp</span>, <span class="va">tm_dose</span>, r <span class="op">=</span> <span class="fl">0.1</span>, kcat <span class="op">=</span> <span class="va">tm_kcat</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">25</span>, <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">solve_condition</span><span class="op">(</span><span class="va">tmtmp</span>, <span class="va">tm_dose</span>, kgrow <span class="op">=</span> <span class="fl">0.1</span>, kcat <span class="op">=</span> <span class="va">tm_kcat</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">25</span>, <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">mutate</span><span class="op">(</span>scenario <span class="op">=</span> <span class="st">"low growth (0% broth)"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>norm <span class="op">=</span> <span class="va">bacteria</span> <span class="op">/</span> <span class="va">tm_bmax</span><span class="op">)</span></span>
@@ -603,8 +606,8 @@ prodrug-escape trajectory therefore settles at <code>Bmax</code> and a
 prodrug-success trajectory drives <code>B</code> to extinction, exactly
 the two end-states seen above.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">escape</span> <span class="op">&lt;-</span> <span class="fu">solve_condition</span><span class="op">(</span><span class="va">amp</span>, <span class="va">amp_dose</span>, r <span class="op">=</span> <span class="fl">3</span>, kcat <span class="op">=</span> <span class="fl">6e10</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">72</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">success</span> <span class="op">&lt;-</span> <span class="fu">solve_condition</span><span class="op">(</span><span class="va">amp</span>, <span class="va">amp_dose</span>, r <span class="op">=</span> <span class="fl">0.1</span>, kcat <span class="op">=</span> <span class="fl">2.5e11</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">72</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">escape</span> <span class="op">&lt;-</span> <span class="fu">solve_condition</span><span class="op">(</span><span class="va">amp</span>, <span class="va">amp_dose</span>, kgrow <span class="op">=</span> <span class="fl">3</span>, kcat <span class="op">=</span> <span class="fl">6e10</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">72</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">success</span> <span class="op">&lt;-</span> <span class="fu">solve_condition</span><span class="op">(</span><span class="va">amp</span>, <span class="va">amp_dose</span>, kgrow <span class="op">=</span> <span class="fl">0.1</span>, kcat <span class="op">=</span> <span class="fl">2.5e11</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">72</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu">last</span><span class="op">(</span><span class="va">escape</span><span class="op">$</span><span class="va">bacteria</span><span class="op">)</span> <span class="op">-</span> <span class="va">amp_bmax</span><span class="op">)</span> <span class="op">/</span> <span class="va">amp_bmax</span> <span class="op">&lt;</span> <span class="fl">1e-3</span>, <span class="co"># escape -&gt; Bmax</span></span>
 <span>  <span class="fu">last</span><span class="op">(</span><span class="va">success</span><span class="op">$</span><span class="va">bacteria</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1</span> <span class="co"># success -&gt; extinction</span></span>
@@ -615,7 +618,7 @@ lost from the <code>L + U</code> pool is the unlocked-drug decay term
 <code>b * B * U</code>. Integrating that loss over a success trajectory
 must account for the entire drop in total drug.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">mb</span> <span class="op">&lt;-</span> <span class="fu">solve_condition</span><span class="op">(</span><span class="va">amp</span>, <span class="va">amp_dose</span>, r <span class="op">=</span> <span class="fl">0.1</span>, kcat <span class="op">=</span> <span class="fl">2.5e11</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">24</span>, <span class="fl">0.25</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">mb</span> <span class="op">&lt;-</span> <span class="fu">solve_condition</span><span class="op">(</span><span class="va">amp</span>, <span class="va">amp_dose</span>, kgrow <span class="op">=</span> <span class="fl">0.1</span>, kcat <span class="op">=</span> <span class="fl">2.5e11</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">24</span>, <span class="fl">0.25</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">total0</span> <span class="op">&lt;-</span> <span class="va">amp_dose</span></span>
 <span><span class="va">total_end</span> <span class="op">&lt;-</span> <span class="fu">last</span><span class="op">(</span><span class="va">mb</span><span class="op">$</span><span class="va">locked</span><span class="op">)</span> <span class="op">+</span> <span class="fu">last</span><span class="op">(</span><span class="va">mb</span><span class="op">$</span><span class="va">unlocked</span><span class="op">)</span></span>
 <span><span class="co"># cumulative decay loss, trapezoidal integral of b * B * U</span></span>
@@ -659,7 +662,7 @@ The authors measured the bacterial death rate
 <code>kdeath_bacteria</code> and the drug decay rate
 <code>kdecay_unlocked</code> once per system and held them fixed across
 the environmental conditions (Discussion; Tables EV2 and EV4). Only
-<code>r</code> and <code>kcat</code> vary across conditions.</li>
+<code>kgrow</code> and <code>kcat</code> vary across conditions.</li>
 <li>
 <strong>Deterministic model: no IIV or residual error.</strong>
 Parameters were measured independently in isolated subsystems rather
@@ -686,7 +689,7 @@ the ratio <code>a/b</code> (Figure EV9).</li>
 <strong>Default conditions.</strong>
 <code>Holt_2022_polyarginine</code> defaults to condition A1 and
 <code>Holt_2022_trimethoprim</code> to the 75% broth (high-growth)
-condition. Override <code>r</code> and <code>kcat</code> via
+condition. Override <code>kgrow</code> and <code>kcat</code> via
 <code>rxSolve(params = ...)</code> to reproduce any other
 condition.</li>
 </ul>

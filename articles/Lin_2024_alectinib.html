@@ -567,7 +567,7 @@ TTC.</p>
 <span><span class="va">max_err_lhr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">chk</span><span class="op">$</span><span class="va">lhr</span> <span class="op">-</span> <span class="va">chk</span><span class="op">$</span><span class="va">lhr_closed</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>max_abs_error_average <span class="op">=</span> <span class="va">max_err</span>, max_abs_error_lhr <span class="op">=</span> <span class="va">max_err_lhr</span><span class="op">)</span></span>
 <span><span class="co">#&gt; max_abs_error_average     max_abs_error_lhr </span></span>
-<span><span class="co">#&gt;          5.194503e-05          5.973678e-06</span></span>
+<span><span class="co">#&gt;          8.935714e-07          1.027607e-07</span></span>
 <span><span class="co"># Same parameters on both sides: pure ODE solver error (about 5e-5 at the</span></span>
 <span><span class="co"># default tolerances), so a tight bound; a wrong integrator is off by units.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">max_err</span> <span class="op">&lt;</span> <span class="fl">1e-3</span>, <span class="va">max_err_lhr</span> <span class="op">&lt;</span> <span class="fl">1e-3</span><span class="op">)</span></span></code></pre></div>
@@ -597,9 +597,9 @@ average gives a higher hazard:</p>
 <span>  hazard_ratio_patient2_vs_1 <span class="op">=</span> <span class="va">hr_ratio</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;   current_value_difference         average_difference </span></span>
-<span><span class="co">#&gt;                   0.000000                  -3.642377 </span></span>
+<span><span class="co">#&gt;                   0.000000                  -3.642350 </span></span>
 <span><span class="co">#&gt; hazard_ratio_patient2_vs_1 </span></span>
-<span><span class="co">#&gt;                   1.520248</span></span>
+<span><span class="co">#&gt;                   1.520243</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">at24</span><span class="op">$</span><span class="va">ttc</span><span class="op">[</span><span class="va">at24</span><span class="op">$</span><span class="va">id</span> <span class="op">==</span> <span class="fl">2</span><span class="op">]</span> <span class="op">-</span> <span class="va">at24</span><span class="op">$</span><span class="va">ttc</span><span class="op">[</span><span class="va">at24</span><span class="op">$</span><span class="va">id</span> <span class="op">==</span> <span class="fl">1</span><span class="op">]</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">hr_ratio</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">coef_of</span><span class="op">(</span><span class="st">"cov_ttcavg_haz"</span><span class="op">)</span> <span class="op">*</span> <span class="va">d_avg</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span></span>

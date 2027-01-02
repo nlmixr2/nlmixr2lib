@@ -147,10 +147,11 @@ Inadequately Controlled Allergic Asthma. AAPS J. 2023;25(4):56. <a href="doi:10.
 </li>
 </ul>
 <p>This is a PD-only model. Free IgE is supplied as the exogenous
-time-varying covariate <code>IGE_FREE</code> (ng/mL); the model has no
-PK ODE for omalizumab itself. For sequential PK-PD use, the
-<code>freeIgE</code> observable of <code>Hayashi_2007_omalizumab</code>
-can be fed into <code>IGE_FREE</code> (both are in ng/mL).</p>
+time-varying covariate <code>IGE_UNBOUND</code> (ng/mL); the model has
+no PK ODE for omalizumab itself. For sequential PK-PD use, the
+<code>IgE_unbound</code> observable of
+<code>Hayashi_2007_omalizumab</code> can be fed into
+<code>IGE_UNBOUND</code> (both are in ng/mL).</p>
 </div>
 <div class="section level2">
 <h2 id="population">Population<a class="anchor" aria-label="anchor" href="#population"></a>
@@ -272,7 +273,7 @@ paper-stated equality constraint</td>
 </tr>
 <tr class="odd">
 <td>Inhibition:
-<code>inh = imax * IGE_FREE^hill / (ec50^hill + IGE_FREE^hill)</code>
+<code>inh = imax * IGE_UNBOUND^hill / (ec50^hill + IGE_UNBOUND^hill)</code>
 </td>
 <td>n/a</td>
 <td>Zhu 2023 PDF page 2 (within parentheses of the structural
@@ -288,7 +289,7 @@ equation)</td>
 below use small virtual populations (200 subjects per arm; below the
 200/arm cap) whose IgE inputs reflect the paper’s reported
 placebo-versus-omalizumab IgE trajectories: placebo subjects carry a
-constant high IGE_FREE near the cohort baseline mean, and
+constant high IGE_UNBOUND near the cohort baseline mean, and
 omalizumab-treated subjects switch from baseline IgE at week 0 to a
 target-suppressed level near the paper’s reported on-treatment free IgE
 (~16-21 ng/mL).</p>
@@ -306,7 +307,7 @@ target-suppressed level near the paper’s reported on-treatment free IgE
 <span>      evid     <span class="op">=</span> <span class="fl">0L</span>,</span>
 <span>      cmt      <span class="op">=</span> <span class="st">"fev1pp"</span>,</span>
 <span>      arm      <span class="op">=</span> <span class="va">arm</span>,</span>
-<span>      IGE_FREE <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">arm</span> <span class="op">==</span> <span class="st">"Omalizumab"</span> <span class="op">&amp;</span> <span class="va">time</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="va">ige_on_treat</span>, <span class="va">ige_baseline</span><span class="op">)</span></span>
+<span>      IGE_UNBOUND <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">arm</span> <span class="op">==</span> <span class="st">"Omalizumab"</span> <span class="op">&amp;</span> <span class="va">time</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="va">ige_on_treat</span>, <span class="va">ige_baseline</span><span class="op">)</span></span>
 <span>    <span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
@@ -342,7 +343,7 @@ the random effects:</p>
 FEV1 (percent predicted) against free IgE concentration on a log scale,
 with the solid line showing the population mean and dashed lines showing
 the 90% confidence band. We reproduce the typical-value curve by
-sweeping IGE_FREE over a wide range and evaluating the model at long
+sweeping IGE_UNBOUND over a wide range and evaluating the model at long
 enough times for fev1pp to equilibrate.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ige_grid</span> <span class="op">&lt;-</span> <span class="fl">10</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="fl">0.1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="fl">1000</span><span class="op">)</span>, length.out <span class="op">=</span> <span class="fl">60</span><span class="op">)</span></span>
@@ -354,15 +355,15 @@ enough times for fev1pp to equilibrate.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    evid     <span class="op">=</span> <span class="fl">0L</span>,</span>
 <span>    cmt      <span class="op">=</span> <span class="st">"fev1pp"</span>,</span>
-<span>    IGE_FREE <span class="op">=</span> <span class="va">ige_grid</span><span class="op">[</span><span class="va">id</span><span class="op">]</span></span>
+<span>    IGE_UNBOUND <span class="op">=</span> <span class="va">ige_grid</span><span class="op">[</span><span class="va">id</span><span class="op">]</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
 <span><span class="va">ss_sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_tv</span>, events <span class="op">=</span> <span class="va">ss_events</span>,</span>
-<span>                          keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"IGE_FREE"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>                          keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"IGE_UNBOUND"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="fl">1000</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span></span>
-<span>    free_ige_ng_per_mL <span class="op">=</span> <span class="va">IGE_FREE</span>,</span>
+<span>    free_ige_ng_per_mL <span class="op">=</span> <span class="va">IGE_UNBOUND</span>,</span>
 <span>    fev1pp_percent     <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">fev1pp</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitimax', 'etalrbase'</span></span>
@@ -493,9 +494,10 @@ are reproduced.</p>
 <p>PD-only PKNCA does not apply here (there is no drug Cc to integrate
 against time). Instead, we verify two structural invariants:</p>
 <p><strong>1. Steady-state hold under constant IgE.</strong> With the
-random effects zeroed and IGE_FREE held constant, fev1pp must converge
-to the algebraic steady-state rbase * (1 - imax * IGE_FREE^hill /
-(ec50^hill + IGE_FREE^hill)) within numerical tolerance.</p>
+random effects zeroed and IGE_UNBOUND held constant, fev1pp must
+converge to the algebraic steady-state rbase * (1 - imax *
+IGE_UNBOUND^hill / (ec50^hill + IGE_UNBOUND^hill)) within numerical
+tolerance.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">imax_pop</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">qlogis</a></span><span class="op">(</span><span class="fl">0.0717</span><span class="op">)</span><span class="op">)</span>     <span class="co"># = 0.0717</span></span>
 <span><span class="va">rbase_pop</span> <span class="op">&lt;-</span> <span class="fl">0.879</span></span>
@@ -519,7 +521,7 @@ to the algebraic steady-state rbase * (1 - imax * IGE_FREE^hill /
 <span>            <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">ss_check</span><span class="op">$</span><span class="va">abs_err</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Max |sim - algebraic SS| over the IgE sweep: 2.102e-05 % predicted</span></span></code></pre></div>
 <p><strong>2. Approach time-constant matches Kdet.</strong> Starting
-from fev1pp(0) = rbase and holding IGE_FREE at a high value (placebo
+from fev1pp(0) = rbase and holding IGE_UNBOUND at a high value (placebo
 cohort baseline = 950 ng/mL), fev1pp should decay toward rbase * (1 -
 imax) with a first-order time constant 1/Kdet = 1/0.0198 = 50.5 weeks.
 We confirm the simulated half-time matches log(2) / 0.0198 = 35 weeks
@@ -530,7 +532,7 @@ within numerical tolerance.</p>
 <span>  time     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">200</span>, by <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
 <span>  evid     <span class="op">=</span> <span class="fl">0L</span>,</span>
 <span>  cmt      <span class="op">=</span> <span class="st">"fev1pp"</span>,</span>
-<span>  IGE_FREE <span class="op">=</span> <span class="fl">950</span></span>
+<span>  IGE_UNBOUND <span class="op">=</span> <span class="fl">950</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">long_sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_tv</span>, events <span class="op">=</span> <span class="va">long_events</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitimax', 'etalrbase'</span></span>
@@ -595,10 +597,10 @@ trends (Supplementary Figure S1). The packaged
 downstream reference.</li>
 <li>
 <strong>Sequential PK-PD compatibility.</strong>
-<code>IGE_FREE</code> is a general-scope canonical covariate column
+<code>IGE_UNBOUND</code> is a general-scope canonical covariate column
 registered in <code>data-raw/registers/covariates/</code>. For joint PK
 + PD simulations of omalizumab dose -&gt; free IgE -&gt; FEV1, populate
-<code>IGE_FREE</code> from the <code>freeIgE</code> observable of
+<code>IGE_UNBOUND</code> from the <code>IgE_unbound</code> observable of
 <code>Hayashi_2007_omalizumab</code> (both in ng/mL).</li>
 </ul>
 </div>

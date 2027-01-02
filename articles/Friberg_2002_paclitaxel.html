@@ -264,7 +264,7 @@ days of follow-up over multiple treatment cycles.</p>
 ($</span>THETA(4) line 103)</td>
 </tr>
 <tr class="odd">
-<td><code>gamma</code></td>
+<td><code>pow_feedback</code></td>
 <td>0.239</td>
 <td>
 <code>.mdl</code> STRUCTURAL <code>POP_GAMMA</code> (<span class="math inline">$THETA(3) line 102; no IIV in source) |
@@ -668,15 +668,16 @@ and parallels <code>PLT</code> in
 convention’s “Cc = central concentration of the modelled drug” meaning,
 but the residual-error endpoint is <code>WBC ~ prop(propSd)</code>.</li>
 <li>
-<strong>Feedback exponent <code>gamma</code> is not
+<strong>Feedback exponent <code>pow_feedback</code> is not
 log-transformed.</strong> Although the naming convention recommends
-log-transforming positive-constrained parameters, <code>gamma</code> has
-no IIV in the source (the <code>.mdl</code> declares no
-<code>eta_GAMMA</code>) and is treated as a population fixed-effect with
-positive lower bound. This matches the parameter’s role as a
-feedback-strength exponent and parallels how covariate-effect exponents
-(e.g., allometric exponents in <code>Petrov_2024_romiplostim.R</code>)
-are written without log transform.</li>
+log-transforming positive-constrained parameters,
+<code>pow_feedback</code> has no IIV in the source (the
+<code>.mdl</code> declares no <code>eta_GAMMA</code>) and is treated as
+a population fixed-effect with positive lower bound. This matches the
+parameter’s role as a feedback-strength exponent and parallels how
+covariate-effect exponents (e.g., allometric exponents in
+<code>Petrov_2024_romiplostim.R</code>) are written without log
+transform.</li>
 </ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -345,7 +345,8 @@ review.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lf1</code> (test-formulation relative F)</td>
+<code>cov_form_noscapine_test_frel</code> (test-formulation relative
+F)</td>
 <td>82.8%</td>
 <td>Table 4 <code>F1</code> (RSE 5.4%)</td>
 </tr>
@@ -440,7 +441,7 @@ topology is wrong.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Chen_2024_noscapine"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">eta_names</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"etald1"</span>, <span class="st">"etalcl"</span>, <span class="st">"etalvc"</span>, <span class="st">"etalf1"</span>,</span>
+<span><span class="va">eta_names</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"etald1"</span>, <span class="st">"etalcl"</span>, <span class="st">"etalvc"</span>, <span class="st">"etacov_form_noscapine_test_frel"</span>,</span>
 <span>               <span class="st">"etaiov_ktr_1"</span>, <span class="st">"etaiov_ktr_2"</span>, <span class="st">"etaiov_q_1"</span>, <span class="st">"etaiov_q_2"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># One typical (all etas zero) subject, dosed into transit1 with rate = -2 so</span></span>

@@ -278,19 +278,19 @@ paper), not in this one.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>D_cot</code> (<code>ldcot</code>)</td>
+<code>D_cot</code> (<code>lcl_passive_diffusion</code>)</td>
 <td>36 mL/min (81%)</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
 <td>
-<code>K_pe</code> (<code>lkpe</code>)</td>
+<code>K_pe</code> (<code>lkel_fetal_cotyledon</code>)</td>
 <td>0.0126 1/min (229%)</td>
 <td>Table 1</td>
 </tr>
 <tr class="odd">
 <td>
-<code>K_f,m</code> (<code>lkfm</code>)</td>
+<code>K_f,m</code> (<code>lkp_cotyledon</code>)</td>
 <td>0.737 (35%)</td>
 <td>Table 1</td>
 </tr>
@@ -685,7 +685,7 @@ the same parameters, so a tight bound is correct.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ev_mb</span> <span class="op">&lt;-</span> <span class="fu">et</span><span class="op">(</span>amt <span class="op">=</span> <span class="va">dose_ug</span>, cmt <span class="op">=</span> <span class="st">"maternal_reservoir"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">et</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">60</span>, <span class="fl">210</span>, <span class="fl">5000</span><span class="op">)</span>, cmt <span class="op">=</span> <span class="st">"maternal_reservoir"</span><span class="op">)</span></span>
-<span><span class="va">mb</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod</span>, <span class="va">ev_mb</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lkpe <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span><span class="va">mb</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod</span>, <span class="va">ev_mb</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lkel_fetal_cotyledon <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>total <span class="op">=</span> <span class="va">maternal_reservoir</span> <span class="op">+</span> <span class="va">maternal_cotyledon</span> <span class="op">+</span> <span class="va">fetal_cotyledon</span> <span class="op">+</span> <span class="va">fetal_reservoir</span><span class="op">)</span></span>
 <span><span class="va">c_eq</span> <span class="op">&lt;-</span> <span class="va">dose_ug</span> <span class="op">/</span> <span class="op">(</span><span class="fl">280</span> <span class="op">+</span> <span class="fl">284</span> <span class="op">+</span> <span class="fl">0.737</span> <span class="op">*</span> <span class="op">(</span><span class="fl">23</span> <span class="op">+</span> <span class="fl">35</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">mb_end</span> <span class="op">&lt;-</span> <span class="va">mb</span><span class="op">[</span><span class="va">mb</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">5000</span>, <span class="op">]</span></span>
@@ -820,7 +820,8 @@ fetal difference.</li>
 <strong>K_pe is retained.</strong> The authors left
 <code>K_pe</code> out of the whole-body PBPK model because it was small
 and imprecise, but it is part of the fitted ex vivo model and is kept
-here; set <code>lkpe</code> to a very small value to remove it.</li>
+here; set <code>lkel_fetal_cotyledon</code> to a very small value to
+remove it.</li>
 <li>
 <strong>No variability.</strong> Between-placenta variability and
 the residual-error model were estimated (Section 2.5.1.2) but their

@@ -291,7 +291,7 @@ cFe))^c</td>
 </tr>
 <tr class="odd">
 <td>
-<code>kon</code>, <code>koff</code>, <code>keli</code>
+<code>kon</code>, <code>koff</code>, <code>kel_complex</code>
 </td>
 <td>200, 0.96, 0.4</td>
 <td>Table 1</td>
@@ -308,7 +308,7 @@ cFe))^c</td>
 </tr>
 <tr class="even">
 <td>
-<code>cfe(0)</code> = <code>cfe0</code>
+<code>cfe(0)</code> = <code>rbase_iron_chelatable</code>
 </td>
 <td>2.2853 umol/L</td>
 <td>Derived: healthy steady state of Eq. 1-2 (see Assumptions)</td>
@@ -1452,7 +1452,7 @@ layer by hand and with COPASI rather than by population estimation.
 Values the paper takes from the literature are wrapped in
 <code>fixed()</code>. Values it estimated (uptake and efflux Vmax,
 efflux Km, the linear uptake constant) or tuned by hand
-(<code>kon</code>, <code>keli</code>) are not.</li>
+(<code>kon</code>, <code>kel_complex</code>) are not.</li>
 <li>
 <strong>No variability.</strong> The paper reports no
 inter-individual variability or residual error for the PD layer;

@@ -169,8 +169,8 @@ oligomer (PPMO) targeting exon 23 of the murine <em>Dmd</em> gene in
 <em>mdx</em> mice (a preclinical model of Duchenne muscular dystrophy).
 Plasma PK after single intravenous (IV) bolus dosing is described by a
 linear two-compartment model; a one-way first-order transfer constant
-(<code>kpt</code>) feeds a two-compartment skeletal muscle tissue PK
-model (<code>muscle</code> central <code>Ct</code> and
+(<code>k_central_muscle</code>) feeds a two-compartment skeletal muscle
+tissue PK model (<code>muscle</code> central <code>Ct</code> and
 <code>muscle_periph</code> biophase <code>C1</code>). The peripheral
 tissue concentration <code>C1</code> stimulates synthesis of exon-23
 skipped <em>Dmd</em> mRNA (<code>sk_mrna</code>) via a sigmoidal Hill
@@ -263,19 +263,21 @@ al. (2021).</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lkpt</code> (<code>kpt</code>)</td>
+<code>lk_central_muscle</code> (<code>k_central_muscle</code>)</td>
 <td>0.023 1/day (RSE 11.7%)</td>
 <td>Table 2, Muscle PK/PD</td>
 </tr>
 <tr class="even">
 <td>
-<code>lkt1</code> (<code>kt1</code>)</td>
+<code>lk_muscle_muscle_periph</code>
+(<code>k_muscle_muscle_periph</code>)</td>
 <td>0.37 1/day (RSE 3.91%)</td>
 <td>Table 2, Muscle PK/PD</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lkt2</code> (<code>kt2</code>)</td>
+<code>lk_muscle_periph_muscle</code>
+(<code>k_muscle_periph_muscle</code>)</td>
 <td>0.26 1/day (RSE 3.95%)</td>
 <td>Table 2, Muscle PK/PD</td>
 </tr>

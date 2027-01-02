@@ -166,7 +166,7 @@ access)</li>
 </ul>
 <p>The model describes three measured analytes after oral mycophenolate
 mofetil (MMF): unbound mycophenolic acid (uMPA, output
-<code>Cunbound</code>), total MPA (tMPA, output <code>Cc</code>) and
+<code>Cc_unbound</code>), total MPA (tMPA, output <code>Cc</code>) and
 total 7-O-mycophenolic acid glucuronide (tMPAG, output
 <code>Cc_mpag</code>). All disposition parameters refer to UNBOUND
 concentrations; the totals are reconstructed algebraically,
@@ -291,7 +291,7 @@ gallbladder</td>
 </tr>
 <tr class="even">
 <td>
-<code>lehcp</code> (%EHC / 100)</td>
+<code>lf_ehc</code> (%EHC / 100)</td>
 <td>0.0553</td>
 <td>Table 2; Eq 4 <code>%EHC = kGG / (kGG + ke0) * 100</code>
 </td>
@@ -304,7 +304,7 @@ gallbladder</td>
 </tr>
 <tr class="even">
 <td>
-<code>dge</code> (DGB)</td>
+<code>dur_gallbladder_emptying</code> (DGB)</td>
 <td>0.5 h (fixed)</td>
 <td>Methods; Figure 1</td>
 </tr>
@@ -323,7 +323,7 @@ CLuMPAG 31.8%, VCuMPAG 48.4% (r = 0.574), %EHC 61.6%</td>
 </tr>
 <tr class="odd">
 <td>
-<code>expSd</code>, <code>expSd_Cunbound</code>,
+<code>expSd</code>, <code>expSd_Cc_unbound</code>,
 <code>expSd_mpag</code>
 </td>
 <td>0.459, 0.470, 0.220</td>
@@ -516,7 +516,7 @@ total-MPA AUC scales with <code>1 + kB</code>.</p>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">grid</span><span class="op">$</span><span class="va">ALB</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="va">grid</span><span class="op">$</span><span class="va">CRCL</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    ALB <span class="op">=</span> <span class="va">grid</span><span class="op">$</span><span class="va">ALB</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, CRCL <span class="op">=</span> <span class="va">grid</span><span class="op">$</span><span class="va">CRCL</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>,</span>
-<span>    auc_u <span class="op">=</span> <span class="fu">trap</span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">time</span>, <span class="va">s</span><span class="op">$</span><span class="va">Cunbound</span><span class="op">)</span>, auc_t <span class="op">=</span> <span class="fu">trap</span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">time</span>, <span class="va">s</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>,</span>
+<span>    auc_u <span class="op">=</span> <span class="fu">trap</span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">time</span>, <span class="va">s</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">)</span>, auc_t <span class="op">=</span> <span class="fu">trap</span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">time</span>, <span class="va">s</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>,</span>
 <span>    auc_g <span class="op">=</span> <span class="fu">trap</span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">time</span>, <span class="va">s</span><span class="op">$</span><span class="va">Cc_mpag</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
@@ -920,7 +920,7 @@ endpoint, so the three residual errors are simulated independently.</li>
 0.18 times the measured tMPAG. The model reports tMPAG
 (<code>Cc_mpag</code>) with the uMPAG residual SD; a multiplicative
 constant does not change a log-scale residual. The unbound MPAG
-concentration is available as <code>Cunbound_mpag</code>.</li>
+concentration is available as <code>Cc_mpag_unbound</code>.</li>
 <li>
 <strong>GFR 15 mL/min tMPAG ratio.</strong> The Results text quotes
 a 3.67-fold (95% CI 3.13-4.30) increase in tMPAG AUC0-12h from GFR 90 to

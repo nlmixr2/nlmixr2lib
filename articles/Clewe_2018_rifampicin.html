@@ -153,7 +153,8 @@ culture. The MTP block carries three bacterial subpopulations –
 fast-multiplying (<code>Fbugs</code>), slow-multiplying
 (<code>Sbugs</code>), and non-replicating persisters
 (<code>Nbugs</code>) – that exchange via first-order rates and a
-time-dependent F-to-S transfer (<code>KFS = kfslin * t</code>). INH
+time-dependent F-to-S transfer
+(<code>k_fbugs_sbugs = k_fbugs_sbugs_time_slope * t</code>). INH
 adaptive resistance is captured by a two-state ARON / AROFF system whose
 dynamic ARON value linearly inflates the INH EC50 on Fbugs and Sbugs.
 Each of the three drugs acts on each subpopulation through a Hill-type
@@ -215,43 +216,43 @@ the operating final estimates for this scenario.</p>
 <td>Fast-subpopulation exponential growth-rate</td>
 </tr>
 <tr class="even">
-<td><code>kfslin</code></td>
+<td><code>k_fbugs_sbugs_time_slope</code></td>
 <td>THETA(2)/100 FIX</td>
 <td>0.00166 1/day^2</td>
-<td>Time-dependent F-to-S transfer slope (KFS = kfslin * t)</td>
+<td>Time-dependent F-to-S transfer slope (paper KFS = kFSLIN * t)</td>
 </tr>
 <tr class="odd">
-<td><code>kfn</code></td>
+<td><code>k_fbugs_nbugs</code></td>
 <td>THETA(3)/1e6 FIX</td>
 <td>8.97e-7 1/day</td>
 <td>F-to-N transfer rate</td>
 </tr>
 <tr class="even">
-<td><code>ksf</code></td>
+<td><code>k_sbugs_fbugs</code></td>
 <td>THETA(4)/10 FIX</td>
 <td>0.0145 1/day</td>
 <td>S-to-F transfer rate</td>
 </tr>
 <tr class="odd">
-<td><code>ksn</code></td>
+<td><code>k_sbugs_nbugs</code></td>
 <td>THETA(5) FIX</td>
 <td>0.186 1/day</td>
 <td>S-to-N transfer rate</td>
 </tr>
 <tr class="even">
-<td><code>kns</code></td>
+<td><code>k_nbugs_sbugs</code></td>
 <td>THETA(6)/100 FIX</td>
 <td>0.00123 1/day</td>
 <td>N-to-S transfer rate</td>
 </tr>
 <tr class="odd">
-<td><code>f0</code></td>
+<td><code>rbase_fbugs</code></td>
 <td>THETA(7)*1000 FIX</td>
 <td>209,000 CFU/mL</td>
 <td>Initial fast-subpopulation count</td>
 </tr>
 <tr class="even">
-<td><code>s0</code></td>
+<td><code>rbase_sbugs</code></td>
 <td>THETA(8)*1000 FIX</td>
 <td>324,000 CFU/mL</td>
 <td>Initial slow-subpopulation count</td>
@@ -359,7 +360,7 @@ the operating final estimates for this scenario.</p>
 <td>RIF EC50 on Sbugs</td>
 </tr>
 <tr class="even">
-<td><code>rndk</code></td>
+<td><code>kkill_nbugs_rifampicin</code></td>
 <td>THETA(26) FIX</td>
 <td>3.286 (mg/L * day)^-1</td>
 <td>RIF first-order kill on Nbugs</td>
@@ -383,7 +384,7 @@ the operating final estimates for this scenario.</p>
 <td>EMB Hill exponent on Fbugs</td>
 </tr>
 <tr class="even">
-<td><code>esdk</code></td>
+<td><code>kkill_sbugs_ethambutol</code></td>
 <td>THETA(30) FIX</td>
 <td>4.388 (mg/L * day)^-1</td>
 <td>EMB first-order kill on Sbugs</td>

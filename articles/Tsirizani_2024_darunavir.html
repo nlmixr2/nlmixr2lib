@@ -499,7 +499,7 @@ one interval must equal Dose / CLint.</p>
 <span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_fdepot_1, etaiov_fdepot_2, etaiov_mtt_1, etaiov_mtt_2, etaiov_ka_1, etaiov_ka_2</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclint', 'etaiov_fdepot_1', 'etaiov_fdepot_2', 'etaiov_mtt_1', 'etaiov_mtt_2', 'etaiov_ka_1', 'etaiov_ka_2'</span></span>
-<span><span class="va">auc_free</span> <span class="op">&lt;-</span> <span class="fu">trap</span><span class="op">(</span><span class="va">ss_bind_long</span><span class="op">$</span><span class="va">time</span>, <span class="va">ss_bind_long</span><span class="op">$</span><span class="va">Cu</span><span class="op">)</span></span>
+<span><span class="va">auc_free</span> <span class="op">&lt;-</span> <span class="fu">trap</span><span class="op">(</span><span class="va">ss_bind_long</span><span class="op">$</span><span class="va">time</span>, <span class="va">ss_bind_long</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>CLint_x_AUCfree <span class="op">=</span> <span class="fl">97.7</span> <span class="op">*</span> <span class="va">auc_free</span>, Dose <span class="op">=</span> <span class="fl">800</span><span class="op">)</span></span>
 <span><span class="co">#&gt; CLint_x_AUCfree            Dose </span></span>
 <span><span class="co">#&gt;             800             800</span></span>

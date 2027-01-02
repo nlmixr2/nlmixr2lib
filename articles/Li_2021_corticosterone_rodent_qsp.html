@@ -232,11 +232,12 @@ generic nocturnal rodent: the paper simulates corticosterone (the rodent
 glucocorticoid) and compares phase order with mouse and rat data,
 without naming a strain. There is no observed cohort. The paper’s
 “in-silico population” is a Sobol sample of the three coupling strengths
-(light sensitivity <code>vl</code>, VIP coupling <code>vc2</code>, AVP
-coupling <code>vcoe</code>), kept when the corticosterone profile stays
-within +/-20% of the nominal one (Figure 6). In the packaged model a
-virtual individual is a set of <code>ini()</code> overrides for these
-three parameters, not a draw of random effects.</p>
+(light sensitivity <code>vl</code>, VIP coupling
+<code>coef_vip_coupling_shell</code>, AVP coupling
+<code>emax_avp_crh_degradation</code>), kept when the corticosterone
+profile stays within +/-20% of the nominal one (Figure 6). In the
+packaged model a virtual individual is a set of <code>ini()</code>
+overrides for these three parameters, not a draw of random effects.</p>
 </div>
 <div class="section level2">
 <h2 id="source-trace">Source trace<a class="anchor" aria-label="anchor" href="#source-trace"></a>
@@ -319,14 +320,16 @@ authors’ <code>nominal.m</code>
 <tbody>
 <tr class="odd">
 <td>
-<code>vl</code>, <code>kl</code>, <code>vc1</code>, <code>cm</code>,
-<code>kvs1</code>, <code>kdv1</code>
+<code>vl</code>, <code>km_light</code>,
+<code>coef_vip_coupling_core</code>, <code>hill_vip_core</code>,
+<code>ksyn_vip</code>, <code>kdeg_vip</code>
 </td>
 <td>0.25, 50, 0.1, 1, 1.5, 1.5</td>
 <td>Table 1 rows 8, 9, 4, 5, 28, 29</td>
 </tr>
 <tr class="even">
-<td>Core clock <code>v1bm</code> … <code>k7dm</code>
+<td>Core clock <code>vmax_transcription_per_cry_core</code> …
+<code>kdeg_clock_bmal1_core</code>
 </td>
 <td>Becker-Weimann constants x 1.02</td>
 <td>Table 1 rows 1-27 (rounded); exact products from
@@ -335,7 +338,8 @@ authors’ <code>nominal.m</code>
 </tr>
 <tr class="odd">
 <td>
-<code>vc2</code>, <code>ce</code>
+<code>coef_vip_coupling_shell</code>,
+<code>hill_vip_shell</code>
 </td>
 <td>1.0126, 3.0919</td>
 <td>Table 1 rows 33-34 (1.01, 3); exact values from
@@ -343,7 +347,8 @@ authors’ <code>nominal.m</code>
 </td>
 </tr>
 <tr class="even">
-<td>Shell clock <code>v1be</code> … <code>k7de</code>
+<td>Shell clock <code>vmax_transcription_per_cry_shell</code> …
+<code>kdeg_clock_bmal1_shell</code>
 </td>
 <td>Becker-Weimann constants x 1.036</td>
 <td>
@@ -351,14 +356,15 @@ authors’ <code>nominal.m</code>
 1.14</td>
 </tr>
 <tr class="odd">
-<td><code>pe</code></td>
+<td><code>hill_inhibition_shell_per_cry</code></td>
 <td>8</td>
 <td>
 <code>nominal.m</code> (Table 1 row 35 prints 9)</td>
 </tr>
 <tr class="even">
 <td>
-<code>sc1</code> … <code>sc7</code>
+<code>sf_time_per_cry_mrna_shell</code> …
+<code>sf_time_clock_bmal1_shell</code>
 </td>
 <td>1.1, 1.1, 1.05, 1.1, 1.1, 1.1, 1.1</td>
 <td>
@@ -366,8 +372,8 @@ authors’ <code>nominal.m</code>
 </tr>
 <tr class="odd">
 <td>
-<code>kvs2</code>, <code>kdv2</code>, <code>vcoe</code>,
-<code>hill_avp</code>
+<code>ksyn_avp</code>, <code>kdeg_avp</code>,
+<code>emax_avp_crh_degradation</code>, <code>hill_avp</code>
 </td>
 <td>1, 1, 0.85, 3</td>
 <td>Table 1 rows 55, 56, 61, 62</td>
@@ -524,7 +530,7 @@ intrinsic period; with them on, in constant darkness, all three share
 one free-running period.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ev_dd</span> <span class="op">&lt;-</span> <span class="fu">make_events</span><span class="op">(</span><span class="fl">1</span>, <span class="fl">4800</span>, <span class="kw">function</span><span class="op">(</span><span class="va">t</span><span class="op">)</span> <span class="fl">0</span> <span class="op">*</span> <span class="va">t</span>, dt <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span>
-<span><span class="va">sim_unc</span> <span class="op">&lt;-</span> <span class="fu">solve_li</span><span class="op">(</span><span class="va">ev_dd</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>light_sensitivity <span class="op">=</span> <span class="fl">0</span>, vc2 <span class="op">=</span> <span class="fl">0</span>, vcoe <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">sim_unc</span> <span class="op">&lt;-</span> <span class="fu">solve_li</span><span class="op">(</span><span class="va">ev_dd</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>light_sensitivity <span class="op">=</span> <span class="fl">0</span>, coef_vip_coupling_shell <span class="op">=</span> <span class="fl">0</span>, emax_avp_crh_degradation <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">sim_dd</span> <span class="op">&lt;-</span> <span class="fu">solve_li</span><span class="op">(</span><span class="va">ev_dd</span><span class="op">)</span></span>
 <span><span class="va">late</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="va">d</span><span class="op">[</span><span class="va">d</span><span class="op">$</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">3600</span>, <span class="op">]</span></span>
 <span><span class="va">u</span> <span class="op">&lt;-</span> <span class="fu">late</span><span class="op">(</span><span class="va">sim_unc</span><span class="op">)</span></span>
@@ -652,16 +658,17 @@ to a median 0.09 h.</p>
 </h2>
 <p>The couplings are restored one at a time, as in the commented branch
 of <code>nominal.m</code>: all three are zero for the first 100 days
-after a 1200 h burn-in, then VIP coupling (<code>vc2</code>) is
-restored, then AVP coupling (<code>vcoe</code>) at day 200, then light
+after a 1200 h burn-in, then VIP coupling
+(<code>coef_vip_coupling_shell</code>) is restored, then AVP coupling
+(<code>emax_avp_crh_degradation</code>) at day 200, then light
 sensitivity (<code>vl</code>) at day 300. Each stage starts from the
 final state of the previous one.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">stage_pars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>light_sensitivity <span class="op">=</span> <span class="fl">0</span>, vc2 <span class="op">=</span> <span class="fl">0</span>, vcoe <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>light_sensitivity <span class="op">=</span> <span class="fl">0</span>, vc2 <span class="op">=</span> <span class="fl">1.0126</span>, vcoe <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>light_sensitivity <span class="op">=</span> <span class="fl">0</span>, vc2 <span class="op">=</span> <span class="fl">1.0126</span>, vcoe <span class="op">=</span> <span class="fl">0.85</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>light_sensitivity <span class="op">=</span> <span class="fl">0.25</span>, vc2 <span class="op">=</span> <span class="fl">1.0126</span>, vcoe <span class="op">=</span> <span class="fl">0.85</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>light_sensitivity <span class="op">=</span> <span class="fl">0</span>, coef_vip_coupling_shell <span class="op">=</span> <span class="fl">0</span>, emax_avp_crh_degradation <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>light_sensitivity <span class="op">=</span> <span class="fl">0</span>, coef_vip_coupling_shell <span class="op">=</span> <span class="fl">1.0126</span>, emax_avp_crh_degradation <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>light_sensitivity <span class="op">=</span> <span class="fl">0</span>, coef_vip_coupling_shell <span class="op">=</span> <span class="fl">1.0126</span>, emax_avp_crh_degradation <span class="op">=</span> <span class="fl">0.85</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>light_sensitivity <span class="op">=</span> <span class="fl">0.25</span>, coef_vip_coupling_shell <span class="op">=</span> <span class="fl">1.0126</span>, emax_avp_crh_degradation <span class="op">=</span> <span class="fl">0.85</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">stage_start</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1200</span> <span class="op">+</span> <span class="fl">2400</span>, <span class="fl">1200</span> <span class="op">+</span> <span class="fl">4800</span>, <span class="fl">1200</span> <span class="op">+</span> <span class="fl">7200</span><span class="op">)</span></span>
 <span><span class="va">stage_end</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">stage_start</span><span class="op">[</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span>, <span class="fl">1200</span> <span class="op">+</span> <span class="fl">9600</span><span class="op">)</span></span>
@@ -823,7 +830,8 @@ selected virtual individual (files
 <code>select_0215_combineddd.txt</code> and
 <code>shifting_time_5comp.txt</code>). Six individuals are re-simulated
 here with the packaged model, overriding <code>vl</code>,
-<code>vc2</code> and <code>vcoe</code>, and compared with those numbers
+<code>coef_vip_coupling_shell</code> and
+<code>emax_avp_crh_degradation</code>, and compared with those numbers
 using the authors’ own definitions:</p>
 <ul>
 <li>
@@ -845,13 +853,13 @@ corticosterone peak times over the next 30 cycles (Figure 10).</li>
 <code class="sourceCode R"><span><span class="va">ind</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">6</span>,</span>
 <span>  light_sensitivity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.6875</span>, <span class="fl">0.15625</span>, <span class="fl">0.60552978515625</span>, <span class="fl">0.1002197265625</span>, <span class="fl">0.5174560546875</span>, <span class="fl">0.20916748046875</span><span class="op">)</span>,</span>
-<span>  vc2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.775</span>, <span class="fl">0.9875</span>, <span class="fl">1.2584228515625</span>, <span class="fl">1.023388671875</span>, <span class="fl">1.194189453125</span>, <span class="fl">1.5864013671875</span><span class="op">)</span>,</span>
-<span>  vcoe <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.84375</span>, <span class="fl">0.759375</span>, <span class="fl">0.845745849609375</span>, <span class="fl">0.77991943359375</span>, <span class="fl">0.85543212890625</span>, <span class="fl">0.829522705078125</span><span class="op">)</span>,</span>
+<span>  coef_vip_coupling_shell <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.775</span>, <span class="fl">0.9875</span>, <span class="fl">1.2584228515625</span>, <span class="fl">1.023388671875</span>, <span class="fl">1.194189453125</span>, <span class="fl">1.5864013671875</span><span class="op">)</span>,</span>
+<span>  emax_avp_crh_degradation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.84375</span>, <span class="fl">0.759375</span>, <span class="fl">0.845745849609375</span>, <span class="fl">0.77991943359375</span>, <span class="fl">0.85543212890625</span>, <span class="fl">0.829522705078125</span><span class="op">)</span>,</span>
 <span>  resync12_code <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">28.07</span>, <span class="fl">49.06</span>, <span class="fl">26.06</span>, <span class="fl">62.02</span>, <span class="fl">35.04</span>, <span class="fl">44.06</span><span class="op">)</span>,</span>
 <span>  gap_code <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.00245</span>, <span class="op">-</span><span class="fl">0.20802</span>, <span class="fl">0.00055</span>, <span class="op">-</span><span class="fl">0.20516</span>, <span class="op">-</span><span class="fl">0.00158</span>, <span class="op">-</span><span class="fl">0.22119</span><span class="op">)</span>,</span>
 <span>  transient_code <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">23.26</span>, <span class="fl">3.61</span>, <span class="fl">22.48</span>, <span class="fl">3.78</span>, <span class="fl">14.05</span>, <span class="fl">3.71</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">pars</span> <span class="op">&lt;-</span> <span class="va">ind</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"light_sensitivity"</span>, <span class="st">"vc2"</span>, <span class="st">"vcoe"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">pars</span> <span class="op">&lt;-</span> <span class="va">ind</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"light_sensitivity"</span>, <span class="st">"coef_vip_coupling_shell"</span>, <span class="st">"emax_avp_crh_degradation"</span><span class="op">)</span><span class="op">]</span></span>
 <span></span>
 <span><span class="co"># 12-h jet lag</span></span>
 <span><span class="va">sim_inv</span> <span class="op">&lt;-</span> <span class="fu">solve_li</span><span class="op">(</span><span class="fu">make_events</span><span class="op">(</span><span class="va">ind</span><span class="op">$</span><span class="va">id</span>, <span class="fl">4800</span>, <span class="kw">function</span><span class="op">(</span><span class="va">t</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">t</span> <span class="op">&lt;</span> <span class="fl">2400</span>, <span class="fu">light_ld</span><span class="op">(</span><span class="va">t</span><span class="op">)</span>, <span class="fu">light_inverted</span><span class="op">(</span><span class="va">t</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, params <span class="op">=</span> <span class="va">pars</span><span class="op">)</span></span>
@@ -885,9 +893,9 @@ corticosterone peak times over the next 30 cycles (Figure 10).</li>
 <span>         group_code <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">gap_code</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.05</span>, <span class="st">"B"</span>, <span class="st">"A"</span><span class="op">)</span>,</span>
 <span>         group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">gap</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.05</span>, <span class="st">"B"</span>, <span class="st">"A"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">ind_cmp</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">light_sensitivity</span>, <span class="va">vc2</span>, <span class="va">vcoe</span>, <span class="va">resync12_code</span>, <span class="va">resync12</span>, <span class="va">gap_code</span>, <span class="va">gap</span>, <span class="va">transient_code</span>, <span class="va">transient</span>, <span class="va">group_code</span>, <span class="va">group</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">light_sensitivity</span>, <span class="va">coef_vip_coupling_shell</span>, <span class="va">emax_avp_crh_degradation</span>, <span class="va">resync12_code</span>, <span class="va">resync12</span>, <span class="va">gap_code</span>, <span class="va">gap</span>, <span class="va">transient_code</span>, <span class="va">transient</span>, <span class="va">group_code</span>, <span class="va">group</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rename</span><span class="op">(</span></span>
-<span>    <span class="st">"light_sensitivity"</span> <span class="op">=</span> <span class="va">light_sensitivity</span>, <span class="st">"vc2"</span> <span class="op">=</span> <span class="va">vc2</span>, <span class="st">"vcoe"</span> <span class="op">=</span> <span class="va">vcoe</span>,</span>
+<span>    <span class="st">"light_sensitivity"</span> <span class="op">=</span> <span class="va">light_sensitivity</span>, <span class="st">"coef_vip_coupling_shell"</span> <span class="op">=</span> <span class="va">coef_vip_coupling_shell</span>, <span class="st">"emax_avp_crh_degradation"</span> <span class="op">=</span> <span class="va">emax_avp_crh_degradation</span>,</span>
 <span>    <span class="st">"12-h jet lag, days (authors)"</span> <span class="op">=</span> <span class="va">resync12_code</span>, <span class="st">"12-h jet lag, days (model)"</span> <span class="op">=</span> <span class="va">resync12</span>,</span>
 <span>    <span class="st">"Shift-work period - 24 h (authors)"</span> <span class="op">=</span> <span class="va">gap_code</span>, <span class="st">"Shift-work period - 24 h (model)"</span> <span class="op">=</span> <span class="va">gap</span>,</span>
 <span>    <span class="st">"Transient max shift, h (authors)"</span> <span class="op">=</span> <span class="va">transient_code</span>, <span class="st">"Transient max shift, h (model)"</span> <span class="op">=</span> <span class="va">transient</span>,</span>
@@ -896,22 +904,22 @@ corticosterone peak times over the next 30 cycles (Figure 10).</li>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <colgroup>
-<col width="7%">
-<col width="2%">
-<col width="2%">
+<col width="6%">
+<col width="8%">
+<col width="8%">
+<col width="10%">
+<col width="9%">
+<col width="12%">
+<col width="11%">
 <col width="11%">
 <col width="10%">
-<col width="14%">
-<col width="13%">
-<col width="13%">
-<col width="12%">
-<col width="6%">
 <col width="5%">
+<col width="4%">
 </colgroup>
 <thead><tr class="header">
 <th align="right">light_sensitivity</th>
-<th align="right">vc2</th>
-<th align="right">vcoe</th>
+<th align="right">coef_vip_coupling_shell</th>
+<th align="right">emax_avp_crh_degradation</th>
 <th align="right">12-h jet lag, days (authors)</th>
 <th align="right">12-h jet lag, days (model)</th>
 <th align="right">Shift-work period - 24 h (authors)</th>
@@ -1032,7 +1040,7 @@ A is the nominal individual; group B is the code’s example
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">t_shift</span> <span class="op">&lt;-</span> <span class="fl">24</span> <span class="op">*</span> <span class="fl">7</span> <span class="op">*</span> <span class="fl">30</span></span>
 <span><span class="va">fig11_fun</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">t</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">t</span> <span class="op">&lt;</span> <span class="va">t_shift</span>, <span class="fu">light_ld</span><span class="op">(</span><span class="va">t</span><span class="op">)</span>, <span class="fu">alt_fun</span><span class="op">(</span><span class="va">t</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">ab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, light_sensitivity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.25</span>, <span class="fl">0.6875</span><span class="op">)</span>, vc2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.0126</span>, <span class="fl">1.775</span><span class="op">)</span>, vcoe <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.85</span>, <span class="fl">0.84375</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">ab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, light_sensitivity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.25</span>, <span class="fl">0.6875</span><span class="op">)</span>, coef_vip_coupling_shell <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.0126</span>, <span class="fl">1.775</span><span class="op">)</span>, emax_avp_crh_degradation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.85</span>, <span class="fl">0.84375</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">sim11</span> <span class="op">&lt;-</span> <span class="fu">solve_li</span><span class="op">(</span><span class="fu">make_events</span><span class="op">(</span><span class="va">ab</span><span class="op">$</span><span class="va">id</span>, <span class="fl">24</span> <span class="op">*</span> <span class="fl">7</span> <span class="op">*</span> <span class="fl">20</span> <span class="op">+</span> <span class="fl">24</span> <span class="op">*</span> <span class="fl">400</span>, <span class="va">fig11_fun</span>, dt <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span>, params <span class="op">=</span> <span class="va">ab</span><span class="op">)</span></span>
 <span><span class="va">sim11</span> <span class="op">&lt;-</span> <span class="va">sim11</span><span class="op">[</span><span class="va">sim11</span><span class="op">$</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">24</span> <span class="op">*</span> <span class="fl">7</span> <span class="op">*</span> <span class="fl">20</span>, <span class="op">]</span></span>
 <span><span class="va">acto11</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
@@ -1080,9 +1088,10 @@ L/nmol/h; the code uses 0.00329. With 0.03 the HPA axis collapses to a
 low-amplitude 12.5 h oscillation and corticosterone peaks at ZT 9.5,
 contradicting Figure 2.</li>
 <li>
-<strong><code>pe</code> (Table 1 row 35):</strong> printed 9; the
-code uses <code>pe = po = 8</code>, the same as the core. With 9 the
-uncoupled shell period moves further from the printed 21.2 h.</li>
+<strong><code>hill_inhibition_shell_per_cry</code> (Table 1 row
+35):</strong> printed 9; the code uses <code>pe = po = 8</code>, the
+same as the core. With 9 the uncoupled shell period moves further from
+the printed 21.2 h.</li>
 <li>
 <strong>Eq. 24:</strong> printed loss
 <code>f_receptor_recycled * k_nuclear_recycling * DR(N)</code>; the code
@@ -1097,9 +1106,10 @@ standard Ramakrishnan receptor model.</li>
 prints each constant times about 1.14. The code multiplies the
 Becker-Weimann constants by 1.036 and then each shell equation by its
 own time scale (1.1, 1.1, 1.05, 1.1, 1.1, 1.1, 1.1). These are not
-equivalent: the same <code>k2te</code> and <code>k3te</code> enter Eqs.
-11 and 12 with different factors, and the Michaelis constants sit inside
-saturable terms. The code form is used, with <code>sc1..sc7</code> as
+equivalent: the same <code>k_per_cry_shell_nuc_per_cry_shell</code> and
+<code>k_nuc_per_cry_shell_per_cry_shell</code> enter Eqs. 11 and 12 with
+different factors, and the Michaelis constants sit inside saturable
+terms. The code form is used, with <code>sc1..sc7</code> as
 parameters.</li>
 <li>
 <strong>Light scale:</strong> Eq. 1 uses light = 1 and
@@ -1109,15 +1119,16 @@ The phase-response pulse (“nearly 12 times” the daytime intensity) is
 0.5 / 0.04 = 12.5 in these units.</li>
 <li>
 <strong>Full-precision constants:</strong> the clock products (for
-example <code>k1im</code> = 0.56 x 1.02 = 0.5712, printed 0.57),
-<code>vc2</code> = 1.0126 (printed 1.01), <code>ce</code> = 3.0919
-(printed 3) and the HPA constants (taken from Rao and Androulakis 2019
-to 15 digits) are the code’s values.</li>
+example <code>ki_transcription_per_cry_core</code> = 0.56 x 1.02 =
+0.5712, printed 0.57), <code>coef_vip_coupling_shell</code> = 1.0126
+(printed 1.01), <code>hill_vip_shell</code> = 3.0919 (printed 3) and the
+HPA constants (taken from Rao and Androulakis 2019 to 15 digits) are the
+code’s values.</li>
 <li>
 <strong>Table 1 compartment labels:</strong> row 30
-(<code>v1be</code>) is labelled “Core” and row 57 (<code>kp1</code>)
-“Shell”; both are evidently the shell and HPA axis respectively, from
-the equations they enter.</li>
+(<code>vmax_transcription_per_cry_shell</code>) is labelled “Core” and
+row 57 (<code>kp1</code>) “Shell”; both are evidently the shell and HPA
+axis respectively, from the equations they enter.</li>
 </ul>
 </div>
 <div class="section level3">

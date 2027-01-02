@@ -307,14 +307,14 @@ elimination)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lgamma_pth_patient</code> / <code>_hv</code>
+<code>lpow_pth_patient</code> / <code>_hv</code>
 </td>
 <td>log(0.07) / log(1.80)</td>
 <td>Table 4 ‘Power on PTH’</td>
 </tr>
 <tr class="even">
 <td>
-<code>lambda_ro_patient</code> / <code>_hv</code>
+<code>pow_ro_patient</code> / <code>_hv</code>
 </td>
 <td>-3.30 / -10.03</td>
 <td>Table 4 ‘Power on RO’</td>
@@ -429,7 +429,7 @@ weeks.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>WT <span class="op">=</span> <span class="fl">70</span>, DIS_HEALTHY <span class="op">=</span> <span class="fl">0L</span>, STUDY_PHASE3 <span class="op">=</span> <span class="fl">0L</span><span class="op">)</span></span>
 <span><span class="va">typ30</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">ev30</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalvc', 'etalvp', 'etalq', 'etaltlag', 'etalrbase_pth', 'etalrbase_ca', 'etalratio', 'etalgamma_pth', 'etalambda_ro'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalvc', 'etalvp', 'etalq', 'etaltlag', 'etalrbase_pth', 'etalrbase_ca', 'etalratio', 'etalpow_pth', 'etapow_ro'</span></span>
 <span><span class="va">pth_trough_chg</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">typ30</span><span class="op">$</span><span class="va">pth</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">/</span> <span class="va">typ30</span><span class="op">$</span><span class="va">pth</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">pth_trough_chg</span></span>
 <span><span class="co">#&gt; [1] -20.68258</span></span>
@@ -1113,9 +1113,9 @@ multiplies <code>ratio</code> by <code>Cc</code> in ng/mL.</li>
 calls the power on the change of receptor occupancy ‘gamma’ (-3.3),
 while Table 2 calls it lambda (Equation 2) and uses gamma for the power
 on the iPTH change (Equation 3). The packaged model follows Tables 2 and
-4: <code>lambda_ro</code> = -3.30 (power on RO), <code>gamma_pth</code>
-= 0.07 (power on PTH). The text quotes PD IIV of ‘78-133% CV’ while
-Table 4 prints 64-112.51%; the table values are used.</li>
+4: <code>lambda_ro</code> = -3.30 (power on RO), <code>pow_pth</code> =
+0.07 (power on PTH). The text quotes PD IIV of ‘78-133% CV’ while Table
+4 prints 64-112.51%; the table values are used.</li>
 <li>
 <strong>IIV on a negative parameter.</strong> The power on receptor
 occupancy is negative; its exponential IIV (Table 2 Equation 7) is

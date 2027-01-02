@@ -198,13 +198,13 @@ take ordinary dose records in mg:</p>
 <td>Oral tablet</td>
 <td>bolus into <code>depot</code>
 </td>
-<td>first order, <code>ka</code>, into the GI tract</td>
+<td>first order, <code>krel</code>, into the GI tract</td>
 </tr>
 <tr class="even">
 <td>Vaginal tablet</td>
 <td>bolus into <code>depot_vaginal</code>
 </td>
-<td>first order, <code>ka</code>, into the vaginal lumen (split by the
+<td>first order, <code>krel</code>, into the vaginal lumen (split by the
 solubility switch)</td>
 </tr>
 <tr class="odd">
@@ -340,7 +340,7 @@ rest of body)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>funi_lumen</code>, <code>funi_tissue</code>
+<code>f_unionised_lumen</code>, <code>f_unionised_tissue</code>
 </td>
 <td>Table S3</td>
 <td>1, 1 (LNG neutral)</td>
@@ -398,7 +398,7 @@ rest of body)</td>
 <td>see model file</td>
 </tr>
 <tr class="even">
-<td><code>lka</code></td>
+<td><code>lkrel</code></td>
 <td>S2 <code>$PARAM</code> <code>TVka</code>
 </td>
 <td>1.5 1/h</td>
@@ -1051,15 +1051,15 @@ luminal-fluid fluxes, so it does not affect oral plasma exposure.</li>
 <li>
 <strong>Values only in the code.</strong> The spleen partition
 coefficient (1.1), the first-order dosing rate constant
-<code>ka = 1.5 1/h</code> and <code>F = 1</code> appear only in the
+<code>krel = 1.5 1/h</code> and <code>F = 1</code> appear only in the
 mrgsolve code (S2), not in the tables. The GI-tract mass fraction is
 0.0165 in the code and the rounded 0.017 in Table S1; the model uses the
 code value.</li>
 <li>
 <strong>Study-specific release rates.</strong> The paper optimised
 release rates per study but reports only the IUS phase rates (Figure 7).
-The model applies the code’s single <code>ka</code> to both the oral and
-the vaginal depot. The vaginal tablet release of the Devoto study
+The model applies the code’s single <code>krel</code> to both the oral
+and the vaginal depot. The vaginal tablet release of the Devoto study
 (Figure S4) and the Nilsson IUS rate are therefore not reproduced; the
 Nilsson comparison above uses tissue-to-plasma ratios, which do not
 depend on the rate.</li>

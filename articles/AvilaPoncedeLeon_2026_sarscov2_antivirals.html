@@ -232,42 +232,42 @@ comments and reproduced in the figures below.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td>Viral infectivity <code>beta</code>
+<td>Viral infectivity <code>kinfect</code>
 </td>
 <td>10^-2.91</td>
 <td>10^-2.14</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
-<td>Infected-cell death <code>delta</code>
+<td>Infected-cell death <code>kdeath_infected</code>
 </td>
 <td>2.96 /day</td>
 <td>3.07 /day</td>
 <td>Table 1</td>
 </tr>
 <tr class="odd">
-<td>Infectious fraction <code>mu</code>
+<td>Infectious fraction <code>f_virus_infectious</code>
 </td>
 <td>0.0075</td>
 <td>0.018</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
-<td>Production <code>pvir</code>
+<td>Production <code>prod_virus</code>
 </td>
 <td>10^1.8 /day</td>
 <td>10^1.26 /day</td>
 <td>Table 1</td>
 </tr>
 <tr class="odd">
-<td>Refractory conversion <code>phi</code>
+<td>Refractory conversion <code>k_s_rref</code>
 </td>
 <td>10^-4.63</td>
 <td>10^-4.34</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
-<td>Refractory reversion <code>rho</code>
+<td>Refractory reversion <code>k_rref_s</code>
 </td>
 <td>10^-1.94</td>
 <td>10^-1.98</td>
@@ -363,8 +363,8 @@ viral-dynamic typical values at solve time.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Lung / BAL typical values (Table 1) and in-vivo EC50 (Table 2).</span></span>
 <span><span class="va">lung_vd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  beta <span class="op">=</span> <span class="fl">10</span><span class="op">^</span><span class="op">-</span><span class="fl">2.14</span>, delta <span class="op">=</span> <span class="fl">3.07</span>, mu <span class="op">=</span> <span class="fl">0.018</span>,</span>
-<span>  pvir <span class="op">=</span> <span class="fl">10</span><span class="op">^</span><span class="fl">1.26</span>, phi <span class="op">=</span> <span class="fl">10</span><span class="op">^</span><span class="op">-</span><span class="fl">4.34</span>, rho <span class="op">=</span> <span class="fl">10</span><span class="op">^</span><span class="op">-</span><span class="fl">1.98</span></span>
+<span>  kinfect <span class="op">=</span> <span class="fl">10</span><span class="op">^</span><span class="op">-</span><span class="fl">2.14</span>, kdeath_infected <span class="op">=</span> <span class="fl">3.07</span>, f_virus_infectious <span class="op">=</span> <span class="fl">0.018</span>,</span>
+<span>  prod_virus <span class="op">=</span> <span class="fl">10</span><span class="op">^</span><span class="fl">1.26</span>, k_s_rref <span class="op">=</span> <span class="fl">10</span><span class="op">^</span><span class="op">-</span><span class="fl">4.34</span>, k_rref_s <span class="op">=</span> <span class="fl">10</span><span class="op">^</span><span class="op">-</span><span class="fl">1.98</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">ec50_lung_nir</span> <span class="op">&lt;-</span> <span class="fl">10</span><span class="op">^</span><span class="fl">1.78</span></span>
 <span><span class="va">ec50_lung_mol</span> <span class="op">&lt;-</span> <span class="fl">10</span><span class="op">^</span><span class="fl">2.1</span></span>
@@ -729,24 +729,25 @@ doses and a trough below ~10 ng/mL (short half-life).</p>
 <li>
 <strong>Infectious-virus clearance uses the free-virus rate
 <code>kel_virus</code> (= c), not the infected-cell death rate
-<code>delta</code>.</strong> The authors’ selected model (“Eclipse
-refractory”, Table S1, bolded) clears <code>Vpfu</code> at the same rate
-as viral RNA, and the text states twice that “infectious viruses were
-cleared at the same rate as viral RNA” and that “VRNA and VTCID50 decay
-at a clearance rate, c”. The displayed Methods ODE (and Fig 2A’s
-equation image) instead shows a <code>delta * Vpfu</code> term, which
-matches the <em>non-selected</em> “TCID50 cleared with infected cells”
-variant and is an internal inconsistency. The Table 1 parameter values
-were estimated under the selected (<code>kel_virus</code>) model, so the
-packaged model uses <code>kel_virus</code> for self-consistency.</li>
+<code>kdeath_infected</code>.</strong> The authors’ selected model
+(“Eclipse refractory”, Table S1, bolded) clears <code>Vpfu</code> at the
+same rate as viral RNA, and the text states twice that “infectious
+viruses were cleared at the same rate as viral RNA” and that “VRNA and
+VTCID50 decay at a clearance rate, c”. The displayed Methods ODE (and
+Fig 2A’s equation image) instead shows a <code>delta * Vpfu</code> term,
+which matches the <em>non-selected</em> “TCID50 cleared with infected
+cells” variant and is an internal inconsistency. The Table 1 parameter
+values were estimated under the selected (<code>kel_virus</code>) model,
+so the packaged model uses <code>kel_virus</code> for
+self-consistency.</li>
 <li>
 <strong>The combination infectious/non-infectious split follows the
 monotherapy convention</strong> (<code>Vpfu</code> carries the
-infectious fraction <code>mu</code>). The paper’s combination equation
-block swaps <code>mu</code> between <code>Vpfu</code> and
-<code>Vni</code> relative to the monotherapy equations; this is an
-apparent typesetting error and the consistent monotherapy convention is
-used.</li>
+infectious fraction <code>f_virus_infectious</code>). The paper’s
+combination equation block swaps <code>f_virus_infectious</code> between
+<code>Vpfu</code> and <code>Vni</code> relative to the monotherapy
+equations; this is an apparent typesetting error and the consistent
+monotherapy convention is used.</li>
 <li>
 <strong>PK uses the paper’s rate-constant parameterisation</strong>
 (<code>ka</code>, <code>kPL</code>, <code>kLP</code>, <code>kel</code>,

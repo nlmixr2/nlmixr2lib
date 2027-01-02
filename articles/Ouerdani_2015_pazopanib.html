@@ -151,10 +151,11 @@ carcinoma patients. The paired preclinical (CAKI-2 xenograft mouse) fit
 lives in <code>Ouerdani_2015_pazopanib_mouse</code> and is covered by a
 separate vignette. The clinical fit differs from the preclinical fit in
 two model-structure ways: (a) the empirical capacity-growth exponent
-<code>n</code> is fixed at <code>0.5</code> (vs <code>1</code> in the
-mouse fit), and (b) both AUC exponents on the drug-effect rates
-(<code>b_a</code> cytotoxic and <code>b_c</code> antiangiogenic) are
-estimated (vs <code>b_a</code> fixed to 0 in the mouse fit).</p>
+<code>pow_tumor_capacity</code> is fixed at <code>0.5</code> (vs
+<code>1</code> in the mouse fit), and (b) both AUC exponents on the
+drug-effect rates (<code>b_a</code> cytotoxic and <code>b_c</code>
+antiangiogenic) are estimated (vs <code>b_a</code> fixed to 0 in the
+mouse fit).</p>
 </div>
 <div class="section level2">
 <h2 id="population">Population<a class="anchor" aria-label="anchor" href="#population"></a>
@@ -222,7 +223,7 @@ clinical-data section).</p>
 </tr>
 <tr class="even">
 <td>
-<code>lk_cap</code> (b)</td>
+<code>lkgrow_carrying_capacity</code> (b)</td>
 <td><code>log(0.0392)</code></td>
 <td>Table 1 clinical b = 0.0392 (RSE 22%); IIV fixed to 0</td>
 </tr>
@@ -262,7 +263,7 @@ clinical-data section).</p>
 <td>Table 1 clinical b_a = 0.125 (RSE 14%)</td>
 </tr>
 <tr class="odd">
-<td><code>n</code></td>
+<td><code>pow_tumor_capacity</code></td>
 <td><code>fixed(0.5)</code></td>
 <td>Results: clinical fit uses n = 0.5 (vs n = 1 in the paired mouse
 fit)</td>
@@ -562,7 +563,7 @@ some point after the initial cytotoxic transient.</p>
 with <code>d/dt(state)</code> where <code>state</code> is in
 <code>mm</code> (SLD scale) and <code>t</code> is in days. The clinical
 fit’s <code>n = 0.5</code> shifts the units burden onto
-<code>k_cap</code>, whose effective unit becomes
+<code>kgrow_carrying_capacity</code>, whose effective unit becomes
 <code>mm^(0.5) / day</code>; that absorbs the source paper’s
 preclinical-to-clinical re-parameterisation.</p>
 </div>

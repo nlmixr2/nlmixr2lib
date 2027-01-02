@@ -381,7 +381,7 @@ k_out_heart</td>
 <td>Table S5; Table 1</td>
 </tr>
 <tr class="odd">
-<td><code>lfb0</code></td>
+<td><code>lgain_feedback_map</code></td>
 <td>0.0029 1/mmHg</td>
 <td>0.0029 1/mmHg</td>
 <td>Mlxtran; Table 1 FB_MAP_0</td>
@@ -393,7 +393,7 @@ k_out_heart</td>
 <td>Methods (Snelder 2014)</td>
 </tr>
 <tr class="odd">
-<td><code>lfb_lvesv</code></td>
+<td><code>lgain_feedback_lvesv</code></td>
 <td>1.43 1/mL</td>
 <td>2.532e-3 1/mL</td>
 <td>Table S5; Table 1</td>
@@ -426,7 +426,7 @@ k_out_heart</td>
 </tr>
 <tr class="even">
 <td>
-<code>etalfb_lvesv</code>, <code>etalauc50_ep</code>
+<code>etalgain_feedback_lvesv</code>, <code>etalauc50_ep</code>
 </td>
 <td>–</td>
 <td>CV 12.4%, 7.06%</td>
@@ -942,7 +942,7 @@ then a prediction.</p>
 <span><span class="va">auc_cal</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/uniroot.html" class="external-link">uniroot</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">a</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu">lvef_change</span><span class="op">(</span><span class="va">a</span>, <span class="fl">463.3</span>, <span class="fl">113</span>, <span class="fl">91</span><span class="op">)</span><span class="op">$</span><span class="va">change</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fl">31.9</span>,</span>
 <span>                   <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">200</span>, <span class="fl">1000</span><span class="op">)</span>, tol <span class="op">=</span> <span class="fl">1e-3</span><span class="op">)</span><span class="op">$</span><span class="va">root</span></span>
 <span><span class="va">auc_cal</span></span>
-<span><span class="co">#&gt; [1] 435.5399</span></span>
+<span><span class="co">#&gt; [1] 435.5391</span></span>
 <span></span>
 <span><span class="va">fig4_cases</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>panel <span class="op">=</span> <span class="st">"a"</span>, auc50 <span class="op">=</span> <span class="fl">1390</span>, lvedv <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">113</span>, <span class="fl">130</span>, <span class="fl">146</span>, <span class="fl">163</span>, <span class="fl">180</span><span class="op">)</span>, map <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">91</span>, <span class="fl">104</span>, <span class="fl">118</span>, <span class="fl">131</span>, <span class="fl">145</span><span class="op">)</span>,</span>

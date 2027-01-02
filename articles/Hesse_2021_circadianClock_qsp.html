@@ -261,9 +261,9 @@ the cytoplasm/nucleus volume ratio <code>vfrac_cyt / vfrac_nuc</code>
 </ul>
 <p>Whole-cell protein concentrations, which the proteomics data measure,
 are the volume-weighted sums of Supplementary Eqs. 1.19-1.24
-(<code>per_tot</code>, <code>cry_tot</code>, <code>reverb_tot</code>,
-<code>ror_tot</code>, <code>bmal_tot</code>,
-<code>clock_tot</code>).</p>
+(<code>per_total</code>, <code>cry_total</code>,
+<code>reverb_total</code>, <code>ror_total</code>,
+<code>bmal_total</code>, <code>clock_total</code>).</p>
 </div>
 <div class="section level2">
 <h2 id="source-trace">Source trace<a class="anchor" aria-label="anchor" href="#source-trace"></a>
@@ -369,7 +369,7 @@ three fits as read back from the packaged models.</p>
 <span>  kact_bmal <span class="op">=</span> <span class="st">"kt5"</span>, kinh_bmal <span class="op">=</span> <span class="st">"ki5"</span>, kact_clock <span class="op">=</span> <span class="st">"kt6"</span>, kinh_clock <span class="op">=</span> <span class="st">"ki6"</span>,</span>
 <span>  fold_per <span class="op">=</span> <span class="st">"a"</span>, fold_cry <span class="op">=</span> <span class="st">"d"</span>, fold_reverb <span class="op">=</span> <span class="st">"g"</span>, fold_ror <span class="op">=</span> <span class="st">"h"</span>,</span>
 <span>  fold_bmal <span class="op">=</span> <span class="st">"i"</span>, fold_clock <span class="op">=</span> <span class="st">"j"</span>, ktl_per <span class="op">=</span> <span class="st">"kp1"</span>, ktl_cry <span class="op">=</span> <span class="st">"kp2"</span>,</span>
-<span>  ktl_reverb <span class="op">=</span> <span class="st">"kp3"</span>, ktl_ror <span class="op">=</span> <span class="st">"kp4"</span>, ktl_bmal <span class="op">=</span> <span class="st">"kp5"</span>, ktl_clock <span class="op">=</span> <span class="st">"kp6"</span>,</span>
+<span>  ktl_reverb <span class="op">=</span> <span class="st">"kp3"</span>, ktranslation_ror <span class="op">=</span> <span class="st">"kp4"</span>, ktl_bmal <span class="op">=</span> <span class="st">"kp5"</span>, ktl_clock <span class="op">=</span> <span class="st">"kp6"</span>,</span>
 <span>  kimp_per_cry <span class="op">=</span> <span class="st">"kiz4"</span>, kimp_reverb <span class="op">=</span> <span class="st">"kiz6"</span>, kimp_ror <span class="op">=</span> <span class="st">"kiz7"</span>,</span>
 <span>  kimp_clock_bmal <span class="op">=</span> <span class="st">"kiz9"</span>, kexp_clock_bmal <span class="op">=</span> <span class="st">"kex1"</span>, kexp_per_cry <span class="op">=</span> <span class="st">"kex2"</span>,</span>
 <span>  hill_act <span class="op">=</span> <span class="st">"b"</span>, hill_inh <span class="op">=</span> <span class="st">"c"</span>, hill_act_cry <span class="op">=</span> <span class="st">"e"</span>, hill_inh_cry <span class="op">=</span> <span class="st">"f"</span>,</span>
@@ -824,7 +824,7 @@ REV-ERB (1/h)</td>
 <td align="right">78769.5000</td>
 </tr>
 <tr class="odd">
-<td align="left">ktl_ror</td>
+<td align="left">ktranslation_ror</td>
 <td align="left">kp4</td>
 <td align="left">Translation rate of Ror mRNA into cytoplasmic ROR
 (1/h)</td>
@@ -1102,8 +1102,8 @@ its phase.</p>
 <span>  Ror <span class="op">=</span> <span class="st">"ror_mrna"</span>, Bmal <span class="op">=</span> <span class="st">"bmal_mrna"</span>, Clock <span class="op">=</span> <span class="st">"clock_mrna"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">prot_cols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  PER <span class="op">=</span> <span class="st">"per_tot"</span>, CRY <span class="op">=</span> <span class="st">"cry_tot"</span>, `REV-ERB` <span class="op">=</span> <span class="st">"reverb_tot"</span>,</span>
-<span>  ROR <span class="op">=</span> <span class="st">"ror_tot"</span>, BMAL <span class="op">=</span> <span class="st">"bmal_tot"</span>, CLOCK <span class="op">=</span> <span class="st">"clock_tot"</span></span>
+<span>  PER <span class="op">=</span> <span class="st">"per_total"</span>, CRY <span class="op">=</span> <span class="st">"cry_total"</span>, `REV-ERB` <span class="op">=</span> <span class="st">"reverb_total"</span>,</span>
+<span>  ROR <span class="op">=</span> <span class="st">"ror_total"</span>, BMAL <span class="op">=</span> <span class="st">"bmal_total"</span>, CLOCK <span class="op">=</span> <span class="st">"clock_total"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">to_long</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">sim</span>, <span class="va">cols</span>, <span class="va">scale</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">out</span> <span class="op">&lt;-</span> <span class="va">sim</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"time"</span>, <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">cols</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span>

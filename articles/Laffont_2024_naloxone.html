@@ -240,7 +240,7 @@ table below collects them for review.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lfk0</code> (FK0)</td>
+<code>lf_zero_order</code> (FK0)</td>
 <td><code>log(0.183)</code></td>
 <td>Table 2 (fraction of dose with zero-order absorption)</td>
 </tr>
@@ -265,7 +265,7 @@ table below collects them for review.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>etalfk0</code> IIV</td>
+<code>etalf_zero_order</code> IIV</td>
 <td><code>log(1 + 1.51^2)</code></td>
 <td>Table 2: IIV FK0 = 151 %CV</td>
 </tr>
@@ -341,7 +341,7 @@ generated for visualizing the deterministic model prediction:</p>
 <span>  <span class="va">mod_typical</span>,</span>
 <span>  events <span class="op">=</span> <span class="va">events</span> <span class="op">%&gt;%</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">id</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">%&gt;%</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfk0'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalf_zero_order'</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="replicate-published-profile">Replicate published profile<a class="anchor" aria-label="anchor" href="#replicate-published-profile"></a>

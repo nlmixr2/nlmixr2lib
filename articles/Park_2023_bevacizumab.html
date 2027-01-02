@@ -156,7 +156,7 @@ modellib(‘Park_2023_bevacizumab_pfs’).</p></li>
 <li><p>Article: <a href="https://doi.org/10.3389/fphar.2023.1288308" class="external-link uri">https://doi.org/10.3389/fphar.2023.1288308</a></p></li>
 </ul>
 <p>Both models use a log-logistic baseline hazard with scale
-<code>lambda</code> (months) and shape <code>gamma</code>,</p>
+<code>haz_time</code> (months) and shape <code>haz_shape</code>,</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mn>0</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mi>γ</mi><mi>λ</mi></mfrac><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mi>/</mi><mi>λ</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>γ</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow><mrow><mn>1</mn><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mi>/</mi><mi>λ</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>γ</mi></msup></mrow></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">h_0(t) = \frac{\gamma}{\lambda} \frac{(t/\lambda)^{\gamma - 1}}{1 + (t/\lambda)^{\gamma}},</annotation></semantics></math></p>
 <p>which the trough concentration reduces by a constant fraction through
 an inhibitory sigmoid Emax term (Park 2023 Equation 4):</p>
@@ -167,7 +167,7 @@ and the median time to event is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo stretchy="false" form="prefix">(</mo><msup><mn>2</mn><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>E</mi><mi>F</mi><mi>F</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>−</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">)</mo><mrow><mn>1</mn><mi>/</mi><mi>γ</mi></mrow></msup></mrow><annotation encoding="application/x-tex">\lambda (2^{1/(1 - EFF)} - 1)^{1/\gamma}</annotation></semantics></math>.
 That median is exposed by both models as the derived output
 <code>medtte</code>, as in the supplementary NONMEM control file. With
-no drug effect the median is <code>lambda</code> itself.</p>
+no drug effect the median is <code>haz_time</code> itself.</p>
 <p>The Hill coefficient is fixed at 20, which makes the exposure effect
 close to a switch: below about 70 ug/mL the drug has almost no effect on
 the hazard, and above about 90 ug/mL the effect is at its maximum. The
@@ -219,14 +219,14 @@ the same structure for both endpoints).</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>llambda</code> (log-logistic scale, months)</td>
+<code>lhaz_time</code> (log-logistic scale, months)</td>
 <td>12.0</td>
 <td>8.28</td>
 <td>Table 3, row lambda</td>
 </tr>
 <tr class="even">
 <td>
-<code>lgamma</code> (log-logistic shape)</td>
+<code>lhaz_shape</code> (log-logistic shape)</td>
 <td>3.67</td>
 <td>3.94</td>
 <td>Table 3, row gamma</td>
@@ -253,7 +253,7 @@ the same structure for both endpoints).</p>
 and a value of 20 was fixed”</td>
 </tr>
 <tr class="even">
-<td><code>etallambda</code></td>
+<td><code>etalhaz_time</code></td>
 <td>0 (fixed)</td>
 <td>0 (fixed)</td>
 <td>Supplementary control file
@@ -333,10 +333,10 @@ with the packaged models, one simulated subject per concentration.</p>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallambda'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_time'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallambda'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_time'</span></span>
 <span></span>
 <span><span class="va">tte_summary</span> <span class="op">&lt;-</span> <span class="va">grid</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">endpoint</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -518,13 +518,13 @@ must equal the closed form for every trough concentration.</p>
 <span>  <span class="va">theta</span> <span class="op">&lt;-</span> <span class="va">mod</span><span class="op">$</span><span class="va">theta</span></span>
 <span>  <span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span>, events <span class="op">=</span> <span class="va">cf_events</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">sim</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">cf_events</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">lambda</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"llambda"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span>  <span class="va">gamma</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lgamma"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="va">haz_time</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lhaz_time"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="va">haz_shape</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lhaz_shape"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="va">emax</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lemax"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="va">ec50</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lec50"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="va">hill</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lhill"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="va">eff</span> <span class="op">&lt;-</span> <span class="va">emax</span> <span class="op">*</span> <span class="va">sim</span><span class="op">$</span><span class="va">CTROUGH</span><span class="op">^</span><span class="va">hill</span> <span class="op">/</span> <span class="op">(</span><span class="va">ec50</span><span class="op">^</span><span class="va">hill</span> <span class="op">+</span> <span class="va">sim</span><span class="op">$</span><span class="va">CTROUGH</span><span class="op">^</span><span class="va">hill</span><span class="op">)</span></span>
-<span>  <span class="va">s_cf</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">time</span> <span class="op">/</span> <span class="va">lambda</span><span class="op">)</span><span class="op">^</span><span class="va">gamma</span><span class="op">)</span><span class="op">^</span><span class="op">-</span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">eff</span><span class="op">)</span></span>
+<span>  <span class="va">s_cf</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">time</span> <span class="op">/</span> <span class="va">haz_time</span><span class="op">)</span><span class="op">^</span><span class="va">haz_shape</span><span class="op">)</span><span class="op">^</span><span class="op">-</span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">eff</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">sur</span> <span class="op">-</span> <span class="va">s_cf</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
@@ -534,10 +534,10 @@ must equal the closed form for every trough concentration.</p>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallambda'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_time'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallambda'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_time'</span></span>
 <span><span class="va">cf_err</span></span>
 <span><span class="co">#&gt;           OS          PFS </span></span>
 <span><span class="co">#&gt; 2.138770e-07 4.803729e-07</span></span>
@@ -568,10 +568,10 @@ must equal the closed form for every trough concentration.</p>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallambda'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_time'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallambda'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_time'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">fig6</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">CTROUGH</span>, <span class="va">medtte</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -623,10 +623,10 @@ individual survival curves.</p>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallambda'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_time'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallambda'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_time'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">cohort_sim</span><span class="op">$</span><span class="va">id</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="va">n_cohort</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Replicates the model-predicted median curves of Figure 3 of Park 2023.</span></span>
@@ -716,9 +716,9 @@ identity above take the place of the NCA comparison.</p>
 <ul>
 <li>
 <strong>No between-subject variability.</strong> The control file
-puts an exponential random effect on <code>lambda</code>, but Table 3
+puts an exponential random effect on <code>haz_time</code>, but Table 3
 reports no variance and the Discussion states that typical predictions
-were made. <code>etallambda</code> is carried at
+were made. <code>etalhaz_time</code> is carried at
 <code>fixed(0)</code>.</li>
 <li>
 <strong>Progression-free survival structure.</strong> The
@@ -729,9 +729,9 @@ log-logistic sigmoid-Emax structure for progression-free survival, so
 Table 3 PFS estimates.</li>
 <li>
 <strong>Time unit.</strong> Table 3 does not print units for
-<code>lambda</code>. Figures 3 and 6 are in months and the drug-free
-medians of Figure 6 (12 and about 8.3 months) equal <code>lambda</code>,
-so time is in months.</li>
+<code>haz_time</code>. Figures 3 and 6 are in months and the drug-free
+medians of Figure 6 (12 and about 8.3 months) equal
+<code>haz_time</code>, so time is in months.</li>
 <li>
 <strong>The trough is time-fixed.</strong> One trough per patient,
 measured at steady state, applies from randomisation onward, including

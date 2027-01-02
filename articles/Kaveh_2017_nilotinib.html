@@ -233,105 +233,117 @@ and collected below.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>lr0</code> (<code>rS,0 = rR,0</code>)</td>
+<code>lkgrow</code> (<code>rS,0 = rR,0</code>)</td>
 <td>
 <code>log(2.5369)</code> (2.5369 1/day)</td>
 <td>Table 1; Table 2 control row</td>
 </tr>
 <tr class="even">
 <td>
-<code>ld0</code> (<code>dS,0 = dR,0</code>)</td>
+<code>lkdeath</code> (<code>dS,0 = dR,0</code>)</td>
 <td>
 <code>log(2.0550)</code> (2.0550 1/day)</td>
 <td>Table 1; Table 2 control row</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lcap</code> (<code>K</code>)</td>
+<code>lpopmax</code> (<code>K</code>)</td>
 <td>
 <code>log(4.2)</code> (4.2, unitless)</td>
 <td>Results (‘Fitting the model to experimental data’)</td>
 </tr>
 <tr class="even">
 <td>
-<code>r_s1</code> (<code>rS,1</code>)</td>
+<code>slope_kgrow_sensitive_nilotinib</code>
+(<code>rS,1</code>)</td>
 <td>
 <code>0.0155</code> 1/day/nM</td>
 <td>Table 1</td>
 </tr>
 <tr class="odd">
 <td>
-<code>r_r1</code> (<code>rR,1</code>)</td>
+<code>slope_kgrow_resistant_nilotinib</code>
+(<code>rR,1</code>)</td>
 <td>
 <code>0.0</code> 1/day/nM</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
 <td>
-<code>r_s2</code> (<code>rS,2</code>)</td>
+<code>slope_kgrow_sensitive_nilotinib_radiation</code>
+(<code>rS,2</code>)</td>
 <td>
 <code>0.0140</code> 1/day/nM/Gy</td>
 <td>Table 1</td>
 </tr>
 <tr class="odd">
 <td>
-<code>r_r2</code> (<code>rR,2</code>)</td>
+<code>slope_kgrow_resistant_nilotinib_radiation</code>
+(<code>rR,2</code>)</td>
 <td>
 <code>0.0</code> 1/day/nM/Gy</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
 <td>
-<code>d_s1</code> (<code>dS,1</code>)</td>
+<code>slope_kdeath_sensitive_nilotinib</code>
+(<code>dS,1</code>)</td>
 <td>
 <code>0.0</code> 1/day/nM</td>
 <td>Table 1</td>
 </tr>
 <tr class="odd">
 <td>
-<code>d_r1</code> (<code>dR,1</code>)</td>
+<code>slope_kdeath_resistant_nilotinib</code>
+(<code>dR,1</code>)</td>
 <td>
 <code>0.0</code> 1/day/nM</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
 <td>
-<code>d_s2</code> (<code>dS,2</code>)</td>
+<code>slope_kdeath_sensitive_nilotinib_radiation</code>
+(<code>dS,2</code>)</td>
 <td>
 <code>0.0025</code> 1/day/nM/Gy</td>
 <td>Table 1</td>
 </tr>
 <tr class="odd">
 <td>
-<code>d_r2</code> (<code>dR,2</code>)</td>
+<code>slope_kdeath_resistant_nilotinib_radiation</code>
+(<code>dR,2</code>)</td>
 <td>
 <code>0.0114</code> 1/day/nM/Gy</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
 <td>
-<code>lnu_nilo</code> (<code>nu</code>, nilotinib alone)</td>
+<code>lk_sens_res_nilo</code> (<code>nu</code>, nilotinib
+alone)</td>
 <td>
 <code>log(0.0409)</code> (0.0409 1/day)</td>
 <td>Table 2 row ‘nilo-only’</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lnu_comb</code> (<code>nu</code>, nilotinib + radiation)</td>
+<code>lk_sens_res_comb</code> (<code>nu</code>, nilotinib +
+radiation)</td>
 <td>
 <code>log(0.1768)</code> (0.1768 1/day)</td>
 <td>Table 2 rows ‘nilo+ 2Gy’, ‘nilo+ 4Gy’</td>
 </tr>
 <tr class="even">
 <td>
-<code>lalpha</code> (<code>alpha</code>)</td>
+<code>lradiosensitivity_linear</code>
+(<code>radiosensitivity_linear</code>)</td>
 <td>
 <code>log(0.6647)</code> (0.6647 1/Gy)</td>
 <td>Fig. 5 caption</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lbeta</code> (<code>beta</code>)</td>
+<code>lradiosensitivity_quadratic</code>
+(<code>radiosensitivity_quadratic</code>)</td>
 <td>
 <code>log(0.079)</code> (0.079 1/Gy^2)</td>
 <td>Fig. 5 caption</td>
@@ -409,7 +421,7 @@ and collected below.</p>
 <code>r_s</code>, <code>r_r</code>, <code>d_s</code>,
 <code>d_r</code>
 </td>
-<td><code>r0 - (r_s1 + r_s2 * D) * c</code></td>
+<td><code>r0 - (slope_kgrow_sensitive_nilotinib + slope_kgrow_sensitive_nilotinib_radiation * D) * c</code></td>
 <td><code>1/day + (1/day/nM + 1/day/nM/Gy * Gy) * nM = 1/day</code></td>
 </tr>
 <tr class="even">
@@ -442,8 +454,8 @@ treatment conditions of Table 2 (<code>control</code>,
 exactly:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">theta</span> <span class="op">&lt;-</span> <span class="va">ui</span><span class="op">$</span><span class="va">theta</span></span>
-<span><span class="va">r0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lr0"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">d0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"ld0"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">kgrow</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkgrow"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">kdeath</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkdeath"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">tab2_check</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">regimen</span>,      <span class="op">~</span><span class="va">c_nM</span>, <span class="op">~</span><span class="va">D_Gy</span>, <span class="op">~</span><span class="va">rS_pub</span>, <span class="op">~</span><span class="va">rR_pub</span>, <span class="op">~</span><span class="va">dS_pub</span>, <span class="op">~</span><span class="va">dR_pub</span>, <span class="op">~</span><span class="va">nu_pub</span>,</span>
@@ -453,14 +465,14 @@ exactly:</p>
 <span>  <span class="st">"nilo+ 4Gy"</span>,    <span class="fl">18</span>,     <span class="fl">4</span>,   <span class="fl">1.2499</span>,  <span class="fl">2.5369</span>,  <span class="fl">2.2350</span>,  <span class="fl">2.8758</span>,  <span class="fl">0.1768</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
-<span>    rS_mod <span class="op">=</span> <span class="va">r0</span> <span class="op">-</span> <span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"r_s1"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">theta</span><span class="op">[[</span><span class="st">"r_s2"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">D_Gy</span><span class="op">)</span> <span class="op">*</span> <span class="va">c_nM</span>,</span>
-<span>    rR_mod <span class="op">=</span> <span class="va">r0</span> <span class="op">-</span> <span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"r_r1"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">theta</span><span class="op">[[</span><span class="st">"r_r2"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">D_Gy</span><span class="op">)</span> <span class="op">*</span> <span class="va">c_nM</span>,</span>
-<span>    dS_mod <span class="op">=</span> <span class="va">d0</span> <span class="op">+</span> <span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"d_s1"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">theta</span><span class="op">[[</span><span class="st">"d_s2"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">D_Gy</span><span class="op">)</span> <span class="op">*</span> <span class="va">c_nM</span>,</span>
-<span>    dR_mod <span class="op">=</span> <span class="va">d0</span> <span class="op">+</span> <span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"d_r1"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">theta</span><span class="op">[[</span><span class="st">"d_r2"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">D_Gy</span><span class="op">)</span> <span class="op">*</span> <span class="va">c_nM</span>,</span>
+<span>    rS_mod <span class="op">=</span> <span class="va">kgrow</span> <span class="op">-</span> <span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"slope_kgrow_sensitive_nilotinib"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">theta</span><span class="op">[[</span><span class="st">"slope_kgrow_sensitive_nilotinib_radiation"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">D_Gy</span><span class="op">)</span> <span class="op">*</span> <span class="va">c_nM</span>,</span>
+<span>    rR_mod <span class="op">=</span> <span class="va">kgrow</span> <span class="op">-</span> <span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"slope_kgrow_resistant_nilotinib"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">theta</span><span class="op">[[</span><span class="st">"slope_kgrow_resistant_nilotinib_radiation"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">D_Gy</span><span class="op">)</span> <span class="op">*</span> <span class="va">c_nM</span>,</span>
+<span>    dS_mod <span class="op">=</span> <span class="va">kdeath</span> <span class="op">+</span> <span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"slope_kdeath_sensitive_nilotinib"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">theta</span><span class="op">[[</span><span class="st">"slope_kdeath_sensitive_nilotinib_radiation"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">D_Gy</span><span class="op">)</span> <span class="op">*</span> <span class="va">c_nM</span>,</span>
+<span>    dR_mod <span class="op">=</span> <span class="va">kdeath</span> <span class="op">+</span> <span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"slope_kdeath_resistant_nilotinib"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">theta</span><span class="op">[[</span><span class="st">"slope_kdeath_resistant_nilotinib_radiation"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">D_Gy</span><span class="op">)</span> <span class="op">*</span> <span class="va">c_nM</span>,</span>
 <span>    nu_mod <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/case-and-replace-when.html" class="external-link">case_when</a></span><span class="op">(</span></span>
 <span>      <span class="va">c_nM</span> <span class="op">==</span> <span class="fl">0</span> <span class="op">~</span> <span class="fl">0</span>,</span>
-<span>      <span class="va">D_Gy</span> <span class="op">==</span> <span class="fl">0</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lnu_nilo"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>      <span class="cn">TRUE</span>      <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lnu_comb"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span>      <span class="va">D_Gy</span> <span class="op">==</span> <span class="fl">0</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lk_sens_res_nilo"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>      <span class="cn">TRUE</span>      <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lk_sens_res_comb"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>    <span class="op">)</span>,</span>
 <span>    max_err <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span></span>
 <span>      <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">rS_mod</span> <span class="op">-</span> <span class="va">rS_pub</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">rR_mod</span> <span class="op">-</span> <span class="va">rR_pub</span><span class="op">)</span>,</span>
@@ -589,13 +601,13 @@ equals the apoptosis flux
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mn>0</mn></msub><msup><mi>x</mi><mo>*</mo></msup><mo>=</mo><mn>1.639512</mn><mspace width="0.167em"></mspace><msup><mtext mathvariant="normal">day</mtext><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">d_0 x^* = 1.639512\,\text{day}^{-1}</annotation></semantics></math>,
 so net flux is identically zero.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">cap</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lcap"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">popmax</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lpopmax"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">f_res0</span> <span class="op">&lt;-</span> <span class="va">theta</span><span class="op">[[</span><span class="st">"f_res0"</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="va">x_star</span> <span class="op">&lt;-</span> <span class="va">cap</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">d0</span> <span class="op">/</span> <span class="va">r0</span><span class="op">)</span></span>
+<span><span class="va">x_star</span> <span class="op">&lt;-</span> <span class="va">popmax</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">kdeath</span> <span class="op">/</span> <span class="va">kgrow</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Symbolic / numerical flux balance at equilibrium</span></span>
-<span><span class="va">flux_prolif</span> <span class="op">&lt;-</span> <span class="va">r0</span> <span class="op">*</span> <span class="va">x_star</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">x_star</span> <span class="op">/</span> <span class="va">cap</span><span class="op">)</span></span>
-<span><span class="va">flux_death</span> <span class="op">&lt;-</span> <span class="va">d0</span> <span class="op">*</span> <span class="va">x_star</span></span>
+<span><span class="va">flux_prolif</span> <span class="op">&lt;-</span> <span class="va">kgrow</span> <span class="op">*</span> <span class="va">x_star</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">x_star</span> <span class="op">/</span> <span class="va">popmax</span><span class="op">)</span></span>
+<span><span class="va">flux_death</span> <span class="op">&lt;-</span> <span class="va">kdeath</span> <span class="op">*</span> <span class="va">x_star</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">flux_prolif</span> <span class="op">-</span> <span class="va">flux_death</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-12</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Steady-state hold over 30 days starting at x_star</span></span>
@@ -642,8 +654,8 @@ denominator term):
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">t_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">20</span>, by <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span></span>
 <span><span class="va">analytic_logistic</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">t</span>, <span class="va">x0</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">net</span> <span class="op">&lt;-</span> <span class="va">r0</span> <span class="op">-</span> <span class="va">d0</span></span>
-<span>  <span class="op">(</span><span class="va">x0</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">net</span> <span class="op">*</span> <span class="va">t</span><span class="op">)</span> <span class="op">*</span> <span class="va">net</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">x0</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">net</span> <span class="op">*</span> <span class="va">t</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="va">r0</span> <span class="op">/</span> <span class="va">cap</span><span class="op">)</span> <span class="op">+</span> <span class="va">net</span><span class="op">)</span></span>
+<span>  <span class="va">net</span> <span class="op">&lt;-</span> <span class="va">kgrow</span> <span class="op">-</span> <span class="va">kdeath</span></span>
+<span>  <span class="op">(</span><span class="va">x0</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">net</span> <span class="op">*</span> <span class="va">t</span><span class="op">)</span> <span class="op">*</span> <span class="va">net</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">x0</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">net</span> <span class="op">*</span> <span class="va">t</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="va">kgrow</span> <span class="op">/</span> <span class="va">popmax</span><span class="op">)</span> <span class="op">+</span> <span class="va">net</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">run_ic</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x0_val</span>, <span class="va">label_txt</span><span class="op">)</span> <span class="op">{</span></span>
@@ -695,8 +707,8 @@ the analytical formula (setting
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mn>0</mn></msub><mo>=</mo><msub><mi>d</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">r_0 = d_0</annotation></semantics></math>
 to isolate pure radiation kill, and also at baseline growth rates):</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">alpha</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lalpha"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">beta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lbeta"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">radiosensitivity_linear</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lradiosensitivity_linear"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">radiosensitivity_quadratic</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lradiosensitivity_quadratic"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">doses_gy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">6</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">ev_lq</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">doses_gy</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
@@ -714,7 +726,7 @@ to isolate pure radiation kill, and also at baseline growth rates):</p>
 <span><span class="va">sim_lq_pure</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="va">ui</span>,</span>
 <span>  events <span class="op">=</span> <span class="va">ev_lq</span>,</span>
-<span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lr0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span>, ld0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lkgrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span>, lkdeath <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  keep <span class="op">=</span> <span class="st">"dose_gy"</span>,</span>
 <span>  rtol <span class="op">=</span> <span class="fl">1e-10</span>,</span>
 <span>  atol <span class="op">=</span> <span class="fl">1e-12</span></span>
@@ -722,7 +734,7 @@ to isolate pure radiation kill, and also at baseline growth rates):</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="fl">0.03</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
-<span>    S_analytic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">alpha</span> <span class="op">*</span> <span class="va">dose_gy</span> <span class="op">-</span> <span class="va">beta</span> <span class="op">*</span> <span class="va">dose_gy</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span>,</span>
+<span>    S_analytic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">radiosensitivity_linear</span> <span class="op">*</span> <span class="va">dose_gy</span> <span class="op">-</span> <span class="va">radiosensitivity_quadratic</span> <span class="op">*</span> <span class="va">dose_gy</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span>,</span>
 <span>    rel_err <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">viability</span> <span class="op">/</span> <span class="va">S_analytic</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
@@ -853,14 +865,14 @@ sensitivity bands of Figure 5(b)
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>band <span class="op">=</span> <span class="st">"nominal"</span><span class="op">)</span></span>
 <span><span class="va">sim_5b_hi</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="va">ui</span>, events <span class="op">=</span> <span class="va">ev_fig5b</span>,</span>
-<span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lalpha <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.6647</span> <span class="op">-</span> <span class="fl">0.10</span><span class="op">)</span>, lbeta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.079</span> <span class="op">-</span> <span class="fl">0.012</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lradiosensitivity_linear <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.6647</span> <span class="op">-</span> <span class="fl">0.10</span><span class="op">)</span>, lradiosensitivity_quadratic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.079</span> <span class="op">-</span> <span class="fl">0.012</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  keep <span class="op">=</span> <span class="st">"arm"</span>, rtol <span class="op">=</span> <span class="fl">1e-9</span>, atol <span class="op">=</span> <span class="fl">1e-11</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>band <span class="op">=</span> <span class="st">"minus15"</span><span class="op">)</span></span>
 <span><span class="va">sim_5b_lo</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="va">ui</span>, events <span class="op">=</span> <span class="va">ev_fig5b</span>,</span>
-<span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lalpha <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.6647</span> <span class="op">+</span> <span class="fl">0.10</span><span class="op">)</span>, lbeta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.079</span> <span class="op">+</span> <span class="fl">0.012</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lradiosensitivity_linear <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.6647</span> <span class="op">+</span> <span class="fl">0.10</span><span class="op">)</span>, lradiosensitivity_quadratic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.079</span> <span class="op">+</span> <span class="fl">0.012</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  keep <span class="op">=</span> <span class="st">"arm"</span>, rtol <span class="op">=</span> <span class="fl">1e-9</span>, atol <span class="op">=</span> <span class="fl">1e-11</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -884,7 +896,7 @@ sensitivity bands of Figure 5(b)
 <span>  <span class="fu">theme_bw</span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">p5b</span> <span class="op">&lt;-</span> <span class="fu">ggplot</span><span class="op">(</span><span class="va">fig5b_ribbon</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">time</span>, y <span class="op">=</span> <span class="va">mid</span>, color <span class="op">=</span> <span class="va">arm</span>, fill <span class="op">=</span> <span class="va">arm</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">lo</span>, ymax <span class="op">=</span> <span class="va">hi</span><span class="op">)</span>, alpha <span class="op">=</span> <span class="fl">0.18</span>, color <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">lo</span>, ymax <span class="op">=</span> <span class="va">hi</span><span class="op">)</span>, radiosensitivity_linear <span class="op">=</span> <span class="fl">0.18</span>, color <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.9</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">coord_cartesian</span><span class="op">(</span>ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span></span>
@@ -896,6 +908,8 @@ sensitivity bands of Figure 5(b)
 <span>    caption <span class="op">=</span> <span class="st">"Replicates Figure 5(b) of Kaveh 2017 (Delta alpha = +/-0.10 1/Gy, Delta beta = +/-0.012 1/Gy^2)."</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">theme_bw</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning in geom_ribbon(aes(ymin = lo, ymax = hi), radiosensitivity_linear =</span></span>
+<span><span class="co">#&gt; 0.18, : Ignoring unknown parameters: `radiosensitivity_linear`</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">p5a</span><span class="op">)</span></span></code></pre></div>
 <p><img src="Kaveh_2017_nilotinib_files/figure-html/figure-5-1.png" class="r-plt" alt="" width="720"></p>
@@ -1282,10 +1296,11 @@ untreated and radiation-only curves in Figures 5(a), 5(b), 6(a), and
 nilotinib curve across 0-25 nM and the Figure 7 acute-2 Gy resistant
 plateau <code>4.82 * (1 - 2.4654 / 2.5369) = 0.136</code>).</li>
 <li>
-<em>Quadratic radiosensitivity <code>beta</code>
-(<code>0.079 1/Gy^2</code> printed vs. ~<code>0.02 1/Gy^2</code> implied
-by Figs. 5b and 6a):</em> Using the printed <code>alpha = 0.6647</code>
-and <code>beta = 0.079</code> in
+<em>Quadratic radiosensitivity
+<code>radiosensitivity_quadratic</code> (<code>0.079 1/Gy^2</code>
+printed vs. ~<code>0.02 1/Gy^2</code> implied by Figs. 5b and 6a):</em>
+Using the printed <code>alpha = 0.6647</code> and
+<code>beta = 0.079</code> in
 <code>S(D) = exp(-alpha * D - beta * D^2)</code> yields
 <code>S(2 Gy) = 0.193</code> and <code>S(4 Gy) = 0.020</code> (day-3
 viability <code>7.8%</code> at 4 Gy without nilotinib), whereas Figure
@@ -1332,17 +1347,18 @@ override <code>params = c(viab0 = 0.935)</code> at solve time.</li>
 control, <code>nu = 0.0409 /day</code> under nilotinib alone, and
 <code>nu = 0.1768 /day</code> under nilotinib plus radiation
 (independent of radiation dose). The model switches <code>nu</code> to
-<code>nu_nilo</code> when <code>nilo_conc &gt; 0</code> without
-radiation and to <code>nu_comb</code> once any radiation has been
-delivered (<code>rad_dose_cum + rad_depot &gt; 1e-6</code>).</li>
+<code>k_sens_res_nilo</code> when <code>nilo_conc &gt; 0</code> without
+radiation and to <code>k_sens_res_comb</code> once any radiation has
+been delivered (<code>rad_dose_cum + rad_depot &gt; 1e-6</code>).</li>
 <li>
 <strong>Typographical notes in the source:</strong> Main Text
 Methods step 2 prints <code>dR,2 and dS,2</code> where
 <code>dR,1 and dS,1</code> are meant; Supporting Information Eq. (4)
 omits the <code>1/K</code> factor on the <code>r</code> term in the
 denominator; Supporting Information Eq. (9) has reversed signs on the
-numerator of <code>beta</code> (corrected in Eq. 10). The packaged ODEs
-follow Supplement Eq. (3) and Main Text Eq. (2) directly.</li>
+numerator of <code>radiosensitivity_quadratic</code> (corrected in Eq.
+10). The packaged ODEs follow Supplement Eq. (3) and Main Text Eq. (2)
+directly.</li>
 <li>
 <strong>Deterministic model:</strong> No inter-replicate variability
 or residual error was estimated by Kaveh et al. (2017); the packaged

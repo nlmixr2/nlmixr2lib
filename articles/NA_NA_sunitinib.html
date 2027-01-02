@@ -397,7 +397,7 @@ tumor)</td>
 </td>
 </tr>
 <tr class="even">
-<td><code>lalphres = log(0.0102)</code></td>
+<td><code>lkgrow_feedback = log(0.0102)</code></td>
 <td>0.0102</td>
 <td>
 <code>.mdl</code> parObj <code>POP_alphres</code>
@@ -473,7 +473,7 @@ grows slowly).</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">modT</span>, events <span class="op">=</span> <span class="va">events</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkout_biom1', 'etalkout_biom2', 'etalkout_biom3', 'etalkout_biom4', 'etalst1', 'etalpdm', 'etallam', 'etalpd2', 'etalpd3', 'etalpd4', 'etalcl', 'etalvc', 'etalcl_metab', 'etalvc_metab'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkout_biom1', 'etalkout_biom2', 'etalkout_biom3', 'etalkout_biom4', 'etalrbase_biom1', 'etalkdecay_parent_integ', 'etalrbase_lam_feedback', 'etalslope_inhibition_biom2', 'etalslope_inhibition_biom3', 'etalslope_inhibition_biom4', 'etalcl', 'etalvc', 'etalcl_metab', 'etalvc_metab'</span></span></code></pre></div>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pk</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc</span>, <span class="va">Cc_metab</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -752,9 +752,9 @@ initializes <code>A5</code>-<code>A8</code> (biomarkers) to
 typical-value subject, since <code>POP_st_i = 0</code>); <code>A9</code>
 (tumor) to <code>(4/3)*pi*exp(x0)^3</code> (= 4.19 for the typical-value
 subject, since <code>POP_x0 = 0</code>); <code>A13</code>
-(lambda-feedback) to the parameter <code>lam</code> itself (= 0.000193
-typical). The nlmixr2 port reproduces these initial conditions with
-<code>biom1(0) &lt;- stst1</code>, etc., and
+(lambda-feedback) to the parameter <code>rbase_lam_feedback</code>
+itself (= 0.000193 typical). The nlmixr2 port reproduces these initial
+conditions with <code>biom1(0) &lt;- stst1</code>, etc., and
 <code>lam_feedback(0) &lt;- lam</code>.</li>
 <li>
 <strong>Hard-coded <code>pi</code> value preserved.</strong> The MDL

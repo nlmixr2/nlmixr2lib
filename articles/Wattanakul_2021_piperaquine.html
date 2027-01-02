@@ -284,7 +284,7 @@ footnote b</td>
 </tr>
 <tr class="odd">
 <td>
-<code>ninoc</code>, <code>fsur</code>
+<code>ninoc</code>, <code>f_surviving_inoculum</code>
 </td>
 <td>1,800 parasites, 0.05</td>
 <td>Methods ‘P. falciparum parasite growth model’; Table 3 FSUR; NONMEM
@@ -293,13 +293,13 @@ footnote b</td>
 </tr>
 <tr class="even">
 <td>
-<code>ltpc</code> (TPC)</td>
+<code>ldur_parasite_cycle</code> (TPC)</td>
 <td>38.8 h</td>
 <td>Table 3</td>
 </tr>
 <tr class="odd">
 <td>
-<code>kmat</code>, <code>krup</code>
+<code>kmat_parasite</code>, <code>krupture_schizont</code>
 </td>
 <td>2 1/h each</td>
 <td>Table 3</td>
@@ -312,13 +312,13 @@ footnote b</td>
 </tr>
 <tr class="odd">
 <td>
-<code>fsq</code> (FSQ)</td>
+<code>f_sequestered_mature</code> (FSQ)</td>
 <td>0.90</td>
 <td>Table 3 (90 %)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lpmr</code> (PMRLC)</td>
+<code>lsf_parasite_multiplication</code> (PMRLC)</td>
 <td>15.7</td>
 <td>Table 3</td>
 </tr>
@@ -436,7 +436,7 @@ first check below shows the effect.</p>
 <span><span class="co"># Piperaquine tetraphosphate tetrahydrate (MW 999.56) to base (MW 535.51):</span></span>
 <span><span class="co"># the model is dosed in mg of base.</span></span>
 <span><span class="va">pq_base_fraction</span> <span class="op">&lt;-</span> <span class="fl">535.51</span> <span class="op">/</span> <span class="fl">999.56</span></span>
-<span><span class="va">tpc</span> <span class="op">&lt;-</span> <span class="fl">38.8</span></span>
+<span><span class="va">dur_parasite_cycle</span> <span class="op">&lt;-</span> <span class="fl">38.8</span></span>
 <span><span class="va">lod_typ</span> <span class="op">&lt;-</span> <span class="fl">80</span> <span class="op">*</span> <span class="fl">69.3</span> <span class="co"># Methods: LOD of 1 parasite/mL x WT x 80 mL/kg</span></span>
 <span></span>
 <span><span class="co"># One event table for one subject. Observation rows sit on the central state</span></span>
@@ -452,15 +452,15 @@ first check below shows the effect.</p>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="co"># Cycle points 9 h into each cycle, when every parasite is a small ring.</span></span>
-<span><span class="va">cycle_points</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="fl">14</span><span class="op">)</span> <span class="op">*</span> <span class="va">tpc</span> <span class="op">+</span> <span class="fl">9</span></span></code></pre></div>
+<span><span class="va">cycle_points</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="fl">14</span><span class="op">)</span> <span class="op">*</span> <span class="va">dur_parasite_cycle</span> <span class="op">+</span> <span class="fl">9</span></span></code></pre></div>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ev_sparse</span> <span class="op">&lt;-</span> <span class="fu">one_subject</span><span class="op">(</span><span class="fl">1L</span>, <span class="cn">NA_real_</span>, <span class="fl">0</span>, <span class="va">cycle_points</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">no_hmax</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, <span class="va">ev_sparse</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span><span class="va">with_hmax</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, <span class="va">ev_sparse</span>, hmax <span class="op">=</span> <span class="fl">1</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  time <span class="op">=</span> <span class="va">with_hmax</span><span class="op">$</span><span class="va">time</span>,</span>
-<span>  total_without_hmax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">no_hmax</span><span class="op">$</span><span class="va">ptotal</span>, <span class="fl">4</span><span class="op">)</span>,</span>
-<span>  total_with_hmax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">with_hmax</span><span class="op">$</span><span class="va">ptotal</span>, <span class="fl">4</span><span class="op">)</span></span>
+<span>  total_without_hmax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">no_hmax</span><span class="op">$</span><span class="va">parasite_total</span>, <span class="fl">4</span><span class="op">)</span>,</span>
+<span>  total_with_hmax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">with_hmax</span><span class="op">$</span><span class="va">parasite_total</span>, <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;    time total_without_hmax total_with_hmax</span></span>
 <span><span class="co">#&gt; 1   9.0                 90              90</span></span>
@@ -486,14 +486,14 @@ open; with <code>hmax = 1</code> it multiplies by PMRLC every cycle.</p>
 <span></span>
 <span><span class="va">per_cycle</span> <span class="op">&lt;-</span> <span class="va">grow</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">cycle_points</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>fold_per_cycle <span class="op">=</span> <span class="va">ptotal</span> <span class="op">/</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/lead-lag.html" class="external-link">lag</a></span><span class="op">(</span><span class="va">ptotal</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">per_cycle</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">ptotal</span>, <span class="va">fold_per_cycle</span><span class="op">)</span></span>
-<span><span class="co">#&gt;    time    ptotal fold_per_cycle</span></span>
-<span><span class="co">#&gt; 1   9.0      90.0             NA</span></span>
-<span><span class="co">#&gt; 2  47.8    1413.0           15.7</span></span>
-<span><span class="co">#&gt; 3  86.6   22184.1           15.7</span></span>
-<span><span class="co">#&gt; 4 125.4  348290.3           15.7</span></span>
-<span><span class="co">#&gt; 5 164.2 5468156.5           15.7</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>fold_per_cycle <span class="op">=</span> <span class="va">parasite_total</span> <span class="op">/</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/lead-lag.html" class="external-link">lag</a></span><span class="op">(</span><span class="va">parasite_total</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">per_cycle</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">parasite_total</span>, <span class="va">fold_per_cycle</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    time parasite_total fold_per_cycle</span></span>
+<span><span class="co">#&gt; 1   9.0           90.0             NA</span></span>
+<span><span class="co">#&gt; 2  47.8         1413.0           15.7</span></span>
+<span><span class="co">#&gt; 3  86.6        22184.1           15.7</span></span>
+<span><span class="co">#&gt; 4 125.4       348290.3           15.7</span></span>
+<span><span class="co">#&gt; 5 164.2      5468156.5           15.7</span></span>
 <span></span>
 <span><span class="co"># Circulating parasites just before rupture vs at the start of</span></span>
 <span><span class="co"># sequestration: Results state a recurring 10-fold drop (FSQ = 90 %).</span></span>
@@ -530,7 +530,7 @@ open; with <code>hmax = 1</code> it multiplies by PMRLC every cycle.</p>
 <code class="sourceCode R"><span></span>
 <span><span class="va">grow</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&lt;=</span> <span class="fl">144</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, `Total circulating (observable)` <span class="op">=</span> <span class="va">parasites</span>, `Total biomass` <span class="op">=</span> <span class="va">ptotal</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, `Total circulating (observable)` <span class="op">=</span> <span class="va">parasites</span>, `Total biomass` <span class="op">=</span> <span class="va">parasite_total</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="op">-</span><span class="va">time</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">value</span>, linetype <span class="op">=</span> <span class="va">name</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -551,7 +551,7 @@ surviving parasites it predicts <code>90 x exp(0.0661 x 168)</code>
 parasites on day 7.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">loglinear_day7</span> <span class="op">&lt;-</span> <span class="fl">90</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">0.0661</span> <span class="op">*</span> <span class="fl">168</span><span class="op">)</span></span>
-<span><span class="va">semimech_day7</span> <span class="op">&lt;-</span> <span class="va">grow</span><span class="op">$</span><span class="va">ptotal</span><span class="op">[</span><span class="va">grow</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">160</span><span class="op">]</span></span>
+<span><span class="va">semimech_day7</span> <span class="op">&lt;-</span> <span class="va">grow</span><span class="op">$</span><span class="va">parasite_total</span><span class="op">[</span><span class="va">grow</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">160</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>log_linear <span class="op">=</span> <span class="va">loglinear_day7</span>, semimechanistic <span class="op">=</span> <span class="va">semimech_day7</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      log_linear semimechanistic </span></span>
 <span><span class="co">#&gt;         5984059         5467736</span></span>
@@ -845,7 +845,7 @@ after inoculation), by dose:</p>
 <code class="sourceCode R"><span><span class="va">cure</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="fl">744</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">treatment</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>cured_pct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">ptotal</span> <span class="op">&lt;</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>cured_pct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">parasite_total</span> <span class="op">&lt;</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span><span class="va">cure</span>, <span class="st">"Dose (phosphate)"</span> <span class="op">=</span> <span class="va">treatment</span>, <span class="st">"Cured at 744 h (%)"</span> <span class="op">=</span> <span class="va">cured_pct</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
@@ -892,7 +892,7 @@ maintainers’ interpretations.</p>
 <span>  <span class="va">eff_cmax</span> <span class="op">&lt;-</span> <span class="fl">0.289</span> <span class="op">*</span> <span class="va">cmax</span><span class="op">^</span><span class="fl">2.8</span> <span class="op">/</span> <span class="op">(</span><span class="va">cmax</span><span class="op">^</span><span class="fl">2.8</span> <span class="op">+</span> <span class="fl">5.43</span><span class="op">^</span><span class="fl">2.8</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    dose <span class="op">=</span> <span class="va">d</span>,</span>
-<span>    simulated_cycle_ratio <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">ptotal</span><span class="op">[</span><span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="va">cycle_points</span><span class="op">[</span><span class="fl">6</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">s</span><span class="op">$</span><span class="va">ptotal</span><span class="op">[</span><span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="va">cycle_points</span><span class="op">[</span><span class="fl">7</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    simulated_cycle_ratio <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">parasite_total</span><span class="op">[</span><span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="va">cycle_points</span><span class="op">[</span><span class="fl">6</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">s</span><span class="op">$</span><span class="va">parasite_total</span><span class="op">[</span><span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="va">cycle_points</span><span class="op">[</span><span class="fl">7</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>    closed_form_at_cmax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">eff_cmax</span> <span class="op">*</span> <span class="op">(</span><span class="fl">38.8</span> <span class="op">-</span> <span class="fl">9.7</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">15.7</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -971,7 +971,7 @@ solving for a growth factor of one.</p>
 <span>    params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lcl <span class="op">=</span> <span class="op">-</span><span class="fl">30</span>, lq <span class="op">=</span> <span class="op">-</span><span class="fl">30</span>, lq2 <span class="op">=</span> <span class="op">-</span><span class="fl">30</span><span class="op">)</span>,</span>
 <span>    hmax <span class="op">=</span> <span class="fl">0.5</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span>  <span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">ptotal</span><span class="op">[</span><span class="fl">4</span><span class="op">]</span> <span class="op">/</span> <span class="va">s</span><span class="op">$</span><span class="va">ptotal</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">parasite_total</span><span class="op">[</span><span class="fl">4</span><span class="op">]</span> <span class="op">/</span> <span class="va">s</span><span class="op">$</span><span class="va">parasite_total</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">mic</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/uniroot.html" class="external-link">uniroot</a></span><span class="op">(</span><span class="va">growth_at</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">15</span><span class="op">)</span>, tol <span class="op">=</span> <span class="fl">1e-4</span><span class="op">)</span><span class="op">$</span><span class="va">root</span></span>
 <span><span class="va">mic</span></span>
@@ -1007,7 +1007,7 @@ with 1,800 parasites, but the NONMEM code sets
 <code>A_0(7) = 1800*FSURV</code>, i.e. 90 parasites, and Table 3 lists
 FSUR = 5 %. The code is followed. For the paper’s clinical-scenario
 simulations (1e6 or 1e10 initial parasites), set <code>ninoc</code> to
-that number and <code>fsur</code> to 1.</li>
+that number and <code>f_surviving_inoculum</code> to 1.</li>
 <li>
 <strong>Sequestration onset.</strong> The code parameterises the
 onset as half the life cycle plus a delay

@@ -489,7 +489,7 @@ trajectory shown below).</p>
 </h2>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">modT</span>, events <span class="op">=</span> <span class="va">events</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalksk', 'etalkdrug', 'etaibase'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalkkill_skit', 'etalkkill', 'etaibase'</span></span>
 <span></span>
 <span><span class="va">states</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">skit_drug</span>, <span class="va">skit_pla</span>, <span class="va">svegfr3</span>, <span class="va">tumor</span>, <span class="va">DOSE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -563,7 +563,7 @@ trajectory shown below).</p>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;   time_weeks skit_drug skit_pla svegfr3 tumor_mm</span></span>
 <span><span class="co">#&gt; 1          0   39200.0  39200.0 63900.0    194.0</span></span>
-<span><span class="co">#&gt; 2          4   33517.3  39319.3 32536.1    188.9</span></span>
+<span><span class="co">#&gt; 2          4   33517.3  39319.3 32536.0    188.9</span></span>
 <span><span class="co">#&gt; 3          6   34406.0  39457.1 50337.1    189.0</span></span>
 <span><span class="co">#&gt; 4         26   27742.7  42486.8 35623.6    177.9</span></span></code></pre></div>
 <p>Interpretation: under typical-value sunitinib 50 mg PO QD on a 4-on /
@@ -612,7 +612,7 @@ reproduces the same trajectory shape that produced
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">ref_sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">modT</span>, events <span class="op">=</span> <span class="va">ref_events</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalksk', 'etalkdrug', 'etaibase'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalkkill_skit', 'etalkkill', 'etaibase'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span></span>
 <span>  <span class="va">ref_sim</span> <span class="op">|&gt;</span></span>

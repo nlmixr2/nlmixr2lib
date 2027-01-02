@@ -257,8 +257,9 @@ metastatic breast cancer.</p>
 </tr>
 <tr class="even">
 <td>
-<code>sigma_tight</code>, <code>sigma_leaky</code>,
-<code>sigma_l</code> = 0.95, 0.90, 0.20</td>
+<code>reflection_vascular_tight</code>,
+<code>reflection_vascular_leaky</code>, <code>reflection_lymph</code> =
+0.95, 0.90, 0.20</td>
 <td>fixed</td>
 <td>Table S1 <code>Zt</code>, <code>Zl</code>, <code>Zlm</code>
 </td>
@@ -306,21 +307,22 @@ metastatic breast cancer.</p>
 </tr>
 <tr class="even">
 <td>
-<code>kloss</code> = 0.033 /h</td>
+<code>kdeg_adc_internal</code> = 0.033 /h</td>
 <td>fixed</td>
 <td>Table S1</td>
 </tr>
 <tr class="odd">
 <td>
-<code>d_ab</code> = 3.6e-8 m^2/h, <code>p_ab</code> = 7.2e-5 m/h,
-<code>void_frac</code> = 0.24</td>
+<code>diffusivity_adc</code> = 3.6e-8 m^2/h,
+<code>perm_capillary_adc</code> = 7.2e-5 m/h, <code>void_frac</code> =
+0.24</td>
 <td>fixed</td>
 <td>Table S1</td>
 </tr>
 <tr class="even">
 <td>
 <code>r_krogh</code> = 78 um, <code>r_capillary</code> = 8 um,
-<code>dr</code> = 5 um, <code>nr</code> = 14</td>
+<code>step_radial</code> = 5 um, <code>n_radial_points</code> = 14</td>
 <td>fixed</td>
 <td>Table S1</td>
 </tr>
@@ -332,8 +334,8 @@ metastatic breast cancer.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lambda0</code> = 1.8e-4 /h, <code>lambda1</code> = 4.583e-5
-g/h, <code>psi</code> = 20</td>
+<code>kgrow</code> = 1.8e-4 /h, <code>kgrow_linear</code> = 4.583e-5
+g/h, <code>pow_growth_switch</code> = 20</td>
 <td>fixed</td>
 <td>Table S1 (SBML <code>L0</code> 0.00117, <code>L1</code>
 4.58e-5)</td>
@@ -370,7 +372,7 @@ g/h, <code>psi</code> = 20</td>
 <span></span>
 <span><span class="co"># Parameter values in the deposited SBML file where they differ from Table S1.</span></span>
 <span><span class="va">sbml_values</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  emax <span class="op">=</span> <span class="fl">75</span>, ic50 <span class="op">=</span> <span class="fl">1.12</span>, lambda0 <span class="op">=</span> <span class="fl">0.00117</span>, lambda1 <span class="op">=</span> <span class="fl">4.58e-5</span>,</span>
+<span>  emax <span class="op">=</span> <span class="fl">75</span>, ic50 <span class="op">=</span> <span class="fl">1.12</span>, kgrow <span class="op">=</span> <span class="fl">0.00117</span>, kgrow_linear <span class="op">=</span> <span class="fl">4.58e-5</span>,</span>
 <span>  kint <span class="op">=</span> <span class="fl">0.12</span>, kdeg <span class="op">=</span> <span class="fl">0.12</span>, ktr <span class="op">=</span> <span class="fl">0.00354</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -395,24 +397,24 @@ only, so the tolerance is tight.</p>
 <code class="sourceCode R"><span><span class="va">oracle</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">time</span>, <span class="op">~</span><span class="va">state</span>, <span class="op">~</span><span class="va">reference</span>,</span>
 <span>  <span class="fl">24</span>, <span class="st">"central"</span>, <span class="fl">805.6667346</span>,</span>
-<span>  <span class="fl">24</span>, <span class="st">"adc_free_slab1"</span>, <span class="fl">0.02949528708</span>,</span>
-<span>  <span class="fl">24</span>, <span class="st">"target_free_slab1"</span>, <span class="fl">13223.49387</span>,</span>
+<span>  <span class="fl">24</span>, <span class="st">"adc_slab1_unbound"</span>, <span class="fl">0.02949528708</span>,</span>
+<span>  <span class="fl">24</span>, <span class="st">"target_slab1_unbound"</span>, <span class="fl">13223.49387</span>,</span>
 <span>  <span class="fl">24</span>, <span class="st">"cycling_cells_slab1"</span>, <span class="fl">0.3456135003</span>,</span>
 <span>  <span class="fl">168</span>, <span class="st">"central"</span>, <span class="fl">445.3431897</span>,</span>
-<span>  <span class="fl">168</span>, <span class="st">"adc_free_slab1"</span>, <span class="fl">34.38364935</span>,</span>
-<span>  <span class="fl">168</span>, <span class="st">"adc_free_slab7"</span>, <span class="fl">0.07139515121</span>,</span>
-<span>  <span class="fl">168</span>, <span class="st">"target_free_slab1"</span>, <span class="fl">65.74067756</span>,</span>
-<span>  <span class="fl">168</span>, <span class="st">"adc_bound_slab7"</span>, <span class="fl">6159.749127</span>,</span>
+<span>  <span class="fl">168</span>, <span class="st">"adc_slab1_unbound"</span>, <span class="fl">34.38364935</span>,</span>
+<span>  <span class="fl">168</span>, <span class="st">"adc_slab7_unbound"</span>, <span class="fl">0.07139515121</span>,</span>
+<span>  <span class="fl">168</span>, <span class="st">"target_slab1_unbound"</span>, <span class="fl">65.74067756</span>,</span>
+<span>  <span class="fl">168</span>, <span class="st">"adc_slab7_bound"</span>, <span class="fl">6159.749127</span>,</span>
 <span>  <span class="fl">168</span>, <span class="st">"adc_internal_slab14"</span>, <span class="fl">0.0004021534906</span>,</span>
 <span>  <span class="fl">1176</span>, <span class="st">"central"</span>, <span class="fl">454.3037835</span>,</span>
-<span>  <span class="fl">1176</span>, <span class="st">"adc_free_slab7"</span>, <span class="fl">0.9500042833</span>,</span>
-<span>  <span class="fl">1176</span>, <span class="st">"adc_bound_slab7"</span>, <span class="fl">11114.82581</span>,</span>
+<span>  <span class="fl">1176</span>, <span class="st">"adc_slab7_unbound"</span>, <span class="fl">0.9500042833</span>,</span>
+<span>  <span class="fl">1176</span>, <span class="st">"adc_slab7_bound"</span>, <span class="fl">11114.82581</span>,</span>
 <span>  <span class="fl">1176</span>, <span class="st">"adc_internal_slab14"</span>, <span class="fl">0.1262621637</span>,</span>
 <span>  <span class="fl">1176</span>, <span class="st">"cycling_cells_slab1"</span>, <span class="fl">0.06757964557</span>,</span>
 <span>  <span class="fl">2016</span>, <span class="st">"central"</span>, <span class="fl">9.318619442</span>,</span>
-<span>  <span class="fl">2016</span>, <span class="st">"adc_free_slab1"</span>, <span class="fl">5.21644136</span>,</span>
-<span>  <span class="fl">2016</span>, <span class="st">"target_free_slab1"</span>, <span class="fl">114.3312045</span>,</span>
-<span>  <span class="fl">2016</span>, <span class="st">"adc_bound_slab7"</span>, <span class="fl">294.2150406</span>,</span>
+<span>  <span class="fl">2016</span>, <span class="st">"adc_slab1_unbound"</span>, <span class="fl">5.21644136</span>,</span>
+<span>  <span class="fl">2016</span>, <span class="st">"target_slab1_unbound"</span>, <span class="fl">114.3312045</span>,</span>
+<span>  <span class="fl">2016</span>, <span class="st">"adc_slab7_bound"</span>, <span class="fl">294.2150406</span>,</span>
 <span>  <span class="fl">2016</span>, <span class="st">"tumor_vol"</span>, <span class="fl">2.260310195</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -433,13 +435,13 @@ only, so the tolerance is tight.</p>
 <span>  <span class="fu">mutate</span><span class="op">(</span><span class="fu">across</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">reference</span>, <span class="va">rxode2</span><span class="op">)</span>, <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">.x</span>, <span class="fl">8</span><span class="op">)</span><span class="op">)</span>, rel_diff <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">rel_diff</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span><span class="st">"Time (h)"</span> <span class="op">=</span> <span class="va">time</span>, <span class="st">"State"</span> <span class="op">=</span> <span class="va">state</span>, <span class="st">"libroadrunner"</span> <span class="op">=</span> <span class="va">reference</span>, <span class="st">"Relative difference"</span> <span class="op">=</span> <span class="va">rel_diff</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
+<table style="width:100%;" class="table">
 <colgroup>
 <col width="11%">
-<col width="26%">
+<col width="27%">
 <col width="18%">
-<col width="17%">
-<col width="26%">
+<col width="16%">
+<col width="25%">
 </colgroup>
 <thead><tr class="header">
 <th align="right">Time (h)</th>
@@ -458,14 +460,14 @@ only, so the tolerance is tight.</p>
 </tr>
 <tr class="even">
 <td align="right">24</td>
-<td align="left">adc_free_slab1</td>
+<td align="left">adc_slab1_unbound</td>
 <td align="right">2.949530e-02</td>
 <td align="right">2.949530e-02</td>
 <td align="right">0</td>
 </tr>
 <tr class="odd">
 <td align="right">24</td>
-<td align="left">target_free_slab1</td>
+<td align="left">target_slab1_unbound</td>
 <td align="right">1.322349e+04</td>
 <td align="right">1.322349e+04</td>
 <td align="right">0</td>
@@ -486,28 +488,28 @@ only, so the tolerance is tight.</p>
 </tr>
 <tr class="even">
 <td align="right">168</td>
-<td align="left">adc_free_slab1</td>
+<td align="left">adc_slab1_unbound</td>
 <td align="right">3.438365e+01</td>
 <td align="right">3.438365e+01</td>
 <td align="right">0</td>
 </tr>
 <tr class="odd">
 <td align="right">168</td>
-<td align="left">adc_free_slab7</td>
+<td align="left">adc_slab7_unbound</td>
 <td align="right">7.139520e-02</td>
 <td align="right">7.139520e-02</td>
 <td align="right">0</td>
 </tr>
 <tr class="even">
 <td align="right">168</td>
-<td align="left">target_free_slab1</td>
+<td align="left">target_slab1_unbound</td>
 <td align="right">6.574068e+01</td>
 <td align="right">6.574068e+01</td>
 <td align="right">0</td>
 </tr>
 <tr class="odd">
 <td align="right">168</td>
-<td align="left">adc_bound_slab7</td>
+<td align="left">adc_slab7_bound</td>
 <td align="right">6.159749e+03</td>
 <td align="right">6.159749e+03</td>
 <td align="right">0</td>
@@ -528,14 +530,14 @@ only, so the tolerance is tight.</p>
 </tr>
 <tr class="even">
 <td align="right">1176</td>
-<td align="left">adc_free_slab7</td>
+<td align="left">adc_slab7_unbound</td>
 <td align="right">9.500043e-01</td>
 <td align="right">9.500043e-01</td>
 <td align="right">0</td>
 </tr>
 <tr class="odd">
 <td align="right">1176</td>
-<td align="left">adc_bound_slab7</td>
+<td align="left">adc_slab7_bound</td>
 <td align="right">1.111483e+04</td>
 <td align="right">1.111483e+04</td>
 <td align="right">0</td>
@@ -563,21 +565,21 @@ only, so the tolerance is tight.</p>
 </tr>
 <tr class="odd">
 <td align="right">2016</td>
-<td align="left">adc_free_slab1</td>
+<td align="left">adc_slab1_unbound</td>
 <td align="right">5.216441e+00</td>
 <td align="right">5.216441e+00</td>
 <td align="right">0</td>
 </tr>
 <tr class="even">
 <td align="right">2016</td>
-<td align="left">target_free_slab1</td>
+<td align="left">target_slab1_unbound</td>
 <td align="right">1.143312e+02</td>
 <td align="right">1.143312e+02</td>
 <td align="right">0</td>
 </tr>
 <tr class="odd">
 <td align="right">2016</td>
-<td align="left">adc_bound_slab7</td>
+<td align="left">adc_slab7_bound</td>
 <td align="right">2.942150e+02</td>
 <td align="right">2.942150e+02</td>
 <td align="right">0</td>
@@ -804,9 +806,9 @@ ample to show that the ORR is nowhere near 41.6%.</p>
 <span></span>
 <span><span class="va">vp_table_s1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n_vp</span><span class="op">)</span>,</span>
-<span>  kloss <span class="op">=</span> <span class="fl">0.033</span> <span class="op">*</span> <span class="fu">lnorm_cv</span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">0.3</span><span class="op">)</span>,</span>
-<span>  lambda0 <span class="op">=</span> <span class="fl">1.8e-4</span> <span class="op">*</span> <span class="fu">lnorm_cv</span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">0.3</span><span class="op">)</span>,</span>
-<span>  lambda1 <span class="op">=</span> <span class="fl">4.583e-5</span> <span class="op">*</span> <span class="fu">lnorm_cv</span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">0.3</span><span class="op">)</span>,</span>
+<span>  kdeg_adc_internal <span class="op">=</span> <span class="fl">0.033</span> <span class="op">*</span> <span class="fu">lnorm_cv</span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">0.3</span><span class="op">)</span>,</span>
+<span>  kgrow <span class="op">=</span> <span class="fl">1.8e-4</span> <span class="op">*</span> <span class="fu">lnorm_cv</span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">0.3</span><span class="op">)</span>,</span>
+<span>  kgrow_linear <span class="op">=</span> <span class="fl">4.583e-5</span> <span class="op">*</span> <span class="fu">lnorm_cv</span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">0.3</span><span class="op">)</span>,</span>
 <span>  ic50 <span class="op">=</span> <span class="fl">1.6</span> <span class="op">*</span> <span class="fu">lnorm_cv</span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">0.3</span><span class="op">)</span>,</span>
 <span>  emax <span class="op">=</span> <span class="fl">50</span> <span class="op">*</span> <span class="fu">lnorm_cv</span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">0.3</span><span class="op">)</span>,</span>
 <span>  rbase_target <span class="op">=</span> <span class="fl">17000</span> <span class="op">*</span> <span class="fl">10</span><span class="op">^</span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n_vp</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -979,8 +981,8 @@ the figure).</p>
 <span>      schedule <span class="op">=</span> <span class="va">label</span>,</span>
 <span>      day <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">/</span> <span class="fl">24</span>,</span>
 <span>      distance_um <span class="op">=</span> <span class="fl">5</span> <span class="op">*</span> <span class="va">i</span>,</span>
-<span>      ro <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">s</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"adc_bound_slab"</span>, <span class="va">i</span><span class="op">)</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span></span>
-<span>        <span class="op">(</span><span class="va">s</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"adc_bound_slab"</span>, <span class="va">i</span><span class="op">)</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">s</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"target_free_slab"</span>, <span class="va">i</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span>      ro <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">s</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"adc_slab"</span>, <span class="va">i</span>, <span class="st">"_bound"</span><span class="op">)</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span></span>
+<span>        <span class="op">(</span><span class="va">s</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"adc_slab"</span>, <span class="va">i</span>, <span class="st">"_bound"</span><span class="op">)</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">s</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"target_slab"</span>, <span class="va">i</span>, <span class="st">"_unbound"</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
@@ -1066,14 +1068,14 @@ h^-1; in Eq S5 and the SBML file it multiplies a dimensionless Emax
 term, so it is 1/h.</li>
 <li>
 <strong>Capillary and Krogh-wall boundaries as coded.</strong> The
-capillary-boundary species (<code>adc_free_slab0</code>) only integrates
-the permeation flux of Eq S1; its diffusion into radial point 1 does not
-deplete it, and that diffusion term is multiplied by the tumour vascular
-volume (about 3.5e-4 L) because the boundary species lives in a
-compartment of that size. The Krogh-wall boundary is held at zero
-concentration, whereas Eq S2 states a no-flux condition. Both are kept
-as coded; the first is the likely reason receptor occupancy builds up
-slowly instead of peaking on day 1.</li>
+capillary-boundary species (<code>adc_slab0_unbound</code>) only
+integrates the permeation flux of Eq S1; its diffusion into radial point
+1 does not deplete it, and that diffusion term is multiplied by the
+tumour vascular volume (about 3.5e-4 L) because the boundary species
+lives in a compartment of that size. The Krogh-wall boundary is held at
+zero concentration, whereas Eq S2 states a no-flux condition. Both are
+kept as coded; the first is the likely reason receptor occupancy builds
+up slowly instead of peaking on day 1.</li>
 <li>
 <strong>Initial tumour cells.</strong> The SBML file starts each
 radial point at 0.3571 g; the packaged model uses

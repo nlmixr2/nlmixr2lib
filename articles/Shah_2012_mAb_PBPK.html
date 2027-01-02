@@ -432,8 +432,8 @@ numerical-only check.</p>
 <span>  <span class="st">"plasma"</span>, <span class="st">"bcc"</span>, <span class="st">"lnode"</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"vp_"</span>, <span class="va">organ_suffix</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"bc_"</span>, <span class="va">organ_suffix</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"eu_"</span>, <span class="va">organ_suffix</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"eb_"</span>, <span class="va">organ_suffix</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">organ_suffix</span>, <span class="st">"_endosome_unbound"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">organ_suffix</span>, <span class="st">"_endosome_bound"</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"is_"</span>, <span class="va">organ_suffix</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">sim_no_deg</span><span class="op">$</span><span class="va">total_igg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">sim_no_deg</span><span class="op">[</span>, <span class="va">igg_cols</span><span class="op">]</span><span class="op">)</span></span>
@@ -495,19 +495,26 @@ Verify in the heart endosome:</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">24</span>, <span class="fl">100</span>, <span class="fl">200</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">transmute</span><span class="op">(</span></span>
 <span>    time_h            <span class="op">=</span> <span class="va">time</span>,</span>
-<span>    fr_heart          <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">fr_heart</span>, <span class="fl">6</span><span class="op">)</span>,</span>
-<span>    eb_heart          <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">eb_heart</span>, <span class="fl">6</span><span class="op">)</span>,</span>
-<span>    sum_fr_eb_heart   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">fr_heart</span> <span class="op">+</span> <span class="va">eb_heart</span>, <span class="fl">6</span><span class="op">)</span>,</span>
+<span>    heart_fcrn_unbound          <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">heart_fcrn_unbound</span>, <span class="fl">6</span><span class="op">)</span>,</span>
+<span>    heart_endosome_bound          <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">heart_endosome_bound</span>, <span class="fl">6</span><span class="op">)</span>,</span>
+<span>    sum_fr_eb_heart   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">heart_fcrn_unbound</span> <span class="op">+</span> <span class="va">heart_endosome_bound</span>, <span class="fl">6</span><span class="op">)</span>,</span>
 <span>    expected          <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">fcrn_init_heart</span>, <span class="fl">6</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">fcrn_check</span>,</span>
 <span>             caption <span class="op">=</span> <span class="st">"FcRn mass balance in the heart endosome."</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <caption>FcRn mass balance in the heart endosome.</caption>
+<colgroup>
+<col width="9%">
+<col width="26%">
+<col width="29%">
+<col width="22%">
+<col width="12%">
+</colgroup>
 <thead><tr class="header">
 <th align="right">time_h</th>
-<th align="right">fr_heart</th>
-<th align="right">eb_heart</th>
+<th align="right">heart_fcrn_unbound</th>
+<th align="right">heart_endosome_bound</th>
 <th align="right">sum_fr_eb_heart</th>
 <th align="right">expected</th>
 </tr></thead>
@@ -576,21 +583,21 @@ do not hide it.</p>
 <span><span class="co"># tissue's own endosomal volume, instead of the whole-body volume of the</span></span>
 <span><span class="co"># authors' ADAPT code.</span></span>
 <span><span class="va">mod_text_clup</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">model</span><span class="op">(</span><span class="op">{</span></span>
-<span>  <span class="va">clu_ht</span> <span class="op">&lt;-</span> <span class="va">clup_pv</span> <span class="op">*</span> <span class="va">v_ht_e</span></span>
-<span>  <span class="va">clu_lu</span> <span class="op">&lt;-</span> <span class="va">clup_pv</span> <span class="op">*</span> <span class="va">v_lu_e</span></span>
-<span>  <span class="va">clu_mu</span> <span class="op">&lt;-</span> <span class="va">clup_pv</span> <span class="op">*</span> <span class="va">v_mu_e</span></span>
-<span>  <span class="va">clu_sk</span> <span class="op">&lt;-</span> <span class="va">clup_pv</span> <span class="op">*</span> <span class="va">v_sk_e</span></span>
-<span>  <span class="va">clu_ad</span> <span class="op">&lt;-</span> <span class="va">clup_pv</span> <span class="op">*</span> <span class="va">v_ad_e</span></span>
-<span>  <span class="va">clu_bo</span> <span class="op">&lt;-</span> <span class="va">clup_pv</span> <span class="op">*</span> <span class="va">v_bo_e</span></span>
-<span>  <span class="va">clu_br</span> <span class="op">&lt;-</span> <span class="va">clup_pv</span> <span class="op">*</span> <span class="va">v_br_e</span></span>
-<span>  <span class="va">clu_ki</span> <span class="op">&lt;-</span> <span class="va">clup_pv</span> <span class="op">*</span> <span class="va">v_ki_e</span></span>
-<span>  <span class="va">clu_li</span> <span class="op">&lt;-</span> <span class="va">clup_pv</span> <span class="op">*</span> <span class="va">v_li_e</span></span>
-<span>  <span class="va">clu_si</span> <span class="op">&lt;-</span> <span class="va">clup_pv</span> <span class="op">*</span> <span class="va">v_si_e</span></span>
-<span>  <span class="va">clu_lr</span> <span class="op">&lt;-</span> <span class="va">clup_pv</span> <span class="op">*</span> <span class="va">v_lr_e</span></span>
-<span>  <span class="va">clu_pa</span> <span class="op">&lt;-</span> <span class="va">clup_pv</span> <span class="op">*</span> <span class="va">v_pa_e</span></span>
-<span>  <span class="va">clu_th</span> <span class="op">&lt;-</span> <span class="va">clup_pv</span> <span class="op">*</span> <span class="va">v_th_e</span></span>
-<span>  <span class="va">clu_sp</span> <span class="op">&lt;-</span> <span class="va">clup_pv</span> <span class="op">*</span> <span class="va">v_sp_e</span></span>
-<span>  <span class="va">clu_ot</span> <span class="op">&lt;-</span> <span class="va">clup_pv</span> <span class="op">*</span> <span class="va">v_ot_e</span></span>
+<span>  <span class="va">cl_uptake_ht</span> <span class="op">&lt;-</span> <span class="va">clup_pv</span> <span class="op">*</span> <span class="va">v_ht_e</span></span>
+<span>  <span class="va">cl_uptake_lu</span> <span class="op">&lt;-</span> <span class="va">clup_pv</span> <span class="op">*</span> <span class="va">v_lu_e</span></span>
+<span>  <span class="va">cl_uptake_mu</span> <span class="op">&lt;-</span> <span class="va">clup_pv</span> <span class="op">*</span> <span class="va">v_mu_e</span></span>
+<span>  <span class="va">cl_uptake_sk</span> <span class="op">&lt;-</span> <span class="va">clup_pv</span> <span class="op">*</span> <span class="va">v_sk_e</span></span>
+<span>  <span class="va">cl_uptake_ad</span> <span class="op">&lt;-</span> <span class="va">clup_pv</span> <span class="op">*</span> <span class="va">v_ad_e</span></span>
+<span>  <span class="va">cl_uptake_bo</span> <span class="op">&lt;-</span> <span class="va">clup_pv</span> <span class="op">*</span> <span class="va">v_bo_e</span></span>
+<span>  <span class="va">cl_uptake_br</span> <span class="op">&lt;-</span> <span class="va">clup_pv</span> <span class="op">*</span> <span class="va">v_br_e</span></span>
+<span>  <span class="va">cl_uptake_ki</span> <span class="op">&lt;-</span> <span class="va">clup_pv</span> <span class="op">*</span> <span class="va">v_ki_e</span></span>
+<span>  <span class="va">cl_uptake_li</span> <span class="op">&lt;-</span> <span class="va">clup_pv</span> <span class="op">*</span> <span class="va">v_li_e</span></span>
+<span>  <span class="va">cl_uptake_si</span> <span class="op">&lt;-</span> <span class="va">clup_pv</span> <span class="op">*</span> <span class="va">v_si_e</span></span>
+<span>  <span class="va">cl_uptake_lr</span> <span class="op">&lt;-</span> <span class="va">clup_pv</span> <span class="op">*</span> <span class="va">v_lr_e</span></span>
+<span>  <span class="va">cl_uptake_pa</span> <span class="op">&lt;-</span> <span class="va">clup_pv</span> <span class="op">*</span> <span class="va">v_pa_e</span></span>
+<span>  <span class="va">cl_uptake_th</span> <span class="op">&lt;-</span> <span class="va">clup_pv</span> <span class="op">*</span> <span class="va">v_th_e</span></span>
+<span>  <span class="va">cl_uptake_sp</span> <span class="op">&lt;-</span> <span class="va">clup_pv</span> <span class="op">*</span> <span class="va">v_sp_e</span></span>
+<span>  <span class="va">cl_uptake_ot</span> <span class="op">&lt;-</span> <span class="va">clup_pv</span> <span class="op">*</span> <span class="va">v_ot_e</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
 <span><span class="va">sim_text_clup</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod_text_clup</span>, events <span class="op">=</span> <span class="va">ev_long</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -1197,9 +1204,10 @@ residual between observed and model-predicted concentrations and the
 paper does not report <code>sigma_intercept</code> /
 <code>sigma_slope</code>. The packaged model is a typical-value
 mechanistic simulator. For estimation use, IIV blocks could be added to
-<code>lclup</code>, <code>lkdeg</code>, etc. guided by the Table 6 CV%
-values (CV%=3.48 on <code>clup</code>, 15.7 on <code>kdeg</code>, 11.1
-on <code>fcrn</code>, &gt; 50 on <code>clnlf</code>).</li>
+<code>lcl_pinocytosis_per_v_endosome</code>, <code>lkdeg</code>, etc.
+guided by the Table 6 CV% values (CV%=3.48 on
+<code>cl_pinocytosis_per_v_endosome</code>, 15.7 on <code>kdeg</code>,
+11.1 on <code>fcrn</code>, &gt; 50 on <code>clnlf</code>).</li>
 <li>
 <strong>Compartment naming deviation from
 <code>data-raw/registers/compartments/</code>.</strong> The PBPK

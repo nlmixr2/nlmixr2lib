@@ -210,7 +210,7 @@ values come from Table 3 (Model B, right column) of the paper.</p>
 <td>Table 3, Model B footnote *</td>
 </tr>
 <tr class="odd">
-<td><code>kdiss</code></td>
+<td><code>koff_trastuzumab</code></td>
 <td>5.0e-2</td>
 <td>1/min</td>
 <td>Table 3, Model B</td>
@@ -242,7 +242,7 @@ values come from Table 3 (Model B, right column) of the paper.</p>
 </tr>
 <tr class="even">
 <td>
-<code>nf0</code> (NF(0))</td>
+<code>f_receptor_flat_membrane</code> (NF(0))</td>
 <td>0.62</td>
 <td>fraction</td>
 <td>Table 3, Model B</td>
@@ -455,7 +455,7 @@ bulk cell) for the ruffled-cell case.</p>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxSolve</span><span class="op">(</span></span>
 <span>    <span class="va">mod</span>,</span>
 <span>    <span class="fu">et</span><span class="op">(</span>time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">10</span>, <span class="fl">0</span>, <span class="fl">60</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>nf0 <span class="op">=</span> <span class="va">nf0_value</span><span class="op">)</span></span>
+<span>    params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>f_receptor_flat_membrane <span class="op">=</span> <span class="va">nf0_value</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span>  <span class="va">s</span><span class="op">$</span><span class="va">nobs</span><span class="op">[</span><span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">60</span><span class="op">]</span> <span class="op">/</span> <span class="va">s</span><span class="op">$</span><span class="va">nobs</span><span class="op">[</span><span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">0</span><span class="op">]</span></span>
 <span><span class="op">}</span></span>
@@ -507,8 +507,8 @@ ratio.</caption>
 <p>The ruffled-cell (60/40 mixture) prediction agrees with the paper’s
 value to within rounding. The flat-only prediction is somewhat smaller
 than the paper’s reported value (~0.52 vs 0.66); the gap is consistent
-with the OCR-derived precision of <code>kdiss</code> in the source’s
-published parameter table
+with the OCR-derived precision of <code>koff_trastuzumab</code> in the
+source’s published parameter table
 (<code>kdiss = (5.0 +- asymmetric) x 10^-2 /min</code>) and with the
 paper’s own statement that “the predicted ratios are significantly
 smaller than observed in the validation dataset” (Discussion, last
@@ -556,11 +556,11 @@ chase period is implemented by overriding <code>drug_stop_min</code> to
 <strong>Non-canonical compartment and parameter names.</strong> The
 model’s 16 mechanistic states (<code>nm_r</code>, <code>nmt_r</code>, …,
 <code>nita_f</code>) and rate constants (<code>kact_R_T0</code>,
-<code>kdiss</code>, <code>kon_a0</code>, <code>koff</code>,
-<code>kint_R_T</code>, <code>kint_F_T</code>, <code>nf0</code>,
-<code>sc</code>) do not match the canonical PK compartments
-(<code>depot</code>, <code>central</code>, …) or PK parameters
-(<code>lcl</code>, <code>lvc</code>, …) listed in
+<code>koff_trastuzumab</code>, <code>kon_a0</code>, <code>koff</code>,
+<code>kint_R_T</code>, <code>kint_F_T</code>,
+<code>f_receptor_flat_membrane</code>, <code>sc</code>) do not match the
+canonical PK compartments (<code>depot</code>, <code>central</code>, …)
+or PK parameters (<code>lcl</code>, <code>lvc</code>, …) listed in
 <code>R/conventions.R</code>. <code><a href="../reference/checkModelConventions.html">checkModelConventions()</a></code> emits
 a warning per non-canonical name; these warnings are expected and
 documented here because the source paper is a mechanistic

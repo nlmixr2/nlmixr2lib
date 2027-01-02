@@ -1,1 +1,0 @@
-{"names":["ENDO_ULCER"],"notes":"IBD-specific structural-disease-activity indicator, distinct from the symptom-driven SCORE_CDAI / SCORE_PMAYO and the biomarker-driven SCORE_CALPRO / CRP. Useful as a covariate on baseline biomarkers (FC, CRP) and as a stratifier for simulations of biochemical remission.","models":[{"n":"Aguiar_2021_ustekinumab","v":"Aguiar_2021_ustekinumab"}]}

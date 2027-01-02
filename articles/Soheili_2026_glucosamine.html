@@ -306,7 +306,8 @@ normalised scale throughout.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lfsulfate</code>, <code>lfhcl</code>
+<code>lfsulfate</code>,
+<code>lfdepot_glucosamine_hydrochloride</code>
 </td>
 <td>log(0.22), log(0.11), fixed</td>
 <td>Table 4</td>
@@ -330,7 +331,8 @@ normalised scale throughout.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>gag0</code>, <code>jsw0</code>, <code>gamma_jsw</code>
+<code>rbase_gag</code>, <code>rbase_jsw</code>,
+<code>pow_jsw</code>
 </td>
 <td>0.95, 4.2 mm, 1.0, fixed</td>
 <td>Table 4</td>
@@ -342,7 +344,7 @@ normalised scale throughout.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>alpha_struct</code>, <code>beta_drug</code>,
+<code>slope_pain_struct</code>, <code>emax_pain</code>,
 <code>ec50_pain</code>
 </td>
 <td>150, 5.0, 3.0 ug/mL, fixed</td>
@@ -395,10 +397,10 @@ row.</p>
 <span>  <span class="fu">solve_typical</span><span class="op">(</span><span class="fu">arm_events</span><span class="op">(</span><span class="va">t5_times</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">3L</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>arm <span class="op">=</span> <span class="st">"Placebo (GAIT)"</span><span class="op">)</span>,</span>
 <span>  <span class="fu">solve_typical</span><span class="op">(</span><span class="fu">arm_events</span><span class="op">(</span><span class="va">t5_times</span>, <span class="fl">1500</span>, <span class="fl">1</span>, <span class="fl">4L</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>arm <span class="op">=</span> <span class="st">"GH 1500 mg"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etagag0', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfhcl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etagag0', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfhcl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etagag0', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfhcl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etagag0', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfhcl'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etarbase_gag', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfdepot_glucosamine_hydrochloride'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etarbase_gag', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfdepot_glucosamine_hydrochloride'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etarbase_gag', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfdepot_glucosamine_hydrochloride'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etarbase_gag', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfdepot_glucosamine_hydrochloride'</span></span>
 <span></span>
 <span><span class="va">table5</span> <span class="op">&lt;-</span> <span class="fu">tribble</span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">endpoint</span>, <span class="op">~</span><span class="va">arm</span>, <span class="op">~</span><span class="va">week</span>, <span class="op">~</span><span class="va">observed</span>, <span class="op">~</span><span class="va">published</span>,</span>
@@ -636,8 +638,8 @@ exactly; the difference is far below the printed precision:</p>
 <span>  <span class="fu">solve_typical</span><span class="op">(</span><span class="fu">arm_events</span><span class="op">(</span><span class="va">grid</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">1L</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>arm <span class="op">=</span> <span class="st">"Placebo"</span><span class="op">)</span>,</span>
 <span>  <span class="fu">solve_typical</span><span class="op">(</span><span class="fu">arm_events</span><span class="op">(</span><span class="va">grid</span>, <span class="fl">1500</span>, <span class="fl">0</span>, <span class="fl">2L</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>arm <span class="op">=</span> <span class="st">"Glucosamine 1500 mg/day"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etagag0', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfhcl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etagag0', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfhcl'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etarbase_gag', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfdepot_glucosamine_hydrochloride'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etarbase_gag', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfdepot_glucosamine_hydrochloride'</span></span>
 <span><span class="va">obs_jsw</span> <span class="op">&lt;-</span> <span class="fu">tribble</span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">study</span>, <span class="op">~</span><span class="va">arm</span>, <span class="op">~</span><span class="va">time</span>, <span class="op">~</span><span class="va">jswcfb</span>,</span>
 <span>  <span class="st">"Reginster 2001"</span>, <span class="st">"Placebo"</span>, <span class="fl">52</span>, <span class="op">-</span><span class="fl">0.06</span>,</span>
@@ -663,8 +665,8 @@ exactly; the difference is far below the printed precision:</p>
 <span>  <span class="fu">solve_typical</span><span class="op">(</span><span class="fu">arm_events</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">24</span>, by <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">1L</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>arm <span class="op">=</span> <span class="st">"Placebo"</span><span class="op">)</span>,</span>
 <span>  <span class="fu">solve_typical</span><span class="op">(</span><span class="fu">arm_events</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">24</span>, by <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>, <span class="fl">1500</span>, <span class="fl">1</span>, <span class="fl">2L</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>arm <span class="op">=</span> <span class="st">"Glucosamine HCl 1500 mg/day"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etagag0', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfhcl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etagag0', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfhcl'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etarbase_gag', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfdepot_glucosamine_hydrochloride'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etarbase_gag', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfdepot_glucosamine_hydrochloride'</span></span>
 <span><span class="va">obs_gait</span> <span class="op">&lt;-</span> <span class="va">table5</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">endpoint</span> <span class="op">==</span> <span class="st">"WOMAC"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>arm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">arm</span> <span class="op">==</span> <span class="st">"GH 1500 mg"</span>, <span class="st">"Glucosamine HCl 1500 mg/day"</span>, <span class="st">"Placebo"</span><span class="op">)</span><span class="op">)</span></span>
@@ -691,11 +693,11 @@ the observed arm means of Table 5).</p>
 <p>Table 7 re-runs the typical-value predictions with equal
 bioavailability for the two salt forms. The packaged model reproduces
 each row by overriding the fixed <code>lfsulfate</code> /
-<code>lfhcl</code>. The GAIT pain difference is placebo minus
-glucosamine hydrochloride at week 24.</p>
+<code>lfdepot_glucosamine_hydrochloride</code>. The GAIT pain difference
+is placebo minus glucosamine hydrochloride at week 24.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">scenario</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">f_s</span>, <span class="va">f_h</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">pars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>lfsulfate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">f_s</span><span class="op">)</span>, lfhcl <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">f_h</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">pars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>lfsulfate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">f_s</span><span class="op">)</span>, lfdepot_glucosamine_hydrochloride <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">f_h</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">w156</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    <span class="fu">solve_typical</span><span class="op">(</span><span class="fu">arm_events</span><span class="op">(</span><span class="fl">156</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, <span class="va">pars</span><span class="op">)</span><span class="op">$</span><span class="va">jswcfb</span>,</span>
 <span>    <span class="fu">solve_typical</span><span class="op">(</span><span class="fu">arm_events</span><span class="op">(</span><span class="fl">156</span>, <span class="fl">1500</span>, <span class="fl">0</span><span class="op">)</span>, <span class="va">pars</span><span class="op">)</span><span class="op">$</span><span class="va">jswcfb</span></span>
@@ -714,22 +716,22 @@ glucosamine hydrochloride at week 24.</p>
 <span>  <span class="st">"Equal high"</span>, <span class="fl">0.22</span>, <span class="fl">0.22</span>, <span class="fl">0.211</span>, <span class="fl">1.9</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">res7</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mapply.html" class="external-link">mapply</a></span><span class="op">(</span><span class="va">scenario</span>, <span class="va">t7</span><span class="op">$</span><span class="va">f_s</span>, <span class="va">t7</span><span class="op">$</span><span class="va">f_h</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etagag0', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfhcl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etagag0', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfhcl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etagag0', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfhcl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etagag0', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfhcl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etagag0', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfhcl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etagag0', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfhcl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etagag0', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfhcl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etagag0', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfhcl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etagag0', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfhcl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etagag0', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfhcl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etagag0', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfhcl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etagag0', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfhcl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etagag0', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfhcl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etagag0', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfhcl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etagag0', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfhcl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etagag0', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfhcl'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etarbase_gag', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfdepot_glucosamine_hydrochloride'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etarbase_gag', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfdepot_glucosamine_hydrochloride'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etarbase_gag', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfdepot_glucosamine_hydrochloride'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etarbase_gag', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfdepot_glucosamine_hydrochloride'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etarbase_gag', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfdepot_glucosamine_hydrochloride'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etarbase_gag', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfdepot_glucosamine_hydrochloride'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etarbase_gag', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfdepot_glucosamine_hydrochloride'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etarbase_gag', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfdepot_glucosamine_hydrochloride'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etarbase_gag', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfdepot_glucosamine_hydrochloride'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etarbase_gag', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfdepot_glucosamine_hydrochloride'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etarbase_gag', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfdepot_glucosamine_hydrochloride'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etarbase_gag', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfdepot_glucosamine_hydrochloride'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etarbase_gag', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfdepot_glucosamine_hydrochloride'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etarbase_gag', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfdepot_glucosamine_hydrochloride'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etarbase_gag', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfdepot_glucosamine_hydrochloride'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalksyn', 'etalkdeg', 'etalimax_deg', 'etarbase_gag', 'etapain0', 'etalpmax', 'etalfsulfate', 'etalfdepot_glucosamine_hydrochloride'</span></span>
 <span><span class="va">t7</span> <span class="op">&lt;-</span> <span class="va">t7</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>te_sim <span class="op">=</span> <span class="va">res7</span><span class="op">[</span>, <span class="st">"te"</span><span class="op">]</span>, pain_sim <span class="op">=</span> <span class="va">res7</span><span class="op">[</span>, <span class="st">"pain"</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">t7</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span></span>
@@ -837,11 +839,11 @@ ksyn rule) are part of the model.</p>
 <span>    etalksyn <span class="op">=</span> <span class="fu">ln</span><span class="op">(</span><span class="va">cv</span><span class="op">[[</span><span class="st">"ksyn"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>    etalkdeg <span class="op">=</span> <span class="fu">ln</span><span class="op">(</span><span class="va">cv</span><span class="op">[[</span><span class="st">"kdeg"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>    etalimax_deg <span class="op">=</span> <span class="fu">ln</span><span class="op">(</span><span class="va">cv</span><span class="op">[[</span><span class="st">"imax"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>    etagag0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="va">cv</span><span class="op">[[</span><span class="st">"gag0"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="fl">0.95</span><span class="op">)</span>,</span>
+<span>    etarbase_gag <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="va">cv</span><span class="op">[[</span><span class="st">"rbase_gag"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="fl">0.95</span><span class="op">)</span>,</span>
 <span>    etapain0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="va">cv</span><span class="op">[[</span><span class="st">"pain0"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="fl">46.651892</span><span class="op">)</span>,</span>
 <span>    etalpmax <span class="op">=</span> <span class="fu">ln</span><span class="op">(</span><span class="va">cv</span><span class="op">[[</span><span class="st">"pmax"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>    etalfsulfate <span class="op">=</span> <span class="fu">ln</span><span class="op">(</span><span class="va">cv</span><span class="op">[[</span><span class="st">"f"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>    etalfhcl <span class="op">=</span> <span class="fu">ln</span><span class="op">(</span><span class="va">cv</span><span class="op">[[</span><span class="st">"f"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span>    etalfdepot_glucosamine_hydrochloride <span class="op">=</span> <span class="fu">ln</span><span class="op">(</span><span class="va">cv</span><span class="op">[[</span><span class="st">"f"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">cohort_events</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">n</span>, <span class="va">times</span>, <span class="va">dose</span>, <span class="va">hcl</span><span class="op">)</span> <span class="op">{</span></span>
@@ -851,7 +853,7 @@ ksyn rule) are part of the model.</p>
 <span>      DOSE_GLUCOSAMINE_MGD <span class="op">=</span> <span class="va">dose</span>, FORM_GLUCOSAMINE_HYDROCHLORIDE <span class="op">=</span> <span class="va">hcl</span></span>
 <span>    <span class="op">)</span></span>
 <span><span class="op">}</span></span>
-<span><span class="va">cv_calibration</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>ksyn <span class="op">=</span> <span class="fl">0.40</span>, kdeg <span class="op">=</span> <span class="fl">0.40</span>, imax <span class="op">=</span> <span class="fl">0.30</span>, gag0 <span class="op">=</span> <span class="fl">0.15</span>, pain0 <span class="op">=</span> <span class="fl">0.25</span>, pmax <span class="op">=</span> <span class="fl">0.50</span>, f <span class="op">=</span> <span class="fl">0.35</span><span class="op">)</span></span>
+<span><span class="va">cv_calibration</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>ksyn <span class="op">=</span> <span class="fl">0.40</span>, kdeg <span class="op">=</span> <span class="fl">0.40</span>, imax <span class="op">=</span> <span class="fl">0.30</span>, rbase_gag <span class="op">=</span> <span class="fl">0.15</span>, pain0 <span class="op">=</span> <span class="fl">0.25</span>, pmax <span class="op">=</span> <span class="fl">0.50</span>, f <span class="op">=</span> <span class="fl">0.35</span><span class="op">)</span></span>
 <span><span class="va">n_vp</span> <span class="op">&lt;-</span> <span class="fl">200</span></span>
 <span><span class="va">eta_vp</span> <span class="op">&lt;-</span> <span class="fu">draw_etas</span><span class="op">(</span><span class="va">n_vp</span>, <span class="va">cv_calibration</span>, seed <span class="op">=</span> <span class="fl">20261224</span><span class="op">)</span></span>
 <span><span class="va">vp_times</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">156</span>, by <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
@@ -1047,7 +1049,7 @@ structural results below are unaffected. Each analysis in the paper drew
 a new population of 500; here one population of 200 is reused across
 doses and durations.</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">cv_translational</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>ksyn <span class="op">=</span> <span class="fl">0.55</span>, kdeg <span class="op">=</span> <span class="fl">0.55</span>, imax <span class="op">=</span> <span class="fl">0.50</span>, gag0 <span class="op">=</span> <span class="fl">0.25</span>, pain0 <span class="op">=</span> <span class="fl">0.35</span>, pmax <span class="op">=</span> <span class="fl">0.65</span>, f <span class="op">=</span> <span class="fl">0.55</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">cv_translational</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>ksyn <span class="op">=</span> <span class="fl">0.55</span>, kdeg <span class="op">=</span> <span class="fl">0.55</span>, imax <span class="op">=</span> <span class="fl">0.50</span>, rbase_gag <span class="op">=</span> <span class="fl">0.25</span>, pain0 <span class="op">=</span> <span class="fl">0.35</span>, pmax <span class="op">=</span> <span class="fl">0.65</span>, f <span class="op">=</span> <span class="fl">0.55</span><span class="op">)</span></span>
 <span><span class="va">eta_tr</span> <span class="op">&lt;-</span> <span class="fu">draw_etas</span><span class="op">(</span><span class="va">n_vp</span>, <span class="va">cv_translational</span>, seed <span class="op">=</span> <span class="fl">20261225</span><span class="op">)</span></span>
 <span><span class="va">placebo_tr</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="fu">cohort_events</span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">52</span> <span class="op">*</span> <span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, <span class="va">eta_tr</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>

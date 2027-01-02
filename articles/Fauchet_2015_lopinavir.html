@@ -228,20 +228,21 @@ variance.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lkhsa</code> (log K_HSA, L/umol; linear HSA term)</td>
+<code>lslope_binding_hsa</code> (log K_HSA, L/umol; linear HSA
+term)</td>
 <td>log(0.036)</td>
 <td>Table 2 row K_HSA</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lkaag</code> (log K_AAG, umol/L; saturable AAG
+<code>lkd_aag</code> (log K_AAG, umol/L; saturable AAG
 dissociation)</td>
 <td>log(0.159)</td>
 <td>Table 2 row N_AAG K_AAG</td>
 </tr>
 <tr class="even">
 <td>
-<code>naag</code> (LPV binding sites on AAG, fixed)</td>
+<code>n_sites_aag</code> (LPV binding sites on AAG, fixed)</td>
 <td>1</td>
 <td>Table 2 footnote c; Results paragraph ‘The N_AAG value was fixed to
 1 in the final model’</td>
@@ -259,7 +260,7 @@ dissociation)</td>
 <td>Table 2 row sigma_total</td>
 </tr>
 <tr class="odd">
-<td><code>propSd_Cunbound</code></td>
+<td><code>propSd_Cc_unbound</code></td>
 <td>0.282</td>
 <td>Table 2 row sigma_unbound</td>
 </tr>
@@ -305,19 +306,20 @@ Bouillon-Pichault et al. 2011 (reference 37 in the source paper).</p>
 </tr>
 <tr class="even">
 <td>
-<code>lk1f</code> (log maternal-to-fetal rate, 1/h)</td>
+<code>lk_central_fetal</code> (log maternal-to-fetal rate, 1/h)</td>
 <td>log(0.035)</td>
 <td>Table 4 row K_1F</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lkfla</code> (log fetal-to-amniotic rate, 1/h)</td>
+<code>lk_fetal_amniotic</code> (log fetal-to-amniotic rate,
+1/h)</td>
 <td>log(0.289)</td>
 <td>Table 4 row K_FLA</td>
 </tr>
 <tr class="even">
 <td>
-<code>lkla</code> (log amniotic elimination rate, 1/h)</td>
+<code>lkel_amniotic</code> (log amniotic elimination rate, 1/h)</td>
 <td>log(0.453)</td>
 <td>Table 4 row K_LA</td>
 </tr>
@@ -343,7 +345,7 @@ a clearance that was 39% higher’</td>
 </tr>
 <tr class="even">
 <td>
-<code>etalk1f</code> variance</td>
+<code>etalk_central_fetal</code> variance</td>
 <td>0.886^2 = 0.7850</td>
 <td>Table 4 row omega_K1F</td>
 </tr>
@@ -429,7 +431,7 @@ dosing interval.</p>
 <span><span class="va">ss_unbound</span> <span class="op">&lt;-</span> <span class="va">sims_unbound</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">156</span>, <span class="va">time</span> <span class="op">&lt;=</span> <span class="fl">168</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>t_in_tau <span class="op">=</span> <span class="va">time</span> <span class="op">-</span> <span class="fl">156</span>,</span>
-<span>                fu <span class="op">=</span> <span class="va">Cunbound</span> <span class="op">/</span> <span class="va">Cc</span><span class="op">)</span></span>
+<span>                fu <span class="op">=</span> <span class="va">Cc_unbound</span> <span class="op">/</span> <span class="va">Cc</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">ss_unbound</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">t_in_tau</span>, <span class="va">Cc</span>, colour <span class="op">=</span> <span class="va">cohort</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -446,8 +448,8 @@ dosing interval.</p>
 <span>    Cmax_total_mgL <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span>,</span>
 <span>    Cmin_total_mgL <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span>,</span>
 <span>    Cavg_total_mgL <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span>,</span>
-<span>    Cmax_unbound_mgL <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">Cunbound</span><span class="op">)</span>,</span>
-<span>    Cmin_unbound_mgL <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">Cunbound</span><span class="op">)</span>,</span>
+<span>    Cmax_unbound_mgL <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">Cc_unbound</span><span class="op">)</span>,</span>
+<span>    Cmin_unbound_mgL <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">Cc_unbound</span><span class="op">)</span>,</span>
 <span>    median_fu_pct <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">fu</span><span class="op">)</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span></span>
@@ -553,8 +555,8 @@ relative-CL ratio implied by <code>cov_preg_cl</code>.</p>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalk1f'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalk1f'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalk_central_fetal'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalk_central_fetal'</span></span></code></pre></div>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ss_mfla</span> <span class="op">&lt;-</span> <span class="va">sims_mfla</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">156</span>, <span class="va">time</span> <span class="op">&lt;=</span> <span class="fl">168</span><span class="op">)</span> <span class="op">|&gt;</span></span>

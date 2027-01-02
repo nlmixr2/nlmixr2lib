@@ -196,13 +196,14 @@ each <code>ini()</code> entry in
 <tbody>
 <tr class="odd">
 <td>
-<code>lkng</code> (net growth rate kng, 1/h)</td>
+<code>lkgrow_net</code> (net growth rate kng, 1/h)</td>
 <td>log(0.02)</td>
 <td>Table 2 (page 9), transit compartment; Results page 7</td>
 </tr>
 <tr class="even">
 <td>
-<code>ltau</code> (mean transit time tau, h)</td>
+<code>lmtt_transit_compartment</code> (mean transit time tau,
+h)</td>
 <td>log(34.1)</td>
 <td>Table 2 (page 9), transit compartment; Results page 7</td>
 </tr>
@@ -324,9 +325,9 @@ state.</p>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">mod_sarcoma</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">ini</span><span class="op">(</span>lkng <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.035</span><span class="op">)</span>, ltau <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">30.0</span><span class="op">)</span>, kkill <span class="op">=</span> <span class="fl">0.34</span>, lec50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.32</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lkng` to `-3.35240721749272`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `ltau` to `3.40119738166216`</span></span>
+<span>  <span class="fu">ini</span><span class="op">(</span>lkgrow_net <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.035</span><span class="op">)</span>, lmtt_transit_compartment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">30.0</span><span class="op">)</span>, kkill <span class="op">=</span> <span class="fl">0.34</span>, lec50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.32</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkgrow_net` to `-3.35240721749272`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lmtt_transit_compartment` to `3.40119738166216`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `kkill` to `0.34`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lec50` to `-1.13943428318836`</span></span>
 <span></span>
@@ -506,10 +507,10 @@ drawn from a fine grid.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># kng = 0.0204 h-1 still rounds to the published 0.02 h-1.</span></span>
 <span><span class="va">sim_kng</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span></span>
-<span>  <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>lkng <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0204</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>lkgrow_net <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0204</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="fu">make_events</span><span class="op">(</span><span class="va">c0</span><span class="op">$</span><span class="va">c0</span><span class="op">[</span><span class="va">c0</span><span class="op">$</span><span class="va">cell_line</span> <span class="op">==</span> <span class="st">"Ehrlich ascites"</span><span class="op">]</span>, <span class="fl">420</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lkng` to `-3.89222037813197`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkgrow_net` to `-3.89222037813197`</span></span>
 <span><span class="va">compare_kng</span> <span class="op">&lt;-</span> <span class="va">pub_curve</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">cell_line</span> <span class="op">==</span> <span class="st">"Ehrlich ascites"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rowwise</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -693,7 +694,7 @@ arms.</caption>
 <code class="sourceCode R"><span><span class="co"># Results, page 7: doubling times 34.6 h (Ehrlich ascites) and 19.8 h</span></span>
 <span><span class="co"># (sarcoma 180), estimated from kng.</span></span>
 <span><span class="va">doubling</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  ehrlich <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkng"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>  ehrlich <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkgrow_net"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>  sarcoma <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="fl">0.035</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">doubling</span>, <span class="fl">2</span><span class="op">)</span></span>

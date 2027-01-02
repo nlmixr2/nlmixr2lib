@@ -194,10 +194,11 @@ antibiotic-susceptible cells.</li>
 cells.</li>
 </ul>
 <p>Bacteria can transition between pools via the rate constants
-<code>ksp</code> (S -&gt; P) and <code>kps</code> (P -&gt; S; held fixed
-at 0 because the data did not identify a back-conversion rate). Both
-pools experience first-order natural death at rate <code>kd</code>. Only
-the susceptible pool grows (with a logistic carrying-capacity limit at
+<code>k_susceptible_persister</code> (S -&gt; P) and
+<code>k_persister_susceptible</code> (P -&gt; S; held fixed at 0 because
+the data did not identify a back-conversion rate). Both pools experience
+first-order natural death at rate <code>kdeath</code>. Only the
+susceptible pool grows (with a logistic carrying-capacity limit at
 <code>popmax</code>) and only the susceptible pool is killed by the drug
 (Emax kill with <code>kmax</code> and <code>ec50</code>). Two
 delay-onset terms <code>(1 - exp(-dgs*t))</code> and
@@ -243,7 +244,7 @@ IIVs and the residual SIGMA.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>lks</code></td>
+<td><code>lkgrow</code></td>
 <td>log(1.19)</td>
 <td>Table 1, structural (ks)</td>
 </tr>
@@ -270,32 +271,32 @@ IIVs and the residual SIGMA.</p>
 <td>Table 1, Nmax (FIXED)</td>
 </tr>
 <tr class="even">
-<td><code>ldgs</code></td>
+<td><code>lkdecay_growth_delay</code></td>
 <td>fixed(log(0.24))</td>
 <td>Table 1, dgs (FIXED from growth control)</td>
 </tr>
 <tr class="odd">
-<td><code>ldks</code></td>
+<td><code>lkdecay_kill_delay</code></td>
 <td>log(0.50)</td>
 <td>Table 1, dks</td>
 </tr>
 <tr class="even">
-<td><code>lksp</code></td>
+<td><code>lk_susceptible_persister</code></td>
 <td>log(0.004)</td>
 <td>Table 1, ksp</td>
 </tr>
 <tr class="odd">
-<td><code>kps</code></td>
+<td><code>k_persister_susceptible</code></td>
 <td>fixed(0)</td>
 <td>Table 1, kps (FIXED to 0; ref 22)</td>
 </tr>
 <tr class="even">
-<td><code>lkd</code></td>
+<td><code>lkdeath</code></td>
 <td>fixed(log(0.015))</td>
 <td>Table 1, kd (FIXED from growth control)</td>
 </tr>
 <tr class="odd">
-<td><code>logitf</code></td>
+<td><code>logitfsen</code></td>
 <td>logit(0.83)</td>
 <td>Table 1, F</td>
 </tr>
@@ -317,7 +318,7 @@ IIVs and the residual SIGMA.</p>
 <td>Methods ‘Organisms’</td>
 </tr>
 <tr class="odd">
-<td><code>etalks</code></td>
+<td><code>etalkgrow</code></td>
 <td>omega^2 = 0.013</td>
 <td>Table 1, eta(ks)</td>
 </tr>
@@ -327,12 +328,12 @@ IIVs and the residual SIGMA.</p>
 <td>Table 1, eta(Nmax)</td>
 </tr>
 <tr class="odd">
-<td><code>etaldgs</code></td>
+<td><code>etalkdecay_growth_delay</code></td>
 <td>omega^2 = 0.184</td>
 <td>Table 1, eta(dgs)</td>
 </tr>
 <tr class="even">
-<td><code>etaldks</code></td>
+<td><code>etalkdecay_kill_delay</code></td>
 <td>omega^2 = 0.079</td>
 <td>Table 1, eta(dks)</td>
 </tr>
@@ -410,7 +411,7 @@ plateau log_cfu is a structural target.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gc</span> <span class="op">&lt;-</span> <span class="fu">sim_one</span><span class="op">(</span><span class="st">"Schmidt_2009_rwj416457"</span>, dose_ug_per_ml <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalks', 'etalpopmax', 'etaldgs', 'etaldks'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkdecay_growth_delay', 'etalkdecay_kill_delay'</span></span>
 <span><span class="va">plateau_target</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="fl">3.39e9</span><span class="op">)</span></span>
 <span><span class="va">plateau_sim</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">gc</span><span class="op">$</span><span class="va">log_cfu</span>, <span class="fl">1L</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"Growth-control plateau log_cfu at 24 h: simulated = %.3f, target = %.3f\n"</span>,</span>
@@ -438,19 +439,19 @@ predictions of the published joint fit.</p>
 <span>    <span class="fu">mutate</span><span class="op">(</span>mic_multiple <span class="op">=</span> <span class="va">m</span>, drug <span class="op">=</span> <span class="st">"RWJ-416457"</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalks', 'etalpopmax', 'etaldgs', 'etaldks'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkdecay_growth_delay', 'etalkdecay_kill_delay'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalks', 'etalpopmax', 'etaldgs', 'etaldks'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkdecay_growth_delay', 'etalkdecay_kill_delay'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalks', 'etalpopmax', 'etaldgs', 'etaldks'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkdecay_growth_delay', 'etalkdecay_kill_delay'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalks', 'etalpopmax', 'etaldgs', 'etaldks'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkdecay_growth_delay', 'etalkdecay_kill_delay'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalks', 'etalpopmax', 'etaldgs', 'etaldks'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkdecay_growth_delay', 'etalkdecay_kill_delay'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalks', 'etalpopmax', 'etaldgs', 'etaldks'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkdecay_growth_delay', 'etalkdecay_kill_delay'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalks', 'etalpopmax', 'etaldgs', 'etaldks'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkdecay_growth_delay', 'etalkdecay_kill_delay'</span></span>
 <span><span class="va">panel_A_gc</span> <span class="op">&lt;-</span> <span class="va">gc</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>mic_multiple <span class="op">=</span> <span class="fl">0</span>, drug <span class="op">=</span> <span class="st">"RWJ-416457"</span><span class="op">)</span></span>
 <span><span class="va">panel_A_all</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="va">panel_A</span>, <span class="va">panel_A_gc</span><span class="op">)</span></span>
 <span></span>
@@ -467,23 +468,23 @@ predictions of the published joint fit.</p>
 <span>    <span class="fu">mutate</span><span class="op">(</span>mic_multiple <span class="op">=</span> <span class="va">m</span>, drug <span class="op">=</span> <span class="st">"linezolid"</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalks', 'etalpopmax', 'etaldgs', 'etaldks'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkdecay_growth_delay', 'etalkdecay_kill_delay'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalks', 'etalpopmax', 'etaldgs', 'etaldks'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkdecay_growth_delay', 'etalkdecay_kill_delay'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalks', 'etalpopmax', 'etaldgs', 'etaldks'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkdecay_growth_delay', 'etalkdecay_kill_delay'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalks', 'etalpopmax', 'etaldgs', 'etaldks'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkdecay_growth_delay', 'etalkdecay_kill_delay'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalks', 'etalpopmax', 'etaldgs', 'etaldks'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkdecay_growth_delay', 'etalkdecay_kill_delay'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalks', 'etalpopmax', 'etaldgs', 'etaldks'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkdecay_growth_delay', 'etalkdecay_kill_delay'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalks', 'etalpopmax', 'etaldgs', 'etaldks'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkdecay_growth_delay', 'etalkdecay_kill_delay'</span></span>
 <span><span class="va">panel_C_gc</span> <span class="op">&lt;-</span> <span class="fu">sim_one</span><span class="op">(</span><span class="st">"Schmidt_2009_linezolid"</span>, dose_ug_per_ml <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>mic_multiple <span class="op">=</span> <span class="fl">0</span>, drug <span class="op">=</span> <span class="st">"linezolid"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalks', 'etalpopmax', 'etaldgs', 'etaldks'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkdecay_growth_delay', 'etalkdecay_kill_delay'</span></span>
 <span><span class="va">panel_C_all</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="va">panel_C</span>, <span class="va">panel_C_gc</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">panel_C_all</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">log_cfu</span>, colour <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">mic_multiple</span><span class="op">)</span>, group <span class="op">=</span> <span class="va">mic_multiple</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -510,19 +511,19 @@ this purpose; the static sibling above uses the in-file
 <span>    <span class="fu">mutate</span><span class="op">(</span>mic_multiple <span class="op">=</span> <span class="va">m</span>, drug <span class="op">=</span> <span class="st">"RWJ-416457 (dynamic)"</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalks', 'etalpopmax', 'etaldgs', 'etaldks'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkdecay_growth_delay', 'etalkdecay_kill_delay'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalks', 'etalpopmax', 'etaldgs', 'etaldks'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkdecay_growth_delay', 'etalkdecay_kill_delay'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalks', 'etalpopmax', 'etaldgs', 'etaldks'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkdecay_growth_delay', 'etalkdecay_kill_delay'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalks', 'etalpopmax', 'etaldgs', 'etaldks'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkdecay_growth_delay', 'etalkdecay_kill_delay'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalks', 'etalpopmax', 'etaldgs', 'etaldks'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkdecay_growth_delay', 'etalkdecay_kill_delay'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalks', 'etalpopmax', 'etaldgs', 'etaldks'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkdecay_growth_delay', 'etalkdecay_kill_delay'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalks', 'etalpopmax', 'etaldgs', 'etaldks'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkdecay_growth_delay', 'etalkdecay_kill_delay'</span></span>
 <span><span class="va">panel_B_all</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="va">panel_B</span>,</span>
 <span>                         <span class="va">panel_A_gc</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>drug <span class="op">=</span> <span class="st">"RWJ-416457 (dynamic)"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -540,19 +541,19 @@ this purpose; the static sibling above uses the in-file
 <span>    <span class="fu">mutate</span><span class="op">(</span>mic_multiple <span class="op">=</span> <span class="va">m</span>, drug <span class="op">=</span> <span class="st">"linezolid (dynamic)"</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalks', 'etalpopmax', 'etaldgs', 'etaldks'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkdecay_growth_delay', 'etalkdecay_kill_delay'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalks', 'etalpopmax', 'etaldgs', 'etaldks'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkdecay_growth_delay', 'etalkdecay_kill_delay'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalks', 'etalpopmax', 'etaldgs', 'etaldks'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkdecay_growth_delay', 'etalkdecay_kill_delay'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalks', 'etalpopmax', 'etaldgs', 'etaldks'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkdecay_growth_delay', 'etalkdecay_kill_delay'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalks', 'etalpopmax', 'etaldgs', 'etaldks'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkdecay_growth_delay', 'etalkdecay_kill_delay'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalks', 'etalpopmax', 'etaldgs', 'etaldks'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkdecay_growth_delay', 'etalkdecay_kill_delay'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalks', 'etalpopmax', 'etaldgs', 'etaldks'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkdecay_growth_delay', 'etalkdecay_kill_delay'</span></span>
 <span><span class="va">panel_D_all</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="va">panel_D</span>,</span>
 <span>                         <span class="va">panel_C_gc</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>drug <span class="op">=</span> <span class="st">"linezolid (dynamic)"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>

@@ -291,7 +291,7 @@ below and in <em>Assumptions and deviations</em>.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>d/dt(pdl1)</code>, <code>pdl1free</code>
+<code>d/dt(pdl1)</code>, <code>pdl1_unbound</code>
 </td>
 <td>n/a</td>
 <td>ODE</td>
@@ -393,7 +393,7 @@ S2 misprints <code>0.013 nM</code>, i.e. 0.013 uM)</td>
 </td>
 </tr>
 <tr class="even">
-<td><code>convf_mab</code></td>
+<td><code>nmol_per_mg_antibody</code></td>
 <td>
 <code>6.66</code> nmol/mg</td>
 <td>fixed</td>
@@ -448,7 +448,7 @@ S2 <code>2.05</code>
 </td>
 </tr>
 <tr class="even">
-<td><code>tvmax_tumor</code></td>
+<td><code>popmax_tumor</code></td>
 <td>
 <code>3500</code> uL</td>
 <td>fixed (assumed)</td>
@@ -479,8 +479,8 @@ S2 <code>TVmax</code>
 </tr>
 <tr class="odd">
 <td>
-<code>kpro_tn</code>, <code>kdif_tn</code>, <code>kel_tn</code>,
-<code>kapo_ctl</code>
+<code>kpro_tn</code>, <code>k_tcell_naive_tcell_ctl</code>,
+<code>kel_tn</code>, <code>k_apop_tcell_ctl</code>
 </td>
 <td>
 <code>3.0</code>, <code>3.2</code>, <code>0.2</code>,
@@ -491,7 +491,7 @@ S2 <code>TVmax</code>
 </td>
 </tr>
 <tr class="even">
-<td><code>beff</code></td>
+<td><code>kkill_tcell_ctl</code></td>
 <td>
 <code>0.001</code> 1/(day*cell)</td>
 <td>fixed (Kosinsky 2018)</td>
@@ -501,7 +501,7 @@ S2 <code>bef</code>
 </td>
 </tr>
 <tr class="odd">
-<td><code>lkln</code></td>
+<td><code>lkin_max_tcell_naive</code></td>
 <td>
 <code>log(209.674)</code> cells/day</td>
 <td>estimated (RSE 5.47%)</td>
@@ -511,7 +511,7 @@ S2 <code>bef</code>
 </td>
 </tr>
 <tr class="even">
-<td><code>lsl</code></td>
+<td><code>lec50_antigen_tcell_naive_infiltration</code></td>
 <td>
 <code>log(4.5558)</code> uL/day</td>
 <td>estimated (RSE 24.3%)</td>
@@ -521,8 +521,9 @@ S2 <code>bef</code>
 </tr>
 <tr class="odd">
 <td>
-<code>cov_study_civ226_sl</code>, <code>cov_study_civ227_sl</code>,
-<code>cov_study_civ258_sl</code>
+<code>cov_study_civ226_ec50_antigen_tcell_naive_infiltration</code>,
+<code>cov_study_civ227_ec50_antigen_tcell_naive_infiltration</code>,
+<code>cov_study_civ258_ec50_antigen_tcell_naive_infiltration</code>
 </td>
 <td>
 <code>-0.7375</code>, <code>-0.7470</code>, <code>0.2613</code>
@@ -569,7 +570,7 @@ prints initial value <code>478</code>)</td>
 </td>
 </tr>
 <tr class="even">
-<td><code>lvado</code></td>
+<td><code>lconc_adenosine_tumor_max</code></td>
 <td>
 <code>log(100000)</code> nM</td>
 <td>fixed</td>
@@ -579,8 +580,8 @@ prints initial value <code>478</code>)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>cov_tumtp_mc38_vado</code>,
-<code>cov_tumtp_mca205_vado</code>
+<code>cov_tumtp_mc38_conc_adenosine_tumor_max</code>,
+<code>cov_tumtp_mca205_conc_adenosine_tumor_max</code>
 </td>
 <td>
 <code>-0.5</code>, <code>-3</code>
@@ -591,7 +592,7 @@ prints initial value <code>478</code>)</td>
 <code>beta_Vado_Model_*</code>; Table S2</td>
 </tr>
 <tr class="even">
-<td><code>kado_tumor</code></td>
+<td><code>tumor_volume50_adenosine</code></td>
 <td>
 <code>80</code> uL</td>
 <td>fixed</td>
@@ -600,7 +601,7 @@ prints initial value <code>478</code>)</td>
 from Table S2)</td>
 </tr>
 <tr class="odd">
-<td><code>scf_ado</code></td>
+<td><code>sf_adenosine</code></td>
 <td><code>1</code></td>
 <td>fixed</td>
 <td>
@@ -634,7 +635,7 @@ from Table S2)</td>
 from Table S2)</td>
 </tr>
 <tr class="odd">
-<td><code>lsr</code></td>
+<td><code>lec50_antigen_immunosuppressive_infiltration</code></td>
 <td>
 <code>log(57.052)</code> uL/day</td>
 <td>estimated (RSE 38.5%)</td>
@@ -644,8 +645,8 @@ from Table S2)</td>
 </tr>
 <tr class="even">
 <td>
-<code>cov_tumtp_mc38_sr</code>,
-<code>cov_tumtp_mca205_sr</code>
+<code>cov_tumtp_mc38_ec50_antigen_immunosuppressive_infiltration</code>,
+<code>cov_tumtp_mca205_ec50_antigen_immunosuppressive_infiltration</code>
 </td>
 <td>
 <code>-0.1555</code>, <code>0.5308</code>
@@ -671,7 +672,8 @@ scenarios)</td>
 </tr>
 <tr class="even">
 <td>
-<code>etalsl</code>, <code>etalsr</code>
+<code>etalec50_antigen_tcell_naive_infiltration</code>,
+<code>etalec50_antigen_immunosuppressive_infiltration</code>
 </td>
 <td>
 <code>0.10383</code>, <code>0.01872</code> (var)</td>
@@ -850,7 +852,8 @@ slots.</p>
 </h3>
 <p>We simulate 40 virtual animals per study and treatment arm (16 arms
 total; well below the 200/arm cap) with the model’s between-animal
-variability (<code>etalsl</code>, <code>etalsr</code>) active and
+variability (<code>etalec50_antigen_tcell_naive_infiltration</code>,
+<code>etalec50_antigen_immunosuppressive_infiltration</code>) active and
 <code>propSd_tumor</code> not applied to the noiseless state summary,
 mirroring the <code>simulx</code> simulations in
 <code>AZD4635_github.R</code>.</p>
@@ -907,7 +910,7 @@ mirroring the <code>simulx</code> simulations in
 <span>    ctl_q95   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">tcell_ctl</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
 <span>    ado_q50   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">ado_suppr</span>, <span class="fl">0.50</span><span class="op">)</span>,</span>
 <span>    isc_q50   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">isc</span>, <span class="fl">0.50</span><span class="op">)</span>,</span>
-<span>    pdl1_q50  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">pdl1free</span>, <span class="fl">0.50</span><span class="op">)</span>,</span>
+<span>    pdl1_q50  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">pdl1_unbound</span>, <span class="fl">0.50</span><span class="op">)</span>,</span>
 <span>    .groups   <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
@@ -1011,7 +1014,7 @@ intratumoral adenosine is 12- to 20-fold lower).</p>
 <span>  keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"study_label"</span>, <span class="st">"treatment"</span><span class="op">)</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">det_d30</span> <span class="op">&lt;-</span> <span class="va">sim_det</span> <span class="op">|&gt;</span></span>
@@ -1131,7 +1134,7 @@ mouse).</p>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>treatment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">treatment</span>, levels <span class="op">=</span> <span class="va">df_specs</span><span class="op">$</span><span class="va">treatment</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_s6</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">time</span>, y <span class="op">=</span> <span class="va">tumor</span>, colour <span class="op">=</span> <span class="va">treatment</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1244,14 +1247,14 @@ baseline (<code>Non-progressors</code>) or larger
 <span></span>
 <span><span class="va">f3_sum</span> <span class="op">&lt;-</span> <span class="va">sim_f3_grp</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span></span>
-<span>    cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">tumor</span>, <span class="va">cd8_tot</span>, <span class="va">tcell_ctl</span>, <span class="va">isc</span>, <span class="va">pdl1</span><span class="op">)</span>,</span>
+<span>    cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">tumor</span>, <span class="va">cd8_total</span>, <span class="va">tcell_ctl</span>, <span class="va">isc</span>, <span class="va">pdl1</span><span class="op">)</span>,</span>
 <span>    names_to <span class="op">=</span> <span class="st">"metric"</span>,</span>
 <span>    values_to <span class="op">=</span> <span class="st">"value"</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    metric <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span></span>
 <span>      <span class="va">metric</span>,</span>
-<span>      levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"tumor"</span>, <span class="st">"cd8_tot"</span>, <span class="st">"tcell_ctl"</span>, <span class="st">"isc"</span>, <span class="st">"pdl1"</span><span class="op">)</span>,</span>
+<span>      levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"tumor"</span>, <span class="st">"cd8_total"</span>, <span class="st">"tcell_ctl"</span>, <span class="st">"isc"</span>, <span class="st">"pdl1"</span><span class="op">)</span>,</span>
 <span>      labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Tumor volume (uL)"</span>, <span class="st">"Total CD8 (cells)"</span>, <span class="st">"dTeff (cells)"</span>, <span class="st">"ISC"</span>, <span class="st">"Total PD-L1"</span><span class="op">)</span></span>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1312,20 +1315,20 @@ then evaluate the five virtual combination additions of Figure 4C at day
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">base_mono</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">rxmod0</span>, <span class="va">ev_mc38_mono</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span><span class="op">$</span><span class="va">tumor</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
 <span><span class="va">base_combo</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">rxmod0</span>, <span class="va">ev_mc38_combo</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span><span class="op">$</span><span class="va">tumor</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
 <span></span>
 <span><span class="va">base_pars</span> <span class="op">&lt;-</span> <span class="va">rxmod0</span><span class="op">$</span><span class="va">theta</span></span>
 <span><span class="va">sens_params</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">param</span>,      <span class="op">~</span><span class="va">label</span>,    <span class="op">~</span><span class="va">is_log</span>,</span>
-<span>  <span class="st">"lkln"</span>,      <span class="st">"kLn"</span>,     <span class="cn">TRUE</span>,</span>
-<span>  <span class="st">"beff"</span>,      <span class="st">"beff"</span>,    <span class="cn">FALSE</span>,</span>
+<span>  <span class="st">"lkin_max_tcell_naive"</span>,      <span class="st">"kLn"</span>,     <span class="cn">TRUE</span>,</span>
+<span>  <span class="st">"kkill_tcell_ctl"</span>,      <span class="st">"kkill_tcell_ctl"</span>,    <span class="cn">FALSE</span>,</span>
 <span>  <span class="st">"lr_tumor"</span>,  <span class="st">"r"</span>,       <span class="cn">TRUE</span>,</span>
-<span>  <span class="st">"lsr"</span>,       <span class="st">"sR"</span>,      <span class="cn">TRUE</span>,</span>
-<span>  <span class="st">"lsl"</span>,       <span class="st">"sL"</span>,      <span class="cn">TRUE</span>,</span>
+<span>  <span class="st">"lec50_antigen_immunosuppressive_infiltration"</span>,       <span class="st">"sR"</span>,      <span class="cn">TRUE</span>,</span>
+<span>  <span class="st">"lec50_antigen_tcell_naive_infiltration"</span>,       <span class="st">"sL"</span>,      <span class="cn">TRUE</span>,</span>
 <span>  <span class="st">"ag_norm"</span>,   <span class="st">"Agnorm"</span>,  <span class="cn">FALSE</span>,</span>
-<span>  <span class="st">"lvado"</span>,     <span class="st">"VmaxAdo"</span>, <span class="cn">TRUE</span>,</span>
+<span>  <span class="st">"lconc_adenosine_tumor_max"</span>,     <span class="st">"VmaxAdo"</span>, <span class="cn">TRUE</span>,</span>
 <span>  <span class="st">"lkp_pdl1"</span>,  <span class="st">"Kp"</span>,      <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -1348,38 +1351,38 @@ then evaluate the five virtual combination additions of Figure 4C at day
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">}</span></span>
 <span><span class="op">}</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
 <span></span>
 <span><span class="va">sens_df</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="va">sens_rows</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span></span>
@@ -1449,21 +1452,21 @@ monotherapy and AZD4635 + anti-PD-L1 mAb combination.
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
 <span></span>
 <span><span class="va">tgi_tbl</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span></span>
@@ -1569,7 +1572,7 @@ has an exact closed-form <code>AUC0-inf</code>:</p>
 <span>  rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_pk</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">sim_pk</span><span class="op">$</span><span class="va">Cc</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_pk</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -1737,9 +1740,9 @@ must reproduce the untreated vehicle trajectory.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/desc.html" class="external-link">desc</a></span><span class="op">(</span><span class="va">evid</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">s_untr</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">rxmod0</span>, <span class="va">ev_untr</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
 <span><span class="va">s_zero</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">rxmod0</span>, <span class="va">ev_z</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
 <span><span class="va">max_rel_diff</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">s_zero</span><span class="op">$</span><span class="va">tumor</span> <span class="op">/</span> <span class="va">s_untr</span><span class="op">$</span><span class="va">tumor</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">max_rel_diff</span></span>
 <span><span class="co">#&gt; [1] 1.907752e-10</span></span>
@@ -1819,7 +1822,7 @@ active through day 7 and stops immediately after day 7.</p>
 <span>  rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl', 'etalsr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_tcell_naive_infiltration', 'etalec50_antigen_immunosuppressive_infiltration'</span></span>
 <span><span class="va">pre7</span> <span class="op">&lt;-</span> <span class="va">s_tiny</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&lt;=</span> <span class="fl">7</span><span class="op">)</span></span>
 <span><span class="va">post7</span> <span class="op">&lt;-</span> <span class="va">s_tiny</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;</span> <span class="fl">7.1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
@@ -1864,9 +1867,9 @@ which is implemented here.</li>
 and <code>populationParameters.txt</code> reports the final estimate
 <code>1279.917</code> cells (RSE 32.5%), which is implemented here.</li>
 <li>
-<code>kado_tumor</code> (<code>Kado = 80 uL</code>, fixed) and
-<code>lic50_a2ar</code> (<code>IC50_pop = 1.8232</code>, MLE, RSE
-39.3%): both appear in Supplement Equations 14 and 16
+<code>tumor_volume50_adenosine</code> (<code>Kado = 80 uL</code>,
+fixed) and <code>lic50_a2ar</code> (<code>IC50_pop = 1.8232</code>, MLE,
+RSE 39.3%): both appear in Supplement Equations 14 and 16
 (<code>EC50_Ado</code> and <code>EC50_A2Rs</code>) but were omitted from
 Table S2; both are taken from <code>populationParameters.txt</code> and
 <code>run01_finalref.mlxtran</code>.</li>
@@ -1875,10 +1878,10 @@ Table S2; both are taken from <code>populationParameters.txt</code> and
 <code>A2A_clean_tv_sim.txt</code> sets <code>Vmax_supr = 0.7</code>,
 which is implemented here.</li>
 <li>
-<code>convf_mab</code>: <code>A2A_clean_tv_sim.txt</code> applies
-<code>convF1 = 6.66 nmol/mg</code> (MW ~150 kDa) on mAb absorption into
-<code>central_mab</code>; this conversion is not tabulated in Table
-S2.</li>
+<code>nmol_per_mg_antibody</code>: <code>A2A_clean_tv_sim.txt</code>
+applies <code>convF1 = 6.66 nmol/mg</code> (MW ~150 kDa) on mAb
+absorption into <code>central_mab</code>; this conversion is not
+tabulated in Table S2.</li>
 <li>Growth-arrest switch <code>xf</code>:
 <code>A2A_clean_tv_sim.txt</code> sets <code>xf = 0</code> when
 <code>time &gt; 7 &amp; tumor &lt; 10</code>, preventing regrowth of
@@ -1897,12 +1900,13 @@ and <code>0.01872</code>).</li>
 Individual parameter records in
 <code>estimatedIndividualParameters.txt</code> confirm that
 <code>CIV151</code> is the 4-arm efficacy study (n = 40; reference for
-<code>sl</code>) and <code>CIV258</code> is the 5-arm dose-finding study
-(n = 40; Vehicle, PD-L1 mAb, and Combo 10/25/50 mg/kg). In
-<code>AZD4635_github.R</code>, the figure-facet labels swap
-<code>"MCA205: 1"</code> / <code>"MCA205: 2"</code> between Figure 2 and
-Figure S5; this vignette labels each panel with its unambiguous study ID
-(<code>CIV258</code> and <code>CIV151</code>).</li>
+<code>ec50_antigen_tcell_naive_infiltration</code>) and
+<code>CIV258</code> is the 5-arm dose-finding study (n = 40; Vehicle,
+PD-L1 mAb, and Combo 10/25/50 mg/kg). In <code>AZD4635_github.R</code>,
+the figure-facet labels swap <code>"MCA205: 1"</code> /
+<code>"MCA205: 2"</code> between Figure 2 and Figure S5; this vignette
+labels each panel with its unambiguous study ID (<code>CIV258</code> and
+<code>CIV151</code>).</li>
 <li>
 <strong>Mouse body weight and mg dosing:</strong> Both drugs are
 dosed in mg into <code>depot</code> and <code>depot_mab</code>.

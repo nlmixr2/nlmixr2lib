@@ -233,27 +233,28 @@ the authors’ own spatial grid: 25 um steps over 500 um, i.e. 21 nodes at
 <code>x = (n - 1) * 25 um</code>. Node 1 is the blood-mucus interface,
 whose free concentration is the boundary value <code>Cmucus_bc</code>
 (an algebraic output, not a state). Nodes 2-20 carry the free-drug
-states <code>mucus_free_slab2</code> … <code>mucus_free_slab20</code>,
-nodes 1-20 carry the bound-drug states <code>mucus_bound_slab1</code> …
-<code>mucus_bound_slab20</code>, and node 21 is a copy of node 20, which
-is how the authors’ finite-difference code imposes the reflective
-air-mucus face. The authors integrated in time with an explicit 0.5 s
-step; rxode2 integrates the same spatial discretisation with an adaptive
-solver. The reproduction of every published AUC below (all within 1%) is
-the evidence that this grid and the time integration are adequate.</p>
-<p>Convenience outputs: <code>Cmucus_free_mean</code> and
-<code>Cmucus_bound_mean</code> (mean over the 21 nodes) and
-<code>Cmucus_free_cv</code> (the paper’s spatial-heterogeneity metric,
-coefficient of variation of the free concentration across nodes, in
-percent). The paper’s exposure metric AUCf (“double integral of free
+states <code>mucus_slab2_unbound</code> …
+<code>mucus_slab20_unbound</code>, nodes 1-20 carry the bound-drug
+states <code>mucus_slab1_bound</code> … <code>mucus_slab20_bound</code>,
+and node 21 is a copy of node 20, which is how the authors’
+finite-difference code imposes the reflective air-mucus face. The
+authors integrated in time with an explicit 0.5 s step; rxode2
+integrates the same spatial discretisation with an adaptive solver. The
+reproduction of every published AUC below (all within 1%) is the
+evidence that this grid and the time integration are adequate.</p>
+<p>Convenience outputs: <code>Cmucus_mean_unbound</code> and
+<code>Cmucus_mean_bound</code> (mean over the 21 nodes) and
+<code>Cmucus_cv_unbound</code> (the paper’s spatial-heterogeneity
+metric, coefficient of variation of the free concentration across nodes,
+in percent). The paper’s exposure metric AUCf (“double integral of free
 drug concentration in mucus over time and distance”, reported in mg*h/L)
-is the time integral of <code>Cmucus_free_mean</code>; this is how the
-authors’ code computes it.</p>
+is the time integral of <code>Cmucus_mean_unbound</code>; this is how
+the authors’ code computes it.</p>
 <p>In the imipenem model each node 1-20 also carries susceptible
 (<code>bact_susceptible_slab&lt;n&gt;</code>) and resistant
 (<code>bact_resistant_slab&lt;n&gt;</code>) bacteria in CFU/mL
 (Equations S2-S3), killed by the local free imipenem concentration;
-<code>bact_total_mean</code> is the node-averaged total.</p>
+<code>bact_mean_total</code> is the node-averaged total.</p>
 </div>
 <div class="section level2">
 <h2 id="source-trace">Source trace<a class="anchor" aria-label="anchor" href="#source-trace"></a>
@@ -363,7 +364,7 @@ nm</td>
 <td>Table S2 (L/min x 60)</td>
 </tr>
 <tr class="odd">
-<td><code>relf</code></td>
+<td><code>ratio_elf_plasma</code></td>
 <td>0.444</td>
 <td>Table S2 <code>P_ELF</code>
 </td>
@@ -424,8 +425,8 @@ nm</td>
 <span><span class="va">free_long</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">s</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">free</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span></span>
 <span>    <span class="va">s</span><span class="op">$</span><span class="va">Cmucus_bc</span>,</span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">s</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"mucus_free_slab"</span>, <span class="fl">2</span><span class="op">:</span><span class="fl">20</span><span class="op">)</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>    <span class="va">s</span><span class="op">$</span><span class="va">mucus_free_slab20</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">s</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"mucus_slab"</span>, <span class="fl">2</span><span class="op">:</span><span class="fl">20</span>, <span class="st">"_unbound"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>    <span class="va">s</span><span class="op">$</span><span class="va">mucus_slab20_unbound</span></span>
 <span>  <span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">time</span>, <span class="fl">21</span><span class="op">)</span>,</span>
@@ -512,7 +513,7 @@ any output below.</p>
 <p><img src="Guo_2025_mucus_spatial_pkpd_files/figure-html/fig2-3.png" class="r-plt" alt="" width="672"></p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
-<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">s_fig2</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">Cmucus_free_cv</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">s_fig2</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">Cmucus_cv_unbound</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Time (h)"</span>, y <span class="op">=</span> <span class="st">"Spatial CV of free conc. (%)"</span>,</span>
 <span>       title <span class="op">=</span> <span class="st">"Replicates Figure 2D of Guo 2025"</span><span class="op">)</span></span></code></pre></div>
@@ -522,7 +523,7 @@ any output below.</p>
 <span><span class="co"># The paper: the mucus:plasma ratio reaches 1 within 2 h of every dose and the</span></span>
 <span><span class="co"># spatial CV drops below 3% about 1 h after every administration.</span></span>
 <span><span class="va">ratio_2h</span> <span class="op">&lt;-</span> <span class="va">f2</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">time</span> <span class="op">-</span> <span class="fl">18</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">summarise</span><span class="op">(</span>r <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">conc</span> <span class="op">/</span> <span class="va">plasma</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">cv_1h</span> <span class="op">&lt;-</span> <span class="va">s_fig2</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;</span> <span class="fl">17.5</span>, <span class="va">time</span> <span class="op">&lt;</span> <span class="fl">17.6</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">pull</span><span class="op">(</span><span class="va">Cmucus_free_cv</span><span class="op">)</span></span>
+<span><span class="va">cv_1h</span> <span class="op">&lt;-</span> <span class="va">s_fig2</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;</span> <span class="fl">17.5</span>, <span class="va">time</span> <span class="op">&lt;</span> <span class="fl">17.6</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">pull</span><span class="op">(</span><span class="va">Cmucus_cv_unbound</span><span class="op">)</span></span>
 <span><span class="va">ratio_2h</span></span>
 <span><span class="co">#&gt;   r</span></span>
 <span><span class="co">#&gt; 1 1</span></span>
@@ -570,14 +571,15 @@ at the fixed <code>koff = 0.1 1/s</code>.</p>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Time (h)"</span>, y <span class="op">=</span> <span class="st">"Distance (um)"</span>, title <span class="op">=</span> <span class="st">"Replicates Figure 3A of Guo 2025"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="Guo_2025_mucus_spatial_pkpd_files/figure-html/fig3-heatmap-1.png" class="r-plt" alt="" width="672"></p>
 <p>AUCf is computed with PKNCA on the node-averaged free concentration
-(<code>Cmucus_free_mean</code>) over 0-72 h with linear trapezoids.</p>
+(<code>Cmucus_mean_unbound</code>) over 0-72 h with linear
+trapezoids.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">nca_auc72</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">sims</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="co"># Keep only the columns PKNCA needs; the full simulation is ~100 columns wide.</span></span>
 <span>  <span class="va">conc_data</span> <span class="op">&lt;-</span> <span class="va">sims</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">select</span><span class="op">(</span><span class="va">scenario</span>, <span class="va">id</span>, <span class="va">time</span>, <span class="va">Cmucus_free_mean</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cmucus_free_mean</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">conc</span> <span class="op">&lt;-</span> <span class="fu">PKNCAconc</span><span class="op">(</span><span class="va">conc_data</span>, <span class="va">Cmucus_free_mean</span> <span class="op">~</span> <span class="va">time</span> <span class="op">|</span> <span class="va">scenario</span> <span class="op">/</span> <span class="va">id</span><span class="op">)</span></span>
+<span>    <span class="fu">select</span><span class="op">(</span><span class="va">scenario</span>, <span class="va">id</span>, <span class="va">time</span>, <span class="va">Cmucus_mean_unbound</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cmucus_mean_unbound</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">conc</span> <span class="op">&lt;-</span> <span class="fu">PKNCAconc</span><span class="op">(</span><span class="va">conc_data</span>, <span class="va">Cmucus_mean_unbound</span> <span class="op">~</span> <span class="va">time</span> <span class="op">|</span> <span class="va">scenario</span> <span class="op">/</span> <span class="va">id</span><span class="op">)</span></span>
 <span>  <span class="fu">PKNCAdata</span><span class="op">(</span><span class="va">conc</span>, intervals <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>start <span class="op">=</span> <span class="fl">0</span>, end <span class="op">=</span> <span class="fl">72</span>, auclast <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>            options <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>auc.method <span class="op">=</span> <span class="st">"linear"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">pk.nca</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -744,7 +746,7 @@ simulated.</caption>
 <code class="sourceCode R"><span><span class="va">peak_cv</span> <span class="op">&lt;-</span> <span class="va">sweep_sims</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"^r = "</span>, <span class="va">scenario</span><span class="op">)</span>, <span class="va">time</span> <span class="op">&gt;</span> <span class="fl">64</span>, <span class="va">time</span> <span class="op">&lt;=</span> <span class="fl">72</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">scenario</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">summarise</span><span class="op">(</span>simulated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">Cmucus_free_cv</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">summarise</span><span class="op">(</span>simulated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">Cmucus_cv_unbound</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>published <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"r = 1 nm"</span> <span class="op">=</span> <span class="fl">29.9</span>, <span class="st">"r = 20 nm"</span> <span class="op">=</span> <span class="fl">47.5</span>, <span class="st">"r = 5 nm"</span> <span class="op">=</span> <span class="fl">48.6</span>,</span>
 <span>                       <span class="st">"r = 50 nm"</span> <span class="op">=</span> <span class="fl">62.9</span><span class="op">)</span><span class="op">[</span><span class="va">scenario</span><span class="op">]</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">arrange</span><span class="op">(</span><span class="va">published</span><span class="op">)</span></span>

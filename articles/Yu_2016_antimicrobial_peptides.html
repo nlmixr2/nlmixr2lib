@@ -151,15 +151,16 @@ from Table S2 of the supplement (AAC.02434-15_zac003164937so1.pdf).</li>
 <li>Example model description: In vitro (Escherichia coli MG1655).
 Pharmacodynamic net-growth Hill model (Regoes 2004) for the single AMP
 Pexiganan against E. coli MG1655 in Yu 2016’s in-vitro time-kill assay.
-The net bacterial growth rate psi(a) = psimax - (psimax - psimin) *
-(a/zmic)^hill / ((a/zmic)^hill - psimin/psimax) (Yu 2016 equation 4),
-where a is the AMP(s) concentration in multiples of the
-broth-microdilution MIC, drives log10 CFU/mL as d/dt(bacteria) = log(10)
-* psi * bacteria. zmic is the pharmacodynamic MIC at which net growth is
-zero, hill (kappa) the steepness, psimax the drug-free net growth rate
-and psimin the saturating net kill rate (signed negative). Parameters
-are the MCMC posterior medians from Yu 2016 Table S2, row Pex. Single
-in-vitro organism: Yu 2016 reports only 95% credible intervals, with no
+The net bacterial growth rate psi(a) = kgrow_net_max - (kgrow_net_max -
+kgrow_net_min) * (a/zmic)^hill / ((a/zmic)^hill -
+kgrow_net_min/kgrow_net_max) (Yu 2016 equation 4), where a is the AMP(s)
+concentration in multiples of the broth-microdilution MIC, drives log10
+CFU/mL as d/dt(bacteria) = log(10) * psi * bacteria. zmic is the
+pharmacodynamic MIC at which net growth is zero, hill (kappa) the
+steepness, kgrow_net_max the drug-free net growth rate and kgrow_net_min
+the saturating net kill rate (signed negative). Parameters are the MCMC
+posterior medians from Yu 2016 Table S2, row Pex. Single in-vitro
+organism: Yu 2016 reports only 95% credible intervals, with no
 between-replicate variability or residual-error magnitude, so there are
 no eta terms and addSd is held at zero for typical-value
 simulation.</li>
@@ -174,17 +175,18 @@ Methods, equations 1-4) is</p>
 <p>where <code>a</code> is the AMP(s) concentration expressed in
 multiples of the broth-microdilution MIC, <code>zMIC</code> is the
 pharmacodynamic MIC at which net growth is zero, <code>kappa</code> is
-the Hill steepness, <code>psimax</code> is the drug-free net growth rate
-and <code>psimin</code> is the saturating net kill rate (negative). The
-net growth rate drives the (linear) bacterial density as
-<code>d/dt(bacteria) = log(10) * psi * bacteria</code>, so
+the Hill steepness, <code>kgrow_net_max</code> is the drug-free net
+growth rate and <code>kgrow_net_min</code> is the saturating net kill
+rate (negative). The net growth rate drives the (linear) bacterial
+density as <code>d/dt(bacteria) = log(10) * psi * bacteria</code>, so
 <code>log10(bacteria)</code> changes at the rate <code>psi</code> (log10
 CFU/mL per hour). A static <code>central</code> compartment
 (<code>d/dt(central) = 0</code>) holds the AMP(s) concentration, in
 multiples of MIC.</p>
 <p>The maximal drug effect of the Regoes function is
-<code>Emax = psimax - psimin</code> (equation 3), so <code>psimin</code>
-is the net-growth asymptote, not the increment.</p>
+<code>Emax = kgrow_net_max - kgrow_net_min</code> (equation 3), so
+<code>kgrow_net_min</code> is the net-growth asymptote, not the
+increment.</p>
 </div>
 <div class="section level2">
 <h2 id="population">Population<a class="anchor" aria-label="anchor" href="#population"></a>
@@ -223,7 +225,7 @@ Table S2 footnote a). Each file also fixes <code>log10_cfu0 = 7.3</code>
 equations 1-4 of Materials and Methods.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">amp_tab</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">model</span>, <span class="op">~</span><span class="va">label</span>, <span class="op">~</span><span class="va">n_amp</span>, <span class="op">~</span><span class="va">zmic</span>, <span class="op">~</span><span class="va">hill</span>, <span class="op">~</span><span class="va">psimax_printed</span>, <span class="op">~</span><span class="va">psimax</span>, <span class="op">~</span><span class="va">psimin</span>,</span>
+<span>  <span class="op">~</span><span class="va">model</span>, <span class="op">~</span><span class="va">label</span>, <span class="op">~</span><span class="va">n_amp</span>, <span class="op">~</span><span class="va">mic_pharmacodynamic</span>, <span class="op">~</span><span class="va">hill</span>, <span class="op">~</span><span class="va">kgrow_net_max_printed</span>, <span class="op">~</span><span class="va">kgrow_net_max</span>, <span class="op">~</span><span class="va">kgrow_net_min</span>,</span>
 <span>  <span class="st">"Yu_2016_apidaecin"</span>, <span class="st">"Api"</span>, <span class="fl">1L</span>, <span class="fl">46.4</span>, <span class="fl">4.82</span>, <span class="fl">0.18</span>, <span class="fl">0.18</span>, <span class="op">-</span><span class="fl">3.29</span>,</span>
 <span>  <span class="st">"Yu_2016_apidaecin_cecropinA"</span>, <span class="st">"ApiCec"</span>, <span class="fl">2L</span>, <span class="fl">0.59</span>, <span class="fl">3.97</span>, <span class="fl">0.25</span>, <span class="fl">0.25</span>, <span class="op">-</span><span class="fl">5.86</span>,</span>
 <span>  <span class="st">"Yu_2016_apidaecin_LL1729"</span>, <span class="st">"ApiLL"</span>, <span class="fl">2L</span>, <span class="fl">13.73</span>, <span class="fl">2.42</span>, <span class="fl">0.25</span>, <span class="fl">0.25</span>, <span class="op">-</span><span class="fl">7.29</span>,</span>
@@ -270,22 +272,22 @@ equations 1-4 of Materials and Methods.</p>
 <span><span class="va">amp_tab</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span></span>
 <span>    <span class="st">"Model"</span> <span class="op">=</span> <span class="va">model</span>, <span class="st">"Table S2 row"</span> <span class="op">=</span> <span class="va">label</span>, <span class="st">"AMPs"</span> <span class="op">=</span> <span class="va">n_amp</span>,</span>
-<span>    <span class="st">"zMIC (xMIC)"</span> <span class="op">=</span> <span class="va">zmic</span>, <span class="st">"kappa"</span> <span class="op">=</span> <span class="va">hill</span>, <span class="st">"psimax (printed)"</span> <span class="op">=</span> <span class="va">psimax_printed</span>,</span>
-<span>    <span class="st">"psimax (used)"</span> <span class="op">=</span> <span class="va">psimax</span>, <span class="st">"psimin"</span> <span class="op">=</span> <span class="va">psimin</span></span>
+<span>    <span class="st">"zMIC (xMIC)"</span> <span class="op">=</span> <span class="va">mic_pharmacodynamic</span>, <span class="st">"kappa"</span> <span class="op">=</span> <span class="va">hill</span>, <span class="st">"kgrow_net_max (printed)"</span> <span class="op">=</span> <span class="va">kgrow_net_max_printed</span>,</span>
+<span>    <span class="st">"kgrow_net_max (used)"</span> <span class="op">=</span> <span class="va">kgrow_net_max</span>, <span class="st">"kgrow_net_min"</span> <span class="op">=</span> <span class="va">kgrow_net_min</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>caption <span class="op">=</span> <span class="st">"Yu 2016 Table S2 (all 41 fits) and the packaged model each row maps to."</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <caption>Yu 2016 Table S2 (all 41 fits) and the packaged model each row
 maps to.</caption>
 <colgroup>
-<col width="35%">
-<col width="11%">
+<col width="29%">
+<col width="9%">
+<col width="3%">
+<col width="8%">
 <col width="4%">
+<col width="17%">
+<col width="15%">
 <col width="10%">
-<col width="5%">
-<col width="14%">
-<col width="12%">
-<col width="6%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Model</th>
@@ -293,9 +295,9 @@ maps to.</caption>
 <th align="right">AMPs</th>
 <th align="right">zMIC (xMIC)</th>
 <th align="right">kappa</th>
-<th align="right">psimax (printed)</th>
-<th align="right">psimax (used)</th>
-<th align="right">psimin</th>
+<th align="right">kgrow_net_max (printed)</th>
+<th align="right">kgrow_net_max (used)</th>
+<th align="right">kgrow_net_min</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
@@ -720,15 +722,15 @@ other value in them.</p>
 <span><span class="co"># Read each packaged model's parameters back and confirm they equal Table S2.</span></span>
 <span><span class="va">read_par</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">nm</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">th</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode</a></span><span class="op">(</span><span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="va">nm</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">theta</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>zmic <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"zmic"</span><span class="op">]</span><span class="op">]</span>, hill <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"hill"</span><span class="op">]</span><span class="op">]</span>, psimax <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"psimax"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    psimin <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"psimin"</span><span class="op">]</span><span class="op">]</span>, log10_cfu0 <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"log10_cfu0"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mic_pharmacodynamic <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"mic_pharmacodynamic"</span><span class="op">]</span><span class="op">]</span>, hill <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"hill"</span><span class="op">]</span><span class="op">]</span>, kgrow_net_max <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kgrow_net_max"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    kgrow_net_min <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kgrow_net_min"</span><span class="op">]</span><span class="op">]</span>, log10_cfu0 <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"log10_cfu0"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">pars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">amp_tab</span><span class="op">$</span><span class="va">model</span>, <span class="va">read_par</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">pars</span><span class="op">[</span>, <span class="st">"zmic"</span><span class="op">]</span> <span class="op">-</span> <span class="va">amp_tab</span><span class="op">$</span><span class="va">zmic</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">pars</span><span class="op">[</span>, <span class="st">"mic_pharmacodynamic"</span><span class="op">]</span> <span class="op">-</span> <span class="va">amp_tab</span><span class="op">$</span><span class="va">mic_pharmacodynamic</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">pars</span><span class="op">[</span>, <span class="st">"hill"</span><span class="op">]</span> <span class="op">-</span> <span class="va">amp_tab</span><span class="op">$</span><span class="va">hill</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">pars</span><span class="op">[</span>, <span class="st">"psimax"</span><span class="op">]</span> <span class="op">-</span> <span class="va">amp_tab</span><span class="op">$</span><span class="va">psimax</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">pars</span><span class="op">[</span>, <span class="st">"psimin"</span><span class="op">]</span> <span class="op">-</span> <span class="va">amp_tab</span><span class="op">$</span><span class="va">psimin</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">pars</span><span class="op">[</span>, <span class="st">"kgrow_net_max"</span><span class="op">]</span> <span class="op">-</span> <span class="va">amp_tab</span><span class="op">$</span><span class="va">kgrow_net_max</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">pars</span><span class="op">[</span>, <span class="st">"kgrow_net_min"</span><span class="op">]</span> <span class="op">-</span> <span class="va">amp_tab</span><span class="op">$</span><span class="va">kgrow_net_min</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">pars</span><span class="op">[</span>, <span class="st">"log10_cfu0"</span><span class="op">]</span> <span class="op">-</span> <span class="fl">7.3</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"All 41 packaged models carry their Table S2 parameters exactly.\n"</span><span class="op">)</span></span>
@@ -739,43 +741,43 @@ other value in them.</p>
 fits<a class="anchor" aria-label="anchor" href="#validation-the-net-growth-curve-has-the-right-shape-for-all-41-fits"></a>
 </h2>
 <p>The Regoes function has three defining properties: as the
-concentration tends to zero the net growth rate is <code>psimax</code>;
-at <code>a = zMIC</code> it is exactly zero (that is the definition of
-<code>zMIC</code>); and at saturating concentration it tends to
-<code>psimin</code>. The closed form below evaluates <code>psi(a)</code>
-for every fit at <code>a = 0</code>, <code>a = zMIC</code> and
-<code>a -&gt; Inf</code>, confirming each fit’s parameters place the
-curve correctly.</p>
+concentration tends to zero the net growth rate is
+<code>kgrow_net_max</code>; at <code>a = zMIC</code> it is exactly zero
+(that is the definition of <code>zMIC</code>); and at saturating
+concentration it tends to <code>kgrow_net_min</code>. The closed form
+below evaluates <code>psi(a)</code> for every fit at <code>a = 0</code>,
+<code>a = zMIC</code> and <code>a -&gt; Inf</code>, confirming each
+fit’s parameters place the curve correctly.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">psi_fun</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">a</span>, <span class="va">zmic</span>, <span class="va">hill</span>, <span class="va">psimax</span>, <span class="va">psimin</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">ratio</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">a</span> <span class="op">/</span> <span class="va">zmic</span><span class="op">)</span><span class="op">^</span><span class="va">hill</span></span>
-<span>  <span class="va">psimax</span> <span class="op">-</span> <span class="op">(</span><span class="va">psimax</span> <span class="op">-</span> <span class="va">psimin</span><span class="op">)</span> <span class="op">*</span> <span class="va">ratio</span> <span class="op">/</span> <span class="op">(</span><span class="va">ratio</span> <span class="op">-</span> <span class="va">psimin</span> <span class="op">/</span> <span class="va">psimax</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">psi_fun</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">a</span>, <span class="va">mic_pharmacodynamic</span>, <span class="va">hill</span>, <span class="va">kgrow_net_max</span>, <span class="va">kgrow_net_min</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">ratio</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">a</span> <span class="op">/</span> <span class="va">mic_pharmacodynamic</span><span class="op">)</span><span class="op">^</span><span class="va">hill</span></span>
+<span>  <span class="va">kgrow_net_max</span> <span class="op">-</span> <span class="op">(</span><span class="va">kgrow_net_max</span> <span class="op">-</span> <span class="va">kgrow_net_min</span><span class="op">)</span> <span class="op">*</span> <span class="va">ratio</span> <span class="op">/</span> <span class="op">(</span><span class="va">ratio</span> <span class="op">-</span> <span class="va">kgrow_net_min</span> <span class="op">/</span> <span class="va">kgrow_net_max</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">shape</span> <span class="op">&lt;-</span> <span class="va">amp_tab</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
-<span>    psi_at_0    <span class="op">=</span> <span class="fu">psi_fun</span><span class="op">(</span><span class="fl">0</span>, <span class="va">zmic</span>, <span class="va">hill</span>, <span class="va">psimax</span>, <span class="va">psimin</span><span class="op">)</span>,</span>
-<span>    psi_at_zmic <span class="op">=</span> <span class="fu">psi_fun</span><span class="op">(</span><span class="va">zmic</span>, <span class="va">zmic</span>, <span class="va">hill</span>, <span class="va">psimax</span>, <span class="va">psimin</span><span class="op">)</span>,</span>
-<span>    psi_at_inf  <span class="op">=</span> <span class="fu">psi_fun</span><span class="op">(</span><span class="fl">1e6</span> <span class="op">*</span> <span class="va">zmic</span>, <span class="va">zmic</span>, <span class="va">hill</span>, <span class="va">psimax</span>, <span class="va">psimin</span><span class="op">)</span></span>
+<span>    psi_at_0    <span class="op">=</span> <span class="fu">psi_fun</span><span class="op">(</span><span class="fl">0</span>, <span class="va">mic_pharmacodynamic</span>, <span class="va">hill</span>, <span class="va">kgrow_net_max</span>, <span class="va">kgrow_net_min</span><span class="op">)</span>,</span>
+<span>    psi_at_zmic <span class="op">=</span> <span class="fu">psi_fun</span><span class="op">(</span><span class="va">mic_pharmacodynamic</span>, <span class="va">mic_pharmacodynamic</span>, <span class="va">hill</span>, <span class="va">kgrow_net_max</span>, <span class="va">kgrow_net_min</span><span class="op">)</span>,</span>
+<span>    psi_at_inf  <span class="op">=</span> <span class="fu">psi_fun</span><span class="op">(</span><span class="fl">1e6</span> <span class="op">*</span> <span class="va">mic_pharmacodynamic</span>, <span class="va">mic_pharmacodynamic</span>, <span class="va">hill</span>, <span class="va">kgrow_net_max</span>, <span class="va">kgrow_net_min</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">shape</span><span class="op">$</span><span class="va">psi_at_0</span> <span class="op">-</span> <span class="va">shape</span><span class="op">$</span><span class="va">psimax</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span><span class="op">)</span>,   <span class="co"># psi(0) = psimax</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">shape</span><span class="op">$</span><span class="va">psi_at_0</span> <span class="op">-</span> <span class="va">shape</span><span class="op">$</span><span class="va">kgrow_net_max</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span><span class="op">)</span>,   <span class="co"># psi(0) = kgrow_net_max</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">shape</span><span class="op">$</span><span class="va">psi_at_zmic</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span><span class="op">)</span>,               <span class="co"># psi(zMIC) = 0 (defines zMIC)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">shape</span><span class="op">$</span><span class="va">psi_at_inf</span> <span class="op">-</span> <span class="va">shape</span><span class="op">$</span><span class="va">psimin</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span><span class="op">)</span>  <span class="co"># psi(Inf) = psimin</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">shape</span><span class="op">$</span><span class="va">psi_at_inf</span> <span class="op">-</span> <span class="va">shape</span><span class="op">$</span><span class="va">kgrow_net_min</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span><span class="op">)</span>  <span class="co"># psi(Inf) = kgrow_net_min</span></span>
 <span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"All %d fits: psi(0)=psimax, psi(zMIC)=0, psi(Inf)=psimin.\n"</span>,</span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"All %d fits: psi(0)=kgrow_net_max, psi(zMIC)=0, psi(Inf)=kgrow_net_min.\n"</span>,</span>
 <span>            <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">shape</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; All 41 fits: psi(0)=psimax, psi(zMIC)=0, psi(Inf)=psimin.</span></span></code></pre></div>
+<span><span class="co">#&gt; All 41 fits: psi(0)=kgrow_net_max, psi(zMIC)=0, psi(Inf)=kgrow_net_min.</span></span></code></pre></div>
 <p>Because every model is built from the same template, the packaged ODE
 wiring is identical across the 41 fits; the registry check above
 confirmed each carries its own Table S2 parameters. The next chunk
 confirms the packaged <strong>ODE</strong> (not just the closed form)
 reproduces <code>psi(a)</code> as the slope of <code>log_cfu</code>, for
-four fits that span the parameter range: the extreme <code>psimin</code>
-(apidaecin, -3.29), the shallowest and steepest <code>kappa</code>
-(LL+Ind+Api, 2.32; Mel+Pex+Ind, 8.05) and the singularity-fixed
-<code>psimax</code> (Cec+LL+Mel). Since the concentration is static,
-<code>d(log10 bacteria)/dt</code> equals <code>psi(a)</code>
-exactly.</p>
+four fits that span the parameter range: the extreme
+<code>kgrow_net_min</code> (apidaecin, -3.29), the shallowest and
+steepest <code>kappa</code> (LL+Ind+Api, 2.32; Mel+Pex+Ind, 8.05) and
+the singularity-fixed <code>kgrow_net_max</code> (Cec+LL+Mel). Since the
+concentration is static, <code>d(log10 bacteria)/dt</code> equals
+<code>psi(a)</code> exactly.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">psi_slope</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">mod</span>, <span class="va">a</span>, <span class="va">dt</span> <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1L</span>, time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="va">dt</span><span class="op">)</span>,</span>
@@ -791,9 +793,9 @@ exactly.</p>
 <span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="va">amp_tab</span><span class="op">[</span><span class="va">amp_tab</span><span class="op">$</span><span class="va">model</span> <span class="op">==</span> <span class="va">nm</span>, <span class="op">]</span></span>
 <span>  <span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="va">nm</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu">psi_slope</span><span class="op">(</span><span class="va">mod</span>, <span class="fl">0</span><span class="op">)</span> <span class="op">-</span> <span class="va">p</span><span class="op">$</span><span class="va">psimax</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-4</span>,</span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu">psi_slope</span><span class="op">(</span><span class="va">mod</span>, <span class="va">p</span><span class="op">$</span><span class="va">zmic</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-3</span>,</span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu">psi_slope</span><span class="op">(</span><span class="va">mod</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">zmic</span><span class="op">)</span> <span class="op">-</span> <span class="va">p</span><span class="op">$</span><span class="va">psimin</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.06</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu">psi_slope</span><span class="op">(</span><span class="va">mod</span>, <span class="fl">0</span><span class="op">)</span> <span class="op">-</span> <span class="va">p</span><span class="op">$</span><span class="va">kgrow_net_max</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-4</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu">psi_slope</span><span class="op">(</span><span class="va">mod</span>, <span class="va">p</span><span class="op">$</span><span class="va">mic_pharmacodynamic</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-3</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu">psi_slope</span><span class="op">(</span><span class="va">mod</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">mic_pharmacodynamic</span><span class="op">)</span> <span class="op">-</span> <span class="va">p</span><span class="op">$</span><span class="va">kgrow_net_min</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.06</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"ODE reproduces psi(a) for the four representative fits.\n"</span><span class="op">)</span></span>
@@ -815,9 +817,9 @@ MIC).</p>
 <span><span class="va">curve_one</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">nm</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="va">amp_tab</span><span class="op">[</span><span class="va">amp_tab</span><span class="op">$</span><span class="va">model</span> <span class="op">==</span> <span class="va">nm</span>, <span class="op">]</span></span>
 <span>  <span class="va">a</span> <span class="op">&lt;-</span> <span class="fl">10</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>, <span class="fl">2.5</span>, length.out <span class="op">=</span> <span class="fl">120</span><span class="op">)</span>   <span class="co"># multiples of MIC</span></span>
-<span>  <span class="va">ratio</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">a</span> <span class="op">/</span> <span class="va">p</span><span class="op">$</span><span class="va">zmic</span><span class="op">)</span><span class="op">^</span><span class="va">p</span><span class="op">$</span><span class="va">hill</span></span>
-<span>  <span class="va">mu</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">psimax</span> <span class="op">-</span> <span class="va">p</span><span class="op">$</span><span class="va">psimin</span><span class="op">)</span> <span class="op">*</span> <span class="va">ratio</span> <span class="op">/</span> <span class="op">(</span><span class="va">ratio</span> <span class="op">-</span> <span class="va">p</span><span class="op">$</span><span class="va">psimin</span> <span class="op">/</span> <span class="va">p</span><span class="op">$</span><span class="va">psimax</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>model <span class="op">=</span> <span class="va">nm</span>, label <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">label</span>, a <span class="op">=</span> <span class="va">a</span>, psi <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">psimax</span> <span class="op">-</span> <span class="va">mu</span><span class="op">)</span></span>
+<span>  <span class="va">ratio</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">a</span> <span class="op">/</span> <span class="va">p</span><span class="op">$</span><span class="va">mic_pharmacodynamic</span><span class="op">)</span><span class="op">^</span><span class="va">p</span><span class="op">$</span><span class="va">hill</span></span>
+<span>  <span class="va">mu</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">kgrow_net_max</span> <span class="op">-</span> <span class="va">p</span><span class="op">$</span><span class="va">kgrow_net_min</span><span class="op">)</span> <span class="op">*</span> <span class="va">ratio</span> <span class="op">/</span> <span class="op">(</span><span class="va">ratio</span> <span class="op">-</span> <span class="va">p</span><span class="op">$</span><span class="va">kgrow_net_min</span> <span class="op">/</span> <span class="va">p</span><span class="op">$</span><span class="va">kgrow_net_max</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>model <span class="op">=</span> <span class="va">nm</span>, label <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">label</span>, a <span class="op">=</span> <span class="va">a</span>, psi <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">kgrow_net_max</span> <span class="op">-</span> <span class="va">mu</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">curves</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">examples</span>, <span class="va">curve_one</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">curves</span><span class="op">$</span><span class="va">label</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">curves</span><span class="op">$</span><span class="va">label</span>,</span>
@@ -831,7 +833,7 @@ MIC).</p>
 <span>  <span class="fu">labs</span><span class="op">(</span></span>
 <span>    x <span class="op">=</span> <span class="st">"AMP(s) concentration (multiples of MIC)"</span>,</span>
 <span>    y <span class="op">=</span> <span class="st">"Net growth rate psi (log10 CFU/mL/h)"</span>,</span>
-<span>    caption <span class="op">=</span> <span class="st">"Reproduces Figure 2 of Yu 2016: net growth falls from psimax to psimin, crossing zero at zMIC."</span></span>
+<span>    caption <span class="op">=</span> <span class="st">"Reproduces Figure 2 of Yu 2016: net growth falls from kgrow_net_max to kgrow_net_min, crossing zero at zMIC."</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
 <p><img src="Yu_2016_antimicrobial_peptides_files/figure-html/figure2-1.png" class="r-plt" alt="" width="672"></p>
 <p>Three-AMP combinations have the steepest curves (largest
@@ -898,7 +900,7 @@ concentrations, show the same behaviour.</p>
 <span>  <span class="co"># At 20x MIC (well above zMIC = 4.19) the inoculum is driven down by several</span></span>
 <span>  <span class="co"># logs within the hour.</span></span>
 <span>  <span class="va">end1</span> <span class="op">&lt;</span> <span class="fl">7.3</span> <span class="op">-</span> <span class="fl">3</span>,</span>
-<span>  <span class="co"># With no drug the density grows at psimax = 0.27 log10/h.</span></span>
+<span>  <span class="co"># With no drug the density grows at kgrow_net_max = 0.27 log10/h.</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">end0</span> <span class="op">-</span> <span class="op">(</span><span class="fl">7.3</span> <span class="op">+</span> <span class="fl">0.27</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-3</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -907,15 +909,15 @@ concentrations, show the same behaviour.</p>
 </h2>
 <ul>
 <li>
-<strong>CecLLMel psimax.</strong> Table S2 prints
-<code>psimax = 0.00</code> (95% CI 0.00-0.10) for the cecropin A + LL
-17-29 + melittin fit. Taken literally this makes equation 4 singular
-(division by <code>psimax</code>). The value rounds a small positive
-drug-free growth rate to zero at two decimals; the packaged model uses
-<code>psimax = 0.0025</code>, the midpoint of the [0.000, 0.005)
-interval that rounds to 0.00, so <code>psi(a)</code> is well-defined.
-The choice affects only the near-zero-concentration plateau and is
-immaterial to the kill curve.</li>
+<strong>CecLLMel kgrow_net_max.</strong> Table S2 prints
+<code>kgrow_net_max = 0.00</code> (95% CI 0.00-0.10) for the cecropin A
++ LL 17-29 + melittin fit. Taken literally this makes equation 4
+singular (division by <code>kgrow_net_max</code>). The value rounds a
+small positive drug-free growth rate to zero at two decimals; the
+packaged model uses <code>kgrow_net_max = 0.0025</code>, the midpoint of
+the [0.000, 0.005) interval that rounds to 0.00, so <code>psi(a)</code>
+is well-defined. The choice affects only the near-zero-concentration
+plateau and is immaterial to the kill curve.</li>
 <li>
 <strong>Concentration units.</strong> The concentration axis
 <code>a</code> and <code>zMIC</code> are both in multiples of the
@@ -928,8 +930,8 @@ combined MIC, so the axis is in multiples of that combined MIC.</li>
 <strong>Starting inoculum.</strong> <code>log10_cfu0</code> is fixed
 at 7.3 (2e6 bacteria in 100 uL = 2e7 CFU/mL, Methods). The inoculum sets
 the absolute CFU level of a time-kill simulation but not the fitted
-rates (<code>psimax</code>, <code>psimin</code>, <code>kappa</code>,
-<code>zMIC</code>), which are slopes.</li>
+rates (<code>kgrow_net_max</code>, <code>kgrow_net_min</code>,
+<code>kappa</code>, <code>zMIC</code>), which are slopes.</li>
 <li>
 <strong>No variability.</strong> Each treatment is a single in-vitro
 MCMC fit. Yu 2016 reports only 95% credible intervals, with no

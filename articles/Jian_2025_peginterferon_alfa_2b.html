@@ -325,12 +325,12 @@ substituted</td>
 </tr>
 <tr class="odd">
 <td>
-<code>cfree</code> (QE quadratic)</td>
+<code>Cc_unbound</code> (QE quadratic)</td>
 <td>n/a</td>
 <td>Eq. 7</td>
 </tr>
 <tr class="even">
-<td><code>bound</code></td>
+<td><code>Cc_bound</code></td>
 <td>n/a</td>
 <td>Eq. 7 mass balance (<code>Ctol - Cfree</code>), identical to
 <code>Rtol*Cfree/(KD+Cfree)</code> under quasi-equilibrium</td>
@@ -395,7 +395,7 @@ alfa-2b) popPK result, reference [1]</td>
 </tr>
 <tr class="even">
 <td>
-<code>lkdes</code> (kR)</td>
+<code>lkdecay_ksyn</code> (kR)</td>
 <td>0.0068 1/day</td>
 <td>Table 2, RSE 19.9%, bootstrap 95% CI 0.0054-0.0095</td>
 </tr>
@@ -472,7 +472,7 @@ Jian 2025 states in prose.</p>
 <span><span class="va">ka_healthy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lka"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">e_chb</span>      <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"cov_chb_ka"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">e_crcl</span>     <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"cov_crcl_cl"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">kdes</span>       <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkdes"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">kdecay_ksyn</span>       <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkdecay_ksyn"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># (1) CHB absorption is 40.5% slower than healthy (Section 3.4).</span></span>
 <span><span class="va">ka_chb</span> <span class="op">&lt;-</span> <span class="va">ka_healthy</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">e_chb</span><span class="op">)</span></span>
@@ -480,8 +480,8 @@ Jian 2025 states in prose.</p>
 <span></span>
 <span><span class="co"># (2) Receptor-synthesis decay: Jian 2025 Discussion states a half-decay of</span></span>
 <span><span class="co">#     14.5 weeks and ~10% of baseline remaining after 48 weeks of dosing.</span></span>
-<span><span class="va">half_decay_weeks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="va">kdes</span> <span class="op">/</span> <span class="fl">7</span></span>
-<span><span class="va">frac_at_48wk</span>     <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">kdes</span> <span class="op">*</span> <span class="fl">48</span> <span class="op">*</span> <span class="fl">7</span><span class="op">)</span></span>
+<span><span class="va">half_decay_weeks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="va">kdecay_ksyn</span> <span class="op">/</span> <span class="fl">7</span></span>
+<span><span class="va">frac_at_48wk</span>     <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">kdecay_ksyn</span> <span class="op">*</span> <span class="fl">48</span> <span class="op">*</span> <span class="fl">7</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">half_decay_weeks</span> <span class="op">-</span> <span class="fl">14.5</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.1</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">frac_at_48wk</span> <span class="op">-</span> <span class="fl">0.10</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.01</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># (3) CrCL forest-plot ratios (Section 3.5): 0.904 and 1.21 relative to the</span></span>
@@ -972,9 +972,9 @@ between CHB patients and healthy subjects”).</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span>, <span class="va">arm</span> <span class="op">==</span> <span class="st">"CHB, CrCL 110"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>week <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">time</span>, breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">168</span>, <span class="fl">8</span> <span class="op">*</span> <span class="fl">168</span>, <span class="fl">48</span> <span class="op">*</span> <span class="fl">168</span><span class="op">)</span>,</span>
 <span>                    labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Week 1"</span>, <span class="st">"Week 8"</span>, <span class="st">"Week 48"</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>         bound <span class="op">=</span> <span class="va">Cc</span> <span class="op">-</span> <span class="va">cfree</span>,</span>
-<span>         rate_tmdd <span class="op">=</span> <span class="va">kint_t</span> <span class="op">*</span> <span class="va">bound</span> <span class="op">*</span> <span class="va">vc_t</span>,</span>
-<span>         rate_lin  <span class="op">=</span> <span class="va">cl_typ</span> <span class="op">*</span> <span class="va">cfree</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>         Cc_bound <span class="op">=</span> <span class="va">Cc</span> <span class="op">-</span> <span class="va">Cc_unbound</span>,</span>
+<span>         rate_tmdd <span class="op">=</span> <span class="va">kint_t</span> <span class="op">*</span> <span class="va">Cc_bound</span> <span class="op">*</span> <span class="va">vc_t</span>,</span>
+<span>         rate_lin  <span class="op">=</span> <span class="va">cl_typ</span> <span class="op">*</span> <span class="va">Cc_unbound</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">week</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">week</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">summarise</span><span class="op">(</span>`TMDD share of elimination` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">rate_tmdd</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">rate_tmdd</span> <span class="op">+</span> <span class="va">rate_lin</span><span class="op">)</span>,</span>
@@ -1479,9 +1479,9 @@ absorption half-life would be 69 days, which is incompatible with the
 <li><p><strong>Observed analyte.</strong> The ELISA quantifies total
 drug, and Jian 2025 integrates <code>Drugtol</code>; the model therefore
 reports <code>Cc = Ctol</code>. Free concentration is available as the
-derived variable <code>cfree</code>. The paper does not state the
+derived variable <code>Cc_unbound</code>. The paper does not state the
 total-vs-free assay specificity explicitly.</p></li>
-<li><p><strong>Receptor state units.</strong> <code>total_target</code>
+<li><p><strong>Receptor state units.</strong> <code>target_total</code>
 carries a drug-equivalent <em>concentration</em> (ug/L), not an amount:
 Eq. 9 is written on the concentration scale and Table 2 reports R0 in
 ug/L, even though the symbol glossary loosely calls <code>Rtol</code> an

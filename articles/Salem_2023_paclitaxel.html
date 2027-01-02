@@ -243,14 +243,16 @@ which prints them to more digits than Table S1.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lvmtr</code>, <code>cov_sexm_vmtr</code>,
-<code>cov_bsa_vmtr</code> (VMTR)</td>
+<code>lvmax_peripheral1</code>,
+<code>cov_sexm_vmax_peripheral1</code>,
+<code>cov_bsa_vmax_peripheral1</code> (VMTR)</td>
 <td>169 umol/h x 1.2^SEX x (BSA/1.8)^0.911, fixed</td>
 <td>Appendix S1 <code>@pre</code>; Figure S2A</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lkmtr</code>, <code>cov_sexm_kmtr</code> (KMTR)</td>
+<code>lkm_peripheral1</code>, <code>cov_sexm_km_peripheral1</code>
+(KMTR)</td>
 <td>0.83 umol/L x 2.11^SEX, fixed</td>
 <td>Appendix S1 <code>@pre</code>; Figure S2A</td>
 </tr>
@@ -279,7 +281,7 @@ which prints them to more digits than Table S1.</p>
 <td>Appendix S1 estimate; Table S1 (143.7, RSE 3%)</td>
 </tr>
 <tr class="even">
-<td><code>gamma</code></td>
+<td><code>pow_feedback</code></td>
 <td>0.19585</td>
 <td>Appendix S1 estimate; Table S1 (0.2, RSE 6%)</td>
 </tr>
@@ -757,7 +759,7 @@ under both parameter sets:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod_lit</span> <span class="op">&lt;-</span> <span class="va">mod_typ</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span></span>
-<span>    lcirc0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">4.35</span><span class="op">)</span>, lmtt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">141</span><span class="op">)</span>, gamma <span class="op">=</span> <span class="fl">0.26</span>,</span>
+<span>    lcirc0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">4.35</span><span class="op">)</span>, lmtt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">141</span><span class="op">)</span>, pow_feedback <span class="op">=</span> <span class="fl">0.26</span>,</span>
 <span>    lslope <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2.08</span><span class="op">)</span>, lslope_carboplatin <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.00162</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="va">lit_tab</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="op">(</span></span>

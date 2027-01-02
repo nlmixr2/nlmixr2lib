@@ -424,9 +424,9 @@ as CV”</td>
 </td>
 </tr>
 <tr class="odd">
-<td><code>lgamma</code></td>
+<td><code>lpow_feedback</code></td>
 <td>0.130</td>
-<td>Table 3, <code>gamma</code>
+<td>Table 3, <code>pow_feedback</code>
 </td>
 </tr>
 <tr class="even">
@@ -627,13 +627,13 @@ the model file fails the render.</p>
 <span><span class="va">mp</span>  <span class="op">&lt;-</span> <span class="va">ui</span><span class="op">$</span><span class="va">theta</span></span>
 <span></span>
 <span><span class="va">EMAX</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mp</span><span class="op">[[</span><span class="st">"lemax"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">GAMMA</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mp</span><span class="op">[[</span><span class="st">"lgamma"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">GAMMA</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mp</span><span class="op">[[</span><span class="st">"lpow_feedback"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">CIRC0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mp</span><span class="op">[[</span><span class="st">"lrbase_alc"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">KOUT</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mp</span><span class="op">[[</span><span class="st">"lkout"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">KTR</span>   <span class="op">&lt;-</span> <span class="fl">4</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mp</span><span class="op">[[</span><span class="st">"lmtt"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">WT</span>    <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">19</span> <span class="op">*</span> <span class="fl">67.1</span> <span class="op">+</span> <span class="fl">16</span> <span class="op">*</span> <span class="fl">55.3</span><span class="op">)</span> <span class="op">/</span> <span class="fl">35</span>   <span class="co"># pooled cohort mean, Table 1</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Emax <span class="op">=</span> <span class="va">EMAX</span>, gamma <span class="op">=</span> <span class="va">GAMMA</span>, Circ0 <span class="op">=</span> <span class="va">CIRC0</span>, kout <span class="op">=</span> <span class="va">KOUT</span>, ktr <span class="op">=</span> <span class="va">KTR</span>, WT <span class="op">=</span> <span class="va">WT</span><span class="op">)</span></span>
-<span><span class="co">#&gt;         Emax        gamma        Circ0         kout          ktr           WT </span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Emax <span class="op">=</span> <span class="va">EMAX</span>, pow_feedback <span class="op">=</span> <span class="va">GAMMA</span>, Circ0 <span class="op">=</span> <span class="va">CIRC0</span>, kout <span class="op">=</span> <span class="va">KOUT</span>, ktr <span class="op">=</span> <span class="va">KTR</span>, WT <span class="op">=</span> <span class="va">WT</span><span class="op">)</span></span>
+<span><span class="co">#&gt;         Emax pow_feedback        Circ0         kout          ktr           WT </span></span>
 <span><span class="co">#&gt; 1.550000e-01 1.300000e-01 1.314400e+03 5.100000e-02 2.739726e-02 6.170571e+01</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="the-feedback-term-is-printed-upside-down">1. The feedback term is printed upside down<a class="anchor" aria-label="anchor" href="#the-feedback-term-is-printed-upside-down"></a>

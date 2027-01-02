@@ -208,6 +208,11 @@ random-effects distribution.</p>
 The table below collects the structural equations and parameters in one
 place.</p>
 <table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
 <thead><tr class="header">
 <th>Equation / parameter</th>
 <th>Value</th>
@@ -239,7 +244,7 @@ place.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>kpt</code> (pmol/day)</td>
+<code>vmax_central_rbc_tgn</code> (pmol/day)</td>
 <td>29.8</td>
 <td>Table 1</td>
 </tr>
@@ -251,7 +256,7 @@ place.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>kpm</code> (pmol/day)</td>
+<code>vmax_central_rbc_memp</code> (pmol/day)</td>
 <td>655.8</td>
 <td>Table 1</td>
 </tr>
@@ -263,7 +268,7 @@ place.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>kte</code> (1/day)</td>
+<code>kel_rbc_tgn</code> (1/day)</td>
 <td>0.0714</td>
 <td>Table 1</td>
 </tr>
@@ -275,13 +280,14 @@ place.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>e</code>, <code>emax</code> (U/mL)</td>
+<code>activity_tpmt</code>, <code>emax</code> (U/mL)</td>
 <td>13, 26</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
 <td>
-<code>vpt</code>, <code>vpm</code>
+<code>stoich_central_rbc_tgn</code>,
+<code>stoich_central_rbc_memp</code>
 </td>
 <td>1, 1</td>
 <td>Table 1 (unit-consistency factors)</td>
@@ -305,7 +311,8 @@ place.</p>
 </tr>
 <tr class="even">
 <td>
-<code>kpl_max</code>, <code>rho</code>, <code>gammal</code>
+<code>kpl_max</code>, <code>ic50_circ_wbc</code>,
+<code>hill_feedback_leukocyte</code>
 </td>
 <td>0.3287, 8.2e9, 0.4368</td>
 <td>Table 2</td>
@@ -319,7 +326,7 @@ place.</p>
 </tr>
 <tr class="even">
 <td>
-<code>ktl</code>, <code>kdl</code>
+<code>ktr_leukocyte</code>, <code>kdeath_leukocyte</code>
 </td>
 <td>0.1207, 0.5346</td>
 <td>Table 2</td>
@@ -343,7 +350,8 @@ place.</p>
 </tr>
 <tr class="even">
 <td>
-<code>kpr_max</code>, <code>psi</code>, <code>gammar</code>
+<code>kpr_max</code>, <code>ic50_feedback_erythrocytes</code>,
+<code>hill_feedback_erythrocytes</code>
 </td>
 <td>1.4, 4.02e11, 0.1</td>
 <td>Table 3</td>
@@ -357,8 +365,8 @@ place.</p>
 </tr>
 <tr class="even">
 <td>
-<code>ktr</code>, <code>kdr</code>, <code>alpha</code>,
-<code>M0</code>
+<code>ktr</code>, <code>kdeg_erythrocytes</code>,
+<code>slope_6tgn_mcv</code>, <code>rbase_mcv</code>
 </td>
 <td>0.702, 0.0085, 0.055, 85</td>
 <td>Table 3</td>
@@ -466,21 +474,22 @@ Jayachandran 2014 Table 6 reports a model-predicted mean of 172.2
 (published clinical value 176.0) across seven individually-fitted
 patients (Fig. 7); the structural value sits at the upper edge of that
 distribution, as expected since the mean reflects individual
-<code>kpt</code>/<code>kte</code> estimates below the average-patient
-values.</p>
+<code>vmax_central_rbc_tgn</code>/<code>kel_rbc_tgn</code> estimates
+below the average-patient values.</p>
 </div>
 <div class="section level2">
 <h2 id="tpmt-pharmacogenomics-shifts-the-active-metabolite-exposure-figure-12">TPMT pharmacogenomics shifts the active-metabolite exposure (Figure
 12)<a class="anchor" aria-label="anchor" href="#tpmt-pharmacogenomics-shifts-the-active-metabolite-exposure-figure-12"></a>
 </h2>
 <p>Patients with lower TPMT activity methylate less 6-MP, so a larger
-fraction reaches the active 6-TGN pathway. Lowering <code>e</code>
-(actual TPMT activity) raises the 6-TGN plateau, which is the
-mechanistic basis for the paper’s TPMT-guided dose reduction.</p>
+fraction reaches the active 6-TGN pathway. Lowering
+<code>activity_tpmt</code> (actual TPMT activity) raises the 6-TGN
+plateau, which is the mechanistic basis for the paper’s TPMT-guided dose
+reduction.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tpmt_levels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>low <span class="op">=</span> <span class="fl">6.5</span>, median <span class="op">=</span> <span class="fl">13</span>, high <span class="op">=</span> <span class="fl">19.5</span><span class="op">)</span></span>
 <span><span class="va">tgn_by_tpmt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">tpmt_levels</span>, <span class="kw">function</span><span class="op">(</span><span class="va">ei</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">m2</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">ev</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>e <span class="op">=</span> <span class="va">ei</span><span class="op">)</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
+<span>  <span class="va">m2</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">ev</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>activity_tpmt <span class="op">=</span> <span class="va">ei</span><span class="op">)</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span>  <span class="va">m2</span><span class="op">$</span><span class="va">tgn</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">m2</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
 <span><span class="va">tgn_by_tpmt</span></span>

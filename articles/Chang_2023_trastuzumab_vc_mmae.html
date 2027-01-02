@@ -349,7 +349,7 @@ fixed)</td>
 <td align="left">Table 1</td>
 </tr>
 <tr class="even">
-<td align="left">fdec</td>
+<td align="left">sf_deconjugation_tumor</td>
 <td align="left">30.8</td>
 <td align="left">Table 1 (estimated)</td>
 </tr>
@@ -409,7 +409,7 @@ directly.</p>
 <span>    IV <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">add</span><span class="op">(</span><span class="st">"adc_central"</span>, <span class="va">dose_ab</span><span class="op">)</span>, <span class="fu">add</span><span class="op">(</span><span class="st">"acpl_central"</span>, <span class="va">dose_pl</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    SC <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">add</span><span class="op">(</span><span class="st">"depot_adc"</span>, <span class="va">dose_ab</span><span class="op">)</span>, <span class="fu">add</span><span class="op">(</span><span class="st">"depot_acpl"</span>, <span class="va">dose_pl</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    IT <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
-<span>      <span class="fu">add</span><span class="op">(</span><span class="st">"adc_free_tumor"</span>, <span class="va">dose_ab</span><span class="op">)</span>, <span class="fu">add</span><span class="op">(</span><span class="st">"acpl_free_tumor"</span>, <span class="va">dose_pl</span><span class="op">)</span>,</span>
+<span>      <span class="fu">add</span><span class="op">(</span><span class="st">"adc_tumor_unbound"</span>, <span class="va">dose_ab</span><span class="op">)</span>, <span class="fu">add</span><span class="op">(</span><span class="st">"acpl_tumor_unbound"</span>, <span class="va">dose_pl</span><span class="op">)</span>,</span>
 <span>      <span class="fu">add</span><span class="op">(</span><span class="st">"adc_central"</span>, <span class="va">dose_ab</span><span class="op">)</span>, <span class="fu">add</span><span class="op">(</span><span class="st">"acpl_central"</span>, <span class="va">dose_pl</span><span class="op">)</span></span>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
@@ -427,16 +427,16 @@ directly.</p>
 <span>  <span class="va">s</span><span class="op">$</span><span class="va">route</span> <span class="op">&lt;-</span> <span class="va">r</span></span>
 <span>  <span class="va">s</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgl', 'etalkkill', 'etaltau'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgl', 'etalkkill', 'etaltau'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgl', 'etalkkill', 'etaltau'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltumor_lin_growth', 'etalkkill', 'etalmtt_death_transit'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltumor_lin_growth', 'etalkkill', 'etalmtt_death_transit'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltumor_lin_growth', 'etalkkill', 'etalmtt_death_transit'</span></span></code></pre></div>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim_long</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span></span>
 <span>    <span class="va">time</span>, <span class="va">route</span>,</span>
 <span>    `total antibody` <span class="op">=</span> <span class="va">Cc</span>,</span>
-<span>    `total MMAE` <span class="op">=</span> <span class="va">plasma_total_mmae</span>,</span>
-<span>    `free MMAE` <span class="op">=</span> <span class="va">plasma_free_mmae</span></span>
+<span>    `total MMAE` <span class="op">=</span> <span class="va">plasma_mmae_total</span>,</span>
+<span>    `free MMAE` <span class="op">=</span> <span class="va">plasma_mmae_unconjugated</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">`total antibody`</span>, <span class="va">`total MMAE`</span>, <span class="va">`free MMAE`</span><span class="op">)</span>,</span>
 <span>    names_to <span class="op">=</span> <span class="st">"analyte"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span></span>
@@ -459,9 +459,9 @@ Plasma PK of total antibody, total MMAE and free MMAE after 10 mg/kg
 <code class="sourceCode R"><span><span class="va">tum_long</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span></span>
 <span>    <span class="va">time</span>, <span class="va">route</span>,</span>
-<span>    `total antibody` <span class="op">=</span> <span class="va">tumor_total_antibody</span>,</span>
-<span>    `total MMAE` <span class="op">=</span> <span class="va">tumor_total_mmae</span>,</span>
-<span>    `free MMAE` <span class="op">=</span> <span class="va">tumor_free_mmae</span></span>
+<span>    `total antibody` <span class="op">=</span> <span class="va">tumor_antibody_total</span>,</span>
+<span>    `total MMAE` <span class="op">=</span> <span class="va">tumor_mmae_total</span>,</span>
+<span>    `free MMAE` <span class="op">=</span> <span class="va">tumor_mmae_unconjugated</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">`total antibody`</span>, <span class="va">`total MMAE`</span>, <span class="va">`free MMAE`</span><span class="op">)</span>,</span>
 <span>    names_to <span class="op">=</span> <span class="st">"analyte"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span></span>
@@ -494,8 +494,8 @@ plasma and tumor across the three routes.</p>
 <code class="sourceCode R"><span><span class="va">nca_input</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span></span>
 <span>    <span class="va">route</span>, <span class="va">time</span>,</span>
-<span>    plasma <span class="op">=</span> <span class="va">plasma_total_mmae</span>,</span>
-<span>    tumor <span class="op">=</span> <span class="va">tumor_total_mmae</span></span>
+<span>    plasma <span class="op">=</span> <span class="va">plasma_mmae_total</span>,</span>
+<span>    tumor <span class="op">=</span> <span class="va">tumor_mmae_total</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">plasma</span>, <span class="va">tumor</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"matrix"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>grp <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">route</span>, <span class="va">matrix</span>, sep <span class="op">=</span> <span class="st">"_"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -655,9 +655,9 @@ IV.</p>
 <code class="sourceCode R"><span><span class="va">fold</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">route</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
-<span>    tumor_total_mab_cmax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">tumor_total_antibody</span><span class="op">)</span>,</span>
-<span>    tumor_total_mmae_cmax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">tumor_total_mmae</span><span class="op">)</span>,</span>
-<span>    tumor_free_mmae_cmax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">tumor_free_mmae</span><span class="op">)</span>,</span>
+<span>    tumor_total_mab_cmax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">tumor_antibody_total</span><span class="op">)</span>,</span>
+<span>    tumor_total_mmae_cmax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">tumor_mmae_total</span><span class="op">)</span>,</span>
+<span>    tumor_free_mmae_cmax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">tumor_mmae_unconjugated</span><span class="op">)</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="va">iv</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">fold</span>, <span class="va">route</span> <span class="op">==</span> <span class="st">"IV"</span><span class="op">)</span></span>
@@ -741,10 +741,10 @@ untreated control.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>time_day <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">/</span> <span class="fl">24</span>, tumor_volume <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">tumor_volume</span>,</span>
 <span>    dose <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">dz</span>, <span class="st">" mg/kg"</span><span class="op">)</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">doses</span>, <span class="st">" mg/kg"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgl', 'etalkkill', 'etaltau'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgl', 'etalkkill', 'etaltau'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgl', 'etalkkill', 'etaltau'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgl', 'etalkkill', 'etaltau'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltumor_lin_growth', 'etalkkill', 'etalmtt_death_transit'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltumor_lin_growth', 'etalkkill', 'etalmtt_death_transit'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltumor_lin_growth', 'etalkkill', 'etalmtt_death_transit'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltumor_lin_growth', 'etalkkill', 'etalmtt_death_transit'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">tgi</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time_day</span>, <span class="va">tumor_volume</span>, colour <span class="op">=</span> <span class="va">dose</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -776,7 +776,7 @@ dosing at the same and at reduced IT doses.</p>
 <span>  <span class="va">recs</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">route</span> <span class="op">==</span> <span class="st">"IV"</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">add</span><span class="op">(</span><span class="st">"adc_central"</span>, <span class="va">da</span><span class="op">)</span>, <span class="fu">add</span><span class="op">(</span><span class="st">"acpl_central"</span>, <span class="va">dp</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">}</span> <span class="kw">else</span> <span class="op">{</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">add</span><span class="op">(</span><span class="st">"adc_free_tumor"</span>, <span class="va">da</span><span class="op">)</span>, <span class="fu">add</span><span class="op">(</span><span class="st">"acpl_free_tumor"</span>, <span class="va">dp</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">add</span><span class="op">(</span><span class="st">"adc_tumor_unbound"</span>, <span class="va">da</span><span class="op">)</span>, <span class="fu">add</span><span class="op">(</span><span class="st">"acpl_tumor_unbound"</span>, <span class="va">dp</span><span class="op">)</span>,</span>
 <span>      <span class="fu">add</span><span class="op">(</span><span class="st">"adc_central"</span>, <span class="va">da</span><span class="op">)</span>, <span class="fu">add</span><span class="op">(</span><span class="st">"acpl_central"</span>, <span class="va">dp</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">}</span></span>
 <span>  <span class="va">obs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>time <span class="op">=</span> <span class="va">grid_pd</span>, evid <span class="op">=</span> <span class="fl">0L</span>, amt <span class="op">=</span> <span class="cn">NA_real_</span>, cmt <span class="op">=</span> <span class="st">"adc_central"</span><span class="op">)</span></span>
@@ -797,9 +797,9 @@ dosing at the same and at reduced IT doses.</p>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_sim</span>, <span class="fu">make_route</span><span class="op">(</span><span class="va">scen</span><span class="op">$</span><span class="va">route</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="va">scen</span><span class="op">$</span><span class="va">mgkg</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>time_day <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">/</span> <span class="fl">24</span>, te <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">target_engagement</span>, label <span class="op">=</span> <span class="va">scen</span><span class="op">$</span><span class="va">label</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgl', 'etalkkill', 'etaltau'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgl', 'etalkkill', 'etaltau'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgl', 'etalkkill', 'etaltau'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltumor_lin_growth', 'etalkkill', 'etalmtt_death_transit'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltumor_lin_growth', 'etalkkill', 'etalmtt_death_transit'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltumor_lin_growth', 'etalkkill', 'etalmtt_death_transit'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">te</span>, <span class="va">time_day</span> <span class="op">&lt;=</span> <span class="fl">20</span><span class="op">)</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time_day</span>, <span class="va">te</span>, colour <span class="op">=</span> <span class="va">label</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -823,10 +823,11 @@ dosing interval.</p>
 <ul>
 <li><p><strong>Species / scope.</strong> Preclinical mouse (NCI-N87
 xenograft). The model is deterministic at the typical-value level; the
-three estimated between-mouse variabilities (on <code>kgl</code>,
-<code>Kmax</code>, <code>tau</code>) are carried in the model for
-simulation of population PD but are zeroed here with
-<code>zeroRe()</code> to reproduce the typical-value fits.</p></li>
+three estimated between-mouse variabilities (on
+<code>tumor_lin_growth</code>, <code>Kmax</code>,
+<code>mtt_death_transit</code>) are carried in the model for simulation
+of population PD but are zeroed here with <code>zeroRe()</code> to
+reproduce the typical-value fits.</p></li>
 <li><p><strong>Residual error not reported.</strong> The paper fits
 plasma PK in ADAPT 5 with an additive + proportional error model and the
 PD in Monolix, but does not tabulate the residual-error magnitudes for
@@ -851,9 +852,9 @@ of extracellular free MMAE with a minus sign and a split
 mass-conserving
 <code>+ fdec * kdec,PL * (acPL_free + acPL_bound)</code>. Equation (21)
 prints the growth-saturation denominator with <code>kge</code>; it is
-read as <code>kgl</code> so the linear-phase growth limit is
-<code>kgl</code> mm^3/h, the standard exponential-to-linear (Koch)
-form.</li>
+read as <code>tumor_lin_growth</code> so the linear-phase growth limit
+is <code>tumor_lin_growth</code> mm^3/h, the standard
+exponential-to-linear (Koch) form.</li>
 </ol>
 </li>
 <li><p><strong>Antigen competition.</strong> Each antibody-bearing

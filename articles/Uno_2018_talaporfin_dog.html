@@ -195,9 +195,10 @@ each <code>ini()</code> entry in
 <code>inst/modeldb/specificDrugs/Uno_2018_talaporfin_dog.R</code>. The
 table below collects every parameter and structural equation in one
 place for audit. Notably, the five optimized first-order rate constants
-(<code>k10</code>, <code>k12</code>, <code>k21</code>, <code>k23</code>,
-<code>k32</code>) are printed inside the Figure 5 plot panel rather than
-in a separate text table.</p>
+(<code>k10</code>, <code>k12</code>, <code>k21</code>,
+<code>k_peripheral1_peripheral2</code>,
+<code>k_peripheral2_peripheral1</code>) are printed inside the Figure 5
+plot panel rather than in a separate text table.</p>
 <table class="table">
 <colgroup>
 <col width="33%">
@@ -237,7 +238,8 @@ plasma)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lk23</code> (<code>k23</code>, interstitial space to
+<code>lk_peripheral1_peripheral2</code>
+(<code>k_peripheral1_peripheral2</code>, interstitial space to
 cell)</td>
 <td>
 <code>log(6.41)</code> (6.41 1/h)</td>
@@ -245,7 +247,8 @@ cell)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lk32</code> (<code>k32</code>, cell to interstitial
+<code>lk_peripheral2_peripheral1</code>
+(<code>k_peripheral2_peripheral1</code>, cell to interstitial
 space)</td>
 <td>
 <code>log(0.75)</code> (0.75 1/h)</td>
@@ -303,8 +306,8 @@ ratio)</td>
 </tr>
 <tr class="even">
 <td>
-<code>rmyo</code> (<code>Rmyo</code>, fluorescence conversion
-constant)</td>
+<code>sf_fluorescence_myocardium</code> (<code>Rmyo</code>,
+fluorescence conversion constant)</td>
 <td>
 <code>fixed(189)</code> (ug/(mL*count))</td>
 <td>Sections 2.1, 2.4 &amp; 3.1, Eqs. (1) &amp; (7), Appendix A, Figure

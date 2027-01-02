@@ -203,14 +203,15 @@ target cells <code>target</code> (T) are infected by free virus
 <code>virus</code> (V) under mass action at rate <code>beta</code>, pass
 through an eclipse phase <code>eclipse</code> (I1) before maturing into
 productively infected cells <code>infected</code> (I2), which produce
-virus at rate <code>p</code> and die at rate <code>delta</code>; virus
-is cleared at rate <code>c</code>. The model is reparameterised in terms
-of the basic reproductive ratio R0 = beta * p * T0 / (delta * c), so
-<code>beta</code> is derived inside <code>model()</code>. The three
-immune models add a generic innate immune factor <code>immune</code>
-(X), produced in proportion to productively infected cells after a delay
-<code>tau</code> (an <code>rxode2</code> <code>delay()</code> term) and
-decaying at rate <code>alpha</code>, which reduces viral production to
+virus at rate <code>prod_virus</code> and die at rate
+<code>kdeath_infected</code>; virus is cleared at rate <code>c</code>.
+The model is reparameterised in terms of the basic reproductive ratio R0
+= beta * p * T0 / (delta * c), so <code>beta</code> is derived inside
+<code>model()</code>. The three immune models add a generic innate
+immune factor <code>immune</code> (X), produced in proportion to
+productively infected cells after a delay <code>tau</code> (an
+<code>rxode2</code> <code>delay()</code> term) and decaying at rate
+<code>alpha</code>, which reduces viral production to
 <code>p_hat = p / (1 + gamma * X)</code>; the viral interference model
 multiplies the immune term by <code>(1 - g(V))</code> with a Hill
 function <code>g(V) = V^n / (K^n + V^n)</code>.</p>
@@ -535,11 +536,12 @@ across the 1000-fold dose range.</p>
 <h2 id="comparison-of-the-four-models">Comparison of the four models<a class="anchor" aria-label="anchor" href="#comparison-of-the-four-models"></a>
 </h2>
 <p>The three immune models give a lower infected-cell death rate
-<code>delta</code> than the target-cell-limited model (which must invoke
-rapid cell death to control virus), while all four describe the observed
-viral loads well. The typical-value (between-animal variability set to
-zero) trajectories at 10<sup>5</sup> PFU illustrate the near-identical
-viral-load prediction from structurally different mechanisms.</p>
+<code>kdeath_infected</code> than the target-cell-limited model (which
+must invoke rapid cell death to control virus), while all four describe
+the observed viral loads well. The typical-value (between-animal
+variability set to zero) trajectories at 10<sup>5</sup> PFU illustrate
+the near-identical viral-load prediction from structurally different
+mechanisms.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cmp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">models</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="fu">nlmixr2lib</span><span class="fu">::</span><span class="fu"><a href="../reference/modellib.html">modellib</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span><span class="op">)</span></span>
@@ -553,16 +555,16 @@ viral-load prediction from structurally different mechanisms.</p>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalr0', 'etaldelta', 'etalp', 'etalog10v0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalreproduction_basic', 'etalkdeath_infected', 'etalprod_virus', 'etalog10v0'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalr0', 'etaldelta', 'etalp', 'etalgamma_immune', 'etaltau_immune', 'etalog10v0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalreproduction_basic', 'etalkdeath_infected', 'etalprod_virus', 'etalslope_inhibition_immune', 'etaltdelay_immune', 'etalog10v0'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalr0', 'etaldelta', 'etalp', 'etalgamma_immune', 'etaltau_immune', 'etalog10v0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalreproduction_basic', 'etalkdeath_infected', 'etalprod_virus', 'etalslope_inhibition_immune', 'etaltdelay_immune', 'etalog10v0'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalr0', 'etaldelta', 'etalp', 'etalgamma_immune', 'etaltau_immune', 'etalog10v0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalreproduction_basic', 'etalkdeath_infected', 'etalprod_virus', 'etalslope_inhibition_immune', 'etaltdelay_immune', 'etalog10v0'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">cmp</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">vl</span>, colour <span class="op">=</span> <span class="va">model</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -627,11 +629,12 @@ models.</li>
 <li>
 <strong>Convention lint.</strong>
 <code><a href="../reference/checkModelConventions.html">checkModelConventions()</a></code> reports a single warning per model,
-that the basic-reproductive-ratio parameter <code>lr0</code> reads like
-the registered baseline parameter <code>rbase</code>; these are
-unrelated concepts and the same legacy warning is carried by the shipped
+that the basic-reproductive-ratio parameter
+<code>lreproduction_basic</code> reads like the registered baseline
+parameter <code>rbase</code>; these are unrelated concepts and the same
+legacy warning is carried by the shipped
 <code>Dodds_2021_covid19_viralkinetic</code> model, which also uses
-<code>lr0</code>.</li>
+<code>lreproduction_basic</code>.</li>
 <li>
 <strong>No PKNCA.</strong> These are within-host viral-dynamics
 models with no drug PK and no dosing events, so standard

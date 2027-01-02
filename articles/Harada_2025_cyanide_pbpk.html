@@ -567,7 +567,7 @@ paywalled.</p>
 <code class="sourceCode R"><span><span class="va">mod</span><span class="op">$</span><span class="va">theta</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">6</span><span class="op">)</span></span>
 <span><span class="co">#&gt;          lpc_plasma_air               lkp_liver              lkp_muscle </span></span>
 <span><span class="co">#&gt;                5.638355                1.629241                1.029619 </span></span>
-<span><span class="co">#&gt;               lkp_other lq_alveolar_ventilation                  lq_tot </span></span>
+<span><span class="co">#&gt;               lkp_other lq_alveolar_ventilation                lq_total </span></span>
 <span><span class="co">#&gt;                1.686399                2.803360                2.370244 </span></span>
 <span><span class="co">#&gt;                lq_liver               lq_muscle                lq_other </span></span>
 <span><span class="co">#&gt;                0.470004                1.589235                1.435085 </span></span>
@@ -577,9 +577,9 @@ paywalled.</p>
 <span><span class="co">#&gt;                3.555348                2.890372                1.568616 </span></span>
 <span><span class="co">#&gt;                fp_blood        lcl_erythrocytes       emax_erythrocytes </span></span>
 <span><span class="co">#&gt;                0.600000                4.188138              140.000000 </span></span>
-<span><span class="co">#&gt;       kaff_erythrocytes                   lkscn                    lkfs </span></span>
+<span><span class="co">#&gt;       kaff_erythrocytes  lk_cyanide_thiocyanate      lksyn_sulfur_donor </span></span>
 <span><span class="co">#&gt;                1.000000               -4.605170                0.788457 </span></span>
-<span><span class="co">#&gt;                    lkes                  mw_hcn            ppm_per_umol </span></span>
+<span><span class="co">#&gt;       lkel_sulfur_donor                  mw_hcn            ppm_per_umol </span></span>
 <span><span class="co">#&gt;               -5.914504               27.000000               24.000000</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -1625,7 +1625,7 @@ surfacing a second time.</p>
 <p>The flow table closes exactly, which is the arithmetic check that the
 tissue lumping is self-consistent:</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mod</span><span class="op">$</span><span class="va">theta</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lq_liver"</span>, <span class="st">"lq_muscle"</span>, <span class="st">"lq_other"</span>, <span class="st">"lq_tot"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span>,</span>
+<code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mod</span><span class="op">$</span><span class="va">theta</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lq_liver"</span>, <span class="st">"lq_muscle"</span>, <span class="st">"lq_other"</span>, <span class="st">"lq_total"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>              <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"q_liver"</span>, <span class="st">"q_muscle"</span>, <span class="st">"q_other"</span>, <span class="st">"q_tot"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  Check <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"q_liver + q_muscle + q_other (L/min)"</span>,</span>
@@ -1713,7 +1713,7 @@ min:</p>
 </tr>
 <tr class="odd">
 <td><code>sulfur_donor</code></td>
-<td><code>kfs</code></td>
+<td><code>ksyn_sulfur_donor</code></td>
 <td>umol/L/min</td>
 </tr>
 <tr class="even">
@@ -1763,21 +1763,21 @@ model <em>says</em> and what it <em>does</em>:</p>
 <ol style="list-style-type: decimal">
 <li>
 <strong>The shipped liver equation contains no cyanide-metabolism
-sink</strong>, despite <code>kscn</code> being present in the source and
-despite the paper’s Discussion stating that “the PBPK model used in this
-study included CN metabolism”. This is a text-versus-equation conflict;
-per the extraction convention the equation governs, so the equation is
-encoded verbatim.</li>
+sink</strong>, despite <code>k_cyanide_thiocyanate</code> being present
+in the source and despite the paper’s Discussion stating that “the PBPK
+model used in this study included CN metabolism”. This is a
+text-versus-equation conflict; per the extraction convention the
+equation governs, so the equation is encoded verbatim.</li>
 <li>
 <strong>It contains an unconditional constant drain</strong> of
 <code>-Kfs = -2.2</code> umol/L/min on the liver that does not depend on
 how much cyanide is present. That is what drives the negative
 concentrations seen in the zero-exposure check above.</li>
 <li>
-<code>kscn</code> still has a real effect on the model, because it
-remains in the <code>sulfur_donor</code> equation and therefore governs
-pool depletion, and the pool feeds back into the liver through the
-<code>+Kes*S</code> term. It is not inert.</li>
+<code>k_cyanide_thiocyanate</code> still has a real effect on the
+model, because it remains in the <code>sulfur_donor</code> equation and
+therefore governs pool depletion, and the pool feeds back into the liver
+through the <code>+Kes*S</code> term. It is not inert.</li>
 </ol>
 <p>The model is encoded <strong>verbatim</strong> because Supplemental
 Material 1 is the code that produced Figure 3 and Table 2 of the

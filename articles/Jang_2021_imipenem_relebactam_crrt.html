@@ -244,7 +244,7 @@ each <code>ini()</code> entry in
 </tr>
 <tr class="odd">
 <td>
-<code>lsc_crrt</code> (median SC, unitless)</td>
+<code>lsieving_crrt</code> (median SC, unitless)</td>
 <td><code>log(0.980581)</code></td>
 <td><code>log(0.999201)</code></td>
 <td>Table 2 ‘Sieving coefficient’: 1 +/- 0.2 (0-1) / 1 +/- 0.04 (0-1),
@@ -280,7 +280,7 @@ derived from ex vivo Table 1</td>
 </tr>
 <tr class="odd">
 <td>
-<code>etalsc_crrt</code> (variance)</td>
+<code>etalsieving_crrt</code> (variance)</td>
 <td>
 <code>0.039221</code> (CV 20.00%)</td>
 <td>
@@ -384,20 +384,20 @@ vs. <code>cl_nonren + cl_crrt</code> when active).</p>
 <span>  <span class="fu">eval_typical_cl</span><span class="op">(</span><span class="va">mod_rel</span>, <span class="st">"Relebactam"</span>, <span class="va">flows_ch</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl_nonrenal', 'etalsc_crrt', 'etalfu'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl_nonrenal', 'etalsieving_crrt', 'etalfu'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl_nonrenal', 'etalsc_crrt', 'etalfu'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl_nonrenal', 'etalsieving_crrt', 'etalfu'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">cl_chd_mod</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span></span>
 <span>  <span class="fu">eval_typical_cl</span><span class="op">(</span><span class="va">mod_imi</span>, <span class="st">"Imipenem"</span>, <span class="va">flows_chd</span><span class="op">)</span>,</span>
 <span>  <span class="fu">eval_typical_cl</span><span class="op">(</span><span class="va">mod_rel</span>, <span class="st">"Relebactam"</span>, <span class="va">flows_chd</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl_nonrenal', 'etalsc_crrt', 'etalfu'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl_nonrenal', 'etalsieving_crrt', 'etalfu'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl_nonrenal', 'etalsc_crrt', 'etalfu'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl_nonrenal', 'etalsieving_crrt', 'etalfu'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="co"># Deterministic gate check: off-CRRT cl_crrt == 0 and on-CRRT cl == cl_nonren + cl_crrt</span></span>
@@ -603,8 +603,8 @@ uninterrupted CVVH at the KDIGO-recommended effluent rate of 25 mL/kg/h
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">sim_imi</span><span class="op">$</span><span class="va">Cc</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_imi</span><span class="op">$</span><span class="va">Cc</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">sim_rel</span><span class="op">$</span><span class="va">Cc</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_rel</span><span class="op">$</span><span class="va">Cc</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">sim_imi</span><span class="op">$</span><span class="va">Cu</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">sim_rel</span><span class="op">$</span><span class="va">Cu</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">sim_imi</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">sim_rel</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">prof_df</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span></span>
@@ -617,9 +617,9 @@ uninterrupted CVVH at the KDIGO-recommended effluent rate of 25 mL/kg/h
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">drug</span>, <span class="va">regimen</span>, <span class="va">time</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">summarise</span><span class="op">(</span></span>
-<span>    p05 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">Cu</span>, <span class="fl">0.05</span><span class="op">)</span>,</span>
-<span>    p50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">Cu</span><span class="op">)</span>,</span>
-<span>    p95 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">Cu</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
+<span>    p05 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">Cc_unbound</span>, <span class="fl">0.05</span><span class="op">)</span>,</span>
+<span>    p50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">Cc_unbound</span><span class="op">)</span>,</span>
+<span>    p95 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">Cc_unbound</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
@@ -664,13 +664,13 @@ mg/L (4 x MIC).</p>
 <span><span class="co"># Evaluate on the 0.1-h post-start grid (t = 0.1..48.0 h, 480 intervals)</span></span>
 <span><span class="va">imi_eval</span> <span class="op">&lt;-</span> <span class="va">sim_imi</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">0.1</span> <span class="op">-</span> <span class="fl">1e-8</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">regimen</span>, <span class="va">dose_mg</span>, <span class="va">time</span>, <span class="va">Cu</span><span class="op">)</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">regimen</span>, <span class="va">dose_mg</span>, <span class="va">time</span>, <span class="va">Cc_unbound</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">imi_ft</span> <span class="op">&lt;-</span> <span class="va">imi_eval</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/expand.html" class="external-link">crossing</a></span><span class="op">(</span>mic <span class="op">=</span> <span class="va">mics</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">regimen</span>, <span class="va">dose_mg</span>, <span class="va">id</span>, <span class="va">mic</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">summarise</span><span class="op">(</span></span>
-<span>    ft_above <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">Cu</span> <span class="op">&gt;</span> <span class="va">mic</span><span class="op">)</span>,</span>
+<span>    ft_above <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">Cc_unbound</span> <span class="op">&gt;</span> <span class="va">mic</span><span class="op">)</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
@@ -852,14 +852,14 @@ evaluate relebactam PTA.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># 1. Population PKNCA for relebactam unbound exposure (Cu) over 0-24 h and 24-48 h</span></span>
 <span><span class="va">rel_nca_conc</span> <span class="op">&lt;-</span> <span class="va">sim_rel</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cu</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">mutate</span><span class="op">(</span>Cu <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">Cu</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">Cu</span>, <span class="va">regimen</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cc_unbound</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>Cc_unbound <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">Cc_unbound</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">Cc_unbound</span>, <span class="va">regimen</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Defensive time = 0 guarantee</span></span>
 <span><span class="va">rel_nca_conc</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span></span>
 <span>  <span class="va">rel_nca_conc</span>,</span>
-<span>  <span class="va">rel_nca_conc</span> <span class="op">|&gt;</span> <span class="fu">distinct</span><span class="op">(</span><span class="va">id</span>, <span class="va">regimen</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>time <span class="op">=</span> <span class="fl">0</span>, Cu <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span>  <span class="va">rel_nca_conc</span> <span class="op">|&gt;</span> <span class="fu">distinct</span><span class="op">(</span><span class="va">id</span>, <span class="va">regimen</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>time <span class="op">=</span> <span class="fl">0</span>, Cc_unbound <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">distinct</span><span class="op">(</span><span class="va">id</span>, <span class="va">regimen</span>, <span class="va">time</span>, .keep_all <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">arrange</span><span class="op">(</span><span class="va">id</span>, <span class="va">regimen</span>, <span class="va">time</span><span class="op">)</span></span>
@@ -877,7 +877,7 @@ evaluate relebactam PTA.</p>
 <span></span>
 <span><span class="va">rel_conc_obj</span> <span class="op">&lt;-</span> <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAconc.html" class="external-link">PKNCAconc</a></span><span class="op">(</span></span>
 <span>  <span class="va">rel_nca_conc</span>,</span>
-<span>  <span class="va">Cu</span> <span class="op">~</span> <span class="va">time</span> <span class="op">|</span> <span class="va">regimen</span> <span class="op">+</span> <span class="va">id</span>,</span>
+<span>  <span class="va">Cc_unbound</span> <span class="op">~</span> <span class="va">time</span> <span class="op">|</span> <span class="va">regimen</span> <span class="op">+</span> <span class="va">id</span>,</span>
 <span>  concu <span class="op">=</span> <span class="st">"mg/L"</span>,</span>
 <span>  timeu <span class="op">=</span> <span class="st">"h"</span></span>
 <span><span class="op">)</span></span>
@@ -1058,14 +1058,14 @@ evaluate relebactam PTA.</p>
 <span>  keep <span class="op">=</span> <span class="st">"regimen"</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl_nonrenal', 'etalsc_crrt', 'etalfu'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl_nonrenal', 'etalsieving_crrt', 'etalfu'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">sim_typ_rel</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod_rel</span><span class="op">)</span>, <span class="va">ev_typ_rel</span>,</span>
 <span>  keep <span class="op">=</span> <span class="st">"regimen"</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl_nonrenal', 'etalsc_crrt', 'etalfu'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl_nonrenal', 'etalsieving_crrt', 'etalfu'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">sim_typ_all</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span></span>
@@ -1310,14 +1310,14 @@ SDs in Table 2. Each structural parameter in <code>ini()</code> is
 encoded as its geometric median
 <code>mean / sqrt(1 + (SD / mean)^2)</code> with log-scale variance
 <code>omega^2 = log(1 + (SD / mean)^2)</code>. Inside
-<code>model()</code>, <code>sc_crrt</code> and <code>fu</code> are
+<code>model()</code>, <code>sieving_crrt</code> and <code>fu</code> are
 clamped at 1 (<code>min(..., 1)</code>) to honour Table 2’s physical
 <code>(0-1)</code> upper limit.</li>
 <li>
 <strong>Untruncated IIV and weight correlations.</strong> The
 packaged nlmixr2 models carry standard untruncated log-normal IIV on
-<code>lvc</code>, <code>lcl_nonrenal</code>, <code>lsc_crrt</code> and
-<code>lfu</code>, without hard-clipping <code>Vd</code> or
+<code>lvc</code>, <code>lcl_nonrenal</code>, <code>lsieving_crrt</code>
+and <code>lfu</code>, without hard-clipping <code>Vd</code> or
 <code>NR CL</code> inside <code>model()</code> and without the Crystal
 Ball covariate-parameter correlations reported for imipenem
 (<code>r^2 = 0.17</code> between weight and <code>Vd</code>,

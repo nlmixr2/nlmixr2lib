@@ -226,7 +226,7 @@ other organ fasting concentrations and <code>r_pir_b</code> are derived
 algebraically inside <code>model()</code>.</li>
 <li>
 <strong>Oral glucose tolerance test (OGTT):</strong> set
-<code>ogc0</code> to the oral glucose dose in mg (e.g.,
+<code>dose_oral_glucose</code> to the oral glucose dose in mg (e.g.,
 <code>50000</code> for 50 g, <code>70000</code> for 70 g,
 <code>75000</code> for 75 g; default <code>0</code> for fasting / IV
 tests).</li>
@@ -445,26 +445,28 @@ dimensional consistency in minutes:</p>
 </tr>
 <tr class="even">
 <td>Gut incretins
-(<code>om_gut_gain * ogc_s - omega_g / t_om</code>)</td>
+(<code>om_gut_gain * ogc_s - omega_g / time_constant_incretin_release</code>)</td>
 <td><code>(pmol/mg)*(mg/min) - pmol/min</code></td>
 <td><code>pmol/min</code></td>
 <td><code>d(pmol)/dt</code></td>
 </tr>
 <tr class="odd">
-<td>Plasma incretins (<code>(r_gwr - r_momc * omega) / v_om</code>)</td>
+<td>Plasma incretins
+(<code>(r_gwr - r_momc * omega) / v_incretin</code>)</td>
 <td><code>(pmol/min - (L/min)*(pmol/L)) / L</code></td>
 <td><code>pmol/(L*min)</code></td>
 <td><code>d(pmol/L)/dt</code></td>
 </tr>
 <tr class="even">
-<td>Stomach glucose (<code>ogc_s - g_s / t_ge</code>)</td>
+<td>Stomach glucose
+(<code>ogc_s - g_s / time_constant_gastric_emptying</code>)</td>
 <td><code>mg/min - mg/min</code></td>
 <td><code>mg/min</code></td>
 <td><code>d(mg)/dt</code></td>
 </tr>
 <tr class="odd">
 <td>Intestinal absorption rate
-(<code>g_s / (t_a * t_ge) - r_oga / t_a</code>)</td>
+(<code>g_s / (time_constant_glucose_absorption * time_constant_gastric_emptying) - r_oga / time_constant_glucose_absorption</code>)</td>
 <td><code>mg/min^2 - (mg/min)/min</code></td>
 <td><code>mg/min^2</code></td>
 <td><code>d(mg/min)/dt</code></td>
@@ -612,7 +614,7 @@ fasting attractor.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod_healthy</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ini</span><span class="op">(</span></span>
-<span>    g_pv_b <span class="op">=</span> <span class="fl">90</span>, i_pv_b <span class="op">=</span> <span class="fl">13</span>, ogc0 <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>    g_pv_b <span class="op">=</span> <span class="fl">90</span>, i_pv_b <span class="op">=</span> <span class="fl">13</span>, dose_oral_glucose <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>    m_pgu_i_a <span class="op">=</span> <span class="fl">7.03</span>, m_pgu_i_b <span class="op">=</span> <span class="fl">6.52</span>, m_pgu_i_c <span class="op">=</span> <span class="fl">0.338</span>, m_pgu_i_d <span class="op">=</span> <span class="op">-</span><span class="fl">5.82</span>,</span>
 <span>    m_hgp_g_a <span class="op">=</span> <span class="fl">1.42</span>, m_hgp_g_b <span class="op">=</span> <span class="op">-</span><span class="fl">1.41</span>, m_hgp_g_c <span class="op">=</span> <span class="fl">0.62</span>, m_hgp_g_d <span class="op">=</span> <span class="op">-</span><span class="fl">0.497</span>,</span>
 <span>    m_hgp_i_a <span class="op">=</span> <span class="fl">1.21</span>, m_hgp_i_b <span class="op">=</span> <span class="op">-</span><span class="fl">1.14</span>, m_hgp_i_c <span class="op">=</span> <span class="fl">1.66</span>, m_hgp_i_d <span class="op">=</span> <span class="op">-</span><span class="fl">0.89</span>,</span>
@@ -622,7 +624,7 @@ fasting attractor.</p>
 <span>  <span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `g_pv_b` to `90`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `i_pv_b` to `13`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `ogc0` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `dose_oral_glucose` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `m_pgu_i_a` to `7.03`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `m_pgu_i_b` to `6.52`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `m_pgu_i_c` to `0.338`</span></span>
@@ -769,10 +771,10 @@ during a 70 g OGTT in T2DM patients (DeFronzo et al. 1985;
 <code>G_PV(0) = 149 mg/dL</code>, <code>I_PV(0) = 25 mU/L</code>).</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ev_180</span> <span class="op">&lt;-</span> <span class="fu">et</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">180</span>, by <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">mod_fig2</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>g_pv_b <span class="op">=</span> <span class="fl">149</span>, i_pv_b <span class="op">=</span> <span class="fl">25</span>, ogc0 <span class="op">=</span> <span class="fl">70000</span><span class="op">)</span></span>
+<span><span class="va">mod_fig2</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>g_pv_b <span class="op">=</span> <span class="fl">149</span>, i_pv_b <span class="op">=</span> <span class="fl">25</span>, dose_oral_glucose <span class="op">=</span> <span class="fl">70000</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `g_pv_b` to `149`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `i_pv_b` to `25`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `ogc0` to `70000`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `dose_oral_glucose` to `70000`</span></span>
 <span><span class="va">sim_fig2</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_fig2</span>, <span class="va">ev_180</span>, rtol <span class="op">=</span> <span class="fl">1e-8</span>, atol <span class="op">=</span> <span class="fl">1e-10</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
@@ -830,10 +832,10 @@ mg/(kg*min) (85 kg cohort mean weight -&gt; 85, 170, 255, 340, 510, and
 <span>    <span class="fu">et</span><span class="op">(</span>time <span class="op">=</span> <span class="va">t_starts</span><span class="op">[</span><span class="va">k</span><span class="op">]</span>, amt <span class="op">=</span> <span class="va">rate_mg_min</span> <span class="op">*</span> <span class="fl">40</span>, dur <span class="op">=</span> <span class="fl">40</span>, cmt <span class="op">=</span> <span class="st">"g_h"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
-<span><span class="va">mod_fig3</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>g_pv_b <span class="op">=</span> <span class="fl">157.5</span>, i_pv_b <span class="op">=</span> <span class="fl">13.02</span>, ogc0 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="va">mod_fig3</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>g_pv_b <span class="op">=</span> <span class="fl">157.5</span>, i_pv_b <span class="op">=</span> <span class="fl">13.02</span>, dose_oral_glucose <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `g_pv_b` to `157.5`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `i_pv_b` to `13.02`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `ogc0` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `dose_oral_glucose` to `0`</span></span>
 <span><span class="va">sim_fig3</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_fig3</span>, <span class="va">ev_pgigi</span>, rtol <span class="op">=</span> <span class="fl">1e-8</span>, atol <span class="op">=</span> <span class="fl">1e-10</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
@@ -954,14 +956,14 @@ al. (2000) PGIGI test.
 2008)<a class="anchor" aria-label="anchor" href="#figure-4-50-g-and-75-g-ogtt-validations-firth-1986-and-mari-2008"></a>
 </h3>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">mod_50</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>g_pv_b <span class="op">=</span> <span class="fl">185</span>, i_pv_b <span class="op">=</span> <span class="fl">14</span>, ogc0 <span class="op">=</span> <span class="fl">50000</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">mod_50</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>g_pv_b <span class="op">=</span> <span class="fl">185</span>, i_pv_b <span class="op">=</span> <span class="fl">14</span>, dose_oral_glucose <span class="op">=</span> <span class="fl">50000</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `g_pv_b` to `185`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `i_pv_b` to `14`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `ogc0` to `50000`</span></span>
-<span><span class="va">mod_75</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>g_pv_b <span class="op">=</span> <span class="fl">176</span>, i_pv_b <span class="op">=</span> <span class="fl">11.2</span>, ogc0 <span class="op">=</span> <span class="fl">75000</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `dose_oral_glucose` to `50000`</span></span>
+<span><span class="va">mod_75</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>g_pv_b <span class="op">=</span> <span class="fl">176</span>, i_pv_b <span class="op">=</span> <span class="fl">11.2</span>, dose_oral_glucose <span class="op">=</span> <span class="fl">75000</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `g_pv_b` to `176`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `i_pv_b` to `11.2`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `ogc0` to `75000`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `dose_oral_glucose` to `75000`</span></span>
 <span></span>
 <span><span class="va">sim_50</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_50</span>, <span class="va">ev_180</span>, rtol <span class="op">=</span> <span class="fl">1e-8</span>, atol <span class="op">=</span> <span class="fl">1e-10</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>Test <span class="op">=</span> <span class="st">"50 g OGTT (Firth 1986)"</span><span class="op">)</span></span>

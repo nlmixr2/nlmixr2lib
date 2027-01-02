@@ -204,20 +204,20 @@ published values.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>theta_age</code> (rate of change with AGE)</td>
+<code>coef_age_fev1</code> (rate of change with AGE)</td>
 <td align="right">0.0137 1/year</td>
 <td>Table 2 NONMEM final (theta1; RSE 16.1%)</td>
 </tr>
 <tr class="even">
 <td>
-<code>theta_ht</code> (rate of change with HT)</td>
+<code>coef_ht_fev1</code> (rate of change with HT)</td>
 <td align="right">0.0169 1/cm</td>
 <td>Table 2 NONMEM final (theta2; RSE 2.20%)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>theta_int</code> (reference intercept, White / Mexican
-American)</td>
+<code>neg_intercept_fev1</code> (reference intercept, White /
+Mexican American)</td>
 <td align="right">1.89</td>
 <td>Table 2 NONMEM final (theta3 White/Mexican; RSE 1.78%)</td>
 </tr>
@@ -247,12 +247,14 @@ on FEV1)</td>
 +/- 0.129 higher”</td>
 </tr>
 <tr class="odd">
-<td>IIV SD on <code>theta_age</code> (<code>etatheta_age</code>)</td>
+<td>IIV SD on <code>coef_age_fev1</code>
+(<code>etacoef_age_fev1</code>)</td>
 <td align="right">0.00722</td>
 <td>Table 2 NONMEM final (shrinkage 32.9%); variance 5.21e-5</td>
 </tr>
 <tr class="even">
-<td>IIV SD on <code>theta_int</code> (<code>etatheta_int</code>)</td>
+<td>IIV SD on <code>neg_intercept_fev1</code>
+(<code>etaneg_intercept_fev1</code>)</td>
 <td align="right">0.0912</td>
 <td>Table 2 NONMEM final (shrinkage 26.4%); variance 8.32e-3</td>
 </tr>
@@ -263,7 +265,7 @@ on FEV1)</td>
 <td>Table 2 NONMEM final (shrinkage 67.3%); variance 1.66e-2</td>
 </tr>
 <tr class="even">
-<td>IIV on <code>theta_ht</code> (theta2)</td>
+<td>IIV on <code>coef_ht_fev1</code> (theta2)</td>
 <td align="right">fixed to 0</td>
 <td>Paper Results: “theta2’s interindividual variability was very small
 (less than 10^-6) … fixed to zero”</td>
@@ -315,12 +317,13 @@ height ~125 to 135 cm at age 9 per WHO 2007 references) and the SD is
 too large to be a unit-conversion artefact alone – the values appear to
 be either centred deviations or a column-labelling error in the
 published Table 1. The structural model itself uses HT in cm at the
-per-observation level and the fitted <code>theta_ht = 0.0169 1/cm</code>
-is consistent with the published model predictions in Figures 1 and 2,
-so this vignette assumes the model is to be applied with absolute
-standing height in cm (the convention assumed in paediatric spirometry
-references such as Hankinson 1999) and treats Table 1’s “Height” entries
-as a transcription anomaly, not as the units the model consumes.</p>
+per-observation level and the fitted
+<code>coef_ht_fev1 = 0.0169 1/cm</code> is consistent with the published
+model predictions in Figures 1 and 2, so this vignette assumes the model
+is to be applied with absolute standing height in cm (the convention
+assumed in paediatric spirometry references such as Hankinson 1999) and
+treats Table 1’s “Height” entries as a transcription anomaly, not as the
+units the model consumes.</p>
 </div>
 <div class="section level2">
 <h2 id="virtual-cohort">Virtual cohort<a class="anchor" aria-label="anchor" href="#virtual-cohort"></a>
@@ -420,7 +423,7 @@ the longitudinal trajectory.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="va">cohort</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">arm</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etatheta_age', 'etatheta_int', 'etacov_conmed_budesonide_fev1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etacoef_age_fev1', 'etaneg_intercept_fev1', 'etacov_conmed_budesonide_fev1'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -476,7 +479,7 @@ subject’s height past the ages the cohort actually covers.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="va">trajectory</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">arm</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etatheta_age', 'etatheta_int', 'etacov_conmed_budesonide_fev1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etacoef_age_fev1', 'etaneg_intercept_fev1', 'etacov_conmed_budesonide_fev1'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_traj</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">time</span>, y <span class="op">=</span> <span class="va">fev1</span>, colour <span class="op">=</span> <span class="va">arm</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -611,7 +614,7 @@ Table 2 parameter values is the strongest validation we can run. At a
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etatheta_age', 'etatheta_int', 'etacov_conmed_budesonide_fev1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etacoef_age_fev1', 'etaneg_intercept_fev1', 'etacov_conmed_budesonide_fev1'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">expected</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
@@ -689,15 +692,15 @@ parameter values exactly.</p>
 paper estimates three independent thetas for the race-stratified
 intercept (Table 2: 1.89 for White / Mexican American, 2.04 for African
 American, 1.95 for Other). The model file re-parameterises this as one
-reference intercept (<code>theta_int = 1.89</code>, White / Mexican
-American reference) plus two additive race deltas
+reference intercept (<code>neg_intercept_fev1 = 1.89</code>, White /
+Mexican American reference) plus two additive race deltas
 (<code>cov_race_black_int = 0.15</code>,
 <code>cov_race_other_int = 0.06</code>). This is an exact algebraic
 reparameterisation: at any subject’s (RACE_BLACK, RACE_OTHER) covariate
 setting, summing the reference intercept plus the indicator-weighted
 deltas reproduces the paper’s three published intercept values. The
-deltas inherit no separate IIV (the IIV is on <code>theta_int</code>
-itself).</li>
+deltas inherit no separate IIV (the IIV is on
+<code>neg_intercept_fev1</code> itself).</li>
 <li>
 <strong>Nedocromil pooled into the placebo reference.</strong> The
 paper found no significant FEV1 effect for nedocromil and pooled it with
@@ -707,12 +710,12 @@ nedocromil arms; the estimated treatment effect
 (<code>cov_conmed_budesonide_fev1 = 0.103 L</code>) applies only to
 budesonide-arm subjects.</li>
 <li>
-<strong><code>theta_ht</code> IIV fixed to 0.</strong> The paper
+<strong><code>coef_ht_fev1</code> IIV fixed to 0.</strong> The paper
 reports the inter-individual variability of theta2 (rate of change with
 height) as “very small (less than 10^-6)” and fixed it to zero in the
 final model. The model file does not declare an
 <code>etatheta_ht</code>; only the three estimated IIVs (on
-<code>theta_age</code>, <code>theta_int</code>,
+<code>coef_age_fev1</code>, <code>neg_intercept_fev1</code>,
 <code>cov_conmed_budesonide_fev1</code>) appear in
 <code>ini()</code>.</li>
 <li>
@@ -721,11 +724,11 @@ anomaly.</strong> Paper Table 1 reports mean (SD) height values around
 55-57 (~28) cm across the three arms, which are implausibly low for
 9-year-old children (~125 to 135 cm at age 9 per WHO 2007 references).
 The structural model itself uses HT in cm at the per-observation level
-and the fitted <code>theta_ht = 0.0169 1/cm</code> is consistent with
-the published Figures 1 and 2, so the model file (and this vignette)
-assume absolute standing height in cm. Treat Table 1’s “Height” column
-as a probable baseline-deviation or unit-label anomaly, not as the units
-the model consumes.</li>
+and the fitted <code>coef_ht_fev1 = 0.0169 1/cm</code> is consistent
+with the published Figures 1 and 2, so the model file (and this
+vignette) assume absolute standing height in cm. Treat Table 1’s
+“Height” column as a probable baseline-deviation or unit-label anomaly,
+not as the units the model consumes.</li>
 <li>
 <strong>CAMP individual-level data not redistributable.</strong>
 Direct VPC overlays against the paper’s Figure 2 cannot be reproduced

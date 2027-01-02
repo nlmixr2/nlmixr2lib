@@ -256,7 +256,8 @@ Vanhove et al. (2021).</p>
 <tr class="odd">
 <td>Rabbit</td>
 <td>
-<code>lktr</code> (<code>k1</code>, vitreal elimination rate)</td>
+<code>lkel_vitreous</code> (<code>k1</code>, vitreal elimination
+rate)</td>
 <td>
 <code>log(0.0195)</code> 1/h [95% CI 0.0177-0.0214]</td>
 <td>Table 1; Results (Intravitreal PK); Fig. 1</td>
@@ -297,7 +298,7 @@ rate)</td>
 <tr class="even">
 <td>Human</td>
 <td>
-<code>lktr</code> (<code>k1</code>, projected human vitreal
+<code>lkel_vitreous</code> (<code>k1</code>, projected human vitreal
 rate)</td>
 <td>
 <code>fixed(log(0.014))</code> 1/h</td>
@@ -1126,10 +1127,11 @@ authors’ three compartments (<code>A</code> vitreous humor,
 <code>B</code> ocular tissues, <code>C</code> systemic plasma) are
 encoded as canonical <code>vitreous</code>, <code>transit1</code>, and
 <code>central</code> states, with rate constants
-<code>k1 -&gt; ktr</code> (<code>lktr</code>), <code>k2 -&gt; ka</code>
-(<code>lka</code>), and <code>k3 -&gt; kel</code> (<code>lkel</code>),
-vitreal volume <code>VD,VH -&gt; v_vitreous</code>
-(<code>lv_vitreous</code>), and weight-normalized systemic volume
+<code>k1 -&gt; ktr</code> (<code>lkel_vitreous</code>),
+<code>k2 -&gt; ka</code> (<code>lka</code>), and
+<code>k3 -&gt; kel</code> (<code>lkel</code>), vitreal volume
+<code>VD,VH -&gt; v_vitreous</code> (<code>lv_vitreous</code>), and
+weight-normalized systemic volume
 <code>VD,syst -&gt; vc = exp(lvc) * WT</code> (<code>lvc</code>).
 Because the authors explicitly define compartment B as a non-anatomical
 transit compartment with no defined volume and no back-transfer from

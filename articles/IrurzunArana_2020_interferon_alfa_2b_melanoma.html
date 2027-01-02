@@ -277,7 +277,7 @@ variances with <code>omega^2 = log(CV^2 + 1)</code>.</p>
 <tr class="even">
 <td>LDH + OS</td>
 <td>
-<code>lp</code> (kprol)</td>
+<code>lkgrow_tumor</code> (kprol)</td>
 <td>log(0.0029) 1/week</td>
 <td>Table 3, LDH</td>
 </tr>
@@ -312,8 +312,8 @@ variances with <code>omega^2 = log(CV^2 + 1)</code>.</p>
 <tr class="odd">
 <td>LDH + OS</td>
 <td>
-<code>etalmtt</code>, <code>etalrbase</code>, <code>etalp</code>,
-<code>etalkkill</code>
+<code>etalmtt</code>, <code>etalrbase</code>,
+<code>etalkgrow_tumor</code>, <code>etalkkill</code>
 </td>
 <td>59.8, 31.3, 58, 34 CV%</td>
 <td>Table 3, LDH</td>
@@ -328,7 +328,7 @@ variances with <code>omega^2 = log(CV^2 + 1)</code>.</p>
 <td>MIA</td>
 <td>
 <code>lmtt</code>, <code>la50</code> (fixed), <code>lrbase</code>,
-<code>lp</code>, <code>lkkill</code>, <code>lkout</code>
+<code>lkgrow_tumor</code>, <code>lkkill</code>, <code>lkout</code>
 </td>
 <td>33.1, 25.2, 7.53, 0.0028, 0.0058, 0.369</td>
 <td>Table 3, MIA</td>
@@ -336,8 +336,8 @@ variances with <code>omega^2 = log(CV^2 + 1)</code>.</p>
 <tr class="even">
 <td>MIA</td>
 <td>
-<code>etalmtt</code>, <code>etalrbase</code>, <code>etalp</code>,
-<code>etalkkill</code>
+<code>etalmtt</code>, <code>etalrbase</code>,
+<code>etalkgrow_tumor</code>, <code>etalkkill</code>
 </td>
 <td>63.8, 45.3, 75.6, 34.6 CV%</td>
 <td>Table 3, MIA</td>
@@ -358,7 +358,7 @@ variances with <code>omega^2 = log(CV^2 + 1)</code>.</p>
 <tr class="odd">
 <td>S100B</td>
 <td>
-<code>la50</code>, <code>lrbase</code>, <code>lp</code>,
+<code>la50</code>, <code>lrbase</code>, <code>lkgrow_tumor</code>,
 <code>lkkill</code>, <code>lkout</code>
 </td>
 <td>19.9, 0.0503, 0.0023, 0.0065, 1.99</td>
@@ -367,7 +367,7 @@ variances with <code>omega^2 = log(CV^2 + 1)</code>.</p>
 <tr class="even">
 <td>S100B</td>
 <td>
-<code>etalrbase</code>, <code>etalp</code>
+<code>etalrbase</code>, <code>etalkgrow_tumor</code>
 </td>
 <td>42.4, 56.2 CV%</td>
 <td>Table 3, S100B</td>
@@ -381,7 +381,7 @@ variances with <code>omega^2 = log(CV^2 + 1)</code>.</p>
 <tr class="even">
 <td>ANC</td>
 <td>
-<code>lmtt</code> (fixed), <code>lgamma</code> (fixed)</td>
+<code>lmtt</code> (fixed), <code>lpow_feedback</code> (fixed)</td>
 <td>0.52 week, 0.161</td>
 <td>Table 3, myelosuppression; Methods (values of Friberg 2002)</td>
 </tr>
@@ -472,13 +472,13 @@ activity, the OS hazard and the ANC under the standard regimen.</p>
 <span><span class="va">ev_typ</span> <span class="op">&lt;-</span> <span class="fu">make_events</span><span class="op">(</span><span class="fl">20</span>, <span class="fl">10</span>, tmax <span class="op">=</span> <span class="fl">250</span>, dt <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
 <span><span class="va">typ_ldh</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod_ldh</span><span class="op">)</span>, <span class="va">ev_typ</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt', 'etalrbase', 'etalp', 'etalkkill'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt', 'etalrbase', 'etalkgrow_tumor', 'etalkkill'</span></span>
 <span><span class="va">typ_mia</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod_mia</span><span class="op">)</span>, <span class="va">ev_typ</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt', 'etalrbase', 'etalp', 'etalkkill'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt', 'etalrbase', 'etalkgrow_tumor', 'etalkkill'</span></span>
 <span><span class="va">typ_s100b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod_s100b</span><span class="op">)</span>, <span class="va">ev_typ</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt', 'etalrbase', 'etalp'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt', 'etalrbase', 'etalkgrow_tumor'</span></span>
 <span><span class="va">typ_anc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod_anc</span><span class="op">)</span>, <span class="va">ev_typ</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkel'</span></span>

@@ -352,8 +352,9 @@ cas1)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>q_lung</code>, <code>sa_cells</code>, <code>v_pb</code>,
-<code>v_ew</code>, <code>v_lysosome</code>, <code>v_iw</code>,
+<code>q_lung</code>, <code>sa_cells</code>,
+<code>v_pulmonary_blood</code>, <code>v_lung_extracellular_water</code>,
+<code>v_lysosome</code>, <code>v_lung_intracellular_water</code>,
 <code>ph_*</code>
 </td>
 <td>per species</td>
@@ -400,7 +401,8 @@ cas1)</td>
 <tr class="even">
 <td>
 <code>lrate_foamy</code>, <code>lkp_foamy</code>,
-<code>lkp_caseum</code>, <code>lkcas</code>, <code>h_caseum</code>
+<code>lkp_caseum</code>, <code>lkdiffusion_caseum</code>,
+<code>h_caseum</code>
 </td>
 <td>5.78e3, 1.44e6, 0.71, 0.25, 0.75</td>
 <td>Table S13</td>
@@ -850,9 +852,9 @@ macrophages exceed it.</p>
 <span>  Compartment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Plasma (unbound)"</span>,</span>
 <span>                  <span class="st">"Cellular lesion -- cytosol"</span>, <span class="st">"Cellular lesion -- lysosomes"</span>,</span>
 <span>                  <span class="st">"Outer caseum -- cytosol"</span>,    <span class="st">"Outer caseum -- lysosomes"</span><span class="op">)</span>,</span>
-<span>  `Max unbound (ug/mL)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">human</span><span class="op">$</span><span class="va">cu_plasma</span><span class="op">)</span>,</span>
-<span>                                   <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">human</span><span class="op">$</span><span class="va">cu_lesion_iw</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">human</span><span class="op">$</span><span class="va">cu_lesion_lys</span><span class="op">)</span>,</span>
-<span>                                   <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">human</span><span class="op">$</span><span class="va">cu_caseum_iw</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">human</span><span class="op">$</span><span class="va">cu_caseum_lys</span><span class="op">)</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span>  `Max unbound (ug/mL)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">human</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">)</span>,</span>
+<span>                                   <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">human</span><span class="op">$</span><span class="va">c_lesion_iw_unbound</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">human</span><span class="op">$</span><span class="va">c_lesion_lys_unbound</span><span class="op">)</span>,</span>
+<span>                                   <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">human</span><span class="op">$</span><span class="va">c_caseum_iw_unbound</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">human</span><span class="op">$</span><span class="va">c_caseum_lys_unbound</span><span class="op">)</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    `vs MIC50` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">`Max unbound (ug/mL)`</span> <span class="op">&gt;</span> <span class="va">mic50</span>, <span class="st">"above"</span>, <span class="st">"below"</span><span class="op">)</span>,</span>
@@ -913,11 +915,11 @@ Replicates the conclusion drawn from Figure 7.</caption>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">human</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>,</span>
-<span>                `Plasma` <span class="op">=</span> <span class="va">cu_plasma</span>,</span>
-<span>                `Cellular lesion - cytosol` <span class="op">=</span> <span class="va">cu_lesion_iw</span>,</span>
-<span>                `Cellular lesion - lysosomes` <span class="op">=</span> <span class="va">cu_lesion_lys</span>,</span>
-<span>                `Outer caseum - cytosol` <span class="op">=</span> <span class="va">cu_caseum_iw</span>,</span>
-<span>                `Outer caseum - lysosomes` <span class="op">=</span> <span class="va">cu_caseum_lys</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>                `Plasma` <span class="op">=</span> <span class="va">Cc_unbound</span>,</span>
+<span>                `Cellular lesion - cytosol` <span class="op">=</span> <span class="va">c_lesion_iw_unbound</span>,</span>
+<span>                `Cellular lesion - lysosomes` <span class="op">=</span> <span class="va">c_lesion_lys_unbound</span>,</span>
+<span>                `Outer caseum - cytosol` <span class="op">=</span> <span class="va">c_caseum_iw_unbound</span>,</span>
+<span>                `Outer caseum - lysosomes` <span class="op">=</span> <span class="va">c_caseum_lys_unbound</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="op">-</span><span class="va">time</span>, names_to <span class="op">=</span> <span class="st">"compartment"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>week <span class="op">=</span> <span class="va">time</span> <span class="op">/</span> <span class="fl">168</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">week</span>, <span class="va">conc</span>, colour <span class="op">=</span> <span class="va">compartment</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>

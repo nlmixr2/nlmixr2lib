@@ -248,7 +248,7 @@ to its <code>ini()</code> entry.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>fu_p</code> (plasma fu)</td>
+<code>fu_plasma</code> (plasma fu)</td>
 <td>0.12</td>
 <td>0.15</td>
 <td>0.22</td>
@@ -264,7 +264,7 @@ to its <code>ini()</code> entry.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>fu_m</code> (membrane fu)</td>
+<code>fu_membrane</code> (membrane fu)</td>
 <td>0.0005</td>
 <td>0.0004</td>
 <td>1</td>
@@ -272,7 +272,7 @@ to its <code>ini()</code> entry.</p>
 </tr>
 <tr class="even">
 <td>
-<code>fu_c</code> (cell fu)</td>
+<code>fu_cellular</code> (cell fu)</td>
 <td>0.033</td>
 <td>0.029</td>
 <td>0.17</td>
@@ -288,7 +288,7 @@ to its <code>ini()</code> entry.</p>
 </tr>
 <tr class="even">
 <td>
-<code>cli</code> = <code>clo</code> (CLi, mL/min)</td>
+<code>ps_dif_bbb</code> = <code>clo</code> (CLi, mL/min)</td>
 <td>179</td>
 <td>287</td>
 <td>279</td>
@@ -353,7 +353,7 @@ code path.</p>
 <span></span>
 <span><span class="va">eq7</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">mod</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">ini</span> <span class="op">&lt;-</span> <span class="va">mod</span><span class="op">$</span><span class="va">theta</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">ini</span><span class="op">[</span><span class="st">"cli"</span><span class="op">]</span> <span class="op">/</span> <span class="op">(</span><span class="va">ini</span><span class="op">[</span><span class="st">"cli"</span><span class="op">]</span> <span class="op">+</span> <span class="va">ini</span><span class="op">[</span><span class="st">"cl_pgp"</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">ini</span><span class="op">[</span><span class="st">"ps_dif_bbb"</span><span class="op">]</span> <span class="op">/</span> <span class="op">(</span><span class="va">ini</span><span class="op">[</span><span class="st">"ps_dif_bbb"</span><span class="op">]</span> <span class="op">+</span> <span class="va">ini</span><span class="op">[</span><span class="st">"cl_pgp"</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">ss</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="op">(</span></span>

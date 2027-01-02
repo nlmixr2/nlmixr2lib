@@ -291,12 +291,12 @@ models.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>lka1</code></td>
+<td><code>lka_fast</code></td>
 <td>1.3 1/h</td>
 <td>Table 1, ka1 (RSE 37.8%)</td>
 </tr>
 <tr class="even">
-<td><code>lka2</code></td>
+<td><code>lka_slow</code></td>
 <td>0.00501 1/h</td>
 <td>Table 1, ka2 (RSE 9.13%)</td>
 </tr>
@@ -1093,8 +1093,8 @@ assumption of this vignette, not a fitted quantity.</li>
 cavity of the mean size (<code>VF_le</code> = 0.0216). The paper sampled
 cavity presence and size per patient, and reported that cavity size did
 not affect lesion target attainment. <code>VF_le</code> is exposed as
-the fixed model parameter <code>lvlef</code>, so users can vary it via
-<code>rxSolve(params = c(lvlef = log(x)))</code>.</li>
+the fixed model parameter <code>lf_lesion_lung_volume</code>, so users
+can vary it via <code>rxSolve(params = c(lvlef = log(x)))</code>.</li>
 <li>
 <strong>Parameter uncertainty.</strong> The paper ran 50 trials per
 virtual patient to propagate the estimated RSEs. Only between-subject

@@ -188,9 +188,10 @@ and of ~100 nm pegylated liposomes (3-20 mg/kg doxorubicin basis), and
 tumor deposition time courses in subcutaneous xenografts (HepG2, Li-7,
 BT-474, 4T1, NCI-N87 for doxorubicin; BT-474, NCI-N87, KB, A375, B16F10,
 HepG2, Li-7, 4T1 and M190-FR for liposomes), all normalised to percent
-injected dose (Figure 3a-f). The cellular parameters <code>kf_ol</code>
-and <code>kflippase_out</code> are the medians of fits to doxorubicin
-uptake time courses in 21 cancer cell lines (Figure 2).</p>
+injected dose (Figure 3a-f). The cellular parameters
+<code>kmass_transfer_outer_leaflet</code> and <code>kflippase_out</code>
+are the medians of fits to doxorubicin uptake time courses in 21 cancer
+cell lines (Figure 2).</p>
 <p>The human model scales the mouse model to a 70 kg, 1.8 m^2 adult with
 a 20 g tumor. Free-doxorubicin PK was re-fitted to pooled clinical PK
 data (Figure 3g), liposome elimination to the 111In-PLD data of
@@ -319,7 +320,7 @@ depleted from <code>Nnuc x 0.18 / NA</code> per cell</td>
 <td>Workbook; SBML</td>
 </tr>
 <tr class="odd">
-<td>Readouts (<code>Cc</code>, <code>tumor_total_dox</code>,
+<td>Readouts (<code>Cc</code>, <code>tumor_dox_total</code>,
 <code>tumor_dna_dox</code>, …)</td>
 <td>SBML repeated assignments</td>
 </tr>
@@ -401,8 +402,8 @@ dm, so 1 cm/min = 0.1 dm/min):</p>
 </tr>
 <tr class="odd">
 <td>
-<code>kf_ol</code> (dm/min), <code>kflippase_in</code>,
-<code>kflippase_out</code> (1/min)</td>
+<code>kmass_transfer_outer_leaflet</code> (dm/min),
+<code>kflippase_in</code>, <code>kflippase_out</code> (1/min)</td>
 <td>3.3e-6, 1, 0.37</td>
 <td>same</td>
 <td>Table 1</td>
@@ -509,7 +510,7 @@ S2B)<a class="anchor" aria-label="anchor" href="#mouse-tumor-compartments-after-
 <span>      <span class="va">h</span>,</span>
 <span>      `Capillary doxorubicin` <span class="op">=</span> <span class="va">c_cap_tumor_dox</span>,</span>
 <span>      `Interstitium doxorubicin` <span class="op">=</span> <span class="va">c_int_tumor_dox</span>,</span>
-<span>      `Cell doxorubicin, free` <span class="op">=</span> <span class="va">c_cell_tumor_free</span>,</span>
+<span>      `Cell doxorubicin, free` <span class="op">=</span> <span class="va">c_cell_tumor_unbound</span>,</span>
 <span>      `Cell doxorubicin, DNA-bound` <span class="op">=</span> <span class="va">c_cell_tumor_bound</span>,</span>
 <span>      `Capillary liposomes (dox eq.)` <span class="op">=</span> <span class="va">c_cap_tumor_lipo</span>,</span>
 <span>      `Interstitium liposomes (dox eq.)` <span class="op">=</span> <span class="va">c_int_tumor_lipo</span></span>
@@ -562,18 +563,18 @@ figure by the maintainers.</p>
 <span>  `Figure S2B` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">140</span>, <span class="fl">8.5</span>, <span class="fl">270</span>, <span class="fl">2800</span>, <span class="fl">600</span>, <span class="fl">2550</span>, <span class="fl">740</span>, <span class="fl">960</span><span class="op">)</span>,</span>
 <span>  `Table 1 values` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    <span class="fu">at_h</span><span class="op">(</span><span class="va">m_conv</span>, <span class="st">"c_int_tumor_dox"</span>, <span class="fl">1</span><span class="op">)</span>,</span>
-<span>    <span class="fu">cross_down_h</span><span class="op">(</span><span class="va">m_conv</span>, <span class="st">"c_cell_tumor_free"</span>, <span class="fl">1000</span><span class="op">)</span>,</span>
-<span>    <span class="fu">at_h</span><span class="op">(</span><span class="va">m_conv</span>, <span class="st">"c_cell_tumor_free"</span>, <span class="fl">24</span><span class="op">)</span>,</span>
+<span>    <span class="fu">cross_down_h</span><span class="op">(</span><span class="va">m_conv</span>, <span class="st">"c_cell_tumor_unbound"</span>, <span class="fl">1000</span><span class="op">)</span>,</span>
+<span>    <span class="fu">at_h</span><span class="op">(</span><span class="va">m_conv</span>, <span class="st">"c_cell_tumor_unbound"</span>, <span class="fl">24</span><span class="op">)</span>,</span>
 <span>    <span class="fu">at_h</span><span class="op">(</span><span class="va">m_lipo</span>, <span class="st">"c_cap_tumor_lipo"</span>, <span class="fl">48</span><span class="op">)</span>,</span>
 <span>    <span class="fu">at_h</span><span class="op">(</span><span class="va">m_lipo</span>, <span class="st">"c_cap_tumor_lipo"</span>, <span class="fl">72</span><span class="op">)</span>,</span>
 <span>    <span class="fu">peak</span><span class="op">(</span><span class="va">m_lipo</span>, <span class="st">"c_int_tumor_lipo"</span><span class="op">)</span>,</span>
-<span>    <span class="fu">peak</span><span class="op">(</span><span class="va">m_lipo</span>, <span class="st">"c_cell_tumor_free"</span><span class="op">)</span>,</span>
+<span>    <span class="fu">peak</span><span class="op">(</span><span class="va">m_lipo</span>, <span class="st">"c_cell_tumor_unbound"</span><span class="op">)</span>,</span>
 <span>    <span class="fu">peak</span><span class="op">(</span><span class="va">m_lipo</span>, <span class="st">"c_cell_tumor_bound"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  `Model-code tvf_in_dox` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    <span class="fu">at_h</span><span class="op">(</span><span class="va">m_conv_code</span>, <span class="st">"c_int_tumor_dox"</span>, <span class="fl">1</span><span class="op">)</span>,</span>
-<span>    <span class="fu">cross_down_h</span><span class="op">(</span><span class="va">m_conv_code</span>, <span class="st">"c_cell_tumor_free"</span>, <span class="fl">1000</span><span class="op">)</span>,</span>
-<span>    <span class="fu">at_h</span><span class="op">(</span><span class="va">m_conv_code</span>, <span class="st">"c_cell_tumor_free"</span>, <span class="fl">24</span><span class="op">)</span>,</span>
+<span>    <span class="fu">cross_down_h</span><span class="op">(</span><span class="va">m_conv_code</span>, <span class="st">"c_cell_tumor_unbound"</span>, <span class="fl">1000</span><span class="op">)</span>,</span>
+<span>    <span class="fu">at_h</span><span class="op">(</span><span class="va">m_conv_code</span>, <span class="st">"c_cell_tumor_unbound"</span>, <span class="fl">24</span><span class="op">)</span>,</span>
 <span>    <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="cn">NA</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
@@ -667,7 +668,7 @@ were not adjusted.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu">at_h</span><span class="op">(</span><span class="va">m_lipo</span>, <span class="st">"c_cap_tumor_lipo"</span>, <span class="fl">48</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2800</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.25</span>,</span>
 <span>  <span class="co"># Conventional arm with the model-code influx flux reproduces S2B.</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu">at_h</span><span class="op">(</span><span class="va">m_conv_code</span>, <span class="st">"c_int_tumor_dox"</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">/</span> <span class="fl">140</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.25</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu">at_h</span><span class="op">(</span><span class="va">m_conv_code</span>, <span class="st">"c_cell_tumor_free"</span>, <span class="fl">24</span><span class="op">)</span> <span class="op">/</span> <span class="fl">270</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.25</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu">at_h</span><span class="op">(</span><span class="va">m_conv_code</span>, <span class="st">"c_cell_tumor_unbound"</span>, <span class="fl">24</span><span class="op">)</span> <span class="op">/</span> <span class="fl">270</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.25</span>,</span>
 <span>  <span class="co"># Liposomal arm: same order of magnitude as S2B (see text above).</span></span>
 <span>  <span class="fu">peak</span><span class="op">(</span><span class="va">m_lipo</span>, <span class="st">"c_cell_tumor_bound"</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">500</span>,</span>
 <span>  <span class="fu">peak</span><span class="op">(</span><span class="va">m_lipo</span>, <span class="st">"c_cell_tumor_bound"</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">2500</span></span>
@@ -684,8 +685,8 @@ e)<a class="anchor" aria-label="anchor" href="#mouse-plasma-and-tumor-percent-in
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span></span>
 <span>      <span class="va">h</span>,</span>
 <span>      `Plasma total doxorubicin (%ID/mL)` <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">Cc</span> <span class="op">/</span> <span class="fl">1e3</span> <span class="op">/</span> <span class="va">dose_nmol</span>,</span>
-<span>      `Tumor total doxorubicin (%ID/g)` <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">tumor_total_dox</span> <span class="op">/</span> <span class="va">dose_ug</span>,</span>
-<span>      `Tumor total liposome label (%ID/g)` <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">tumor_total_lipid</span> <span class="op">/</span> <span class="va">dose_ug</span></span>
+<span>      `Tumor total doxorubicin (%ID/g)` <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">tumor_dox_total</span> <span class="op">/</span> <span class="va">dose_ug</span>,</span>
+<span>      `Tumor total liposome label (%ID/g)` <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">tumor_lipid_total</span> <span class="op">/</span> <span class="va">dose_ug</span></span>
 <span>    <span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">fig3</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
@@ -756,23 +757,23 @@ Figure values were read off the figure by the maintainers.</p>
 <span>  `Packaged model` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    <span class="fu">at_h</span><span class="op">(</span><span class="va">h_conv</span>, <span class="st">"c_cap_tumor_dox"</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>    <span class="fu">at_h</span><span class="op">(</span><span class="va">h_conv</span>, <span class="st">"c_int_tumor_dox"</span>, <span class="fl">2</span><span class="op">)</span>,</span>
-<span>    <span class="fu">peak</span><span class="op">(</span><span class="va">h_conv</span>, <span class="st">"c_cell_tumor_free"</span><span class="op">)</span>,</span>
+<span>    <span class="fu">peak</span><span class="op">(</span><span class="va">h_conv</span>, <span class="st">"c_cell_tumor_unbound"</span><span class="op">)</span>,</span>
 <span>    <span class="fu">peak</span><span class="op">(</span><span class="va">h_conv</span>, <span class="st">"c_cell_tumor_bound"</span><span class="op">)</span>,</span>
 <span>    <span class="fu">at_h</span><span class="op">(</span><span class="va">h_lipo</span>, <span class="st">"c_cap_tumor_lipo"</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>    <span class="fu">at_h</span><span class="op">(</span><span class="va">h_lipo</span>, <span class="st">"c_cap_tumor_lipo"</span>, <span class="fl">168</span><span class="op">)</span>,</span>
 <span>    <span class="fu">peak</span><span class="op">(</span><span class="va">h_lipo</span>, <span class="st">"c_int_tumor_dox"</span><span class="op">)</span>,</span>
-<span>    <span class="fu">peak</span><span class="op">(</span><span class="va">h_lipo</span>, <span class="st">"c_cell_tumor_free"</span><span class="op">)</span>,</span>
+<span>    <span class="fu">peak</span><span class="op">(</span><span class="va">h_lipo</span>, <span class="st">"c_cell_tumor_unbound"</span><span class="op">)</span>,</span>
 <span>    <span class="fu">peak</span><span class="op">(</span><span class="va">h_lipo</span>, <span class="st">"c_cell_tumor_bound"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  `Table 1 tvf_out_dox` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    <span class="fu">at_h</span><span class="op">(</span><span class="va">h_conv_t1</span>, <span class="st">"c_cap_tumor_dox"</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>    <span class="fu">at_h</span><span class="op">(</span><span class="va">h_conv_t1</span>, <span class="st">"c_int_tumor_dox"</span>, <span class="fl">2</span><span class="op">)</span>,</span>
-<span>    <span class="fu">peak</span><span class="op">(</span><span class="va">h_conv_t1</span>, <span class="st">"c_cell_tumor_free"</span><span class="op">)</span>,</span>
+<span>    <span class="fu">peak</span><span class="op">(</span><span class="va">h_conv_t1</span>, <span class="st">"c_cell_tumor_unbound"</span><span class="op">)</span>,</span>
 <span>    <span class="fu">peak</span><span class="op">(</span><span class="va">h_conv_t1</span>, <span class="st">"c_cell_tumor_bound"</span><span class="op">)</span>,</span>
 <span>    <span class="fu">at_h</span><span class="op">(</span><span class="va">h_lipo_t1</span>, <span class="st">"c_cap_tumor_lipo"</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>    <span class="fu">at_h</span><span class="op">(</span><span class="va">h_lipo_t1</span>, <span class="st">"c_cap_tumor_lipo"</span>, <span class="fl">168</span><span class="op">)</span>,</span>
 <span>    <span class="fu">peak</span><span class="op">(</span><span class="va">h_lipo_t1</span>, <span class="st">"c_int_tumor_dox"</span><span class="op">)</span>,</span>
-<span>    <span class="fu">peak</span><span class="op">(</span><span class="va">h_lipo_t1</span>, <span class="st">"c_cell_tumor_free"</span><span class="op">)</span>,</span>
+<span>    <span class="fu">peak</span><span class="op">(</span><span class="va">h_lipo_t1</span>, <span class="st">"c_cell_tumor_unbound"</span><span class="op">)</span>,</span>
 <span>    <span class="fu">peak</span><span class="op">(</span><span class="va">h_lipo_t1</span>, <span class="st">"c_cell_tumor_bound"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  check.names <span class="op">=</span> <span class="cn">FALSE</span></span>

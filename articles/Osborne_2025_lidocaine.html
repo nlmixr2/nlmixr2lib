@@ -183,7 +183,7 @@ one model:</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>Cunbound</code></td>
+<td><code>Cc_unbound</code></td>
 <td>unbound plasma lidocaine, <code>central / vc</code>
 </td>
 <td>mg/L</td>
@@ -315,7 +315,7 @@ code carries more digits, the code value is used.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lkaag</code> (KD)</td>
+<code>lkd_aag</code> (KD)</td>
 <td>2.98 umol/L</td>
 <td>Table 2 KD</td>
 </tr>
@@ -391,7 +391,7 @@ code carries more digits, the code value is used.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>propSd_Cunbound</code>, <code>addSd_Cunbound</code>
+<code>propSd_Cc_unbound</code>, <code>addSd_Cc_unbound</code>
 </td>
 <td>0.26, 0.0304 mg/L</td>
 <td>Code 1 <code>CV_LUN</code>, <code>SD_LUN</code>
@@ -541,7 +541,7 @@ weight for 72 h, both by the arm’s route.</p>
 <span><span class="co"># output (a non-integer power of a negative value) does not; check every</span></span>
 <span><span class="co"># simulated column used below.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cunbound</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">score</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -567,7 +567,7 @@ the intraperitoneal route and 1 for the intravenous route.</p>
 <span>  <span class="op">)</span></span>
 <span>  <span class="co"># Simulated columns used below are finite.</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Cunbound</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">aag</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">score</span><span class="op">)</span><span class="op">)</span></span>
@@ -583,8 +583,8 @@ the intraperitoneal route and 1 for the intravenous route.</p>
 <span><span class="va">css_ip</span> <span class="op">&lt;-</span> <span class="fl">0.664</span> <span class="op">*</span> <span class="fl">2</span> <span class="op">*</span> <span class="fl">70</span> <span class="op">/</span> <span class="va">cl_typ</span></span>
 <span><span class="va">css_iv</span> <span class="op">&lt;-</span> <span class="fl">2</span> <span class="op">*</span> <span class="fl">70</span> <span class="op">/</span> <span class="va">cl_typ</span></span>
 <span><span class="va">aag0</span> <span class="op">&lt;-</span> <span class="va">ss_ip</span><span class="op">$</span><span class="va">aag</span><span class="op">[</span><span class="va">ss_ip</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">0</span><span class="op">]</span></span>
-<span><span class="va">c200_ip</span> <span class="op">&lt;-</span> <span class="va">ss_ip</span><span class="op">$</span><span class="va">Cunbound</span><span class="op">[</span><span class="va">ss_ip</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">200</span><span class="op">]</span></span>
-<span><span class="va">c200_iv</span> <span class="op">&lt;-</span> <span class="va">ss_iv</span><span class="op">$</span><span class="va">Cunbound</span><span class="op">[</span><span class="va">ss_iv</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">200</span><span class="op">]</span></span>
+<span><span class="va">c200_ip</span> <span class="op">&lt;-</span> <span class="va">ss_ip</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">[</span><span class="va">ss_ip</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">200</span><span class="op">]</span></span>
+<span><span class="va">c200_iv</span> <span class="op">&lt;-</span> <span class="va">ss_iv</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">[</span><span class="va">ss_iv</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">200</span><span class="op">]</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  Check <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"AAG at time 0 (umol/L)"</span>, <span class="st">"Unbound Css, IP 2 mg/kg/h (mg/L)"</span>, <span class="st">"Unbound Css, IV 2 mg/kg/h (mg/L)"</span><span class="op">)</span>,</span>
@@ -639,7 +639,7 @@ clock is started at time 0 (<code>T_SURG = 0</code>).</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&lt;=</span> <span class="fl">72</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">fig4</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">rate_mgkgh</span>, `Unbound lidocaine (mg/L)` <span class="op">=</span> <span class="va">Cunbound</span>, `Pain score (VAS cm)` <span class="op">=</span> <span class="va">score</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">rate_mgkgh</span>, `Unbound lidocaine (mg/L)` <span class="op">=</span> <span class="va">Cc_unbound</span>, `Pain score (VAS cm)` <span class="op">=</span> <span class="va">score</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">rate_mgkgh</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">value</span>, colour <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">rate_mgkgh</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -652,7 +652,7 @@ clock is started at time 0 (<code>T_SURG = 0</code>).</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fig4</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">rate_mgkgh</span> <span class="op">==</span> <span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, `Unbound (mg/L)` <span class="op">=</span> <span class="va">Cunbound</span>, `Total (mg/L)` <span class="op">=</span> <span class="va">Cc</span>, `AAG (umol/L)` <span class="op">=</span> <span class="va">aag</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, `Unbound (mg/L)` <span class="op">=</span> <span class="va">Cc_unbound</span>, `Total (mg/L)` <span class="op">=</span> <span class="va">Cc</span>, `AAG (umol/L)` <span class="op">=</span> <span class="va">aag</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="op">-</span><span class="va">time</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">value</span>, linetype <span class="op">=</span> <span class="va">name</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -675,7 +675,7 @@ off Figure 4D by the maintainers.</p>
 <span><span class="va">fig4_times</span> <span class="op">&lt;-</span> <span class="va">fig4</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">rate_mgkgh</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">summarise</span><span class="op">(</span></span>
-<span>    t_c50 <span class="op">=</span> <span class="fu">t_first</span><span class="op">(</span><span class="va">time</span>, <span class="va">Cunbound</span>, <span class="fl">0.21</span><span class="op">)</span>,</span>
+<span>    t_c50 <span class="op">=</span> <span class="fu">t_first</span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc_unbound</span>, <span class="fl">0.21</span><span class="op">)</span>,</span>
 <span>    t_score5 <span class="op">=</span> <span class="fu">t_first</span><span class="op">(</span><span class="va">time</span>, <span class="va">score</span>, <span class="fl">5</span>, below <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -735,7 +735,7 @@ off Figure 4D by the maintainers.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  Quantity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Unbound lidocaine (mg/L)"</span>, <span class="st">"Total lidocaine (mg/L)"</span>, <span class="st">"AAG (umol/L)"</span><span class="op">)</span>,</span>
 <span>  `Figure 4D, 72 h` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.77</span>, <span class="fl">4.65</span>, <span class="fl">15.3</span><span class="op">)</span>,</span>
-<span>  Simulated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">d72</span><span class="op">$</span><span class="va">Cunbound</span>, <span class="va">d72</span><span class="op">$</span><span class="va">Cc</span>, <span class="va">d72</span><span class="op">$</span><span class="va">aag</span><span class="op">)</span>,</span>
+<span>  Simulated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">d72</span><span class="op">$</span><span class="va">Cc_unbound</span>, <span class="va">d72</span><span class="op">$</span><span class="va">Cc</span>, <span class="va">d72</span><span class="op">$</span><span class="va">aag</span><span class="op">)</span>,</span>
 <span>  check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
@@ -767,7 +767,7 @@ off Figure 4D by the maintainers.</p>
 <code class="sourceCode R"><span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="co"># Unbound plateau in Figure 4D; a wrong CL, F or dose moves it by tens of percent.</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">d72</span><span class="op">$</span><span class="va">Cunbound</span> <span class="op">/</span> <span class="fl">0.77</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.05</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">d72</span><span class="op">$</span><span class="va">Cc_unbound</span> <span class="op">/</span> <span class="fl">0.77</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.05</span>,</span>
 <span>  <span class="co"># AAG and total depend on the stimulus and turnover constants; Figure 4D</span></span>
 <span>  <span class="co"># was read by eye, so the bound is wider.</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">d72</span><span class="op">$</span><span class="va">aag</span> <span class="op">/</span> <span class="fl">15.3</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.15</span>,</span>
@@ -782,7 +782,7 @@ off Figure 4D by the maintainers.</p>
 </h2>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">vpc</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">arm</span>, `Unbound lidocaine (mg/L)` <span class="op">=</span> <span class="va">Cunbound</span>, `Total lidocaine (mg/L)` <span class="op">=</span> <span class="va">Cc</span>, `Pain score (VAS cm)` <span class="op">=</span> <span class="va">score</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">arm</span>, `Unbound lidocaine (mg/L)` <span class="op">=</span> <span class="va">Cc_unbound</span>, `Total lidocaine (mg/L)` <span class="op">=</span> <span class="va">Cc</span>, `Pain score (VAS cm)` <span class="op">=</span> <span class="va">score</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">arm</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">time</span>, <span class="va">arm</span>, <span class="va">name</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">summarise</span><span class="op">(</span></span>
@@ -827,7 +827,7 @@ error.</p>
 <span>  <span class="va">intervals</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>start <span class="op">=</span> <span class="fl">0</span>, end <span class="op">=</span> <span class="fl">48</span>, cmax <span class="op">=</span> <span class="cn">TRUE</span>, tmax <span class="op">=</span> <span class="cn">TRUE</span>, auclast <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span>  <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/pk.nca.html" class="external-link">pk.nca</a></span><span class="op">(</span><span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAdata.html" class="external-link">PKNCAdata</a></span><span class="op">(</span><span class="va">conc_obj</span>, <span class="va">dose_obj</span>, intervals <span class="op">=</span> <span class="va">intervals</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
-<span><span class="va">nca_unbound</span> <span class="op">&lt;-</span> <span class="fu">run_nca</span><span class="op">(</span><span class="st">"Cunbound"</span><span class="op">)</span></span>
+<span><span class="va">nca_unbound</span> <span class="op">&lt;-</span> <span class="fu">run_nca</span><span class="op">(</span><span class="st">"Cc_unbound"</span><span class="op">)</span></span>
 <span><span class="va">nca_total</span> <span class="op">&lt;-</span> <span class="fu">run_nca</span><span class="op">(</span><span class="st">"Cc"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">summarise_nca</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">res</span><span class="op">)</span> <span class="op">{</span></span>

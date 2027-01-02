@@ -319,7 +319,7 @@ collects the principal entries; the full set is in
 </tr>
 <tr class="odd">
 <td>Enterohepatic rates
-<code>ka_cBA</code>,<code>ge</code>,<code>fec</code>,<code>ktj_*</code>,<code>kti_*</code>,<code>QGb</code>
+<code>ka_cBA</code>,<code>k_gallbladder_jejunum</code>,<code>k_colon_feces</code>,<code>ktj_*</code>,<code>kti_*</code>,<code>QGb</code>
 </td>
 <td>0.09 /h; 1.2 /h; 0.05 /h; 2.155/2.44; 1.2/2.76; 0.5</td>
 <td>run script (de Bruijn 2023)</td>
@@ -523,7 +523,7 @@ gall-bladder emptying and faster transit) is resolved.</p>
 <span><span class="va">solve_dose</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">mg_per_kg</span>, <span class="va">sens_val</span> <span class="op">=</span> <span class="fl">1</span>, <span class="va">aBSEP_val</span> <span class="op">=</span> <span class="fl">0.839</span>, <span class="va">tmax</span> <span class="op">=</span> <span class="fl">24</span>, <span class="va">by</span> <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span>amt <span class="op">=</span> <span class="fu">dose_umol</span><span class="op">(</span><span class="va">mg_per_kg</span><span class="op">)</span>, cmt <span class="op">=</span> <span class="st">"drug_depot"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">tmax</span>, by <span class="op">=</span> <span class="va">by</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>sens <span class="op">=</span> <span class="va">sens_val</span>, absep <span class="op">=</span> <span class="va">aBSEP_val</span><span class="op">)</span>, <span class="va">ev</span>,</span>
+<span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>sf_bile_acid_pool <span class="op">=</span> <span class="va">sens_val</span>, absep <span class="op">=</span> <span class="va">aBSEP_val</span><span class="op">)</span>, <span class="va">ev</span>,</span>
 <span>    atol <span class="op">=</span> <span class="fl">1e-10</span>, rtol <span class="op">=</span> <span class="fl">1e-8</span>, maxsteps <span class="op">=</span> <span class="fl">500000L</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span>
@@ -542,7 +542,7 @@ dose (15 mg/kg). The paper’s key dose metrics are the ratio of the
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim_cyc</span> <span class="op">&lt;-</span> <span class="fu">solve_dose</span><span class="op">(</span><span class="fl">15</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">ggplot</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>time <span class="op">=</span> <span class="va">sim_cyc</span><span class="op">$</span><span class="va">time</span>, free <span class="op">=</span> <span class="va">sim_cyc</span><span class="op">$</span><span class="va">cyclosporine_liver_free</span><span class="op">)</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">free</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="fu">ggplot</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>time <span class="op">=</span> <span class="va">sim_cyc</span><span class="op">$</span><span class="va">time</span>, free <span class="op">=</span> <span class="va">sim_cyc</span><span class="op">$</span><span class="va">cyclosporine_liver_unbound</span><span class="op">)</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">free</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>color <span class="op">=</span> <span class="st">"firebrick"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_hline</span><span class="op">(</span>yintercept <span class="op">=</span> <span class="va">Ki_uM</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, color <span class="op">=</span> <span class="st">"navy"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_hline</span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0.1</span> <span class="op">*</span> <span class="va">Ki_uM</span>, linetype <span class="op">=</span> <span class="st">"dotted"</span>, color <span class="op">=</span> <span class="st">"grey40"</span><span class="op">)</span> <span class="op">+</span></span>
@@ -554,8 +554,8 @@ dose (15 mg/kg). The paper’s key dose metrics are the ratio of the
 <p><img src="deBruijn_2024_cholestasis_prioritization_files/figure-html/figure-5-1.png" class="r-plt" alt="" width="672"></p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
-<span><span class="va">ratio_max</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_cyc</span><span class="op">$</span><span class="va">cyclosporine_liver_free</span><span class="op">)</span> <span class="op">/</span> <span class="va">Ki_uM</span></span>
-<span><span class="va">ratio_auc</span> <span class="op">&lt;-</span> <span class="fu">trapz</span><span class="op">(</span><span class="va">sim_cyc</span><span class="op">$</span><span class="va">cyclosporine_liver_free</span>, <span class="va">sim_cyc</span><span class="op">$</span><span class="va">time</span><span class="op">)</span> <span class="op">/</span> <span class="va">Ki_uM</span></span>
+<span><span class="va">ratio_max</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_cyc</span><span class="op">$</span><span class="va">cyclosporine_liver_unbound</span><span class="op">)</span> <span class="op">/</span> <span class="va">Ki_uM</span></span>
+<span><span class="va">ratio_auc</span> <span class="op">&lt;-</span> <span class="fu">trapz</span><span class="op">(</span><span class="va">sim_cyc</span><span class="op">$</span><span class="va">cyclosporine_liver_unbound</span>, <span class="va">sim_cyc</span><span class="op">$</span><span class="va">time</span><span class="op">)</span> <span class="op">/</span> <span class="va">Ki_uM</span></span>
 <span><span class="va">cmax_plasma</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_cyc</span><span class="op">$</span><span class="va">Cc_cyclosporine</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span></span>
 <span>  <span class="st">"max free hepatic:Ki = %.2f (Table 2 = 12.9); free hepatic AUC:Ki = %.1f (Table 2 = 253)\n"</span>,</span>
@@ -689,7 +689,7 @@ intrahepatic GCDCA above the sum of each factor acting alone – a
 synergistic risk.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">scenarios</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">label</span>, <span class="op">~</span><span class="va">sens</span>, <span class="op">~</span><span class="va">absep</span>,</span>
+<span>  <span class="op">~</span><span class="va">label</span>, <span class="op">~</span><span class="va">sf_bile_acid_pool</span>, <span class="op">~</span><span class="va">absep</span>,</span>
 <span>  <span class="st">"Control"</span>, <span class="fl">1.0</span>, <span class="fl">0.839</span>,</span>
 <span>  <span class="st">"Pool size"</span>, <span class="fl">1.5</span>, <span class="fl">0.839</span>,</span>
 <span>  <span class="st">"Low BSEP"</span>, <span class="fl">1.0</span>, <span class="fl">0.23</span>,</span>
@@ -699,8 +699,8 @@ synergistic risk.</p>
 <span><span class="va">fig8</span> <span class="op">&lt;-</span> <span class="va">scenarios</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rowwise.html" class="external-link">rowwise</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
-<span>    cyclosporine <span class="op">=</span> <span class="fu">trapz</span><span class="op">(</span><span class="fu">solve_dose</span><span class="op">(</span><span class="fl">15</span>, <span class="va">sens</span>, <span class="va">absep</span><span class="op">)</span><span class="op">$</span><span class="va">gcdca_liver</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">24</span>, by <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    placebo <span class="op">=</span> <span class="fu">trapz</span><span class="op">(</span><span class="fu">solve_dose</span><span class="op">(</span><span class="fl">0</span>, <span class="va">sens</span>, <span class="va">absep</span><span class="op">)</span><span class="op">$</span><span class="va">gcdca_liver</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">24</span>, by <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span><span class="op">)</span></span>
+<span>    cyclosporine <span class="op">=</span> <span class="fu">trapz</span><span class="op">(</span><span class="fu">solve_dose</span><span class="op">(</span><span class="fl">15</span>, <span class="va">sf_bile_acid_pool</span>, <span class="va">absep</span><span class="op">)</span><span class="op">$</span><span class="va">gcdca_liver</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">24</span>, by <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    placebo <span class="op">=</span> <span class="fu">trapz</span><span class="op">(</span><span class="fu">solve_dose</span><span class="op">(</span><span class="fl">0</span>, <span class="va">sf_bile_acid_pool</span>, <span class="va">absep</span><span class="op">)</span><span class="op">$</span><span class="va">gcdca_liver</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">24</span>, by <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">ungroup</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
@@ -850,18 +850,19 @@ additionally exposes the extracellular concentration as
 <code>gcdca_liver_ew</code> for completeness.</li>
 <li>
 <strong>Fed/fasted schedule.</strong> A single fed period over the
-first 1.5 h drives gall-bladder emptying (<code>ge</code>) and the
-faster fed intestinal transit rates (<code>ktj_fed</code>,
-<code>kti_fed</code>); after 1.5 h the fasted transit rates apply, as in
-the deposited code. The model should be solved on a grid fine enough to
-resolve the 1.5 h fed window.</li>
+first 1.5 h drives gall-bladder emptying
+(<code>k_gallbladder_jejunum</code>) and the faster fed intestinal
+transit rates (<code>ktj_fed</code>, <code>kti_fed</code>); after 1.5 h
+the fasted transit rates apply, as in the deposited code. The model
+should be solved on a grid fine enough to resolve the 1.5 h fed
+window.</li>
 <li>
 <strong>Risk-factor scenarios.</strong> The 1.5-fold pool increase
-is implemented via <code>sens</code>, which scales the gall-bladder
-initial content (as in the deposited code). Low BSEP abundance uses
-<code>aBSEP = 0.23</code> (Burt et al. 2016 mean minus 3 SD); the
-in-vitro-to-in-vivo extrapolation of BSEP Vmax scales linearly with
-<code>aBSEP</code>.</li>
+is implemented via <code>sf_bile_acid_pool</code>, which scales the
+gall-bladder initial content (as in the deposited code). Low BSEP
+abundance uses <code>aBSEP = 0.23</code> (Burt et al. 2016 mean minus 3
+SD); the in-vitro-to-in-vivo extrapolation of BSEP Vmax scales linearly
+with <code>aBSEP</code>.</li>
 <li>
 <strong>No IIV / residual error.</strong> de Bruijn 2024 is a
 deterministic in vitro / in silico PBK and reports neither; the packaged

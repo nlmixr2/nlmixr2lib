@@ -677,11 +677,11 @@ signature of a pure scalar multiplier applied to the whole
 concentration-time curve, which happens only when the multiplier scales
 <strong>both</strong> arms and leaves their ratio untouched.</p>
 <p>The model file therefore separates the two jobs:
-<code>logitffo</code> carries the estimated 74.4% / 25.6% split, and
-<code>lfdepot</code> carries the relative bioavailability that the
-covariates act on. The check below confirms that the split is genuinely
-untouched by the prandial covariates while total exposure scales by
-exactly the published factor.</p>
+<code>logitf_first_order</code> carries the estimated 74.4% / 25.6%
+split, and <code>lfdepot</code> carries the relative bioavailability
+that the covariates act on. The check below confirms that the split is
+genuinely untouched by the prandial covariates while total exposure
+scales by exactly the published factor.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shape_ratio</span> <span class="op">&lt;-</span> <span class="va">ss_ratio</span><span class="op">[</span><span class="st">"cmax"</span>, <span class="op">]</span> <span class="op">/</span> <span class="va">ss_ratio</span><span class="op">[</span><span class="st">"auc"</span>, <span class="op">]</span></span>
 <span><span class="va">prandial</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Liquid PediaSure meal"</span>, <span class="st">"Fasted"</span>, <span class="st">"Friedreich ataxia (both effects)"</span><span class="op">)</span></span>
@@ -1022,11 +1022,11 @@ difference: <code>exp(3.324)</code> is 27.8 exactly.</p>
 bioavailability.</strong> Hu 2025 gives the single parameter FK0 two
 jobs – the 74.4% / 25.6% absorption-arm split and the carrier of the
 prandial and disease bioavailability effects. The model file separates
-them into <code>logitffo</code> and <code>lfdepot</code>. This is not a
-modelling choice but the only reading consistent with the paper’s own
-Table 3, as shown above: covariates that moved only the split could not
-change exposure at all. All eleven published ratios are reproduced
-within their 90% confidence intervals.</p></li>
+them into <code>logitf_first_order</code> and <code>lfdepot</code>. This
+is not a modelling choice but the only reading consistent with the
+paper’s own Table 3, as shown above: covariates that moved only the
+split could not change exposure at all. All eleven published ratios are
+reproduced within their 90% confidence intervals.</p></li>
 <li><p><strong>TLAG2 is set to zero.</strong> Figure 5 labels a lag time
 for the zero-order absorption process, drawn earlier than TLAG1, but
 Table 2 contains no TLAG2 row and the theta numbering 1 to 17 is

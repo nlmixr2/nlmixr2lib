@@ -169,7 +169,7 @@ not a dynamic state.</li>
 <code>CONMED_TARIQUIDAR</code> (1 = 15 mg/kg IP tariquidar
 pre-administered 30 min before quinidine; selective P-glycoprotein
 inhibitor) shifts <code>CL</code>, <code>Q_out</code>,
-<code>Q_in</code>, and <code>f2</code>.</li>
+<code>Q_in</code>, and <code>ratio_brain_deep_csf</code>.</li>
 <li>
 <code>DIS_POSTSE_KAINATE</code> (1 = rat at 7 days
 post-kainate-induced status epilepticus; rat temporal-lobe-epilepsy
@@ -291,7 +291,7 @@ bootstrap rationale</td>
 </tr>
 <tr class="even">
 <td>
-<code>lf1</code> (f1 = Q_in / Q_out)</td>
+<code>lkp_brain_ecf</code> (f1 = Q_in / Q_out)</td>
 <td><code>log(0.0619)</code></td>
 <td>Table II: f1 = 0.0619 (RSE 8.2%)</td>
 </tr>
@@ -304,7 +304,7 @@ bootstrap rationale</td>
 </tr>
 <tr class="even">
 <td>
-<code>lf2</code> (f2)</td>
+<code>lratio_brain_deep_csf</code> (f2)</td>
 <td><code>log(8.67)</code></td>
 <td>Table II: f2 = 8.67 (RSE 2.7%)</td>
 </tr>
@@ -339,7 +339,7 @@ bootstrap rationale</td>
 <td>Table II + Table IV: theta_tariquidar(Q_in) = 2.65 (RSE 17%)</td>
 </tr>
 <tr class="odd">
-<td><code>cov_conmed_tariquidar_f2</code></td>
+<td><code>cov_conmed_tariquidar_ratio_brain_deep_csf</code></td>
 <td><code>log(5.66)</code></td>
 <td>Table II + Table IV: theta_tariquidar(f2) = 5.66 (RSE 33%)</td>
 </tr>
@@ -554,7 +554,7 @@ directly:</p>
 <span></span>
 <span><span class="va">ratio_qin</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">get_e</span><span class="op">(</span><span class="st">"cov_conmed_tariquidar_qin"</span><span class="op">)</span><span class="op">)</span>    <span class="co"># expected 2.65</span></span>
 <span><span class="va">ratio_qout</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">get_e</span><span class="op">(</span><span class="st">"cov_conmed_tariquidar_cl_bbb_efflux"</span><span class="op">)</span><span class="op">)</span>   <span class="co"># expected 0.366</span></span>
-<span><span class="va">ratio_f2</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">get_e</span><span class="op">(</span><span class="st">"cov_conmed_tariquidar_f2"</span><span class="op">)</span><span class="op">)</span>     <span class="co"># expected 5.66</span></span>
+<span><span class="va">ratio_f2</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu">get_e</span><span class="op">(</span><span class="st">"cov_conmed_tariquidar_ratio_brain_deep_csf"</span><span class="op">)</span><span class="op">)</span>     <span class="co"># expected 5.66</span></span>
 <span></span>
 <span><span class="fu">tibble</span><span class="op">(</span></span>
 <span>  quantity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"theta_tariquidar(Q_in)"</span>,</span>

@@ -398,27 +398,27 @@ columns, and the functional-liver-volume ratios must equal the 0.81 /
 </h3>
 <p>Table 2 tabulates <code>fu,b</code> while the Results text quotes the
 plasma free fraction <code>fu,p</code>. Each model file stores
-<code>fu_p</code> and derives <code>fu_b</code>; the two readings must
-agree through Eq S8 for every analyte. This is the check that confirmed
-the <code>fu,b</code> column is blood-based rather than a second plasma
-value.</p>
+<code>fu_plasma</code> and derives <code>fu_b</code>; the two readings
+must agree through Eq S8 for every analyte. This is the check that
+confirmed the <code>fu,b</code> column is blood-based rather than a
+second plasma value.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fub_tab2</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">analyte</span>,                  <span class="op">~</span><span class="va">model</span>,                       <span class="op">~</span><span class="va">par</span>,          <span class="op">~</span><span class="va">fu_b_table2</span>,</span>
-<span>  <span class="st">"enalapril"</span>,               <span class="st">"Luo_2024_enalapril_pbpk"</span>,     <span class="st">"fu_p"</span>,        <span class="fl">0.74</span>,</span>
-<span>  <span class="st">"enalaprilat"</span>,             <span class="st">"Luo_2024_enalapril_pbpk"</span>,     <span class="st">"fu_p_enaat"</span>,  <span class="fl">0.68</span>,</span>
-<span>  <span class="st">"benazepril"</span>,              <span class="st">"Luo_2024_benazepril_pbpk"</span>,    <span class="st">"fu_p"</span>,        <span class="fl">0.03</span>,</span>
-<span>  <span class="st">"benazeprilat"</span>,            <span class="st">"Luo_2024_benazepril_pbpk"</span>,    <span class="st">"fu_p_benat"</span>,  <span class="fl">0.05</span>,</span>
-<span>  <span class="st">"cilazapril"</span>,              <span class="st">"Luo_2024_cilazapril_pbpk"</span>,    <span class="st">"fu_p"</span>,        <span class="fl">0.70</span>,</span>
-<span>  <span class="st">"cilazaprilat"</span>,            <span class="st">"Luo_2024_cilazapril_pbpk"</span>,    <span class="st">"fu_p_cilat"</span>,  <span class="fl">0.76</span>,</span>
-<span>  <span class="st">"perindopril"</span>,             <span class="st">"Luo_2024_perindopril_pbpk"</span>,   <span class="st">"fu_p"</span>,        <span class="fl">0.40</span>,</span>
-<span>  <span class="st">"perindoprilat"</span>,           <span class="st">"Luo_2024_perindopril_pbpk"</span>,   <span class="st">"fu_p_perat"</span>,  <span class="fl">0.85</span>,</span>
-<span>  <span class="st">"temocapril"</span>,              <span class="st">"Luo_2024_temocapril_pbpk"</span>,    <span class="st">"fu_p"</span>,        <span class="fl">0.30</span>,</span>
-<span>  <span class="st">"temocaprilat"</span>,            <span class="st">"Luo_2024_temocapril_pbpk"</span>,    <span class="st">"fu_p_temat"</span>,  <span class="fl">0.025</span>,</span>
-<span>  <span class="st">"oseltamivir"</span>,             <span class="st">"Luo_2024_oseltamivir_pbpk"</span>,   <span class="st">"fu_p"</span>,        <span class="fl">0.58</span>,</span>
-<span>  <span class="st">"oseltamivir carboxylate"</span>, <span class="st">"Luo_2024_oseltamivir_pbpk"</span>,   <span class="st">"fu_p_oselc"</span>,  <span class="fl">0.97</span>,</span>
-<span>  <span class="st">"flumazenil"</span>,              <span class="st">"Luo_2024_flumazenil_pbpk"</span>,    <span class="st">"fu_p"</span>,        <span class="fl">0.60</span>,</span>
-<span>  <span class="st">"remimazolam"</span>,             <span class="st">"Luo_2024_remimazolam_pbpk"</span>,   <span class="st">"fu_p"</span>,        <span class="fl">0.08</span></span>
+<span>  <span class="st">"enalapril"</span>,               <span class="st">"Luo_2024_enalapril_pbpk"</span>,     <span class="st">"fu_plasma"</span>,        <span class="fl">0.74</span>,</span>
+<span>  <span class="st">"enalaprilat"</span>,             <span class="st">"Luo_2024_enalapril_pbpk"</span>,     <span class="st">"fu_plasma_enaat"</span>,  <span class="fl">0.68</span>,</span>
+<span>  <span class="st">"benazepril"</span>,              <span class="st">"Luo_2024_benazepril_pbpk"</span>,    <span class="st">"fu_plasma"</span>,        <span class="fl">0.03</span>,</span>
+<span>  <span class="st">"benazeprilat"</span>,            <span class="st">"Luo_2024_benazepril_pbpk"</span>,    <span class="st">"fu_plasma_benat"</span>,  <span class="fl">0.05</span>,</span>
+<span>  <span class="st">"cilazapril"</span>,              <span class="st">"Luo_2024_cilazapril_pbpk"</span>,    <span class="st">"fu_plasma"</span>,        <span class="fl">0.70</span>,</span>
+<span>  <span class="st">"cilazaprilat"</span>,            <span class="st">"Luo_2024_cilazapril_pbpk"</span>,    <span class="st">"fu_plasma_cilat"</span>,  <span class="fl">0.76</span>,</span>
+<span>  <span class="st">"perindopril"</span>,             <span class="st">"Luo_2024_perindopril_pbpk"</span>,   <span class="st">"fu_plasma"</span>,        <span class="fl">0.40</span>,</span>
+<span>  <span class="st">"perindoprilat"</span>,           <span class="st">"Luo_2024_perindopril_pbpk"</span>,   <span class="st">"fu_plasma_perat"</span>,  <span class="fl">0.85</span>,</span>
+<span>  <span class="st">"temocapril"</span>,              <span class="st">"Luo_2024_temocapril_pbpk"</span>,    <span class="st">"fu_plasma"</span>,        <span class="fl">0.30</span>,</span>
+<span>  <span class="st">"temocaprilat"</span>,            <span class="st">"Luo_2024_temocapril_pbpk"</span>,    <span class="st">"fu_plasma_temat"</span>,  <span class="fl">0.025</span>,</span>
+<span>  <span class="st">"oseltamivir"</span>,             <span class="st">"Luo_2024_oseltamivir_pbpk"</span>,   <span class="st">"fu_plasma"</span>,        <span class="fl">0.58</span>,</span>
+<span>  <span class="st">"oseltamivir carboxylate"</span>, <span class="st">"Luo_2024_oseltamivir_pbpk"</span>,   <span class="st">"fu_plasma_oselc"</span>,  <span class="fl">0.97</span>,</span>
+<span>  <span class="st">"flumazenil"</span>,              <span class="st">"Luo_2024_flumazenil_pbpk"</span>,    <span class="st">"fu_plasma"</span>,        <span class="fl">0.60</span>,</span>
+<span>  <span class="st">"remimazolam"</span>,             <span class="st">"Luo_2024_remimazolam_pbpk"</span>,   <span class="st">"fu_plasma"</span>,        <span class="fl">0.08</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">theta_of</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="op">{</span></span>
@@ -429,7 +429,7 @@ value.</p>
 <span></span>
 <span><span class="va">fub_tab2</span><span class="op">$</span><span class="va">fu_b_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mapply.html" class="external-link">mapply</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">m</span>, <span class="va">p</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">th</span> <span class="op">&lt;-</span> <span class="va">thetas</span><span class="op">[[</span><span class="va">m</span><span class="op">]</span><span class="op">]</span></span>
-<span>  <span class="va">bpr_name</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">p</span> <span class="op">==</span> <span class="st">"fu_p"</span><span class="op">)</span> <span class="st">"bpr"</span> <span class="kw">else</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">"^fu_p"</span>, <span class="st">"bpr"</span>, <span class="va">p</span><span class="op">)</span></span>
+<span>  <span class="va">bpr_name</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">p</span> <span class="op">==</span> <span class="st">"fu_plasma"</span><span class="op">)</span> <span class="st">"bpr"</span> <span class="kw">else</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">"^fu_plasma"</span>, <span class="st">"bpr"</span>, <span class="va">p</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="va">p</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="va">bpr_name</span><span class="op">]</span><span class="op">]</span>, <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="op">}</span>, <span class="va">fub_tab2</span><span class="op">$</span><span class="va">model</span>, <span class="va">fub_tab2</span><span class="op">$</span><span class="va">par</span><span class="op">)</span></span>
 <span></span>

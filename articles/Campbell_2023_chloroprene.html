@@ -219,7 +219,7 @@ final values from the tables.</p>
 <code>q_alveolar_ventilation_per_kg</code>, <code>qcc</code>,
 <code>fq_liver</code>..<code>fq_rapidly_perfused</code>,
 <code>fvol_liver</code>..<code>fvol_kidney</code>,
-<code>vtot_b</code>
+<code>v_b_total</code>
 </td>
 <td>Supplementary Table S2 (Brown et al. 1997; Marino et al. 2006)</td>
 </tr>
@@ -236,8 +236,8 @@ final values from the tables.</p>
 <tr class="odd">
 <td>Parent-CP oxidation kinetics</td>
 <td>
-<code>vmax_liver</code>, <code>km</code>, <code>vmaxclu</code>,
-<code>kmlu</code>
+<code>vmax_liver</code>, <code>km</code>, <code>vmaxc_lung</code>,
+<code>km_oxidation_lung</code>
 </td>
 <td>Supplementary Table S6 (female-mouse central value; Clewell et
 al. 2019)</td>
@@ -255,16 +255,17 @@ al. 2019)</td>
 <tr class="odd">
 <td>CP-&gt;oxirane split and privileged access</td>
 <td>
-<code>alphal</code>, <code>alphalu</code>, <code>beta</code>
+<code>fm_liver_ceo1</code>, <code>fm_lung_ceo1</code>,
+<code>f_1ceo_available</code>
 </td>
 <td>Table 1 (Himmelstein et al. 2004; Campbell et al. 2015)</td>
 </tr>
 <tr class="even">
 <td>1-CEO metabolism (hydrolysis + mouse oxidation)</td>
 <td>
-<code>vmaxc1</code>, <code>km1</code>, <code>vmaxclu1</code>,
-<code>kmlu1</code>, <code>vmaxc1o</code>, <code>km1o</code>,
-<code>lloxact</code>
+<code>vmaxc1</code>, <code>km_hydrolysis_liver_ceo1</code>,
+<code>vmaxc_lung_ceo1</code>, <code>kmlu1</code>, <code>vmaxc1o</code>,
+<code>km_oxidation_liver_ceo1</code>, <code>lloxact</code>
 </td>
 <td>Table 1 (Himmelstein et al. 2004)</td>
 </tr>
@@ -272,8 +273,8 @@ al. 2019)</td>
 <td>Reactive products and GSH</td>
 <td>
 <code>kgshlc</code>, <code>kgshluc</code>, <code>kfeec</code>,
-<code>lleeact</code>, <code>kout_gsh</code>, <code>gso</code>,
-<code>gsolu</code>
+<code>lleeact</code>, <code>kout_gsh</code>,
+<code>rbase_gsh_liver</code>, <code>gsolu</code>
 </td>
 <td>Table 1 (Clewell et al. 2001; D’Souza et al. 1988; Csanady et
 al. 2003)</td>
@@ -458,8 +459,8 @@ deterministic typical-value model should land near those medians.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">MW</span> <span class="op">&lt;-</span> <span class="fl">88.5</span></span>
 <span><span class="va">TSTOP</span> <span class="op">&lt;-</span> <span class="fl">336</span></span>
-<span><span class="va">vtot</span> <span class="op">&lt;-</span> <span class="fl">0.0549</span> <span class="op">+</span> <span class="fl">0.0073</span> <span class="op">+</span> <span class="fl">0.1</span> <span class="op">+</span> <span class="fl">0.384</span> <span class="op">+</span> <span class="fl">0.08098</span> <span class="op">+</span> <span class="fl">0.0167</span></span>
-<span><span class="va">vlu</span> <span class="op">&lt;-</span> <span class="fl">0.0073</span> <span class="op">*</span> <span class="va">WT_mouse</span> <span class="op">*</span> <span class="op">(</span><span class="fl">0.64398</span> <span class="op">/</span> <span class="va">vtot</span><span class="op">)</span></span>
+<span><span class="va">v_total</span> <span class="op">&lt;-</span> <span class="fl">0.0549</span> <span class="op">+</span> <span class="fl">0.0073</span> <span class="op">+</span> <span class="fl">0.1</span> <span class="op">+</span> <span class="fl">0.384</span> <span class="op">+</span> <span class="fl">0.08098</span> <span class="op">+</span> <span class="fl">0.0167</span></span>
+<span><span class="va">vlu</span> <span class="op">&lt;-</span> <span class="fl">0.0073</span> <span class="op">*</span> <span class="va">WT_mouse</span> <span class="op">*</span> <span class="op">(</span><span class="fl">0.64398</span> <span class="op">/</span> <span class="va">v_total</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">metrics</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">12.8</span>, <span class="fl">32</span>, <span class="fl">80</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">solve_cp</span><span class="op">(</span><span class="va">p</span>, tmax <span class="op">=</span> <span class="va">TSTOP</span>, by <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span></span>
@@ -568,12 +569,12 @@ fully-specified female-mouse model is packaged; the rat can be added
 once the upstream parent-CP kinetics are on hand.</li>
 <li>
 <strong>Parent-CP oxidation kinetics (<code>vmax_liver</code>,
-<code>km</code>, <code>vmaxclu</code>, <code>kmlu</code>).</strong>
-These are inherited from Clewell et al. (2019) and taken from the
-female-mouse central values in Supplementary Table S6, the only source
-that reports them.</li>
+<code>km</code>, <code>vmaxc_lung</code>,
+<code>km_oxidation_lung</code>).</strong> These are inherited from
+Clewell et al. (2019) and taken from the female-mouse central values in
+Supplementary Table S6, the only source that reports them.</li>
 <li>
-<strong><code>beta</code> (privileged-access fraction) =
+<strong><code>f_1ceo_available</code> (privileged-access fraction) =
 0.33.</strong> Table 1 reports 0.33 as the fraction of formed 1-CEO
 available for distribution/metabolism. The text describes the
 complementary 67% of butadiene-derived epoxybutene as further

@@ -266,7 +266,7 @@ in-file comment next to each <code>ini()</code> entry in
 </tr>
 <tr class="even">
 <td>
-<code>kint</code>, <code>kdeg</code>, <code>kdc</code>
+<code>kint</code>, <code>kdeg</code>, <code>kdec</code>
 </td>
 <td>0.1188 /h, 0.4572 /h, 0 /h</td>
 <td>Table D</td>
@@ -282,21 +282,22 @@ in-file comment next to each <code>ini()</code> entry in
 <tr class="even">
 <td>
 <code>RKrogh</code>, <code>Rcap</code>, <code>Vcell</code>,
-<code>rho</code>
+<code>her2_per_cell</code>
 </td>
 <td>75 um, 8 um, 2e-12 L/cell, 1e6 molecule/cell</td>
 <td>Table D</td>
 </tr>
 <tr class="odd">
 <td>
-<code>eps_adc</code>, <code>eps_pay</code>
+<code>void_frac_adc</code>, <code>void_frac_payload</code>
 </td>
 <td>0.24, 0.44</td>
 <td>Table D</td>
 </tr>
 <tr class="even">
 <td>
-<code>k_exp</code>, <code>k_lin</code>, <code>psi</code>
+<code>k_exp</code>, <code>k_lin</code>,
+<code>pow_growth_switch</code>
 </td>
 <td>0.0012 /h, 2.5875e-5 L/h, 20</td>
 <td>Table D</td>
@@ -312,7 +313,7 @@ in-file comment next to each <code>ini()</code> entry in
 <tr class="even">
 <td>
 <code>ktr</code>, <code>DAR0</code>, <code>Vtu_init</code>,
-<code>delta</code>
+<code>ratio_agneg_agpos</code>
 </td>
 <td>0.25 /h, 8, 0.0016 L, 4</td>
 <td>Table D</td>
@@ -361,13 +362,13 @@ ADC compartment (<code>A_ce</code>) in nanomoles.</p>
 <span></span>
 <span><span class="co"># Solve one scenario by overriding the two flags (and, for the bystander</span></span>
 <span><span class="co"># models, the initial Ag-:Ag+ ratio delta).</span></span>
-<span><span class="va">solve_scenario</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">flag_one_cell</span>, <span class="va">flag_recruitment</span>, <span class="va">delta</span> <span class="op">=</span> <span class="fl">4</span><span class="op">)</span> <span class="op">{</span></span>
+<span><span class="va">solve_scenario</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">flag_one_cell</span>, <span class="va">flag_recruitment</span>, <span class="va">ratio_agneg_agpos</span> <span class="op">=</span> <span class="fl">4</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>    <span class="va">mod</span>, <span class="va">events</span>,</span>
 <span>    params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>      flag_one_cell <span class="op">=</span> <span class="va">flag_one_cell</span>,</span>
 <span>      flag_recruitment <span class="op">=</span> <span class="va">flag_recruitment</span>,</span>
-<span>      delta <span class="op">=</span> <span class="va">delta</span></span>
+<span>      ratio_agneg_agpos <span class="op">=</span> <span class="va">ratio_agneg_agpos</span></span>
 <span>    <span class="op">)</span>,</span>
 <span>    atol <span class="op">=</span> <span class="fl">1e-9</span>, rtol <span class="op">=</span> <span class="fl">1e-9</span>,</span>
 <span>    returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
@@ -412,12 +413,12 @@ reduction in tumor volume at day 84.</p>
 </h3>
 <p>When Ag+ and Ag- cancer cells grow independently, the tumor initially
 shrinks but regrows, driven by the Ag- population. A higher initial
-fraction of Ag+ cells delays regrowth. <code>delta</code> is the initial
-Ag-:Ag+ ratio, so smaller <code>delta</code> means a higher Ag+
-fraction.</p>
+fraction of Ag+ cells delays regrowth. <code>ratio_agneg_agpos</code> is
+the initial Ag-:Ag+ ratio, so smaller <code>ratio_agneg_agpos</code>
+means a higher Ag+ fraction.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ind_ratios</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">delta</span>, <span class="op">~</span><span class="va">label</span>,</span>
+<span>  <span class="op">~</span><span class="va">ratio_agneg_agpos</span>, <span class="op">~</span><span class="va">label</span>,</span>
 <span>  <span class="fl">4</span>, <span class="st">"20% Ag+"</span>,</span>
 <span>  <span class="fl">1</span>, <span class="st">"50% Ag+"</span>,</span>
 <span>  <span class="fl">0.25</span>, <span class="st">"80% Ag+"</span></span>
@@ -426,7 +427,7 @@ fraction.</p>
 <span><span class="va">ind</span> <span class="op">&lt;-</span> <span class="va">ind_ratios</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rowwise</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">reframe</span><span class="op">(</span><span class="op">{</span></span>
-<span>    <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">solve_scenario</span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="va">delta</span><span class="op">)</span></span>
+<span>    <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">solve_scenario</span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="va">ratio_agneg_agpos</span><span class="op">)</span></span>
 <span>    <span class="fu">tibble</span><span class="op">(</span>time <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">time</span>, pct <span class="op">=</span> <span class="fu">pct_change</span><span class="op">(</span><span class="va">d</span><span class="op">)</span>, label <span class="op">=</span> <span class="va">label</span><span class="op">)</span></span>
 <span>  <span class="op">}</span><span class="op">)</span></span>
 <span></span>
@@ -448,7 +449,7 @@ recruited by the remaining Ag- cancer cells, so durable regression is
 achievable when the initial Ag+ fraction is sufficiently high.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rec_ratios</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">delta</span>, <span class="op">~</span><span class="va">label</span>,</span>
+<span>  <span class="op">~</span><span class="va">ratio_agneg_agpos</span>, <span class="op">~</span><span class="va">label</span>,</span>
 <span>  <span class="fl">4</span>, <span class="st">"20% Ag+"</span>,</span>
 <span>  <span class="fl">1</span>, <span class="st">"50% Ag+"</span>,</span>
 <span>  <span class="fl">0.25</span>, <span class="st">"80% Ag+"</span>,</span>
@@ -458,7 +459,7 @@ achievable when the initial Ag+ fraction is sufficiently high.</p>
 <span><span class="va">rec</span> <span class="op">&lt;-</span> <span class="va">rec_ratios</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rowwise</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">reframe</span><span class="op">(</span><span class="op">{</span></span>
-<span>    <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">solve_scenario</span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="va">delta</span><span class="op">)</span></span>
+<span>    <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">solve_scenario</span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="va">ratio_agneg_agpos</span><span class="op">)</span></span>
 <span>    <span class="fu">tibble</span><span class="op">(</span>time <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">time</span>, pct <span class="op">=</span> <span class="fu">pct_change</span><span class="op">(</span><span class="va">d</span><span class="op">)</span>, label <span class="op">=</span> <span class="va">label</span><span class="op">)</span></span>
 <span>  <span class="op">}</span><span class="op">)</span></span>
 <span></span>
@@ -481,7 +482,7 @@ payload per cell is always higher in Ag+ cells. This is what makes Ag+
 cells more sensitive and leaves Ag- cells to drive regrowth in the
 Independent Growth model.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">byst</span> <span class="op">&lt;-</span> <span class="fu">solve_scenario</span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, delta <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">byst</span> <span class="op">&lt;-</span> <span class="fu">solve_scenario</span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, ratio_agneg_agpos <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">byst_long</span> <span class="op">&lt;-</span> <span class="va">byst</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">transmute</span><span class="op">(</span></span>
 <span>    time <span class="op">=</span> <span class="va">time</span> <span class="op">/</span> <span class="fl">24</span>,</span>
@@ -522,10 +523,10 @@ an initial Ag-:Ag+ ratio of 1 (50% Ag+).</p>
 <span>  <span class="fu">solve_scenario</span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span><span class="op">$</span><span class="va">tumor_volume</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
 <span><span class="va">onecell_pct</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">onecell_day84</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">ind_default</span> <span class="op">&lt;-</span> <span class="fu">solve_scenario</span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, delta <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">ind_default</span> <span class="op">&lt;-</span> <span class="fu">solve_scenario</span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, ratio_agneg_agpos <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">ind_pct</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu">pct_change</span><span class="op">(</span><span class="va">ind_default</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">rec_default</span> <span class="op">&lt;-</span> <span class="fu">solve_scenario</span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, delta <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">rec_default</span> <span class="op">&lt;-</span> <span class="fu">solve_scenario</span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, ratio_agneg_agpos <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">rec_pct</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu">pct_change</span><span class="op">(</span><span class="va">rec_default</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">gate_tbl</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>

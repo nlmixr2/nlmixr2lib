@@ -1,1 +1,0 @@
-{"names":["INSP_PCO2"],"notes":"Reference: continuous; the reference is read from the model equations Experimental forcing input; about 0 for room air. Supplied per record in the event table. Partner of `INSP_PO2`.","models":[{"n":"Jansen_2024_ena001_propofol_hvr_qsp","v":"Jansen_2024_ena001_propofol_hvr"}]}

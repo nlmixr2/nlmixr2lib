@@ -363,7 +363,7 @@ lean body weight and fat mass.</p>
 </tr>
 <tr class="even">
 <td>
-<code>propSd</code>, <code>propSd_Cu</code>
+<code>propSd</code>, <code>propSd_Cc_unbound</code>
 </td>
 <td>0.357</td>
 <td>Table 2, plasma proportional error (total and unbound)</td>
@@ -533,7 +533,7 @@ patient and regimen with inter-individual variability (the paper used
 </h3>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fig2</span> <span class="op">&lt;-</span> <span class="va">sim_reg</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">patient</span>, <span class="va">regimen</span>, Plasma <span class="op">=</span> <span class="va">Cu</span>, ISF <span class="op">=</span> <span class="va">Cisf</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">patient</span>, <span class="va">regimen</span>, Plasma <span class="op">=</span> <span class="va">Cc_unbound</span>, ISF <span class="op">=</span> <span class="va">Cisf</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Plasma</span>, <span class="va">ISF</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"matrix"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>matrix <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">matrix</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Plasma"</span>, <span class="st">"ISF"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">patient</span>, <span class="va">regimen</span>, <span class="va">matrix</span>, <span class="va">time</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -660,7 +660,7 @@ the paper reports in the text (next chunk).</p>
 <span><span class="va">min_conc</span> <span class="op">&lt;-</span> <span class="va">sim_reg</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">patient</span>, <span class="va">regimen</span>, <span class="va">id</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">summarise</span><span class="op">(</span>Plasma <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">Cu</span><span class="op">)</span>, ISF <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">Cisf</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">summarise</span><span class="op">(</span>Plasma <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">Cc_unbound</span><span class="op">)</span>, ISF <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">Cisf</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Plasma</span>, <span class="va">ISF</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"matrix"</span>, values_to <span class="op">=</span> <span class="st">"cmin"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">pta</span> <span class="op">&lt;-</span> <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/expand.html" class="external-link">crossing</a></span><span class="op">(</span><span class="va">min_conc</span>, MIC <span class="op">=</span> <span class="va">mics</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -833,7 +833,7 @@ concentrations is <code>Kd / (Kd + Bmax)</code>.</p>
 <span>  atol <span class="op">=</span> <span class="fl">1e-10</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">fu_low</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">sim_typ</span>, <span class="fl">1</span><span class="op">)</span>, <span class="va">Cu</span> <span class="op">/</span> <span class="va">Cc</span><span class="op">)</span></span>
+<span><span class="va">fu_low</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">sim_typ</span>, <span class="fl">1</span><span class="op">)</span>, <span class="va">Cc_unbound</span> <span class="op">/</span> <span class="va">Cc</span><span class="op">)</span></span>
 <span><span class="va">fu_expected</span> <span class="op">&lt;-</span> <span class="fl">65.3</span> <span class="op">/</span> <span class="op">(</span><span class="fl">65.3</span> <span class="op">+</span> <span class="fl">247</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">fu_low</span> <span class="op">-</span> <span class="va">fu_expected</span><span class="op">)</span> <span class="op">/</span> <span class="va">fu_expected</span> <span class="op">&lt;</span> <span class="fl">1e-3</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -844,16 +844,16 @@ concentrations is <code>Kd / (Kd + Bmax)</code>.</p>
 patients, on unbound and total plasma concentration.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">nca_conc</span> <span class="op">&lt;-</span> <span class="va">sim_typ</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cu</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">patient</span>, <span class="va">Cu</span>, <span class="va">Cc</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cu</span>, <span class="va">Cc</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"analyte"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cc_unbound</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">patient</span>, <span class="va">Cc_unbound</span>, <span class="va">Cc</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc_unbound</span>, <span class="va">Cc</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"analyte"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>treatment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">patient</span>, <span class="va">analyte</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">distinct</span><span class="op">(</span><span class="va">id</span>, <span class="va">treatment</span>, <span class="va">time</span>, .keep_all <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">nca_dose</span> <span class="op">&lt;-</span> <span class="va">ev_typ</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">evid</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">amt</span>, <span class="va">patient</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/expand.html" class="external-link">crossing</a></span><span class="op">(</span>analyte <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cu"</span>, <span class="st">"Cc"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/expand.html" class="external-link">crossing</a></span><span class="op">(</span>analyte <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cc_unbound"</span>, <span class="st">"Cc"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>treatment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">patient</span>, <span class="va">analyte</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">conc_obj</span> <span class="op">&lt;-</span> <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAconc.html" class="external-link">PKNCAconc</a></span><span class="op">(</span><span class="va">nca_conc</span>, <span class="va">conc</span> <span class="op">~</span> <span class="va">time</span> <span class="op">|</span> <span class="va">treatment</span> <span class="op">+</span> <span class="va">id</span><span class="op">)</span></span>
@@ -880,11 +880,11 @@ patients, on unbound and total plasma concentration.</p>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <colgroup>
-<col width="29%">
-<col width="17%">
-<col width="13%">
-<col width="13%">
-<col width="26%">
+<col width="35%">
+<col width="16%">
+<col width="12%">
+<col width="12%">
+<col width="24%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Patient and analyte</th>
@@ -902,7 +902,7 @@ patients, on unbound and total plasma concentration.</p>
 <td align="right">460.93</td>
 </tr>
 <tr class="even">
-<td align="left">Morbidly obese Cu</td>
+<td align="left">Morbidly obese Cc_unbound</td>
 <td align="right">42.44</td>
 <td align="right">0.5</td>
 <td align="right">2.93</td>
@@ -916,7 +916,7 @@ patients, on unbound and total plasma concentration.</p>
 <td align="right">434.44</td>
 </tr>
 <tr class="even">
-<td align="left">Nonobese Cu</td>
+<td align="left">Nonobese Cc_unbound</td>
 <td align="right">58.01</td>
 <td align="right">0.5</td>
 <td align="right">1.90</td>
@@ -926,29 +926,29 @@ patients, on unbound and total plasma concentration.</p>
 </table>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
-<span><span class="va">auc_u</span> <span class="op">&lt;-</span> <span class="va">nca_tbl</span><span class="op">$</span><span class="va">aucinf.obs</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">" Cu$"</span>, <span class="va">nca_tbl</span><span class="op">$</span><span class="va">treatment</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">auc_u</span> <span class="op">&lt;-</span> <span class="va">nca_tbl</span><span class="op">$</span><span class="va">aucinf.obs</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">" Cc_unbound$"</span>, <span class="va">nca_tbl</span><span class="op">$</span><span class="va">treatment</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">auc_u</span> <span class="op">-</span> <span class="fl">2000</span> <span class="op">/</span> <span class="fl">17.9</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">2000</span> <span class="op">/</span> <span class="fl">17.9</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.01</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Terminal half-life of the two-compartment unbound disposition, from the</span></span>
 <span><span class="co"># micro-constants of each typical patient.</span></span>
 <span><span class="va">hl_check</span> <span class="op">&lt;-</span> <span class="va">sim_typ</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cu</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cc_unbound</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">patient</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">slice</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ungroup</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
 <span>    beta <span class="op">=</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="op">(</span><span class="op">(</span><span class="va">kel</span> <span class="op">+</span> <span class="va">k12</span> <span class="op">+</span> <span class="va">k21</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="op">(</span><span class="va">kel</span> <span class="op">+</span> <span class="va">k12</span> <span class="op">+</span> <span class="va">k21</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span> <span class="op">-</span> <span class="fl">4</span> <span class="op">*</span> <span class="va">kel</span> <span class="op">*</span> <span class="va">k21</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    t_half_closed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="va">beta</span>,</span>
-<span>    treatment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">patient</span>, <span class="st">"Cu"</span><span class="op">)</span></span>
+<span>    treatment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">patient</span>, <span class="st">"Cc_unbound"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">select</span><span class="op">(</span><span class="va">treatment</span>, <span class="va">t_half_closed</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">left_join</span><span class="op">(</span><span class="va">nca_tbl</span> <span class="op">|&gt;</span> <span class="fu">select</span><span class="op">(</span><span class="va">treatment</span>, <span class="va">half.life</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"treatment"</span><span class="op">)</span></span>
 <span><span class="va">hl_check</span></span>
 <span><span class="co">#&gt; # A tibble: 2 × 3</span></span>
-<span><span class="co">#&gt;   treatment         t_half_closed half.life</span></span>
-<span><span class="co">#&gt;   &lt;chr&gt;                     &lt;dbl&gt;     &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt; 1 Nonobese Cu                1.91      1.90</span></span>
-<span><span class="co">#&gt; 2 Morbidly obese Cu          2.93      2.93</span></span>
+<span><span class="co">#&gt;   treatment                 t_half_closed half.life</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;                             &lt;dbl&gt;     &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1 Nonobese Cc_unbound                1.91      1.90</span></span>
+<span><span class="co">#&gt; 2 Morbidly obese Cc_unbound          2.93      2.93</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">hl_check</span><span class="op">$</span><span class="va">half.life</span> <span class="op">/</span> <span class="va">hl_check</span><span class="op">$</span><span class="va">t_half_closed</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.02</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>The unbound AUC equals <code>Dose / CL</code> (111.7 mg*h/L) in both
 typical patients: clearance carries no body-size term, and the greater
@@ -1007,7 +1007,7 @@ period.</p>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
 <span>    cmt <span class="op">=</span> <span class="st">"central"</span>,</span>
-<span>    endpoint <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cc"</span>, <span class="st">"Cu"</span>, <span class="st">"Cmd"</span>, <span class="st">"Crd_ratio"</span><span class="op">)</span><span class="op">[</span><span class="va">dvid</span><span class="op">]</span>,</span>
+<span>    endpoint <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cc"</span>, <span class="st">"Cc_unbound"</span>, <span class="st">"Cmd"</span>, <span class="st">"Crd_ratio"</span><span class="op">)</span><span class="op">[</span><span class="va">dvid</span><span class="op">]</span>,</span>
 <span>    catheter <span class="op">=</span> <span class="va">MD_CATHETER</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">left_join</span><span class="op">(</span><span class="va">md_subj</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1163,7 +1163,7 @@ concentration is a known constant.</li>
 <li>
 <strong>One plasma residual error.</strong> Table 2 gives a single
 plasma proportional error for total and unbound plasma data;
-<code>propSd</code> and <code>propSd_Cu</code> carry the same
+<code>propSd</code> and <code>propSd_Cc_unbound</code> carry the same
 0.357.</li>
 <li>
 <strong>Obesity indicator.</strong> <code>DIS_OBESE</code> marks the

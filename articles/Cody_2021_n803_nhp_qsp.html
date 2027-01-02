@@ -377,7 +377,7 @@ of the Cody (2021) models.</caption>
 3</td>
 </tr>
 <tr class="odd">
-<td align="left">lgam_e (gammaE)</td>
+<td align="left">lemax_kill_cd8 (gammaE)</td>
 <td align="left">16.63</td>
 <td align="left">0.6592</td>
 <td align="left">17.63</td>
@@ -385,7 +385,7 @@ of the Cody (2021) models.</caption>
 <td align="left">S1 Data FigS1; Table 3</td>
 </tr>
 <tr class="even">
-<td align="left">lgam_k (gammaK)</td>
+<td align="left">lemax_kill_nk (gammaK)</td>
 <td align="left">0.02631</td>
 <td align="left">0.06989</td>
 <td align="left">0.1944</td>
@@ -1175,9 +1175,9 @@ blockade<a class="anchor" aria-label="anchor" href="#figure-8-alternative-dosing
 9-week treatment window to 2-week (weeks 0, 2, 4, 6, 8), 3-week (weeks
 0, 3, 6, 9), and 4-week (weeks 0, 4, 8) intervals, and (B) combining
 weekly N-803 dosing with 40%, 70%, or 90% blockade of killing regulation
-(<code>lambda_reg</code>). Outcomes are evaluated as the log10 viral
-load difference at week 15 (day 105) relative to the control regimen
-(cycles 1-2: weeks 0, 1, 2, 3, 5, 6, 7, 8).</p>
+(<code>slope_inhibition_reg_kill</code>). Outcomes are evaluated as the
+log10 viral load difference at week 15 (day 105) relative to the control
+regimen (cycles 1-2: weeks 0, 1, 2, 3, 5, 6, 7, 8).</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ev_ctrl</span> <span class="op">&lt;-</span> <span class="fu">et</span><span class="op">(</span>amt <span class="op">=</span> <span class="fl">880</span>, time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">7</span>, <span class="fl">14</span>, <span class="fl">21</span>, <span class="fl">35</span>, <span class="fl">42</span>, <span class="fl">49</span>, <span class="fl">56</span><span class="op">)</span>, cmt <span class="op">=</span> <span class="st">"depot"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">et</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">105</span><span class="op">)</span><span class="op">)</span></span>
@@ -1204,11 +1204,11 @@ load difference at week 15 (day 105) relative to the control regimen
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Panel B: regulatory blockade (% reduction in lambda_reg)</span></span>
-<span><span class="va">lam1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ui_m1</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"llambda_reg"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">lam3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ui_m3</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"llambda_reg"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">lam1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ui_m1</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lslope_inhibition_reg_kill"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">lam3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ui_m3</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lslope_inhibition_reg_kill"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">fig8b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.4</span>, <span class="fl">0.7</span>, <span class="fl">0.9</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">frac</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">m1_b</span> <span class="op">&lt;-</span> <span class="va">ui_m1</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>llambda_reg <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">lam1</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">frac</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">m3_b</span> <span class="op">&lt;-</span> <span class="va">ui_m3</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>llambda_reg <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">lam3</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">frac</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">m1_b</span> <span class="op">&lt;-</span> <span class="va">ui_m1</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>lslope_inhibition_reg_kill <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">lam1</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">frac</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">m3_b</span> <span class="op">&lt;-</span> <span class="va">ui_m3</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>lslope_inhibition_reg_kill <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">lam3</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">frac</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>    panel <span class="op">=</span> <span class="st">"B: Regulation blockade"</span>,</span>
 <span>    scenario <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%d%% blockade"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">frac</span> <span class="op">*</span> <span class="fl">100</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -1217,12 +1217,12 @@ load difference at week 15 (day 105) relative to the control regimen
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `llambda_reg` to `0.417415180718559`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `llambda_reg` to `1.68066901321602`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `llambda_reg` to `-0.275731999841387`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `llambda_reg` to `0.987521832656074`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `llambda_reg` to `-1.3743442885095`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `llambda_reg` to `-0.111090456012037`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lslope_inhibition_reg_kill` to `0.417415180718559`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lslope_inhibition_reg_kill` to `1.68066901321602`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lslope_inhibition_reg_kill` to `-0.275731999841387`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lslope_inhibition_reg_kill` to `0.987521832656074`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lslope_inhibition_reg_kill` to `-1.3743442885095`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lslope_inhibition_reg_kill` to `-0.111090456012037`</span></span>
 <span></span>
 <span><span class="co"># Published S1 Data Fig8 values for the corresponding MAP draws (row 1381 M1, row 1970 M3)</span></span>
 <span><span class="va">pub_fig8</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>

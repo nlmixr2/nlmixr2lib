@@ -299,12 +299,12 @@ Dodds 2021.</p>
 <td>Section 2.1</td>
 </tr>
 <tr class="even">
-<td><code>delta</code></td>
+<td><code>kdeath_infected</code></td>
 <td>0.60 /day (productively-infected death)</td>
 <td>Section 2.1</td>
 </tr>
 <tr class="odd">
-<td><code>rho</code></td>
+<td><code>k_production_virus</code></td>
 <td>22.7 /day (virion production per cell)</td>
 <td>Section 2.1</td>
 </tr>
@@ -441,16 +441,16 @@ required units of state per day.</p>
 </h2>
 <p>The infection-rate constant is not directly reported in the model
 file – it is derived at simulation time from <code>R0</code>,
-<code>delta</code>, <code>c</code>, <code>T0</code>, and
-<code>rho</code>. Reproduce the derivation numerically and compare to
-Section 2.1’s reported 2.21e-5 mL/#/day.</p>
+<code>kdeath_infected</code>, <code>c</code>, <code>T0</code>, and
+<code>k_production_virus</code>. Reproduce the derivation numerically
+and compare to Section 2.1’s reported 2.21e-5 mL/#/day.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">T0</span>    <span class="op">&lt;-</span> <span class="fl">1.33e5</span></span>
 <span><span class="va">R0</span>    <span class="op">&lt;-</span> <span class="fl">8.6</span></span>
-<span><span class="va">delta</span> <span class="op">&lt;-</span> <span class="fl">0.60</span></span>
+<span><span class="va">kdeath_infected</span> <span class="op">&lt;-</span> <span class="fl">0.60</span></span>
 <span><span class="va">c_v</span>   <span class="op">&lt;-</span> <span class="fl">10</span></span>
-<span><span class="va">rho</span>   <span class="op">&lt;-</span> <span class="fl">22.7</span></span>
-<span><span class="va">beta_calc</span> <span class="op">&lt;-</span> <span class="va">R0</span> <span class="op">*</span> <span class="va">delta</span> <span class="op">*</span> <span class="va">c_v</span> <span class="op">/</span> <span class="op">(</span><span class="va">T0</span> <span class="op">*</span> <span class="op">(</span><span class="va">rho</span> <span class="op">-</span> <span class="va">R0</span> <span class="op">*</span> <span class="va">delta</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">k_production_virus</span>   <span class="op">&lt;-</span> <span class="fl">22.7</span></span>
+<span><span class="va">beta_calc</span> <span class="op">&lt;-</span> <span class="va">R0</span> <span class="op">*</span> <span class="va">kdeath_infected</span> <span class="op">*</span> <span class="va">c_v</span> <span class="op">/</span> <span class="op">(</span><span class="va">T0</span> <span class="op">*</span> <span class="op">(</span><span class="va">k_production_virus</span> <span class="op">-</span> <span class="va">R0</span> <span class="op">*</span> <span class="va">kdeath_infected</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"beta derived = %.3e mL/#/day; paper Section 2.1 = 2.21e-05"</span>, <span class="va">beta_calc</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "beta derived = 2.212e-05 mL/#/day; paper Section 2.1 = 2.21e-05"</span></span></code></pre></div>
 <p>The derived value matches the paper to three significant figures.</p>
@@ -521,13 +521,13 @@ peak, peak+3 day).</p>
 <span><span class="co"># re-listed here so a scenario is a self-contained</span></span>
 <span><span class="co"># {structural + intervention + t_intervention} vector.</span></span>
 <span><span class="va">default_params</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  lt0            <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.33e5</span><span class="op">)</span>,</span>
-<span>  lv0            <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.1</span><span class="op">)</span>,</span>
+<span>  ltarget0            <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.33e5</span><span class="op">)</span>,</span>
+<span>  lvirus0            <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.1</span><span class="op">)</span>,</span>
 <span>  lktr_eclipse             <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span>,</span>
-<span>  ldelta         <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.60</span><span class="op">)</span>,</span>
-<span>  lrho           <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">22.7</span><span class="op">)</span>,</span>
+<span>  lkdeath_infected         <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.60</span><span class="op">)</span>,</span>
+<span>  lk_production_virus           <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">22.7</span><span class="op">)</span>,</span>
 <span>  lkel_virus             <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span>,</span>
-<span>  lr0            <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">8.6</span><span class="op">)</span>,</span>
+<span>  lreproduction_basic            <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">8.6</span><span class="op">)</span>,</span>
 <span>  imax_beta      <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  imax_ktr_eclipse         <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  imax_rho       <span class="op">=</span> <span class="fl">0</span>,</span>

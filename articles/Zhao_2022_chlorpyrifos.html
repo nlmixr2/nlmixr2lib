@@ -176,7 +176,7 @@ blood. In the liver, CYP450 bioactivates it to the toxic oxon
 <strong>TCPy</strong> (pathway 2). CPO is detoxified to TCPy by
 paraoxonase (PON1) in the liver (pathway 3) and blood (pathway 4). TCPy
 is cleared first-order to urine. The <strong>free blood Cmax of
-CPO</strong> (<code>Ccpo_free</code>) is the quantity that drives the
+CPO</strong> (<code>Ccpo_unbound</code>) is the quantity that drives the
 paper’s reverse-dosimetry step for red-blood-cell acetylcholinesterase
 (AChE) inhibition.</p>
 <pre><code>          pathway 1 (CYP)            pathway 3/4 (PON1)
@@ -285,7 +285,7 @@ its source location. Key entries (Supersome unless noted):</p>
 </tr>
 <tr class="odd">
 <td>
-<code>fucpo_plasma</code>, <code>bpcpo</code>
+<code>fu_plasma_cpo</code>, <code>bpcpo</code>
 </td>
 <td>0.15, 2.7</td>
 <td>Zhao 2022 Table 3 (Heilmair 2008; Simcyp)</td>
@@ -361,7 +361,7 @@ predicted by the two approaches.</p>
 <span>    <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">sim_dose</span><span class="op">(</span><span class="va">m</span>, <span class="va">d</span>, tmax <span class="op">=</span> <span class="fl">96</span><span class="op">)</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>      model <span class="op">=</span> <span class="va">m</span>, dose_mgkg <span class="op">=</span> <span class="va">d</span>,</span>
-<span>      cpo_total <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Ccpo</span><span class="op">)</span>, cpo_free_nM <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Ccpo_free</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1000</span></span>
+<span>      cpo_total <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Ccpo</span><span class="op">)</span>, cpo_free_nM <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Ccpo_unbound</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1000</span></span>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
@@ -452,7 +452,7 @@ parameter set and cohort.</p>
 <span>    <span class="op">)</span>,</span>
 <span>    returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span>  <span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Ccpo_free</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Ccpo_unbound</span><span class="op">)</span></span>
 <span><span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">gm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">cpo_free</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>

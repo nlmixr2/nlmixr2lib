@@ -152,8 +152,8 @@ semi-physiological viral-kinetic, viral-dynamic and tumour-growth model
 (eqs 4-7) describing both intratumoral (i.t.) and intravenous (i.v.)
 administration.</li>
 </ul>
-<p>The in vivo model fixes viral infectivity (<code>beta</code>) and
-replication (<code>alpha</code>) to the in vitro estimates.</p>
+<p>The in vivo model fixes viral infectivity (<code>kinfect</code>) and
+replication (<code>n_burst</code>) to the in vitro estimates.</p>
 <ul>
 <li>Citation: Parra-Guillen ZP, Freshwater T, Cao Y, Mayawala K, Zalba
 S, Garrido MJ, de Alwis D, Troconiz IF. Mechanistic Modeling of a Novel
@@ -228,44 +228,45 @@ equations and key parameters.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>alpha</code> (virions/infected cell)</td>
+<code>n_burst</code> (virions/infected cell)</td>
 <td>208</td>
 <td>Table 2</td>
 </tr>
 <tr class="even">
 <td>
-<code>beta</code> (infectivity)</td>
+<code>kinfect</code> (infectivity)</td>
 <td>0.489e-8 1/TCID50/h</td>
 <td>Table 2 (fixed in vivo, converted to 1/day)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>delta</code> in vitro</td>
+<code>kdeath_infected</code> in vitro</td>
 <td>55 1/h (SK-Mel-28, RD-ICAM-1); 332 1/h (ME4405)</td>
 <td>Table 2</td>
 </tr>
 <tr class="even">
 <td>
-<code>delta</code> in vivo</td>
+<code>kdeath_infected</code> in vivo</td>
 <td>0.17 1/day (54.6% CV)</td>
 <td>Table 2</td>
 </tr>
 <tr class="odd">
 <td>
-<code>kvir</code> in vivo</td>
+<code>kel_virus</code> in vivo</td>
 <td>232 1/day (t1/2 ~ 4.3 min)</td>
 <td>Table 2</td>
 </tr>
 <tr class="even">
 <td>
-<code>q_tumor</code> / <code>vs</code> / <code>fvas</code>
+<code>q_tumor</code> / <code>v_serum</code> /
+<code>f_vascular_tumor</code>
 </td>
 <td>144 mL/day / 0.974 mL / 0.07</td>
 <td>Table 2 (fixed, literature)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>rf</code> (retention factor)</td>
+<code>kp_tumor</code> (retention factor)</td>
 <td>623</td>
 <td>Table 2</td>
 </tr>
@@ -284,7 +285,7 @@ equations and key parameters.</p>
 </tr>
 <tr class="even">
 <td>
-<code>tc0</code> (baseline tumour)</td>
+<code>rbase_tumor_size</code> (baseline tumour)</td>
 <td>256 mm3 (62.5% CV; primary); 148 (secondary)</td>
 <td>Table 2</td>
 </tr>
@@ -304,16 +305,16 @@ extracellular viral compartment (VLEC) and the seeded cell count (1.2e6
 cells) in uTC. Total measured viral load is
 <code>(VLEC + alpha * iTC)</code> per 3 mL well volume. We reproduce the
 typical-value curves for the two distinct death rates
-(SK-Mel-28/RD-ICAM-1 <code>delta</code> = 55 1/h; ME4405
-<code>delta</code> = 332 1/h).</p>
+(SK-Mel-28/RD-ICAM-1 <code>kdeath_infected</code> = 55 1/h; ME4405
+<code>kdeath_infected</code> = 332 1/h).</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod_iv</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode2</a></span><span class="op">(</span><span class="va">m_invitro</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: No omega parameters in the model</span></span>
 <span></span>
-<span><span class="va">sim_invitro</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">delta</span><span class="op">)</span> <span class="op">{</span></span>
+<span><span class="va">sim_invitro</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">kdeath_infected</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span>amt <span class="op">=</span> <span class="fl">1e6</span>, cmt <span class="op">=</span> <span class="st">"VLEC"</span>, time <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="va">ev</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0.01</span>, <span class="fl">48</span>, length.out <span class="op">=</span> <span class="fl">200</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_iv</span>, <span class="va">ev</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>delta <span class="op">=</span> <span class="va">delta</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_iv</span>, <span class="va">ev</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kdeath_infected <span class="op">=</span> <span class="va">kdeath_infected</span><span class="op">)</span>,</span>
 <span>                                atol <span class="op">=</span> <span class="fl">1e-12</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span>,</span>
 <span>                                returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
@@ -364,8 +365,8 @@ quantity as a column.</p>
 <span>  <span class="fu">sim_invivo</span><span class="op">(</span><span class="fl">1e4</span>, <span class="st">"iv"</span><span class="op">)</span>,</span>
 <span>  <span class="fu">sim_invivo</span><span class="op">(</span><span class="fl">1e4</span>, <span class="st">"it"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etadelta', 'etatc0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etadelta', 'etatc0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etakdeath_infected', 'etarbase_tumor_size'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etakdeath_infected', 'etarbase_tumor_size'</span></span>
 <span><span class="va">fig4</span><span class="op">$</span><span class="va">Route</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">fig4</span><span class="op">$</span><span class="va">route</span> <span class="op">==</span> <span class="st">"iv"</span>, <span class="st">"i.v."</span>, <span class="st">"i.t."</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fig4_long</span> <span class="op">&lt;-</span> <span class="va">fig4</span> <span class="op">|&gt;</span></span>
@@ -403,8 +404,8 @@ similar plateau, reflecting in vivo replication rather than input.</p>
 <span>  <span class="fu">sim_invivo</span><span class="op">(</span><span class="fl">1e4</span>, <span class="st">"iv"</span>, tmax <span class="op">=</span> <span class="fl">17</span><span class="op">)</span>,</span>
 <span>  <span class="fu">sim_invivo</span><span class="op">(</span><span class="fl">1e7</span>, <span class="st">"iv"</span>, tmax <span class="op">=</span> <span class="fl">17</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etadelta', 'etatc0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etadelta', 'etatc0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etakdeath_infected', 'etarbase_tumor_size'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etakdeath_infected', 'etarbase_tumor_size'</span></span>
 <span><span class="va">pk</span><span class="op">$</span><span class="va">Dose</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">pk</span><span class="op">$</span><span class="va">dose</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1e4 TCID50"</span>, <span class="st">"1e7 TCID50"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">pk</span>, <span class="va">time</span> <span class="op">&gt;</span> <span class="fl">0.05</span><span class="op">)</span>,</span>
@@ -430,11 +431,11 @@ rate).</p>
 <span><span class="va">ctrl_ev</span><span class="op">$</span><span class="va">dvid</span><span class="op">[</span><span class="va">ctrl_ev</span><span class="op">$</span><span class="va">evid</span> <span class="op">==</span> <span class="fl">0</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">1</span></span>
 <span><span class="va">ctrl</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_vivo_typ</span>, <span class="va">ctrl_ev</span>, atol <span class="op">=</span> <span class="fl">1e-10</span>, rtol <span class="op">=</span> <span class="fl">1e-8</span>,</span>
 <span>                        returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etadelta', 'etatc0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etakdeath_infected', 'etarbase_tumor_size'</span></span>
 <span><span class="va">ctrl</span><span class="op">$</span><span class="va">Arm</span> <span class="op">&lt;-</span> <span class="st">"PBS control"</span></span>
 <span></span>
 <span><span class="va">trt</span> <span class="op">&lt;-</span> <span class="fu">sim_invivo</span><span class="op">(</span><span class="fl">1e4</span>, <span class="st">"iv"</span>, tmax <span class="op">=</span> <span class="fl">35</span>, nt <span class="op">=</span> <span class="fl">150</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etadelta', 'etatc0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etakdeath_infected', 'etarbase_tumor_size'</span></span>
 <span><span class="va">trt</span><span class="op">$</span><span class="va">Arm</span> <span class="op">&lt;-</span> <span class="st">"V937 1e4 TCID50 i.v."</span></span>
 <span></span>
 <span><span class="va">tg_typ</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
@@ -482,12 +483,14 @@ rate).</p>
 <span>  <span class="op">)</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">vpc_band</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">mid</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>ymin <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">lo</span>, <span class="fl">1</span><span class="op">)</span>, ymax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">hi</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span>, alpha <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>ymin <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">lo</span>, <span class="fl">1</span><span class="op">)</span>, ymax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">hi</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span>, n_burst <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_y_log10</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Time (d)"</span>, y <span class="op">=</span> <span class="st">"Tumour size (mm3)"</span>,</span>
 <span>       title <span class="op">=</span> <span class="st">"Tumour size after 1e4 TCID50 i.v. (median, 10-90%)"</span>,</span>
-<span>       caption <span class="op">=</span> <span class="st">"Between-animal variability on baseline tumour size and infected-cell death rate."</span><span class="op">)</span></span></code></pre></div>
+<span>       caption <span class="op">=</span> <span class="st">"Between-animal variability on baseline tumour size and infected-cell death rate."</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning in geom_ribbon(aes(ymin = pmax(lo, 1), ymax = pmax(hi, 1)), n_burst =</span></span>
+<span><span class="co">#&gt; 0.25): Ignoring unknown parameters: `n_burst`</span></span></code></pre></div>
 <p><img src="ParraGuillen_2021_V937_files/figure-html/figure-3c-vpc-1.png" class="r-plt" alt="" width="672"></p>
 </div>
 <div class="section level2">
@@ -499,8 +502,8 @@ validation instead targets the mechanistic quantities the paper
 reports.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># 1. Serum elimination half-life = ln(2)/KVIR ~ 4.3 min (Table 2 / abstract).</span></span>
-<span><span class="va">kvir</span> <span class="op">&lt;-</span> <span class="fu">m_invivo</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"kvir"</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="va">t_half_min</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="va">kvir</span> <span class="op">*</span> <span class="fl">24</span> <span class="op">*</span> <span class="fl">60</span></span>
+<span><span class="va">kel_virus</span> <span class="op">&lt;-</span> <span class="fu">m_invivo</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"kel_virus"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">t_half_min</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="va">kel_virus</span> <span class="op">*</span> <span class="fl">24</span> <span class="op">*</span> <span class="fl">60</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">t_half_min</span> <span class="op">-</span> <span class="fl">4.3</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.5</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 2. In vitro plateau = alpha * uTC0 / well_volume ~ 1e8 TCID50/mL (Figure 3A).</span></span>
@@ -533,7 +536,7 @@ reports.</p>
 <ul>
 <li>
 <strong>In vitro infectivity rate converted to daily units in
-vivo.</strong> <code>beta</code> is reported in Table 2 in units of
+vivo.</strong> <code>kinfect</code> is reported in Table 2 in units of
 1/TCID50/h (from the in vitro fit, which runs in hours) and is fixed
 into the in vivo model, which runs in days. The maintainers converted it
 by a factor of 24 (0.489e-8 1/h -&gt; 1.174e-7 1/day). The converted
@@ -566,19 +569,20 @@ the serum viral-load and tumour-size outputs are the quantitatively
 validated endpoints.</li>
 <li>
 <strong>Cell-line death rate.</strong> The in vitro
-<code>delta</code> defaults to the SK-Mel-28 / RD-ICAM-1 value (55 1/h),
-the line carried into the in vivo model; override <code>delta</code> to
-332 1/h to reproduce the ME4405 curve. <code>alpha</code> and
-<code>beta</code> did not differ across cell lines.</li>
+<code>kdeath_infected</code> defaults to the SK-Mel-28 / RD-ICAM-1 value
+(55 1/h), the line carried into the in vivo model; override
+<code>kdeath_infected</code> to 332 1/h to reproduce the ME4405 curve.
+<code>n_burst</code> and <code>kinfect</code> did not differ across cell
+lines.</li>
 <li>
 <strong>Lesion-specific parameters.</strong> The in vivo defaults
 reproduce the primary lesion (<code>kgrow_net_tumour</code> = 0.0601
-1/day, <code>tc0</code> = 256 mm3). Override
-<code>kgrow_net_tumour</code> to 0.129 and <code>tc0</code> to 148 to
-simulate the secondary lesion. The abscopal two-lesion model couples two
-tumour sub-systems through a shared serum compartment and is not
-packaged here; each lesion can be simulated independently with the core
-model.</li>
+1/day, <code>rbase_tumor_size</code> = 256 mm3). Override
+<code>kgrow_net_tumour</code> to 0.129 and <code>rbase_tumor_size</code>
+to 148 to simulate the secondary lesion. The abscopal two-lesion model
+couples two tumour sub-systems through a shared serum compartment and is
+not packaged here; each lesion can be simulated independently with the
+core model.</li>
 <li>
 <strong>FMOI infection gate.</strong> The multiplicity-of-infection
 factor <code>FMOI = MOI / (MOI + MOI50)</code> with <code>MOI50</code>

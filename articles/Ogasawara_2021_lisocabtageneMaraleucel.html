@@ -240,7 +240,7 @@ al. (2021) below and via in-file comments in
 </tr>
 <tr class="odd">
 <td>
-<code>lfb</code> (<code>Fbeta</code>)</td>
+<code>lf_peak_persistent</code> (<code>Fbeta</code>)</td>
 <td>
 <code>log(0.00659)</code> fraction (RSE 12.1%, 95% CI
 0.00529-0.00820)</td>
@@ -491,7 +491,7 @@ in Table 2.</p>
 <span></span>
 <span><span class="co"># Independent closed-form implementation of Eqs. 4-6</span></span>
 <span><span class="va">closed_form_liso</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">t</span>, <span class="va">tlag</span> <span class="op">=</span> <span class="fl">3.27</span>, <span class="va">tgro</span> <span class="op">=</span> <span class="fl">6.02</span>, <span class="va">cmax</span> <span class="op">=</span> <span class="fl">23600</span>,</span>
-<span>                             <span class="va">tdbl</span> <span class="op">=</span> <span class="fl">0.755</span>, <span class="va">fb</span> <span class="op">=</span> <span class="fl">0.00659</span>, <span class="va">hla</span> <span class="op">=</span> <span class="fl">5.00</span>, <span class="va">hlb</span> <span class="op">=</span> <span class="fl">352</span><span class="op">)</span> <span class="op">{</span></span>
+<span>                             <span class="va">tdbl</span> <span class="op">=</span> <span class="fl">0.755</span>, <span class="va">f_peak_persistent</span> <span class="op">=</span> <span class="fl">0.00659</span>, <span class="va">hla</span> <span class="op">=</span> <span class="fl">5.00</span>, <span class="va">hlb</span> <span class="op">=</span> <span class="fl">352</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">tmax</span> <span class="op">&lt;-</span> <span class="va">tlag</span> <span class="op">+</span> <span class="va">tgro</span></span>
 <span>  <span class="va">c0</span> <span class="op">&lt;-</span> <span class="va">cmax</span> <span class="op">/</span> <span class="op">(</span><span class="fl">2</span><span class="op">^</span><span class="op">(</span><span class="va">tgro</span> <span class="op">/</span> <span class="va">tdbl</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span></span>
@@ -500,7 +500,7 @@ in Table 2.</p>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span></span>
 <span>      <span class="va">t</span> <span class="op">&lt;</span> <span class="va">tmax</span>,</span>
 <span>      <span class="va">c0</span> <span class="op">*</span> <span class="fl">2</span><span class="op">^</span><span class="op">(</span><span class="op">(</span><span class="va">t</span> <span class="op">-</span> <span class="va">tlag</span><span class="op">)</span> <span class="op">/</span> <span class="va">tdbl</span><span class="op">)</span>,</span>
-<span>      <span class="va">cmax</span> <span class="op">*</span> <span class="op">(</span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">fb</span><span class="op">)</span> <span class="op">*</span> <span class="fl">2</span><span class="op">^</span><span class="op">(</span><span class="op">-</span><span class="op">(</span><span class="va">t</span> <span class="op">-</span> <span class="va">tmax</span><span class="op">)</span> <span class="op">/</span> <span class="va">hla</span><span class="op">)</span> <span class="op">+</span> <span class="va">fb</span> <span class="op">*</span> <span class="fl">2</span><span class="op">^</span><span class="op">(</span><span class="op">-</span><span class="op">(</span><span class="va">t</span> <span class="op">-</span> <span class="va">tmax</span><span class="op">)</span> <span class="op">/</span> <span class="va">hlb</span><span class="op">)</span><span class="op">)</span></span>
+<span>      <span class="va">cmax</span> <span class="op">*</span> <span class="op">(</span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">f_peak_persistent</span><span class="op">)</span> <span class="op">*</span> <span class="fl">2</span><span class="op">^</span><span class="op">(</span><span class="op">-</span><span class="op">(</span><span class="va">t</span> <span class="op">-</span> <span class="va">tmax</span><span class="op">)</span> <span class="op">/</span> <span class="va">hla</span><span class="op">)</span> <span class="op">+</span> <span class="va">f_peak_persistent</span> <span class="op">*</span> <span class="fl">2</span><span class="op">^</span><span class="op">(</span><span class="op">-</span><span class="op">(</span><span class="va">t</span> <span class="op">-</span> <span class="va">tmax</span><span class="op">)</span> <span class="op">/</span> <span class="va">hlb</span><span class="op">)</span><span class="op">)</span></span>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span>
@@ -1116,10 +1116,10 @@ composite covariate <code>CONMED_TOCILIZUMAB_OR_STEROID</code> (covering
 the single combined <code>Toci|CS</code> effect that cannot be
 decomposed into separate tocilizumab and corticosteroid terms) and the
 piecewise cellular-kinetic parameters <code>ltgrowth</code>,
-<code>lcmax</code>, <code>ltdoubling</code>, <code>lfb</code>,
-<code>lthalf_alpha</code>, and <code>lthalf_beta</code> (reusing
-existing <code>ltlag</code> and registering
-<code>lcmax</code>/<code>lfb</code> alongside
+<code>lcmax</code>, <code>ltdoubling</code>,
+<code>lf_peak_persistent</code>, <code>lthalf_alpha</code>, and
+<code>lthalf_beta</code> (reusing existing <code>ltlag</code> and
+registering <code>lcmax</code>/<code>lf_peak_persistent</code> alongside
 <code>Stein_2019_Tisagenlecleucel</code>).</li>
 <li>
 <strong>Nominal PKNCA dose record.</strong> Administered liso-cel

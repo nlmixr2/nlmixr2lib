@@ -260,7 +260,7 @@ parameters are in the main-text Table 1.</p>
 <span>  <span class="st">"PLT0"</span>,         <span class="st">"Table 1"</span>,                    <span class="st">"1.009 x10^12 cells/L"</span>,</span>
 <span>  <span class="st">"KE"</span>,           <span class="st">"Table 1"</span>,                    <span class="st">"52.94e-4 /h"</span>,</span>
 <span>  <span class="st">"MCH"</span>,          <span class="st">"Table 1"</span>,                    <span class="st">"21.75 pg/cell"</span>,</span>
-<span>  <span class="st">"kill"</span>,         <span class="st">"Table 1"</span>,                    <span class="st">"0.06174 mL/ug"</span>,</span>
+<span>  <span class="st">"slope_kill_carboplatin"</span>,         <span class="st">"Table 1"</span>,                    <span class="st">"0.06174 mL/ug"</span>,</span>
 <span>  <span class="st">"Ke0"</span>,          <span class="st">"Table 1"</span>,                    <span class="st">"0.01669 /h"</span>,</span>
 <span>  <span class="st">"SmaxRM1 / SmaxRM2"</span>, <span class="st">"Table 1"</span>,               <span class="st">"0.07491 / 0.08929"</span>,</span>
 <span>  <span class="st">"SmaxPLT1 / SmaxPLT2"</span>, <span class="st">"Table 1"</span>,             <span class="st">"1.963 / 2.768"</span>,</span>
@@ -276,9 +276,9 @@ parameters are in the main-text Table 1.</p>
 <caption>Parameter provenance. Equation numbers below refer to the
 display equations of Fan 2023 in order of appearance.</caption>
 <colgroup>
-<col width="25%">
-<col width="32%">
-<col width="42%">
+<col width="27%">
+<col width="31%">
+<col width="40%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Parameter</th>
@@ -362,7 +362,7 @@ display equations of Fan 2023 in order of appearance.</caption>
 <td align="left">21.75 pg/cell</td>
 </tr>
 <tr class="even">
-<td align="left">kill</td>
+<td align="left">slope_kill_carboplatin</td>
 <td align="left">Table 1</td>
 <td align="left">0.06174 mL/ug</td>
 </tr>
@@ -493,7 +493,7 @@ baselines at once.</p>
 <span>  <span class="va">ev</span><span class="op">$</span><span class="va">dvid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">ev</span><span class="op">$</span><span class="va">evid</span> <span class="op">==</span> <span class="fl">0L</span>, <span class="fl">1L</span>, <span class="cn">NA_integer_</span><span class="op">)</span></span>
 <span>  <span class="va">ev</span></span>
 <span><span class="op">}</span></span>
-<span><span class="va">ev0</span> <span class="op">&lt;-</span> <span class="fu">obs_rbc</span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fl">0</span>, cmt <span class="op">=</span> <span class="st">"rbc"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">ev0</span> <span class="op">&lt;-</span> <span class="fu">obs_rbc</span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fl">0</span>, cmt <span class="op">=</span> <span class="st">"erythrocytes"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">s0</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">ev0</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span>, useLinCmt <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">fig7c</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
@@ -561,7 +561,7 @@ the chain is initialised:</p>
 <span><span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  Quantity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"RET0 = RBC0*T_RET/(T_RBC+T_RET)"</span>, <span class="st">"MRBC0 = RBC0*T_RBC/(T_RBC+T_RET)"</span>,</span>
 <span>               <span class="st">"RET0 + MRBC0"</span>, <span class="st">"RBC0 (Table 1)"</span><span class="op">)</span>,</span>
-<span>  Value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">s0</span><span class="op">$</span><span class="va">ret</span>, <span class="va">s0</span><span class="op">$</span><span class="va">rbc</span>, <span class="va">s0</span><span class="op">$</span><span class="va">ret</span> <span class="op">+</span> <span class="va">s0</span><span class="op">$</span><span class="va">rbc</span>, <span class="va">rbc0</span><span class="op">)</span></span>
+<span>  Value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">s0</span><span class="op">$</span><span class="va">ret</span>, <span class="va">s0</span><span class="op">$</span><span class="va">erythrocytes</span>, <span class="va">s0</span><span class="op">$</span><span class="va">ret</span> <span class="op">+</span> <span class="va">s0</span><span class="op">$</span><span class="va">erythrocytes</span>, <span class="va">rbc0</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -589,7 +589,7 @@ the chain is initialised:</p>
 </tbody>
 </table>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="op">(</span><span class="va">s0</span><span class="op">$</span><span class="va">ret</span> <span class="op">+</span> <span class="va">s0</span><span class="op">$</span><span class="va">rbc</span><span class="op">)</span> <span class="op">-</span> <span class="va">rbc0</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="op">(</span><span class="va">s0</span><span class="op">$</span><span class="va">ret</span> <span class="op">+</span> <span class="va">s0</span><span class="op">$</span><span class="va">erythrocytes</span><span class="op">)</span> <span class="op">-</span> <span class="va">rbc0</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="steady-state-check">Steady-state check<a class="anchor" aria-label="anchor" href="#steady-state-check"></a>
@@ -598,7 +598,7 @@ the chain is initialised:</p>
 forever: the production and loss fluxes cancel exactly at the reported
 baselines.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ev_ss</span> <span class="op">&lt;-</span> <span class="fu">obs_rbc</span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">60</span> <span class="op">*</span> <span class="fl">24</span>, by <span class="op">=</span> <span class="fl">12</span><span class="op">)</span>, cmt <span class="op">=</span> <span class="st">"rbc"</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">ev_ss</span> <span class="op">&lt;-</span> <span class="fu">obs_rbc</span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">60</span> <span class="op">*</span> <span class="fl">24</span>, by <span class="op">=</span> <span class="fl">12</span><span class="op">)</span>, cmt <span class="op">=</span> <span class="st">"erythrocytes"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">ss</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">ev_ss</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span>, useLinCmt <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">drift</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
@@ -688,14 +688,14 @@ baselines.</p>
 <span>              <span class="st">"MK chain: KM*HSPC vs (n/T_MP)*MK1"</span>,</span>
 <span>              <span class="st">"Platelet chain: CF*(n/T_MP)*MK10 vs (n/T_PLT)*PLT1"</span><span class="op">)</span>,</span>
 <span>  `In` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">s0</span><span class="op">$</span><span class="va">kin1</span>,</span>
-<span>           <span class="va">s0</span><span class="op">$</span><span class="va">ke</span> <span class="op">*</span> <span class="va">s0</span><span class="op">$</span><span class="va">prol</span>,</span>
+<span>           <span class="va">s0</span><span class="op">$</span><span class="va">k_prol_bfue</span> <span class="op">*</span> <span class="va">s0</span><span class="op">$</span><span class="va">prol</span>,</span>
 <span>           <span class="va">s0</span><span class="op">$</span><span class="va">ret</span> <span class="op">/</span> <span class="va">s0</span><span class="op">$</span><span class="va">t_ret</span>,</span>
 <span>           <span class="va">s0</span><span class="op">$</span><span class="va">km</span> <span class="op">*</span> <span class="va">s0</span><span class="op">$</span><span class="va">prol</span>,</span>
-<span>           <span class="va">s0</span><span class="op">$</span><span class="va">cf</span> <span class="op">*</span> <span class="op">(</span><span class="fl">10</span> <span class="op">/</span> <span class="va">s0</span><span class="op">$</span><span class="va">t_mp</span><span class="op">)</span> <span class="op">*</span> <span class="va">s0</span><span class="op">$</span><span class="va">mk10</span><span class="op">)</span>,</span>
-<span>  `Out` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">(</span><span class="va">s0</span><span class="op">$</span><span class="va">ke</span> <span class="op">+</span> <span class="va">s0</span><span class="op">$</span><span class="va">km</span><span class="op">)</span> <span class="op">*</span> <span class="va">s0</span><span class="op">$</span><span class="va">prol</span>,</span>
+<span>           <span class="va">s0</span><span class="op">$</span><span class="va">yield_mk_plt</span> <span class="op">*</span> <span class="op">(</span><span class="fl">10</span> <span class="op">/</span> <span class="va">s0</span><span class="op">$</span><span class="va">mtt_megakaryocyte_precursor</span><span class="op">)</span> <span class="op">*</span> <span class="va">s0</span><span class="op">$</span><span class="va">mk10</span><span class="op">)</span>,</span>
+<span>  `Out` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">(</span><span class="va">s0</span><span class="op">$</span><span class="va">k_prol_bfue</span> <span class="op">+</span> <span class="va">s0</span><span class="op">$</span><span class="va">km</span><span class="op">)</span> <span class="op">*</span> <span class="va">s0</span><span class="op">$</span><span class="va">prol</span>,</span>
 <span>            <span class="va">s0</span><span class="op">$</span><span class="va">bfue</span> <span class="op">/</span> <span class="va">s0</span><span class="op">$</span><span class="va">t_ep</span>,</span>
-<span>            <span class="va">s0</span><span class="op">$</span><span class="va">rbc</span> <span class="op">/</span> <span class="va">s0</span><span class="op">$</span><span class="va">mtt_rbc</span>,</span>
-<span>            <span class="op">(</span><span class="fl">10</span> <span class="op">/</span> <span class="va">s0</span><span class="op">$</span><span class="va">t_mp</span><span class="op">)</span> <span class="op">*</span> <span class="va">s0</span><span class="op">$</span><span class="va">mk1</span>,</span>
+<span>            <span class="va">s0</span><span class="op">$</span><span class="va">erythrocytes</span> <span class="op">/</span> <span class="va">s0</span><span class="op">$</span><span class="va">mtt_rbc</span>,</span>
+<span>            <span class="op">(</span><span class="fl">10</span> <span class="op">/</span> <span class="va">s0</span><span class="op">$</span><span class="va">mtt_megakaryocyte_precursor</span><span class="op">)</span> <span class="op">*</span> <span class="va">s0</span><span class="op">$</span><span class="va">mk1</span>,</span>
 <span>            <span class="op">(</span><span class="fl">10</span> <span class="op">/</span> <span class="va">s0</span><span class="op">$</span><span class="va">t_plt</span><span class="op">)</span> <span class="op">*</span> <span class="va">s0</span><span class="op">$</span><span class="va">plt1</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>`Relative imbalance` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">`In`</span> <span class="op">-</span> <span class="va">`Out`</span><span class="op">)</span> <span class="op">/</span> <span class="va">`In`</span><span class="op">)</span></span>
@@ -787,7 +787,7 @@ study day 4.</p>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="va">give_romi</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">ev</span> <span class="op">&lt;-</span> <span class="va">ev</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span>amt <span class="op">=</span> <span class="va">romi_amt</span>, cmt <span class="op">=</span> <span class="st">"depot_rom"</span>, time <span class="op">=</span> <span class="va">romi_times</span><span class="op">)</span></span>
 <span>  <span class="op">}</span></span>
-<span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="va">ev</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">tmax_day</span> <span class="op">*</span> <span class="va">day</span>, by <span class="op">=</span> <span class="va">by</span><span class="op">)</span>, cmt <span class="op">=</span> <span class="st">"rbc"</span><span class="op">)</span></span>
+<span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="va">ev</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">tmax_day</span> <span class="op">*</span> <span class="va">day</span>, by <span class="op">=</span> <span class="va">by</span><span class="op">)</span>, cmt <span class="op">=</span> <span class="st">"erythrocytes"</span><span class="op">)</span></span>
 <span>  <span class="fu">obs_rbc</span><span class="op">(</span><span class="va">ev</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>

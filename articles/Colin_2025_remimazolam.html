@@ -350,7 +350,8 @@ Q3)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>beta2_u50</code> (Minto interaction)</td>
+<code>interaction_remimazolam_fentanyl</code> (Minto
+interaction)</td>
 <td>0, fixed</td>
 <td>SDC1 THETA(23) ‘0 FIX’; Discussion</td>
 </tr>
@@ -1366,9 +1367,11 @@ fentanyl doses, so no flag column is needed.</li>
 <li>
 <strong>Minto interaction.</strong> The interaction coefficient is
 fixed to 0 (additive interaction) as in the source; it is kept as the
-parameter <code>beta2_u50</code> so a user can explore synergy or
-infra-additivity. The supplement computes it only when fentanyl is
-present; with <code>beta2_u50 = 0</code> the guard has no effect.</li>
+parameter <code>interaction_remimazolam_fentanyl</code> so a user can
+explore synergy or infra-additivity. The supplement computes it only
+when fentanyl is present; with
+<code>interaction_remimazolam_fentanyl = 0</code> the guard has no
+effect.</li>
 <li>
 <strong>UMSS 4.</strong> Not observed before rescue sedation, so the
 model has four categories (0-3) and <code>prob_umss3</code> is P(UMSS

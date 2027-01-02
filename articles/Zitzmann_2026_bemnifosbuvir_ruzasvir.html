@@ -280,7 +280,7 @@ and
 <tr class="odd">
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math></td>
 <td>
-<code>ldelta</code> = log(0.269) /day</td>
+<code>lkdeath_infected</code> = log(0.269) /day</td>
 <td>Table 2, model B24 (0.269); Table 3 rounds to 0.27</td>
 </tr>
 <tr class="even">
@@ -292,25 +292,25 @@ and
 <tr class="odd">
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mi>v</mi></msub><annotation encoding="application/x-tex">\tau_v</annotation></semantics></math></td>
 <td>
-<code>ltau</code> = log(1.8/24) day</td>
+<code>ltlag_effect</code> = log(1.8/24) day</td>
 <td>Table 3 (1.8 h)</td>
 </tr>
 <tr class="even">
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>R</mi></msub><annotation encoding="application/x-tex">\alpha_R</annotation></semantics></math></td>
 <td>
-<code>lalpha_r</code> = log(40), fixed</td>
+<code>lkprod_vrna</code> = log(40), fixed</td>
 <td>Table 3; Methods</td>
 </tr>
 <tr class="odd">
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math></td>
 <td>
-<code>lrho</code> = log(8.18) /day, fixed</td>
+<code>lk_assembly_secretion</code> = log(8.18) /day, fixed</td>
 <td>Table 3; Methods</td>
 </tr>
 <tr class="even">
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math></td>
 <td>
-<code>lmu</code> = log(1) /day, fixed</td>
+<code>lkdeg_vrna</code> = log(1) /day, fixed</td>
 <td>Table 3; Methods</td>
 </tr>
 <tr class="odd">
@@ -318,8 +318,8 @@ and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mi>α</mi></msub><annotation encoding="application/x-tex">\varepsilon_\alpha</annotation></semantics></math>
 F0-F3 / F4</td>
 <td>
-<code>logiteps_alpha</code> = logit(0.9859);
-<code>cov_dis_cirrhosis_eps_alpha</code> = logit(0.9935) -
+<code>logitefficacy_rna_production</code> = logit(0.9859);
+<code>cov_dis_cirrhosis_efficacy_rna_production</code> = logit(0.9935) -
 logit(0.9859)</td>
 <td>Table 3; Table 2 B24; Table S5 B24</td>
 </tr>
@@ -328,21 +328,21 @@ logit(0.9859)</td>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\varepsilon_s</annotation></semantics></math>
 F0-F3 / F4</td>
 <td>
-<code>logiteps_s</code> = logit(0.9978);
-<code>cov_dis_cirrhosis_eps_s</code> = logit(0.9904) -
-logit(0.9978)</td>
+<code>logitefficacy_assembly_secretion</code> = logit(0.9978);
+<code>cov_dis_cirrhosis_efficacy_assembly_secretion</code> =
+logit(0.9904) - logit(0.9978)</td>
 <td>Table 3; Table 2 B24; Table S5 B24</td>
 </tr>
 <tr class="odd">
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi><annotation encoding="application/x-tex">\kappa</annotation></semantics></math></td>
 <td>
-<code>lkappa</code> = log(1.705)</td>
+<code>lsf_kdeg_vrna</code> = log(1.705)</td>
 <td>Table S5 B24 (1.705); Table 3 rounds to 1.70</td>
 </tr>
 <tr class="even">
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math></td>
 <td>
-<code>gamma_rc</code> = 0, fixed</td>
+<code>kdeg_rc_drug</code> = 0, fixed</td>
 <td>Table 3; S1_Text (B24 fixes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math>
 = 0)</td>
@@ -463,9 +463,9 @@ and
 <span>  <span class="fu">slice</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ungroup</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
-<span>    second_phase_rate <span class="op">=</span> <span class="va">kappa</span> <span class="op">*</span> <span class="va">mu</span> <span class="op">+</span> <span class="va">delta</span>,</span>
-<span>    D1_h <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">c1_vl</span> <span class="op">/</span> <span class="va">c2_vl</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">kel_virus</span> <span class="op">-</span> <span class="op">(</span><span class="va">b_rna</span> <span class="op">+</span> <span class="va">delta</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="fl">24</span>,</span>
-<span>    D2_h <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">c2_vl</span> <span class="op">/</span> <span class="va">c3_vl</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">b_rna</span> <span class="op">+</span> <span class="va">gamma</span><span class="op">)</span> <span class="op">*</span> <span class="fl">24</span></span>
+<span>    second_phase_rate <span class="op">=</span> <span class="va">sf_kdeg_vrna</span> <span class="op">*</span> <span class="va">kdeg_vrna</span> <span class="op">+</span> <span class="va">kdeath_infected</span>,</span>
+<span>    D1_h <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">c1_vl</span> <span class="op">/</span> <span class="va">c2_vl</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">kel_virus</span> <span class="op">-</span> <span class="op">(</span><span class="va">b_rna</span> <span class="op">+</span> <span class="va">kdeath_infected</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="fl">24</span>,</span>
+<span>    D2_h <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">c2_vl</span> <span class="op">/</span> <span class="va">c3_vl</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">b_rna</span> <span class="op">+</span> <span class="va">kdeg_rc</span><span class="op">)</span> <span class="op">*</span> <span class="fl">24</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
 <span><span class="co"># log10 decline attributed to each phase: the phase's exponential rate times</span></span>
@@ -473,7 +473,7 @@ and
 <span><span class="va">phase</span> <span class="op">&lt;-</span> <span class="va">phase</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
 <span>    drop1_log10 <span class="op">=</span> <span class="va">kel_virus</span> <span class="op">*</span> <span class="va">D1_h</span> <span class="op">/</span> <span class="fl">24</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span>,</span>
-<span>    drop2_log10 <span class="op">=</span> <span class="op">(</span><span class="va">b_rna</span> <span class="op">+</span> <span class="va">delta</span><span class="op">)</span> <span class="op">*</span> <span class="va">D2_h</span> <span class="op">/</span> <span class="fl">24</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span></span>
+<span>    drop2_log10 <span class="op">=</span> <span class="op">(</span><span class="va">b_rna</span> <span class="op">+</span> <span class="va">kdeath_infected</span><span class="op">)</span> <span class="op">*</span> <span class="va">D2_h</span> <span class="op">/</span> <span class="fl">24</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
 <span><span class="va">phase_cmp</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
@@ -618,12 +618,12 @@ population parameters with <code>DIS_CIRRHOSIS = 0</code>.</p>
 <span>  <span class="fu">transmute</span><span class="op">(</span></span>
 <span>    <span class="va">id</span>,</span>
 <span>    lrbase <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">^</span><span class="va">log10V0</span><span class="op">)</span>,</span>
-<span>    ldelta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">delta</span><span class="op">)</span>,</span>
+<span>    lkdeath_infected <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">delta</span><span class="op">)</span>,</span>
 <span>    lkel_virus <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">c</span><span class="op">)</span>,</span>
-<span>    ltau <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">tau</span><span class="op">)</span>,</span>
-<span>    logiteps_alpha <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">qlogis</a></span><span class="op">(</span><span class="va">eps_alpha</span><span class="op">)</span>,</span>
-<span>    logiteps_s <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">qlogis</a></span><span class="op">(</span><span class="va">eps_s</span><span class="op">)</span>,</span>
-<span>    lkappa <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">kappa</span><span class="op">)</span>,</span>
+<span>    ltlag_effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">tau</span><span class="op">)</span>,</span>
+<span>    logitefficacy_rna_production <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">qlogis</a></span><span class="op">(</span><span class="va">eps_alpha</span><span class="op">)</span>,</span>
+<span>    logitefficacy_assembly_secretion <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">qlogis</a></span><span class="op">(</span><span class="va">eps_s</span><span class="op">)</span>,</span>
+<span>    lsf_kdeg_vrna <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">kappa</span><span class="op">)</span>,</span>
 <span>    lkin_alt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span>,</span>
 <span>    lkout_alt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">cA</span><span class="op">)</span>,</span>
 <span>    lrbase_alt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">A0</span><span class="op">)</span></span>

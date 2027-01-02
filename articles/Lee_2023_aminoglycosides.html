@@ -223,10 +223,11 @@ equation 3):</p>
           \frac{(a/\text{zMIC})^{\kappa}}
                {(a/\text{zMIC})^{\kappa} - \psi_\min/\psi_\max}.
 </annotation></semantics></math></p>
-<p>At <code>a = 0</code> the net rate is <code>psimax</code> (maximal
-growth); at <code>a = zMIC</code> it is zero; as <code>a</code> grows it
-falls to <code>psimin</code> (maximal net kill). The bacterial density
-is integrated as <code>d/dt(bact) = ln(10) * psi * bact</code>, so
+<p>At <code>a = 0</code> the net rate is <code>kgrow_net_max</code>
+(maximal growth); at <code>a = zMIC</code> it is zero; as <code>a</code>
+grows it falls to <code>kgrow_net_min</code> (maximal net kill). The
+bacterial density is integrated as
+<code>d/dt(bact) = ln(10) * psi * bact</code>, so
 <code>log10(bact)</code> changes at exactly <code>psi</code> log10 units
 per hour. The drug is held in a static bath state dosed at time 0 with
 no elimination, reproducing the constant in vitro exposure.</p>
@@ -263,11 +264,19 @@ each <code>ini()</code> entry in
 <code>inst/modeldb/specificDrugs/Lee_2023_&lt;drug&gt;.R</code>. The
 table below collects the Monte Carlo estimates (Table 3 of the source)
 that the five files carry.</p>
-<table class="table">
+<table style="width:100%;" class="table">
+<colgroup>
+<col width="16%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
+</colgroup>
 <thead><tr class="header">
 <th>Drug</th>
-<th>psimax</th>
-<th>psimin</th>
+<th>kgrow_net_max</th>
+<th>kgrow_net_min</th>
 <th>zMIC (ug/mL)</th>
 <th>Hill (magnitude)</th>
 <th>Source</th>
@@ -327,11 +336,11 @@ is printed negative in Table 3; its magnitude is used here (see
 parameters, is the quantity the packaged ODE reproduces.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">psi_fn</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">a</span>, <span class="va">pars</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">zmic</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">pars</span><span class="op">[[</span><span class="st">"lzmic"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="va">mic_pharmacodynamic</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">pars</span><span class="op">[[</span><span class="st">"lmic_pharmacodynamic"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="va">h</span> <span class="op">&lt;-</span> <span class="va">pars</span><span class="op">[[</span><span class="st">"hill"</span><span class="op">]</span><span class="op">]</span></span>
-<span>  <span class="va">pmax</span> <span class="op">&lt;-</span> <span class="va">pars</span><span class="op">[[</span><span class="st">"psimax"</span><span class="op">]</span><span class="op">]</span></span>
-<span>  <span class="va">pmin</span> <span class="op">&lt;-</span> <span class="va">pars</span><span class="op">[[</span><span class="st">"psimin"</span><span class="op">]</span><span class="op">]</span></span>
-<span>  <span class="va">frac</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">a</span> <span class="op">/</span> <span class="va">zmic</span><span class="op">)</span><span class="op">^</span><span class="va">h</span></span>
+<span>  <span class="va">pmax</span> <span class="op">&lt;-</span> <span class="va">pars</span><span class="op">[[</span><span class="st">"kgrow_net_max"</span><span class="op">]</span><span class="op">]</span></span>
+<span>  <span class="va">pmin</span> <span class="op">&lt;-</span> <span class="va">pars</span><span class="op">[[</span><span class="st">"kgrow_net_min"</span><span class="op">]</span><span class="op">]</span></span>
+<span>  <span class="va">frac</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">a</span> <span class="op">/</span> <span class="va">mic_pharmacodynamic</span><span class="op">)</span><span class="op">^</span><span class="va">h</span></span>
 <span>  <span class="va">pmax</span> <span class="op">-</span> <span class="op">(</span><span class="va">pmax</span> <span class="op">-</span> <span class="va">pmin</span><span class="op">)</span> <span class="op">*</span> <span class="va">frac</span> <span class="op">/</span> <span class="op">(</span><span class="va">frac</span> <span class="op">-</span> <span class="va">pmin</span> <span class="op">/</span> <span class="va">pmax</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">pars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">mods</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="va">m</span><span class="op">$</span><span class="va">theta</span><span class="op">)</span></span></code></pre></div>
@@ -342,12 +351,12 @@ parameters, is the quantity the packaged ODE reproduces.</p>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">zmic_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  drug <span class="op">=</span> <span class="va">drugs</span>,</span>
-<span>  zmic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">drugs</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">pars</span><span class="op">[[</span><span class="va">d</span><span class="op">]</span><span class="op">]</span><span class="op">[[</span><span class="st">"lzmic"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span>  mic_pharmacodynamic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">drugs</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">pars</span><span class="op">[[</span><span class="va">d</span><span class="op">]</span><span class="op">]</span><span class="op">[[</span><span class="st">"lmic_pharmacodynamic"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">psi_df</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">conc</span>, <span class="va">psi</span>, colour <span class="op">=</span> <span class="va">drug</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_hline</span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_vline</span><span class="op">(</span>data <span class="op">=</span> <span class="va">zmic_df</span>, <span class="fu">aes</span><span class="op">(</span>xintercept <span class="op">=</span> <span class="va">zmic</span>, colour <span class="op">=</span> <span class="va">drug</span><span class="op">)</span>,</span>
+<span>  <span class="fu">geom_vline</span><span class="op">(</span>data <span class="op">=</span> <span class="va">zmic_df</span>, <span class="fu">aes</span><span class="op">(</span>xintercept <span class="op">=</span> <span class="va">mic_pharmacodynamic</span>, colour <span class="op">=</span> <span class="va">drug</span><span class="op">)</span>,</span>
 <span>             linetype <span class="op">=</span> <span class="st">"dotted"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_x_log10</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Concentration (ug/mL)"</span>, y <span class="op">=</span> <span class="st">"Net growth rate psi (log10 CFU/mL/h)"</span>,</span>
@@ -418,7 +427,7 @@ stay at the 6.21 log10 CFU/mL baseline for all 24 h. This is the key
 structural check that the ODE implements equation 3.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">zmic_flat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">drugs</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">z</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">pars</span><span class="op">[[</span><span class="va">d</span><span class="op">]</span><span class="op">]</span><span class="op">[[</span><span class="st">"lzmic"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="va">z</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">pars</span><span class="op">[[</span><span class="va">d</span><span class="op">]</span><span class="op">]</span><span class="op">[[</span><span class="st">"lmic_pharmacodynamic"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">sim_tk</span><span class="op">(</span><span class="va">d</span>, <span class="va">z</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">log_cfu</span> <span class="op">-</span> <span class="fl">6.21</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
@@ -481,17 +490,17 @@ measured MIC.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mic_cmp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  drug <span class="op">=</span> <span class="va">drugs</span>,</span>
-<span>  zmic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">drugs</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">pars</span><span class="op">[[</span><span class="va">d</span><span class="op">]</span><span class="op">]</span><span class="op">[[</span><span class="st">"lzmic"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  mic_pharmacodynamic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">drugs</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">pars</span><span class="op">[[</span><span class="va">d</span><span class="op">]</span><span class="op">]</span><span class="op">[[</span><span class="st">"lmic_pharmacodynamic"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  mic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">mic_tab</span><span class="op">[</span><span class="va">drugs</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">mic_cmp</span><span class="op">$</span><span class="va">ratio</span> <span class="op">&lt;-</span> <span class="va">mic_cmp</span><span class="op">$</span><span class="va">zmic</span> <span class="op">/</span> <span class="va">mic_cmp</span><span class="op">$</span><span class="va">mic</span></span>
+<span><span class="va">mic_cmp</span><span class="op">$</span><span class="va">ratio</span> <span class="op">&lt;-</span> <span class="va">mic_cmp</span><span class="op">$</span><span class="va">mic_pharmacodynamic</span> <span class="op">/</span> <span class="va">mic_cmp</span><span class="op">$</span><span class="va">mic</span></span>
 <span><span class="va">mic_cmp</span></span>
-<span><span class="co">#&gt;                      drug zmic  mic ratio</span></span>
-<span><span class="co">#&gt; streptomycin streptomycin 1.22 2.00  0.61</span></span>
-<span><span class="co">#&gt; kanamycin       kanamycin 0.89 1.00  0.89</span></span>
-<span><span class="co">#&gt; gentamicin     gentamicin 0.21 0.25  0.84</span></span>
-<span><span class="co">#&gt; tobramycin     tobramycin 0.32 0.50  0.64</span></span>
-<span><span class="co">#&gt; amikacin         amikacin 0.13 0.25  0.52</span></span>
+<span><span class="co">#&gt;                      drug mic_pharmacodynamic  mic ratio</span></span>
+<span><span class="co">#&gt; streptomycin streptomycin                1.22 2.00  0.61</span></span>
+<span><span class="co">#&gt; kanamycin       kanamycin                0.89 1.00  0.89</span></span>
+<span><span class="co">#&gt; gentamicin     gentamicin                0.21 0.25  0.84</span></span>
+<span><span class="co">#&gt; tobramycin     tobramycin                0.32 0.50  0.64</span></span>
+<span><span class="co">#&gt; amikacin         amikacin                0.13 0.25  0.52</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">mic_cmp</span><span class="op">$</span><span class="va">ratio</span> <span class="op">&gt;</span> <span class="fl">0.4</span> <span class="op">&amp;</span> <span class="va">mic_cmp</span><span class="op">$</span><span class="va">ratio</span> <span class="op">&lt;</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
@@ -504,11 +513,11 @@ measured MIC.</p>
 coefficient as a negative number for all five drugs (a GraphPad
 decreasing-log-dose-slope convention). The Regoes function requires
 <code>hill &gt; 0</code> for the net growth rate to fall from
-<code>psimax</code> at zero drug to <code>psimin</code> at high drug;
-the printed magnitude is used, which reproduces the observed killing at
-concentrations above the MIC. Using the printed negative sign would
-invert the dose-response (growth at high concentration), contradicting
-the paper’s own time-kill curves (Figure 2).</li>
+<code>kgrow_net_max</code> at zero drug to <code>kgrow_net_min</code> at
+high drug; the printed magnitude is used, which reproduces the observed
+killing at concentrations above the MIC. Using the printed negative sign
+would invert the dose-response (growth at high concentration),
+contradicting the paper’s own time-kill curves (Figure 2).</li>
 <li>
 <strong>No stationary phase.</strong> The Regoes net-rate
 parameterisation has no carrying capacity, so the simulated drug-free

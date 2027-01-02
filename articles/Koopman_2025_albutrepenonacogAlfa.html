@@ -374,8 +374,8 @@ The table below collects all sources in one place.</p>
 <td>Results Eq. 2; Suppl. Methods Eqs. 1, 5, 6</td>
 </tr>
 <tr class="odd">
-<td>All bleeds: <code>llam_haz</code>, <code>lic50</code>,
-<code>etallam_haz</code>
+<td>All bleeds: <code>lhaz_rate</code>, <code>lic50</code>,
+<code>etalhaz_rate</code>
 </td>
 <td>
 <code>log(7.34)</code> /y, <code>log(12.0)</code> IU/dL,
@@ -383,8 +383,8 @@ The table below collects all sources in one place.</p>
 <td>Table 3 ‘All bleeds’</td>
 </tr>
 <tr class="even">
-<td>Damage-causing: <code>llam_haz</code>, <code>lic50</code>,
-<code>etallam_haz</code>
+<td>Damage-causing: <code>lhaz_rate</code>, <code>lic50</code>,
+<code>etalhaz_rate</code>
 </td>
 <td>
 <code>log(3.33)</code> /y, <code>log(12.2)</code> IU/dL,
@@ -392,8 +392,8 @@ The table below collects all sources in one place.</p>
 <td>Table 3 ‘Damage-causing bleeds’</td>
 </tr>
 <tr class="odd">
-<td>Nuisance: <code>llam_haz</code>, <code>lic50</code>,
-<code>etallam_haz</code>
+<td>Nuisance: <code>lhaz_rate</code>, <code>lic50</code>,
+<code>etalhaz_rate</code>
 </td>
 <td>
 <code>log(2.36)</code> /y, <code>log(12.3)</code> IU/dL,
@@ -1089,8 +1089,8 @@ ABR quantiles.</p>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
-<span><span class="va">om_dmg</span> <span class="op">&lt;-</span> <span class="va">mod_dmg</span><span class="op">$</span><span class="va">omega</span><span class="op">[</span><span class="st">"etallam_haz"</span>, <span class="st">"etallam_haz"</span><span class="op">]</span></span>
-<span><span class="va">om_nui</span> <span class="op">&lt;-</span> <span class="va">mod_nui</span><span class="op">$</span><span class="va">omega</span><span class="op">[</span><span class="st">"etallam_haz"</span>, <span class="st">"etallam_haz"</span><span class="op">]</span></span>
+<span><span class="va">om_dmg</span> <span class="op">&lt;-</span> <span class="va">mod_dmg</span><span class="op">$</span><span class="va">omega</span><span class="op">[</span><span class="st">"etalhaz_rate"</span>, <span class="st">"etalhaz_rate"</span><span class="op">]</span></span>
+<span><span class="va">om_nui</span> <span class="op">&lt;-</span> <span class="va">mod_nui</span><span class="op">$</span><span class="va">omega</span><span class="op">[</span><span class="st">"etalhaz_rate"</span>, <span class="st">"etalhaz_rate"</span><span class="op">]</span></span>
 <span><span class="va">m_dmg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">H0_dmg</span>, <span class="va">abr_mixture</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span>, omega2 <span class="op">=</span> <span class="va">om_dmg</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">m_nui</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">H0_nui</span>, <span class="va">abr_mixture</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span>, omega2 <span class="op">=</span> <span class="va">om_nui</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>

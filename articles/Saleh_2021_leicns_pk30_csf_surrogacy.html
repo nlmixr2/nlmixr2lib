@@ -455,69 +455,76 @@ text, Asymmetry factors</td>
 </tr>
 <tr class="odd">
 <td>
-<code>CL_wo</code>, <code>CL_ow</code> (membrane binding, ratio =
-P_oct/water)</td>
+<code>CL_wo</code> / <code>CL_ow</code> steady-state ratio =
+P_oct/water</td>
 <td>Main text, Brain tissue non-specific binding</td>
 </tr>
 <tr class="even">
+<td>
+<code>CL_wo</code>, <code>CL_ow</code>, <code>Q_LYSO</code>
+clearance <em>magnitudes</em> (<code>P0 x SA</code>)</td>
+<td><strong>Unverified reconstruction – printed in no source; see
+Assumptions and deviations</strong></td>
+</tr>
+<tr class="odd">
 <td>
 <code>V_BCM</code> = 5% of total brain volume</td>
 <td>Main text, Brain tissue non-specific binding; V_tot from
 Supplementary table 2</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>All volumes, flows, surface areas, widths, effective-area
 percentages, pH</td>
 <td>Supplementary table 2 (rat and human columns)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Half the BCSFB area at each of the two BCSFB sites</td>
 <td>Supplementary table 2 footnote</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>
 <code>mw</code>, <code>logp</code>, <code>pka</code>,
 <code>pkb</code>
 </td>
 <td>Table 2</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>
 <code>kpuu_ecf</code>, <code>kpuu_lateral_ventricle</code>,
 <code>kpuu_cisterna_magna</code>
 </td>
 <td>Table 2 (footnotes a-g give the origin of each value)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>
 <code>kpuu_ecf_highdose</code>, <code>DOSE_HIGH</code> (rat
 morphine)</td>
 <td>Table 2 footnotes d and e</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>
 <code>faf_bbb</code> = 1/8 (human indomethacin)</td>
 <td>Table 2 footnote c</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>
 <code>faf_bbb</code>, <code>faf_bcsfb</code> = 1/3 (human
 morphine)</td>
 <td>Back-calculated from the printed Table 2 AFs (see below)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>
 <code>lcl</code>, <code>lvc</code>, <code>lq</code>,
 <code>lvp</code>, <code>lq2</code>, <code>lvp2</code>
 </td>
 <td>Table 4</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>
 <code>lka</code> (indomethacin IM absorption), F = 100%</td>
 <td>Table 4 footnote a</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>
 <code>eta*</code> variances, <code>propSd</code>,
 <code>addSd</code>
@@ -3177,6 +3184,44 @@ brain ECF and SAS peaks.</caption>
 <h2 id="assumptions-and-deviations">Assumptions and deviations<a class="anchor" aria-label="anchor" href="#assumptions-and-deviations"></a>
 </h2>
 <ul>
+<li>
+<strong>Brain-cell-membrane binding (<code>CL_wo</code> /
+<code>CL_ow</code>) and lysosome (<code>Q_LYSO</code>) kinetics are an
+unverified reconstruction – a source limitation, not an extraction
+gap.</strong> This paper introduces the LeiCNS-PK3.0 mechanistic
+phospholipid binding compartment that replaced the instantaneous
+non-specific-binding factor of LeiCNS-PK1.0 (Yamamoto 2017), but the
+<em>computational form</em> of its three binding/lysosome clearances is
+printed in no available source: not here or in the supplement, not in
+Saleh 2022 / Saleh 2023 or their supplements, and not in the
+LeiCNS-PK1.0 paper whose binding model it replaced. Only the
+steady-state ratio <code>CL_wo / CL_ow = 10^logP</code> (main text) and
+the LeiCNS convention that a membrane clearance is permeability x
+surface area (Yamamoto 2017 Eq 8-9) are printed. The package
+reconstructs the magnitudes as <code>CL_wo = P0 x SA_BCM</code>,
+<code>CL_ow = CL_wo / 10^logP</code> and
+<code>Q_LYSO = P0 x SA_LYSO</code>, with <code>P0</code> the computed
+passive permeability – the simplest assignment satisfying the printed
+constraints, <strong>not</strong> a transcribed equation. The authors’
+model code, the only source carrying the actual form, has been requested
+from the corresponding author; the extraction of the dependent Saleh
+2022 Alzheimer’s model is held pending it
+(<code>AUTHOR_CODE_NEEDED</code>), so this form must be read as
+provisional. The reconstruction reproduces hydrophilic drugs’ brain-ECF
+profiles (where <code>P0</code> is small and this path barely moves the
+profile) but is shown, on Saleh 2022’s donepezil (logP 4.14) with that
+paper’s own physiology, to give brain-ECF/ICF troughs 15-50x too low and
+to invert that paper’s brain-vs-IC50 conclusion; a 1e-2..1e-6 scaling
+sweep could not recover the published shape, so for lipophilic drugs the
+miss is structural, not tunable (<code>P0 x SA</code> gives
+near-instantaneous binding where a slow membrane reservoir is needed).
+The lipophilic members of this family (indomethacin logP 4.27, quinidine
+3.44, raclopride 3.38, risperidone 3.27, and to a lesser degree
+phenytoin 2.47 / remoxipride 2.1) may therefore mispredict brain-ICF and
+lysosome concentrations; the brain-ECF / CSF endpoints this vignette
+validates are unaffected. A figure re-check of the lipophilic members
+against this and the sibling papers is queued against the author-code
+acquisition.</li>
 <li>
 <strong>Plasma models describe unbound concentrations.</strong> The
 Methods state that total concentrations were corrected with the unbound

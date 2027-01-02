@@ -227,7 +227,7 @@ table below collects them in one place for review.</p>
 <td>Yuan 2019 Table 2 (Cao 2013)</td>
 </tr>
 <tr class="even">
-<td><code>ltot</code></td>
+<td><code>l_total</code></td>
 <td>2.904</td>
 <td>L/day</td>
 <td>Yuan 2019 Table 2 (Cao 2013)</td>
@@ -245,14 +245,14 @@ table below collects them in one place for review.</p>
 <td>Yuan 2019 Table 2 (Cao 2013)</td>
 </tr>
 <tr class="odd">
-<td><code>sigma_l</code></td>
+<td><code>reflection_lymph</code></td>
 <td>0.2</td>
 <td>-</td>
 <td>Yuan 2019 Table 2 (Cao 2013)</td>
 </tr>
 <tr class="even">
 <td>
-<code>kp</code> (IgG4)</td>
+<code>f_isf_available</code> (IgG4)</td>
 <td>0.4</td>
 <td>-</td>
 <td>Yuan 2019 Table 2 (Cao 2013)</td>
@@ -308,19 +308,19 @@ concizumab</td>
 <td>Yuan 2019 Table 1 (optimised in reduced model)</td>
 </tr>
 <tr class="odd">
-<td><code>clup</code></td>
+<td><code>cl_pinocytosis_nonspecific</code></td>
 <td>1.48</td>
 <td>L/day</td>
 <td>Yuan 2019 Table 2 (Yuan 2018, adalimumab calibration)</td>
 </tr>
 <tr class="even">
-<td><code>cle</code></td>
+<td><code>cl_catabolism_endosome</code></td>
 <td>5.75</td>
 <td>L/day</td>
 <td>Yuan 2019 Table 2 (Yuan 2018)</td>
 </tr>
 <tr class="odd">
-<td><code>krec</code></td>
+<td><code>k_recycling_fcrn</code></td>
 <td>124.7</td>
 <td>1/day</td>
 <td>Yuan 2019 Table 2 (Hopkins and Trowbridge 1983 endosome transit
@@ -328,7 +328,8 @@ time)</td>
 </tr>
 <tr class="even">
 <td>
-<code>ve1</code>, <code>ve2</code>
+<code>v_endosome_target_mediated</code>,
+<code>v_endosome_nonspecific</code>
 </td>
 <td>0.0035</td>
 <td>L</td>
@@ -354,7 +355,7 @@ time)</td>
 <td>Yuan 2019 Table 2 (Suzuki 2010): 0.162 1/s</td>
 </tr>
 <tr class="even">
-<td><code>fsc</code></td>
+<td><code>fdepot_subcutaneous</code></td>
 <td>0.93</td>
 <td>-</td>
 <td>Yuan 2019 Table 2 (Agerso 2014 monkey value, assumed for human)</td>
@@ -504,17 +505,17 @@ must cancel.</p>
 <span><span class="co"># kdegs_prime = kdegs - clup / vp</span></span>
 <span><span class="co"># At baseline stfpi_p = sTFPI_b * Vp:</span></span>
 <span><span class="va">vp</span>     <span class="op">&lt;-</span> <span class="fl">2.6</span></span>
-<span><span class="va">ve2</span>    <span class="op">&lt;-</span> <span class="fl">0.0035</span></span>
-<span><span class="va">clup</span>   <span class="op">&lt;-</span> <span class="fl">1.48</span></span>
-<span><span class="va">cle</span>    <span class="op">&lt;-</span> <span class="fl">5.75</span></span>
+<span><span class="va">v_endosome_nonspecific</span>    <span class="op">&lt;-</span> <span class="fl">0.0035</span></span>
+<span><span class="va">cl_pinocytosis_nonspecific</span>   <span class="op">&lt;-</span> <span class="fl">1.48</span></span>
+<span><span class="va">cl_catabolism_endosome</span>    <span class="op">&lt;-</span> <span class="fl">5.75</span></span>
 <span><span class="va">kdegs</span>  <span class="op">&lt;-</span> <span class="fl">1.18</span></span>
 <span><span class="va">stfpib</span> <span class="op">&lt;-</span> <span class="fl">1.6</span></span>
 <span></span>
 <span><span class="va">stfpi_p_bl</span>   <span class="op">&lt;-</span> <span class="va">stfpib</span> <span class="op">*</span> <span class="va">vp</span>                 <span class="co"># nmol</span></span>
 <span><span class="va">ksyns_amt</span>    <span class="op">&lt;-</span> <span class="va">kdegs</span> <span class="op">*</span> <span class="va">stfpib</span> <span class="op">*</span> <span class="va">vp</span>         <span class="co"># nmol/day</span></span>
-<span><span class="va">kdegs_prime</span>  <span class="op">&lt;-</span> <span class="va">kdegs</span> <span class="op">-</span> <span class="va">clup</span> <span class="op">/</span> <span class="va">vp</span>           <span class="co"># 1/day</span></span>
+<span><span class="va">kdegs_prime</span>  <span class="op">&lt;-</span> <span class="va">kdegs</span> <span class="op">-</span> <span class="va">cl_pinocytosis_nonspecific</span> <span class="op">/</span> <span class="va">vp</span>           <span class="co"># 1/day</span></span>
 <span><span class="va">loss_nonpino</span> <span class="op">&lt;-</span> <span class="va">kdegs_prime</span> <span class="op">*</span> <span class="va">stfpi_p_bl</span>    <span class="co"># nmol/day</span></span>
-<span><span class="va">loss_pino</span>    <span class="op">&lt;-</span> <span class="va">clup</span> <span class="op">*</span> <span class="va">stfpib</span>               <span class="co"># nmol/day (= clup * stfpi_p / vp)</span></span>
+<span><span class="va">loss_pino</span>    <span class="op">&lt;-</span> <span class="va">cl_pinocytosis_nonspecific</span> <span class="op">*</span> <span class="va">stfpib</span>               <span class="co"># nmol/day (= clup * stfpi_p / vp)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"sTFPI plasma mass balance at baseline:\n"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; sTFPI plasma mass balance at baseline:</span></span>
@@ -534,9 +535,9 @@ must cancel.</p>
 <span><span class="co"># inflow = clup * stfpi_p / vp = clup * sTFPI_b</span></span>
 <span><span class="co"># outflow = cle * stfpi_e2 / ve2</span></span>
 <span><span class="co"># baseline stfpi_e2 = sTFPI_b * clup * ve2 / cle</span></span>
-<span><span class="va">stfpi_e2_bl</span> <span class="op">&lt;-</span> <span class="va">stfpib</span> <span class="op">*</span> <span class="va">clup</span> <span class="op">*</span> <span class="va">ve2</span> <span class="op">/</span> <span class="va">cle</span>    <span class="co"># nmol</span></span>
-<span><span class="va">inflow_e2</span>   <span class="op">&lt;-</span> <span class="va">clup</span> <span class="op">*</span> <span class="va">stfpib</span>                <span class="co"># nmol/day</span></span>
-<span><span class="va">outflow_e2</span>  <span class="op">&lt;-</span> <span class="va">cle</span> <span class="op">*</span> <span class="va">stfpi_e2_bl</span> <span class="op">/</span> <span class="va">ve2</span>      <span class="co"># nmol/day</span></span>
+<span><span class="va">stfpi_e2_bl</span> <span class="op">&lt;-</span> <span class="va">stfpib</span> <span class="op">*</span> <span class="va">cl_pinocytosis_nonspecific</span> <span class="op">*</span> <span class="va">v_endosome_nonspecific</span> <span class="op">/</span> <span class="va">cl_catabolism_endosome</span>    <span class="co"># nmol</span></span>
+<span><span class="va">inflow_e2</span>   <span class="op">&lt;-</span> <span class="va">cl_pinocytosis_nonspecific</span> <span class="op">*</span> <span class="va">stfpib</span>                <span class="co"># nmol/day</span></span>
+<span><span class="va">outflow_e2</span>  <span class="op">&lt;-</span> <span class="va">cl_catabolism_endosome</span> <span class="op">*</span> <span class="va">stfpi_e2_bl</span> <span class="op">/</span> <span class="va">v_endosome_nonspecific</span>      <span class="co"># nmol/day</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"\nsTFPI Ve2 mass balance at baseline:\n"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; sTFPI Ve2 mass balance at baseline:</span></span>
@@ -947,15 +948,17 @@ antibody-target binding kinetics are much faster than other antibody
 disposition processes and PK sampling alone cannot identify them.</li>
 <li>
 <strong>Endosome / FcRn parameters inherited from Yuan 2018
-(adalimumab calibration).</strong> <code>clup</code>, <code>cle</code>,
-<code>krec</code>, <code>k1on</code>, <code>k1off</code>, and
-<code>fcrn_b</code> were not refit in Yuan 2019; they are carried
-verbatim from the upstream Yuan 2018 general model, which was calibrated
-using adalimumab PK data. This carries a structural assumption that
-concizumab (IgG4) has FcRn binding kinetics similar enough to adalimumab
-(IgG1) to be modelled with the same parameters, justified by Neuber 2014
-(IgG isotype has negligible influence on FcRn binding) and Vidarsson
-2014 (IgG1 and IgG4 have similar circulation half-life).</li>
+(adalimumab calibration).</strong>
+<code>cl_pinocytosis_nonspecific</code>,
+<code>cl_catabolism_endosome</code>, <code>k_recycling_fcrn</code>,
+<code>k1on</code>, <code>k1off</code>, and <code>fcrn_b</code> were not
+refit in Yuan 2019; they are carried verbatim from the upstream Yuan
+2018 general model, which was calibrated using adalimumab PK data. This
+carries a structural assumption that concizumab (IgG4) has FcRn binding
+kinetics similar enough to adalimumab (IgG1) to be modelled with the
+same parameters, justified by Neuber 2014 (IgG isotype has negligible
+influence on FcRn binding) and Vidarsson 2014 (IgG1 and IgG4 have
+similar circulation half-life).</li>
 <li>
 <strong>SC bioavailability and absorption rate constant inherited
 from monkey.</strong> Yuan 2019 Table 2: <code>fsc = 0.93</code> and
@@ -968,17 +971,21 @@ it.</li>
 <strong>Plasma compartment of the mPBPK uses IgG4 partition factor
 <code>kp = 0.4</code>.</strong> Yuan 2019 Table 2 / Cao 2013: 0.4 for
 IgG4, 0.8 for IgG1. Concizumab is a humanized IgG4; users simulating an
-IgG1 isotype version would override <code>kp</code> to 0.8.</li>
+IgG1 isotype version would override <code>f_isf_available</code> to
+0.8.</li>
 <li>
 <strong>Species translation.</strong> Yuan 2019 Table 2 also
 tabulates parameter values for monkeys (3.5 kg) and rabbits (2.9 kg).
 These can be simulated by overriding <code>vp</code>,
-<code>v_lymph</code>, <code>ltot</code>, <code>sigma1</code>,
+<code>v_lymph</code>, <code>l_total</code>, <code>sigma1</code>,
 <code>sigma2</code>, <code>stfpi_b</code>, <code>mtfpi_b</code>,
-<code>kdegs</code>, <code>kdegm</code>, <code>clup</code>,
-<code>cle</code>, <code>ve1</code>, <code>ve2</code> via
-<code><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">rxode2::ini()</a></code>. Species-specific PK profiles are shown in
-Yuan 2019 Figures 5 and 6.</li>
+<code>kdegs</code>, <code>kdegm</code>,
+<code>cl_pinocytosis_nonspecific</code>,
+<code>cl_catabolism_endosome</code>,
+<code>v_endosome_target_mediated</code>,
+<code>v_endosome_nonspecific</code> via <code><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">rxode2::ini()</a></code>.
+Species-specific PK profiles are shown in Yuan 2019 Figures 5 and
+6.</li>
 <li>
 <strong>Units.</strong> Doses are in nmol (concentration units in
 nM). Convert mg to nmol using

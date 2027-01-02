@@ -611,7 +611,7 @@ estimate and whose exponential rounds to the printed odds ratio.</p>
 <code>dvid = 1</code> and no <code>cmt</code>, because the model has
 four observed outputs and none of them is an ODE state. Every output
 column (<code>Cc</code>, <code>Cc_total</code>, <code>Ctarget</code>,
-<code>Ctotal_target</code>) is returned at every observation row.</p>
+<code>Ctarget_total</code>) is returned at every observation row.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">make_events</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">ids</span>, <span class="va">dose_times</span>, <span class="va">dose_amts</span>, <span class="va">obs_times</span>,</span>
 <span>                        <span class="va">route</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sc"</span>, <span class="st">"iv"</span><span class="op">)</span>, <span class="va">inf_dur</span> <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">24</span><span class="op">)</span> <span class="op">{</span></span>
@@ -722,7 +722,7 @@ estimated baseline, so free and total sBCMA stay at 6.914 nM.</p>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalq', 'etalka', 'etalfdepot', 'etalcl_target', 'etalvc_target', 'etalrbase_target', 'etalcl_complex', 'etalvc_complex', 'etalkd'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">s_ss</span><span class="op">$</span><span class="va">Ctarget</span> <span class="op">/</span> <span class="fl">6.914</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">s_ss</span><span class="op">$</span><span class="va">Ctotal_target</span> <span class="op">/</span> <span class="fl">6.914</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">s_ss</span><span class="op">$</span><span class="va">Ctarget_total</span> <span class="op">/</span> <span class="fl">6.914</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">s_ss</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -858,7 +858,7 @@ is converted from nM to ng/mL (x 5.4) to match the figure’s axes.</p>
 <span>    <span class="va">time</span>,</span>
 <span>    `(a) Total elranatamab (ng/mL)` <span class="op">=</span> <span class="va">Cc_total</span>,</span>
 <span>    `(b) Free elranatamab (ng/mL)` <span class="op">=</span> <span class="va">Cc</span>,</span>
-<span>    `(c) Total sBCMA (ng/mL)` <span class="op">=</span> <span class="va">Ctotal_target</span> <span class="op">*</span> <span class="fl">5.4</span>,</span>
+<span>    `(c) Total sBCMA (ng/mL)` <span class="op">=</span> <span class="va">Ctarget_total</span> <span class="op">*</span> <span class="fl">5.4</span>,</span>
 <span>    `(d) Free sBCMA (ng/mL)` <span class="op">=</span> <span class="va">Ctarget</span> <span class="op">*</span> <span class="fl">5.4</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="op">-</span><span class="va">time</span>, names_to <span class="op">=</span> <span class="st">"panel"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>

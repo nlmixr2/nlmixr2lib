@@ -250,7 +250,7 @@ collects all parameters and structural equations in one place.</p>
 <td>Not reported in source; deterministic simulation</td>
 </tr>
 <tr class="odd">
-<td><code>propSd_Cu</code></td>
+<td><code>propSd_Cc_unbound</code></td>
 <td>
 <code>fixed(0)</code> (fraction)</td>
 <td>Not reported in source; deterministic simulation</td>
@@ -414,7 +414,7 @@ kinetics.</li>
 fixed at zero, <code><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxode2::rxSolve()</a></code> produces deterministic
 typical-value trajectories for both total whole-blood concentration
 (<code>Cc</code>) and unbound plasma concentration
-(<code>Cu</code>).</p>
+(<code>Cc_unbound</code>).</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim_md</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="va">mod_fn</span>,</span>
@@ -438,14 +438,14 @@ typical-value trajectories for both total whole-blood concentration
 <span></span>
 <span><span class="co"># Verify finite, non-negative outputs and exact Equation 1 scaling</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
-<span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_md</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_md</span><span class="op">$</span><span class="va">Cu</span><span class="op">)</span>,</span>
-<span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_sd</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_sd</span><span class="op">$</span><span class="va">Cu</span><span class="op">)</span>,</span>
+<span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_md</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_md</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">)</span>,</span>
+<span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_sd</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_sd</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">sim_md</span><span class="op">$</span><span class="va">Cc</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_md</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">sim_md</span><span class="op">$</span><span class="va">Cu</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_md</span><span class="op">$</span><span class="va">Cu</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">sim_md</span><span class="op">$</span><span class="va">Cc_unbound</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_md</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">sim_sd</span><span class="op">$</span><span class="va">Cc</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_sd</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">sim_sd</span><span class="op">$</span><span class="va">Cu</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_sd</span><span class="op">$</span><span class="va">Cu</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_md</span><span class="op">$</span><span class="va">Cu</span> <span class="op">-</span> <span class="va">sim_md</span><span class="op">$</span><span class="va">Cc</span> <span class="op">*</span> <span class="op">(</span><span class="fl">0.85</span> <span class="op">/</span> <span class="fl">0.65</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-10</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_sd</span><span class="op">$</span><span class="va">Cu</span> <span class="op">-</span> <span class="va">sim_sd</span><span class="op">$</span><span class="va">Cc</span> <span class="op">*</span> <span class="op">(</span><span class="fl">0.85</span> <span class="op">/</span> <span class="fl">0.65</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-10</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">sim_sd</span><span class="op">$</span><span class="va">Cc_unbound</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_sd</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_md</span><span class="op">$</span><span class="va">Cc_unbound</span> <span class="op">-</span> <span class="va">sim_md</span><span class="op">$</span><span class="va">Cc</span> <span class="op">*</span> <span class="op">(</span><span class="fl">0.85</span> <span class="op">/</span> <span class="fl">0.65</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-10</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_sd</span><span class="op">$</span><span class="va">Cc_unbound</span> <span class="op">-</span> <span class="va">sim_sd</span><span class="op">$</span><span class="va">Cc</span> <span class="op">*</span> <span class="op">(</span><span class="fl">0.85</span> <span class="op">/</span> <span class="fl">0.65</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-10</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">regimen_levels</span> <span class="op">&lt;-</span> <span class="va">regimen_spec</span><span class="op">$</span><span class="va">regimen</span></span>
@@ -519,7 +519,7 @@ free-drug PK/PD target attainments.</p>
 <p><img src="Wang_2022_meropenem_rat_files/figure-html/figure-2-1.png" class="r-plt" alt="" width="768"></p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Companion plot of Equation 1 unbound plasma concentration Cu against MIC and 4xMIC</span></span>
-<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_md</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">time</span>, y <span class="op">=</span> <span class="va">Cu</span>, colour <span class="op">=</span> <span class="va">regimen</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_md</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">time</span>, y <span class="op">=</span> <span class="va">Cc_unbound</span>, colour <span class="op">=</span> <span class="va">regimen</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_hline</span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.125</span>, <span class="fl">0.500</span><span class="op">)</span>, colour <span class="op">=</span> <span class="st">"black"</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, linewidth <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_colour_manual</span><span class="op">(</span>values <span class="op">=</span> <span class="va">pal</span>, name <span class="op">=</span> <span class="st">"Group"</span><span class="op">)</span> <span class="op">+</span></span>
@@ -541,8 +541,9 @@ free-drug PK/PD target attainments.</p>
 <p>Table 1 of Wang et al. (2022) reports the individual realized PK/PD
 target attainment across the n = 12 sepsis rats per treatment arm. Below
 we compare the simulated 12 h target attainment from <code>Cc</code> and
-<code>Cu</code> against the Table 1 summary and evaluate agreement with
-the 24 observed mean concentrations in Supplementary Table S1.</p>
+<code>Cc_unbound</code> against the Table 1 summary and evaluate
+agreement with the 24 observed mean concentrations in Supplementary
+Table S1.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tab1_obs</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  regimen <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">regimen_levels</span>, levels <span class="op">=</span> <span class="va">regimen_levels</span><span class="op">)</span>,</span>
@@ -570,9 +571,9 @@ the 24 observed mean concentrations in Supplementary Table S1.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">regimen</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
 <span>    peak_Cc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span>,</span>
-<span>    peak_Cu <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">Cu</span><span class="op">)</span>,</span>
+<span>    peak_Cu <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">Cc_unbound</span><span class="op">)</span>,</span>
 <span>    pct_Cc  <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">Cc</span> <span class="op">&gt;</span> <span class="va">threshold</span><span class="op">)</span>,</span>
-<span>    pct_Cu  <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">Cu</span> <span class="op">&gt;</span> <span class="va">threshold</span><span class="op">)</span>,</span>
+<span>    pct_Cu  <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">Cc_unbound</span> <span class="op">&gt;</span> <span class="va">threshold</span><span class="op">)</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="va">tab1_obs</span>, by <span class="op">=</span> <span class="st">"regimen"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -681,18 +682,19 @@ the 24 observed mean concentrations in Supplementary Table S1.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">s1_cmp</span> <span class="op">&lt;-</span> <span class="va">tab_s1</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span></span>
-<span>    <span class="va">sim_md</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">regimen</span>, <span class="va">time</span>, <span class="va">Cc</span>, <span class="va">Cu</span><span class="op">)</span>,</span>
+<span>    <span class="va">sim_md</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">regimen</span>, <span class="va">time</span>, <span class="va">Cc</span>, <span class="va">Cc_unbound</span><span class="op">)</span>,</span>
 <span>    by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"regimen"</span>, <span class="st">"time"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">s1_cmp</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">s1_cmp</span><span class="op">)</span> <span class="op">==</span> <span class="fl">24L</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">rmse_cc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="op">(</span><span class="va">s1_cmp</span><span class="op">$</span><span class="va">Cc</span> <span class="op">-</span> <span class="va">s1_cmp</span><span class="op">$</span><span class="va">obs_mean</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">rmse_cu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="op">(</span><span class="va">s1_cmp</span><span class="op">$</span><span class="va">Cu</span> <span class="op">-</span> <span class="va">s1_cmp</span><span class="op">$</span><span class="va">obs_mean</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">rmse_cu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="op">(</span><span class="va">s1_cmp</span><span class="op">$</span><span class="va">Cc_unbound</span> <span class="op">-</span> <span class="va">s1_cmp</span><span class="op">$</span><span class="va">obs_mean</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">rmse_cc</span> <span class="op">&lt;</span> <span class="va">rmse_cu</span><span class="op">)</span></span></code></pre></div>
 <p>Across all 24 observed time-point means in Supplementary Table S1,
 total blood <code>Cc</code> yields RMSE = 2.77 mg/L compared with 3.48
-mg/L for unbound plasma <code>Cu</code>, consistent with <code>Cc</code>
-representing the measured whole-blood assay plotted in Figure 2.</p>
+mg/L for unbound plasma <code>Cc_unbound</code>, consistent with
+<code>Cc</code> representing the measured whole-blood assay plotted in
+Figure 2.</p>
 </div>
 </div>
 <div class="section level2">
@@ -700,7 +702,7 @@ representing the measured whole-blood assay plotted in Figure 2.</p>
 </h2>
 <p>Wang et al. (2022) do not report an NCA summary table. To verify that
 the packaged ODE model integrates accurately for both total whole-blood
-<code>Cc</code> and unbound plasma <code>Cu</code>, we run
+<code>Cc</code> and unbound plasma <code>Cc_unbound</code>, we run
 <code>PKNCA</code> on single subcutaneous doses of 50, 75, and 100 mg/kg
 (<code>10</code>, <code>15</code>, and <code>20 mg</code> in a 200 g
 rat) over the 0-4 h PK study horizon and compare against exact
@@ -778,10 +780,10 @@ values to <code>&lt; 0.1%</code>.</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># PKNCA for unbound plasma Cu</span></span>
-<span><span class="va">sim_nca_cu</span> <span class="op">&lt;-</span> <span class="fu">prep_nca_conc</span><span class="op">(</span><span class="va">sim_sd</span>, <span class="st">"Cu"</span><span class="op">)</span></span>
+<span><span class="va">sim_nca_cu</span> <span class="op">&lt;-</span> <span class="fu">prep_nca_conc</span><span class="op">(</span><span class="va">sim_sd</span>, <span class="st">"Cc_unbound"</span><span class="op">)</span></span>
 <span><span class="va">conc_cu</span> <span class="op">&lt;-</span> <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAconc.html" class="external-link">PKNCAconc</a></span><span class="op">(</span></span>
 <span>  <span class="va">sim_nca_cu</span>,</span>
-<span>  <span class="va">Cu</span> <span class="op">~</span> <span class="va">time</span> <span class="op">|</span> <span class="va">regimen</span> <span class="op">+</span> <span class="va">id</span>,</span>
+<span>  <span class="va">Cc_unbound</span> <span class="op">~</span> <span class="va">time</span> <span class="op">|</span> <span class="va">regimen</span> <span class="op">+</span> <span class="va">id</span>,</span>
 <span>  concu <span class="op">=</span> <span class="st">"mg/L"</span>,</span>
 <span>  timeu <span class="op">=</span> <span class="st">"h"</span></span>
 <span><span class="op">)</span></span>
@@ -1064,8 +1066,8 @@ values to <code>&lt; 0.1%</code>.</p>
 </h3>
 <p>We also compute final-interval <code>Cmax</code>, <code>Cmin</code>,
 <code>AUC0-tau</code>, and <code>Cav</code> for the unbound plasma
-output <code>Cu</code> across the four 12 h PK/PD dosing regimens using
-<code>PKNCA</code>.</p>
+output <code>Cc_unbound</code> across the four 12 h PK/PD dosing
+regimens using <code>PKNCA</code>.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dose_md</span> <span class="op">&lt;-</span> <span class="va">regimen_spec</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rowwise.html" class="external-link">rowwise</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1088,8 +1090,8 @@ output <code>Cu</code> across the four 12 h PK/PD dosing regimens using
 <span><span class="va">conc_md_cu</span> <span class="op">&lt;-</span> <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAconc.html" class="external-link">PKNCAconc</a></span><span class="op">(</span></span>
 <span>  <span class="va">sim_md</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>regimen <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">regimen</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">Cu</span>, <span class="va">regimen</span><span class="op">)</span>,</span>
-<span>  <span class="va">Cu</span> <span class="op">~</span> <span class="va">time</span> <span class="op">|</span> <span class="va">regimen</span> <span class="op">+</span> <span class="va">id</span>,</span>
+<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">Cc_unbound</span>, <span class="va">regimen</span><span class="op">)</span>,</span>
+<span>  <span class="va">Cc_unbound</span> <span class="op">~</span> <span class="va">time</span> <span class="op">|</span> <span class="va">regimen</span> <span class="op">+</span> <span class="va">id</span>,</span>
 <span>  concu <span class="op">=</span> <span class="st">"mg/L"</span>,</span>
 <span>  timeu <span class="op">=</span> <span class="st">"h"</span></span>
 <span><span class="op">)</span></span>
@@ -1191,9 +1193,9 @@ output <code>Cu</code> across the four 12 h PK/PD dosing regimens using
 <ul>
 <li>
 <strong>Total whole-blood (<code>Cc</code>) vs. Equation 1 unbound
-plasma (<code>Cu</code>) and Figure 2 discrepancy:</strong> Section 4.5
-of Wang et al. (2022) states that compartmental modeling was performed
-on measured tail-vein whole-blood meropenem concentrations
+plasma (<code>Cc_unbound</code>) and Figure 2 discrepancy:</strong>
+Section 4.5 of Wang et al. (2022) states that compartmental modeling was
+performed on measured tail-vein whole-blood meropenem concentrations
 (<code>Vd = 0.326 L</code>, <code>Ka = 3.602 1/h</code>,
 <code>Ke = 3.212 1/h</code>) and Section 4.4 Equation 1 defines free
 plasma concentration as <code>Cfree = Ctotal / BPR * (1 - PPB)</code>
@@ -1202,8 +1204,8 @@ with <code>BPR = 0.65</code> and <code>PPB = 15%</code>
 Figure 2 and Supplementary Table S1 shows that Figure 2’s plotted curves
 match <code>Cc = central / Vd</code> directly (peaks ~17.9 and ~12.0
 mg/L; troughs slightly below the 0.125 and 0.500 mg/L reference lines)
-rather than <code>Cu</code>, whereas <code>Cu</code> achieves the
-paper’s nominal free-drug targets (<code>41.0%</code>,
+rather than <code>Cc_unbound</code>, whereas <code>Cc_unbound</code>
+achieves the paper’s nominal free-drug targets (<code>41.0%</code>,
 <code>96.6%</code>, and <code>99.9% fT &gt; MIC</code> and
 <code>99.4% fT &gt; 4 x MIC</code>). To preserve both reported surfaces
 without omitting Equation 1, the maintainers implemented a two-output
@@ -1217,8 +1219,8 @@ reported:</strong> Wang et al.
 reported only mean values for <code>Vd</code>, <code>Ka</code>, and
 <code>Ke</code> (Section 2.3), with no parameter SDs, IIV, or residual
 error magnitudes. Accordingly, the model omits <code>eta</code> random
-effects and fixes <code>propSd</code> and <code>propSd_Cu</code> to
-<code>0</code>.</li>
+effects and fixes <code>propSd</code> and <code>propSd_Cc_unbound</code>
+to <code>0</code>.</li>
 </ol>
 </li>
 <li>

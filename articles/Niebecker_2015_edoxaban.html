@@ -287,13 +287,13 @@ estimate”)</td>
 - 1)</td>
 </tr>
 <tr class="even">
-<td><code>theta_scale_cl_vc</code></td>
+<td><code>sf_iiv_cl_vc</code></td>
 <td>1.56</td>
 <td>Table 3 final-model column (“Scaling parameter CL/F-Vc/F”)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>theta_scale_vp_q</code> (FIXED)</td>
+<code>sf_iiv_vp_q</code> (FIXED)</td>
 <td>1.00</td>
 <td>Table 3 final-model column (theta_Scale2 = 1.00 FIXED)</td>
 </tr>
@@ -479,7 +479,7 @@ source paper.</p>
 <span>  keep   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"treatment"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvp', 'etaltlag', 'etalrv'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvp', 'etaltlag', 'etalsd_scale_residual'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span></code></pre></div>
 </div>
 <div class="section level2">

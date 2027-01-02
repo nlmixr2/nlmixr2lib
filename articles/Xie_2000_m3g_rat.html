@@ -264,13 +264,13 @@ increase)</td>
 <td>Paper Results p1787: Q_br = 0.95 uL/min/g-brain</td>
 </tr>
 <tr class="even">
-<td><code>lvubr1</code></td>
+<td><code>lv_brain_csf_unbound</code></td>
 <td>
 <code>log(0.000028)</code> L/g</td>
 <td>Paper Results p1787: V_u,br1 = 28 uL/g-brain</td>
 </tr>
 <tr class="odd">
-<td><code>lvubr2</code></td>
+<td><code>lv_brain_deep_unbound</code></td>
 <td>
 <code>log(0.000205)</code> L/g</td>
 <td>Paper Results p1787: V_u,br2 = 205 uL/g-brain (V_u,app -
@@ -458,8 +458,8 @@ BBB clearances: at steady state and in the absence of
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="fl">240</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">transmute</span><span class="op">(</span><span class="va">arm</span>,</span>
 <span>            <span class="va">Cc</span>,</span>
-<span>            <span class="va">cu_br_csf</span>,</span>
-<span>            ratio <span class="op">=</span> <span class="va">cu_br_csf</span> <span class="op">/</span> <span class="va">Cc</span><span class="op">)</span></span>
+<span>            <span class="va">c_brain_csf_unbound</span>,</span>
+<span>            ratio <span class="op">=</span> <span class="va">c_brain_csf_unbound</span> <span class="op">/</span> <span class="va">Cc</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>  <span class="va">end_inf</span> <span class="op">|&gt;</span> <span class="fu">distinct</span><span class="op">(</span><span class="op">)</span>,</span>
@@ -472,7 +472,7 @@ infusion.</caption>
 <thead><tr class="header">
 <th align="left">arm</th>
 <th align="right">Cc</th>
-<th align="right">cu_br_csf</th>
+<th align="right">c_brain_csf_unbound</th>
 <th align="right">ratio</th>
 </tr></thead>
 <tbody>
@@ -502,7 +502,7 @@ driven by the deep brain compartment.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">late</span> <span class="op">&lt;-</span> <span class="va">sim_typical</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="fl">360</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">transmute</span><span class="op">(</span><span class="va">arm</span>, <span class="va">Cc</span>, <span class="va">cu_br_csf</span>, ratio <span class="op">=</span> <span class="va">cu_br_csf</span> <span class="op">/</span> <span class="va">Cc</span><span class="op">)</span></span>
+<span>  <span class="fu">transmute</span><span class="op">(</span><span class="va">arm</span>, <span class="va">Cc</span>, <span class="va">c_brain_csf_unbound</span>, ratio <span class="op">=</span> <span class="va">c_brain_csf_unbound</span> <span class="op">/</span> <span class="va">Cc</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>  <span class="va">late</span> <span class="op">|&gt;</span> <span class="fu">distinct</span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  digits <span class="op">=</span> <span class="fl">4</span>,</span>
@@ -516,7 +516,7 @@ asymptote.</caption>
 <thead><tr class="header">
 <th align="left">arm</th>
 <th align="right">Cc</th>
-<th align="right">cu_br_csf</th>
+<th align="right">c_brain_csf_unbound</th>
 <th align="right">ratio</th>
 </tr></thead>
 <tbody>

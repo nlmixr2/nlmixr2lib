@@ -255,13 +255,13 @@ test).</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lra</code> (1/MDT)</td>
+<code>lrate_weibull</code> (1/MDT)</td>
 <td>1 / 2.711759 h</td>
 <td>Figure 7 inset table, MDT</td>
 </tr>
 <tr class="even">
 <td>
-<code>lgam1</code> (b)</td>
+<code>lshape_weibull</code> (b)</td>
 <td>1.178319</td>
 <td>Figure 7 inset table, B</td>
 </tr>
@@ -474,12 +474,12 @@ packaged structure.</p>
 <span><span class="va">mod_fed</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ini</span><span class="op">(</span></span>
 <span>    lfdepot <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">fed_par</span><span class="op">[[</span><span class="st">"finf"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>    lra <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">fed_par</span><span class="op">[[</span><span class="st">"mdt"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>    lgam1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">fed_par</span><span class="op">[[</span><span class="st">"b"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span>    lrate_weibull <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">fed_par</span><span class="op">[[</span><span class="st">"mdt"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>    lshape_weibull <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">fed_par</span><span class="op">[[</span><span class="st">"b"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lfdepot` to `-0.115661387758416`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lra` to `-0.346133720213291`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lgam1` to `0.0463843074545208`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lrate_weibull` to `-0.346133720213291`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lshape_weibull` to `0.0463843074545208`</span></span>
 <span><span class="va">sim_fed</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">mod_fed</span>, <span class="va">ev_tab</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>condition <span class="op">=</span> <span class="st">"Fed (maintainers' fed Weibull)"</span><span class="op">)</span></span>
 <span></span>

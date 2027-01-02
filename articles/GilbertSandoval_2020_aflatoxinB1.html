@@ -571,7 +571,7 @@ al. 2009)</td>
 </td>
 </tr>
 <tr class="even">
-<td><code>fub_blood</code></td>
+<td><code>fu_blood</code></td>
 <td>0.16</td>
 <td>0.16</td>
 <td>fraction</td>
@@ -722,7 +722,7 @@ flows are in <code>L/h</code>, and concentrations are in
 </td>
 </tr>
 <tr class="even">
-<td>Unbound liver blood <code>Cliver_venous_free</code>
+<td>Unbound liver blood <code>Cliver_venous_unbound</code>
 </td>
 <td><code>cv_liver * fub_blood</code></td>
 <td><code>[umol/L] * [fraction] = [umol/L]</code></td>
@@ -1101,7 +1101,7 @@ Table S7 to within 1.1% across the full dose range.</p>
 <span>      id <span class="op">=</span> <span class="fl">1L</span></span>
 <span>    <span class="op">)</span></span>
 <span>    <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">ui</span>, events <span class="op">=</span> <span class="va">ev</span>, params <span class="op">=</span> <span class="va">params</span>, atol <span class="op">=</span> <span class="fl">1e-12</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span><span class="op">)</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Cliver_venous_free</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Cliver_venous_unbound</span><span class="op">)</span></span>
 <span>  <span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>

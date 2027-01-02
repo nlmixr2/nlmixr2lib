@@ -230,12 +230,12 @@ The two supplement files carry the same code.</p>
 </td>
 </tr>
 <tr class="even">
-<td><code>c1</code></td>
+<td><code>pow_doxorubicin_cas9</code></td>
 <td>1.68</td>
 <td>Table 1</td>
 </tr>
 <tr class="odd">
-<td><code>lsc1</code></td>
+<td><code>lslope_doxorubicin_cas9</code></td>
 <td>log(0.046e-2) nM^-c1</td>
 <td>Table 1 <code>Sc1 (10^-2 nM^-1)</code> 0.046</td>
 </tr>
@@ -245,7 +245,7 @@ The two supplement files carry the same code.</p>
 <td>Table 1 <code>k cas9s (10^-3 h^-1)</code> 0.093</td>
 </tr>
 <tr class="odd">
-<td><code>lsc2</code></td>
+<td><code>lslope_trastuzumab_cas9</code></td>
 <td>log(0.057) nM^-c2</td>
 <td>Table 1 <code>Sc2</code>
 </td>
@@ -261,18 +261,19 @@ The two supplement files carry the same code.</p>
 <td>Table 1</td>
 </tr>
 <tr class="even">
-<td><code>c2</code></td>
+<td><code>pow_trastuzumab_cas9</code></td>
 <td>0.99</td>
 <td>Table 1</td>
 </tr>
 <tr class="odd">
-<td><code>c3</code></td>
+<td><code>pow_cas9_cas3</code></td>
 <td>4.48</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
 <td>
-<code>etalsc1</code>, <code>etalsc2</code>
+<code>etalslope_doxorubicin_cas9</code>,
+<code>etalslope_trastuzumab_cas9</code>
 </td>
 <td>0.049^2, 0.99^2</td>
 <td>Table 1 <code>IIVSc1</code>, <code>IIVSc2</code> (omega as SD)</td>
@@ -292,7 +293,7 @@ The two supplement files carry the same code.</p>
 </td>
 </tr>
 <tr class="odd">
-<td><code>c4</code></td>
+<td><code>hill_cas3</code></td>
 <td>1.5</td>
 <td>Table 1</td>
 </tr>
@@ -315,13 +316,13 @@ The two supplement files carry the same code.</p>
 </td>
 </tr>
 <tr class="odd">
-<td><code>lkd2</code></td>
+<td><code>lslope_inhibition_doxorubicin</code></td>
 <td>log(0.022) 1/nM</td>
-<td>Table 1 <code>kd2</code>
+<td>Table 1 <code>slope_inhibition_doxorubicin</code>
 </td>
 </tr>
 <tr class="even">
-<td><code>etalkd2</code></td>
+<td><code>etalslope_inhibition_doxorubicin</code></td>
 <td>0.69^2</td>
 <td>Table 1 <code>IIVkd2</code>
 </td>
@@ -333,13 +334,13 @@ The two supplement files carry the same code.</p>
 </td>
 </tr>
 <tr class="even">
-<td><code>lks</code></td>
+<td><code>lkdecay_bnp_tmab</code></td>
 <td>log(1) 1/h</td>
 <td>Table 1 <code>k s</code>
 </td>
 </tr>
 <tr class="odd">
-<td><code>lkbnp</code></td>
+<td><code>lkturnover_bnp</code></td>
 <td>log(0.202) 1/h, fixed</td>
 <td>Table 1 <code>k bnp</code> 0.20 (fix); Supplement
 <code>Kbnp = 0.202</code>
@@ -360,7 +361,7 @@ The two supplement files carry the same code.</p>
 </td>
 </tr>
 <tr class="even">
-<td><code>lfsct</code></td>
+<td><code>lsf_slope_trastuzumab_bnp</code></td>
 <td>log(0.86)</td>
 <td>Table 1 <code>f Sct</code>
 </td>
@@ -460,10 +461,10 @@ state <code>cas92</code>; rxode2 returns every state at those times.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">typ_ac16</span>, <span class="va">ev</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>group <span class="op">=</span> <span class="va">casp_groups</span><span class="op">$</span><span class="va">group</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsc1', 'etalsc2', 'etalkd2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsc1', 'etalsc2', 'etalkd2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsc1', 'etalsc2', 'etalkd2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsc1', 'etalsc2', 'etalkd2'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalslope_doxorubicin_cas9', 'etalslope_trastuzumab_cas9', 'etalslope_inhibition_doxorubicin'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalslope_doxorubicin_cas9', 'etalslope_trastuzumab_cas9', 'etalslope_inhibition_doxorubicin'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalslope_doxorubicin_cas9', 'etalslope_trastuzumab_cas9', 'etalslope_inhibition_doxorubicin'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalslope_doxorubicin_cas9', 'etalslope_trastuzumab_cas9', 'etalslope_inhibition_doxorubicin'</span></span>
 <span><span class="va">sim_casp</span><span class="op">$</span><span class="va">group</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">sim_casp</span><span class="op">$</span><span class="va">group</span>, levels <span class="op">=</span> <span class="va">casp_groups</span><span class="op">$</span><span class="va">group</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim_casp</span> <span class="op">|&gt;</span></span>
@@ -639,22 +640,22 @@ x 96) = 28.8, which sits on the published control fit.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">typ_ac16</span>, <span class="va">ev</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>dox <span class="op">=</span> <span class="va">viab_grid</span><span class="op">$</span><span class="va">dox</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, tmab_um <span class="op">=</span> <span class="va">viab_grid</span><span class="op">$</span><span class="va">tmab_um</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsc1', 'etalsc2', 'etalkd2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsc1', 'etalsc2', 'etalkd2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsc1', 'etalsc2', 'etalkd2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsc1', 'etalsc2', 'etalkd2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsc1', 'etalsc2', 'etalkd2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsc1', 'etalsc2', 'etalkd2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsc1', 'etalsc2', 'etalkd2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsc1', 'etalsc2', 'etalkd2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsc1', 'etalsc2', 'etalkd2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsc1', 'etalsc2', 'etalkd2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsc1', 'etalsc2', 'etalkd2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsc1', 'etalsc2', 'etalkd2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsc1', 'etalsc2', 'etalkd2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsc1', 'etalsc2', 'etalkd2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsc1', 'etalsc2', 'etalkd2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsc1', 'etalsc2', 'etalkd2'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalslope_doxorubicin_cas9', 'etalslope_trastuzumab_cas9', 'etalslope_inhibition_doxorubicin'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalslope_doxorubicin_cas9', 'etalslope_trastuzumab_cas9', 'etalslope_inhibition_doxorubicin'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalslope_doxorubicin_cas9', 'etalslope_trastuzumab_cas9', 'etalslope_inhibition_doxorubicin'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalslope_doxorubicin_cas9', 'etalslope_trastuzumab_cas9', 'etalslope_inhibition_doxorubicin'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalslope_doxorubicin_cas9', 'etalslope_trastuzumab_cas9', 'etalslope_inhibition_doxorubicin'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalslope_doxorubicin_cas9', 'etalslope_trastuzumab_cas9', 'etalslope_inhibition_doxorubicin'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalslope_doxorubicin_cas9', 'etalslope_trastuzumab_cas9', 'etalslope_inhibition_doxorubicin'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalslope_doxorubicin_cas9', 'etalslope_trastuzumab_cas9', 'etalslope_inhibition_doxorubicin'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalslope_doxorubicin_cas9', 'etalslope_trastuzumab_cas9', 'etalslope_inhibition_doxorubicin'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalslope_doxorubicin_cas9', 'etalslope_trastuzumab_cas9', 'etalslope_inhibition_doxorubicin'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalslope_doxorubicin_cas9', 'etalslope_trastuzumab_cas9', 'etalslope_inhibition_doxorubicin'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalslope_doxorubicin_cas9', 'etalslope_trastuzumab_cas9', 'etalslope_inhibition_doxorubicin'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalslope_doxorubicin_cas9', 'etalslope_trastuzumab_cas9', 'etalslope_inhibition_doxorubicin'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalslope_doxorubicin_cas9', 'etalslope_trastuzumab_cas9', 'etalslope_inhibition_doxorubicin'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalslope_doxorubicin_cas9', 'etalslope_trastuzumab_cas9', 'etalslope_inhibition_doxorubicin'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalslope_doxorubicin_cas9', 'etalslope_trastuzumab_cas9', 'etalslope_inhibition_doxorubicin'</span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_viab</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">viability</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.8</span>, colour <span class="op">=</span> <span class="st">"purple4"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">facet_grid</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"TmAb"</span>, <span class="va">tmab_um</span>, <span class="st">"uM"</span><span class="op">)</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"DOX"</span>, <span class="va">dox</span>, <span class="st">"nM"</span><span class="op">)</span>, scales <span class="op">=</span> <span class="st">"free_y"</span><span class="op">)</span> <span class="op">+</span></span>
@@ -732,11 +733,11 @@ experiment.
 <span><span class="op">)</span></span></code></pre></div>
 <p>The published Figure 3 curves are group-level fits, with
 empirical-Bayes estimates on the DOX growth-inhibition slope
-<code>kd2</code> (omega 0.69) and on the caspase slopes. The
-typical-value curves above therefore match the control panel and the
-ordering of the panels, not each panel’s exact level. For example, the
-typical DOX 25 nM group reaches 12.3 at 96 h, while the published fit
-reaches about 18.</p>
+<code>slope_inhibition_doxorubicin</code> (omega 0.69) and on the
+caspase slopes. The typical-value curves above therefore match the
+control panel and the ordering of the panels, not each panel’s exact
+level. For example, the typical DOX 25 nM group reaches 12.3 at 96 h,
+while the published fit reaches about 18.</p>
 </div>
 <div class="section level2">
 <h2 id="in-vitro-bnp-release-figure-4">In vitro BNP release (Figure 4)<a class="anchor" aria-label="anchor" href="#in-vitro-bnp-release-figure-4"></a>
@@ -856,9 +857,9 @@ the viability experiment:</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">conc_dox</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, .keep_all <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, Cc <span class="op">=</span> <span class="va">conc_dox</span>, <span class="va">treatment</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsc1', 'etalsc2', 'etalkd2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsc1', 'etalsc2', 'etalkd2'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsc1', 'etalsc2', 'etalkd2'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalslope_doxorubicin_cas9', 'etalslope_trastuzumab_cas9', 'etalslope_inhibition_doxorubicin'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalslope_doxorubicin_cas9', 'etalslope_trastuzumab_cas9', 'etalslope_inhibition_doxorubicin'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalslope_doxorubicin_cas9', 'etalslope_trastuzumab_cas9', 'etalslope_inhibition_doxorubicin'</span></span>
 <span><span class="va">dose_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">dox_lvls</span><span class="op">)</span>, time <span class="op">=</span> <span class="fl">0</span>, amt <span class="op">=</span> <span class="va">dox_lvls</span>,</span>
 <span>  treatment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"DOX"</span>, <span class="va">dox_lvls</span>, <span class="st">"nM"</span><span class="op">)</span></span>

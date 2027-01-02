@@ -248,43 +248,43 @@ MATLAB code (<code>GlomerularFibrosis.m</code>,
 <code class="sourceCode R"><span><span class="va">ini_df</span> <span class="op">&lt;-</span> <span class="va">rxmod</span><span class="op">$</span><span class="va">iniDf</span></span>
 <span><span class="va">param_trace</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">name</span>,          <span class="op">~</span><span class="va">paper_val</span>,    <span class="op">~</span><span class="va">source_loc</span>,</span>
-<span>  <span class="st">"lambda_age"</span>,   <span class="st">"1.54e-5"</span>,     <span class="st">"Table 1 (Estimated); ModelFitResultsFinal.mat L_AGE"</span>,</span>
+<span>  <span class="st">"ksyn_age"</span>,   <span class="st">"1.54e-5"</span>,     <span class="st">"Table 1 (Estimated); ModelFitResultsFinal.mat L_AGE"</span>,</span>
 <span>  <span class="st">"k_glu"</span>,        <span class="st">"3.37e-2"</span>,     <span class="st">"Table 1 (Estimated); ModelFitResultsFinal.mat K_GLU"</span>,</span>
 <span>  <span class="st">"n_glu"</span>,        <span class="st">"2.7"</span>,         <span class="st">"Table 1 (Estimated); ModelFitResultsFinal.mat n_GLU"</span>,</span>
-<span>  <span class="st">"mu_age"</span>,       <span class="st">"8.7e-3"</span>,      <span class="st">"Table 1 (Gineyts 2000; Brings 2017; ln(2)/80 day)"</span>,</span>
+<span>  <span class="st">"kdeg_age"</span>,       <span class="st">"8.7e-3"</span>,      <span class="st">"Table 1 (Gineyts 2000; Brings 2017; ln(2)/80 day)"</span>,</span>
 <span>  <span class="st">"s_mcp"</span>,        <span class="st">"2.77e-10"</span>,    <span class="st">"Table 1 / Eq 12 (mu_MCP * MCP_vitro = 1.73 * 1.60e-10)"</span>,</span>
-<span>  <span class="st">"lambda_mcp"</span>,   <span class="st">"4.09e-10"</span>,    <span class="st">"Table 1 (Estimated, Lu 2004); parameter_vals.m L_MCP"</span>,</span>
+<span>  <span class="st">"ksyn_mcp_age"</span>,   <span class="st">"4.09e-10"</span>,    <span class="st">"Table 1 (Estimated, Lu 2004); parameter_vals.m L_MCP"</span>,</span>
 <span>  <span class="st">"k_age"</span>,        <span class="st">"1.14e-6"</span>,     <span class="st">"Table 1 (Estimated, Lu 2004); parameter_vals.m K_AGE"</span>,</span>
-<span>  <span class="st">"mu_mcp"</span>,       <span class="st">"1.73"</span>,        <span class="st">"Table 1 (Hao 2014)"</span>,</span>
-<span>  <span class="st">"lambda_mac"</span>,   <span class="st">"6.2e-2"</span>,      <span class="st">"Table 1 (Estimated); ModelFitResultsFinal.mat L_MAC"</span>,</span>
+<span>  <span class="st">"kdeg_mcp"</span>,       <span class="st">"1.73"</span>,        <span class="st">"Table 1 (Hao 2014)"</span>,</span>
+<span>  <span class="st">"ksyn_mac_mcp"</span>,   <span class="st">"6.2e-2"</span>,      <span class="st">"Table 1 (Estimated); ModelFitResultsFinal.mat L_MAC"</span>,</span>
 <span>  <span class="st">"k_mcp"</span>,        <span class="st">"5.00e-9"</span>,     <span class="st">"Table 1 (Hao 2014)"</span>,</span>
 <span>  <span class="st">"n_mcp"</span>,        <span class="st">"5.38"</span>,        <span class="st">"Table 1 (Estimated); ModelFitResultsFinal.mat n_MCP"</span>,</span>
-<span>  <span class="st">"mac0"</span>,         <span class="st">"5.00e-5"</span>,     <span class="st">"Table 1 (Hao 2014)"</span>,</span>
-<span>  <span class="st">"mu_mac"</span>,       <span class="st">"1.5e-1"</span>,      <span class="st">"Table 1 (Estimated); ModelFitResultsFinal.mat mu_MAC"</span>,</span>
-<span>  <span class="st">"s_tgf"</span>,        <span class="st">"2.85e-7"</span>,     <span class="st">"Table 1 (Estimated); ModelFitResultsFinal.mat S_TGF"</span>,</span>
-<span>  <span class="st">"lambda_tgf"</span>,   <span class="st">"1.34e5"</span>,      <span class="st">"Table 1 (Estimated); ModelFitResultsFinal.mat L_TGF"</span>,</span>
-<span>  <span class="st">"mu_tgf"</span>,       <span class="st">"3.33e2"</span>,      <span class="st">"Table 1 (Hao 2014)"</span>,</span>
+<span>  <span class="st">"conc_macrophage_blood"</span>,         <span class="st">"5.00e-5"</span>,     <span class="st">"Table 1 (Hao 2014)"</span>,</span>
+<span>  <span class="st">"kdeath_mac"</span>,       <span class="st">"1.5e-1"</span>,      <span class="st">"Table 1 (Estimated); ModelFitResultsFinal.mat mu_MAC"</span>,</span>
+<span>  <span class="st">"ksyn_tgfb"</span>,        <span class="st">"2.85e-7"</span>,     <span class="st">"Table 1 (Estimated); ModelFitResultsFinal.mat S_TGF"</span>,</span>
+<span>  <span class="st">"ksyn_tgfb_mac"</span>,   <span class="st">"1.34e5"</span>,      <span class="st">"Table 1 (Estimated); ModelFitResultsFinal.mat L_TGF"</span>,</span>
+<span>  <span class="st">"kdeg_tgfb"</span>,       <span class="st">"3.33e2"</span>,      <span class="st">"Table 1 (Hao 2014)"</span>,</span>
 <span>  <span class="st">"s_amc"</span>,        <span class="st">"2.6e-4"</span>,      <span class="st">"Table 1 (Estimated); ModelFitResultsFinal.mat S_AMC"</span>,</span>
-<span>  <span class="st">"lambda_amc"</span>,   <span class="st">"4e-3"</span>,        <span class="st">"Table 1 (Estimated, Fu 2013); parameter_vals.m L_AMC"</span>,</span>
+<span>  <span class="st">"ksyn_amc_tgfb"</span>,   <span class="st">"4e-3"</span>,        <span class="st">"Table 1 (Estimated, Fu 2013); parameter_vals.m L_AMC"</span>,</span>
 <span>  <span class="st">"k_tgf"</span>,        <span class="st">"2.5e-9"</span>,      <span class="st">"Table 1 (Estimated, Fu 2013); parameter_vals.m K_TGF"</span>,</span>
 <span>  <span class="st">"n_tgf"</span>,        <span class="st">"4.14"</span>,        <span class="st">"Table 1 (Estimated); ModelFitResultsFinal.mat n_TGF"</span>,</span>
-<span>  <span class="st">"mu_amc"</span>,       <span class="st">"5e-1"</span>,        <span class="st">"Table 1 (Estimated); parameter_vals.m mu_AMC"</span>,</span>
+<span>  <span class="st">"kdeath_amc"</span>,       <span class="st">"5e-1"</span>,        <span class="st">"Table 1 (Estimated); parameter_vals.m mu_AMC"</span>,</span>
 <span>  <span class="st">"mc_const"</span>,     <span class="st">"omitted"</span>,     <span class="st">"Section 2.2.1; parameter_vals.m MC = 0.67 g/mL"</span>,</span>
-<span>  <span class="st">"lambda_mmp"</span>,   <span class="st">"2.06e7"</span>,      <span class="st">"Table 1 (Estimated); ModelFitResultsFinal.mat L_MMP"</span>,</span>
+<span>  <span class="st">"ksyn_mmp_mac"</span>,   <span class="st">"2.06e7"</span>,      <span class="st">"Table 1 (Estimated); ModelFitResultsFinal.mat L_MMP"</span>,</span>
 <span>  <span class="st">"f_timp_mmp"</span>,   <span class="st">"1/5"</span>,         <span class="st">"Section 2.3.6 (Hao 2014); GlomerularFibrosis.m L_TIMP = (1/5)*L_MMP"</span>,</span>
-<span>  <span class="st">"gamma_mmp"</span>,    <span class="st">"1.46e8*"</span>,     <span class="st">"ModelFitResultsFinal.mat G_MMP = 4.98e8 (reproduces Table 2)"</span>,</span>
-<span>  <span class="st">"mu_mmp"</span>,       <span class="st">"4.32"</span>,        <span class="st">"Table 1 (Hao 2014)"</span>,</span>
-<span>  <span class="st">"gamma_timp"</span>,   <span class="st">"6.9e8*"</span>,      <span class="st">"ModelFitResultsFinal.mat G_TIMP = 1.04e9 (reproduces Table 2)"</span>,</span>
-<span>  <span class="st">"mu_timp"</span>,      <span class="st">"21.60"</span>,       <span class="st">"Table 1 (Hao 2014)"</span>,</span>
-<span>  <span class="st">"lambda_col"</span>,   <span class="st">"3.00e-3"</span>,     <span class="st">"Table 1 (Hao 2014)"</span>,</span>
-<span>  <span class="st">"lambda_cola"</span>,  <span class="st">"1.83e3"</span>,      <span class="st">"Table 1 (Estimated); ModelFitResultsFinal.mat L_COLA"</span>,</span>
-<span>  <span class="st">"mu_col"</span>,       <span class="st">"3.70e-1"</span>,     <span class="st">"Table 1 (Hao 2014)"</span>,</span>
-<span>  <span class="st">"gamma_col"</span>,    <span class="st">"1.84e4"</span>,      <span class="st">"Table 1 (Estimated); ModelFitResultsFinal.mat G_COL"</span>,</span>
+<span>  <span class="st">"kon_mmp_timp"</span>,    <span class="st">"1.46e8*"</span>,     <span class="st">"ModelFitResultsFinal.mat G_MMP = 4.98e8 (reproduces Table 2)"</span>,</span>
+<span>  <span class="st">"kdeg_mmp"</span>,       <span class="st">"4.32"</span>,        <span class="st">"Table 1 (Hao 2014)"</span>,</span>
+<span>  <span class="st">"kon_timp_mmp"</span>,   <span class="st">"6.9e8*"</span>,      <span class="st">"ModelFitResultsFinal.mat G_TIMP = 1.04e9 (reproduces Table 2)"</span>,</span>
+<span>  <span class="st">"kdeg_timp"</span>,      <span class="st">"21.60"</span>,       <span class="st">"Table 1 (Hao 2014)"</span>,</span>
+<span>  <span class="st">"ksyn_collagen_mc"</span>,   <span class="st">"3.00e-3"</span>,     <span class="st">"Table 1 (Hao 2014)"</span>,</span>
+<span>  <span class="st">"ksyn_collagen_amc"</span>,  <span class="st">"1.83e3"</span>,      <span class="st">"Table 1 (Estimated); ModelFitResultsFinal.mat L_COLA"</span>,</span>
+<span>  <span class="st">"kdeg_collagen"</span>,       <span class="st">"3.70e-1"</span>,     <span class="st">"Table 1 (Hao 2014)"</span>,</span>
+<span>  <span class="st">"kdeg_col_mmp"</span>,    <span class="st">"1.84e4"</span>,      <span class="st">"Table 1 (Estimated); ModelFitResultsFinal.mat G_COL"</span>,</span>
 <span>  <span class="st">"glu_base"</span>,     <span class="st">"1e-3*"</span>,       <span class="st">"GlucoseInputFunc.m 5.8 mmol/L * 180e-6 = 1.044e-3 g/mL"</span>,</span>
 <span>  <span class="st">"glu_diab"</span>,     <span class="st">"5e-3*"</span>,       <span class="st">"GlucoseInputFunc.m 28.3 mmol/L * 180e-6 = 5.094e-3 g/mL"</span>,</span>
 <span>  <span class="st">"t_glu_start"</span>,  <span class="st">"6 weeks"</span>,     <span class="st">"Table 1 t1 = 6 weeks (42 days)"</span>,</span>
 <span>  <span class="st">"t_glu_end"</span>,    <span class="st">"16 weeks"</span>,    <span class="st">"Table 1 t2 = 16 weeks (112 days)"</span>,</span>
-<span>  <span class="st">"t_treat"</span>,      <span class="st">"24 weeks"</span>,    <span class="st">"Results 3.2-3.4 TreatmentTime = 24 weeks (168 days)"</span>,</span>
+<span>  <span class="st">"t_intervention"</span>,      <span class="st">"24 weeks"</span>,    <span class="st">"Results 3.2-3.4 TreatmentTime = 24 weeks (168 days)"</span>,</span>
 <span>  <span class="st">"ki_treat"</span>,     <span class="st">"1e5"</span>,         <span class="st">"Table 1 KI = 1e5 (Set value)"</span>,</span>
 <span>  <span class="st">"f_diabetic"</span>,   <span class="st">"switch"</span>,      <span class="st">"GlomerularFibrosis.m healthy vs diabetic scenario"</span>,</span>
 <span>  <span class="st">"f_glu_ctrl"</span>,   <span class="st">"switch"</span>,      <span class="st">"Results 3.2; GlomerularFibrosis.m YesGlucoseCtrl"</span>,</span>
@@ -317,12 +317,12 @@ MATLAB code (<code>GlomerularFibrosis.m</code>,
 <caption>Packaged parameters vs. Thomas &amp; Ford Versypt (2024).
 *Differs from printed Table 1; see Assumptions and deviations.</caption>
 <colgroup>
-<col width="5%">
+<col width="9%">
 <col width="5%">
 <col width="6%">
 <col width="4%">
-<col width="46%">
-<col width="31%">
+<col width="44%">
+<col width="29%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Parameter</th>
@@ -334,7 +334,7 @@ MATLAB code (<code>GlomerularFibrosis.m</code>,
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">lambda_age</td>
+<td align="left">ksyn_age</td>
 <td align="left">1.53968e-05</td>
 <td align="left">1.54e-5</td>
 <td align="left">Estimated</td>
@@ -363,7 +363,7 @@ K_GLU</td>
 n_GLU</td>
 </tr>
 <tr class="even">
-<td align="left">mu_age</td>
+<td align="left">kdeg_age</td>
 <td align="left">0.0087</td>
 <td align="left">8.7e-3</td>
 <td align="left">Fixed</td>
@@ -381,7 +381,7 @@ value from Gineyts 2000 and Brings 2017 (1/day)</td>
 1.60e-10)</td>
 </tr>
 <tr class="even">
-<td align="left">lambda_mcp</td>
+<td align="left">ksyn_mcp_age</td>
 <td align="left">4.0869e-10</td>
 <td align="left">4.09e-10</td>
 <td align="left">Estimated</td>
@@ -401,7 +401,7 @@ L_MCP</td>
 K_AGE</td>
 </tr>
 <tr class="even">
-<td align="left">mu_mcp</td>
+<td align="left">kdeg_mcp</td>
 <td align="left">1.73</td>
 <td align="left">1.73</td>
 <td align="left">Fixed</td>
@@ -410,7 +410,7 @@ value from Hao 2014 (1/day)</td>
 <td align="left">Table 1 (Hao 2014)</td>
 </tr>
 <tr class="odd">
-<td align="left">lambda_mac</td>
+<td align="left">ksyn_mac_mcp</td>
 <td align="left">0.0622458</td>
 <td align="left">6.2e-2</td>
 <td align="left">Estimated</td>
@@ -439,7 +439,7 @@ recruitment, literature value from Hao 2014 (g/mL)</td>
 n_MCP</td>
 </tr>
 <tr class="even">
-<td align="left">mac0</td>
+<td align="left">conc_macrophage_blood</td>
 <td align="left">5e-05</td>
 <td align="left">5.00e-5</td>
 <td align="left">Fixed</td>
@@ -448,7 +448,7 @@ from Hao 2014 (g/mL)</td>
 <td align="left">Table 1 (Hao 2014)</td>
 </tr>
 <tr class="odd">
-<td align="left">mu_mac</td>
+<td align="left">kdeath_mac</td>
 <td align="left">0.15</td>
 <td align="left">1.5e-1</td>
 <td align="left">Estimated</td>
@@ -457,7 +457,7 @@ from Hao 2014 (g/mL)</td>
 mu_MAC</td>
 </tr>
 <tr class="even">
-<td align="left">s_tgf</td>
+<td align="left">ksyn_tgfb</td>
 <td align="left">2.84861e-07</td>
 <td align="left">2.85e-7</td>
 <td align="left">Estimated</td>
@@ -466,7 +466,7 @@ mu_MAC</td>
 S_TGF</td>
 </tr>
 <tr class="odd">
-<td align="left">lambda_tgf</td>
+<td align="left">ksyn_tgfb_mac</td>
 <td align="left">133958</td>
 <td align="left">1.34e5</td>
 <td align="left">Estimated</td>
@@ -476,7 +476,7 @@ S_TGF</td>
 L_TGF</td>
 </tr>
 <tr class="even">
-<td align="left">mu_tgf</td>
+<td align="left">kdeg_tgfb</td>
 <td align="left">333</td>
 <td align="left">3.33e2</td>
 <td align="left">Fixed</td>
@@ -495,7 +495,7 @@ literature value from Hao 2014 (1/day)</td>
 S_AMC</td>
 </tr>
 <tr class="even">
-<td align="left">lambda_amc</td>
+<td align="left">ksyn_amc_tgfb</td>
 <td align="left">0.004</td>
 <td align="left">4e-3</td>
 <td align="left">Estimated</td>
@@ -525,7 +525,7 @@ activation (unitless)</td>
 n_TGF</td>
 </tr>
 <tr class="odd">
-<td align="left">mu_amc</td>
+<td align="left">kdeath_amc</td>
 <td align="left">0.5</td>
 <td align="left">5e-1</td>
 <td align="left">Estimated</td>
@@ -543,7 +543,7 @@ published code (g/mL)</td>
 <td align="left">Section 2.2.1; parameter_vals.m MC = 0.67 g/mL</td>
 </tr>
 <tr class="odd">
-<td align="left">lambda_mmp</td>
+<td align="left">ksyn_mmp_mac</td>
 <td align="left">20645100</td>
 <td align="left">2.06e7</td>
 <td align="left">Estimated</td>
@@ -563,7 +563,7 @@ Hao 2014 (unitless)</td>
 (1/5)*L_MMP</td>
 </tr>
 <tr class="odd">
-<td align="left">gamma_mmp</td>
+<td align="left">kon_mmp_timp</td>
 <td align="left">4.98e+08</td>
 <td align="left">1.46e8*</td>
 <td align="left">Fixed</td>
@@ -573,7 +573,7 @@ published code (mL/(g*day))</td>
 Table 2)</td>
 </tr>
 <tr class="even">
-<td align="left">mu_mmp</td>
+<td align="left">kdeg_mmp</td>
 <td align="left">4.32</td>
 <td align="left">4.32</td>
 <td align="left">Fixed</td>
@@ -582,7 +582,7 @@ value from Hao 2014 (1/day)</td>
 <td align="left">Table 1 (Hao 2014)</td>
 </tr>
 <tr class="odd">
-<td align="left">gamma_timp</td>
+<td align="left">kon_timp_mmp</td>
 <td align="left">1.04e+09</td>
 <td align="left">6.9e8*</td>
 <td align="left">Fixed</td>
@@ -592,7 +592,7 @@ published code (mL/(g*day))</td>
 Table 2)</td>
 </tr>
 <tr class="even">
-<td align="left">mu_timp</td>
+<td align="left">kdeg_timp</td>
 <td align="left">21.6</td>
 <td align="left">21.60</td>
 <td align="left">Fixed</td>
@@ -601,7 +601,7 @@ value from Hao 2014 (1/day)</td>
 <td align="left">Table 1 (Hao 2014)</td>
 </tr>
 <tr class="odd">
-<td align="left">lambda_col</td>
+<td align="left">ksyn_collagen_mc</td>
 <td align="left">0.003</td>
 <td align="left">3.00e-3</td>
 <td align="left">Fixed</td>
@@ -610,7 +610,7 @@ literature value from Hao 2014 (1/day)</td>
 <td align="left">Table 1 (Hao 2014)</td>
 </tr>
 <tr class="even">
-<td align="left">lambda_cola</td>
+<td align="left">ksyn_collagen_amc</td>
 <td align="left">1834.82</td>
 <td align="left">1.83e3</td>
 <td align="left">Estimated</td>
@@ -620,7 +620,7 @@ mesangial cells (1/day)</td>
 L_COLA</td>
 </tr>
 <tr class="odd">
-<td align="left">mu_col</td>
+<td align="left">kdeg_collagen</td>
 <td align="left">0.37</td>
 <td align="left">3.70e-1</td>
 <td align="left">Fixed</td>
@@ -629,7 +629,7 @@ value from Hao 2014 (1/day)</td>
 <td align="left">Table 1 (Hao 2014)</td>
 </tr>
 <tr class="even">
-<td align="left">gamma_col</td>
+<td align="left">kdeg_col_mmp</td>
 <td align="left">18358</td>
 <td align="left">1.84e4</td>
 <td align="left">Estimated</td>
@@ -677,7 +677,7 @@ g/mL</td>
 <td align="left">Table 1 t2 = 16 weeks (112 days)</td>
 </tr>
 <tr class="odd">
-<td align="left">t_treat</td>
+<td align="left">t_intervention</td>
 <td align="left">168</td>
 <td align="left">24 weeks</td>
 <td align="left">Fixed</td>
@@ -759,64 +759,64 @@ right-hand side of all eight ODEs must have units of
 <tr class="odd">
 <td>
 <code>age</code> (Eqs. 2, 13, 14)</td>
-<td><code>lambda_age [g/(mL*day)] * pi_glu [1] / (1 + k_age_i) [1]</code></td>
-<td><code>mu_age [1/day] * age [g/mL] * (1 + k_age_deg) [1]</code></td>
+<td><code>ksyn_age [g/(mL*day)] * pi_glu [1] / (1 + k_age_i) [1]</code></td>
+<td><code>kdeg_age [1/day] * age [g/mL] * (1 + k_age_deg) [1]</code></td>
 <td><code>g/(mL*day)</code></td>
 </tr>
 <tr class="even">
 <td>
 <code>mcp</code> (Eq. 3)</td>
-<td><code>s_mcp [g/(mL*day)] + lambda_mcp [1/day] * (age/(k_age+age)) [1] * mc_const [g/mL]</code></td>
-<td><code>mu_mcp [1/day] * mcp [g/mL]</code></td>
+<td><code>s_mcp [g/(mL*day)] + ksyn_mcp_age [1/day] * (age/(k_age+age)) [1] * mc_const [g/mL]</code></td>
+<td><code>kdeg_mcp [1/day] * mcp [g/mL]</code></td>
 <td><code>g/(mL*day)</code></td>
 </tr>
 <tr class="odd">
 <td>
 <code>mac</code> (Eq. 4)</td>
-<td><code>lambda_mac [1/day] * pi_mcp [1] * mac0 [g/mL]</code></td>
-<td><code>mu_mac [1/day] * mac [g/mL]</code></td>
+<td><code>ksyn_mac_mcp [1/day] * pi_mcp [1] * mac0 [g/mL]</code></td>
+<td><code>kdeath_mac [1/day] * mac [g/mL]</code></td>
 <td><code>g/(mL*day)</code></td>
 </tr>
 <tr class="even">
 <td>
 <code>tgfb</code> (Eq. 5)</td>
-<td><code>s_tgf [g/(mL*day)] + lambda_tgf [1/day] * mac [g/mL]</code></td>
-<td><code>mu_tgf [1/day] * tgfb [g/mL]</code></td>
+<td><code>s_tgf [g/(mL*day)] + ksyn_tgfb_mac [1/day] * mac [g/mL]</code></td>
+<td><code>kdeg_tgfb [1/day] * tgfb [g/mL]</code></td>
 <td><code>g/(mL*day)</code></td>
 </tr>
 <tr class="odd">
 <td>
 <code>amc</code> (Eq. 6)</td>
-<td><code>s_amc [g/(mL*day)] + lambda_amc [1/day] * pi_tgfb [1] * mc_const [g/mL]</code></td>
-<td><code>mu_amc [1/day] * amc [g/mL]</code></td>
+<td><code>s_amc [g/(mL*day)] + ksyn_amc_tgfb [1/day] * pi_tgfb [1] * mc_const [g/mL]</code></td>
+<td><code>kdeath_amc [1/day] * amc [g/mL]</code></td>
 <td><code>g/(mL*day)</code></td>
 </tr>
 <tr class="even">
 <td>
 <code>mmp</code> (Eq. 7)</td>
-<td><code>lambda_mmp [1/day] * mac [g/mL]</code></td>
-<td><code>gamma_mmp [mL/(g*day)] * mmp [g/mL] * timp [g/mL] + mu_mmp [1/day] * mmp [g/mL]</code></td>
+<td><code>ksyn_mmp_mac [1/day] * mac [g/mL]</code></td>
+<td><code>kon_mmp_timp [mL/(g*day)] * mmp [g/mL] * timp [g/mL] + kdeg_mmp [1/day] * mmp [g/mL]</code></td>
 <td><code>g/(mL*day)</code></td>
 </tr>
 <tr class="odd">
 <td>
 <code>timp</code> (Eq. 8)</td>
 <td><code>lambda_timp [1/day] * mac [g/mL]</code></td>
-<td><code>gamma_timp [mL/(g*day)] * mmp [g/mL] * timp [g/mL] + mu_timp [1/day] * timp [g/mL]</code></td>
+<td><code>kon_timp_mmp [mL/(g*day)] * mmp [g/mL] * timp [g/mL] + kdeg_timp [1/day] * timp [g/mL]</code></td>
 <td><code>g/(mL*day)</code></td>
 </tr>
 <tr class="even">
 <td>
 <code>collagen</code> (Eq. 9; code)</td>
-<td><code>lambda_col [1/day] * mc_const [g/mL] + lambda_cola [1/day] * amc [g/mL]</code></td>
-<td><code>gamma_col [mL/(g*day)] * mmp [g/mL] * collagen [g/mL] + mu_col [1/day] * collagen [g/mL]</code></td>
+<td><code>ksyn_collagen_mc [1/day] * mc_const [g/mL] + ksyn_collagen_amc [1/day] * amc [g/mL]</code></td>
+<td><code>kdeg_col_mmp [mL/(g*day)] * mmp [g/mL] * collagen [g/mL] + kdeg_collagen [1/day] * collagen [g/mL]</code></td>
 <td><code>g/(mL*day)</code></td>
 </tr>
 </tbody>
 </table>
 <p>Note that printed Equation 9 omitted the factor <code>COL</code> from
-the enzymatic lysis term (<code>- gamma_col * mmp</code>), which would
-have conflicted dimensionally with <code>gamma_col</code> in
+the enzymatic lysis term (<code>- kdeg_col_mmp * mmp</code>), which
+would have conflicted dimensionally with <code>kdeg_col_mmp</code> in
 <code>mL/(g*day)</code> and would not reproduce Table 2;
 <code>GlomerularFibrosis.m</code> includes the <code>* COL</code> factor
 (<code>- G_COL * MMP * COL</code>), making every term in Equation 9
@@ -1099,34 +1099,34 @@ eight ODEs.</p>
 <span>  <span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"k_mcp"</span><span class="op">]</span><span class="op">]</span><span class="op">^</span><span class="va">p</span><span class="op">[[</span><span class="st">"n_mcp"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"mcp"</span><span class="op">]</span><span class="op">]</span><span class="op">^</span><span class="va">p</span><span class="op">[[</span><span class="st">"n_mcp"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">pi_tgf0</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">s0</span><span class="op">[[</span><span class="st">"tgfb"</span><span class="op">]</span><span class="op">]</span><span class="op">^</span><span class="va">p</span><span class="op">[[</span><span class="st">"n_tgf"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span></span>
 <span>  <span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"k_tgf"</span><span class="op">]</span><span class="op">]</span><span class="op">^</span><span class="va">p</span><span class="op">[[</span><span class="st">"n_tgf"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"tgfb"</span><span class="op">]</span><span class="op">]</span><span class="op">^</span><span class="va">p</span><span class="op">[[</span><span class="st">"n_tgf"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">lam_timp</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"f_timp_mmp"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">p</span><span class="op">[[</span><span class="st">"lambda_mmp"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">lam_timp</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"f_timp_mmp"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">p</span><span class="op">[[</span><span class="st">"ksyn_mmp_mac"</span><span class="op">]</span><span class="op">]</span></span>
 <span></span>
 <span><span class="va">flux_tbl</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">state</span>, <span class="op">~</span><span class="va">prod_flux</span>, <span class="op">~</span><span class="va">loss_flux</span>,</span>
 <span>  <span class="st">"age"</span>,</span>
-<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"lambda_age"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">pi_glu0</span>,</span>
-<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"mu_age"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"age"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"ksyn_age"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">pi_glu0</span>,</span>
+<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"kdeg_age"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"age"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>  <span class="st">"mcp"</span>,</span>
-<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"s_mcp"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"lambda_mcp"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"age"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">p</span><span class="op">[[</span><span class="st">"mc_const"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"k_age"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"age"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"mu_mcp"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"mcp"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"s_mcp"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"ksyn_mcp_age"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"age"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">p</span><span class="op">[[</span><span class="st">"mc_const"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"k_age"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"age"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"kdeg_mcp"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"mcp"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>  <span class="st">"mac"</span>,</span>
-<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"lambda_mac"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">pi_mcp0</span> <span class="op">*</span> <span class="va">p</span><span class="op">[[</span><span class="st">"mac0"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"mu_mac"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"mac"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"ksyn_mac_mcp"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">pi_mcp0</span> <span class="op">*</span> <span class="va">p</span><span class="op">[[</span><span class="st">"conc_macrophage_blood"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"kdeath_mac"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"mac"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>  <span class="st">"tgfb"</span>,</span>
-<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"s_tgf"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"lambda_tgf"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"mac"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"mu_tgf"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"tgfb"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"ksyn_tgfb"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"ksyn_tgfb_mac"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"mac"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"kdeg_tgfb"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"tgfb"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>  <span class="st">"amc"</span>,</span>
-<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"s_amc"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"lambda_amc"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">pi_tgf0</span> <span class="op">*</span> <span class="va">p</span><span class="op">[[</span><span class="st">"mc_const"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"mu_amc"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"amc"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"s_amc"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"ksyn_amc_tgfb"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">pi_tgf0</span> <span class="op">*</span> <span class="va">p</span><span class="op">[[</span><span class="st">"mc_const"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"kdeath_amc"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"amc"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>  <span class="st">"mmp"</span>,</span>
-<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"lambda_mmp"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"mac"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"gamma_mmp"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"mmp"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"timp"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"mu_mmp"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"mmp"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"ksyn_mmp_mac"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"mac"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"kon_mmp_timp"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"mmp"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"timp"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"kdeg_mmp"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"mmp"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>  <span class="st">"timp"</span>,</span>
 <span>    <span class="va">lam_timp</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"mac"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"gamma_timp"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"mmp"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"timp"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"mu_timp"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"timp"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"kon_timp_mmp"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"mmp"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"timp"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"kdeg_timp"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"timp"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>  <span class="st">"collagen"</span>,</span>
-<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"lambda_col"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">p</span><span class="op">[[</span><span class="st">"mc_const"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"lambda_cola"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"amc"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"gamma_col"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"mmp"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"collagen"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"mu_col"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"collagen"</span><span class="op">]</span><span class="op">]</span></span>
+<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"ksyn_collagen_mc"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">p</span><span class="op">[[</span><span class="st">"mc_const"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"ksyn_collagen_amc"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"amc"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    <span class="va">p</span><span class="op">[[</span><span class="st">"kdeg_col_mmp"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"mmp"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"collagen"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"kdeg_collagen"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">s0</span><span class="op">[[</span><span class="st">"collagen"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    net_flux <span class="op">=</span> <span class="va">prod_flux</span> <span class="op">-</span> <span class="va">loss_flux</span>,</span>
@@ -1484,13 +1484,13 @@ compute central-difference normalized sensitivities
 <code>+/- 5%</code> parameter perturbations.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sens_params</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  <span class="st">"lambda_age"</span>, <span class="st">"k_glu"</span>, <span class="st">"n_glu"</span>, <span class="st">"mu_age"</span>,</span>
-<span>  <span class="st">"s_mcp"</span>, <span class="st">"lambda_mcp"</span>, <span class="st">"k_age"</span>, <span class="st">"mu_mcp"</span>,</span>
-<span>  <span class="st">"lambda_mac"</span>, <span class="st">"k_mcp"</span>, <span class="st">"n_mcp"</span>, <span class="st">"mac0"</span>, <span class="st">"mu_mac"</span>,</span>
-<span>  <span class="st">"s_tgf"</span>, <span class="st">"lambda_tgf"</span>, <span class="st">"mu_tgf"</span>,</span>
-<span>  <span class="st">"s_amc"</span>, <span class="st">"lambda_amc"</span>, <span class="st">"k_tgf"</span>, <span class="st">"n_tgf"</span>, <span class="st">"mu_amc"</span>, <span class="st">"mc_const"</span>,</span>
-<span>  <span class="st">"lambda_mmp"</span>, <span class="st">"gamma_mmp"</span>, <span class="st">"mu_mmp"</span>, <span class="st">"gamma_timp"</span>, <span class="st">"mu_timp"</span>,</span>
-<span>  <span class="st">"lambda_col"</span>, <span class="st">"lambda_cola"</span>, <span class="st">"mu_col"</span>, <span class="st">"gamma_col"</span></span>
+<span>  <span class="st">"ksyn_age"</span>, <span class="st">"k_glu"</span>, <span class="st">"n_glu"</span>, <span class="st">"kdeg_age"</span>,</span>
+<span>  <span class="st">"s_mcp"</span>, <span class="st">"ksyn_mcp_age"</span>, <span class="st">"k_age"</span>, <span class="st">"kdeg_mcp"</span>,</span>
+<span>  <span class="st">"ksyn_mac_mcp"</span>, <span class="st">"k_mcp"</span>, <span class="st">"n_mcp"</span>, <span class="st">"conc_macrophage_blood"</span>, <span class="st">"kdeath_mac"</span>,</span>
+<span>  <span class="st">"ksyn_tgfb"</span>, <span class="st">"ksyn_tgfb_mac"</span>, <span class="st">"kdeg_tgfb"</span>,</span>
+<span>  <span class="st">"s_amc"</span>, <span class="st">"ksyn_amc_tgfb"</span>, <span class="st">"k_tgf"</span>, <span class="st">"n_tgf"</span>, <span class="st">"kdeath_amc"</span>, <span class="st">"mc_const"</span>,</span>
+<span>  <span class="st">"ksyn_mmp_mac"</span>, <span class="st">"kon_mmp_timp"</span>, <span class="st">"kdeg_mmp"</span>, <span class="st">"kon_timp_mmp"</span>, <span class="st">"kdeg_timp"</span>,</span>
+<span>  <span class="st">"ksyn_collagen_mc"</span>, <span class="st">"ksyn_collagen_amc"</span>, <span class="st">"kdeg_collagen"</span>, <span class="st">"kdeg_col_mmp"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">peak_base</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_base</span><span class="op">$</span><span class="va">collagen</span><span class="op">)</span></span>
@@ -1521,10 +1521,10 @@ compute central-difference normalized sensitivities
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="va">sens_vals</span><span class="op">[[</span><span class="st">"n_mcp"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;</span> <span class="fl">0</span>,</span>
 <span>  <span class="va">sens_vals</span><span class="op">[[</span><span class="st">"k_mcp"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;</span> <span class="fl">0</span>,</span>
-<span>  <span class="va">sens_vals</span><span class="op">[[</span><span class="st">"mu_mcp"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;</span> <span class="fl">0</span>,</span>
+<span>  <span class="va">sens_vals</span><span class="op">[[</span><span class="st">"kdeg_mcp"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;</span> <span class="fl">0</span>,</span>
 <span>  <span class="va">sens_vals</span><span class="op">[[</span><span class="st">"mc_const"</span><span class="op">]</span><span class="op">]</span> <span class="op">&gt;</span> <span class="fl">0</span>,</span>
-<span>  <span class="va">sens_vals</span><span class="op">[[</span><span class="st">"lambda_tgf"</span><span class="op">]</span><span class="op">]</span> <span class="op">&gt;</span> <span class="fl">0</span>,</span>
-<span>  <span class="va">sens_vals</span><span class="op">[[</span><span class="st">"lambda_amc"</span><span class="op">]</span><span class="op">]</span> <span class="op">&gt;</span> <span class="fl">0</span></span>
+<span>  <span class="va">sens_vals</span><span class="op">[[</span><span class="st">"ksyn_tgfb_mac"</span><span class="op">]</span><span class="op">]</span> <span class="op">&gt;</span> <span class="fl">0</span>,</span>
+<span>  <span class="va">sens_vals</span><span class="op">[[</span><span class="st">"ksyn_amc_tgfb"</span><span class="op">]</span><span class="op">]</span> <span class="op">&gt;</span> <span class="fl">0</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sens_df</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">parameter</span>, y <span class="op">=</span> <span class="va">sensitivity</span>, fill <span class="op">=</span> <span class="va">direction</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1571,21 +1571,21 @@ MC is constant at the value listed in Table 1, but Table 1 omitted the
 <code>MC = 0.67 g/mL</code>.</li>
 <li>
 <strong>Collagen enzymatic lysis term
-(<code>- gamma_col * mmp * collagen</code>)</strong>: Printed Equation 9
-reads
+(<code>- kdeg_col_mmp * mmp * collagen</code>)</strong>: Printed
+Equation 9 reads
 <code>dCOL/dt = lambda_COL*MC + lambda_COLA*AMC - mu_COL*COL - gamma_COL*MMP</code>
 (missing <code>* COL</code> and printing <code>gamma_COL</code> with
 units <code>day^-1</code>), whereas <code>GlomerularFibrosis.m</code>
 (line 83) implements
 <code>dCOLdt = L_COL*MC + L_COLA*AMC - G_COL*MMP*COL - mu_COL*COL</code>.
 The code’s second-order mass-action form is used (with
-<code>gamma_col</code> in <code>mL/(g*day)</code>), which is
+<code>kdeg_col_mmp</code> in <code>mL/(g*day)</code>), which is
 dimensionally consistent and reproduces Table 2
 (<code>COLss = 2.94 g/mL</code>) and Figure 8B (<code>3.01</code>-fold
 collagen increase at week 24).</li>
 <li>
 <strong>TIMP production rate
-(<code>lambda_timp = 0.2 * lambda_mmp</code>)</strong>: Section 2.3.6
+(<code>lambda_timp = 0.2 * ksyn_mmp_mac</code>)</strong>: Section 2.3.6
 states that <code>lambda_TIMP</code> is constrained to one-fifth of
 <code>lambda_MMP</code> as in Hao et al. (2014), and
 <code>GlomerularFibrosis.m</code> (line 50) enforces
@@ -1595,17 +1595,19 @@ states that <code>lambda_TIMP</code> is constrained to one-fifth of
 <code>6.00e-5</code>). The code’s constraint
 <code>f_timp_mmp = 0.2</code> is implemented.</li>
 <li>
-<strong>MMP-TIMP binding constants (<code>gamma_mmp = 4.98e8</code>,
-<code>gamma_timp = 1.04e9 mL/(g*day)</code>)</strong>: Table 1 prints
+<strong>MMP-TIMP binding constants
+(<code>kon_mmp_timp = 4.98e8</code>,
+<code>kon_timp_mmp = 1.04e9 mL/(g*day)</code>)</strong>: Table 1 prints
 <code>1.46e8</code> and <code>6.9e8 mL/(g*day)</code> (matching
 <code>parameter_vals.m</code>), whereas
 <code>ModelFitResultsFinal.mat</code> (<code>FitColData</code>) used
 <code>4.98e8</code> and <code>1.04e9 mL/(g*day)</code>. The
 <code>ModelFitResultsFinal.mat</code> values are used because they are
-the values with which <code>lambda_mmp</code>, <code>lambda_cola</code>,
-and <code>gamma_col</code> were fitted and are the only values that
-reproduce Table 2 (<code>MMPss = 1.46e-6</code>,
-<code>TIMPss = 9.05e-10</code>, <code>COLss = 2.94 g/mL</code>).</li>
+the values with which <code>ksyn_mmp_mac</code>,
+<code>ksyn_collagen_amc</code>, and <code>kdeg_col_mmp</code> were
+fitted and are the only values that reproduce Table 2
+(<code>MMPss = 1.46e-6</code>, <code>TIMPss = 9.05e-10</code>,
+<code>COLss = 2.94 g/mL</code>).</li>
 <li>
 <strong>Blood glucose baseline and diabetic plateau
 (<code>glu_base = 1.044e-3</code>,

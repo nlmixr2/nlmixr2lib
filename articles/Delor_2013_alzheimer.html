@@ -245,38 +245,38 @@ table below collects them in one place.</p>
 <td>Table 2 final ‘Slow disease progression rate, 1/year’ = 0.26</td>
 </tr>
 <tr class="odd">
-<td><code>ldot</code></td>
+<td><code>ltime_disease_onset</code></td>
 <td>
 <code>log(16.1)</code> (16.1 years)</td>
 <td>Table 2 final ‘DOT, year’ = 16.1</td>
 </tr>
 <tr class="even">
-<td><code>cov_cdr_sob_dot</code></td>
+<td><code>cov_cdr_sob_time_disease_onset</code></td>
 <td>-0.072</td>
 <td>Table 2 final ‘COV CDR-SOB on DOT’</td>
 </tr>
 <tr class="odd">
-<td><code>cov_adas_cog_dot</code></td>
+<td><code>cov_adas_cog_time_disease_onset</code></td>
 <td>-0.0439</td>
 <td>Table 2 final ‘COV ADAS on DOT’</td>
 </tr>
 <tr class="even">
-<td><code>lalpha</code></td>
+<td><code>lkaccel_progression</code></td>
 <td><code>log(0.0499)</code></td>
 <td>Table 2 final ‘Multiplicative term (alpha)’ = 0.0499</td>
 </tr>
 <tr class="odd">
-<td><code>cov_mmse_alpha</code></td>
+<td><code>cov_mmse_kaccel_progression</code></td>
 <td>-2.01</td>
 <td>Table 2 final ‘COV SCORE_MMSE on alpha’</td>
 </tr>
 <tr class="even">
-<td><code>blc</code></td>
+<td><code>shift_baseline_cdr_sob</code></td>
 <td>4.48</td>
 <td>Table 2 final ‘Baseline correction (BLC)’ = 4.48</td>
 </tr>
 <tr class="odd">
-<td><code>lpl</code></td>
+<td><code>lemax_placebo</code></td>
 <td><code>log(0.434)</code></td>
 <td>Table 2 final ‘Placebo magnitude (PL)’ = 0.434</td>
 </tr>
@@ -306,17 +306,17 @@ table below collects them in one place.</p>
 <td>Table 2 final ‘COV SCORE_RHPNM on $MIX’</td>
 </tr>
 <tr class="odd">
-<td><code>etaldot</code></td>
+<td><code>etaltime_disease_onset</code></td>
 <td>omega^2 = 0.000225</td>
 <td>Table 2 final IIV(DOT) = 1.5%</td>
 </tr>
 <tr class="even">
-<td><code>etalalpha</code></td>
+<td><code>etalkaccel_progression</code></td>
 <td>omega^2 = 0.3433</td>
 <td>Table 2 final IIV(alpha) = 64%</td>
 </tr>
 <tr class="odd">
-<td><code>etalpl</code></td>
+<td><code>etalemax_placebo</code></td>
 <td>omega^2 = 0.5537</td>
 <td>Table 2 final IIV(PL) = 86%</td>
 </tr>
@@ -545,11 +545,11 @@ as <code>p_slow_indiv * cdr_slow + p_fast_indiv * cdr_fast</code>.</p>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">sims</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">scenarios</span><span class="op">)</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="fu">simulate_one</span><span class="op">(</span><span class="va">scenarios</span><span class="op">[</span><span class="va">i</span>, <span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldot', 'etalalpha', 'etalpl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldot', 'etalalpha', 'etalpl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldot', 'etalalpha', 'etalpl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldot', 'etalalpha', 'etalpl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaldot', 'etalalpha', 'etalpl'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltime_disease_onset', 'etalkaccel_progression', 'etalemax_placebo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltime_disease_onset', 'etalkaccel_progression', 'etalemax_placebo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltime_disease_onset', 'etalkaccel_progression', 'etalemax_placebo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltime_disease_onset', 'etalkaccel_progression', 'etalemax_placebo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltime_disease_onset', 'etalkaccel_progression', 'etalemax_placebo'</span></span>
 <span><span class="va">sim_all</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="va">sims</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Pivot to long form for plotting both branches.</span></span>

@@ -357,9 +357,9 @@ and A-beta42 increase according to their biomarker change”</td>
 </table>
 <p><code>x</code> is the A-beta40 load and <code>y</code> the A-beta42
 load. Note that in both branches the A-beta42 term carries
-<code>alpha*</code> (<code>alpha_ab42</code>); only the
+<code>alpha*</code> (<code>slope_nmda_ab42</code>); only the
 <code>(x0 - x)</code> term in (1B) carries <code>alpha</code>
-(<code>alpha_ab40</code>). The two branches agree at
+(<code>slope_nmda_ab40</code>). The two branches agree at
 <code>x = x0</code>, where both reduce to
 <code>g0 * [1 + delta - y*alpha*]</code>.</p>
 </div>
@@ -377,10 +377,10 @@ load. Note that in both branches the A-beta42 term carries
 <span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <colgroup>
-<col width="11%">
+<col width="12%">
 <col width="7%">
 <col width="4%">
-<col width="76%">
+<col width="75%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Parameter</th>
@@ -397,28 +397,28 @@ load. Note that in both branches the A-beta42 term carries
 A-beta load units (unitless)</td>
 </tr>
 <tr class="even">
-<td align="left">delta_g</td>
+<td align="left">emax_nmda_ab40</td>
 <td align="right">0.025000</td>
 <td align="left">TRUE</td>
 <td align="left">Maximal relative increase in NMDA conductance from
 A-beta40, delta (unitless)</td>
 </tr>
 <tr class="odd">
-<td align="left">alpha_ab40</td>
+<td align="left">slope_nmda_ab40</td>
 <td align="right">0.002000</td>
 <td align="left">TRUE</td>
 <td align="left">Slope of NMDA conductance decline above x0 per A-beta40
 unit, alpha; 1/unit (unitless)</td>
 </tr>
 <tr class="even">
-<td align="left">alpha_ab42</td>
+<td align="left">slope_nmda_ab42</td>
 <td align="right">0.002000</td>
 <td align="left">TRUE</td>
 <td align="left">Slope of NMDA conductance decline per A-beta42 unit,
 alpha*; 1/unit (unitless)</td>
 </tr>
 <tr class="odd">
-<td align="left">beta_a7</td>
+<td align="left">slope_a7_abeta</td>
 <td align="right">0.030000</td>
 <td align="left">TRUE</td>
 <td align="left">Coupling factor of summed A-beta load on alpha-7 nAChR
@@ -535,12 +535,13 @@ treatment, 0 = placebo (unitless)</td>
 calibrated parameterisation and estimates nothing from a user’s
 data.</p>
 <p>The coupling set (<code>x0_ab40 = 2</code>,
-<code>delta_g = 0.025</code>, <code>beta_a7 = 0.03</code>,
-<code>alpha_ab40 = 0.002</code>, <code>alpha_ab42 = 0.002</code>) is the
-<strong>final</strong> set, from the closing sentence of Results
-“Sensitivity analysis”. The paper quotes two earlier sets that this
-supersedes: an exploratory set in “Constraining system parameters using
-clinical data” (<code>delta = 0.015</code>, <code>alpha = 0.0015</code>,
+<code>emax_nmda_ab40 = 0.025</code>, <code>slope_a7_abeta = 0.03</code>,
+<code>slope_nmda_ab40 = 0.002</code>,
+<code>slope_nmda_ab42 = 0.002</code>) is the <strong>final</strong> set,
+from the closing sentence of Results “Sensitivity analysis”. The paper
+quotes two earlier sets that this supersedes: an exploratory set in
+“Constraining system parameters using clinical data”
+(<code>delta = 0.015</code>, <code>alpha = 0.0015</code>,
 <code>alpha* = 0.00035</code>, <code>beta = 0.025</code>) and the Figure
 3 set (<code>delta = 0.025</code>, <code>alpha = 0.002</code>,
 <code>alpha* = 0.002</code>, <code>beta</code> unstated).</p>
@@ -598,14 +599,14 @@ heterozygote; discretized 0-16 in the paper</td>
 <td>positions on the A-beta40 axis</td>
 </tr>
 <tr class="even">
-<td><code>delta_g</code></td>
+<td><code>emax_nmda_ab40</code></td>
 <td>dimensionless</td>
 <td>relative conductance increment</td>
 </tr>
 <tr class="odd">
 <td>
-<code>alpha_ab40</code>, <code>alpha_ab42</code>,
-<code>beta_a7</code>
+<code>slope_nmda_ab40</code>, <code>slope_nmda_ab42</code>,
+<code>slope_a7_abeta</code>
 </td>
 <td>1 / load unit</td>
 <td>slopes per load unit</td>
@@ -625,8 +626,8 @@ heterozygote; discretized 0-16 in the paper</td>
 <code>d/dt(synapse)</code> is
 <code>[1/week] x [dimensionless] = 1/[week]</code>, matching a
 dimensionless state per week. In Equations (1A)/(1B)/(2) every additive
-term is dimensionless: <code>delta_g</code> and
-<code>delta_g*(x/x0)</code> directly, and <code>alpha*y</code>,
+term is dimensionless: <code>emax_nmda_ab40</code> and
+<code>emax_nmda_ab40*(x/x0)</code> directly, and <code>alpha*y</code>,
 <code>alpha*(x0-x)</code>, <code>beta*(x+y)</code> as
 <code>[1/load unit] x [load units]</code>.</p>
 </div>
@@ -812,10 +813,10 @@ rest on – is that NMDA conductance <em>rises</em> with A-beta40 up to
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">by_y</span><span class="op">$</span><span class="va">gNmdaRel</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">by_y</span><span class="op">$</span><span class="va">abeta42</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.002</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">by_y</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
 <span>  <span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>With <code>delta_g = 0</code> the beneficial arm disappears entirely
-– the paper’s key sensitivity result, which it uses to argue that a
-neurostimulatory A-beta40 effect is <em>necessary</em> to reproduce
-three independent clinical datasets.</p>
+<p>With <code>emax_nmda_ab40 = 0</code> the beneficial arm disappears
+entirely – the paper’s key sensitivity result, which it uses to argue
+that a neurostimulatory A-beta40 effect is <em>necessary</em> to
+reproduce three independent clinical datasets.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">no_delta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">8</span>, <span class="fl">16</span><span class="op">)</span>,</span>
@@ -823,7 +824,7 @@ three independent clinical datasets.</p>
 <span>    <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>      id <span class="op">=</span> <span class="fl">1L</span>, time <span class="op">=</span> <span class="fl">0</span>, evid <span class="op">=</span> <span class="fl">0L</span>, amt <span class="op">=</span> <span class="cn">NA_real_</span>, APOE4_COUNT <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>      abeta40_bl <span class="op">=</span> <span class="va">v</span>, abeta42_bl <span class="op">=</span> <span class="fl">0</span>, frac_red40 <span class="op">=</span> <span class="fl">0</span>, frac_red42 <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>      sw_mci <span class="op">=</span> <span class="fl">0</span>, delta_g <span class="op">=</span> <span class="fl">0</span></span>
+<span>      sw_mci <span class="op">=</span> <span class="fl">0</span>, emax_nmda_ab40 <span class="op">=</span> <span class="fl">0</span></span>
 <span>    <span class="op">)</span></span>
 <span>    <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">ui</span>, <span class="va">ev</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span><span class="op">$</span><span class="va">gNmdaRel</span></span>
 <span>  <span class="op">}</span>,</span>

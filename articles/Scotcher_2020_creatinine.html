@@ -286,10 +286,10 @@ block group <code>N</code>
 </tr>
 <tr class="odd">
 <td>
-<code>rsyn</code>, <code>lvc_creatinine</code>,
+<code>ksyn_creatinine</code>, <code>lvc_creatinine</code>,
 <code>cl_nonrenal_creatinine</code>, <code>gfr</code>,
-<code>v_ptbi</code>, <code>q_pt</code>, <code>v_ptc</code>,
-<code>v_ptfilt</code>, <code>q_ptdt</code>
+<code>v_ptbi</code>, <code>q_proximal_tubule_blood</code>,
+<code>v_ptc</code>, <code>v_ptfilt</code>, <code>q_ptdt</code>
 </td>
 <td>70.8 mg/h, 43.499 L, 0.17 L/h, 7.5 L/h, 0.08176 L, 58.449 L/h,
 0.066076 L, 0.053529 L, 2.7 L/h</td>
@@ -325,8 +325,9 @@ block group <code>N</code>
 </tr>
 <tr class="even">
 <td>
-<code>ft_oct2</code>, <code>ft_mate1</code>,
-<code>ft_mate2k</code>
+<code>ratio_clint_oct2_oat2</code>,
+<code>ratio_clint_mate1_oat2</code>,
+<code>ratio_clint_mate2k_oat2</code>
 </td>
 <td>see files</td>
 <td>Eq 22; deposited <code>optimList.Rel</code>
@@ -335,8 +336,8 @@ block group <code>N</code>
 <tr class="odd">
 <td>
 <code>sa_pt</code>, <code>sa_loh</code>, <code>sa_dt</code>,
-<code>sa_cd</code>, <code>q_loh</code>, <code>q_dt</code>,
-<code>q_cd</code>, <code>f_transcellular</code>
+<code>sa_cd</code>, <code>q_loh</code>, <code>q_distal_tubule</code>,
+<code>q_collecting_duct</code>, <code>f_transcellular</code>
 </td>
 <td>see files</td>
 <td><code>reabivive.m</code></td>
@@ -757,9 +758,9 @@ to the mechanistic models through <code>depot_creatinine</code>; the two
 curves agree with the closed-form one-compartment profile because
 creatinine renal clearance is linear.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">one_cmt</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">t</span>, <span class="va">dose</span>, <span class="va">v</span> <span class="op">=</span> <span class="fl">43.7</span>, <span class="va">cl</span> <span class="op">=</span> <span class="fl">8.2</span> <span class="op">+</span> <span class="fl">0.17</span>, <span class="va">ka</span> <span class="op">=</span> <span class="fl">1</span>, <span class="va">rsyn</span> <span class="op">=</span> <span class="fl">70.8</span><span class="op">)</span> <span class="op">{</span></span>
+<code class="sourceCode R"><span><span class="va">one_cmt</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">t</span>, <span class="va">dose</span>, <span class="va">v</span> <span class="op">=</span> <span class="fl">43.7</span>, <span class="va">cl</span> <span class="op">=</span> <span class="fl">8.2</span> <span class="op">+</span> <span class="fl">0.17</span>, <span class="va">ka</span> <span class="op">=</span> <span class="fl">1</span>, <span class="va">ksyn_creatinine</span> <span class="op">=</span> <span class="fl">70.8</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">k</span> <span class="op">&lt;-</span> <span class="va">cl</span> <span class="op">/</span> <span class="va">v</span></span>
-<span>  <span class="va">rsyn</span> <span class="op">/</span> <span class="va">cl</span> <span class="op">+</span> <span class="va">dose</span> <span class="op">*</span> <span class="va">ka</span> <span class="op">/</span> <span class="op">(</span><span class="va">v</span> <span class="op">*</span> <span class="op">(</span><span class="va">ka</span> <span class="op">-</span> <span class="va">k</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">k</span> <span class="op">*</span> <span class="va">t</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">ka</span> <span class="op">*</span> <span class="va">t</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">ksyn_creatinine</span> <span class="op">/</span> <span class="va">cl</span> <span class="op">+</span> <span class="va">dose</span> <span class="op">*</span> <span class="va">ka</span> <span class="op">/</span> <span class="op">(</span><span class="va">v</span> <span class="op">*</span> <span class="op">(</span><span class="va">ka</span> <span class="op">-</span> <span class="va">k</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">k</span> <span class="op">*</span> <span class="va">t</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">ka</span> <span class="op">*</span> <span class="va">t</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">fig3</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">340</span>, <span class="fl">3000</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">dose</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span></span>
@@ -1212,13 +1213,14 @@ the study.</li>
 <strong>Transporter clearances.</strong> The paper fitted the OAT2
 intrinsic clearance and kept the ratios of the other transporters to
 OAT2 fixed (Eq 22). The packaged models keep that parameterisation:
-<code>clint_oat2</code> is the fitted value, <code>ft_oct2</code>,
-<code>ft_mate1</code> and <code>ft_mate2k</code> are the fixed ratios
-from the deposited workspace. In the uptake model <code>ft_oct2</code>
-applies to CL_int,OCT2 (Eq 10) and in the bidirectional model to
-CL_int,OCT2,preMP (Eq 8); in both it acts on the cationic fraction only,
-which is why Table 3 reports the product with the cationic fraction at
-pH 7.4.</li>
+<code>clint_oat2</code> is the fitted value,
+<code>ratio_clint_oct2_oat2</code>, <code>ratio_clint_mate1_oat2</code>
+and <code>ratio_clint_mate2k_oat2</code> are the fixed ratios from the
+deposited workspace. In the uptake model
+<code>ratio_clint_oct2_oat2</code> applies to CL_int,OCT2 (Eq 10) and in
+the bidirectional model to CL_int,OCT2,preMP (Eq 8); in both it acts on
+the cationic fraction only, which is why Table 3 reports the product
+with the cationic fraction at pH 7.4.</li>
 <li>
 <strong>IC50 column order in Table S-5.</strong> The printed header
 of Table S-5 lists OCT2 before OAT2. The deposited code gives

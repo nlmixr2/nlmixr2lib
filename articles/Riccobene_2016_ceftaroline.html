@@ -337,7 +337,7 @@ the residual SDs below are therefore <code>sqrt(variance)</code>.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lrelf</code> (PCELF)</td>
+<code>lratio_elf_plasma</code> (PCELF)</td>
 <td>0.193 (0.161, 0.226)</td>
 <td>Suppl. Table 1, theta17; main text Results quotes (0.171,
 0.215)</td>
@@ -390,7 +390,7 @@ Errata)</td>
 <td>Suppl. Table 1, VAR(Vp1c)</td>
 </tr>
 <tr class="even">
-<td><code>etalrelf</code></td>
+<td><code>etalratio_elf_plasma</code></td>
 <td>0.128 (%CV 35.8)</td>
 <td>Suppl. Table 1, VAR(PCELF)</td>
 </tr>
@@ -1288,7 +1288,7 @@ it implies is <code>PCELF / (1 - 0.20)</code>.</p>
 <code class="sourceCode R"><span><span class="co"># relf is returned as a column by rxSolve; in the omega = NA typical solve it is</span></span>
 <span><span class="co"># exactly the tabulated PCELF, so this reads the packaged value back rather than</span></span>
 <span><span class="co"># restating it.</span></span>
-<span><span class="va">pc_elf</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">sim_typical</span><span class="op">$</span><span class="va">relf</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">pc_elf</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">sim_typical</span><span class="op">$</span><span class="va">ratio_elf_plasma</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">pc_elf</span><span class="op">)</span> <span class="op">==</span> <span class="fl">1L</span><span class="op">)</span></span>
 <span><span class="va">fu</span> <span class="op">&lt;-</span> <span class="fl">0.8</span>   <span class="co"># unbound fraction in plasma; 20% protein binding (paper Methods, ref 13)</span></span>
 <span></span>

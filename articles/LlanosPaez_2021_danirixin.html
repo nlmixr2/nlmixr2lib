@@ -298,13 +298,13 @@ best</td>
 </tr>
 <tr class="odd">
 <td>
-<code>psi0</code> (typical baseline)</td>
+<code>rbase_latent_disease</code> (typical baseline)</td>
 <td>0, not estimated</td>
 <td>Methods (‘mean value fixed to 0’); Table S1</td>
 </tr>
 <tr class="even">
 <td>
-<code>etapsi0</code> variance</td>
+<code>etarbase_latent_disease</code> variance</td>
 <td>1.54</td>
 <td>Table S2 step-function rows, baseline omega^2</td>
 </tr>
@@ -417,7 +417,7 @@ both arms, each scaled by its own arm’s variance.</p>
 <span><span class="va">eta_sd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="va">omega</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">cohort</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  k <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n_per_arm</span><span class="op">)</span>,</span>
-<span>  etapsi0 <span class="op">=</span> <span class="va">z</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">*</span> <span class="va">eta_sd</span><span class="op">[[</span><span class="st">"etapsi0"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>  etarbase_latent_disease <span class="op">=</span> <span class="va">z</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">*</span> <span class="va">eta_sd</span><span class="op">[[</span><span class="st">"etarbase_latent_disease"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>  etaltr_danirixin <span class="op">=</span> <span class="va">z</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">*</span> <span class="va">eta_sd</span><span class="op">[[</span><span class="st">"etaltr_danirixin"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>  etaltr_pbo <span class="op">=</span> <span class="va">z</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">*</span> <span class="va">eta_sd</span><span class="op">[[</span><span class="st">"etaltr_pbo"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>  etarmax_danirixin <span class="op">=</span> <span class="va">z</span><span class="op">[</span>, <span class="fl">3</span><span class="op">]</span> <span class="op">*</span> <span class="va">eta_sd</span><span class="op">[[</span><span class="st">"etarmax_danirixin"</span><span class="op">]</span><span class="op">]</span>,</span>
@@ -476,7 +476,7 @@ their tick marks.</p>
 <span><span class="co"># return NA score probabilities. Only the day-0 rows are used.</span></span>
 <span><span class="va">icc_events</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">psi_grid</span><span class="op">)</span>, evid <span class="op">=</span> <span class="fl">0</span>, cmt <span class="op">=</span> <span class="st">"exact1"</span>,</span>
-<span>  TRT_DANIRIXIN <span class="op">=</span> <span class="fl">0</span>, etapsi0 <span class="op">=</span> <span class="va">psi_grid</span>,</span>
+<span>  TRT_DANIRIXIN <span class="op">=</span> <span class="fl">0</span>, etarbase_latent_disease <span class="op">=</span> <span class="va">psi_grid</span>,</span>
 <span>  etaltr_danirixin <span class="op">=</span> <span class="fl">0</span>, etaltr_pbo <span class="op">=</span> <span class="fl">0</span>, etarmax_danirixin <span class="op">=</span> <span class="fl">0</span>, etarmax_pbo <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  etalmet_start <span class="op">=</span> <span class="fl">0</span>, etalmet_end <span class="op">=</span> <span class="fl">0</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -612,7 +612,7 @@ few days:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">typ</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="fl">1</span>, time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">40</span>, <span class="fl">70</span>, by <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span>, evid <span class="op">=</span> <span class="fl">0</span>, cmt <span class="op">=</span> <span class="st">"exact1"</span>,</span>
-<span>  TRT_DANIRIXIN <span class="op">=</span> <span class="fl">0</span>, etapsi0 <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  TRT_DANIRIXIN <span class="op">=</span> <span class="fl">0</span>, etarbase_latent_disease <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  etaltr_danirixin <span class="op">=</span> <span class="fl">0</span>, etaltr_pbo <span class="op">=</span> <span class="fl">0</span>, etarmax_danirixin <span class="op">=</span> <span class="fl">0</span>, etarmax_pbo <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  etalmet_start <span class="op">=</span> <span class="fl">0</span>, etalmet_end <span class="op">=</span> <span class="fl">0</span></span>
 <span><span class="op">)</span></span>
@@ -632,7 +632,7 @@ few days:</p>
 <span><span class="va">gap_met</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">after</span>, <span class="fu"><a href="https://rdrr.io/r/stats/approxfun.html" class="external-link">approx</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">escore_ss</span> <span class="op">-</span> <span class="va">escore_exact7</span>, xout <span class="op">=</span> <span class="va">time</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="va">met</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span><span class="op">$</span><span class="va">y</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>gap_at_step <span class="op">=</span> <span class="va">gap0</span>, gap_one_met_later <span class="op">=</span> <span class="va">gap_met</span>, ratio <span class="op">=</span> <span class="va">gap_met</span> <span class="op">/</span> <span class="va">gap0</span><span class="op">)</span></span>
 <span><span class="co">#&gt;       gap_at_step gap_one_met_later             ratio </span></span>
-<span><span class="co">#&gt;        0.07271833        0.02776760        0.38185147</span></span>
+<span><span class="co">#&gt;        0.07271825        0.02776757        0.38185147</span></span>
 <span><span class="co"># A neighbour-only chain does not relax as a single exponential, but most of</span></span>
 <span><span class="co"># the gap closes within one MET.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">gap0</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="va">gap_met</span> <span class="op">/</span> <span class="va">gap0</span> <span class="op">&lt;</span> <span class="fl">0.6</span><span class="op">)</span></span></code></pre></div>

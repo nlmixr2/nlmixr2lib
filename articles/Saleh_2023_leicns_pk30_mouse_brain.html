@@ -557,7 +557,7 @@ barrier topology at once.</p>
 <span>  <span class="va">z</span> <span class="op">&lt;-</span> <span class="va">s</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span>, <span class="op">]</span></span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>drug <span class="op">=</span> <span class="va">d</span>,</span>
 <span>                 `Kp,uu published` <span class="op">=</span> <span class="va">kpuu_published</span><span class="op">[[</span><span class="va">d</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>                 `Kp,uu simulated` <span class="op">=</span> <span class="va">z</span><span class="op">$</span><span class="va">Cbrain_ecf</span> <span class="op">/</span> <span class="va">z</span><span class="op">$</span><span class="va">Ccu</span><span class="op">)</span></span>
+<span>                 `Kp,uu simulated` <span class="op">=</span> <span class="va">z</span><span class="op">$</span><span class="va">Cbrain_ecf</span> <span class="op">/</span> <span class="va">z</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">bind_rows</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>`Error (%)` <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">`Kp,uu simulated`</span> <span class="op">-</span> <span class="va">`Kp,uu published`</span><span class="op">)</span> <span class="op">/</span> <span class="va">`Kp,uu published`</span><span class="op">)</span></span>
@@ -680,7 +680,7 @@ infusion.</p>
 <span>                                        returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="va">s</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">time</span><span class="op">)</span>, <span class="op">]</span></span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>drug <span class="op">=</span> <span class="va">d</span>, dose_ng <span class="op">=</span> <span class="va">amt</span>, time <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">time</span>,</span>
-<span>                 Ccu <span class="op">=</span> <span class="fu">clean_conc</span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Ccu</span><span class="op">)</span>,</span>
+<span>                 Cc_unbound <span class="op">=</span> <span class="fu">clean_conc</span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">)</span>,</span>
 <span>                 Cbrain_ecf <span class="op">=</span> <span class="fu">clean_conc</span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Cbrain_ecf</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">bind_rows</span><span class="op">(</span><span class="op">)</span></span>
@@ -698,13 +698,13 @@ infusion.</p>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl'</span></span></code></pre></div>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">conc_long</span> <span class="op">&lt;-</span> <span class="va">sims</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">drug</span>, <span class="va">time</span>, <span class="va">Ccu</span>, <span class="va">Cbrain_ecf</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Ccu</span>, <span class="va">Cbrain_ecf</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"analyte"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">drug</span>, <span class="va">time</span>, <span class="va">Cc_unbound</span>, <span class="va">Cbrain_ecf</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc_unbound</span>, <span class="va">Cbrain_ecf</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"analyte"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">conc</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">dose_long</span> <span class="op">&lt;-</span> <span class="va">sims</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">distinct</span><span class="op">(</span><span class="va">drug</span>, <span class="va">dose_ng</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/expand_grid.html" class="external-link">expand_grid</a></span><span class="op">(</span>analyte <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Ccu"</span>, <span class="st">"Cbrain_ecf"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/expand_grid.html" class="external-link">expand_grid</a></span><span class="op">(</span>analyte <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cc_unbound"</span>, <span class="st">"Cbrain_ecf"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>time <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">o_conc</span> <span class="op">&lt;-</span> <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAconc.html" class="external-link">PKNCAconc</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">conc_long</span><span class="op">)</span>, <span class="va">conc</span> <span class="op">~</span> <span class="va">time</span> <span class="op">|</span> <span class="va">analyte</span> <span class="op">/</span> <span class="va">drug</span><span class="op">)</span></span>
@@ -719,10 +719,10 @@ infusion.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">PPTESTCD</span> <span class="op">==</span> <span class="st">"auclast"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">select</span><span class="op">(</span><span class="va">analyte</span>, <span class="va">drug</span>, <span class="va">PPORRES</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_wider</span><span class="op">(</span>names_from <span class="op">=</span> <span class="va">analyte</span>, values_from <span class="op">=</span> <span class="va">PPORRES</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">mutate</span><span class="op">(</span>`AUC ratio` <span class="op">=</span> <span class="va">Cbrain_ecf</span> <span class="op">/</span> <span class="va">Ccu</span>,</span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>`AUC ratio` <span class="op">=</span> <span class="va">Cbrain_ecf</span> <span class="op">/</span> <span class="va">Cc_unbound</span>,</span>
 <span>         `Kp,uu published` <span class="op">=</span> <span class="va">kpuu_published</span><span class="op">[</span><span class="va">drug</span><span class="op">]</span>,</span>
 <span>         `Error (%)` <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">`AUC ratio`</span> <span class="op">-</span> <span class="va">`Kp,uu published`</span><span class="op">)</span> <span class="op">/</span> <span class="va">`Kp,uu published`</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">rename</span><span class="op">(</span><span class="st">"AUClast brain ECF"</span> <span class="op">=</span> <span class="va">Cbrain_ecf</span>, <span class="st">"AUClast unbound plasma"</span> <span class="op">=</span> <span class="va">Ccu</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">rename</span><span class="op">(</span><span class="st">"AUClast brain ECF"</span> <span class="op">=</span> <span class="va">Cbrain_ecf</span>, <span class="st">"AUClast unbound plasma"</span> <span class="op">=</span> <span class="va">Cc_unbound</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">arrange</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">drug</span>, <span class="va">drugs</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">gate2</span>, digits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">5</span>, <span class="fl">5</span>, <span class="fl">4</span><span class="op">)</span>,</span>
@@ -997,9 +997,9 @@ model prediction only.</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">plot_dat</span> <span class="op">&lt;-</span> <span class="va">sims</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="va">time</span> <span class="op">&lt;=</span> <span class="fl">1440</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Ccu</span>, <span class="va">Cbrain_ecf</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"analyte"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc_unbound</span>, <span class="va">Cbrain_ecf</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"analyte"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">conc</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">mutate</span><span class="op">(</span>analyte <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">analyte</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Ccu"</span>, <span class="st">"Cbrain_ecf"</span><span class="op">)</span>,</span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>analyte <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">analyte</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cc_unbound"</span>, <span class="st">"Cbrain_ecf"</span><span class="op">)</span>,</span>
 <span>                          labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"unbound plasma"</span>, <span class="st">"unbound brain ECF"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>         drug <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">drug</span>, levels <span class="op">=</span> <span class="va">drugs</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -1050,9 +1050,9 @@ on the same footing.</p>
 <span></span>
 <span><span class="va">vpc_ribo</span> <span class="op">&lt;-</span> <span class="va">sim_ribo</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">sim.id</span>, <span class="va">time</span>, <span class="va">Ccu</span>, <span class="va">Cbrain_ecf</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Ccu</span>, <span class="va">Cbrain_ecf</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"analyte"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">mutate</span><span class="op">(</span>analyte <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">analyte</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Ccu"</span>, <span class="st">"Cbrain_ecf"</span><span class="op">)</span>,</span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">sim.id</span>, <span class="va">time</span>, <span class="va">Cc_unbound</span>, <span class="va">Cbrain_ecf</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc_unbound</span>, <span class="va">Cbrain_ecf</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"analyte"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>analyte <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">analyte</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cc_unbound"</span>, <span class="st">"Cbrain_ecf"</span><span class="op">)</span>,</span>
 <span>                          labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"unbound plasma"</span>, <span class="st">"unbound brain ECF"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">analyte</span>, <span class="va">time</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">summarise</span><span class="op">(</span>lo <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">conc</span>, <span class="fl">0.025</span><span class="op">)</span>, med <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">conc</span><span class="op">)</span>,</span>
@@ -1084,7 +1084,7 @@ computed with <code>PKNCA</code> from the same simulations used in Gate
 2.</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">plasma_nca</span> <span class="op">&lt;-</span> <span class="va">nca_res</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">analyte</span> <span class="op">==</span> <span class="st">"Ccu"</span>, <span class="va">PPTESTCD</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cmax"</span>, <span class="st">"tmax"</span>, <span class="st">"auclast"</span>, <span class="st">"half.life"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">analyte</span> <span class="op">==</span> <span class="st">"Cc_unbound"</span>, <span class="va">PPTESTCD</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cmax"</span>, <span class="st">"tmax"</span>, <span class="st">"auclast"</span>, <span class="st">"half.life"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">select</span><span class="op">(</span><span class="va">drug</span>, <span class="va">PPTESTCD</span>, <span class="va">PPORRES</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_wider</span><span class="op">(</span>names_from <span class="op">=</span> <span class="va">PPTESTCD</span>, values_from <span class="op">=</span> <span class="va">PPORRES</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">left_join</span><span class="op">(</span><span class="va">dosing</span>, by <span class="op">=</span> <span class="st">"drug"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1253,21 +1253,57 @@ cm/min against a published 0.058, and <code>Daq</code> = 5.37e-6 cm^2/s
 7.6, <code>Qp_BBB</code> 0.101 vs 0.10, <code>Q_BCM</code> 139 vs 140
 and <code>Q_LYSO</code> 33.4 vs 33.</li>
 <li>
-<strong><code>CL_wo</code> / <code>CL_ow</code> are derived, not
-printed.</strong> LeiCNS-PK3.0 replaced the instantaneous binding factor
-of LeiCNS-PK1.0 with a mechanistic phospholipid compartment, but no
-source prints the two clearance magnitudes. Three constraints jointly
-determine them: the ECF ODE printed in van Valkengoed 2025 Eq 4 shows
-<code>CL_BC,in</code> acting on <code>PHF_ECF x C_ECF</code> and
-<code>CL_BC,out</code> on <code>C_BCM</code>; the Saleh 2022 supplement
-pins the ratio <code>CL_wo / CL_ow = 10^logP</code>; and the LeiCNS
-convention that a membrane clearance is permeability x surface area is
-printed as Yamamoto 2017 Eq 8. Applying the same pair to both faces of
-the membrane is the only assignment that satisfies all three printed
-steady-state identities simultaneously – which is exactly what Gate 3
-tests. It is also numerically immaterial: scaling both by 0.1x and 10x
-leaves the profiles unchanged, because membrane equilibration is far
-faster than any observed profile.</li>
+<strong>Brain-cell-membrane binding (<code>CL_wo</code> /
+<code>CL_ow</code>) and lysosome (<code>Q_LYSO</code>) kinetics are an
+unverified reconstruction – a source limitation, not an extraction
+gap.</strong> LeiCNS-PK3.0 replaced the instantaneous
+non-specific-binding factor of LeiCNS-PK1.0 with a mechanistic
+phospholipid compartment, but the <em>computational form</em> of the
+resulting clearances is printed in no available source: not in Saleh
+2023 or its supplement, not in the LeiCNS-PK3.0 definition paper (Saleh
+2021) or its supplement, not in Saleh 2022 or its supplement, and not in
+the LeiCNS-PK1.0 paper (Yamamoto 2017) whose binding model PK3.0
+replaced. Only two things are printed: the steady-state membrane/ECF
+ratio <code>CL_wo / CL_ow = 10^logP</code> (Saleh 2021 prose; Saleh 2022
+supplement), and the LeiCNS convention that a membrane clearance is
+permeability x surface area (Yamamoto 2017 Eq 8). Which concentration
+each clearance acts on is printed only in the later van Valkengoed 2025
+Eq 4 (the ECF ODE structure, not the magnitudes). From these the package
+reconstructs the magnitudes as <code>CL_wo = P0 x SA_BCM</code>,
+<code>CL_ow = CL_wo / 10^logP</code> and
+<code>Q_LYSO = P0 x SA_LYSO</code>, with <code>P0</code> the computed
+passive permeability. This is the simplest assignment satisfying the
+printed constraints; it is <strong>not</strong> a transcribed equation.
+The authors’ model code – the only source that carries the actual form –
+has been requested from the corresponding author, and the extraction of
+the dependent Saleh 2022 Alzheimer’s model is held pending it
+(<code>AUTHOR_CODE_NEEDED</code>). The reconstructed form here must be
+read as provisional.</li>
+<li>
+<strong>The reconstruction is validated only on the hydrophilic
+brain-ECF endpoint and is known to fail for lipophilic drugs.</strong>
+An earlier revision of this vignette called the two binding clearances
+“numerically immaterial” because scaling them 0.1x-10x leaves these
+models’ brain-ECF profiles unchanged. That invariance holds only where
+<code>P0</code> is small – hydrophilic drugs (here cefadroxil logP 0.51,
+cyclophosphamide 0.76, methotrexate -0.91) on the brain-ECF endpoint,
+which barely exercises this path – and does <strong>not</strong>
+generalise. Built on Saleh 2022’s donepezil (logP 4.14) with that
+paper’s own physiology and parameters, the same <code>P0 x SA</code>
+form gives brain-ECF and brain-ICF troughs 15-50x below the paper’s
+Figures 2-3 and inverts its central brain-vs-IC50 conclusion (the trough
+falls below the IC50 where the paper stays above it); a sweep scaling
+the binding clearances over 1e-2..1e-6 could not recover the published
+shape, so for lipophilic drugs the discrepancy is structural, not a
+tunable magnitude – <code>P0 x SA</code> gives near-instantaneous
+binding where a slow membrane reservoir is needed. The lipophilic
+members of this mouse family (erlotinib logP 3.13, quinidine 2.82,
+ribociclib 2.5, and to a lesser degree topotecan 1.84 / prexasertib 1.77
+/ colchicine 1.59 / phenobarbital 1.4) may therefore mispredict
+brain-ICF and lysosome concentrations; their brain-ECF endpoint, where
+validated above, is unaffected. A figure re-check of these members
+against their own paper is queued against the author-code
+acquisition.</li>
 <li>
 <strong><code>Kp,uu</code> at the two BCSFB barriers is set equal to
 <code>Kp,uu,BBB</code>.</strong> Saleh 2023 does not report

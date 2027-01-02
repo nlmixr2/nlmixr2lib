@@ -244,11 +244,14 @@ per-solve parameter table.</p>
 <td>Supplementary Table 3, column ‘Values’</td>
 </tr>
 <tr class="odd">
-<td>Refitted rate constants (15): <code>p2cl</code>, <code>p13</code>,
-<code>p6</code>, <code>p8</code>, <code>p9</code>, <code>p11</code>,
-<code>p12</code>, <code>kf35</code>, <code>k_dp_raf</code>,
-<code>k_amekraf</code>, <code>k_aerkmek</code>, <code>ked3</code>,
-<code>k_dperkp</code>, <code>k_apip2</code>, <code>k_aakt</code>
+<td>Refitted rate constants (15): <code>koff_il6_il6r</code>,
+<code>slope_inhibition_socs3</code>, <code>k_Rcomplex_a_Rcomplex</code>,
+<code>k_dephosphorylation_stat3</code>, <code>ksyn_socs3_mrna</code>,
+<code>ksyn_socs3</code>, <code>kdeg_socs3</code>,
+<code>kon_rcomplex_ras_gdp</code>, <code>k_dp_raf</code>,
+<code>k_amekraf</code>, <code>k_aerkmek</code>,
+<code>k_dephosphorylation_erk</code>, <code>k_dperkp</code>,
+<code>k_apip2</code>, <code>k_aakt</code>
 </td>
 <td>best-fit set 1</td>
 <td>Supplementary Table 6, column 1</td>
@@ -375,13 +378,13 @@ in nM, rate constants in the units of Supplementary Table 3):</p>
 <span>    <span class="fl">6.59059531855484</span>, <span class="fl">6.99880898210505</span>, <span class="fl">6.59922307369385</span>, <span class="fl">6.87271457705372</span>,</span>
 <span>    <span class="fl">6.59922307369385</span>, <span class="fl">6.75896968115082</span>, <span class="fl">6.9873278142681</span>, <span class="fl">6.93736742527982</span></span>
 <span>  <span class="op">)</span>,</span>
-<span>  ked3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  k_dephosphorylation_erk <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    <span class="fl">0.00204137788213056</span>, <span class="fl">0.855073922581846</span>, <span class="fl">0.00112337201907457</span>,</span>
 <span>    <span class="fl">4.10896960649732</span>, <span class="fl">168.016737836046</span>, <span class="fl">1.12458716249722</span>, <span class="fl">0.0999918747406333</span>,</span>
 <span>    <span class="fl">0.000638801624139502</span>, <span class="fl">0.0999918747406333</span>, <span class="fl">0.855073922581846</span>,</span>
 <span>    <span class="fl">186.544200681944</span>, <span class="fl">0.00114378545412736</span></span>
 <span>  <span class="op">)</span>,</span>
-<span>  kf35 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  kon_rcomplex_ras_gdp <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    <span class="fl">1.28285315303545e-05</span>, <span class="fl">1.79100951306064e-07</span>, <span class="fl">2.30428830382081e-05</span>,</span>
 <span>    <span class="fl">0.0010743187867767</span>, <span class="fl">0.000815744421394932</span>, <span class="fl">0.00379776010784741</span>,</span>
 <span>    <span class="fl">0.00527011256302094</span>, <span class="fl">2.28019940809387e-05</span>, <span class="fl">0.00527011256302094</span>,</span>
@@ -399,7 +402,7 @@ in nM, rate constants in the units of Supplementary Table 3):</p>
 <span>    <span class="fl">1.85127064694168e-05</span>, <span class="fl">0.0048749387073998</span>, <span class="fl">1.85127064694168e-05</span>,</span>
 <span>    <span class="fl">2.68044555137786e-06</span>, <span class="fl">2.59606159337675e-07</span>, <span class="fl">0.00401738635065786</span></span>
 <span>  <span class="op">)</span>,</span>
-<span>  p12 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  kdeg_socs3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    <span class="fl">0.996212917620227</span>, <span class="fl">0.38070091085924</span>, <span class="fl">0.374349214842326</span>, <span class="fl">0.199049445636506</span>,</span>
 <span>    <span class="fl">0.671776503845707</span>, <span class="fl">0.20905901723391</span>, <span class="fl">0.979117142103448</span>, <span class="fl">0.836519809030452</span>,</span>
 <span>    <span class="fl">0.979117142103448</span>, <span class="fl">0.38070091085924</span>, <span class="fl">0.536938784202558</span>, <span class="fl">0.797073318722472</span></span>
@@ -410,7 +413,7 @@ in nM, rate constants in the units of Supplementary Table 3):</p>
 <span>    <span class="fl">0.0371373242577229</span>, <span class="fl">0.000114380718682748</span>, <span class="fl">0.0371373242577229</span>,</span>
 <span>    <span class="fl">0.000323665167098127</span>, <span class="fl">6.44422422490989e-08</span>, <span class="fl">0.000102554163890632</span></span>
 <span>  <span class="op">)</span>,</span>
-<span>  p9 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  ksyn_socs3_mrna <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    <span class="fl">0.731229606852497</span>, <span class="fl">5.72420401807617e-05</span>, <span class="fl">0.0822180658975459</span>,</span>
 <span>    <span class="fl">0.0720232876357375</span>, <span class="fl">0.00120773628286496</span>, <span class="fl">0.0275025751325576</span>,</span>
 <span>    <span class="fl">0.0180990773919273</span>, <span class="fl">0.0570766140919189</span>, <span class="fl">0.0180990773919273</span>,</span>
@@ -422,7 +425,7 @@ in nM, rate constants in the units of Supplementary Table 3):</p>
 <span>    <span class="fl">0.000573684470748609</span>, <span class="fl">2.57491303999712e-05</span>, <span class="fl">0.000573684470748609</span>,</span>
 <span>    <span class="fl">0.00348893322100285</span>, <span class="fl">3.48895779605338e-06</span>, <span class="fl">8.78270761052554e-06</span></span>
 <span>  <span class="op">)</span>,</span>
-<span>  p11 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  ksyn_socs3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    <span class="fl">0.00206289607661848</span>, <span class="fl">0.362155780281049</span>, <span class="fl">6.60380334977723</span>, <span class="fl">2.84377081082495</span>,</span>
 <span>    <span class="fl">0.164599744437142</span>, <span class="fl">0.000343416218043106</span>, <span class="fl">0.0010840340061423</span>,</span>
 <span>    <span class="fl">0.000250100547929198</span>, <span class="fl">0.0010840340061423</span>, <span class="fl">0.362155780281049</span>,</span>
@@ -434,12 +437,12 @@ in nM, rate constants in the units of Supplementary Table 3):</p>
 <span>    <span class="fl">1.29983243128894e-05</span>, <span class="fl">5.56949225805263e-05</span>, <span class="fl">1.29983243128894e-05</span>,</span>
 <span>    <span class="fl">0.0647396448911701</span>, <span class="fl">0.966246205264506</span>, <span class="fl">1.91709317558544e-05</span></span>
 <span>  <span class="op">)</span>,</span>
-<span>  p13 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  slope_inhibition_socs3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    <span class="fl">4051.05998554777</span>, <span class="fl">109053.404510896</span>, <span class="fl">4.45240148774198</span>, <span class="fl">6.48921021053538</span>,</span>
 <span>    <span class="fl">20723.4149101953</span>, <span class="fl">114062.655905335</span>, <span class="fl">297519.268684676</span>, <span class="fl">299885.733541289</span>,</span>
 <span>    <span class="fl">297519.268684676</span>, <span class="fl">109053.404510896</span>, <span class="fl">3.63325333472494</span>, <span class="fl">27776.4012042648</span></span>
 <span>  <span class="op">)</span>,</span>
-<span>  p8 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  k_dephosphorylation_stat3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    <span class="fl">0.000394668883019857</span>, <span class="fl">0.00106042475970079</span>, <span class="fl">0.000395852265274602</span>,</span>
 <span>    <span class="fl">0.000512711912073181</span>, <span class="fl">0.000635787996622638</span>, <span class="fl">0.00107759449781718</span>,</span>
 <span>    <span class="fl">0.000534380685843269</span>, <span class="fl">0.000436632875675572</span>, <span class="fl">0.000534380685843269</span>,</span>
@@ -451,13 +454,13 @@ in nM, rate constants in the units of Supplementary Table 3):</p>
 <span>    <span class="fl">9.96947377532356e-08</span>, <span class="fl">0.000309999638272729</span>, <span class="fl">9.96947377532356e-08</span>,</span>
 <span>    <span class="fl">0.00368343124405594</span>, <span class="fl">3.10836528342316e-08</span>, <span class="fl">6.91583498628787e-06</span></span>
 <span>  <span class="op">)</span>,</span>
-<span>  p6 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  k_Rcomplex_a_Rcomplex <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    <span class="fl">0.0159282770878098</span>, <span class="fl">0.00577697841646736</span>, <span class="fl">0.0159818811629664</span>,</span>
 <span>    <span class="fl">0.0118020548826698</span>, <span class="fl">0.00970259338734762</span>, <span class="fl">0.00610748002673656</span>,</span>
 <span>    <span class="fl">0.0118739052691326</span>, <span class="fl">0.0158284914120806</span>, <span class="fl">0.0118739052691326</span>,</span>
 <span>    <span class="fl">0.00577697841646736</span>, <span class="fl">0.0176281831529969</span>, <span class="fl">0.0129455549426174</span></span>
 <span>  <span class="op">)</span>,</span>
-<span>  p2cl <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  koff_il6_il6r <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    <span class="fl">57.5841862440543</span>, <span class="fl">60.9691523863754</span>, <span class="fl">55.7441610661114</span>, <span class="fl">55.9851898660742</span>,</span>
 <span>    <span class="fl">58.5366682221046</span>, <span class="fl">65.1037226364833</span>, <span class="fl">58.587227000433</span>, <span class="fl">62.3866061208742</span>,</span>
 <span>    <span class="fl">58.587227000433</span>, <span class="fl">60.9691523863754</span>, <span class="fl">64.0603249841311</span>, <span class="fl">63.2833920379876</span></span>
@@ -520,17 +523,17 @@ in nM, rate constants in the units of Supplementary Table 3):</p>
 <h2 id="dissociation-constants-supplementary-figure-6">Dissociation constants (Supplementary Figure 6)<a class="anchor" aria-label="anchor" href="#dissociation-constants-supplementary-figure-6"></a>
 </h2>
 <p>The Results quote mean dissociation constants Kd = koff / kon for the
-four ligand-receptor reactions. Only the R1 off-rate <code>p2cl</code>
-was refitted, so R2-R4 follow directly from Supplementary Table 3 and R1
-is a mean over the 12 fits.</p>
+four ligand-receptor reactions. Only the R1 off-rate
+<code>koff_il6_il6r</code> was refitted, so R2-R4 follow directly from
+Supplementary Table 3 and R1 is a mean over the 12 fits.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">kd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  reaction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R1 IL-6 + IL-6R"</span>, <span class="st">"R2 IL-6:IL-6R + gp130"</span>, <span class="st">"R3 IL-6 + sIL-6R"</span>, <span class="st">"R4 IL-6:sIL-6R + gp130"</span><span class="op">)</span>,</span>
 <span>  model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">fits</span><span class="op">$</span><span class="va">p2cl</span> <span class="op">/</span> <span class="va">ini_vals</span><span class="op">[[</span><span class="st">"p1cl"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>    <span class="va">ini_vals</span><span class="op">[[</span><span class="st">"p4cl"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">ini_vals</span><span class="op">[[</span><span class="st">"p3cl"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    <span class="va">ini_vals</span><span class="op">[[</span><span class="st">"p2tr"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">ini_vals</span><span class="op">[[</span><span class="st">"p1tr"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    <span class="va">ini_vals</span><span class="op">[[</span><span class="st">"p4tr"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">ini_vals</span><span class="op">[[</span><span class="st">"p3tr"</span><span class="op">]</span><span class="op">]</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">fits</span><span class="op">$</span><span class="va">koff_il6_il6r</span> <span class="op">/</span> <span class="va">ini_vals</span><span class="op">[[</span><span class="st">"kon_il6_il6r"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>    <span class="va">ini_vals</span><span class="op">[[</span><span class="st">"koff_il6_il6r_gp130"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">ini_vals</span><span class="op">[[</span><span class="st">"kon_il6_il6r_gp130"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    <span class="va">ini_vals</span><span class="op">[[</span><span class="st">"koff_il6_sil6r"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">ini_vals</span><span class="op">[[</span><span class="st">"kon_il6_sil6r"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    <span class="va">ini_vals</span><span class="op">[[</span><span class="st">"koff_il6_sil6r_gp130"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">ini_vals</span><span class="op">[[</span><span class="st">"kon_il6_sil6r_gp130"</span><span class="op">]</span><span class="op">]</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  paper <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">479.6</span>, <span class="fl">0.05</span>, <span class="fl">17.9</span>, <span class="fl">0.02</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
@@ -644,10 +647,10 @@ together.</p>
 <span>  <span class="fu">model</span><span class="op">(</span><span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">IL6R</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="co"># 'Params': kinetic rates of R1/R2 set to those of R3/R4.</span></span>
 <span><span class="va">same_rates</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">p</span><span class="op">$</span><span class="va">p1cl</span> <span class="op">&lt;-</span> <span class="va">ini_vals</span><span class="op">[[</span><span class="st">"p1tr"</span><span class="op">]</span><span class="op">]</span></span>
-<span>  <span class="va">p</span><span class="op">$</span><span class="va">p2cl</span> <span class="op">&lt;-</span> <span class="va">ini_vals</span><span class="op">[[</span><span class="st">"p2tr"</span><span class="op">]</span><span class="op">]</span></span>
-<span>  <span class="va">p</span><span class="op">$</span><span class="va">p3cl</span> <span class="op">&lt;-</span> <span class="va">ini_vals</span><span class="op">[[</span><span class="st">"p3tr"</span><span class="op">]</span><span class="op">]</span></span>
-<span>  <span class="va">p</span><span class="op">$</span><span class="va">p4cl</span> <span class="op">&lt;-</span> <span class="va">ini_vals</span><span class="op">[[</span><span class="st">"p4tr"</span><span class="op">]</span><span class="op">]</span></span>
+<span>  <span class="va">p</span><span class="op">$</span><span class="va">kon_il6_il6r</span> <span class="op">&lt;-</span> <span class="va">ini_vals</span><span class="op">[[</span><span class="st">"kon_il6_sil6r"</span><span class="op">]</span><span class="op">]</span></span>
+<span>  <span class="va">p</span><span class="op">$</span><span class="va">koff_il6_il6r</span> <span class="op">&lt;-</span> <span class="va">ini_vals</span><span class="op">[[</span><span class="st">"koff_il6_sil6r"</span><span class="op">]</span><span class="op">]</span></span>
+<span>  <span class="va">p</span><span class="op">$</span><span class="va">kon_il6_il6r_gp130</span> <span class="op">&lt;-</span> <span class="va">ini_vals</span><span class="op">[[</span><span class="st">"kon_il6_sil6r_gp130"</span><span class="op">]</span><span class="op">]</span></span>
+<span>  <span class="va">p</span><span class="op">$</span><span class="va">koff_il6_il6r_gp130</span> <span class="op">&lt;-</span> <span class="va">ini_vals</span><span class="op">[[</span><span class="st">"koff_il6_sil6r_gp130"</span><span class="op">]</span><span class="op">]</span></span>
 <span>  <span class="va">p</span></span>
 <span><span class="op">}</span></span>
 <span></span>
@@ -1034,12 +1037,13 @@ is dominated by one fit whose maximum is about five times the next
 largest, and in this network the trans-only run is not independent of
 the classic arm: the shared complex can dissociate through the R2
 reverse reaction into IL-6:IL-6R and then release membrane IL-6R, so
-changing <code>p4cl</code> or holding IL-6R constant changes the trans
-response. Table 1 prints the same trans values (6.70, 2.70, 4.64) for
-all four variants, which the authors’ network as published does not
-produce. Disabling the classic arm entirely (<code>p1cl</code> =
-<code>p2cl</code> = <code>p3cl</code> = <code>p4cl</code> = 0) gives a
-trans maximum pERK of 4.70 nM, close to the printed 4.64 nM; the
+changing <code>koff_il6_il6r_gp130</code> or holding IL-6R constant
+changes the trans response. Table 1 prints the same trans values (6.70,
+2.70, 4.64) for all four variants, which the authors’ network as
+published does not produce. Disabling the classic arm entirely
+(<code>kon_il6_il6r</code> = <code>koff_il6_il6r</code> =
+<code>kon_il6_il6r_gp130</code> = <code>koff_il6_il6r_gp130</code> = 0)
+gives a trans maximum pERK of 4.70 nM, close to the printed 4.64 nM; the
 vignette keeps the literal reading (membrane IL-6R set to zero at time
 0) because the paper does not describe any other change.</li>
 </ul>

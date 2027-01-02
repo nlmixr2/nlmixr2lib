@@ -1539,12 +1539,13 @@ structural to a logistic endpoint rather than defects:
 <code>rx.&lt;endpoint&gt;.binom</code> is auto-created by rxode2 for a
 <code><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">dbinom()</a></code> endpoint and is reported as a residual-error
 parameter matching neither <code>propSd</code>/<code>addSd</code> nor a
-label, and the observation variable (<code>bor</code>, <code>ae</code>,
-<code>htn</code>) is not <code>Cc</code> because these models predict an
-event probability, not a drug concentration. Renaming any of them would
-misdescribe the model: there is no residual-error parameter to name,
-because the source fits a fixed-effects <code>glm</code> in which all
-the stochasticity lives in the Bernoulli endpoint. The already-shipped
+label, and the observation variable (<code>prob_bor</code>,
+<code>prob_ae</code>, <code>prob_hypertension</code>) is not
+<code>Cc</code> because these models predict an event probability, not a
+drug concentration. Renaming any of them would misdescribe the model:
+there is no residual-error parameter to name, because the source fits a
+fixed-effects <code>glm</code> in which all the stochasticity lives in
+the Bernoulli endpoint. The already-shipped
 <code>Riggs_2012_albinterferon_svr_gt1</code> – the direct structural
 precedent for a logistic exposure-response sister model – raises the
 identical three warnings, so this is established practice in the

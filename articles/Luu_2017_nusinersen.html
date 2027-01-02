@@ -262,7 +262,7 @@ cns_tissue)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lvcns</code> (V_CNS_tissue)</td>
+<code>lv_cns_tissue</code> (V_CNS_tissue)</td>
 <td>log(263) L</td>
 <td>Table 2 final: 263 L (%RSE 18.9)</td>
 </tr>
@@ -718,9 +718,10 @@ model file.</p></li>
 subsystem.</strong> The CSF subsystem clearance <code>lcl_csf</code>
 (one-way CSF -&gt; plasma transport, CL_CSF in the paper),
 inter-compartmental clearance <code>lq_csf_cns_tissue</code> (csf
-&lt;-&gt; cns_tissue, Q_CSF in the paper), and volume <code>lvcns</code>
-(V_CNS_tissue) are not in the canonical parameter register. They follow
-the <code>Perez-Ruixo 2025 posdinemab</code> precedent of
+&lt;-&gt; cns_tissue, Q_CSF in the paper), and volume
+<code>lv_cns_tissue</code> (V_CNS_tissue) are not in the canonical
+parameter register. They follow the
+<code>Perez-Ruixo 2025 posdinemab</code> precedent of
 <code>lv_csf</code> / <code>lq_csf_cns_tissue</code> for CSF-side
 parameter naming. <code><a href="../reference/checkModelConventions.html">checkModelConventions()</a></code> flags these as
 paper-specific deviations.</p></li>

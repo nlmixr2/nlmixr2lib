@@ -323,7 +323,7 @@ data)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>cf1</code> activity conversion factor</td>
+<code>sf_activity_dpp4</code> activity conversion factor</td>
 <td>2.80 (mU/mL/min)/nmol</td>
 <td>Table 1 (BSV 17%, SE 5%)</td>
 </tr>
@@ -431,7 +431,7 @@ below, we also simulate with the random effects zeroed out.</p>
 <span><span class="va">sim_typical</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, events <span class="op">=</span> <span class="va">events</span>,</span>
 <span>                               keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"treatment"</span><span class="op">)</span>,</span>
 <span>                               returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka1', 'etalka2', 'etalcl', 'etalvc', 'etalvp', 'etalq', 'etalkd', 'etalk2', 'etalkoff', 'etalkdeg', 'etalrmaxc', 'etalrmaxp', 'etalcf1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_depot_transit1', 'etalk_transit1_central', 'etalcl', 'etalvc', 'etalvp', 'etalq', 'etalkd', 'etalkform_complex_high_affinity', 'etalkoff', 'etalkdeg', 'etalrmaxc', 'etalrmaxp', 'etalsf_activity_dpp4'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -738,8 +738,8 @@ does not state the MW; this value is the standard literature MW.</li>
 <code>depot -&gt; transit1 -&gt; central</code>. The paper’s
 two-rate-constant cascade with k_a1 != k_a2 (rather than a single Savic
 transit chain with shared ktr) is preserved by using two distinct
-log-transformed rate constants (<code>lka1</code>,
-<code>lka2</code>).</li>
+log-transformed rate constants (<code>lk_depot_transit1</code>,
+<code>lk_transit1_central</code>).</li>
 <li>The peripheral drug-target complex compartment
 (<code>complex_peripheral</code>) is declared as a
 <code>paper_specific_compartments</code> entry because the canonical

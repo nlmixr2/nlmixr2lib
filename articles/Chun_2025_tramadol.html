@@ -171,7 +171,7 @@ S7, and the authors’ rxode2 simulation code, Table S8).</p></li>
 <strong>Tramadol</strong>: two-compartment disposition of the
 unbound drug with a Weibull time-dependent absorption rate,
 <code>ka(t) = 1 - exp(-(ra * (t - tlag))^gam1)</code> per hour (Equation
-4; <code>ra</code> is the reciprocal of the paper’s scale
+4; <code>rate_weibull</code> is the reciprocal of the paper’s scale
 <code>beta</code>, <code>tlag</code> its location <code>gamma</code>).
 Unbound tramadol leaves the central compartment by M1 formation
 (<code>fm_m1 * CLF,M1</code>), an “other” route
@@ -257,7 +257,7 @@ parameters, which exist only in the (1R,2R) model.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td>Weibull shape <code>gam1</code> (alpha)</td>
+<td>Weibull shape <code>shape_weibull</code> (alpha)</td>
 <td>2.96</td>
 <td>3.63</td>
 <td>Table 1</td>
@@ -419,7 +419,7 @@ kg/m^2)</td>
 </tr>
 <tr class="even">
 <td>
-<code>dge</code>, DURATION (h)</td>
+<code>dur_gallbladder_emptying</code>, DURATION (h)</td>
 <td>6.15</td>
 <td>7.99</td>
 <td>Table 1</td>
@@ -654,9 +654,9 @@ about 12 and 50 ng/mL for unbound and total (1R,2R)-M1.</p>
 <span>    <span class="fu">mutate</span><span class="op">(</span>enantiomer <span class="op">=</span> <span class="st">"(1S,2S)"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">transmute</span><span class="op">(</span><span class="va">enantiomer</span>, <span class="va">time</span>,</span>
-<span>    `Tramadol unbound` <span class="op">=</span> <span class="va">Cunbound</span> <span class="op">*</span> <span class="va">mw_tramadol</span> <span class="op">/</span> <span class="fl">1000</span>,</span>
+<span>    `Tramadol unbound` <span class="op">=</span> <span class="va">Cc_unbound</span> <span class="op">*</span> <span class="va">mw_tramadol</span> <span class="op">/</span> <span class="fl">1000</span>,</span>
 <span>    `Tramadol total` <span class="op">=</span> <span class="va">Cc</span> <span class="op">*</span> <span class="va">mw_tramadol</span> <span class="op">/</span> <span class="fl">1000</span>,</span>
-<span>    `M1 unbound` <span class="op">=</span> <span class="va">Cunbound_m1</span> <span class="op">*</span> <span class="va">mw_metab</span> <span class="op">/</span> <span class="fl">1000</span>,</span>
+<span>    `M1 unbound` <span class="op">=</span> <span class="va">Cc_m1_unbound</span> <span class="op">*</span> <span class="va">mw_metab</span> <span class="op">/</span> <span class="fl">1000</span>,</span>
 <span>    `M1 total` <span class="op">=</span> <span class="va">Cc_m1</span> <span class="op">*</span> <span class="va">mw_metab</span> <span class="op">/</span> <span class="fl">1000</span>,</span>
 <span>    `M2 unbound` <span class="op">=</span> <span class="va">Cc_m2</span> <span class="op">*</span> <span class="va">mw_metab</span> <span class="op">/</span> <span class="fl">1000</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -754,8 +754,8 @@ which the model reproduces exactly:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">chk_tu</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">ui_rr</span>, <span class="fu">make_events</span><span class="op">(</span><span class="va">etas_rr</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">20</span>, <span class="op">]</span>, <span class="fl">100</span>, <span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">4</span>, <span class="fl">12</span><span class="op">)</span>, <span class="va">groups</span><span class="op">[</span><span class="fl">2</span>, <span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">chk_tu</span><span class="op">$</span><span class="va">Cc</span> <span class="op">*</span> <span class="va">chk_tu</span><span class="op">$</span><span class="va">fu</span> <span class="op">/</span> <span class="va">chk_tu</span><span class="op">$</span><span class="va">Cunbound</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">chk_tu</span><span class="op">$</span><span class="va">Cc_m1</span> <span class="op">*</span> <span class="va">chk_tu</span><span class="op">$</span><span class="va">fu_m1</span> <span class="op">/</span> <span class="va">chk_tu</span><span class="op">$</span><span class="va">Cunbound_m1</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">chk_tu</span><span class="op">$</span><span class="va">Cc</span> <span class="op">*</span> <span class="va">chk_tu</span><span class="op">$</span><span class="va">fu</span> <span class="op">/</span> <span class="va">chk_tu</span><span class="op">$</span><span class="va">Cc_unbound</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">chk_tu</span><span class="op">$</span><span class="va">Cc_m1</span> <span class="op">*</span> <span class="va">chk_tu</span><span class="op">$</span><span class="va">fu_m1</span> <span class="op">/</span> <span class="va">chk_tu</span><span class="op">$</span><span class="va">Cc_m1_unbound</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -791,9 +791,9 @@ are computed with PKNCA.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>analyte <span class="op">=</span> <span class="va">label</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">nca_dm</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span></span>
-<span>  <span class="fu">nca_one</span><span class="op">(</span><span class="va">sim_dm</span>, <span class="st">"Cunbound"</span>, <span class="st">"Tramadol unbound"</span><span class="op">)</span>,</span>
+<span>  <span class="fu">nca_one</span><span class="op">(</span><span class="va">sim_dm</span>, <span class="st">"Cc_unbound"</span>, <span class="st">"Tramadol unbound"</span><span class="op">)</span>,</span>
 <span>  <span class="fu">nca_one</span><span class="op">(</span><span class="va">sim_dm</span>, <span class="st">"Cc"</span>, <span class="st">"Tramadol total"</span><span class="op">)</span>,</span>
-<span>  <span class="fu">nca_one</span><span class="op">(</span><span class="va">sim_dm</span>, <span class="st">"Cunbound_m1"</span>, <span class="st">"M1 unbound"</span><span class="op">)</span>,</span>
+<span>  <span class="fu">nca_one</span><span class="op">(</span><span class="va">sim_dm</span>, <span class="st">"Cc_m1_unbound"</span>, <span class="st">"M1 unbound"</span><span class="op">)</span>,</span>
 <span>  <span class="fu">nca_one</span><span class="op">(</span><span class="va">sim_dm</span>, <span class="st">"Cc_m1"</span>, <span class="st">"M1 total"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">ratios</span> <span class="op">&lt;-</span> <span class="va">nca_dm</span> <span class="op">|&gt;</span></span>
@@ -998,7 +998,7 @@ mirrors Table S8.</p>
 <span><span class="va">sim_pd</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="va">ui_rr</span>, <span class="va">pd_events</span>, keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"group"</span>, <span class="st">"regimen"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
 <span>    relief_effect <span class="op">=</span> <span class="va">imax</span> <span class="op">*</span> <span class="va">effect</span> <span class="op">/</span> <span class="op">(</span><span class="va">ic50</span> <span class="op">+</span> <span class="va">effect</span><span class="op">)</span>,</span>
-<span>    relief_plasma <span class="op">=</span> <span class="va">imax</span> <span class="op">*</span> <span class="va">Cunbound_m1</span> <span class="op">/</span> <span class="op">(</span><span class="va">ic50</span> <span class="op">+</span> <span class="va">Cunbound_m1</span><span class="op">)</span>,</span>
+<span>    relief_plasma <span class="op">=</span> <span class="va">imax</span> <span class="op">*</span> <span class="va">Cc_m1_unbound</span> <span class="op">/</span> <span class="op">(</span><span class="va">ic50</span> <span class="op">+</span> <span class="va">Cc_m1_unbound</span><span class="op">)</span>,</span>
 <span>    regimen <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">regimen</span>, levels <span class="op">=</span> <span class="va">regimens</span><span class="op">$</span><span class="va">regimen</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
@@ -1546,8 +1546,8 @@ plateau rate of 1 per hour from the moment they are given.</li>
 <strong>Weibull parameter labels.</strong> Table 1 labels gamma
 “scale” and beta “location”; the NONMEM code uses gamma as the location
 (lag) and beta as the scale, and the model follows the code. The IIV on
-beta is carried on its reciprocal <code>ra</code>, which has the same
-variance.</li>
+beta is carried on its reciprocal <code>rate_weibull</code>, which has
+the same variance.</li>
 <li>
 <strong>IIV on the central volume.</strong> Table 1 labels the 1.29
 / 1.09 variance and the BMI exponent as applying to Vp; the NONMEM code,

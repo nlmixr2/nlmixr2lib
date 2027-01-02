@@ -151,7 +151,7 @@ the parent eliminates through two parallel arms – <code>cl_met</code>
 (formation clearance into the M1 central compartment) and
 <code>cl_nonmet</code> (non-formation elimination). The PD layer drives
 each analyte through its own effect compartment with a shared, FIXED
-<code>keo</code>; the combined drug effect on ADAS-Cog uses an extended
+<code>ke0</code>; the combined drug effect on ADAS-Cog uses an extended
 Emax form with competitive interaction (the M1 effect-compartment
 concentration is divided by 5 to reflect M1’s in vivo dopamine-reuptake
 potency being one-fifth of the parent per Lehr 2010 Methods reference
@@ -238,7 +238,7 @@ popPK analysis</td>
 mouse-derived ratio, ref 17)</td>
 </tr>
 <tr class="odd">
-<td><code>lkeo</code></td>
+<td><code>lke0</code></td>
 <td>log(0.0001) FIX (1/h)</td>
 <td>Table I, keo = 0.0001 1/h FIX from sensitivity-analysis plateau</td>
 </tr>
@@ -253,7 +253,7 @@ mouse-derived ratio, ref 17)</td>
 <td>Table I, EC50 = 0.0139 ng/mL (RSE 49.6%)</td>
 </tr>
 <tr class="even">
-<td><code>lkeq</code></td>
+<td><code>lkplacebo_onset</code></td>
 <td>log(0.00183) FIX (1/h)</td>
 <td>Table I, keq = 0.00183 1/h FIX (literature placebo model, ref
 34)</td>
@@ -265,7 +265,7 @@ mouse-derived ratio, ref 17)</td>
 34)</td>
 </tr>
 <tr class="even">
-<td><code>lbeta_pla</code></td>
+<td><code>lcoef_pla</code></td>
 <td>log(1.42) (|beta| = 1.42; sign applied in model())</td>
 <td>Table I, beta = -1.42 FIX (literature placebo model, ref 34)</td>
 </tr>
@@ -298,7 +298,7 @@ points/year FIX from ref 26</td>
 <td>Table I</td>
 </tr>
 <tr class="even">
-<td><code>etalbeta_pla</code></td>
+<td><code>etalcoef_pla</code></td>
 <td>omega^2 = 0.9702 FIX (128% CV FIX)</td>
 <td>Table I, ref 34</td>
 </tr>
@@ -411,7 +411,7 @@ packaged model with between-subject variability zeroed out via
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>week <span class="op">=</span> <span class="va">time</span> <span class="op">/</span> <span class="op">(</span><span class="fl">24</span> <span class="op">*</span> <span class="fl">7</span><span class="op">)</span>,</span>
 <span>                dose_label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">dose_mg</span>, <span class="st">" mg/day"</span><span class="op">)</span>,</span>
 <span>                                    levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">dose_levels</span>, <span class="st">" mg/day"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl_nonmet', 'etalvc', 'etalcl_m1', 'etalvc_m1', 'etalemax', 'etalbeta_pla'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl_nonmet', 'etalvc', 'etalcl_m1', 'etalvc_m1', 'etalemax', 'etalcoef_pla'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="figure-5a-plasma-and-effect-compartment-concentrations-0-5-mg">Figure 5a: plasma and effect-compartment concentrations (0.5
@@ -718,12 +718,12 @@ form
 <code>(beta * keq) / (keq - kel) * (exp(-kel*time) - exp(-keq*time))</code>
 is preserved exactly.</li>
 <li>
-<strong><code>beta_pla</code> sign-and-log encoding.</strong> Same
+<strong><code>coef_pla</code> sign-and-log encoding.</strong> Same
 pattern as Emax: the paper reports <code>beta = -1.42</code> (a negative
 scaling so the placebo reduces ADAS-Cog at peak). The <code>ini()</code>
 carries <code>lbeta_pla &lt;- fixed(log(1.42))</code> (log of |beta|,
 FIXED at the literature value); the sign is applied as
-<code>beta_pla &lt;- -exp(lbeta_pla + etalbeta_pla)</code>.</li>
+<code>coef_pla &lt;- -exp(lcoef_pla + etalbeta_pla)</code>.</li>
 <li>
 <strong>ADAS-Cog observation is change from baseline.</strong> The
 source paper’s model is ADAS-Cog = Baseline + Drug + Placebo + DP, with

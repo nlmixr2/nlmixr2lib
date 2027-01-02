@@ -146,14 +146,14 @@ Information S4-S9)</li>
 <p>Mo 2014 propose a lifespan-based tumor growth inhibition (LS TGI)
 model. Every tumor cell lives for a common lifespan <code>T</code> and
 then divides; the number of daughter cells that actually join the tumor,
-the division efficiency <code>p(w)</code>, falls from <code>p0</code>
-towards 1 as the tumor weight <code>w</code> grows past a threshold
-<code>wth</code>. A drug either removes proliferating cells at any point
-of their life (non-cycle-specific) or only at the moment they divide
-(cycle-specific); the removed cells enter a non-proliferating apoptotic
-pool that dies after a second lifespan <code>TA</code>. The paper
-validates the model in three mouse xenograft case studies, each packaged
-here:</p>
+the division efficiency <code>p(w)</code>, falls from
+<code>division_efficiency</code> towards 1 as the tumor weight
+<code>w</code> grows past a threshold <code>tumor_size_threshold</code>.
+A drug either removes proliferating cells at any point of their life
+(non-cycle-specific) or only at the moment they divide (cycle-specific);
+the removed cells enter a non-proliferating apoptotic pool that dies
+after a second lifespan <code>TA</code>. The paper validates the model
+in three mouse xenograft case studies, each packaged here:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">models</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Mo_2014_paclitaxel_mouse"</span>,</span>
@@ -338,31 +338,31 @@ non-cycle-specific) and S8 (<code>CSKill</code>, cycle-specific).</p>
 <td>Tables 2 / 4 / 6</td>
 </tr>
 <tr class="odd">
-<td><code>p0</code></td>
+<td><code>division_efficiency</code></td>
 <td>paclitaxel / AZD1208</td>
 <td>1.44 / 1.57</td>
 <td>Tables 2 / 6</td>
 </tr>
 <tr class="even">
-<td><code>kin0</code></td>
+<td><code>kin_tumor</code></td>
 <td>paclitaxel / AZ968 / AZD1208</td>
 <td>0.0404 g/day / 49.9 / 27.8 mm^3/day</td>
 <td>Tables 2 / 4 / 6</td>
 </tr>
 <tr class="odd">
-<td><code>wth</code></td>
+<td><code>tumor_size_threshold</code></td>
 <td>paclitaxel</td>
 <td>2.48 g</td>
 <td>Table 2</td>
 </tr>
 <tr class="even">
-<td><code>pwth</code></td>
+<td><code>coef_division_efficiency</code></td>
 <td>AZ968</td>
 <td>80.8 mm^3</td>
 <td>Table 4</td>
 </tr>
 <tr class="odd">
-<td><code>psi</code></td>
+<td><code>pow_division_efficiency_switch</code></td>
 <td>paclitaxel</td>
 <td>20</td>
 <td>Eq. 13-14, Figure 2B; S5 / S8 code</td>
@@ -451,9 +451,9 @@ cycle-specific model, 40 more shifted by <code>TA</code>), so they are
 valid up to 40.5 lifespans (59 days for paclitaxel, 52 days for AZ968).
 The AZD1208 model needs no delayed tumor sizes: with the threshold far
 above the observed volumes, <code>p(w)</code> is the constant
-<code>p0</code>, and the product is simply <code>p0^n(t)</code>. Every
-solve below uses <code>method = "dop853"</code>, which
-<code>delay()</code> requires.</p>
+<code>division_efficiency</code>, and the product is simply
+<code>p0^n(t)</code>. Every solve below uses
+<code>method = "dop853"</code>, which <code>delay()</code> requires.</p>
 <p>Equations 7, 22, 30 and 31 count the elapsed lifespans with the floor
 function <code>INT(t / T)</code>. The authors’ MATLAB code (supplement
 S5 and S8) counts them with <code>round(t / T)</code> instead, so each
@@ -479,9 +479,9 @@ holds the simultaneous control-plus-treated fit of Table 2. Figure 7A is
 reproduced by overriding the two Table 1 values that differ.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pac</span> <span class="op">&lt;-</span> <span class="va">ui</span><span class="op">$</span><span class="va">Mo_2014_paclitaxel_mouse</span></span>
-<span><span class="va">pac_t1</span> <span class="op">&lt;-</span> <span class="va">pac</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>lkin0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">3.86e-2</span><span class="op">)</span>, lwth <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2.54</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lkin0` to `-3.25450300251135`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lwth` to `0.932164081030445`</span></span>
+<span><span class="va">pac_t1</span> <span class="op">&lt;-</span> <span class="va">pac</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>lkin_tumor <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">3.86e-2</span><span class="op">)</span>, ltumor_size_threshold <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2.54</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lkin_tumor` to `-3.25450300251135`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ltumor_size_threshold` to `0.932164081030445`</span></span>
 <span><span class="va">obs_pac</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">35</span>, by <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span></span>
 <span><span class="va">ev_ctrl</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="va">obs_pac</span><span class="op">)</span></span>
 <span><span class="va">ev_pac</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span>amt <span class="op">=</span> <span class="fl">30</span>, time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">12</span>, <span class="fl">16</span><span class="op">)</span>, cmt <span class="op">=</span> <span class="st">"central"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1101,10 +1101,11 @@ evaluated from tumor sizes and concentrations delayed by
 canonical <code>cumhaz</code> state, which the supplement S5 code
 carries as the surviving fraction itself.</li>
 <li>
-<strong>AZD1208 threshold.</strong> Mo 2014 sets <code>wth</code> to
-“a very large value” without stating it; the model uses the limit
-<code>p(w) = p0</code>, which the Equation 13 efficiency approaches for
-any <code>w</code> far below <code>wth</code>.</li>
+<strong>AZD1208 threshold.</strong> Mo 2014 sets
+<code>tumor_size_threshold</code> to “a very large value” without
+stating it; the model uses the limit <code>p(w) = p0</code>, which the
+Equation 13 efficiency approaches for any <code>w</code> far below
+<code>tumor_size_threshold</code>.</li>
 <li>
 <strong>AZD1208 Emax units.</strong> Table 6 prints Emax as
 unitless, but it replaces the rate <code>k2 C</code> of Equation 18 and

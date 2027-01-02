@@ -219,13 +219,14 @@ every <code>ini()</code> entry in
 </tr>
 <tr class="odd">
 <td>
-<code>alpha_large</code> (<code>alphaL</code>)</td>
+<code>f_hydraulic_conductance_large_pore</code>
+(<code>alphaL</code>)</td>
 <td>0.042 (<code>alphaS = 1 - alphaL = 0.958</code>)</td>
 <td>Li &amp; Shah 2019 Table 2 (Sepp et al. 2015)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lclup</code> (<code>Clup</code>)</td>
+<code>lcl_pinocytosis_per_volume</code> (<code>Clup</code>)</td>
 <td>0.55 L/h/L (= mL/h/mL)</td>
 <td>Li &amp; Shah 2019 Table 2; Methods p. 308 (Shah &amp; Betts
 2012)</td>
@@ -245,21 +246,21 @@ every <code>ini()</code> entry in
 </tr>
 <tr class="odd">
 <td>
-<code>sigis</code> (<code>sigma_i</code>)</td>
+<code>reflection_lymph</code> (<code>sigma_i</code>)</td>
 <td>0.2</td>
 <td>Li &amp; Shah 2019 Table 2; Methods p. 308 (Shah &amp; Betts
 2012)</td>
 </tr>
 <tr class="even">
 <td>
-<code>xj</code> (<code>x_j</code>)</td>
+<code>ratio_isogravimetric_lymph_flow</code> (<code>x_j</code>)</td>
 <td>0.38</td>
 <td>Supplement Eq. 14 (<code>J_iso,i = 0.38 * J_i</code>; verified vs
 Table 4 <code>Jiso_heart</code>)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lxp</code> (<code>Xp</code>)</td>
+<code>lcoef_two_pore_conductance</code> (<code>Xp</code>)</td>
 <td>13197 nm^3</td>
 <td>Supplement Eq. 20 (verified vs Table 4 <code>PS</code> and
 <code>Pe</code>)</td>
@@ -363,8 +364,8 @@ across all seven tabulated molecular weights (13 to 150 kDa).</p>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="va">i</span>, time <span class="op">=</span> <span class="fl">0</span>, amt <span class="op">=</span> <span class="cn">NA_real_</span>, evid <span class="op">=</span> <span class="fl">0L</span>, cmt <span class="op">=</span> <span class="st">"plasma"</span>, MW <span class="op">=</span> <span class="va">mw</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">xj_val</span> <span class="op">&lt;-</span> <span class="va">mod_obj</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"xj"</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="va">alpha_large_val</span> <span class="op">&lt;-</span> <span class="va">mod_obj</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"alpha_large"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">xj_val</span> <span class="op">&lt;-</span> <span class="va">mod_obj</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"ratio_isogravimetric_lymph_flow"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">alpha_large_val</span> <span class="op">&lt;-</span> <span class="va">mod_obj</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"f_hydraulic_conductance_large_pore"</span><span class="op">]</span><span class="op">]</span></span>
 <span></span>
 <span><span class="va">sim_tab4</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_fun</span>, events <span class="op">=</span> <span class="va">ev_tab4</span>, keep <span class="op">=</span> <span class="st">"MW"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -514,7 +515,7 @@ precision.</p>
 <span>                  <span class="st">"pancreas"</span>, <span class="st">"thymus"</span>, <span class="st">"spleen"</span>, <span class="st">"other"</span><span class="op">)</span></span>
 <span><span class="va">state_cols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"plasma"</span>, <span class="st">"lnode"</span>,</span>
 <span>                <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"vp_"</span>, <span class="va">organ_suffix</span><span class="op">)</span>,</span>
-<span>                <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"eu_"</span>, <span class="va">organ_suffix</span><span class="op">)</span>,</span>
+<span>                <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">organ_suffix</span>, <span class="st">"_endosome_unbound"</span><span class="op">)</span>,</span>
 <span>                <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"is_"</span>, <span class="va">organ_suffix</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">sim_mb</span><span class="op">$</span><span class="va">total_ug</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">sim_mb</span><span class="op">[</span>, <span class="va">state_cols</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">max_mb_err_pct</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_mb</span><span class="op">$</span><span class="va">total_ug</span> <span class="op">/</span> <span class="fl">100</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="fl">100</span></span>
@@ -780,7 +781,7 @@ analysis vs MW<a class="anchor" aria-label="anchor" href="#figures-6-and-7---sys
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">eu_cols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"eu_"</span>, <span class="va">organ_suffix</span><span class="op">)</span></span>
+<span><span class="va">eu_cols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">organ_suffix</span>, <span class="st">"_endosome_unbound"</span><span class="op">)</span></span>
 <span><span class="va">bw_kg</span> <span class="op">&lt;-</span> <span class="fl">0.028</span></span>
 <span></span>
 <span><span class="va">trapz</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">y</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">y</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span></span>

@@ -171,10 +171,10 @@ CPT Pharmacometrics Syst Pharmacol. 2017;6(10):705-711. <a href="doi:10.1002/psp
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="va">theta</span> <span class="op">&lt;-</span> <span class="va">ui</span><span class="op">$</span><span class="va">theta</span></span>
 <span><span class="va">omega_e0</span> <span class="op">&lt;-</span> <span class="va">ui</span><span class="op">$</span><span class="va">omega</span><span class="op">[</span><span class="st">"etalogite0"</span>, <span class="st">"etalogite0"</span><span class="op">]</span></span>
-<span><span class="va">theta</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"logite0"</span>, <span class="st">"cov_dose_logit"</span>, <span class="st">"ltmed_drop"</span>, <span class="st">"cov_dose_tmed_drop"</span>, <span class="st">"lalfa_drop"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">theta</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"logite0"</span>, <span class="st">"cov_dose_logit"</span>, <span class="st">"ltmed_drop"</span>, <span class="st">"cov_dose_tmed_drop"</span>, <span class="st">"lhaz_shape_drop"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;            logite0     cov_dose_logit         ltmed_drop cov_dose_tmed_drop </span></span>
 <span><span class="co">#&gt;         -0.5100000          0.0610000          4.7004804         -1.2000000 </span></span>
-<span><span class="co">#&gt;         lalfa_drop </span></span>
+<span><span class="co">#&gt;    lhaz_shape_drop </span></span>
 <span><span class="co">#&gt;          0.3364722</span></span>
 <span><span class="va">omega_e0</span></span>
 <span><span class="co">#&gt; [1] 2.6</span></span></code></pre></div>
@@ -252,7 +252,7 @@ planned 100 mg cohort was not run. The same facts are in
 </tr>
 <tr class="even">
 <td>
-<code>lalfa_drop</code> (gamma)</td>
+<code>lhaz_shape_drop</code> (gamma)</td>
 <td>log(1.4)</td>
 <td>Table 2</td>
 </tr>

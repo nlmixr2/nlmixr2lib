@@ -1,1 +1,0 @@
-{"names":["FORM_LNP_L319"],"notes":"Sibling of `FORM_LNP_MC3` under the `FORM_<drug>_<formulation>` family.","aliases":["`L319` -- the column heading of the Wang 2024 Figure 9D parameter-comparison table."],"models":[{"n":"Wang_2024_ionizableLipid_hela_qsp","v":"Wang_2024_rnaLipidNanoparticle"}]}

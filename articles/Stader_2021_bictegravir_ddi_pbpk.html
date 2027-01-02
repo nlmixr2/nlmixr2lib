@@ -249,11 +249,12 @@ bases, which use <code>KaAP</code>, are unaffected). Drug 1 is the run’s
 drug with the lowest index in the framework’s drug library, because the
 drug-parameter arrays are rebuilt in library order
 (<code>PBPK_Drug_PostProcessing.m</code>).
-<code>fupref_perpetrator</code> and <code>fupref_perpetrator2</code> say
-whether a perpetrator is drug 1. The model uses each subject’s own
-drug-1 unbound fraction, which is exact when all subjects of a run are
-identical (as in the checks below); in a drawn cohort the framework
-would use another subject’s value.</li>
+<code>fu_plasma_ref_perpetrator</code> and
+<code>fu_plasma_ref_perpetrator2</code> say whether a perpetrator is
+drug 1. The model uses each subject’s own drug-1 unbound fraction, which
+is exact when all subjects of a run are identical (as in the checks
+below); in a drawn cohort the framework would use another subject’s
+value.</li>
 <li>
 <strong>Microsomal protein variability collapses when ritonavir is
 the last drug of the run.</strong> <code>PBPK_Population_Liver.m</code>
@@ -306,8 +307,8 @@ it as <code>alag()</code> on the stomach states.</li>
 <span>    ddi_on <span class="op">=</span> <span class="va">ddi_on</span>,</span>
 <span>    on_perpetrator <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">perpetrator</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    on_perpetrator2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">perpetrator2</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    fupref_perpetrator <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">perpetrator</span><span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="va">first</span> <span class="op">==</span> <span class="va">perpetrator</span><span class="op">)</span>,</span>
-<span>    fupref_perpetrator2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">perpetrator2</span><span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="va">first</span> <span class="op">==</span> <span class="va">perpetrator2</span><span class="op">)</span></span>
+<span>    fu_plasma_ref_perpetrator <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">perpetrator</span><span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="va">first</span> <span class="op">==</span> <span class="va">perpetrator</span><span class="op">)</span>,</span>
+<span>    fu_plasma_ref_perpetrator2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">perpetrator2</span><span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="va">first</span> <span class="op">==</span> <span class="va">perpetrator2</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">as.list</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
@@ -398,23 +399,23 @@ and a Ki of 0 means no inhibition.</p>
 <span>    <span class="op">)</span>,</span>
 <span>    digits <span class="op">=</span> <span class="fl">4</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
-<table class="table">
+<table style="width:100%;" class="table">
 <caption>As-run drug inputs of the drugs used in the paper (drugLibrary
 metadata). Units are those of the corresponding ini() labels.</caption>
 <colgroup>
-<col width="9%">
-<col width="8%">
-<col width="8%">
-<col width="7%">
-<col width="8%">
-<col width="10%">
-<col width="6%">
+<col width="21%">
 <col width="6%">
 <col width="7%">
 <col width="6%">
 <col width="7%">
+<col width="8%">
+<col width="5%">
+<col width="5%">
 <col width="6%">
+<col width="5%">
 <col width="6%">
+<col width="5%">
+<col width="5%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">parameter</th>
@@ -583,7 +584,7 @@ metadata). Units are those of the corresponding ini() labels.</caption>
 <td align="right">0.000</td>
 </tr>
 <tr class="odd">
-<td align="left">fgp</td>
+<td align="left">sf_permeability_enterocyte_gut_tissue</td>
 <td align="right">1.0000</td>
 <td align="right">1.000</td>
 <td align="right">1.000</td>
@@ -628,7 +629,7 @@ metadata). Units are those of the corresponding ini() labels.</caption>
 <td align="right">0.000</td>
 </tr>
 <tr class="even">
-<td align="left">kpscalar</td>
+<td align="left">sf_kp</td>
 <td align="right">1.0000</td>
 <td align="right">2.750</td>
 <td align="right">1.000</td>
@@ -1515,7 +1516,7 @@ bound is tight.</p>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span>, cores <span class="op">=</span> <span class="fl">2L</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>run <span class="op">=</span> <span class="va">deposited_runs</span><span class="op">$</span><span class="va">run</span><span class="op">[</span><span class="va">id</span><span class="op">]</span>, ddi_on <span class="op">=</span> <span class="va">deposited_runs</span><span class="op">$</span><span class="va">ddi_on</span><span class="op">[</span><span class="va">id</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etahct', 'etahsa', 'etaw_adipose', 'etaw_bone', 'etaw_brain', 'etaw_gonads', 'etaw_heart', 'etaw_kidney', 'etaw_muscle', 'etaw_skin', 'etaw_thymus', 'etaw_gut', 'etaw_spleen', 'etaw_pancreas', 'etaw_liver', 'etaw_lnode', 'etaw_blood', 'etaco', 'etaltot', 'etagfr', 'etamppgl', 'etamppgl_redraw', 'etacyp3a4_liver', 'etacyp3a4_liver_redraw', 'etaugt1a1_liver', 'etaugt1a1_liver_redraw', 'etagastric', 'etasitt', 'etasitt_redraw', 'etacolt', 'etacolt_redraw', 'etacyp3a4_gut', 'etacyp3a4_gut_redraw', 'etaaag', 'etacyp2c19_liver', 'etacyp2c19_liver_redraw', 'etacyp2d6_liver', 'etacyp2d6_liver_redraw', 'etacyp2c8_liver', 'etacyp2c8_liver_redraw', 'etacyp1a2_liver', 'etacyp1a2_liver_redraw', 'etacyp2a6_liver', 'etacyp2a6_liver_redraw', 'etacyp2b6_liver', 'etacyp2b6_liver_redraw', 'etacyp2j2_liver', 'etacyp2j2_liver_redraw', 'etaugt1a4_liver', 'etaugt1a4_liver_redraw', 'etacyp2c19_gut', 'etacyp2c19_gut_redraw', 'etacyp2d6_gut', 'etacyp2d6_gut_redraw'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etahct', 'etahsa', 'etaw_adipose', 'etaw_bone', 'etaw_brain', 'etaw_gonads', 'etaw_heart', 'etaw_kidney', 'etaw_muscle', 'etaw_skin', 'etaw_thymus', 'etaw_gut', 'etaw_spleen', 'etaw_pancreas', 'etaw_liver', 'etaw_lnode', 'etaw_blood', 'etaco', 'etal_total', 'etagfr', 'etamppgl', 'etamppgl_redraw', 'etacyp3a4_liver', 'etacyp3a4_liver_redraw', 'etaugt1a1_liver', 'etaugt1a1_liver_redraw', 'etagastric', 'etasitt', 'etasitt_redraw', 'etacolt', 'etacolt_redraw', 'etacyp3a4_gut', 'etacyp3a4_gut_redraw', 'etaaag', 'etacyp2c19_liver', 'etacyp2c19_liver_redraw', 'etacyp2d6_liver', 'etacyp2d6_liver_redraw', 'etacyp2c8_liver', 'etacyp2c8_liver_redraw', 'etacyp1a2_liver', 'etacyp1a2_liver_redraw', 'etacyp2a6_liver', 'etacyp2a6_liver_redraw', 'etacyp2b6_liver', 'etacyp2b6_liver_redraw', 'etacyp2j2_liver', 'etacyp2j2_liver_redraw', 'etaugt1a4_liver', 'etaugt1a4_liver_redraw', 'etacyp2c19_gut', 'etacyp2c19_gut_redraw', 'etacyp2d6_gut', 'etacyp2d6_gut_redraw'</span></span>
 <span></span>
 <span><span class="va">port</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span></span>
 <span>  <span class="va">deposited_sim</span> <span class="op">|&gt;</span></span>
@@ -1664,7 +1665,7 @@ the comparison locates the model on the published distribution.</p>
 <span><span class="va">s7_data</span> <span class="op">&lt;-</span> <span class="fu">build_data</span><span class="op">(</span><span class="va">s7_runs</span>, <span class="va">obs_times</span><span class="op">)</span></span>
 <span><span class="va">s7_sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_tv</span>, <span class="va">s7_data</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span>, cores <span class="op">=</span> <span class="fl">2L</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">left_join</span><span class="op">(</span><span class="fu">select</span><span class="op">(</span><span class="va">s7_runs</span>, <span class="va">id</span>, <span class="va">scenario</span>, <span class="va">arm</span>, <span class="va">sex</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etahct', 'etahsa', 'etaw_adipose', 'etaw_bone', 'etaw_brain', 'etaw_gonads', 'etaw_heart', 'etaw_kidney', 'etaw_muscle', 'etaw_skin', 'etaw_thymus', 'etaw_gut', 'etaw_spleen', 'etaw_pancreas', 'etaw_liver', 'etaw_lnode', 'etaw_blood', 'etaco', 'etaltot', 'etagfr', 'etamppgl', 'etamppgl_redraw', 'etacyp3a4_liver', 'etacyp3a4_liver_redraw', 'etaugt1a1_liver', 'etaugt1a1_liver_redraw', 'etagastric', 'etasitt', 'etasitt_redraw', 'etacolt', 'etacolt_redraw', 'etacyp3a4_gut', 'etacyp3a4_gut_redraw', 'etaaag', 'etacyp2c19_liver', 'etacyp2c19_liver_redraw', 'etacyp2d6_liver', 'etacyp2d6_liver_redraw', 'etacyp2c8_liver', 'etacyp2c8_liver_redraw', 'etacyp1a2_liver', 'etacyp1a2_liver_redraw', 'etacyp2a6_liver', 'etacyp2a6_liver_redraw', 'etacyp2b6_liver', 'etacyp2b6_liver_redraw', 'etacyp2j2_liver', 'etacyp2j2_liver_redraw', 'etaugt1a4_liver', 'etaugt1a4_liver_redraw', 'etacyp2c19_gut', 'etacyp2c19_gut_redraw', 'etacyp2d6_gut', 'etacyp2d6_gut_redraw'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etahct', 'etahsa', 'etaw_adipose', 'etaw_bone', 'etaw_brain', 'etaw_gonads', 'etaw_heart', 'etaw_kidney', 'etaw_muscle', 'etaw_skin', 'etaw_thymus', 'etaw_gut', 'etaw_spleen', 'etaw_pancreas', 'etaw_liver', 'etaw_lnode', 'etaw_blood', 'etaco', 'etal_total', 'etagfr', 'etamppgl', 'etamppgl_redraw', 'etacyp3a4_liver', 'etacyp3a4_liver_redraw', 'etaugt1a1_liver', 'etaugt1a1_liver_redraw', 'etagastric', 'etasitt', 'etasitt_redraw', 'etacolt', 'etacolt_redraw', 'etacyp3a4_gut', 'etacyp3a4_gut_redraw', 'etaaag', 'etacyp2c19_liver', 'etacyp2c19_liver_redraw', 'etacyp2d6_liver', 'etacyp2d6_liver_redraw', 'etacyp2c8_liver', 'etacyp2c8_liver_redraw', 'etacyp1a2_liver', 'etacyp1a2_liver_redraw', 'etacyp2a6_liver', 'etacyp2a6_liver_redraw', 'etacyp2b6_liver', 'etacyp2b6_liver_redraw', 'etacyp2j2_liver', 'etacyp2j2_liver_redraw', 'etaugt1a4_liver', 'etaugt1a4_liver_redraw', 'etacyp2c19_gut', 'etacyp2c19_gut_redraw', 'etacyp2d6_gut', 'etacyp2d6_gut_redraw'</span></span></code></pre></div>
 <p>The day-1 and day-7 AUCs of bictegravir are computed with PKNCA over
 the dosing intervals 144-168 h and 288-312 h.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
@@ -2041,7 +2042,7 @@ for a single dose that is compared with AUC0-inf).</p>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">vori_sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_tv</span>, <span class="va">vori_data</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span>, cores <span class="op">=</span> <span class="fl">2L</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>regimen <span class="op">=</span> <span class="va">vori_regimens</span><span class="op">$</span><span class="va">regimen</span><span class="op">[</span><span class="va">id</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etahct', 'etahsa', 'etaw_adipose', 'etaw_bone', 'etaw_brain', 'etaw_gonads', 'etaw_heart', 'etaw_kidney', 'etaw_muscle', 'etaw_skin', 'etaw_thymus', 'etaw_gut', 'etaw_spleen', 'etaw_pancreas', 'etaw_liver', 'etaw_lnode', 'etaw_blood', 'etaco', 'etaltot', 'etagfr', 'etamppgl', 'etamppgl_redraw', 'etacyp3a4_liver', 'etacyp3a4_liver_redraw', 'etaugt1a1_liver', 'etaugt1a1_liver_redraw', 'etagastric', 'etasitt', 'etasitt_redraw', 'etacolt', 'etacolt_redraw', 'etacyp3a4_gut', 'etacyp3a4_gut_redraw', 'etaaag', 'etacyp2c19_liver', 'etacyp2c19_liver_redraw', 'etacyp2d6_liver', 'etacyp2d6_liver_redraw', 'etacyp2c8_liver', 'etacyp2c8_liver_redraw', 'etacyp1a2_liver', 'etacyp1a2_liver_redraw', 'etacyp2a6_liver', 'etacyp2a6_liver_redraw', 'etacyp2b6_liver', 'etacyp2b6_liver_redraw', 'etacyp2j2_liver', 'etacyp2j2_liver_redraw', 'etaugt1a4_liver', 'etaugt1a4_liver_redraw', 'etacyp2c19_gut', 'etacyp2c19_gut_redraw', 'etacyp2d6_gut', 'etacyp2d6_gut_redraw'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etahct', 'etahsa', 'etaw_adipose', 'etaw_bone', 'etaw_brain', 'etaw_gonads', 'etaw_heart', 'etaw_kidney', 'etaw_muscle', 'etaw_skin', 'etaw_thymus', 'etaw_gut', 'etaw_spleen', 'etaw_pancreas', 'etaw_liver', 'etaw_lnode', 'etaw_blood', 'etaco', 'etal_total', 'etagfr', 'etamppgl', 'etamppgl_redraw', 'etacyp3a4_liver', 'etacyp3a4_liver_redraw', 'etaugt1a1_liver', 'etaugt1a1_liver_redraw', 'etagastric', 'etasitt', 'etasitt_redraw', 'etacolt', 'etacolt_redraw', 'etacyp3a4_gut', 'etacyp3a4_gut_redraw', 'etaaag', 'etacyp2c19_liver', 'etacyp2c19_liver_redraw', 'etacyp2d6_liver', 'etacyp2d6_liver_redraw', 'etacyp2c8_liver', 'etacyp2c8_liver_redraw', 'etacyp1a2_liver', 'etacyp1a2_liver_redraw', 'etacyp2a6_liver', 'etacyp2a6_liver_redraw', 'etacyp2b6_liver', 'etacyp2b6_liver_redraw', 'etacyp2j2_liver', 'etacyp2j2_liver_redraw', 'etaugt1a4_liver', 'etaugt1a4_liver_redraw', 'etacyp2c19_gut', 'etacyp2c19_gut_redraw', 'etacyp2d6_gut', 'etacyp2d6_gut_redraw'</span></span>
 <span></span>
 <span><span class="va">vori_nca</span> <span class="op">&lt;-</span> <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/pk.nca.html" class="external-link">pk.nca</a></span><span class="op">(</span><span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAdata.html" class="external-link">PKNCAdata</a></span><span class="op">(</span></span>
 <span>  <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAconc.html" class="external-link">PKNCAconc</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">vori_sim</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span>, <span class="va">Cc</span> <span class="op">~</span> <span class="va">time</span> <span class="op">|</span> <span class="va">regimen</span> <span class="op">+</span> <span class="va">id</span><span class="op">)</span>,</span>
@@ -2251,9 +2252,9 @@ efavirenz) are part of the deposited code and change its output, so they
 are kept.</li>
 <li>
 <strong>Voriconazole tissue scalar.</strong> The voriconazole drug
-file sets a global tissue-partition scalar of 2.75
-(<code>kpscalar</code>, citing Li et al.), which Table S1 does not list;
-the model uses it as deposited.</li>
+file sets a global tissue-partition scalar of 2.75 (<code>sf_kp</code>,
+citing Li et al.), which Table S1 does not list; the model uses it as
+deposited.</li>
 <li>
 <strong>Clarithromycin library index.</strong> Clarithromycin has a
 drug file but is not registered in the framework’s drug list

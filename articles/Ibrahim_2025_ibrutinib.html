@@ -335,12 +335,13 @@ peripheral-blood cell number to a count per litre. Blood pressure is in
 mmHg and <code>ktr = kout = 2/MTT</code> is per day.</p>
 <p>Two parameters in Table 1 are tabulated per <strong>month</strong>
 while the model integrates in days (<code>kout,pBtk</code>,
-<code>kh</code>, <code>kd,bld</code> and <code>kd,tiss</code> are all
-tabulated per day and are used directly against <code>t</code>). Both
-are converted with 30 days per month; see <a href="#assumptions">Assumptions and deviations</a>.</p>
+<code>k_cll_blood_cll_subpop3</code>, <code>kd,bld</code> and
+<code>kd,tiss</code> are all tabulated per day and are used directly
+against <code>t</code>). Both are converted with 30 days per month; see
+<a href="#assumptions">Assumptions and deviations</a>.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
-<span>  Parameter <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"kp"</span>, <span class="st">"lambda_dec"</span><span class="op">)</span>,</span>
+<span>  Parameter <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"kgrow"</span>, <span class="st">"kdecay_drug_effect"</span><span class="op">)</span>,</span>
 <span>  `Table 1 (per month)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.124</span>, <span class="fl">0.0230</span><span class="op">)</span>,</span>
 <span>  `Model (per day)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.124</span>, <span class="fl">0.0230</span><span class="op">)</span> <span class="op">/</span> <span class="fl">30</span>, <span class="fl">4</span><span class="op">)</span>,</span>
 <span>  `Ibrahim 2023 (per day)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.00416</span>, <span class="fl">0.000911</span><span class="op">)</span></span>
@@ -352,10 +353,10 @@ are converted with 30 days per month; see <a href="#assumptions">Assumptions and
 <caption>Month-to-day conversion, cross-checked against the 2023
 predecessor.</caption>
 <colgroup>
-<col width="15%">
-<col width="28%">
-<col width="22%">
-<col width="32%">
+<col width="24%">
+<col width="25%">
+<col width="20%">
+<col width="29%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Parameter</th>
@@ -365,13 +366,13 @@ predecessor.</caption>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">kp</td>
+<td align="left">kgrow</td>
 <td align="right">0.124</td>
 <td align="right">0.0041330</td>
 <td align="right">0.004160</td>
 </tr>
 <tr class="even">
-<td align="left">lambda_dec</td>
+<td align="left">kdecay_drug_effect</td>
 <td align="right">0.023</td>
 <td align="right">0.0007667</td>
 <td align="right">0.000911</td>
@@ -654,11 +655,11 @@ is deliberately <em>not</em> at steady state – untreated CLL grows.</p>
 <span>  <span class="fu">mutate</span><span class="op">(</span>AUC_IBRU <span class="op">=</span> <span class="fl">0</span>, LINE_1L <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">simFree</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">typCll</span><span class="op">$</span><span class="va">simulationModel</span>, <span class="va">evFree</span>,</span>
 <span>                           useLinCmt <span class="op">=</span> <span class="cn">FALSE</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkout_pbtk', 'etalrbase_cllbld_tn', 'etalrbase_cllbld_rr', 'etalogit_flymphocyte', 'etalrbase_clltiss', 'etalrbase_spleen', 'etalleuknrm_tn', 'etalleuknrm_rr', 'etalv_spleen_normal', 'etalogitf_slow_detaching', 'etalogit_f2', 'etalkp', 'etalkh', 'etalauc50_pbtk', 'etalkd_tiss', 'etallambda_dec', 'etalspdnrm_rad', 'etalrbase_spd', 'etalspdnrm'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkout_pbtk', 'etalrbase_cllbld_tn', 'etalrbase_cllbld_rr', 'etalogit_flymphocyte', 'etalrbase_clltiss', 'etalrbase_spleen', 'etalleuknrm_tn', 'etalleuknrm_rr', 'etalv_spleen_normal', 'etalogitf_slow_detaching', 'etalogitf_released', 'etalkgrow', 'etalk_cll_blood_cll_subpop3', 'etalauc50_pbtk', 'etalkd_tiss', 'etalkdecay_drug_effect', 'etalspdnrm_rad', 'etalrbase_spd', 'etalspdnrm'</span></span>
 <span></span>
 <span><span class="va">row0</span> <span class="op">&lt;-</span> <span class="va">simFree</span><span class="op">[</span><span class="va">simFree</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">0</span>, <span class="op">]</span></span>
 <span><span class="va">influx</span> <span class="op">&lt;-</span> <span class="va">row0</span><span class="op">$</span><span class="va">kdist</span> <span class="op">*</span> <span class="va">row0</span><span class="op">$</span><span class="va">cll_subpop3</span></span>
-<span><span class="va">efflux</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">row0</span><span class="op">$</span><span class="va">kh</span> <span class="op">+</span> <span class="va">row0</span><span class="op">$</span><span class="va">kd_bld</span><span class="op">)</span> <span class="op">*</span> <span class="va">row0</span><span class="op">$</span><span class="va">cll_bld</span></span>
+<span><span class="va">efflux</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">row0</span><span class="op">$</span><span class="va">k_cll_blood_cll_subpop3</span> <span class="op">+</span> <span class="va">row0</span><span class="op">$</span><span class="va">kd_bld</span><span class="op">)</span> <span class="op">*</span> <span class="va">row0</span><span class="op">$</span><span class="va">cll_bld</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">simFree</span><span class="op">$</span><span class="va">pbtk</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>, tolerance <span class="op">=</span> <span class="fl">1e-8</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -710,9 +711,9 @@ conditions simultaneously, in both patient groups.</p>
 <span>                  useLinCmt <span class="op">=</span> <span class="cn">FALSE</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">bTn</span> <span class="op">&lt;-</span> <span class="fu">baselineFor</span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkout_pbtk', 'etalrbase_cllbld_tn', 'etalrbase_cllbld_rr', 'etalogit_flymphocyte', 'etalrbase_clltiss', 'etalrbase_spleen', 'etalleuknrm_tn', 'etalleuknrm_rr', 'etalv_spleen_normal', 'etalogitf_slow_detaching', 'etalogit_f2', 'etalkp', 'etalkh', 'etalauc50_pbtk', 'etalkd_tiss', 'etallambda_dec', 'etalspdnrm_rad', 'etalrbase_spd', 'etalspdnrm'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkout_pbtk', 'etalrbase_cllbld_tn', 'etalrbase_cllbld_rr', 'etalogit_flymphocyte', 'etalrbase_clltiss', 'etalrbase_spleen', 'etalleuknrm_tn', 'etalleuknrm_rr', 'etalv_spleen_normal', 'etalogitf_slow_detaching', 'etalogitf_released', 'etalkgrow', 'etalk_cll_blood_cll_subpop3', 'etalauc50_pbtk', 'etalkd_tiss', 'etalkdecay_drug_effect', 'etalspdnrm_rad', 'etalrbase_spd', 'etalspdnrm'</span></span>
 <span><span class="va">bRr</span> <span class="op">&lt;-</span> <span class="fu">baselineFor</span><span class="op">(</span><span class="fl">0L</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkout_pbtk', 'etalrbase_cllbld_tn', 'etalrbase_cllbld_rr', 'etalogit_flymphocyte', 'etalrbase_clltiss', 'etalrbase_spleen', 'etalleuknrm_tn', 'etalleuknrm_rr', 'etalv_spleen_normal', 'etalogitf_slow_detaching', 'etalogit_f2', 'etalkp', 'etalkh', 'etalauc50_pbtk', 'etalkd_tiss', 'etallambda_dec', 'etalspdnrm_rad', 'etalrbase_spd', 'etalspdnrm'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkout_pbtk', 'etalrbase_cllbld_tn', 'etalrbase_cllbld_rr', 'etalogit_flymphocyte', 'etalrbase_clltiss', 'etalrbase_spleen', 'etalleuknrm_tn', 'etalleuknrm_rr', 'etalv_spleen_normal', 'etalogitf_slow_detaching', 'etalogitf_released', 'etalkgrow', 'etalk_cll_blood_cll_subpop3', 'etalauc50_pbtk', 'etalkd_tiss', 'etalkdecay_drug_effect', 'etalspdnrm_rad', 'etalrbase_spd', 'etalspdnrm'</span></span>
 <span></span>
 <span><span class="co"># Expected values built directly from the Table 1 rows.</span></span>
 <span><span class="va">expTn</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -806,7 +807,7 @@ reproduce both limbs at once, and the paper notes the lymphocytosis
 <span>  <span class="fu">mutate</span><span class="op">(</span>AUC_IBRU <span class="op">=</span> <span class="fu">aucFor</span><span class="op">(</span><span class="fl">420</span><span class="op">)</span>, LINE_1L <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">simTrt</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">typCll</span><span class="op">$</span><span class="va">simulationModel</span>, <span class="va">evTrt</span>,</span>
 <span>                          useLinCmt <span class="op">=</span> <span class="cn">FALSE</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkout_pbtk', 'etalrbase_cllbld_tn', 'etalrbase_cllbld_rr', 'etalogit_flymphocyte', 'etalrbase_clltiss', 'etalrbase_spleen', 'etalleuknrm_tn', 'etalleuknrm_rr', 'etalv_spleen_normal', 'etalogitf_slow_detaching', 'etalogit_f2', 'etalkp', 'etalkh', 'etalauc50_pbtk', 'etalkd_tiss', 'etallambda_dec', 'etalspdnrm_rad', 'etalrbase_spd', 'etalspdnrm'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkout_pbtk', 'etalrbase_cllbld_tn', 'etalrbase_cllbld_rr', 'etalogit_flymphocyte', 'etalrbase_clltiss', 'etalrbase_spleen', 'etalleuknrm_tn', 'etalleuknrm_rr', 'etalv_spleen_normal', 'etalogitf_slow_detaching', 'etalogitf_released', 'etalkgrow', 'etalk_cll_blood_cll_subpop3', 'etalauc50_pbtk', 'etalkd_tiss', 'etalkdecay_drug_effect', 'etalspdnrm_rad', 'etalrbase_spd', 'etalspdnrm'</span></span>
 <span></span>
 <span><span class="va">peakIdx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">simTrt</span><span class="op">$</span><span class="va">lymphocyte</span><span class="op">)</span></span>
 <span><span class="va">peakDay</span> <span class="op">&lt;-</span> <span class="va">simTrt</span><span class="op">$</span><span class="va">time</span><span class="op">[</span><span class="va">peakIdx</span><span class="op">]</span></span>
@@ -984,7 +985,7 @@ mg/day costs little Btk inhibition.</p>
 <span></span>
 <span><span class="va">simDose</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">typCll</span><span class="op">$</span><span class="va">simulationModel</span>, <span class="va">evDose</span>, keep <span class="op">=</span> <span class="st">"doseLabel"</span>,</span>
 <span>                           useLinCmt <span class="op">=</span> <span class="cn">FALSE</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkout_pbtk', 'etalrbase_cllbld_tn', 'etalrbase_cllbld_rr', 'etalogit_flymphocyte', 'etalrbase_clltiss', 'etalrbase_spleen', 'etalleuknrm_tn', 'etalleuknrm_rr', 'etalv_spleen_normal', 'etalogitf_slow_detaching', 'etalogit_f2', 'etalkp', 'etalkh', 'etalauc50_pbtk', 'etalkd_tiss', 'etallambda_dec', 'etalspdnrm_rad', 'etalrbase_spd', 'etalspdnrm'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkout_pbtk', 'etalrbase_cllbld_tn', 'etalrbase_cllbld_rr', 'etalogit_flymphocyte', 'etalrbase_clltiss', 'etalrbase_spleen', 'etalleuknrm_tn', 'etalleuknrm_rr', 'etalv_spleen_normal', 'etalogitf_slow_detaching', 'etalogitf_released', 'etalkgrow', 'etalk_cll_blood_cll_subpop3', 'etalauc50_pbtk', 'etalkd_tiss', 'etalkdecay_drug_effect', 'etalspdnrm_rad', 'etalrbase_spd', 'etalspdnrm'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">simDose</span> <span class="op">|&gt;</span></span>
@@ -1298,13 +1299,13 @@ two-year trajectory and all four outputs.</p>
 <span>  <span class="fu">mutate</span><span class="op">(</span>AUC_IBRU <span class="op">=</span> <span class="fu">aucFor</span><span class="op">(</span><span class="fl">420</span><span class="op">)</span>, LINE_1L <span class="op">=</span> <span class="fl">0</span>, CONC_VENETOCLAX_MGL <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="va">simNoVen</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">typVen</span><span class="op">$</span><span class="va">simulationModel</span>, <span class="va">evNoVen</span>,</span>
 <span>                            useLinCmt <span class="op">=</span> <span class="cn">FALSE</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkout_pbtk', 'etalrbase_cllbld_tn', 'etalrbase_cllbld_rr', 'etalogit_flymphocyte', 'etalrbase_clltiss', 'etalrbase_spleen', 'etalleuknrm_tn', 'etalleuknrm_rr', 'etalv_spleen_normal', 'etalogitf_slow_detaching', 'etalogit_f2', 'etalkp', 'etalkh', 'etalauc50_pbtk', 'etalkd_tiss', 'etallambda_dec', 'etalspdnrm_rad', 'etalrbase_spd', 'etalspdnrm'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkout_pbtk', 'etalrbase_cllbld_tn', 'etalrbase_cllbld_rr', 'etalogit_flymphocyte', 'etalrbase_clltiss', 'etalrbase_spleen', 'etalleuknrm_tn', 'etalleuknrm_rr', 'etalv_spleen_normal', 'etalogitf_slow_detaching', 'etalogitf_released', 'etalkgrow', 'etalk_cll_blood_cll_subpop3', 'etalauc50_pbtk', 'etalkd_tiss', 'etalkdecay_drug_effect', 'etalspdnrm_rad', 'etalrbase_spd', 'etalspdnrm'</span></span>
 <span></span>
 <span><span class="va">evMono</span> <span class="op">&lt;-</span> <span class="fu">obsGrid</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">730</span>, by <span class="op">=</span> <span class="fl">14</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>AUC_IBRU <span class="op">=</span> <span class="fu">aucFor</span><span class="op">(</span><span class="fl">420</span><span class="op">)</span>, LINE_1L <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="va">simMono</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">typCll</span><span class="op">$</span><span class="va">simulationModel</span>, <span class="va">evMono</span>,</span>
 <span>                           useLinCmt <span class="op">=</span> <span class="cn">FALSE</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkout_pbtk', 'etalrbase_cllbld_tn', 'etalrbase_cllbld_rr', 'etalogit_flymphocyte', 'etalrbase_clltiss', 'etalrbase_spleen', 'etalleuknrm_tn', 'etalleuknrm_rr', 'etalv_spleen_normal', 'etalogitf_slow_detaching', 'etalogit_f2', 'etalkp', 'etalkh', 'etalauc50_pbtk', 'etalkd_tiss', 'etallambda_dec', 'etalspdnrm_rad', 'etalrbase_spd', 'etalspdnrm'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkout_pbtk', 'etalrbase_cllbld_tn', 'etalrbase_cllbld_rr', 'etalogit_flymphocyte', 'etalrbase_clltiss', 'etalrbase_spleen', 'etalleuknrm_tn', 'etalleuknrm_rr', 'etalv_spleen_normal', 'etalogitf_slow_detaching', 'etalogitf_released', 'etalkgrow', 'etalk_cll_blood_cll_subpop3', 'etalauc50_pbtk', 'etalkd_tiss', 'etalkdecay_drug_effect', 'etalspdnrm_rad', 'etalrbase_spd', 'etalspdnrm'</span></span>
 <span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">nm</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"leukocyte"</span>, <span class="st">"lymphocyte"</span>, <span class="st">"tumorSpd"</span>, <span class="st">"spleenVolume"</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">simNoVen</span><span class="op">[[</span><span class="va">nm</span><span class="op">]</span><span class="op">]</span>, <span class="va">simMono</span><span class="op">[[</span><span class="va">nm</span><span class="op">]</span><span class="op">]</span>, tolerance <span class="op">=</span> <span class="fl">1e-8</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -1431,7 +1432,7 @@ schedule.</p>
 <span></span>
 <span><span class="va">simVen</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">typVen</span><span class="op">$</span><span class="va">simulationModel</span>, <span class="va">evVen</span>, keep <span class="op">=</span> <span class="st">"venLabel"</span>,</span>
 <span>                          useLinCmt <span class="op">=</span> <span class="cn">FALSE</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkout_pbtk', 'etalrbase_cllbld_tn', 'etalrbase_cllbld_rr', 'etalogit_flymphocyte', 'etalrbase_clltiss', 'etalrbase_spleen', 'etalleuknrm_tn', 'etalleuknrm_rr', 'etalv_spleen_normal', 'etalogitf_slow_detaching', 'etalogit_f2', 'etalkp', 'etalkh', 'etalauc50_pbtk', 'etalkd_tiss', 'etallambda_dec', 'etalspdnrm_rad', 'etalrbase_spd', 'etalspdnrm'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkout_pbtk', 'etalrbase_cllbld_tn', 'etalrbase_cllbld_rr', 'etalogit_flymphocyte', 'etalrbase_clltiss', 'etalrbase_spleen', 'etalleuknrm_tn', 'etalleuknrm_rr', 'etalv_spleen_normal', 'etalogitf_slow_detaching', 'etalogitf_released', 'etalkgrow', 'etalk_cll_blood_cll_subpop3', 'etalauc50_pbtk', 'etalkd_tiss', 'etalkdecay_drug_effect', 'etalspdnrm_rad', 'etalrbase_spd', 'etalspdnrm'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">simVen</span> <span class="op">|&gt;</span></span>
@@ -1638,11 +1639,11 @@ published response and toxicity endpoints.</p>
 </h2>
 <ul>
 <li>
-<strong><code>lambda_dec</code> is assigned to R/R patients, against
-the Table 1 row labels.</strong> Table 1 prints
-<code>lambda_dec,TN = 0.0230 month^-1</code> and
-<code>lambda_dec,R/R = 0 FIX</code>. Four independent statements in the
-same paper say the opposite. (a) The authors’ own code (Data S1
+<strong><code>kdecay_drug_effect</code> is assigned to R/R patients,
+against the Table 1 row labels.</strong> Table 1 prints
+<code>kdecay_drug_effect,TN = 0.0230 month^-1</code> and
+<code>kdecay_drug_effect,R/R = 0 FIX</code>. Four independent statements
+in the same paper say the opposite. (a) The authors’ own code (Data S1
 <code>run8634_eff</code>) computes
 <code>resist = exp(-lmbd*iarm*t)</code>, and the same file fixes
 <code>iarm = 1</code> for R/R
@@ -1662,15 +1663,15 @@ files</strong> – this is the single most consequential interpretive
 decision in this extraction and is flagged for reviewer attention.</li>
 <li>
 <strong>Month-to-day conversion.</strong> Table 1 tabulates
-<code>kp</code> and <code>lambda_dec</code> per month while the model
-integrates in days. Both were converted with <strong>30 days per
-month</strong>, which the paper does not state. The choice is supported
-by the 2023 predecessor, which reported the same parameters per day:
-<code>kp = 0.00416/day</code> there versus
+<code>kgrow</code> and <code>kdecay_drug_effect</code> per month while
+the model integrates in days. Both were converted with <strong>30 days
+per month</strong>, which the paper does not state. The choice is
+supported by the 2023 predecessor, which reported the same parameters
+per day: <code>kp = 0.00416/day</code> there versus
 <code>0.124/30 = 0.004133/day</code> here (ratio 0.99), well inside the
 “0.7- to 1.6-fold” difference from the previous publication that the
 2025 Discussion reports for all re-estimated PD parameters. Using 30.44
-days per month instead would change <code>kp</code> by 1.5%.</li>
+days per month instead would change <code>kgrow</code> by 1.5%.</li>
 <li>
 <strong>The systolic age effect is centred at 70 years.</strong> The
 authors’ code writes the term uncentred, as
@@ -1685,12 +1686,13 @@ Ibrahim 2023 Table 2 footnote c gives
 <code>MTTsBP = e^(LN(79.9) - 5.04*LN(Age/63))</code> with 63 years the
 mean baseline age of that population.</li>
 <li>
-<strong><code>sc_kdb</code> is derived, not published.</strong>
-Table 1 footnote b states a 100% correlation between the
-<code>CLLtiss,baseline</code> and <code>kd,bld,TN</code> random effects,
-and Data S1 implements it by reusing the <code>CLLtiss,baseline</code>
-eta scaled by an untabulated <code>sc_kdb</code>. The scaling is pinned
-by the two reported CV%:
+<strong><code>sf_eta_kdeath_blood</code> is derived, not
+published.</strong> Table 1 footnote b states a 100% correlation between
+the <code>CLLtiss,baseline</code> and <code>kd,bld,TN</code> random
+effects, and Data S1 implements it by reusing the
+<code>CLLtiss,baseline</code> eta scaled by an untabulated
+<code>sf_eta_kdeath_blood</code>. The scaling is pinned by the two
+reported CV%:
 <code>omega(CLLtiss,baseline) = sqrt(ln(1+1.52^2)) = 1.0942</code> and
 <code>omega(kd,bld,TN) = sqrt(ln(1+1.12^2)) = 0.9016</code>, giving
 <code>sc_kdb = 0.824</code>. It is encoded as <code>fixed()</code>

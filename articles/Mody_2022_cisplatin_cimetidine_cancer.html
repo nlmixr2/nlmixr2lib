@@ -284,7 +284,7 @@ Huh7 / MDA-MB-468):</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lpsi</code> (Layer A)</td>
+<code>lsf_kc50_combination</code> (Layer A)</td>
 <td>0.95 / 1.27</td>
 <td>Results, Figure 2 caption</td>
 </tr>
@@ -343,7 +343,7 @@ Huh7 / MDA-MB-468):</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lpsi</code> (Layer B)</td>
+<code>lsf_kc50_combination</code> (Layer B)</td>
 <td>0.96 / 2.2</td>
 <td>Table 2</td>
 </tr>
@@ -364,8 +364,8 @@ concentrations enter as covariates. Because the paper assumes no drug
 degradation in the medium, the same covariate parameterisation carries
 over to the time-course layer below.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">static_predict</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">model</span>, <span class="va">cis</span>, <span class="va">cim</span>, <span class="va">psi</span> <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">psi</span><span class="op">)</span><span class="op">)</span> <span class="va">model</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">model</span>, lpsi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">psi</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">static_predict</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">model</span>, <span class="va">cis</span>, <span class="va">cim</span>, <span class="va">sf_kc50_combination</span> <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">sf_kc50_combination</span><span class="op">)</span><span class="op">)</span> <span class="va">model</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">model</span>, lsf_kc50_combination <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">sf_kc50_combination</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">cis</span><span class="op">)</span>, time <span class="op">=</span> <span class="fl">0</span>, evid <span class="op">=</span> <span class="fl">0</span>, amt <span class="op">=</span> <span class="cn">NA_real_</span>,</span>
 <span>    CONC_CISPLATIN_UM <span class="op">=</span> <span class="va">cis</span>, CONC_CIMETIDINE_UM <span class="op">=</span> <span class="va">cim</span></span>
@@ -398,18 +398,18 @@ coefficient. Checked for both drugs.</p>
 <span>  <span class="fu">bind_rows</span><span class="op">(</span></span>
 <span>    <span class="fu">tibble</span><span class="op">(</span>`Cell line` <span class="op">=</span> <span class="va">cell_label</span><span class="op">[[</span><span class="va">k</span><span class="op">]</span><span class="op">]</span>, Drug <span class="op">=</span> <span class="st">"CIS"</span>,</span>
 <span>           `IC50 (uM)` <span class="op">=</span> <span class="va">ic50_cis</span>,</span>
-<span>           Predicted <span class="op">=</span> <span class="fu">static_predict</span><span class="op">(</span><span class="va">mA</span><span class="op">[[</span><span class="va">k</span><span class="op">]</span><span class="op">]</span>, <span class="va">ic50_cis</span>, <span class="fl">0</span>, psi <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
+<span>           Predicted <span class="op">=</span> <span class="fu">static_predict</span><span class="op">(</span><span class="va">mA</span><span class="op">[[</span><span class="va">k</span><span class="op">]</span><span class="op">]</span>, <span class="va">ic50_cis</span>, <span class="fl">0</span>, sf_kc50_combination <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
 <span>           Expected  <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">imax_cis</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    <span class="fu">tibble</span><span class="op">(</span>`Cell line` <span class="op">=</span> <span class="va">cell_label</span><span class="op">[[</span><span class="va">k</span><span class="op">]</span><span class="op">]</span>, Drug <span class="op">=</span> <span class="st">"CIM"</span>,</span>
 <span>           `IC50 (uM)` <span class="op">=</span> <span class="va">ic50_cim</span>,</span>
-<span>           Predicted <span class="op">=</span> <span class="fu">static_predict</span><span class="op">(</span><span class="va">mA</span><span class="op">[[</span><span class="va">k</span><span class="op">]</span><span class="op">]</span>, <span class="fl">0</span>, <span class="va">ic50_cim</span>, psi <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
+<span>           Predicted <span class="op">=</span> <span class="fu">static_predict</span><span class="op">(</span><span class="va">mA</span><span class="op">[[</span><span class="va">k</span><span class="op">]</span><span class="op">]</span>, <span class="fl">0</span>, <span class="va">ic50_cim</span>, sf_kc50_combination <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
 <span>           Expected  <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">imax_cim</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>`Abs. difference` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">Predicted</span> <span class="op">-</span> <span class="va">Expected</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
 <span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">gateA1</span>, digits <span class="op">=</span> <span class="fl">6</span>,</span>
 <span>             caption <span class="op">=</span> <span class="st">"Gate A1: Eq 2 collapses to Eq 1 at the published IC50."</span><span class="op">)</span></span></code></pre></div>
@@ -489,170 +489,170 @@ recovers Eq 1 exactly.</p>
 <span>    <span class="va">mA</span><span class="op">[[</span><span class="va">cell</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>    cis <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="va">drug</span> <span class="op">==</span> <span class="st">"CIS"</span><span class="op">)</span> <span class="va">conc</span> <span class="kw">else</span> <span class="fl">0</span>,</span>
 <span>    cim <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="va">drug</span> <span class="op">==</span> <span class="st">"CIM"</span><span class="op">)</span> <span class="va">conc</span> <span class="kw">else</span> <span class="fl">0</span>,</span>
-<span>    psi <span class="op">=</span> <span class="fl">1</span></span>
+<span>    sf_kc50_combination <span class="op">=</span> <span class="fl">1</span></span>
 <span>  <span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ungroup</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>`Cell line` <span class="op">=</span> <span class="va">cell_label</span><span class="op">[</span><span class="va">cell</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">cr</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">conc</span>, <span class="va">viability</span>, colour <span class="op">=</span> <span class="va">`Cell line`</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -670,7 +670,7 @@ directions<a class="anchor" aria-label="anchor" href="#gate-a2-the-estimated-int
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">psiA</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="op">(</span></span>
 <span>  `Cell line`  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">cell_label</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">mA</span><span class="op">)</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>  psi          <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">mA</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">m</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lpsi"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  sf_kc50_combination          <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">mA</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">m</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lsf_kc50_combination"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  Interpretation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"modestly synergistic/additive"</span>, <span class="st">"antagonistic"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">psiA</span>, digits <span class="op">=</span> <span class="fl">3</span>,</span>
@@ -678,9 +678,14 @@ directions<a class="anchor" aria-label="anchor" href="#gate-a2-the-estimated-int
 <table class="table">
 <caption>Layer A interaction parameter (Results / Figure 2
 caption).</caption>
+<colgroup>
+<col width="27%">
+<col width="28%">
+<col width="43%">
+</colgroup>
 <thead><tr class="header">
 <th align="left">Cell line</th>
-<th align="right">psi</th>
+<th align="right">sf_kc50_combination</th>
 <th align="left">Interpretation</th>
 </tr></thead>
 <tbody>
@@ -698,7 +703,7 @@ caption).</caption>
 </table>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># OCT2-negative Huh7 psi &lt; 1; OCT2-positive MDA-MB-468 psi &gt; 1.</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">psiA</span><span class="op">$</span><span class="va">psi</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">&lt;</span> <span class="fl">1</span>, <span class="va">psiA</span><span class="op">$</span><span class="va">psi</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">&gt;</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">psiA</span><span class="op">$</span><span class="va">sf_kc50_combination</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">&lt;</span> <span class="fl">1</span>, <span class="va">psiA</span><span class="op">$</span><span class="va">sf_kc50_combination</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">&gt;</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
@@ -709,8 +714,8 @@ in the medium, so each drug’s driving concentration is a constant
 covariate supplied on the observation records; there are no dosing
 events.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">run_B</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">model</span>, <span class="va">cis</span> <span class="op">=</span> <span class="fl">0</span>, <span class="va">cim</span> <span class="op">=</span> <span class="fl">0</span>, <span class="va">psi</span> <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">tmax</span> <span class="op">=</span> <span class="fl">96</span>, <span class="va">by</span> <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">psi</span><span class="op">)</span><span class="op">)</span> <span class="va">model</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">model</span>, lpsi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">psi</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">run_B</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">model</span>, <span class="va">cis</span> <span class="op">=</span> <span class="fl">0</span>, <span class="va">cim</span> <span class="op">=</span> <span class="fl">0</span>, <span class="va">sf_kc50_combination</span> <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">tmax</span> <span class="op">=</span> <span class="fl">96</span>, <span class="va">by</span> <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">sf_kc50_combination</span><span class="op">)</span><span class="op">)</span> <span class="va">model</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">model</span>, lsf_kc50_combination <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">sf_kc50_combination</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">tmax</span>, by <span class="op">=</span> <span class="va">by</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="co"># Time-varying covariates must be added to the data frame (not the rxEt</span></span>
 <span>  <span class="co"># object, which silently drops column assignments); here they are constant.</span></span>
@@ -765,7 +770,7 @@ drug concentration is constant here, the stimulus is genuinely constant
 with no extra setup.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gateB2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">mB</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">k</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mB</span><span class="op">[[</span><span class="va">k</span><span class="op">]</span><span class="op">]</span>, lpsi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mB</span><span class="op">[[</span><span class="va">k</span><span class="op">]</span><span class="op">]</span>, lsf_kc50_combination <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">run_B</span><span class="op">(</span><span class="va">m</span>, cis <span class="op">=</span> <span class="fl">1</span>, tmax <span class="op">=</span> <span class="fl">5000</span>, by <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">transit3_cisplatin</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">kkill</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">m</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkkill_cisplatin"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>; <span class="va">kc50</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">m</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lkc50_cisplatin"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
@@ -774,8 +779,8 @@ with no extra setup.</p>
 <span>         `Driving K`    <span class="op">=</span> <span class="va">kkill</span> <span class="op">*</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="va">kc50</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>`Relative difference` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">`K3 at 5000 h`</span> <span class="op">-</span> <span class="va">`Driving K`</span><span class="op">)</span> <span class="op">/</span> <span class="va">`Driving K`</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
 <span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">gateB2</span>, digits <span class="op">=</span> <span class="fl">6</span>,</span>
 <span>             caption <span class="op">=</span> <span class="st">"Gate B2: terminal transit compartment approaches the Hill kill rate."</span><span class="op">)</span></span></code></pre></div>
@@ -823,34 +828,34 @@ model with <code>psi = 1</code>.</p>
 <span>    <span class="fu">run_B</span><span class="op">(</span><span class="va">mB</span><span class="op">[[</span><span class="va">cell</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>          cis <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="va">drug</span> <span class="op">==</span> <span class="st">"CIS"</span><span class="op">)</span> <span class="va">conc</span> <span class="kw">else</span> <span class="fl">0</span>,</span>
 <span>          cim <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="va">drug</span> <span class="op">==</span> <span class="st">"CIM"</span><span class="op">)</span> <span class="va">conc</span> <span class="kw">else</span> <span class="fl">0</span>,</span>
-<span>          psi <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">viability</span><span class="op">)</span></span>
+<span>          sf_kc50_combination <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">viability</span><span class="op">)</span></span>
 <span>  <span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ungroup</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/unnest.html" class="external-link">unnest</a></span><span class="op">(</span><span class="va">sim</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>`Cell line` <span class="op">=</span> <span class="va">cell_label</span><span class="op">[</span><span class="va">cell</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
 <span></span>
 <span><span class="va">control</span> <span class="op">&lt;-</span> <span class="fu">expand_grid</span><span class="op">(</span>cell <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">mB</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rowwise</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -879,30 +884,30 @@ model with <code>psi = 1</code>.</p>
 <span>  <span class="fu">rowwise</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
 <span>    Combination <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu">run_B</span><span class="op">(</span><span class="va">mB</span><span class="op">[[</span><span class="va">cell</span><span class="op">]</span><span class="op">]</span>, cis <span class="op">=</span> <span class="va">cis</span>, cim <span class="op">=</span> <span class="va">cim</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">viability</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    `CIS alone` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu">run_B</span><span class="op">(</span><span class="va">mB</span><span class="op">[[</span><span class="va">cell</span><span class="op">]</span><span class="op">]</span>, cis <span class="op">=</span> <span class="va">cis</span>, psi <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">viability</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    `CIM alone` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu">run_B</span><span class="op">(</span><span class="va">mB</span><span class="op">[[</span><span class="va">cell</span><span class="op">]</span><span class="op">]</span>, cim <span class="op">=</span> <span class="va">cim</span>, psi <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">viability</span><span class="op">)</span><span class="op">)</span></span>
+<span>    `CIS alone` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu">run_B</span><span class="op">(</span><span class="va">mB</span><span class="op">[[</span><span class="va">cell</span><span class="op">]</span><span class="op">]</span>, cis <span class="op">=</span> <span class="va">cis</span>, sf_kc50_combination <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">viability</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    `CIM alone` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu">run_B</span><span class="op">(</span><span class="va">mB</span><span class="op">[[</span><span class="va">cell</span><span class="op">]</span><span class="op">]</span>, cim <span class="op">=</span> <span class="va">cim</span>, sf_kc50_combination <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">viability</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ungroup</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Combination</span>, <span class="va">`CIS alone`</span>, <span class="va">`CIM alone`</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"arm"</span>, values_to <span class="op">=</span> <span class="st">"sim"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/unnest.html" class="external-link">unnest</a></span><span class="op">(</span><span class="va">sim</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>`Cell line` <span class="op">=</span> <span class="va">cell_label</span><span class="op">[</span><span class="va">cell</span><span class="op">]</span>,</span>
 <span>         panel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"CIS "</span>, <span class="va">cis</span>, <span class="st">" + CIM "</span>, <span class="va">cim</span>, <span class="st">" uM"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">combo</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">viability</span>, colour <span class="op">=</span> <span class="va">arm</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -920,37 +925,37 @@ the static competitive-interaction fit: synergistic/additive
 (<code>psi &lt; 1</code>) in OCT2-negative Huh7 and antagonistic
 (<code>psi &gt; 1</code>) in OCT2-positive MDA-MB-468. The sign of the
 effect on killing is checked directly: at a fixed combination, a larger
-<code>psi</code> raises <code>SC50,CIS</code> and so reduces cisplatin
-killing, lifting the viability curve.</p>
+<code>sf_kc50_combination</code> raises <code>SC50,CIS</code> and so
+reduces cisplatin killing, lifting the viability curve.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">cmp_last</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">k</span>, <span class="va">psi</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span></span>
-<span>  <span class="fu">run_B</span><span class="op">(</span><span class="va">mB</span><span class="op">[[</span><span class="va">k</span><span class="op">]</span><span class="op">]</span>, cis <span class="op">=</span> <span class="fl">0.5</span>, cim <span class="op">=</span> <span class="fl">2000</span>, psi <span class="op">=</span> <span class="va">psi</span>, tmax <span class="op">=</span> <span class="fl">96</span>, by <span class="op">=</span> <span class="fl">4</span><span class="op">)</span><span class="op">$</span><span class="va">viability</span>, <span class="fl">1</span></span>
+<code class="sourceCode R"><span><span class="va">cmp_last</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">k</span>, <span class="va">sf_kc50_combination</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span></span>
+<span>  <span class="fu">run_B</span><span class="op">(</span><span class="va">mB</span><span class="op">[[</span><span class="va">k</span><span class="op">]</span><span class="op">]</span>, cis <span class="op">=</span> <span class="fl">0.5</span>, cim <span class="op">=</span> <span class="fl">2000</span>, sf_kc50_combination <span class="op">=</span> <span class="va">sf_kc50_combination</span>, tmax <span class="op">=</span> <span class="fl">96</span>, by <span class="op">=</span> <span class="fl">4</span><span class="op">)</span><span class="op">$</span><span class="va">viability</span>, <span class="fl">1</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">gateB3</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="op">(</span></span>
 <span>  `Cell line` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">cell_label</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">mB</span><span class="op">)</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>  psi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">mB</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">m</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lpsi"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  `Viability at psi (fitted)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">cmp_last</span><span class="op">(</span><span class="st">"huh7"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mB</span><span class="op">$</span><span class="va">huh7</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lpsi"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>                                  <span class="fu">cmp_last</span><span class="op">(</span><span class="st">"mdamb468"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mB</span><span class="op">$</span><span class="va">mdamb468</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lpsi"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  sf_kc50_combination <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">mB</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">m</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lsf_kc50_combination"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  `Viability at psi (fitted)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">cmp_last</span><span class="op">(</span><span class="st">"huh7"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mB</span><span class="op">$</span><span class="va">huh7</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lsf_kc50_combination"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                                  <span class="fu">cmp_last</span><span class="op">(</span><span class="st">"mdamb468"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">mB</span><span class="op">$</span><span class="va">mdamb468</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lsf_kc50_combination"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  `Viability at psi = 1`      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">cmp_last</span><span class="op">(</span><span class="st">"huh7"</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fu">cmp_last</span><span class="op">(</span><span class="st">"mdamb468"</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `-0.0408219945202552`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0.78845736036427`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lpsi` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `-0.0408219945202552`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0.78845736036427`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_kc50_combination` to `0`</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">gateB3</span>, digits <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>             caption <span class="op">=</span> <span class="st">"Gate B3: fitted psi vs additive (psi = 1) at a fixed combination."</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <caption>Gate B3: fitted psi vs additive (psi = 1) at a fixed
 combination.</caption>
 <colgroup>
-<col width="26%">
-<col width="7%">
-<col width="36%">
-<col width="29%">
+<col width="22%">
+<col width="23%">
+<col width="30%">
+<col width="24%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Cell line</th>
-<th align="right">psi</th>
+<th align="right">sf_kc50_combination</th>
 <th align="right">Viability at psi (fitted)</th>
 <th align="right">Viability at psi = 1</th>
 </tr></thead>
@@ -973,9 +978,9 @@ combination.</caption>
 <code class="sourceCode R"><span><span class="co"># Huh7 psi &lt; 1 kills slightly more than additive (lower viability); MDA-MB-468</span></span>
 <span><span class="co"># psi &gt; 1 kills less than additive (higher viability).</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
-<span>  <span class="va">gateB3</span><span class="op">$</span><span class="va">psi</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">&lt;</span> <span class="fl">1</span>,</span>
+<span>  <span class="va">gateB3</span><span class="op">$</span><span class="va">sf_kc50_combination</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">&lt;</span> <span class="fl">1</span>,</span>
 <span>  <span class="va">gateB3</span><span class="op">$</span><span class="va">`Viability at psi (fitted)`</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">&lt;=</span> <span class="va">gateB3</span><span class="op">$</span><span class="va">`Viability at psi = 1`</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="fl">1e-6</span>,</span>
-<span>  <span class="va">gateB3</span><span class="op">$</span><span class="va">psi</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">&gt;</span> <span class="fl">1</span>,</span>
+<span>  <span class="va">gateB3</span><span class="op">$</span><span class="va">sf_kc50_combination</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">&gt;</span> <span class="fl">1</span>,</span>
 <span>  <span class="va">gateB3</span><span class="op">$</span><span class="va">`Viability at psi (fitted)`</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">&gt;=</span> <span class="va">gateB3</span><span class="op">$</span><span class="va">`Viability at psi = 1`</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">-</span> <span class="fl">1e-6</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -1002,8 +1007,8 @@ combination.</caption>
 </tr>
 <tr class="even">
 <td>A2</td>
-<td>Layer A <code>psi</code> direction (synergistic Huh7, antagonistic
-MDA-MB-468)</td>
+<td>Layer A <code>sf_kc50_combination</code> direction (synergistic
+Huh7, antagonistic MDA-MB-468)</td>
 <td>PASS</td>
 </tr>
 <tr class="odd">
@@ -1019,8 +1024,8 @@ MDA-MB-468)</td>
 </tr>
 <tr class="odd">
 <td>B3</td>
-<td>Time-course <code>psi</code> direction matches the static
-analysis</td>
+<td>Time-course <code>sf_kc50_combination</code> direction matches the
+static analysis</td>
 <td>PASS</td>
 </tr>
 </tbody>
@@ -1047,16 +1052,17 @@ so the static models use 100.</li>
 <strong>Single-agent arms correspond to
 <code>psi = 1</code>.</strong> The paper fits single agents with Eqs
 4a-4e, which carry no interaction term, and combinations with Eqs 5a-5i,
-where <code>psi</code> multiplies <code>SC50,CIS</code> only (Eq 5a).
-The packaged models encode the combination form; setting
-<code>lpsi</code> to <code>log(1)</code> recovers the single-agent
-equations exactly, which is what this vignette does wherever it plots a
-single-agent arm.</li>
+where <code>sf_kc50_combination</code> multiplies <code>SC50,CIS</code>
+only (Eq 5a). The packaged models encode the combination form; setting
+<code>lsf_kc50_combination</code> to <code>log(1)</code> recovers the
+single-agent equations exactly, which is what this vignette does
+wherever it plots a single-agent arm.</li>
 <li>
 <strong>The CIS half-maximal kill parameters are fixed in the
 combination fit.</strong> As in the paper, the single-agent arms were
-fitted first and those parameters held fixed while <code>psi</code> was
-estimated from the combination data; this keeps <code>psi</code> and
+fitted first and those parameters held fixed while
+<code>sf_kc50_combination</code> was estimated from the combination
+data; this keeps <code>sf_kc50_combination</code> and
 <code>SC50,CIS</code> separately identifiable.</li>
 <li>
 <strong>No IIV is reported.</strong> Both tables give point

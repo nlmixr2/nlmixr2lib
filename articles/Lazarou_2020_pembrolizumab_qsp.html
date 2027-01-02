@@ -326,9 +326,10 @@ which agree with each other.</p>
 <td>Parameters.csv <code>mu</code>; Assignments.csv A16</td>
 </tr>
 <tr class="odd">
-<td><code>kv1</code></td>
+<td><code>kgrow_tumor_capacity</code></td>
 <td>0.01 1/day</td>
-<td>Parameters.csv <code>kv1</code>; Assignments.csv A17</td>
+<td>Parameters.csv <code>kgrow_tumor_capacity</code>; Assignments.csv
+A17</td>
 </tr>
 <tr class="even">
 <td>
@@ -613,7 +614,7 @@ both untreated and treated.</p>
 <span>  id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n_vp</span><span class="op">)</span>,</span>
 <span>  TUM_VOL <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">0.01</span>, <span class="fl">10</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1000</span>,</span>
 <span>  kgrow_tumor <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">0.2</span>, <span class="fl">0.4</span><span class="op">)</span>,</span>
-<span>  kv1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">0.005</span>, <span class="fl">0.01</span><span class="op">)</span>,</span>
+<span>  kgrow_tumor_capacity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">0.005</span>, <span class="fl">0.01</span><span class="op">)</span>,</span>
 <span>  kdeath_tumor <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">0.01155</span>, <span class="fl">0.0231</span><span class="op">)</span>,</span>
 <span>  kkill <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">0.15</span>, <span class="fl">0.3</span><span class="op">)</span>,</span>
 <span>  kexh_pd1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">150</span>, <span class="fl">300</span><span class="op">)</span>,</span>

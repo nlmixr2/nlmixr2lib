@@ -454,7 +454,7 @@ formulation, GT1A patient).</p>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="va">sim_primary</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">events</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_lka', 'eta_study_lcl', 'eta_study_lvc', 'eta_study_lvp', 'eta_study_lcl_asv', 'eta_study_lvc_asv', 'eta_study_lvp_asv', 'eta_study_ld_asv', 'eta_study_logit_fk_asv', 'etalkel_virus', 'etalp', 'etalkce_asv', 'etalic50_dcv', 'etagamma_dcv', 'etalkr_dcv', 'etalic50_asv'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_lka', 'eta_study_lcl', 'eta_study_lvc', 'eta_study_lvp', 'eta_study_lcl_asv', 'eta_study_lvc_asv', 'eta_study_lvp_asv', 'eta_study_ld_asv', 'eta_study_logit_fk_asv', 'etalkel_virus', 'etalprod_virus', 'etalkce_asv', 'etalic50_dcv', 'etahill_dcv', 'etalkr_dcv', 'etalic50_asv'</span></span>
 <span></span>
 <span><span class="co"># Tidy: one row per time point (every observation row carries all outputs)</span></span>
 <span><span class="va">sim_long</span> <span class="op">&lt;-</span> <span class="va">sim_primary</span> <span class="op">|&gt;</span></span>
@@ -643,7 +643,7 @@ packaged <code>mod</code> inline to implement that interpretation.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, Cc_asv_alt <span class="op">=</span> <span class="va">Cc_asv</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">distinct</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_lka', 'eta_study_lcl', 'eta_study_lvc', 'eta_study_lvp', 'eta_study_lcl_asv', 'eta_study_lvc_asv', 'eta_study_lvp_asv', 'eta_study_ld_asv', 'eta_study_logit_fk_asv', 'etalkel_virus', 'etalp', 'etalkce_asv', 'etalic50_dcv', 'etagamma_dcv', 'etalkr_dcv', 'etalic50_asv'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'eta_study_lka', 'eta_study_lcl', 'eta_study_lvc', 'eta_study_lvp', 'eta_study_lcl_asv', 'eta_study_lvc_asv', 'eta_study_lvp_asv', 'eta_study_ld_asv', 'eta_study_logit_fk_asv', 'etalkel_virus', 'etalprod_virus', 'etalkce_asv', 'etalic50_dcv', 'etahill_dcv', 'etalkr_dcv', 'etalic50_asv'</span></span>
 <span></span>
 <span><span class="co"># Overlay the two interpretations for ASV Cc_asv</span></span>
 <span><span class="va">sim_compare</span> <span class="op">&lt;-</span> <span class="va">sim_long</span> <span class="op">|&gt;</span></span>

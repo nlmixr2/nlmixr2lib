@@ -310,12 +310,12 @@ below)</td>
 <td align="left">Table 5</td>
 </tr>
 <tr class="even">
-<td align="left">lra (theta_6)</td>
+<td align="left">lrate_weibull (theta_6)</td>
 <td align="left">0.72 1/h</td>
 <td align="left">Table 5</td>
 </tr>
 <tr class="odd">
-<td align="left">lgam1 (theta_7)</td>
+<td align="left">lshape_weibull (theta_7)</td>
 <td align="left">4.88</td>
 <td align="left">Table 5</td>
 </tr>
@@ -360,12 +360,12 @@ below)</td>
 <td align="left">Table 5, Variability: Q</td>
 </tr>
 <tr class="even">
-<td align="left">etalra</td>
+<td align="left">etalrate_weibull</td>
 <td align="left">40.24% CV</td>
 <td align="left">Table 5, Variability: RA</td>
 </tr>
 <tr class="odd">
-<td align="left">etalgam1</td>
+<td align="left">etalshape_weibull</td>
 <td align="left">45.71% CV</td>
 <td align="left">Table 5, Variability: GAM1</td>
 </tr>
@@ -631,7 +631,7 @@ ratio must be the reciprocal, 1.5629. Evaluated on typical values
 <span></span>
 <span><span class="va">typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span>, <span class="va">typ_events</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl_hv', 'etalcl_pt', 'etalvp', 'etalq', 'etalra', 'etalgam1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl_hv', 'etalcl_pt', 'etalvp', 'etalq', 'etalrate_weibull', 'etalshape_weibull'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">typ_auc</span> <span class="op">&lt;-</span> <span class="va">typ</span> <span class="op">|&gt;</span></span>

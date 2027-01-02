@@ -227,16 +227,16 @@ Weibull hazards</td>
 <span><span class="co">#&gt; fdepot &lt;- exp(lfdepot)</span></span>
 <span><span class="co">#&gt; fdepot_im &lt;- exp(lfdepot_im + etalfdepot_im)</span></span>
 <span><span class="co">#&gt; fdepot_ncd &lt;- exp(lfdepot_ncd)</span></span>
-<span><span class="co">#&gt; wa1 &lt;- exp(lwa1 + etalwa1)</span></span>
-<span><span class="co">#&gt; wa2 &lt;- exp(lwa2 + etalwa2)</span></span>
-<span><span class="co">#&gt; wb1i &lt;- wb1 * exp(etawb1)</span></span>
-<span><span class="co">#&gt; wb2i &lt;- wb2 * exp(etawb2)</span></span>
+<span><span class="co">#&gt; scale_weibull_slow &lt;- exp(lscale_weibull_slow + etalscale_weibull_slow)</span></span>
+<span><span class="co">#&gt; scale_weibull_fast &lt;- exp(lscale_weibull_fast + etalscale_weibull_fast)</span></span>
+<span><span class="co">#&gt; wb1i &lt;- shape_weibull_slow * exp(etashape_weibull_slow)</span></span>
+<span><span class="co">#&gt; wb2i &lt;- shape_weibull_fast * exp(etashape_weibull_fast)</span></span>
 <span><span class="co">#&gt; fracw &lt;- expit(logitfrac * exp(etalogitfrac), 0, 1)</span></span>
 <span><span class="co">#&gt; kel &lt;- cl/vc</span></span>
 <span><span class="co">#&gt; k12 &lt;- q/vc</span></span>
 <span><span class="co">#&gt; k21 &lt;- q/vp</span></span>
-<span><span class="co">#&gt; h1 &lt;- min((wb1i/wa1) * (tad0(depot2)/wa1)^(wb1i - 1), 50/wa1)</span></span>
-<span><span class="co">#&gt; h2 &lt;- min((wb2i/wa2) * (tad0(depot3)/wa2)^(wb2i - 1), 50/wa2)</span></span>
+<span><span class="co">#&gt; h1 &lt;- min((wb1i/scale_weibull_slow) * (tad0(depot2)/scale_weibull_slow)^(wb1i - 1), 50/scale_weibull_slow)</span></span>
+<span><span class="co">#&gt; h2 &lt;- min((wb2i/scale_weibull_fast) * (tad0(depot3)/scale_weibull_fast)^(wb2i - 1), 50/scale_weibull_fast)</span></span>
 <span><span class="co">#&gt; d/dt(depot) &lt;- -ka * depot</span></span>
 <span><span class="co">#&gt; d/dt(depot2) &lt;- -h1 * depot2</span></span>
 <span><span class="co">#&gt; d/dt(depot3) &lt;- -h2 * depot3</span></span>
@@ -436,25 +436,25 @@ noted.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lwa1</code> (MDT1)</td>
+<code>lscale_weibull_slow</code> (MDT1)</td>
 <td>596 h</td>
 <td>row <code>MDT1 (h)</code>, %RSE 3.29</td>
 </tr>
 <tr class="odd">
 <td>
-<code>wb1</code> (GAM1)</td>
+<code>shape_weibull_slow</code> (GAM1)</td>
 <td>2.2</td>
 <td>row <code>GAM1</code>, %RSE 2.85</td>
 </tr>
 <tr class="even">
 <td>
-<code>lwa2</code> (MDT2)</td>
+<code>lscale_weibull_fast</code> (MDT2)</td>
 <td>76.7 h</td>
 <td>row <code>MDT2 (h)</code>, %RSE 4.47</td>
 </tr>
 <tr class="odd">
 <td>
-<code>wb2</code> (GAM2)</td>
+<code>shape_weibull_fast</code> (GAM2)</td>
 <td>2.09</td>
 <td>row <code>GAM2</code>, %RSE 2.36</td>
 </tr>
@@ -548,8 +548,8 @@ variances below 0.15. Every published CV is reproduced below from the
 encoded variances, which is what confirms the variance reading.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">published_cv</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  etalcl <span class="op">=</span> <span class="fl">84.5</span>, etalvc <span class="op">=</span> <span class="fl">52.0</span>, etalwa1 <span class="op">=</span> <span class="fl">46.7</span>, etawb1 <span class="op">=</span> <span class="fl">76.5</span>,</span>
-<span>  etalwa2 <span class="op">=</span> <span class="fl">56.1</span>, etawb2 <span class="op">=</span> <span class="fl">35.9</span>, etalogitfrac <span class="op">=</span> <span class="fl">129</span>, etalvp <span class="op">=</span> <span class="fl">99.3</span>,</span>
+<span>  etalcl <span class="op">=</span> <span class="fl">84.5</span>, etalvc <span class="op">=</span> <span class="fl">52.0</span>, etalscale_weibull_slow <span class="op">=</span> <span class="fl">46.7</span>, etashape_weibull_slow <span class="op">=</span> <span class="fl">76.5</span>,</span>
+<span>  etalscale_weibull_fast <span class="op">=</span> <span class="fl">56.1</span>, etashape_weibull_fast <span class="op">=</span> <span class="fl">35.9</span>, etalogitfrac <span class="op">=</span> <span class="fl">129</span>, etalvp <span class="op">=</span> <span class="fl">99.3</span>,</span>
 <span>  etalq <span class="op">=</span> <span class="fl">353</span>, etalka <span class="op">=</span> <span class="fl">325</span>, etald1 <span class="op">=</span> <span class="fl">38.3</span>, etaltlag <span class="op">=</span> <span class="fl">120</span>,</span>
 <span>  etalfdepot_im <span class="op">=</span> <span class="fl">81.1</span>, etalc0 <span class="op">=</span> <span class="fl">870</span></span>
 <span><span class="op">)</span></span>
@@ -568,17 +568,17 @@ encoded variances, which is what confirms the variance reading.</p>
 <span>  digits <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>  caption <span class="op">=</span> <span class="st">"Supplementary Table S3's IIV column reproduced from the encoded variances. Every row matches one of the two formulae the table itself uses; GAM2 (35.9%) and D AL (38.3%) are the two rows that use the small-variance approximation."</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<table class="table">
+<table style="width:100%;" class="table">
 <caption>Supplementary Table S3’s IIV column reproduced from the encoded
 variances. Every row matches one of the two formulae the table itself
 uses; GAM2 (35.9%) and D AL (38.3%) are the two rows that use the
 small-variance approximation.</caption>
 <colgroup>
-<col width="18%">
-<col width="9%">
-<col width="31%">
-<col width="22%">
-<col width="18%">
+<col width="27%">
+<col width="8%">
+<col width="28%">
+<col width="20%">
+<col width="16%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">eta</th>
@@ -603,28 +603,28 @@ small-variance approximation.</caption>
 <td align="right">52.0</td>
 </tr>
 <tr class="odd">
-<td align="left">etalwa1</td>
+<td align="left">etalscale_weibull_slow</td>
 <td align="right">0.197</td>
 <td align="right">46.7</td>
 <td align="right">44.4</td>
 <td align="right">46.7</td>
 </tr>
 <tr class="even">
-<td align="left">etawb1</td>
+<td align="left">etashape_weibull_slow</td>
 <td align="right">0.461</td>
 <td align="right">76.5</td>
 <td align="right">67.9</td>
 <td align="right">76.5</td>
 </tr>
 <tr class="odd">
-<td align="left">etalwa2</td>
+<td align="left">etalscale_weibull_fast</td>
 <td align="right">0.274</td>
 <td align="right">56.1</td>
 <td align="right">52.3</td>
 <td align="right">56.1</td>
 </tr>
 <tr class="even">
-<td align="left">etawb2</td>
+<td align="left">etashape_weibull_fast</td>
 <td align="right">0.129</td>
 <td align="right">37.1</td>
 <td align="right">35.9</td>
@@ -801,12 +801,12 @@ deliver exactly one dose.</p>
 <span>    <span class="st">"Recovered CL/F * AUCinf (mg)"</span> <span class="op">=</span> <span class="va">Recovered</span>,</span>
 <span>    <span class="st">"Expected F * Dose + A0 (mg)"</span> <span class="op">=</span> <span class="va">Expected</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalwa1', 'etawb1', 'etalwa2', 'etawb2', 'etalogitfrac', 'etalvp', 'etalq', 'etalka', 'etald1', 'etaltlag', 'etalfdepot_im', 'etalc0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalwa1', 'etawb1', 'etalwa2', 'etawb2', 'etalogitfrac', 'etalvp', 'etalq', 'etalka', 'etald1', 'etaltlag', 'etalfdepot_im', 'etalc0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalwa1', 'etawb1', 'etalwa2', 'etawb2', 'etalogitfrac', 'etalvp', 'etalq', 'etalka', 'etald1', 'etaltlag', 'etalfdepot_im', 'etalc0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalwa1', 'etawb1', 'etalwa2', 'etawb2', 'etalogitfrac', 'etalvp', 'etalq', 'etalka', 'etald1', 'etaltlag', 'etalfdepot_im', 'etalc0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalwa1', 'etawb1', 'etalwa2', 'etawb2', 'etalogitfrac', 'etalvp', 'etalq', 'etalka', 'etald1', 'etaltlag', 'etalfdepot_im', 'etalc0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalwa1', 'etawb1', 'etalwa2', 'etawb2', 'etalogitfrac', 'etalvp', 'etalq', 'etalka', 'etald1', 'etaltlag', 'etalfdepot_im', 'etalc0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalscale_weibull_slow', 'etashape_weibull_slow', 'etalscale_weibull_fast', 'etashape_weibull_fast', 'etalogitfrac', 'etalvp', 'etalq', 'etalka', 'etald1', 'etaltlag', 'etalfdepot_im', 'etalc0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalscale_weibull_slow', 'etashape_weibull_slow', 'etalscale_weibull_fast', 'etashape_weibull_fast', 'etalogitfrac', 'etalvp', 'etalq', 'etalka', 'etald1', 'etaltlag', 'etalfdepot_im', 'etalc0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalscale_weibull_slow', 'etashape_weibull_slow', 'etalscale_weibull_fast', 'etashape_weibull_fast', 'etalogitfrac', 'etalvp', 'etalq', 'etalka', 'etald1', 'etaltlag', 'etalfdepot_im', 'etalc0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalscale_weibull_slow', 'etashape_weibull_slow', 'etalscale_weibull_fast', 'etashape_weibull_fast', 'etalogitfrac', 'etalvp', 'etalq', 'etalka', 'etald1', 'etaltlag', 'etalfdepot_im', 'etalc0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalscale_weibull_slow', 'etashape_weibull_slow', 'etalscale_weibull_fast', 'etashape_weibull_fast', 'etalogitfrac', 'etalvp', 'etalq', 'etalka', 'etald1', 'etaltlag', 'etalfdepot_im', 'etalc0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalscale_weibull_slow', 'etashape_weibull_slow', 'etalscale_weibull_fast', 'etashape_weibull_fast', 'etalogitfrac', 'etalvp', 'etalq', 'etalka', 'etald1', 'etaltlag', 'etalfdepot_im', 'etalc0'</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">mb</span>, digits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <colgroup>
@@ -865,7 +865,7 @@ the moment the zero-order input stops, and nothing may enter
 <span>  <span class="op">)</span>,</span>
 <span>  <span class="va">time</span>, <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/desc.html" class="external-link">desc</a></span><span class="op">(</span><span class="va">evid</span><span class="op">)</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalwa1', 'etawb1', 'etalwa2', 'etawb2', 'etalogitfrac', 'etalvp', 'etalq', 'etalka', 'etald1', 'etaltlag', 'etalfdepot_im', 'etalc0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalscale_weibull_slow', 'etashape_weibull_slow', 'etalscale_weibull_fast', 'etashape_weibull_fast', 'etalogitfrac', 'etalvp', 'etalq', 'etalka', 'etald1', 'etaltlag', 'etalfdepot_im', 'etalc0'</span></span>
 <span></span>
 <span><span class="va">tmax_al</span> <span class="op">&lt;-</span> <span class="va">sd</span><span class="op">$</span><span class="va">time</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">sd</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">pre_lag</span> <span class="op">&lt;-</span> <span class="va">sd</span><span class="op">$</span><span class="va">Cc</span><span class="op">[</span><span class="va">sd</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">floor</a></span><span class="op">(</span><span class="va">tlag_typ</span><span class="op">)</span> <span class="op">-</span> <span class="fl">7</span><span class="op">]</span></span>
@@ -937,7 +937,7 @@ solved depots rather than trusting the <code>ini()</code> line.</p>
 <span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice_max</a></span><span class="op">(</span><span class="va">time</span>, n <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalwa1', 'etawb1', 'etalwa2', 'etawb2', 'etalogitfrac', 'etalvp', 'etalq', 'etalka', 'etald1', 'etaltlag', 'etalfdepot_im', 'etalc0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalscale_weibull_slow', 'etashape_weibull_slow', 'etalscale_weibull_fast', 'etashape_weibull_fast', 'etalogitfrac', 'etalvp', 'etalq', 'etalka', 'etald1', 'etaltlag', 'etalfdepot_im', 'etalc0'</span></span>
 <span></span>
 <span><span class="va">split</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  Quantity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -1035,10 +1035,10 @@ almost weight-independent.</li>
 <span>    `Cmax ratio 120:70 kg` <span class="op">=</span> <span class="va">b</span><span class="op">[[</span><span class="st">"cmax"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">a</span><span class="op">[[</span><span class="st">"cmax"</span><span class="op">]</span><span class="op">]</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalwa1', 'etawb1', 'etalwa2', 'etawb2', 'etalogitfrac', 'etalvp', 'etalq', 'etalka', 'etald1', 'etaltlag', 'etalfdepot_im', 'etalc0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalwa1', 'etawb1', 'etalwa2', 'etawb2', 'etalogitfrac', 'etalvp', 'etalq', 'etalka', 'etald1', 'etaltlag', 'etalfdepot_im', 'etalc0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalwa1', 'etawb1', 'etalwa2', 'etawb2', 'etalogitfrac', 'etalvp', 'etalq', 'etalka', 'etald1', 'etaltlag', 'etalfdepot_im', 'etalc0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalwa1', 'etawb1', 'etalwa2', 'etawb2', 'etalogitfrac', 'etalvp', 'etalq', 'etalka', 'etald1', 'etaltlag', 'etalfdepot_im', 'etalc0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalscale_weibull_slow', 'etashape_weibull_slow', 'etalscale_weibull_fast', 'etashape_weibull_fast', 'etalogitfrac', 'etalvp', 'etalq', 'etalka', 'etald1', 'etaltlag', 'etalfdepot_im', 'etalc0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalscale_weibull_slow', 'etashape_weibull_slow', 'etalscale_weibull_fast', 'etashape_weibull_fast', 'etalogitfrac', 'etalvp', 'etalq', 'etalka', 'etald1', 'etaltlag', 'etalfdepot_im', 'etalc0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalscale_weibull_slow', 'etashape_weibull_slow', 'etalscale_weibull_fast', 'etashape_weibull_fast', 'etalogitfrac', 'etalvp', 'etalq', 'etalka', 'etald1', 'etaltlag', 'etalfdepot_im', 'etalc0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalscale_weibull_slow', 'etashape_weibull_slow', 'etalscale_weibull_fast', 'etashape_weibull_fast', 'etalogitfrac', 'etalvp', 'etalq', 'etalka', 'etald1', 'etaltlag', 'etalfdepot_im', 'etalc0'</span></span>
 <span><span class="va">cov_chk</span><span class="op">$</span><span class="va">`70/120`</span> <span class="op">&lt;-</span> <span class="fl">70</span> <span class="op">/</span> <span class="fl">120</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">cov_chk</span>, digits <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -1145,7 +1145,7 @@ AL<sub>NCD</sub> input function.</p>
 <span><span class="op">)</span></span>
 <span><span class="va">ev_b103_tv</span><span class="op">$</span><span class="va">WT</span> <span class="op">&lt;-</span> <span class="va">b103_wt</span></span>
 <span><span class="va">tv_b103</span> <span class="op">&lt;-</span> <span class="fu">solve_tv</span><span class="op">(</span><span class="va">ev_b103_tv</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalwa1', 'etawb1', 'etalwa2', 'etawb2', 'etalogitfrac', 'etalvp', 'etalq', 'etalka', 'etald1', 'etaltlag', 'etalfdepot_im', 'etalc0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalscale_weibull_slow', 'etashape_weibull_slow', 'etalscale_weibull_fast', 'etashape_weibull_fast', 'etalogitfrac', 'etalvp', 'etalq', 'etalka', 'etald1', 'etaltlag', 'etalfdepot_im', 'etalc0'</span></span>
 <span></span>
 <span><span class="va">b103_tv</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  Quantity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cmax (ng/mL)"</span>, <span class="st">"tmax (days)"</span><span class="op">)</span>,</span>

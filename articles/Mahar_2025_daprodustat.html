@@ -353,7 +353,7 @@ ng/mL</td>
 </tr>
 <tr class="even">
 <td>
-<code>lslope</code>, <code>gamma_slope_ratio</code>,
+<code>lslope</code>, <code>pow_dose_slope_ratio</code>,
 <code>cov_race_black_slope</code>
 </td>
 <td>log(0.0580), 14.9, -0.128</td>
@@ -725,7 +725,7 @@ than QD:</p>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etarbase', 'etarbase_true', 'etalslope', 'etalmtt_rbc', 'etabvv_kprog_1', 'etabvv_kprog_2', 'etabvv_kprog_3'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">eff_ratio</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">sim_tiw</span><span class="op">$</span><span class="va">eff</span><span class="op">[</span><span class="va">sim_tiw</span><span class="op">$</span><span class="va">id</span> <span class="op">==</span> <span class="fl">2</span><span class="op">]</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">sim_tiw</span><span class="op">$</span><span class="va">eff</span><span class="op">[</span><span class="va">sim_tiw</span><span class="op">$</span><span class="va">id</span> <span class="op">==</span> <span class="fl">1</span><span class="op">]</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">gamma_typ</span> <span class="op">&lt;-</span> <span class="va">theta</span><span class="op">[[</span><span class="st">"gamma_slope_ratio"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lslope"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">gamma_typ</span> <span class="op">&lt;-</span> <span class="va">theta</span><span class="op">[[</span><span class="st">"pow_dose_slope_ratio"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lslope"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">eff_ratio</span></span>
 <span><span class="co">#&gt; [1] 0.8776432</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">eff_ratio</span> <span class="op">-</span> <span class="va">theta</span><span class="op">[[</span><span class="st">"cov_study_204837_slope"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="fl">7</span> <span class="op">/</span> <span class="fl">3</span><span class="op">)</span><span class="op">^</span><span class="va">gamma_typ</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span><span class="op">)</span></span>

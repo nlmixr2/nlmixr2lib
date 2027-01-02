@@ -258,27 +258,27 @@ collects the primary values in one place.</p>
 <td>Table 2 D(BP4-BP3) = 340 d</td>
 </tr>
 <tr class="odd">
-<td><code>lk1_drop</code></td>
+<td><code>lhaz_drop_interval1</code></td>
 <td><code>log(0.00205)</code></td>
 <td>Table 2 k1 = 0.00205 /day</td>
 </tr>
 <tr class="even">
-<td><code>lk2_drop</code></td>
+<td><code>lhaz_drop_interval2</code></td>
 <td><code>log(0.00358)</code></td>
 <td>Table 2 k2 = 0.00358 /day</td>
 </tr>
 <tr class="odd">
-<td><code>lk3_drop</code></td>
+<td><code>lhaz_drop_interval3</code></td>
 <td><code>log(0.000946)</code></td>
 <td>Table 2 k3 = 0.000946 /day</td>
 </tr>
 <tr class="even">
-<td><code>lk4_drop</code></td>
+<td><code>lhaz_drop_interval4</code></td>
 <td><code>log(0.000613)</code></td>
 <td>Table 2 k4 = 0.000613 /day</td>
 </tr>
 <tr class="odd">
-<td><code>lk5_drop</code></td>
+<td><code>lhaz_drop_interval5</code></td>
 <td><code>log(0.00221)</code></td>
 <td>Table 2 k5 = 0.00221 /day</td>
 </tr>
@@ -332,22 +332,22 @@ subsequent-seizure sub-models).</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>llam_1st</code></td>
+<td><code>lhaz_rate_1st</code></td>
 <td><code>log(0.000733)</code></td>
 <td>Table 3 k1 = 0.000733 /day</td>
 </tr>
 <tr class="even">
-<td><code>lp_1st</code></td>
+<td><code>lhaz_shape_1st</code></td>
 <td><code>log(0.493)</code></td>
 <td>Table 3 p1 = 0.493</td>
 </tr>
 <tr class="odd">
-<td><code>llam_2nd</code></td>
+<td><code>lhaz_rate_2nd</code></td>
 <td><code>log(0.00889)</code></td>
 <td>Table 3 k2 = 0.00889 /day</td>
 </tr>
 <tr class="even">
-<td><code>lp_2nd</code></td>
+<td><code>lhaz_shape_2nd</code></td>
 <td><code>log(0.713)</code></td>
 <td>Table 3 p2 = 0.713</td>
 </tr>
@@ -408,7 +408,7 @@ subsequent-seizure sub-models).</p>
 </tr>
 <tr class="even">
 <td>
-<code>etallam_2nd</code> variance</td>
+<code>etalhaz_rate_2nd</code> variance</td>
 <td><code>2.03^2 = 4.1209</code></td>
 <td>Table 3 IIV ln(k2) SD = 2.03</td>
 </tr>
@@ -553,24 +553,24 @@ hazard); the simulation therefore returns a typical-value trajectory per
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">sim_drop</span>, <span class="fl">5</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   id time bp1   bp2    bp3    bp4      k1      k2       k3       k4      k5</span></span>
-<span><span class="co">#&gt; 1  1    0  20 29.76 134.76 474.76 0.00205 0.00358 0.000946 0.000613 0.00221</span></span>
-<span><span class="co">#&gt; 2  1    3  20 29.76 134.76 474.76 0.00205 0.00358 0.000946 0.000613 0.00221</span></span>
-<span><span class="co">#&gt; 3  1    6  20 29.76 134.76 474.76 0.00205 0.00358 0.000946 0.000613 0.00221</span></span>
-<span><span class="co">#&gt; 4  1    9  20 29.76 134.76 474.76 0.00205 0.00358 0.000946 0.000613 0.00221</span></span>
-<span><span class="co">#&gt; 5  1   12  20 29.76 134.76 474.76 0.00205 0.00358 0.000946 0.000613 0.00221</span></span>
-<span><span class="co">#&gt;              s1 s2 s3 s4 h0_drop hazard_drop       sur  ipredSim       sim</span></span>
-<span><span class="co">#&gt; 1  0.000000e+00  0  0  0 0.00205   0.0022656 1.0000000 1.0000000 1.0004914</span></span>
-<span><span class="co">#&gt; 2  0.000000e+00  0  0  0 0.00205   0.0022656 0.9932262 0.9932262 0.9922276</span></span>
-<span><span class="co">#&gt; 3 9.859677e-305  0  0  0 0.00205   0.0022656 0.9864984 0.9864984 0.9875693</span></span>
-<span><span class="co">#&gt; 4 1.374153e-239  0  0  0 0.00205   0.0022656 0.9798161 0.9798161 0.9798446</span></span>
-<span><span class="co">#&gt; 5 1.915170e-174  0  0  0 0.00205   0.0022656 0.9731790 0.9731790 0.9742016</span></span>
-<span><span class="co">#&gt;   cumhaz_drop SEXF CONMED_LCM arm</span></span>
-<span><span class="co">#&gt; 1 0.000000000    1          1 LCM</span></span>
-<span><span class="co">#&gt; 2 0.006796801    1          1 LCM</span></span>
-<span><span class="co">#&gt; 3 0.013593602    1          1 LCM</span></span>
-<span><span class="co">#&gt; 4 0.020390403    1          1 LCM</span></span>
-<span><span class="co">#&gt; 5 0.027187205    1          1 LCM</span></span></code></pre></div>
+<span><span class="co">#&gt;   id time bp1   bp2    bp3    bp4      k1      k2 haz_drop_interval3</span></span>
+<span><span class="co">#&gt; 1  1    0  20 29.76 134.76 474.76 0.00205 0.00358           0.000946</span></span>
+<span><span class="co">#&gt; 2  1    3  20 29.76 134.76 474.76 0.00205 0.00358           0.000946</span></span>
+<span><span class="co">#&gt; 3  1    6  20 29.76 134.76 474.76 0.00205 0.00358           0.000946</span></span>
+<span><span class="co">#&gt; 4  1    9  20 29.76 134.76 474.76 0.00205 0.00358           0.000946</span></span>
+<span><span class="co">#&gt; 5  1   12  20 29.76 134.76 474.76 0.00205 0.00358           0.000946</span></span>
+<span><span class="co">#&gt;   haz_drop_interval4 haz_drop_interval5            s1 s2 s3 s4 h0_drop</span></span>
+<span><span class="co">#&gt; 1           0.000613            0.00221  0.000000e+00  0  0  0 0.00205</span></span>
+<span><span class="co">#&gt; 2           0.000613            0.00221  0.000000e+00  0  0  0 0.00205</span></span>
+<span><span class="co">#&gt; 3           0.000613            0.00221 9.859677e-305  0  0  0 0.00205</span></span>
+<span><span class="co">#&gt; 4           0.000613            0.00221 1.374153e-239  0  0  0 0.00205</span></span>
+<span><span class="co">#&gt; 5           0.000613            0.00221 1.915170e-174  0  0  0 0.00205</span></span>
+<span><span class="co">#&gt;   hazard_drop       sur  ipredSim       sim cumhaz_drop SEXF CONMED_LCM arm</span></span>
+<span><span class="co">#&gt; 1   0.0022656 1.0000000 1.0000000 1.0004914 0.000000000    1          1 LCM</span></span>
+<span><span class="co">#&gt; 2   0.0022656 0.9932262 0.9932262 0.9922276 0.006796801    1          1 LCM</span></span>
+<span><span class="co">#&gt; 3   0.0022656 0.9864984 0.9864984 0.9875693 0.013593602    1          1 LCM</span></span>
+<span><span class="co">#&gt; 4   0.0022656 0.9798161 0.9798161 0.9798446 0.020390403    1          1 LCM</span></span>
+<span><span class="co">#&gt; 5   0.0022656 0.9731790 0.9731790 0.9742016 0.027187205    1          1 LCM</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="figure-2-replicate-km-vpc-of-dropout-by-arm">Figure 2 – Replicate KM VPC of dropout by arm<a class="anchor" aria-label="anchor" href="#figure-2-replicate-km-vpc-of-dropout-by-arm"></a>
 </h3>
@@ -631,7 +631,7 @@ category is the dominant covariate.</p>
 <span>  events <span class="op">=</span> <span class="va">events</span>,</span>
 <span>  keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"arm"</span>, <span class="st">"CONMED_LCM"</span>, <span class="st">"AGE"</span>, <span class="st">"NSP3M_LT2"</span>, <span class="st">"NSP3M_7_50"</span>, <span class="st">"NSP3M_GT50"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_2nd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate_2nd'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">sim_seiz_typical</span>, <span class="fl">5</span><span class="op">)</span></span>
@@ -714,7 +714,7 @@ effect on first-seizure hazard was identified only in the LCM arm
 <span></span>
 <span><span class="va">sim_age</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_seiz_typical</span>, events <span class="op">=</span> <span class="va">age_events</span>,</span>
 <span>                           keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"AGE"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_2nd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate_2nd'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">sim_age</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">AGE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -747,7 +747,7 @@ and 300 mg<em>h/L (dose level 3; LCM 600 mg/day gives approximately AUC
 <span></span>
 <span><span class="va">sim_auc</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_seiz_typical</span>, events <span class="op">=</span> <span class="va">auc_events</span>,</span>
 <span>                           keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"AUC_LCM"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallam_2nd'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalhaz_rate_2nd'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">sim_auc</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">AUC_LCM</span><span class="op">)</span> <span class="op">|&gt;</span></span>

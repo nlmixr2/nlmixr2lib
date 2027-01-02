@@ -248,9 +248,9 @@ The table below collects them in one place for review.</p>
 <td>Nijstad 2022 Results (refs 36, 37)</td>
 </tr>
 <tr class="even">
-<td><code>lkinh</code></td>
+<td><code>lslope_kinact_aprepitant</code></td>
 <td>0.906 L/(mg*h)</td>
-<td>Nijstad 2022 Table 3, <code>kinh</code>
+<td>Nijstad 2022 Table 3, <code>slope_kinact_aprepitant</code>
 </td>
 </tr>
 <tr class="odd">
@@ -579,11 +579,11 @@ scenario.</caption>
 <ul>
 <li>
 <strong>Aprepitant concentration units for the inhibition
-term.</strong> Nijstad 2022 Table 3 prints <code>kinh</code> as
-<code>L/ug*h</code>, but the balance between inactivation
-(<code>kinh * Cc_aprepitant</code>) and reactivation
-(<code>kreac = 1.30 1/h</code>) only reproduces the paper’s own
-simulated AUCs (Supplementary Table S3) when the aprepitant
+term.</strong> Nijstad 2022 Table 3 prints
+<code>slope_kinact_aprepitant</code> as <code>L/ug*h</code>, but the
+balance between inactivation (<code>kinh * Cc_aprepitant</code>) and
+reactivation (<code>kreac = 1.30 1/h</code>) only reproduces the paper’s
+own simulated AUCs (Supplementary Table S3) when the aprepitant
 concentration driving the term is in mg/L (equivalently ug/mL). At the
 aprepitant exposures reached in children (on the order of 1-2 mg/L), the
 ug/L reading drives the enzyme essentially fully inactive and inflates
@@ -606,15 +606,16 @@ The dynamics are identical.</li>
 <li>
 <strong>Aprepitant disposition fixed from the companion
 model.</strong> Nijstad 2022 Table 3 lists only the dexamethasone
-parameters plus <code>kinh</code> and <code>kreact</code>; the
-aprepitant one-compartment, three-transit sub-model (CL, V, MAT,
-suspension effect, F1) is taken from the companion study (Nijstad 2023,
-J Oncol Pharm Pract Table 2), as the paper states (“the PK of
-(fos)aprepitant was assumed to be described by a one-compartment model
-with absorption transit compartments, as described by Nijstad et al.”).
-No aprepitant random effects are carried, because the integrated model’s
-parameter table reports none; the perpetrator concentration is therefore
-deterministic given body weight and dose.</li>
+parameters plus <code>slope_kinact_aprepitant</code> and
+<code>kreact</code>; the aprepitant one-compartment, three-transit
+sub-model (CL, V, MAT, suspension effect, F1) is taken from the
+companion study (Nijstad 2023, J Oncol Pharm Pract Table 2), as the
+paper states (“the PK of (fos)aprepitant was assumed to be described by
+a one-compartment model with absorption transit compartments, as
+described by Nijstad et al.”). No aprepitant random effects are carried,
+because the integrated model’s parameter table reports none; the
+perpetrator concentration is therefore deterministic given body weight
+and dose.</li>
 <li>
 <strong>Transit-chain rate constant.</strong> The aprepitant mean
 absorption time (MAT) is converted to the transit rate constant as

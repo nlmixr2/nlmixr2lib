@@ -156,7 +156,8 @@ of secretion into the gut changes those parameters:</p>
 equations 1-4): central, hepatocyte, gallbladder and gut compartments.
 The hepatocyte is a separate peripheral compartment, so hepatobiliary
 secretion (<code>khb</code>) competes with hepatic metabolism
-(<code>kh</code>) and with return to the blood (<code>khc</code>).</li>
+(<code>kel_liver</code>) and with return to the blood
+(<code>k_liver_central</code>).</li>
 <li>
 <strong>EGR</strong> (enterogastric reabsorption, Figure 2b,
 equations 5-9): central, hepatocyte, gastric parietal cell, stomach
@@ -223,12 +224,13 @@ drugs.</p>
 <p>There is no study population. The authors simulated N = 1000 virtual
 subjects per scenario with log-normal variability on every first-order
 rate constant (30% on <code>ka</code>, 20% on the elimination constants
-<code>kh</code>, <code>kg</code> and <code>kr</code>, 10% on the other
-distribution constants and 100% on <code>khb</code> and <code>ks</code>;
-Methods and Supplementary Tables Ia / Ib). The central volume is fixed
-at 10 L. The packaged <code>ini()</code> blocks carry those
-variabilities as the IIV, with no residual error, because the paper
-never adds measurement noise. The same information is available from
+<code>kel_liver</code>, <code>kel_gut_lumen</code> and
+<code>kel_renal</code>, 10% on the other distribution constants and 100%
+on <code>khb</code> and <code>k_int_stomach_stomach</code>; Methods and
+Supplementary Tables Ia / Ib). The central volume is fixed at 10 L. The
+packaged <code>ini()</code> blocks carry those variabilities as the IIV,
+with no residual error, because the paper never adds measurement noise.
+The same information is available from
 <code>rxode2::rxode(readModelDb("Ibarra_2021_enterohepatic_drugA"))$population</code>.</p>
 </div>
 <div class="section level2">
@@ -306,18 +308,21 @@ Assumptions (meals every 8 h)</td>
 </td>
 </tr>
 <tr class="even">
-<td>EHR <code>kh</code>, <code>kg</code>, <code>kr</code>,
-<code>ka</code>, <code>kch</code>, <code>khc</code>, <code>kcg</code>,
-<code>kgh</code>, <code>khb</code> (drugs A, B, C)</td>
+<td>EHR <code>kel_liver</code>, <code>kel_gut_lumen</code>,
+<code>kel_renal</code>, <code>ka</code>, <code>k_central_liver</code>,
+<code>k_liver_central</code>, <code>k_central_gut_lumen</code>,
+<code>k_gut_lumen_liver</code>, <code>khb</code> (drugs A, B, C)</td>
 <td>see <code>ini()</code>
 </td>
 <td>Supplementary Table Ia (mean values)</td>
 </tr>
 <tr class="odd">
-<td>EGR <code>kh</code>, <code>kg</code>, <code>kr</code>,
-<code>ka</code>, <code>kch</code>, <code>khc</code>, <code>kcg</code>,
-<code>kgh</code>, <code>ks</code>, <code>ksc</code>, <code>kcs</code>,
-<code>ksh</code> (drugs A, B, C)</td>
+<td>EGR <code>kel_liver</code>, <code>kel_gut_lumen</code>,
+<code>kel_renal</code>, <code>ka</code>, <code>k_central_liver</code>,
+<code>k_liver_central</code>, <code>k_central_gut_lumen</code>,
+<code>k_gut_lumen_liver</code>, <code>k_int_stomach_stomach</code>,
+<code>k_int_stomach_central</code>, <code>k_central_int_stomach</code>,
+<code>k_int_stomach_liver</code> (drugs A, B, C)</td>
 <td>see <code>ini()</code>
 </td>
 <td>Supplementary Table Ib (mean values)</td>
@@ -351,40 +356,40 @@ authors’ R scripts (<code>k41 &lt;- 1.5</code>,
 <caption>Typical values (1/h, vc in L) in the six packaged
 models.</caption>
 <colgroup>
-<col width="13%">
+<col width="4%">
+<col width="2%">
+<col width="1%">
+<col width="4%">
 <col width="6%">
-<col width="3%">
-<col width="6%">
-<col width="6%">
-<col width="6%">
-<col width="5%">
-<col width="5%">
-<col width="5%">
-<col width="5%">
-<col width="5%">
+<col width="4%">
+<col width="1%">
 <col width="7%">
-<col width="5%">
-<col width="5%">
-<col width="6%">
-<col width="5%">
+<col width="7%">
+<col width="9%">
+<col width="8%">
+<col width="2%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
+<col width="9%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">mechanism</th>
 <th align="left">drug</th>
 <th align="right">vc</th>
-<th align="right">kh</th>
-<th align="right">kg</th>
-<th align="right">kr</th>
+<th align="right">kel_liver</th>
+<th align="right">kel_gut_lumen</th>
+<th align="right">kel_renal</th>
 <th align="right">ka</th>
-<th align="right">kch</th>
-<th align="right">khc</th>
-<th align="right">kcg</th>
-<th align="right">kgh</th>
+<th align="right">k_central_liver</th>
+<th align="right">k_liver_central</th>
+<th align="right">k_central_gut_lumen</th>
+<th align="right">k_gut_lumen_liver</th>
 <th align="right">kbile</th>
-<th align="right">ks</th>
-<th align="right">ksc</th>
-<th align="right">kcs</th>
-<th align="right">ksh</th>
+<th align="right">k_int_stomach_stomach</th>
+<th align="right">k_int_stomach_central</th>
+<th align="right">k_central_int_stomach</th>
+<th align="right">k_int_stomach_liver</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
@@ -549,7 +554,7 @@ history, so the last column can drift from the fine-grid solution.</p>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkh', 'etalkg', 'etalkr', 'etalka', 'etalkch', 'etalkhc', 'etalkcg', 'etalkgh', 'etalkbile'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel_liver', 'etalkel_gut_lumen', 'etalkel_renal', 'etalka', 'etalk_central_liver', 'etalk_liver_central', 'etalk_central_gut_lumen', 'etalk_gut_lumen_liver', 'etalkbile'</span></span>
 <span><span class="va">sparse_without</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">uis</span><span class="op">[[</span><span class="st">"Ibarra_2021_enterohepatic_drugA"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>  events <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
@@ -559,10 +564,10 @@ history, so the last column can drift from the fine-grid solution.</p>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkh', 'etalkg', 'etalkr', 'etalka', 'etalkch', 'etalkhc', 'etalkcg', 'etalkgh', 'etalkbile'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel_liver', 'etalkel_gut_lumen', 'etalkel_renal', 'etalka', 'etalk_central_liver', 'etalk_liver_central', 'etalk_central_gut_lumen', 'etalk_gut_lumen_liver', 'etalkbile'</span></span>
 <span><span class="va">fine</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="st">"Ibarra_2021_enterohepatic_drugA"</span>, <span class="st">"IV"</span>, <span class="fl">100</span>, <span class="fl">0.05</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkh', 'etalkg', 'etalkr', 'etalka', 'etalkch', 'etalkhc', 'etalkcg', 'etalkgh', 'etalkbile'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel_liver', 'etalkel_gut_lumen', 'etalkel_renal', 'etalka', 'etalk_central_liver', 'etalk_liver_central', 'etalk_central_gut_lumen', 'etalk_gut_lumen_liver', 'etalkbile'</span></span>
 <span><span class="va">fine_at</span> <span class="op">&lt;-</span> <span class="va">fine</span><span class="op">$</span><span class="va">Cc</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">60</span>, <span class="fl">100</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">fine</span><span class="op">$</span><span class="va">time</span> <span class="op">-</span> <span class="va">x</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">restart_tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">60</span>, <span class="fl">100</span><span class="op">)</span>,</span>
@@ -610,7 +615,7 @@ history, so the last column can drift from the fine-grid solution.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">f3</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="st">"Ibarra_2021_enterohepatic_drugA"</span>, <span class="st">"IV"</span>, <span class="fl">96</span>, <span class="fl">0.02</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkh', 'etalkg', 'etalkr', 'etalka', 'etalkch', 'etalkhc', 'etalkcg', 'etalkgh', 'etalkbile'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel_liver', 'etalkel_gut_lumen', 'etalkel_renal', 'etalka', 'etalk_central_liver', 'etalk_liver_central', 'etalk_central_gut_lumen', 'etalk_gut_lumen_liver', 'etalkbile'</span></span>
 <span><span class="va">f3</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">central</span>, <span class="va">gallbladder</span>, <span class="va">liver</span>, <span class="va">gut_lumen</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="op">-</span><span class="va">time</span>, names_to <span class="op">=</span> <span class="st">"compartment"</span>, values_to <span class="op">=</span> <span class="st">"amount"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -645,7 +650,7 @@ about 28 mg.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">f4</span> <span class="op">&lt;-</span> <span class="fu">solve_typical</span><span class="op">(</span><span class="st">"Ibarra_2021_enterogastric_drugA"</span>, <span class="st">"IV"</span>, <span class="fl">50</span>, <span class="fl">0.02</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkh', 'etalkg', 'etalkr', 'etalka', 'etalkch', 'etalkhc', 'etalkcg', 'etalkgh', 'etalks', 'etalksc', 'etalkcs', 'etalksh'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel_liver', 'etalkel_gut_lumen', 'etalkel_renal', 'etalka', 'etalk_central_liver', 'etalk_liver_central', 'etalk_central_gut_lumen', 'etalk_gut_lumen_liver', 'etalk_int_stomach_stomach', 'etalk_int_stomach_central', 'etalk_central_int_stomach', 'etalk_int_stomach_liver'</span></span>
 <span><span class="va">f4</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">central</span>, <span class="va">liver</span>, <span class="va">gut_lumen</span>, <span class="va">int_stomach</span>, <span class="va">stomach</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="op">-</span><span class="va">time</span>, names_to <span class="op">=</span> <span class="st">"compartment"</span>, values_to <span class="op">=</span> <span class="st">"amount"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -700,29 +705,29 @@ the hepatocyte and gut amounts: the amount eliminated by the liver is
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkh', 'etalkg', 'etalkr', 'etalka', 'etalkch', 'etalkhc', 'etalkcg', 'etalkgh', 'etalkbile'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel_liver', 'etalkel_gut_lumen', 'etalkel_renal', 'etalka', 'etalk_central_liver', 'etalk_liver_central', 'etalk_central_gut_lumen', 'etalk_gut_lumen_liver', 'etalkbile'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkh', 'etalkg', 'etalkr', 'etalka', 'etalkch', 'etalkhc', 'etalkcg', 'etalkgh', 'etalkbile'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel_liver', 'etalkel_gut_lumen', 'etalkel_renal', 'etalka', 'etalk_central_liver', 'etalk_liver_central', 'etalk_central_gut_lumen', 'etalk_gut_lumen_liver', 'etalkbile'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkh', 'etalkg', 'etalkr', 'etalka', 'etalkch', 'etalkhc', 'etalkcg', 'etalkgh', 'etalkbile'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel_liver', 'etalkel_gut_lumen', 'etalkel_renal', 'etalka', 'etalk_central_liver', 'etalk_liver_central', 'etalk_central_gut_lumen', 'etalk_gut_lumen_liver', 'etalkbile'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkh', 'etalkg', 'etalkr', 'etalka', 'etalkch', 'etalkhc', 'etalkcg', 'etalkgh', 'etalkbile'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel_liver', 'etalkel_gut_lumen', 'etalkel_renal', 'etalka', 'etalk_central_liver', 'etalk_liver_central', 'etalk_central_gut_lumen', 'etalk_gut_lumen_liver', 'etalkbile'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkh', 'etalkr', 'etalka', 'etalkch', 'etalkhc', 'etalkcg', 'etalkgh', 'etalkbile'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel_liver', 'etalkel_renal', 'etalka', 'etalk_central_liver', 'etalk_liver_central', 'etalk_central_gut_lumen', 'etalk_gut_lumen_liver', 'etalkbile'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkh', 'etalkr', 'etalka', 'etalkch', 'etalkhc', 'etalkcg', 'etalkgh', 'etalkbile'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel_liver', 'etalkel_renal', 'etalka', 'etalk_central_liver', 'etalk_liver_central', 'etalk_central_gut_lumen', 'etalk_gut_lumen_liver', 'etalkbile'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkh', 'etalkg', 'etalkr', 'etalka', 'etalkch', 'etalkhc', 'etalkcg', 'etalkgh', 'etalks', 'etalksc', 'etalkcs', 'etalksh'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel_liver', 'etalkel_gut_lumen', 'etalkel_renal', 'etalka', 'etalk_central_liver', 'etalk_liver_central', 'etalk_central_gut_lumen', 'etalk_gut_lumen_liver', 'etalk_int_stomach_stomach', 'etalk_int_stomach_central', 'etalk_central_int_stomach', 'etalk_int_stomach_liver'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkh', 'etalkg', 'etalkr', 'etalka', 'etalkch', 'etalkhc', 'etalkcg', 'etalkgh', 'etalks', 'etalksc', 'etalkcs', 'etalksh'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel_liver', 'etalkel_gut_lumen', 'etalkel_renal', 'etalka', 'etalk_central_liver', 'etalk_liver_central', 'etalk_central_gut_lumen', 'etalk_gut_lumen_liver', 'etalk_int_stomach_stomach', 'etalk_int_stomach_central', 'etalk_central_int_stomach', 'etalk_int_stomach_liver'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkh', 'etalkg', 'etalkr', 'etalka', 'etalkch', 'etalkhc', 'etalkcg', 'etalkgh', 'etalks', 'etalksc', 'etalkcs', 'etalksh'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel_liver', 'etalkel_gut_lumen', 'etalkel_renal', 'etalka', 'etalk_central_liver', 'etalk_liver_central', 'etalk_central_gut_lumen', 'etalk_gut_lumen_liver', 'etalk_int_stomach_stomach', 'etalk_int_stomach_central', 'etalk_central_int_stomach', 'etalk_int_stomach_liver'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkh', 'etalkg', 'etalkr', 'etalka', 'etalkch', 'etalkhc', 'etalkcg', 'etalkgh', 'etalks', 'etalksc', 'etalkcs', 'etalksh'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel_liver', 'etalkel_gut_lumen', 'etalkel_renal', 'etalka', 'etalk_central_liver', 'etalk_liver_central', 'etalk_central_gut_lumen', 'etalk_gut_lumen_liver', 'etalk_int_stomach_stomach', 'etalk_int_stomach_central', 'etalk_central_int_stomach', 'etalk_int_stomach_liver'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkh', 'etalkr', 'etalka', 'etalkch', 'etalkhc', 'etalkcg', 'etalkgh', 'etalks', 'etalksc', 'etalkcs', 'etalksh'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel_liver', 'etalkel_renal', 'etalka', 'etalk_central_liver', 'etalk_liver_central', 'etalk_central_gut_lumen', 'etalk_gut_lumen_liver', 'etalk_int_stomach_stomach', 'etalk_int_stomach_central', 'etalk_central_int_stomach', 'etalk_int_stomach_liver'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkh', 'etalkr', 'etalka', 'etalkch', 'etalkhc', 'etalkcg', 'etalkgh', 'etalks', 'etalksc', 'etalkcs', 'etalksh'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel_liver', 'etalkel_renal', 'etalka', 'etalk_central_liver', 'etalk_liver_central', 'etalk_central_gut_lumen', 'etalk_gut_lumen_liver', 'etalk_int_stomach_stomach', 'etalk_int_stomach_central', 'etalk_central_int_stomach', 'etalk_int_stomach_liver'</span></span>
 <span></span>
 <span><span class="va">conc_long</span> <span class="op">&lt;-</span> <span class="va">tab_sims</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">select</span><span class="op">(</span><span class="va">model</span>, <span class="va">route</span>, <span class="va">id</span>, <span class="va">time</span>, <span class="va">Cc</span>, <span class="va">liver</span>, <span class="va">gut_lumen</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -771,9 +776,9 @@ the hepatocyte and gut amounts: the amount eliminated by the liver is
 <span>  <span class="fu">rowwise</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
 <span>    CL <span class="op">=</span> <span class="fl">100</span> <span class="op">/</span> <span class="va">IV_Cc</span>,</span>
-<span>    CLh <span class="op">=</span> <span class="fu">kpar</span><span class="op">(</span><span class="va">model</span>, <span class="st">"kh"</span><span class="op">)</span> <span class="op">*</span> <span class="va">IV_liver</span> <span class="op">/</span> <span class="va">IV_Cc</span>,</span>
-<span>    CLg <span class="op">=</span> <span class="fu">kpar</span><span class="op">(</span><span class="va">model</span>, <span class="st">"kg"</span><span class="op">)</span> <span class="op">*</span> <span class="va">IV_gut_lumen</span> <span class="op">/</span> <span class="va">IV_Cc</span>,</span>
-<span>    CLr <span class="op">=</span> <span class="fu">kpar</span><span class="op">(</span><span class="va">model</span>, <span class="st">"kr"</span><span class="op">)</span> <span class="op">*</span> <span class="fu">kpar</span><span class="op">(</span><span class="va">model</span>, <span class="st">"vc"</span><span class="op">)</span>,</span>
+<span>    CLh <span class="op">=</span> <span class="fu">kpar</span><span class="op">(</span><span class="va">model</span>, <span class="st">"kel_liver"</span><span class="op">)</span> <span class="op">*</span> <span class="va">IV_liver</span> <span class="op">/</span> <span class="va">IV_Cc</span>,</span>
+<span>    CLg <span class="op">=</span> <span class="fu">kpar</span><span class="op">(</span><span class="va">model</span>, <span class="st">"kel_gut_lumen"</span><span class="op">)</span> <span class="op">*</span> <span class="va">IV_gut_lumen</span> <span class="op">/</span> <span class="va">IV_Cc</span>,</span>
+<span>    CLr <span class="op">=</span> <span class="fu">kpar</span><span class="op">(</span><span class="va">model</span>, <span class="st">"kel_renal"</span><span class="op">)</span> <span class="op">*</span> <span class="fu">kpar</span><span class="op">(</span><span class="va">model</span>, <span class="st">"vc"</span><span class="op">)</span>,</span>
 <span>    F <span class="op">=</span> <span class="va">PO_Cc</span> <span class="op">/</span> <span class="va">IV_Cc</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ungroup</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -796,19 +801,19 @@ only by the trapezoidal AUC on a 0.05 h grid.</p>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"enterohepatic"</span>, <span class="va">n</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="co"># states: central, liver, gallbladder, gut_lumen</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
-<span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="op">(</span><span class="fu">k</span><span class="op">(</span><span class="st">"kch"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"kcg"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"kr"</span><span class="op">)</span><span class="op">)</span>, <span class="fu">k</span><span class="op">(</span><span class="st">"khc"</span><span class="op">)</span>, <span class="fl">0</span>, <span class="fu">k</span><span class="op">(</span><span class="st">"ka"</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">k</span><span class="op">(</span><span class="st">"kch"</span><span class="op">)</span>, <span class="op">-</span><span class="op">(</span><span class="fu">k</span><span class="op">(</span><span class="st">"khc"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"kbile"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"kh"</span><span class="op">)</span><span class="op">)</span>, <span class="fl">0</span>, <span class="fu">k</span><span class="op">(</span><span class="st">"kgh"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="op">(</span><span class="fu">k</span><span class="op">(</span><span class="st">"k_central_liver"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"k_central_gut_lumen"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"kel_renal"</span><span class="op">)</span><span class="op">)</span>, <span class="fu">k</span><span class="op">(</span><span class="st">"k_liver_central"</span><span class="op">)</span>, <span class="fl">0</span>, <span class="fu">k</span><span class="op">(</span><span class="st">"ka"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">k</span><span class="op">(</span><span class="st">"k_central_liver"</span><span class="op">)</span>, <span class="op">-</span><span class="op">(</span><span class="fu">k</span><span class="op">(</span><span class="st">"k_liver_central"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"kbile"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"kel_liver"</span><span class="op">)</span><span class="op">)</span>, <span class="fl">0</span>, <span class="fu">k</span><span class="op">(</span><span class="st">"k_gut_lumen_liver"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fu">k</span><span class="op">(</span><span class="st">"kbile"</span><span class="op">)</span>, <span class="op">-</span><span class="va">krel</span>, <span class="fl">0</span><span class="op">)</span>,</span>
-<span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">k</span><span class="op">(</span><span class="st">"kcg"</span><span class="op">)</span>, <span class="fl">0</span>, <span class="va">krel</span>, <span class="op">-</span><span class="op">(</span><span class="fu">k</span><span class="op">(</span><span class="st">"ka"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"kgh"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"kg"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">k</span><span class="op">(</span><span class="st">"k_central_gut_lumen"</span><span class="op">)</span>, <span class="fl">0</span>, <span class="va">krel</span>, <span class="op">-</span><span class="op">(</span><span class="fu">k</span><span class="op">(</span><span class="st">"ka"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"k_gut_lumen_liver"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"kel_gut_lumen"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">}</span> <span class="kw">else</span> <span class="op">{</span></span>
 <span>    <span class="co"># states: central, liver, int_stomach, stomach, gut_lumen</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
-<span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="op">(</span><span class="fu">k</span><span class="op">(</span><span class="st">"kch"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"kcg"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"kcs"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"kr"</span><span class="op">)</span><span class="op">)</span>, <span class="fu">k</span><span class="op">(</span><span class="st">"khc"</span><span class="op">)</span>, <span class="fu">k</span><span class="op">(</span><span class="st">"ksc"</span><span class="op">)</span>, <span class="fl">0</span>, <span class="fu">k</span><span class="op">(</span><span class="st">"ka"</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">k</span><span class="op">(</span><span class="st">"kch"</span><span class="op">)</span>, <span class="op">-</span><span class="op">(</span><span class="fu">k</span><span class="op">(</span><span class="st">"khc"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"kh"</span><span class="op">)</span><span class="op">)</span>, <span class="fu">k</span><span class="op">(</span><span class="st">"ksh"</span><span class="op">)</span>, <span class="fl">0</span>, <span class="fu">k</span><span class="op">(</span><span class="st">"kgh"</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">k</span><span class="op">(</span><span class="st">"kcs"</span><span class="op">)</span>, <span class="fl">0</span>, <span class="op">-</span><span class="op">(</span><span class="fu">k</span><span class="op">(</span><span class="st">"ksc"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"ksh"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"ks"</span><span class="op">)</span><span class="op">)</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>,</span>
-<span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fu">k</span><span class="op">(</span><span class="st">"ks"</span><span class="op">)</span>, <span class="op">-</span><span class="va">krel</span>, <span class="fl">0</span><span class="op">)</span>,</span>
-<span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">k</span><span class="op">(</span><span class="st">"kcg"</span><span class="op">)</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="va">krel</span>, <span class="op">-</span><span class="op">(</span><span class="fu">k</span><span class="op">(</span><span class="st">"ka"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"kgh"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"kg"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="op">(</span><span class="fu">k</span><span class="op">(</span><span class="st">"k_central_liver"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"k_central_gut_lumen"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"k_central_int_stomach"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"kel_renal"</span><span class="op">)</span><span class="op">)</span>, <span class="fu">k</span><span class="op">(</span><span class="st">"k_liver_central"</span><span class="op">)</span>, <span class="fu">k</span><span class="op">(</span><span class="st">"k_int_stomach_central"</span><span class="op">)</span>, <span class="fl">0</span>, <span class="fu">k</span><span class="op">(</span><span class="st">"ka"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">k</span><span class="op">(</span><span class="st">"k_central_liver"</span><span class="op">)</span>, <span class="op">-</span><span class="op">(</span><span class="fu">k</span><span class="op">(</span><span class="st">"k_liver_central"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"kel_liver"</span><span class="op">)</span><span class="op">)</span>, <span class="fu">k</span><span class="op">(</span><span class="st">"k_int_stomach_liver"</span><span class="op">)</span>, <span class="fl">0</span>, <span class="fu">k</span><span class="op">(</span><span class="st">"k_gut_lumen_liver"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">k</span><span class="op">(</span><span class="st">"k_central_int_stomach"</span><span class="op">)</span>, <span class="fl">0</span>, <span class="op">-</span><span class="op">(</span><span class="fu">k</span><span class="op">(</span><span class="st">"k_int_stomach_central"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"k_int_stomach_liver"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"k_int_stomach_stomach"</span><span class="op">)</span><span class="op">)</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fu">k</span><span class="op">(</span><span class="st">"k_int_stomach_stomach"</span><span class="op">)</span>, <span class="op">-</span><span class="va">krel</span>, <span class="fl">0</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">k</span><span class="op">(</span><span class="st">"k_central_gut_lumen"</span><span class="op">)</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="va">krel</span>, <span class="op">-</span><span class="op">(</span><span class="fu">k</span><span class="op">(</span><span class="st">"ka"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"k_gut_lumen_liver"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"kel_gut_lumen"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">}</span></span>
 <span><span class="op">}</span></span>
@@ -822,9 +827,9 @@ only by the trapezoidal AUC on a 0.05 h grid.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    model <span class="op">=</span> <span class="va">n</span>,</span>
 <span>    CL <span class="op">=</span> <span class="fl">100</span> <span class="op">/</span> <span class="va">auc_iv</span>,</span>
-<span>    CLh <span class="op">=</span> <span class="fu">kpar</span><span class="op">(</span><span class="va">n</span>, <span class="st">"kh"</span>, <span class="va">over</span><span class="op">)</span> <span class="op">*</span> <span class="va">iv</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">/</span> <span class="va">auc_iv</span>,</span>
-<span>    CLg <span class="op">=</span> <span class="fu">kpar</span><span class="op">(</span><span class="va">n</span>, <span class="st">"kg"</span>, <span class="va">over</span><span class="op">)</span> <span class="op">*</span> <span class="va">iv</span><span class="op">[</span><span class="va">gut</span><span class="op">]</span> <span class="op">/</span> <span class="va">auc_iv</span>,</span>
-<span>    CLr <span class="op">=</span> <span class="fu">kpar</span><span class="op">(</span><span class="va">n</span>, <span class="st">"kr"</span>, <span class="va">over</span><span class="op">)</span> <span class="op">*</span> <span class="va">vc</span>,</span>
+<span>    CLh <span class="op">=</span> <span class="fu">kpar</span><span class="op">(</span><span class="va">n</span>, <span class="st">"kel_liver"</span>, <span class="va">over</span><span class="op">)</span> <span class="op">*</span> <span class="va">iv</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">/</span> <span class="va">auc_iv</span>,</span>
+<span>    CLg <span class="op">=</span> <span class="fu">kpar</span><span class="op">(</span><span class="va">n</span>, <span class="st">"kel_gut_lumen"</span>, <span class="va">over</span><span class="op">)</span> <span class="op">*</span> <span class="va">iv</span><span class="op">[</span><span class="va">gut</span><span class="op">]</span> <span class="op">/</span> <span class="va">auc_iv</span>,</span>
+<span>    CLr <span class="op">=</span> <span class="fu">kpar</span><span class="op">(</span><span class="va">n</span>, <span class="st">"kel_renal"</span>, <span class="va">over</span><span class="op">)</span> <span class="op">*</span> <span class="va">vc</span>,</span>
 <span>    F <span class="op">=</span> <span class="op">(</span><span class="va">po</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">/</span> <span class="va">vc</span><span class="op">)</span> <span class="op">/</span> <span class="va">auc_iv</span>,</span>
 <span>    <span class="co"># Vss of the first-order-release variant (EHR' / EGR'): total amount over</span></span>
 <span>    <span class="co"># Cc at steady state of a constant infusion = sum(AUC of amounts) / AUC(Cc).</span></span>
@@ -929,11 +934,11 @@ equation 18 summed as in equation 19), with the fractions of Table
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">eq20</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">nms</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span>, <span class="kw">function</span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">k</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="fu">kpar</span><span class="op">(</span><span class="va">n</span>, <span class="va">p</span><span class="op">)</span></span>
-<span>  <span class="va">phi</span> <span class="op">&lt;-</span> <span class="fu">k</span><span class="op">(</span><span class="st">"ka"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"kgh"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"kg"</span><span class="op">)</span></span>
-<span>  <span class="va">omega</span> <span class="op">&lt;-</span> <span class="fu">k</span><span class="op">(</span><span class="st">"khc"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"kbile"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"kh"</span><span class="op">)</span></span>
+<span>  <span class="va">phi</span> <span class="op">&lt;-</span> <span class="fu">k</span><span class="op">(</span><span class="st">"ka"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"k_gut_lumen_liver"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"kel_gut_lumen"</span><span class="op">)</span></span>
+<span>  <span class="va">omega</span> <span class="op">&lt;-</span> <span class="fu">k</span><span class="op">(</span><span class="st">"k_liver_central"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"kbile"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">k</span><span class="op">(</span><span class="st">"kel_liver"</span><span class="op">)</span></span>
 <span>  <span class="va">fa</span> <span class="op">&lt;-</span> <span class="fu">k</span><span class="op">(</span><span class="st">"ka"</span><span class="op">)</span> <span class="op">/</span> <span class="va">phi</span></span>
-<span>  <span class="va">egh</span> <span class="op">&lt;-</span> <span class="fu">k</span><span class="op">(</span><span class="st">"kgh"</span><span class="op">)</span> <span class="op">/</span> <span class="va">phi</span></span>
-<span>  <span class="va">ehc</span> <span class="op">&lt;-</span> <span class="fu">k</span><span class="op">(</span><span class="st">"khc"</span><span class="op">)</span> <span class="op">/</span> <span class="va">omega</span></span>
+<span>  <span class="va">egh</span> <span class="op">&lt;-</span> <span class="fu">k</span><span class="op">(</span><span class="st">"k_gut_lumen_liver"</span><span class="op">)</span> <span class="op">/</span> <span class="va">phi</span></span>
+<span>  <span class="va">ehc</span> <span class="op">&lt;-</span> <span class="fu">k</span><span class="op">(</span><span class="st">"k_liver_central"</span><span class="op">)</span> <span class="op">/</span> <span class="va">omega</span></span>
 <span>  <span class="va">ehb</span> <span class="op">&lt;-</span> <span class="fu">k</span><span class="op">(</span><span class="st">"kbile"</span><span class="op">)</span> <span class="op">/</span> <span class="va">omega</span></span>
 <span>  <span class="op">(</span><span class="va">fa</span> <span class="op">+</span> <span class="va">egh</span> <span class="op">*</span> <span class="va">ehc</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">egh</span> <span class="op">*</span> <span class="va">ehb</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
@@ -1136,9 +1141,9 @@ Supplementary Table Ib is the likely explanation.</li>
 Table 3’s <code>CLr = 0.90 L/h</code> implies
 <code>kr = 0.09 1/h</code>, not the printed 0.07. Table 3’s
 <code>CLg = 0.91 L/h</code> and <code>F = 0.58</code> together imply an
-intestinal elimination constant <code>kg</code> of about 0.55 1/h, not
-the printed 0.2. Hepatic clearance (7.2 L/h) and <code>Vss</code> (13 L)
-agree with the printed values.</li>
+intestinal elimination constant <code>kel_gut_lumen</code> of about 0.55
+1/h, not the printed 0.2. Hepatic clearance (7.2 L/h) and
+<code>Vss</code> (13 L) agree with the printed values.</li>
 </ul>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">b</span> <span class="op">&lt;-</span> <span class="va">t3</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"drugB$"</span>, <span class="va">model</span><span class="op">)</span><span class="op">)</span></span>
@@ -1161,8 +1166,8 @@ models are unchanged.</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>  <span class="fu">bind_rows</span><span class="op">(</span></span>
-<span>    <span class="fu">closed_form</span><span class="op">(</span><span class="st">"Ibarra_2021_enterogastric_drugB"</span>, krel <span class="op">=</span> <span class="fl">1e6</span>, over <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kcs <span class="op">=</span> <span class="fl">0.15</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>override <span class="op">=</span> <span class="st">"kcs = 0.15"</span><span class="op">)</span>,</span>
-<span>    <span class="fu">closed_form</span><span class="op">(</span><span class="st">"Ibarra_2021_enterohepatic_drugB"</span>, krel <span class="op">=</span> <span class="fl">1e6</span>, over <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kr <span class="op">=</span> <span class="fl">0.09</span>, kg <span class="op">=</span> <span class="fl">0.55</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>override <span class="op">=</span> <span class="st">"kr = 0.09, kg = 0.55"</span><span class="op">)</span></span>
+<span>    <span class="fu">closed_form</span><span class="op">(</span><span class="st">"Ibarra_2021_enterogastric_drugB"</span>, krel <span class="op">=</span> <span class="fl">1e6</span>, over <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>k_central_int_stomach <span class="op">=</span> <span class="fl">0.15</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>override <span class="op">=</span> <span class="st">"kcs = 0.15"</span><span class="op">)</span>,</span>
+<span>    <span class="fu">closed_form</span><span class="op">(</span><span class="st">"Ibarra_2021_enterohepatic_drugB"</span>, krel <span class="op">=</span> <span class="fl">1e6</span>, over <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kel_renal <span class="op">=</span> <span class="fl">0.09</span>, kel_gut_lumen <span class="op">=</span> <span class="fl">0.55</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>override <span class="op">=</span> <span class="st">"kr = 0.09, kg = 0.55"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">select</span><span class="op">(</span><span class="va">model</span>, <span class="va">override</span>, <span class="va">CLh</span>, <span class="va">CLg</span>, <span class="va">CLr</span>, <span class="cn">F</span>, Vss_instant <span class="op">=</span> <span class="va">Vss</span><span class="op">)</span>,</span>
 <span>  digits <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>  caption <span class="op">=</span> <span class="st">"Drug B with the values that Table 3 implies (Vss in the instant-release limit)."</span></span>
@@ -1223,7 +1228,7 @@ secretion)<a class="anchor" aria-label="anchor" href="#replicate-figure-7-ehr-dr
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ehb</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.12</span>, <span class="fl">0.22</span>, <span class="fl">0.30</span>, <span class="fl">0.36</span>, <span class="fl">0.45</span>, <span class="fl">0.53</span>, <span class="fl">0.58</span><span class="op">)</span></span>
 <span><span class="va">th</span> <span class="op">&lt;-</span> <span class="va">uis</span><span class="op">[[</span><span class="st">"Ibarra_2021_enterohepatic_drugA"</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">theta</span></span>
-<span><span class="va">khb</span> <span class="op">&lt;-</span> <span class="va">ehb</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkhc"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkh"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">ehb</span><span class="op">)</span></span>
+<span><span class="va">khb</span> <span class="op">&lt;-</span> <span class="va">ehb</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lk_liver_central"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkel_liver"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">ehb</span><span class="op">)</span></span>
 <span><span class="va">ev7</span> <span class="op">&lt;-</span> <span class="fu">make_events</span><span class="op">(</span><span class="st">"IV"</span>, <span class="fl">96</span>, <span class="fl">0.05</span>, ids <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">ehb</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">f7</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">uis</span><span class="op">[[</span><span class="st">"Ibarra_2021_enterohepatic_drugA"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
@@ -1238,7 +1243,7 @@ secretion)<a class="anchor" aria-label="anchor" href="#replicate-figure-7-ehr-dr
 <span>  <span class="fu">mutate</span><span class="op">(</span>AUC <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/cumsum.html" class="external-link">cumsum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">time</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ungroup</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkh', 'etalkg', 'etalkr', 'etalka', 'etalkch', 'etalkhc', 'etalkcg', 'etalkgh', 'etalkbile'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel_liver', 'etalkel_gut_lumen', 'etalkel_renal', 'etalka', 'etalk_central_liver', 'etalk_liver_central', 'etalk_central_gut_lumen', 'etalk_gut_lumen_liver', 'etalkbile'</span></span>
 <span><span class="va">f7</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">select</span><span class="op">(</span><span class="va">time</span>, <span class="va">Ehb</span>, `Plasma concentration (mg/L)` <span class="op">=</span> <span class="va">Cc</span>, `Plasma AUC (mg*h/L)` <span class="op">=</span> <span class="va">AUC</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">Ehb</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1343,7 +1348,7 @@ section showed agrees with PKNCA on the simulated profiles to within
 0.5%.</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSetSeed.html" class="external-link">rxSetSeed</a></span><span class="op">(</span><span class="fl">20210311</span><span class="op">)</span></span>
-<span><span class="va">kcols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"kh"</span>, <span class="st">"kg"</span>, <span class="st">"kr"</span>, <span class="st">"ka"</span>, <span class="st">"kch"</span>, <span class="st">"khc"</span>, <span class="st">"kcg"</span>, <span class="st">"kgh"</span>, <span class="st">"kbile"</span><span class="op">)</span></span>
+<span><span class="va">kcols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"kel_liver"</span>, <span class="st">"kel_gut_lumen"</span>, <span class="st">"kel_renal"</span>, <span class="st">"ka"</span>, <span class="st">"k_central_liver"</span>, <span class="st">"k_liver_central"</span>, <span class="st">"k_central_gut_lumen"</span>, <span class="st">"k_gut_lumen_liver"</span>, <span class="st">"kbile"</span><span class="op">)</span></span>
 <span><span class="va">fig5</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">nms</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span>, <span class="kw">function</span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>    <span class="va">uis</span><span class="op">[[</span><span class="va">n</span><span class="op">]</span><span class="op">]</span>,</span>
@@ -1377,10 +1382,10 @@ to 0.8 for drug B and 1.05 to 0.9 for drug C as the relative
 <code>khb</code> goes from 0 to 5. Holding every other constant at its
 typical value, the closed form gives the same end points for drugs A and
 C. Drug B with its printed constants falls more steeply (1.17 to 0.69);
-with the <code>kr</code> and <code>kg</code> that Table 3 implies it
-gives 1.13 to 0.77, close to the figure, which is further evidence that
-the drug-B row of Supplementary Table Ia is not the set the authors
-simulated.</p>
+with the <code>kel_renal</code> and <code>kel_gut_lumen</code> that
+Table 3 implies it gives 1.13 to 0.77, close to the figure, which is
+further evidence that the drug-B row of Supplementary Table Ia is not
+the set the authors simulated.</p>
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cl_ends</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">n</span>, <span class="va">over</span> <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">base</span> <span class="op">&lt;-</span> <span class="fu">closed_form</span><span class="op">(</span><span class="va">n</span>, over <span class="op">=</span> <span class="va">over</span><span class="op">)</span><span class="op">$</span><span class="va">CL</span></span>
@@ -1393,7 +1398,7 @@ simulated.</p>
 <span><span class="va">ends</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">nms</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span>, <span class="va">cl_ends</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  `Ibarra_2021_enterohepatic_drugB (kr = 0.09, kg = 0.55)` <span class="op">=</span></span>
-<span>    <span class="fu">cl_ends</span><span class="op">(</span><span class="st">"Ibarra_2021_enterohepatic_drugB"</span>, over <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kr <span class="op">=</span> <span class="fl">0.09</span>, kg <span class="op">=</span> <span class="fl">0.55</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="fu">cl_ends</span><span class="op">(</span><span class="st">"Ibarra_2021_enterohepatic_drugB"</span>, over <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kel_renal <span class="op">=</span> <span class="fl">0.09</span>, kel_gut_lumen <span class="op">=</span> <span class="fl">0.55</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">ends</span></span>
 <span><span class="co">#&gt;                                                          khb_x0    khb_x5</span></span>
@@ -1448,8 +1453,8 @@ not from the dose, as in the authors’ code.</li>
 <li>
 <strong>Drug C has no intestinal elimination</strong>
 (<code>kg = 0.0</code> with no variability in Supplementary Tables Ia
-and Ib), so the <code>kg</code> term is left out of those models rather
-than carried as <code>log(0)</code>.</li>
+and Ib), so the <code>kel_gut_lumen</code> term is left out of those
+models rather than carried as <code>log(0)</code>.</li>
 <li>
 <strong>IIV.</strong> Supplementary Tables Ia / Ib give a standard
 deviation for each log-normal rate constant; the variances are their

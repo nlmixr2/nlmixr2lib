@@ -332,7 +332,7 @@ against Lignet et al. (2022).</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lgamma</code> (<code>gamma</code>)</td>
+<code>lpow_feedback</code> (<code>pow_feedback</code>)</td>
 <td>Myelosuppression</td>
 <td>
 <code>log(0.38)</code> (0.38; 11.5% CV)</td>
@@ -365,7 +365,7 @@ against Lignet et al. (2022).</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lgamma</code> (<code>gamma</code>)</td>
+<code>lpow_feedback</code> (<code>pow_feedback</code>)</td>
 <td>Platelet budding</td>
 <td>
 <code>log(0.16)</code> (0.16; 0% CV)</td>
@@ -1311,10 +1311,10 @@ Clin Pharmacol</em> 57(5):663-677; <a href="doi:10.1002/jcph.850" class="uri">do
 reproduced in Lignet et al. (2022) and which is not yet packaged in
 <code>nlmixr2lib</code>. In addition, Table 2 prints carfilzomib IIV
 values (<code>[53.3]</code>% and <code>[48.8]</code>%) on the
-<code>gamma</code> row whereas the Results text states that IIV was
-placed on the initial platelet count (<code>Circ0</code>), consistent
-with the spread of individual baseline platelet counts in Figure 3
-(bottom row).</li>
+<code>pow_feedback</code> row whereas the Results text states that IIV
+was placed on the initial platelet count (<code>Circ0</code>),
+consistent with the spread of individual baseline platelet counts in
+Figure 3 (bottom row).</li>
 </ul>
 </li>
 <li>
@@ -1332,12 +1332,12 @@ platelet-budding model</strong>: Table 2 reports <code>0.16 (0)</code>
 (0% CV) with no explicit fixed indicator, while Supplement 2 Table S2
 reports <code>-2LL = 2003</code> and <code>AIC = 2013</code> (5
 estimated parameters, identical to the myelosuppression fit).
-<code>lgamma</code> is therefore encoded as estimated rather than
+<code>lpow_feedback</code> is therefore encoded as estimated rather than
 <code>fixed()</code>, noting that 0% CV suggests a boundary estimate in
 Phoenix WinNonLin 6.4.</li>
 <li>
 <strong>Steady-state rate constraint and unclamped linear drug
-effect</strong>: Table 2 tabulates only <code>gamma</code>,
+effect</strong>: Table 2 tabulates only <code>pow_feedback</code>,
 <code>MTT</code>, <code>Circ0</code>, and <code>Slope</code>, implying
 the standard Friberg steady-state identity
 <code>Kprol = Kcirc = Ktr = 4 / MTT</code>. Numerical verification

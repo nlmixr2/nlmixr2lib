@@ -229,14 +229,14 @@ equilibrium.</p></li>
 <h2 id="structural-model">Structural model<a class="anchor" aria-label="anchor" href="#structural-model"></a>
 </h2>
 <p>For a tissue region of interest the measured signal is the
-fractional-plasma-volume (<code>fvp</code>) weighted plasma signal plus
-the <code>(1 - fvp)</code>-weighted tissue signal (Eqs. 1-2 of the
-paper). The <strong>targeted</strong> agent distributes reversibly
-between a free interstitial space (<code>tracerFree</code>) and a
-specifically-bound space (<code>tracerBound</code>); the
-<strong>control</strong> agent occupies only a free space
-(<code>controlFree</code>) with the same extravasation/efflux constants
-(Eqs. 3-5):</p>
+fractional-plasma-volume (<code>f_vascular</code>) weighted plasma
+signal plus the <code>(1 - fvp)</code>-weighted tissue signal (Eqs. 1-2
+of the paper). The <strong>targeted</strong> agent distributes
+reversibly between a free interstitial space
+(<code>tracer_unbound</code>) and a specifically-bound space
+(<code>tracer_bound</code>); the <strong>control</strong> agent occupies
+only a free space (<code>control_unbound</code>) with the same
+extravasation/efflux constants (Eqs. 3-5):</p>
 <pre><code><span><span class="fu">Cp</span><span class="op">(</span><span class="va">t</span><span class="op">)</span>            <span class="op">=</span> <span class="va">A</span><span class="op">*</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">alpha</span><span class="op">*</span><span class="va">t</span><span class="op">)</span> <span class="op">+</span> <span class="va">B</span><span class="op">*</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">beta</span><span class="op">*</span><span class="va">t</span><span class="op">)</span>       <span class="co"># biexponential plasma input</span></span>
 <span><span class="va">k3</span>               <span class="op">=</span> <span class="va">kon</span> <span class="op">*</span> <span class="va">Bavail</span>                           <span class="co"># association micro-constant</span></span>
 <span><span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">tracerFree</span><span class="op">)</span> <span class="op">=</span> <span class="va">kextrav</span><span class="op">*</span><span class="va">Cp</span> <span class="op">-</span> <span class="op">(</span><span class="va">kefflux</span> <span class="op">+</span> <span class="va">k3</span><span class="op">)</span><span class="op">*</span><span class="va">tracerFree</span> <span class="op">+</span> <span class="va">koff</span><span class="op">*</span><span class="va">tracerBound</span></span>
@@ -261,7 +261,7 @@ values:</p>
 parameters). Amplitudes <code>frac_distribution_plasma</code>,
 <code>frac_elimination_plasma</code> are unitless; all rate constants
 are in 1/min except <code>kon</code> (1/(nM<em>min));
-<code>Bavail</code>, <code>KD</code> in nM. <code>fvp</code>,
+<code>Bavail</code>, <code>KD</code> in nM. <code>f_vascular</code>,
 <code>scaleTarget</code>, <code>scaleControl</code> are not tabulated
 (see </em>Assumptions and deviations*).</p>
 <table class="table">
@@ -595,9 +595,9 @@ maintainers set both to 1. Only the shape of the ROI curves and the
 targeted-vs-control separation are validated, not absolute fluorescence
 magnitude.</li>
 <li>
-<strong>Fractional plasma volume <code>fvp</code>.</strong> Not
-tabulated for the preclinical simulation. The maintainers set it to a
-small nominal value (0.05). Under the paper’s long-time-imaging
+<strong>Fractional plasma volume <code>f_vascular</code>.</strong>
+Not tabulated for the preclinical simulation. The maintainers set it to
+a small nominal value (0.05). Under the paper’s long-time-imaging
 assumption (vp*Cp &lt;&lt; free-tissue signal, Sec 2.1 assumption 3)
 this intravascular term is negligible at the imaging times of
 interest.</li>

@@ -297,7 +297,7 @@ authors fixed only <code>kXZ</code> (within-cell ZA loss) and
 </tr>
 <tr class="odd">
 <td>rhoZY (pmol/mg/uM)</td>
-<td><code>lrho_zy</code></td>
+<td><code>lsf_medium_intracellular</code></td>
 <td>25.46</td>
 <td>14.91</td>
 <td>25.46</td>
@@ -316,7 +316,7 @@ authors fixed only <code>kXZ</code> (within-cell ZA loss) and
 </tr>
 <tr class="odd">
 <td>kXG (1/h)</td>
-<td><code>kxg</code></td>
+<td><code>kdeg_ipp_irreducible</code></td>
 <td>0.101</td>
 <td>0</td>
 <td>0.081</td>
@@ -325,7 +325,7 @@ authors fixed only <code>kXZ</code> (within-cell ZA loss) and
 </tr>
 <tr class="even">
 <td>kXGZ (1/h)</td>
-<td><code>lkxgz</code></td>
+<td><code>lkdeg_ipp_suppressible</code></td>
 <td>13.25</td>
 <td>2.391</td>
 <td>–</td>
@@ -334,7 +334,7 @@ authors fixed only <code>kXZ</code> (within-cell ZA loss) and
 </tr>
 <tr class="odd">
 <td>lambdaGZ (mg/pmol)</td>
-<td><code>llambda_gz</code></td>
+<td><code>lslope_inhibition_zoledronic_acid</code></td>
 <td>0.195</td>
 <td>0.377</td>
 <td>–</td>
@@ -343,7 +343,7 @@ authors fixed only <code>kXZ</code> (within-cell ZA loss) and
 </tr>
 <tr class="even">
 <td>kXGU (1/h/%)</td>
-<td><code>lkxgu</code></td>
+<td><code>lkdeg_ipp_fpps_unbound</code></td>
 <td>–</td>
 <td>–</td>
 <td>0.051</td>
@@ -352,7 +352,7 @@ authors fixed only <code>kXZ</code> (within-cell ZA loss) and
 </tr>
 <tr class="odd">
 <td>kBUZ (mg/pmol/h)</td>
-<td><code>lkbuz</code></td>
+<td><code>lkon_fpps</code></td>
 <td>–</td>
 <td>–</td>
 <td>0.099</td>
@@ -361,7 +361,7 @@ authors fixed only <code>kXZ</code> (within-cell ZA loss) and
 </tr>
 <tr class="even">
 <td>kUBG (1/h)</td>
-<td><code>lkubg</code></td>
+<td><code>lkoff_max_fpps</code></td>
 <td>–</td>
 <td>–</td>
 <td>0.168</td>
@@ -370,7 +370,7 @@ authors fixed only <code>kXZ</code> (within-cell ZA loss) and
 </tr>
 <tr class="odd">
 <td>lambdaUBG (mg/pmol)</td>
-<td><code>llambda_ubg</code></td>
+<td><code>lslope_inhibition_ipp</code></td>
 <td>–</td>
 <td>–</td>
 <td>1.806</td>
@@ -399,7 +399,7 @@ authors fixed only <code>kXZ</code> (within-cell ZA loss) and
 <tr class="even">
 <td>kXGtot (1/h)</td>
 <td>
-<code>kxgtot</code> (derived)</td>
+<code>kxg_total</code> (derived)</td>
 <td>13.35</td>
 <td>2.391</td>
 <td>5.181</td>
@@ -479,30 +479,30 @@ authors fixed only <code>kXZ</code> (within-cell ZA loss) and
 </tr>
 </tbody>
 </table>
-<p>The derived <code>kin</code> and <code>kxgtot</code> reproduce the
+<p>The derived <code>kin</code> and <code>kxg_total</code> reproduce the
 printed kG and kXGtot:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">derived</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">name</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="va">ui</span><span class="op">[[</span><span class="va">name</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">theta</span></span>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"model1"</span>, <span class="va">name</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="va">kxgtot</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"kxg"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lkxgz"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span>    <span class="va">kxg_total</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="st">"kdeg_ipp_irreducible"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lkdeg_ipp_suppressible"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="op">}</span> <span class="kw">else</span> <span class="op">{</span></span>
-<span>    <span class="va">kxgtot</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lkxgu"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="fl">100</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"kxg"</span><span class="op">]</span><span class="op">]</span></span>
+<span>    <span class="va">kxg_total</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lkdeg_ipp_fpps_unbound"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="fl">100</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"kdeg_ipp_irreducible"</span><span class="op">]</span><span class="op">]</span></span>
 <span>  <span class="op">}</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kxgtot <span class="op">=</span> <span class="va">kxgtot</span>, kin <span class="op">=</span> <span class="va">kxgtot</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lrbase"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kxg_total <span class="op">=</span> <span class="va">kxg_total</span>, kin <span class="op">=</span> <span class="va">kxg_total</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lrbase"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">chk_derived</span> <span class="op">&lt;-</span> <span class="va">fits</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
-<span>    kxgtot <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">name</span>, <span class="kw">function</span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="fu">derived</span><span class="op">(</span><span class="va">n</span><span class="op">)</span><span class="op">[[</span><span class="st">"kxgtot"</span><span class="op">]</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    kxg_total <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">name</span>, <span class="kw">function</span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="fu">derived</span><span class="op">(</span><span class="va">n</span><span class="op">)</span><span class="op">[[</span><span class="st">"kxg_total"</span><span class="op">]</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    kin <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">name</span>, <span class="kw">function</span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="fu">derived</span><span class="op">(</span><span class="va">n</span><span class="op">)</span><span class="op">[[</span><span class="st">"kin"</span><span class="op">]</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    kxgtot_paper <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">13.35</span>, <span class="fl">2.391</span>, <span class="fl">5.181</span>, <span class="fl">22.44</span><span class="op">)</span>,</span>
 <span>    kin_paper <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">169.7</span>, <span class="fl">6.466</span>, <span class="fl">141.7</span>, <span class="fl">22.18</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="va">chk_derived</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">model</span>, <span class="va">experiment</span>, <span class="va">kxgtot</span>, <span class="va">kxgtot_paper</span>, <span class="va">kin</span>, <span class="va">kin_paper</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">model</span>, <span class="va">experiment</span>, <span class="va">kxg_total</span>, <span class="va">kxgtot_paper</span>, <span class="va">kin</span>, <span class="va">kin_paper</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rename</span><span class="op">(</span></span>
 <span>    <span class="st">"IPP model"</span> <span class="op">=</span> <span class="va">model</span>, <span class="st">"Experiment"</span> <span class="op">=</span> <span class="va">experiment</span>,</span>
-<span>    <span class="st">"kXGtot (library)"</span> <span class="op">=</span> <span class="va">kxgtot</span>, <span class="st">"kXGtot (paper)"</span> <span class="op">=</span> <span class="va">kxgtot_paper</span>,</span>
+<span>    <span class="st">"kXGtot (library)"</span> <span class="op">=</span> <span class="va">kxg_total</span>, <span class="st">"kXGtot (paper)"</span> <span class="op">=</span> <span class="va">kxgtot_paper</span>,</span>
 <span>    <span class="st">"kG (library)"</span> <span class="op">=</span> <span class="va">kin</span>, <span class="st">"kG (paper)"</span> <span class="op">=</span> <span class="va">kin_paper</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
@@ -563,7 +563,7 @@ printed kG and kXGtot:</p>
 <span><span class="co"># rates agree to within that rounding (largest gap: Model 2 continuous kG,</span></span>
 <span><span class="co"># 141.5 vs 141.7).</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">chk_derived</span><span class="op">$</span><span class="va">kxgtot</span> <span class="op">/</span> <span class="va">chk_derived</span><span class="op">$</span><span class="va">kxgtot_paper</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.005</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">chk_derived</span><span class="op">$</span><span class="va">kxg_total</span> <span class="op">/</span> <span class="va">chk_derived</span><span class="op">$</span><span class="va">kxgtot_paper</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.005</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">chk_derived</span><span class="op">$</span><span class="va">kin</span> <span class="op">/</span> <span class="va">chk_derived</span><span class="op">$</span><span class="va">kin_paper</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.005</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -723,7 +723,8 @@ matches Fig 2a.</p>
 </tbody>
 </table>
 <p>In Model 2 the enzyme is fully bound within a few hours, after which
-IPP elimination falls to the irreducible <code>kxg</code>:</p>
+IPP elimination falls to the irreducible
+<code>kdeg_ipp_irreducible</code>:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">m2c</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">sim_cont</span>, <span class="va">name</span> <span class="op">==</span> <span class="st">"LoPresti_2022_zoledronicAcid_model2_continuous"</span><span class="op">)</span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">m2c</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">fpps_bound</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -940,7 +941,7 @@ the whole experiment.</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mb_tab</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">fits</span><span class="op">$</span><span class="va">name</span>, <span class="kw">function</span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">solve_fit</span><span class="op">(</span><span class="va">n</span>, replace_medium <span class="op">=</span> <span class="cn">FALSE</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lkeff_medium <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">rho</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ui</span><span class="op">[[</span><span class="va">n</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lrho_zy"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="va">rho</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ui</span><span class="op">[[</span><span class="va">n</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lsf_medium_intracellular"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="va">tot</span> <span class="op">&lt;-</span> <span class="va">s</span><span class="op">$</span><span class="va">intracellular</span> <span class="op">+</span> <span class="va">rho</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">medium</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>name <span class="op">=</span> <span class="va">n</span>, total_expected <span class="op">=</span> <span class="fl">25</span> <span class="op">*</span> <span class="va">rho</span>, max_rel_dev <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">tot</span> <span class="op">/</span> <span class="op">(</span><span class="fl">25</span> <span class="op">*</span> <span class="va">rho</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
@@ -1013,17 +1014,17 @@ authors did.</li>
 <li>
 <strong>kG and kXGtot are derived, not stored.</strong> Section 2.2
 defines kG from the drug-free steady state, so the models compute
-<code>kin</code> and <code>kxgtot</code> from the estimated parameters.
-They agree with the printed Tables 3-4 to within rounding. Model 1
-continuous kXGtot is 13.35 /h in Table 4, but 13.24 /h in Section 3.1
-and the abstract (where it is called kXGZ). The table value (= 0.101 +
-13.25) is used.</li>
+<code>kin</code> and <code>kxg_total</code> from the estimated
+parameters. They agree with the printed Tables 3-4 to within rounding.
+Model 1 continuous kXGtot is 13.35 /h in Table 4, but 13.24 /h in
+Section 3.1 and the abstract (where it is called kXGZ). The table value
+(= 0.101 + 13.25) is used.</li>
 <li>
 <strong>Zero-valued estimates.</strong> kXG is estimated at 0 in
-both pulse fits. It is kept on the linear scale (<code>kxg</code>) in
-all four files, so that a zero is representable and the four files share
-one parameterisation. kXZ is <code>fixed(0)</code>, as Section 3.5
-states.</li>
+both pulse fits. It is kept on the linear scale
+(<code>kdeg_ipp_irreducible</code>) in all four files, so that a zero is
+representable and the four files share one parameterisation. kXZ is
+<code>fixed(0)</code>, as Section 3.5 states.</li>
 <li>
 <strong>Pulse kXGU.</strong> Table 3 prints kXGU = 0.224 /h/% and
 kXGtot = 22.44 /h, which implies 0.2244. The printed 0.224 is used

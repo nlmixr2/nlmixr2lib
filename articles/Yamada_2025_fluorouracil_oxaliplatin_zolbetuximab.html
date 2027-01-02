@@ -338,19 +338,19 @@ V1-V3” column)<a class="anchor" aria-label="anchor" href="#oxaliplatin-supplem
 </tr>
 <tr class="odd">
 <td>
-<code>lfuA</code> (fp0_A)</td>
+<code>lfu_plasma_decaying</code> (fp0_A)</td>
 <td>0.194 (RSE 13.8%)</td>
 <td>Supp. Table 2, V1-V3 column</td>
 </tr>
 <tr class="even">
 <td>
-<code>lkfu</code> (alpha)</td>
+<code>lkdecay_fu_plasma</code> (alpha)</td>
 <td>0.0393 1/h (RSE 17.2%)</td>
 <td>Supp. Table 2, V1-V3 column</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lfuB</code> (fp0_B)</td>
+<code>lfu_plasma_asymptote</code> (fp0_B)</td>
 <td>0.0318 (RSE 37.7%)</td>
 <td>Supp. Table 2, V1-V3 column</td>
 </tr>
@@ -371,12 +371,12 @@ V1-V3” column)<a class="anchor" aria-label="anchor" href="#oxaliplatin-supplem
 <td>Supp. Table 2, IIV rows (shrinkage 24.3%)</td>
 </tr>
 <tr class="odd">
-<td><code>etalfuA</code></td>
+<td><code>etalfu_plasma_decaying</code></td>
 <td>16.2% CV -&gt; 0.025906</td>
 <td>Supp. Table 2, IIV rows (shrinkage 13.8%)</td>
 </tr>
 <tr class="even">
-<td><code>etalfuB</code></td>
+<td><code>etalfu_plasma_asymptote</code></td>
 <td>39.5% CV -&gt; 0.144987</td>
 <td>Supp. Table 2, IIV rows (shrinkage 19.0%)</td>
 </tr>
@@ -388,7 +388,7 @@ V1-V3” column)<a class="anchor" aria-label="anchor" href="#oxaliplatin-supplem
 </tr>
 <tr class="even">
 <td>
-<code>propSd_totalPt</code> (total platinum)</td>
+<code>propSd_Cc_total</code> (total platinum)</td>
 <td>14.6% CV (RSE 10.8%)</td>
 <td>Supp. Table 2, V1-V3 column</td>
 </tr>
@@ -897,7 +897,7 @@ paper needed a time-dependent binding term at all.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim_ox</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&lt;=</span> <span class="fl">24</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, Free <span class="op">=</span> <span class="va">Cc</span>, Total <span class="op">=</span> <span class="va">totalPt</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, Free <span class="op">=</span> <span class="va">Cc</span>, Total <span class="op">=</span> <span class="va">Cc_total</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Free</span>, <span class="va">Total</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"Analyte"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">Analyte</span>, <span class="va">time</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>Q05 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">conc</span>, <span class="fl">0.05</span><span class="op">)</span>, Q50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">conc</span><span class="op">)</span>,</span>
@@ -953,8 +953,8 @@ respective dose.</p>
 <span><span class="va">ox_summary</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="fu">ox_nca_one</span><span class="op">(</span><span class="va">sim_ox</span>, <span class="st">"Cc"</span>,      <span class="fl">0</span>,    <span class="st">"Free, Cycle 1 Day 1"</span><span class="op">)</span>,</span>
 <span>  <span class="fu">ox_nca_one</span><span class="op">(</span><span class="va">sim_ox</span>, <span class="st">"Cc"</span>,      <span class="fl">1008</span>, <span class="st">"Free, Cycle 2 Day 1"</span><span class="op">)</span>,</span>
-<span>  <span class="fu">ox_nca_one</span><span class="op">(</span><span class="va">sim_ox</span>, <span class="st">"totalPt"</span>, <span class="fl">0</span>,    <span class="st">"Total, Cycle 1 Day 1"</span><span class="op">)</span>,</span>
-<span>  <span class="fu">ox_nca_one</span><span class="op">(</span><span class="va">sim_ox</span>, <span class="st">"totalPt"</span>, <span class="fl">1008</span>, <span class="st">"Total, Cycle 2 Day 1"</span><span class="op">)</span></span>
+<span>  <span class="fu">ox_nca_one</span><span class="op">(</span><span class="va">sim_ox</span>, <span class="st">"Cc_total"</span>, <span class="fl">0</span>,    <span class="st">"Total, Cycle 1 Day 1"</span><span class="op">)</span>,</span>
+<span>  <span class="fu">ox_nca_one</span><span class="op">(</span><span class="va">sim_ox</span>, <span class="st">"Cc_total"</span>, <span class="fl">1008</span>, <span class="st">"Total, Cycle 2 Day 1"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ox_published</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
@@ -1075,16 +1075,16 @@ clearance.</p>
 <span><span class="va">vss</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">(</span><span class="fl">51.1</span> <span class="op">+</span> <span class="fl">171</span> <span class="op">+</span> <span class="fl">1400</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="op">(</span><span class="op">-</span><span class="fl">0.123</span><span class="op">)</span> <span class="op">*</span> <span class="va">x</span><span class="op">)</span></span>
 <span><span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  Quantity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Vss (L)"</span>, <span class="st">"Typical free Cmax (ng/mL)"</span>, <span class="st">"Typical total Cmax (ng/mL)"</span><span class="op">)</span>,</span>
-<span>  `Without zolbetuximab` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">vss</span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu">ox_single</span><span class="op">(</span><span class="fl">0</span><span class="op">)</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1000</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu">ox_single</span><span class="op">(</span><span class="fl">0</span><span class="op">)</span><span class="op">$</span><span class="va">totalPt</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1000</span><span class="op">)</span>,</span>
-<span>  `With zolbetuximab`    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">vss</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu">ox_single</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1000</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu">ox_single</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">$</span><span class="va">totalPt</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1000</span><span class="op">)</span></span>
+<span>  `Without zolbetuximab` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">vss</span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu">ox_single</span><span class="op">(</span><span class="fl">0</span><span class="op">)</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1000</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu">ox_single</span><span class="op">(</span><span class="fl">0</span><span class="op">)</span><span class="op">$</span><span class="va">Cc_total</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1000</span><span class="op">)</span>,</span>
+<span>  `With zolbetuximab`    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">vss</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu">ox_single</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1000</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu">ox_single</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">$</span><span class="va">Cc_total</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1000</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>`% change` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">`With zolbetuximab`</span> <span class="op">/</span> <span class="va">`Without zolbetuximab`</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>                <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">`Without zolbetuximab`</span>, <span class="va">`With zolbetuximab`</span><span class="op">)</span>, \<span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">x</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>caption <span class="op">=</span> <span class="st">"Typical-value effect of concomitant zolbetuximab (single dose, Cycle 1 Day 1 conditions)."</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl', 'etalfuA', 'etalfuB'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl', 'etalfuA', 'etalfuB'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl', 'etalfuA', 'etalfuB'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl', 'etalfuA', 'etalfuB'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl', 'etalfu_plasma_decaying', 'etalfu_plasma_asymptote'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl', 'etalfu_plasma_decaying', 'etalfu_plasma_asymptote'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl', 'etalfu_plasma_decaying', 'etalfu_plasma_asymptote'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl', 'etalfu_plasma_decaying', 'etalfu_plasma_asymptote'</span></span></code></pre></div>
 <table class="table">
 <caption>Typical-value effect of concomitant zolbetuximab (single dose,
 Cycle 1 Day 1 conditions).</caption>

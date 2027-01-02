@@ -338,7 +338,7 @@ only.</p>
 <p>The Coartem dosing schedule: six 80 mg oral doses of artemether at 0,
 8, 24, 36, 48, and 60 hours. Each dose is delivered as a zero-order
 release into the depot compartment over the typical duration DUR = 0.687
-h (per-subject DUR varies via <code>etaldur</code> in the stochastic
+h (per-subject DUR varies via <code>etald1</code> in the stochastic
 simulation).</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dose_amt</span>   <span class="op">&lt;-</span> <span class="fl">80</span></span>
@@ -424,7 +424,7 @@ column.</p>
 <span>  keep   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"treatment"</span>, <span class="st">"WT_kg"</span>, <span class="st">"GA_weeks"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalcl_dihydroart', 'etalmtt', 'etaldur', 'etalfdepot'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalcl_dihydroart', 'etalmtt', 'etald1', 'etalfdepot'</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="replicate-published-figures">Replicate published figures<a class="anchor" aria-label="anchor" href="#replicate-published-figures"></a>

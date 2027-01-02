@@ -162,7 +162,7 @@ this library):</p>
 <ul>
 <li>Untreated growth is <strong>exponential</strong>: proliferating
 cells <code>V1</code> (<code>cycling_cells</code>) grow at
-<code>kg</code> and leave at <code>kk</code> into a three-stage
+<code>kg</code> and leave at <code>kdeath</code> into a three-stage
 natural-death transit chain <code>V2</code>-<code>V4</code>
 (<code>damaged_cells1</code>-<code>damaged_cells3</code>).</li>
 <li>At each radiation fraction a fraction
@@ -242,7 +242,7 @@ is available programmatically via
 </tr>
 <tr class="even">
 <td>
-<code>lkk</code> (kill rate kk)</td>
+<code>lkdeath</code> (kill rate kk)</td>
 <td>0.3 1/day</td>
 <td>Table 4</td>
 </tr>
@@ -255,7 +255,7 @@ is available programmatically via
 </tr>
 <tr class="even">
 <td>
-<code>lgamma_rad_study1</code>, <code>_study2</code>,
+<code>lslope_inhibition_rad_study1</code>, <code>_study2</code>,
 <code>_study3</code> (gamma)</td>
 <td>0.0027, 0.0044, 0.0022 1/Gy</td>
 <td>Table 4 (printed 0.027, 0.044, 0.02; see Assumptions), Results
@@ -263,7 +263,7 @@ prose, Fig. 5a</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lalpha</code> (LQ alpha)</td>
+<code>lradiosensitivity_linear</code> (LQ alpha)</td>
 <td>0.06 1/Gy</td>
 <td>Table 4</td>
 </tr>
@@ -294,12 +294,12 @@ prose, Fig. 5a</td>
 <td>Methods; Table 1</td>
 </tr>
 <tr class="even">
-<td><code>etalalpha</code></td>
+<td><code>etalradiosensitivity_linear</code></td>
 <td>0.50^2</td>
 <td>Table 4 (BSV 50%, footnote a)</td>
 </tr>
 <tr class="odd">
-<td><code>etalgammaRad</code></td>
+<td><code>etalslope_inhibition_rad</code></td>
 <td>0.64^2</td>
 <td>Table 4 (BSV 64%)</td>
 </tr>
@@ -378,9 +378,9 @@ are placed on the <code>cycling_cells</code> state; the model returns
 <span><span class="co"># Typical values used by the closed-form checks below (Table 4; gamma as</span></span>
 <span><span class="co"># encoded, see Assumptions)</span></span>
 <span><span class="va">kgrow</span> <span class="op">&lt;-</span> <span class="fl">0.44</span></span>
-<span><span class="va">kk</span> <span class="op">&lt;-</span> <span class="fl">0.3</span></span>
-<span><span class="va">alpha</span> <span class="op">&lt;-</span> <span class="fl">0.06</span></span>
-<span><span class="va">beta</span> <span class="op">&lt;-</span> <span class="va">alpha</span> <span class="op">/</span> <span class="fl">10</span></span>
+<span><span class="va">kdeath</span> <span class="op">&lt;-</span> <span class="fl">0.3</span></span>
+<span><span class="va">radiosensitivity_linear</span> <span class="op">&lt;-</span> <span class="fl">0.06</span></span>
+<span><span class="va">beta</span> <span class="op">&lt;-</span> <span class="va">radiosensitivity_linear</span> <span class="op">/</span> <span class="fl">10</span></span>
 <span><span class="va">gam</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>study1 <span class="op">=</span> <span class="fl">0.0027</span>, study2 <span class="op">=</span> <span class="fl">0.0044</span>, study3 <span class="op">=</span> <span class="fl">0.0022</span><span class="op">)</span></span>
 <span><span class="va">a_rs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Rs1 <span class="op">=</span> <span class="fl">0.65</span>, Rs2 <span class="op">=</span> <span class="fl">0.2</span>, Rs3 <span class="op">=</span> <span class="fl">0.14</span><span class="op">)</span></span>
 <span><span class="va">b_rs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Rs1 <span class="op">=</span> <span class="fl">0.26</span>, Rs2 <span class="op">=</span> <span class="fl">0.4</span>, Rs3 <span class="op">=</span> <span class="fl">0.16</span><span class="op">)</span></span>
@@ -432,7 +432,7 @@ are placed on the <code>cycling_cells</code> state; the model returns
 <span></span>
 <span><span class="co"># Rate of change of the total volume between fractions (sum of the Eqs. 1, 5,</span></span>
 <span><span class="co"># 6 right-hand sides with no kill hazard): kg I V1 + kg U1 - kk V4</span></span>
-<span><span class="va">dvtot</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">s</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">s</span>, <span class="va">kgrow</span> <span class="op">*</span> <span class="va">inhib</span> <span class="op">*</span> <span class="va">cycling_cells</span> <span class="op">+</span> <span class="va">kgrow</span> <span class="op">*</span> <span class="va">irrad1</span> <span class="op">-</span> <span class="va">kk</span> <span class="op">*</span> <span class="va">damaged_cells3</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">dvtot</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">s</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">s</span>, <span class="va">kgrow</span> <span class="op">*</span> <span class="va">inhib</span> <span class="op">*</span> <span class="va">cycling_cells</span> <span class="op">+</span> <span class="va">kgrow</span> <span class="op">*</span> <span class="va">irrad1</span> <span class="op">-</span> <span class="va">kdeath</span> <span class="op">*</span> <span class="va">damaged_cells3</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="typical-tumor-trajectories-figure-4-figures-10-12">Typical tumor trajectories (Figure 4, Figures 10-12)<a class="anchor" aria-label="anchor" href="#typical-tumor-trajectories-figure-4-figures-10-12"></a>
@@ -444,7 +444,7 @@ are placed on the <code>cycling_cells</code> state; the model returns
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">sim_typ</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/warning.html" class="external-link">suppressWarnings</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod_typ</span>, <span class="va">ev_typ</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">left_join</span><span class="op">(</span><span class="fu">select</span><span class="op">(</span><span class="va">arms</span>, <span class="va">arm_id</span>, <span class="va">study</span>, <span class="va">label</span><span class="op">)</span>, by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span> <span class="op">=</span> <span class="st">"arm_id"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_typ</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">tumor_vol</span>, colour <span class="op">=</span> <span class="va">label</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -462,7 +462,7 @@ are placed on the <code>cycling_cells</code> state; the model returns
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">v_untreated</span> <span class="op">&lt;-</span> <span class="va">sim_typ</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">study</span> <span class="op">==</span> <span class="fl">1</span>, <span class="va">label</span> <span class="op">==</span> <span class="st">"Study 1: Vehicle"</span>, <span class="va">time</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">growth_rate</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">v_untreated</span><span class="op">$</span><span class="va">tumor_vol</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">/</span> <span class="va">v_untreated</span><span class="op">$</span><span class="va">tumor_vol</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fl">10</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">growth_rate</span> <span class="op">-</span> <span class="op">(</span><span class="va">kgrow</span> <span class="op">-</span> <span class="va">kk</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">growth_rate</span> <span class="op">-</span> <span class="op">(</span><span class="va">kgrow</span> <span class="op">-</span> <span class="va">kdeath</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span><span class="op">)</span></span>
 <span><span class="va">growth_rate</span></span>
 <span><span class="co">#&gt; [1] 0.1400001</span></span></code></pre></div>
 </div>
@@ -476,7 +476,7 @@ Assumptions).</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">inhib_pct</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">g</span>, <span class="va">b</span>, <span class="va">C</span><span class="op">)</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">g</span> <span class="op">*</span> <span class="fl">60</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">b</span> <span class="op">*</span> <span class="va">C</span><span class="op">)</span></span>
 <span><span class="va">kill_pct</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">C</span>, <span class="va">quad</span> <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">a_rs</span><span class="op">[[</span><span class="st">"Rs1"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">C</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="va">alpha</span> <span class="op">*</span> <span class="fl">2</span> <span class="op">+</span> <span class="va">quad</span> <span class="op">*</span> <span class="va">beta</span> <span class="op">*</span> <span class="fl">4</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">a_rs</span><span class="op">[[</span><span class="st">"Rs1"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">C</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="va">radiosensitivity_linear</span> <span class="op">*</span> <span class="fl">2</span> <span class="op">+</span> <span class="va">quad</span> <span class="op">*</span> <span class="va">beta</span> <span class="op">*</span> <span class="fl">4</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">prose</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">quantity</span>, <span class="op">~</span><span class="va">paper</span>, <span class="op">~</span><span class="va">model</span>,</span>
@@ -491,7 +491,7 @@ Assumptions).</p>
 <span>  <span class="st">"Killed per 2 Gy fraction, linear term only (%)"</span>, <span class="fl">11</span>, <span class="fu">kill_pct</span><span class="op">(</span><span class="fl">0</span>, quad <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
 <span>  <span class="st">"Linear term only, Rs1 Cmax 1 (%)"</span>, <span class="fl">17</span>, <span class="fu">kill_pct</span><span class="op">(</span><span class="fl">1</span>, quad <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
 <span>  <span class="st">"Linear term only, Rs1 Cmax 9 (%)"</span>, <span class="fl">55</span>, <span class="fu">kill_pct</span><span class="op">(</span><span class="fl">9</span>, quad <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
-<span>  <span class="st">"Untreated doubling time (days)"</span>, <span class="fl">5</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">kgrow</span> <span class="op">-</span> <span class="va">kk</span><span class="op">)</span></span>
+<span>  <span class="st">"Untreated doubling time (days)"</span>, <span class="fl">5</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">kgrow</span> <span class="op">-</span> <span class="va">kdeath</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">prose</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">model</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -588,9 +588,9 @@ Both sides use the same parameters, so the bound is tight.</p>
 <span>  <span class="fu">make_events</span><span class="op">(</span><span class="va">cv</span><span class="op">[</span><span class="fl">2</span>, <span class="op">]</span>, weeks <span class="op">=</span> <span class="fl">0</span>, obs <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">s_kill</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/warning.html" class="external-link">suppressWarnings</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod_typ</span>, <span class="va">ev_kill</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
 <span><span class="va">ratio</span> <span class="op">&lt;-</span> <span class="va">s_kill</span><span class="op">$</span><span class="va">cycling_cells</span><span class="op">[</span><span class="va">s_kill</span><span class="op">$</span><span class="va">id</span> <span class="op">==</span> <span class="fl">1</span><span class="op">]</span> <span class="op">/</span> <span class="va">s_kill</span><span class="op">$</span><span class="va">cycling_cells</span><span class="op">[</span><span class="va">s_kill</span><span class="op">$</span><span class="va">id</span> <span class="op">==</span> <span class="fl">2</span><span class="op">]</span></span>
-<span><span class="va">expected</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">a_rs</span><span class="op">[[</span><span class="st">"Rs1"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="fl">9</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="va">alpha</span> <span class="op">*</span> <span class="fl">2</span> <span class="op">+</span> <span class="va">beta</span> <span class="op">*</span> <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">expected</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">a_rs</span><span class="op">[[</span><span class="st">"Rs1"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="fl">9</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="va">radiosensitivity_linear</span> <span class="op">*</span> <span class="fl">2</span> <span class="op">+</span> <span class="va">beta</span> <span class="op">*</span> <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>simulated <span class="op">=</span> <span class="va">ratio</span>, closed_form <span class="op">=</span> <span class="va">expected</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   simulated closed_form </span></span>
 <span><span class="co">#&gt;   0.3728690   0.3729168</span></span>
@@ -609,7 +609,7 @@ growing once only the long-term effect remains,
 for Rs1 with the study-3 parameters. The maintainers digitized the curve
 at 8 and 14 ug/mL; at <code>C = 0</code> it starts at about 143 Gy.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">tse_analytic</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">C</span>, <span class="va">g</span>, <span class="va">b</span><span class="op">)</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">kk</span> <span class="op">/</span> <span class="va">kgrow</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">g</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">b</span> <span class="op">*</span> <span class="va">C</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">tse_analytic</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">C</span>, <span class="va">g</span>, <span class="va">b</span><span class="op">)</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">kdeath</span> <span class="op">/</span> <span class="va">kgrow</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">g</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">b</span> <span class="op">*</span> <span class="va">C</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">tibble</span><span class="op">(</span></span>
 <span>  C <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">8</span>, <span class="fl">14</span><span class="op">)</span>,</span>
 <span>  fig5a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">143</span>, <span class="fl">46</span>, <span class="fl">30.5</span><span class="op">)</span>,</span>
@@ -678,20 +678,20 @@ doses and interpolates the threshold.</p>
 <span>  <span class="st">"Rs3"</span>, <span class="fl">2</span>, <span class="fl">80.3</span>, <span class="st">"Rs3"</span>, <span class="fl">5</span>, <span class="fl">59.7</span>, <span class="st">"Rs3"</span>, <span class="fl">8</span>, <span class="fl">47.4</span>, <span class="st">"Rs3"</span>, <span class="fl">14</span>, <span class="fl">33.6</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">fig6a</span><span class="op">$</span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mapply.html" class="external-link">mapply</a></span><span class="op">(</span><span class="va">tse_median</span>, <span class="va">fig6a</span><span class="op">$</span><span class="va">rs</span>, <span class="va">fig6a</span><span class="op">$</span><span class="va">C</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
 <span><span class="va">tse0</span> <span class="op">&lt;-</span> <span class="fu">tse_median</span><span class="op">(</span><span class="st">"Rs1"</span>, <span class="fl">0</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
 <span><span class="va">fig6a</span> <span class="op">&lt;-</span> <span class="va">fig6a</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>pct_diff <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">model</span> <span class="op">-</span> <span class="va">digitized</span><span class="op">)</span> <span class="op">/</span> <span class="va">digitized</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">fig6a</span> <span class="op">|&gt;</span></span>
@@ -814,33 +814,33 @@ and 6a start at about 103-105 Gy.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">curve_grid</span> <span class="op">&lt;-</span> <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/expand_grid.html" class="external-link">expand_grid</a></span><span class="op">(</span>rs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Rs1"</span>, <span class="st">"Rs2"</span>, <span class="st">"Rs3"</span><span class="op">)</span>, C <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.5</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">5</span>, <span class="fl">8</span>, <span class="fl">11</span>, <span class="fl">14</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">curve_grid</span><span class="op">$</span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mapply.html" class="external-link">mapply</a></span><span class="op">(</span><span class="va">tse_median</span>, <span class="va">curve_grid</span><span class="op">$</span><span class="va">rs</span>, <span class="va">curve_grid</span><span class="op">$</span><span class="va">C</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalalpha', 'etalgammaRad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalradiosensitivity_linear', 'etalslope_inhibition_rad', 'etalv0'</span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">curve_grid</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">C</span>, <span class="va">model</span>, colour <span class="op">=</span> <span class="va">rs</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_point</span><span class="op">(</span>data <span class="op">=</span> <span class="va">fig6a</span>, <span class="fu">aes</span><span class="op">(</span>y <span class="op">=</span> <span class="va">digitized</span><span class="op">)</span>, shape <span class="op">=</span> <span class="fl">1</span>, size <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">+</span></span>
@@ -855,20 +855,20 @@ and 6a start at about 103-105 Gy.</p>
 <h3 id="population-tse">95% population TSE<a class="anchor" aria-label="anchor" href="#population-tse"></a>
 </h3>
 <p>For a population percentile, the paper draws 1000 virtual animals
-from the between-subject distributions of <code>alpha</code>,
-<code>gamma</code> and <code>V0</code> and finds, for each total dose,
-the Cmax that keeps 95% of the tumors from growing at day 60. The chunk
-below uses 200 animals (the same draws at every dose) and reads off the
-total dose at which 95% are in stasis. The abstract quotes 220 Gy for
-radiation alone and 50, 65 and 100 Gy with 8 ug/mL of Rs1, Rs2 and Rs3.
-A 95th percentile of 200 draws is a noisy estimate, so this is shown,
-not asserted.</p>
+from the between-subject distributions of
+<code>radiosensitivity_linear</code>, <code>gamma</code> and
+<code>V0</code> and finds, for each total dose, the Cmax that keeps 95%
+of the tumors from growing at day 60. The chunk below uses 200 animals
+(the same draws at every dose) and reads off the total dose at which 95%
+are in stasis. The abstract quotes 220 Gy for radiation alone and 50, 65
+and 100 Gy with 8 ug/mL of Rs1, Rs2 and Rs3. A 95th percentile of 200
+draws is a noisy estimate, so this is shown, not asserted.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2023</span><span class="op">)</span></span>
 <span><span class="va">n_vp</span> <span class="op">&lt;-</span> <span class="fl">200</span></span>
 <span><span class="va">etas</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  etalalpha <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">0</span>, <span class="fl">0.5</span><span class="op">)</span>,</span>
-<span>  etalgammaRad <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">0</span>, <span class="fl">0.64</span><span class="op">)</span>,</span>
+<span>  etalradiosensitivity_linear <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">0</span>, <span class="fl">0.5</span><span class="op">)</span>,</span>
+<span>  etalslope_inhibition_rad <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">0</span>, <span class="fl">0.64</span><span class="op">)</span>,</span>
 <span>  etalv0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n_vp</span>, <span class="fl">0</span>, <span class="fl">0.4</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">dose_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">300</span>, by <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>
@@ -946,9 +946,10 @@ tuned.</p>
 3)<a class="anchor" aria-label="anchor" href="#visual-predictive-check-and-eradication-figures-10-12-table-3"></a>
 </h2>
 <p>100 virtual animals per arm, with between-subject variability on
-<code>alpha</code>, <code>gamma</code> and <code>V0</code> and without
-residual error. A tumor counts as eradicated when its total volume is
-not growing at day 60 (the TSE criterion above).</p>
+<code>radiosensitivity_linear</code>, <code>gamma</code> and
+<code>V0</code> and without residual error. A tumor counts as eradicated
+when its total volume is not growing at day 60 (the TSE criterion
+above).</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2024</span><span class="op">)</span></span>
 <span><span class="va">n_arm</span> <span class="op">&lt;-</span> <span class="fl">100</span></span>
@@ -959,8 +960,8 @@ not growing at day 60 (the TSE criterion above).</p>
 <span>  <span class="fu">make_events</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">covs_all</span>, <span class="va">arm_id</span> <span class="op">==</span> <span class="va">i</span><span class="op">)</span>, <span class="va">arms</span><span class="op">$</span><span class="va">weeks</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">140</span>, by <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>, <span class="fl">60</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">distinct</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">eta_vpc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  etalalpha <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">covs_all</span><span class="op">)</span>, <span class="fl">0</span>, <span class="fl">0.5</span><span class="op">)</span>,</span>
-<span>  etalgammaRad <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">covs_all</span><span class="op">)</span>, <span class="fl">0</span>, <span class="fl">0.64</span><span class="op">)</span>,</span>
+<span>  etalradiosensitivity_linear <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">covs_all</span><span class="op">)</span>, <span class="fl">0</span>, <span class="fl">0.5</span><span class="op">)</span>,</span>
+<span>  etalslope_inhibition_rad <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">covs_all</span><span class="op">)</span>, <span class="fl">0</span>, <span class="fl">0.64</span><span class="op">)</span>,</span>
 <span>  etalv0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">covs_all</span><span class="op">)</span>, <span class="fl">0</span>, <span class="fl">0.4</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">sim_vpc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/warning.html" class="external-link">suppressWarnings</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod</span>, <span class="va">ev_vpc</span>, params <span class="op">=</span> <span class="va">eta_vpc</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>

@@ -364,7 +364,8 @@ The table below collects them in one place for review.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>tdelay</code>, <code>mstvirus</code>, <code>trepl</code>
+<code>mtt_infected</code>, <code>mstvirus</code>,
+<code>trepl</code>
 </td>
 <td>mean times</td>
 <td>h</td>
@@ -966,10 +967,10 @@ expected for an in-vitro mechanism-based model:</p>
 <code>vextra</code>) are mechanism-specific and declared via
 <code>paper_specific_compartments</code>; (b) <code>log10kinfect</code>,
 <code>log10_u0</code>, <code>log10I0</code>, <code>log10hostmax</code>,
-<code>lvirusload</code>, <code>ltdelay</code>, <code>lmstvirus</code>,
-<code>ltrepl</code> are paper-specific log10/log-scale parameters
-following the precedent set by the Vero-cell companion file and Rees
-2018;</li>
+<code>lvirusload</code>, <code>lmtt_infected</code>,
+<code>lmstvirus</code>, <code>ltrepl</code> are paper-specific
+log10/log-scale parameters following the precedent set by the Vero-cell
+companion file and Rees 2018;</li>
 <li>the single observation <code>log10_viral_load</code> carries a
 non-PK output (log10 viral burden, not a drug concentration); (d) the
 dosing/concentration units are not standard popPK units because the FAV

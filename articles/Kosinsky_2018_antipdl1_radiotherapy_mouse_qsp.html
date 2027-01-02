@@ -235,14 +235,14 @@ outputs used to anchor the unprinted Day 0 initial tumor volume
 <td>Table 1 (<code>TVmax</code>, ref 41)</td>
 </tr>
 <tr class="odd">
-<td><code>d0</code></td>
+<td><code>kdeath</code></td>
 <td><code>0.01</code></td>
 <td>fixed</td>
 <td><code>1/day</code></td>
-<td>Table 1 (<code>d0</code>, assumed, ref 25)</td>
+<td>Table 1 (<code>kdeath</code>, assumed, ref 25)</td>
 </tr>
 <tr class="even">
-<td><code>tv0</code></td>
+<td><code>rbase_tumor</code></td>
 <td><code>15</code></td>
 <td>fixed</td>
 <td><code>uL</code></td>
@@ -251,21 +251,21 @@ and Table S2 control <code>DCm</code>/<code>dTeff</code>
 </td>
 </tr>
 <tr class="odd">
-<td><code>kLN</code></td>
+<td><code>kin_nTeff</code></td>
 <td><code>279</code></td>
 <td>estimated (8%)</td>
 <td><code>cells/day</code></td>
-<td>Table 1 (<code>kLN</code>)</td>
+<td>Table 1 (<code>kin_nTeff</code>)</td>
 </tr>
 <tr class="even">
-<td><code>lsl</code></td>
+<td><code>lec50_antigen_infiltration</code></td>
 <td><code>log(8.89)</code></td>
 <td>estimated (13%)</td>
 <td><code>unitless</code></td>
 <td>Table 1 (<code>SL = 8.89</code>)</td>
 </tr>
 <tr class="odd">
-<td><code>etalsl</code></td>
+<td><code>etalec50_antigen_infiltration</code></td>
 <td>
 <code>0.484416</code> (<code>0.696^2</code>)</td>
 <td>estimated (10%)</td>
@@ -274,18 +274,18 @@ and Table S2 control <code>DCm</code>/<code>dTeff</code>
 <td>Table 1 (<code>Omega_SL = 0.696</code> SD), Supplement Eq 21</td>
 </tr>
 <tr class="even">
-<td><code>kpro</code></td>
+<td><code>k_proliferation_nteff</code></td>
 <td><code>3.0</code></td>
 <td>fixed</td>
 <td><code>1/day</code></td>
-<td>Table 1 (<code>kpro</code>, ref 42)</td>
+<td>Table 1 (<code>k_proliferation_nteff</code>, ref 42)</td>
 </tr>
 <tr class="odd">
-<td><code>kdif</code></td>
+<td><code>k_nteff_dteff</code></td>
 <td><code>3.2</code></td>
 <td>fixed</td>
 <td><code>1/day</code></td>
-<td>Table 1 (<code>kdif</code>, assumed, ref 43)</td>
+<td>Table 1 (<code>k_nteff_dteff</code>, assumed, ref 43)</td>
 </tr>
 <tr class="even">
 <td><code>kel_nTeff</code></td>
@@ -295,11 +295,11 @@ and Table S2 control <code>DCm</code>/<code>dTeff</code>
 <td>Table 1 (<code>kel</code>, ref 42)</td>
 </tr>
 <tr class="odd">
-<td><code>kapo</code></td>
+<td><code>k_apop_teff</code></td>
 <td><code>2.0</code></td>
 <td>fixed</td>
 <td><code>1/day</code></td>
-<td>Table 1 (<code>kapo</code>, ref 42)</td>
+<td>Table 1 (<code>k_apop_teff</code>, ref 42)</td>
 </tr>
 <tr class="even">
 <td><code>e_kill</code></td>
@@ -316,11 +316,11 @@ and Table S2 control <code>DCm</code>/<code>dTeff</code>
 <td>Table 1 (<code>Kpdl</code>)</td>
 </tr>
 <tr class="even">
-<td><code>kpdl</code></td>
+<td><code>kout_pdl1</code></td>
 <td><code>1.0</code></td>
 <td>fixed</td>
 <td><code>1/day</code></td>
-<td>Table 1 (<code>kpdl</code>, ref 44)</td>
+<td>Table 1 (<code>kout_pdl1</code>, ref 44)</td>
 </tr>
 <tr class="odd">
 <td><code>K_tcd</code></td>
@@ -330,14 +330,14 @@ and Table S2 control <code>DCm</code>/<code>dTeff</code>
 <td>Table 1 (<code>Ktcd</code>, assumed, ref 17)</td>
 </tr>
 <tr class="even">
-<td><code>SR</code></td>
+<td><code>ec50_antigen_suppressive_cell</code></td>
 <td><code>30.5</code></td>
 <td>estimated (12%)</td>
 <td><code>unitless</code></td>
-<td>Table 1 (<code>SR</code>)</td>
+<td>Table 1 (<code>ec50_antigen_suppressive_cell</code>)</td>
 </tr>
 <tr class="odd">
-<td><code>alpha_rt</code></td>
+<td><code>radiosensitivity_linear</code></td>
 <td><code>0.146</code></td>
 <td>estimated (9%)</td>
 <td><code>1/Gy</code></td>
@@ -352,21 +352,21 @@ and Table S2 control <code>DCm</code>/<code>dTeff</code>
 21)</td>
 </tr>
 <tr class="odd">
-<td><code>delta_dsb</code></td>
+<td><code>prod_dsb</code></td>
 <td><code>19</code></td>
 <td>fixed</td>
 <td><code>count/Gy</code></td>
 <td>Table 1 (<code>delta</code>, ref 45)</td>
 </tr>
 <tr class="even">
-<td><code>tau_dsb</code></td>
+<td><code>time_constant_dsb_repair</code></td>
 <td><code>0.02</code></td>
 <td>fixed</td>
 <td><code>day</code></td>
 <td>Table 1 (<code>tau</code>, ref 46)</td>
 </tr>
 <tr class="odd">
-<td><code>mu_dam</code></td>
+<td><code>kdeath_tumor_damaged</code></td>
 <td><code>0.1725</code></td>
 <td>fixed</td>
 <td><code>1/day</code></td>
@@ -449,14 +449,14 @@ and Table S2 control <code>DCm</code>/<code>dTeff</code>
 <code>dsb</code> (<code>U</code>)</td>
 <td><code>count/cell</code></td>
 <td>
-<code>d/dt(dsb) = delta_dsb * R_rt - dsb / tau_dsb</code>
+<code>d/dt(dsb) = prod_dsb * R_rt - dsb / time_constant_dsb_repair</code>
 (<code>count/cell/day</code>)</td>
 <td>Supplement Eq 3</td>
 </tr>
 <tr class="odd">
 <td><code>kappa</code></td>
 <td><code>1/(count^2*day)</code></td>
-<td><code>2 * (alpha_rt / ab_ratio) / (delta_dsb^2 * tau_dsb)</code></td>
+<td><code>2 * (radiosensitivity_linear / ab_ratio) / (prod_dsb^2 * time_constant_dsb_repair)</code></td>
 <td>Supplement Eqs 7-8</td>
 </tr>
 <tr class="even">
@@ -464,7 +464,7 @@ and Table S2 control <code>DCm</code>/<code>dTeff</code>
 <code>tumor</code> (<code>TV</code>)</td>
 <td><code>uL</code></td>
 <td>
-<code>d/dt(tumor) = r_tum * tumor * (1 - tumor/TVmax) - (alpha_rt*R_rt + kappa*dsb^2)*tumor - (e_kill*dTeff + d0)*tumor</code>
+<code>d/dt(tumor) = r_tum * tumor * (1 - tumor/TVmax) - (radiosensitivity_linear*R_rt + kappa*dsb^2)*tumor - (e_kill*dTeff + d0)*tumor</code>
 (<code>uL/day</code>)</td>
 <td>Supplement Eq 9</td>
 </tr>
@@ -473,7 +473,7 @@ and Table S2 control <code>DCm</code>/<code>dTeff</code>
 <code>tumor_damaged</code> (<code>TVd</code>)</td>
 <td><code>uL</code></td>
 <td>
-<code>d/dt(tumor_damaged) = (alpha_rt*R_rt + kappa*dsb^2)*tumor - mu_dam*tumor_damaged</code>
+<code>d/dt(tumor_damaged) = (radiosensitivity_linear*R_rt + kappa*dsb^2)*tumor - kdeath_tumor_damaged*tumor_damaged</code>
 (<code>uL/day</code>)</td>
 <td>Supplement Eq 5</td>
 </tr>
@@ -487,7 +487,7 @@ and Table S2 control <code>DCm</code>/<code>dTeff</code>
 <tr class="odd">
 <td><code>TCD</code></td>
 <td><code>1/day</code></td>
-<td><code>mu_dam * tumor_damaged / tumor_vol + e_kill * dTeff + d0</code></td>
+<td><code>kdeath_tumor_damaged * tumor_damaged / tumor_vol + e_kill * dTeff + d0</code></td>
 <td>Supplement Eq 10</td>
 </tr>
 <tr class="even">
@@ -543,7 +543,7 @@ and Table S2 control <code>DCm</code>/<code>dTeff</code>
 </tr>
 <tr class="even">
 <td>
-<code>PDL1_free</code>, <code>ISC</code>, <code>IAR</code>,
+<code>PDL1_unbound</code>, <code>ISC</code>, <code>IAR</code>,
 <code>PDL1_mfi</code>
 </td>
 <td>
@@ -725,12 +725,12 @@ on Day 30, while concurrent 5 x 2 Gy RT + anti-PD-L1 on Day 7 peaks near
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">make_arm_events</span><span class="op">(</span><span class="fl">1L</span>, <span class="va">sp</span><span class="op">$</span><span class="va">label</span>, rt_days <span class="op">=</span> <span class="va">sp</span><span class="op">$</span><span class="va">rt_days</span>, rt_doses <span class="op">=</span> <span class="va">sp</span><span class="op">$</span><span class="va">rt_doses</span>, mab_start <span class="op">=</span> <span class="va">sp</span><span class="op">$</span><span class="va">mab_start</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">40</span>, by <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="fu">solve_single</span><span class="op">(</span><span class="va">ev</span>, label <span class="op">=</span> <span class="va">sp</span><span class="op">$</span><span class="va">label</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_infiltration'</span></span>
 <span></span>
 <span><span class="va">typ_tab</span> <span class="op">&lt;-</span> <span class="va">sim_typ</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">7</span>, <span class="fl">15</span>, <span class="fl">20</span>, <span class="fl">25</span>, <span class="fl">30</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -822,7 +822,7 @@ arms.</caption>
 </h3>
 <p>Reproducing Figure 3 of Kosinsky et al. (2018), we plot the
 deterministic time courses of tumor volume, <code>DCm</code>,
-<code>Agsys</code>, <code>dTeff</code>, <code>PDL1_free</code>,
+<code>Agsys</code>, <code>dTeff</code>, <code>PDL1_unbound</code>,
 <code>ISC</code>, and <code>IAR</code> across Control, anti-PD-L1
 monotherapy, 5 x 2 Gy RT monotherapy, and concurrent 5 x 2 Gy RT +
 anti-PD-L1 starting Day 7.</p>
@@ -832,16 +832,16 @@ anti-PD-L1 starting Day 7.</p>
 <span><span class="va">fig3_df</span> <span class="op">&lt;-</span> <span class="va">sim_typ</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">arm</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">fig3_arms</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>arm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">arm</span>, levels <span class="op">=</span> <span class="va">fig3_arms</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">arm</span>, <span class="va">time</span>, <span class="va">tumor_vol</span>, <span class="va">DCm</span>, <span class="va">Agsys</span>, <span class="va">dTeff</span>, <span class="va">PDL1_free</span>, <span class="va">ISC</span>, <span class="va">IAR</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">arm</span>, <span class="va">time</span>, <span class="va">tumor_vol</span>, <span class="va">DCm</span>, <span class="va">Agsys</span>, <span class="va">dTeff</span>, <span class="va">PDL1_unbound</span>, <span class="va">ISC</span>, <span class="va">IAR</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span></span>
-<span>    cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">tumor_vol</span>, <span class="va">DCm</span>, <span class="va">Agsys</span>, <span class="va">dTeff</span>, <span class="va">PDL1_free</span>, <span class="va">ISC</span>, <span class="va">IAR</span><span class="op">)</span>,</span>
+<span>    cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">tumor_vol</span>, <span class="va">DCm</span>, <span class="va">Agsys</span>, <span class="va">dTeff</span>, <span class="va">PDL1_unbound</span>, <span class="va">ISC</span>, <span class="va">IAR</span><span class="op">)</span>,</span>
 <span>    names_to <span class="op">=</span> <span class="st">"variable"</span>,</span>
 <span>    values_to <span class="op">=</span> <span class="st">"value"</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    variable <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span></span>
 <span>      <span class="va">variable</span>,</span>
-<span>      levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"tumor_vol"</span>, <span class="st">"DCm"</span>, <span class="st">"Agsys"</span>, <span class="st">"dTeff"</span>, <span class="st">"PDL1_free"</span>, <span class="st">"ISC"</span>, <span class="st">"IAR"</span><span class="op">)</span>,</span>
+<span>      levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"tumor_vol"</span>, <span class="st">"DCm"</span>, <span class="st">"Agsys"</span>, <span class="st">"dTeff"</span>, <span class="st">"PDL1_unbound"</span>, <span class="st">"ISC"</span>, <span class="st">"IAR"</span><span class="op">)</span>,</span>
 <span>      labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>        <span class="st">"Tumor volume (uL)"</span>, <span class="st">"DCm (fraction)"</span>, <span class="st">"Agsys (uL)"</span>,</span>
 <span>        <span class="st">"dTeff (cells)"</span>, <span class="st">"PD-L1 free (fraction)"</span>, <span class="st">"ISC (fraction)"</span>, <span class="st">"IAR (fraction)"</span></span>
@@ -891,14 +891,14 @@ combination therapy.</p>
 <span>  times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">40</span>, by <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">sim_fig5</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">sl_grid</span><span class="op">)</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">out</span> <span class="op">&lt;-</span> <span class="fu">solve_single</span><span class="op">(</span><span class="va">ev_fig5_one</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lsl <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">sl_grid</span><span class="op">$</span><span class="va">sl_val</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">out</span> <span class="op">&lt;-</span> <span class="fu">solve_single</span><span class="op">(</span><span class="va">ev_fig5_one</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lec50_antigen_infiltration <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">sl_grid</span><span class="op">$</span><span class="va">sl_val</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">out</span><span class="op">$</span><span class="va">sl_val</span> <span class="op">&lt;-</span> <span class="va">sl_grid</span><span class="op">$</span><span class="va">sl_val</span><span class="op">[</span><span class="va">i</span><span class="op">]</span></span>
 <span>  <span class="va">out</span><span class="op">$</span><span class="va">phenotype</span> <span class="op">&lt;-</span> <span class="va">sl_grid</span><span class="op">$</span><span class="va">phenotype</span><span class="op">[</span><span class="va">i</span><span class="op">]</span></span>
 <span>  <span class="va">out</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_infiltration'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">sim_fig5</span><span class="op">$</span><span class="va">tumor_vol</span><span class="op">[</span><span class="va">sim_fig5</span><span class="op">$</span><span class="va">sl_val</span> <span class="op">==</span> <span class="fl">1.77</span> <span class="op">&amp;</span> <span class="va">sim_fig5</span><span class="op">$</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">7</span><span class="op">]</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1</span>,</span>
@@ -937,7 +937,7 @@ combination therapy.</p>
 <h3 id="figure-2b-external-validation-via-cd8-t-cell-depletion">Figure 2b: External validation via CD8+ T-cell depletion<a class="anchor" aria-label="anchor" href="#figure-2b-external-validation-via-cd8-t-cell-depletion"></a>
 </h3>
 <p>Section S5 of Additional file 1 models anti-CD8 mAb administration by
-reducing <code>kLN</code> 10-fold
+reducing <code>kin_nTeff</code> 10-fold
 (<code>279 -&gt; 27.9 cells/day</code>) during concurrent 5 x 2 Gy RT +
 anti-PD-L1. Reproducing Figure 2b, CD8+ depletion nearly abolishes the
 combination benefit and restores rapid tumor regrowth.</p>
@@ -947,12 +947,12 @@ combination benefit and restores rapid tumor regrowth.</p>
 <span></span>
 <span><span class="va">sim_cd8</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="fu">solve_single</span><span class="op">(</span><span class="va">ev_cd8_ctrl</span>, label <span class="op">=</span> <span class="st">"Control"</span><span class="op">)</span>,</span>
-<span>  <span class="fu">solve_single</span><span class="op">(</span><span class="va">ev_cd8_comb</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kLN <span class="op">=</span> <span class="fl">279</span><span class="op">)</span>, label <span class="op">=</span> <span class="st">"5x2 Gy + anti-PD-L1"</span><span class="op">)</span>,</span>
-<span>  <span class="fu">solve_single</span><span class="op">(</span><span class="va">ev_cd8_comb</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kLN <span class="op">=</span> <span class="fl">27.9</span><span class="op">)</span>, label <span class="op">=</span> <span class="st">"5x2 Gy + anti-PD-L1 + anti-CD8 (kLN/10)"</span><span class="op">)</span></span>
+<span>  <span class="fu">solve_single</span><span class="op">(</span><span class="va">ev_cd8_comb</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kin_nTeff <span class="op">=</span> <span class="fl">279</span><span class="op">)</span>, label <span class="op">=</span> <span class="st">"5x2 Gy + anti-PD-L1"</span><span class="op">)</span>,</span>
+<span>  <span class="fu">solve_single</span><span class="op">(</span><span class="va">ev_cd8_comb</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kin_nTeff <span class="op">=</span> <span class="fl">27.9</span><span class="op">)</span>, label <span class="op">=</span> <span class="st">"5x2 Gy + anti-PD-L1 + anti-CD8 (kLN/10)"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_infiltration'</span></span>
 <span></span>
 <span><span class="va">tv25_cd8</span> <span class="op">&lt;-</span> <span class="va">sim_cd8</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="fl">25</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
@@ -991,7 +991,7 @@ captures partial DSB repair during longer exposures, yielding slightly
 higher survival at 10 Gy).</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lq_doses</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">7</span>, <span class="fl">10</span><span class="op">)</span></span>
-<span><span class="va">lq_params</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>r_tum <span class="op">=</span> <span class="fl">0</span>, d0 <span class="op">=</span> <span class="fl">0</span>, kLN <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="va">lq_params</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>r_tum <span class="op">=</span> <span class="fl">0</span>, kdeath <span class="op">=</span> <span class="fl">0</span>, kin_nTeff <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="va">lq_rows</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">lq_doses</span>, <span class="kw">function</span><span class="op">(</span><span class="va">D</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="co"># Isolate direct RT kill on Day 7 by zeroing growth/immune terms and measuring</span></span>
 <span>  <span class="co"># post-RT surviving fraction at t = 7.15 day (7.5 * tau_dsb after delivery).</span></span>
@@ -1010,12 +1010,12 @@ higher survival at 10 Gy).</p>
 <span>    sf_infusion_08gymin <span class="op">=</span> <span class="va">sf_inf</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_infiltration'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_infiltration'</span></span>
 <span><span class="va">lq_tbl</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="va">lq_rows</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Exact bolus survival stays within 2% of the analytical LQ limit across 2-10 Gy</span></span>
@@ -1105,7 +1105,7 @@ against the closed-form analytical 1-compartment expectations:</p>
 <span></span>
 <span><span class="va">sim_pk</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">ev_pk</span>, keep <span class="op">=</span> <span class="st">"treatment"</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsl'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50_antigen_infiltration'</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">sim_pk</span><span class="op">$</span><span class="va">id</span><span class="op">)</span><span class="op">)</span> <span class="va">sim_pk</span><span class="op">$</span><span class="va">id</span> <span class="op">&lt;-</span> <span class="fl">1L</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">sim_pk</span><span class="op">$</span><span class="va">Cc</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_pk</span><span class="op">$</span><span class="va">Cc</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
@@ -1398,8 +1398,9 @@ Figures S1F and S2A-F (~149 uL at Day 7, ~1048 uL at Day 20, ~1667 uL at
 Day 30 for the typical Control curve) and confirmed agreement with Table
 S2 Control medians (<code>DCm = 47.6%</code> vs. 46-47%;
 <code>dTeff = 181</code> vs. 178-182 cells). Users can override
-<code>tv0</code> via <code>rxSolve(..., params = c(tv0 = ...))</code> to
-simulate different baseline tumor sizes.</li>
+<code>rbase_tumor</code> via
+<code>rxSolve(..., params = c(tv0 = ...))</code> to simulate different
+baseline tumor sizes.</li>
 <li>
 <strong>Radiotherapy input compartment
 (<code>rtBeam</code>)</strong>: Supplement Equations 3-5 drive DNA

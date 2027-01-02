@@ -164,22 +164,30 @@ speeds up LDL-C clearance from its pre-treatment rate
 <span><span class="co">#&gt;  ── rxode2-based free-form 5-cmt ODE model ────────────────────────────────────── </span></span>
 <span><span class="co">#&gt;  ── Initalization: ──  </span></span>
 <span><span class="co">#&gt; Fixed Effects ($theta): </span></span>
-<span><span class="co">#&gt;                    lcl                    lvc                     lq </span></span>
-<span><span class="co">#&gt;             -1.5095926              1.1631508             -0.5851900 </span></span>
-<span><span class="co">#&gt;                    lvp                    lka            logitfdepot </span></span>
-<span><span class="co">#&gt;              0.9593502             -1.0613165              0.7583712 </span></span>
-<span><span class="co">#&gt;                  ltlag                  lkint                  lkdeg </span></span>
-<span><span class="co">#&gt;             -3.5648935             -2.0635682              0.2926696 </span></span>
-<span><span class="co">#&gt;                    lkd                    lk1                  lkout </span></span>
-<span><span class="co">#&gt;             -0.5447272              6.3261495             -1.3470736 </span></span>
-<span><span class="co">#&gt;              logitimax                  lki50                  lhill </span></span>
-<span><span class="co">#&gt;              1.0511726              1.7967470              2.4510051 </span></span>
-<span><span class="co">#&gt;   cov_conmed_statin_vc cov_conmed_statin_imax   cov_tpcsk9_base_ki50 </span></span>
-<span><span class="co">#&gt;              1.7500000              0.1400000              0.9300000 </span></span>
-<span><span class="co">#&gt;                  addSd                 propSd    addSd_Ctotal_target </span></span>
-<span><span class="co">#&gt;              0.4260000              0.2550000              1.0700000 </span></span>
-<span><span class="co">#&gt;   propSd_Ctotal_target              addSd_ldl             propSd_ldl </span></span>
-<span><span class="co">#&gt;              0.2790000              5.7100000              0.1420000 </span></span>
+<span><span class="co">#&gt;                        lcl                        lvc </span></span>
+<span><span class="co">#&gt;                 -1.5095926                  1.1631508 </span></span>
+<span><span class="co">#&gt;                         lq                        lvp </span></span>
+<span><span class="co">#&gt;                 -0.5851900                  0.9593502 </span></span>
+<span><span class="co">#&gt;                        lka                logitfdepot </span></span>
+<span><span class="co">#&gt;                 -1.0613165                  0.7583712 </span></span>
+<span><span class="co">#&gt;                      ltlag                      lkint </span></span>
+<span><span class="co">#&gt;                 -3.5648935                 -2.0635682 </span></span>
+<span><span class="co">#&gt;                      lkdeg                        lkd </span></span>
+<span><span class="co">#&gt;                  0.2926696                 -0.5447272 </span></span>
+<span><span class="co">#&gt;                       lkon                      lkout </span></span>
+<span><span class="co">#&gt;                  6.3261495                 -1.3470736 </span></span>
+<span><span class="co">#&gt;                  logitimax                lic50_pcsk9 </span></span>
+<span><span class="co">#&gt;                  1.0511726                  1.7967470 </span></span>
+<span><span class="co">#&gt;                      lhill       cov_conmed_statin_vc </span></span>
+<span><span class="co">#&gt;                  2.4510051                  1.7500000 </span></span>
+<span><span class="co">#&gt;     cov_conmed_statin_imax cov_tpcsk9_base_ic50_pcsk9 </span></span>
+<span><span class="co">#&gt;                  0.1400000                  0.9300000 </span></span>
+<span><span class="co">#&gt;                      addSd                     propSd </span></span>
+<span><span class="co">#&gt;                  0.4260000                  0.2550000 </span></span>
+<span><span class="co">#&gt;        addSd_Ctarget_total       propSd_Ctarget_total </span></span>
+<span><span class="co">#&gt;                  1.0700000                  0.2790000 </span></span>
+<span><span class="co">#&gt;                  addSd_ldl                 propSd_ldl </span></span>
+<span><span class="co">#&gt;                  5.7100000                  0.1420000 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Omega ($omega): </span></span>
 <span><span class="co">#&gt;                etalcl etalkint etalkdeg etalvc etalka etalogitfdepot etalkout</span></span>
@@ -191,17 +199,17 @@ speeds up LDL-C clearance from its pre-treatment rate
 <span><span class="co">#&gt; etalogitfdepot   0.00   0.0000    0.000 0.0000  0.000          0.626    0.000</span></span>
 <span><span class="co">#&gt; etalkout         0.00   0.0000    0.000 0.0000  0.000          0.000    0.256</span></span>
 <span><span class="co">#&gt; etalogitimax     0.00   0.0000    0.000 0.0000  0.000          0.000    0.000</span></span>
-<span><span class="co">#&gt; etalki50         0.00   0.0000    0.000 0.0000  0.000          0.000    0.000</span></span>
-<span><span class="co">#&gt;                etalogitimax etalki50</span></span>
-<span><span class="co">#&gt; etalcl                0.000  0.00000</span></span>
-<span><span class="co">#&gt; etalkint              0.000  0.00000</span></span>
-<span><span class="co">#&gt; etalkdeg              0.000  0.00000</span></span>
-<span><span class="co">#&gt; etalvc                0.000  0.00000</span></span>
-<span><span class="co">#&gt; etalka                0.000  0.00000</span></span>
-<span><span class="co">#&gt; etalogitfdepot        0.000  0.00000</span></span>
-<span><span class="co">#&gt; etalkout              0.000  0.00000</span></span>
-<span><span class="co">#&gt; etalogitimax          0.146  0.00000</span></span>
-<span><span class="co">#&gt; etalki50              0.000  0.00578</span></span>
+<span><span class="co">#&gt; etalic50_pcsk9   0.00   0.0000    0.000 0.0000  0.000          0.000    0.000</span></span>
+<span><span class="co">#&gt;                etalogitimax etalic50_pcsk9</span></span>
+<span><span class="co">#&gt; etalcl                0.000        0.00000</span></span>
+<span><span class="co">#&gt; etalkint              0.000        0.00000</span></span>
+<span><span class="co">#&gt; etalkdeg              0.000        0.00000</span></span>
+<span><span class="co">#&gt; etalvc                0.000        0.00000</span></span>
+<span><span class="co">#&gt; etalka                0.000        0.00000</span></span>
+<span><span class="co">#&gt; etalogitfdepot        0.000        0.00000</span></span>
+<span><span class="co">#&gt; etalkout              0.000        0.00000</span></span>
+<span><span class="co">#&gt; etalogitimax          0.146        0.00000</span></span>
+<span><span class="co">#&gt; etalic50_pcsk9        0.000        0.00578</span></span>
 <span><span class="co">#&gt; attr(,"lotriLabels")</span></span>
 <span><span class="co">#&gt; [1] "Table 4 omega2 CL 0.270 (55.7%)"        </span></span>
 <span><span class="co">#&gt; [2] "Table 4 omega2 kclear 0.0554 (23.9%)"   </span></span>
@@ -222,29 +230,29 @@ speeds up LDL-C clearance from its pre-treatment rate
 <span><span class="co">#&gt; etalogitfdepot  FALSE    FALSE    FALSE  FALSE  FALSE          FALSE    FALSE</span></span>
 <span><span class="co">#&gt; etalkout        FALSE    FALSE    FALSE  FALSE  FALSE          FALSE    FALSE</span></span>
 <span><span class="co">#&gt; etalogitimax    FALSE    FALSE    FALSE  FALSE  FALSE          FALSE    FALSE</span></span>
-<span><span class="co">#&gt; etalki50        FALSE    FALSE    FALSE  FALSE  FALSE          FALSE    FALSE</span></span>
-<span><span class="co">#&gt;                etalogitimax etalki50</span></span>
-<span><span class="co">#&gt; etalcl                FALSE    FALSE</span></span>
-<span><span class="co">#&gt; etalkint              FALSE    FALSE</span></span>
-<span><span class="co">#&gt; etalkdeg              FALSE    FALSE</span></span>
-<span><span class="co">#&gt; etalvc                FALSE    FALSE</span></span>
-<span><span class="co">#&gt; etalka                FALSE    FALSE</span></span>
-<span><span class="co">#&gt; etalogitfdepot        FALSE    FALSE</span></span>
-<span><span class="co">#&gt; etalkout              FALSE    FALSE</span></span>
-<span><span class="co">#&gt; etalogitimax          FALSE    FALSE</span></span>
-<span><span class="co">#&gt; etalki50              FALSE    FALSE</span></span>
+<span><span class="co">#&gt; etalic50_pcsk9  FALSE    FALSE    FALSE  FALSE  FALSE          FALSE    FALSE</span></span>
+<span><span class="co">#&gt;                etalogitimax etalic50_pcsk9</span></span>
+<span><span class="co">#&gt; etalcl                FALSE          FALSE</span></span>
+<span><span class="co">#&gt; etalkint              FALSE          FALSE</span></span>
+<span><span class="co">#&gt; etalkdeg              FALSE          FALSE</span></span>
+<span><span class="co">#&gt; etalvc                FALSE          FALSE</span></span>
+<span><span class="co">#&gt; etalka                FALSE          FALSE</span></span>
+<span><span class="co">#&gt; etalogitfdepot        FALSE          FALSE</span></span>
+<span><span class="co">#&gt; etalkout              FALSE          FALSE</span></span>
+<span><span class="co">#&gt; etalogitimax          FALSE          FALSE</span></span>
+<span><span class="co">#&gt; etalic50_pcsk9        FALSE          FALSE</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; States ($state or $stateDf): </span></span>
 <span><span class="co">#&gt;   Compartment Number Compartment Name</span></span>
 <span><span class="co">#&gt; 1                  1            depot</span></span>
 <span><span class="co">#&gt; 2                  2          central</span></span>
 <span><span class="co">#&gt; 3                  3      peripheral1</span></span>
-<span><span class="co">#&gt; 4                  4     total_target</span></span>
+<span><span class="co">#&gt; 4                  4     target_total</span></span>
 <span><span class="co">#&gt; 5                  5              ldl</span></span>
 <span><span class="co">#&gt;  ── Multiple Endpoint Model ($multipleEndpoint): ──  </span></span>
 <span><span class="co">#&gt;            variable                          cmt                          dvid*</span></span>
 <span><span class="co">#&gt; 1            Cc ~ …            cmt='Cc' or cmt=6            dvid='Cc' or dvid=1</span></span>
-<span><span class="co">#&gt; 2 Ctotal_target ~ … cmt='Ctotal_target' or cmt=7 dvid='Ctotal_target' or dvid=2</span></span>
+<span><span class="co">#&gt; 2 Ctarget_total ~ … cmt='Ctarget_total' or cmt=7 dvid='Ctarget_total' or dvid=2</span></span>
 <span><span class="co">#&gt; 3           ldl ~ …           cmt='ldl' or cmt=5           dvid='ldl' or dvid=3</span></span>
 <span><span class="co">#&gt;   * If dvids are outside this range, all dvids are re-numered sequentially, ie 1,7, 10 becomes 1,2,3 etc</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -257,7 +265,7 @@ speeds up LDL-C clearance from its pre-treatment rate
 <span><span class="co">#&gt; 5       lkint       etalkint    id</span></span>
 <span><span class="co">#&gt; 6       lkdeg       etalkdeg    id</span></span>
 <span><span class="co">#&gt; 7       lkout       etalkout    id</span></span>
-<span><span class="co">#&gt; 8       lki50       etalki50    id</span></span>
+<span><span class="co">#&gt; 8 lic50_pcsk9 etalic50_pcsk9    id</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  ── Model (Normalized Syntax): ── </span></span>
 <span><span class="co">#&gt; function() {</span></span>
@@ -266,7 +274,7 @@ speeds up LDL-C clearance from its pre-treatment rate
 <span><span class="co">#&gt;         central = list(analyte = "alirocumab (total: free + PCSK9-bound)", </span></span>
 <span><span class="co">#&gt;             units = "nmol", specimen = "serum", verified = TRUE), </span></span>
 <span><span class="co">#&gt;         peripheral1 = list(analyte = "alirocumab (free)", units = "nmol", </span></span>
-<span><span class="co">#&gt;             specimen = "not applicable", verified = TRUE), total_target = list(analyte = "PCSK9 (total: free + alirocumab-bound)", </span></span>
+<span><span class="co">#&gt;             specimen = "not applicable", verified = TRUE), target_total = list(analyte = "PCSK9 (total: free + alirocumab-bound)", </span></span>
 <span><span class="co">#&gt;             units = "nmol", specimen = "serum", verified = TRUE), </span></span>
 <span><span class="co">#&gt;         ldl = list(analyte = "low-density lipoprotein cholesterol", </span></span>
 <span><span class="co">#&gt;             units = "mg/dL", specimen = "serum", verified = TRUE))</span></span>
@@ -320,13 +328,13 @@ speeds up LDL-C clearance from its pre-treatment rate
 <span><span class="co">#&gt;         label("First-order degradation rate constant of free PCSK9 kdeg (1/day)")</span></span>
 <span><span class="co">#&gt;         lkd &lt;- fix(-0.544727175441672)</span></span>
 <span><span class="co">#&gt;         label("Equilibrium dissociation constant kD = koff/kon (nM)")</span></span>
-<span><span class="co">#&gt;         lk1 &lt;- fix(6.3261494731551)</span></span>
+<span><span class="co">#&gt;         lkon &lt;- fix(6.3261494731551)</span></span>
 <span><span class="co">#&gt;         label("Association rate constant kon of the drug-target complex (1/nM/day)")</span></span>
 <span><span class="co">#&gt;         lkout &lt;- -1.34707364796661</span></span>
 <span><span class="co">#&gt;         label("First-order LDL-C degradation rate constant during treatment kout (1/day)")</span></span>
 <span><span class="co">#&gt;         logitimax &lt;- 1.05117256359655</span></span>
 <span><span class="co">#&gt;         label("Logit of maximal inhibition of LDL-C degradation by free PCSK9 without statin; Imax = 0.741 (unitless)")</span></span>
-<span><span class="co">#&gt;         lki50 &lt;- 1.79674701073909</span></span>
+<span><span class="co">#&gt;         lic50_pcsk9 &lt;- 1.79674701073909</span></span>
 <span><span class="co">#&gt;         label("Free PCSK9 concentration giving half of Imax at the median baseline total PCSK9, IC50 (nM)")</span></span>
 <span><span class="co">#&gt;         lhill &lt;- 2.45100509811232</span></span>
 <span><span class="co">#&gt;         label("Hill coefficient gamma of the free-PCSK9 Imax function (unitless)")</span></span>
@@ -334,15 +342,15 @@ speeds up LDL-C clearance from its pre-treatment rate
 <span><span class="co">#&gt;         label("Multiplicative factor on Vc with statin co-administration, Vc = theta * factor^STATIN (unitless)")</span></span>
 <span><span class="co">#&gt;         cov_conmed_statin_imax &lt;- 0.14</span></span>
 <span><span class="co">#&gt;         label("Additive increment in typical Imax with statin co-administration (fraction)")</span></span>
-<span><span class="co">#&gt;         cov_tpcsk9_base_ki50 &lt;- 0.93</span></span>
+<span><span class="co">#&gt;         cov_tpcsk9_base_ic50_pcsk9 &lt;- 0.93</span></span>
 <span><span class="co">#&gt;         label("Power exponent of baseline total PCSK9 (TPCSK9_BASE / 6.99 nM) on IC50 (unitless)")</span></span>
 <span><span class="co">#&gt;         addSd &lt;- c(0, 0.426)</span></span>
 <span><span class="co">#&gt;         label("Additive residual error, total alirocumab (nM)")</span></span>
 <span><span class="co">#&gt;         propSd &lt;- c(0, 0.255)</span></span>
 <span><span class="co">#&gt;         label("Proportional residual error, total alirocumab (fraction)")</span></span>
-<span><span class="co">#&gt;         addSd_Ctotal_target &lt;- c(0, 1.07)</span></span>
+<span><span class="co">#&gt;         addSd_Ctarget_total &lt;- c(0, 1.07)</span></span>
 <span><span class="co">#&gt;         label("Additive residual error, total PCSK9 (nM)")</span></span>
-<span><span class="co">#&gt;         propSd_Ctotal_target &lt;- c(0, 0.279)</span></span>
+<span><span class="co">#&gt;         propSd_Ctarget_total &lt;- c(0, 0.279)</span></span>
 <span><span class="co">#&gt;         label("Proportional residual error, total PCSK9 (fraction)")</span></span>
 <span><span class="co">#&gt;         addSd_ldl &lt;- c(0, 5.71)</span></span>
 <span><span class="co">#&gt;         label("Additive residual error, LDL-C (mg/dL)")</span></span>
@@ -364,7 +372,7 @@ speeds up LDL-C clearance from its pre-treatment rate
 <span><span class="co">#&gt;         label("Table 4 omega2 kout 0.256 (54.0%)")</span></span>
 <span><span class="co">#&gt;         etalogitimax ~ 0.146</span></span>
 <span><span class="co">#&gt;         label("Table 4 omega2 Imax 0.146 (logit scale)")</span></span>
-<span><span class="co">#&gt;         etalki50 ~ 0.00578</span></span>
+<span><span class="co">#&gt;         etalic50_pcsk9 ~ 0.00578</span></span>
 <span><span class="co">#&gt;         label("Table 4 omega2 IC50 0.00578 (7.61%)")</span></span>
 <span><span class="co">#&gt;     })</span></span>
 <span><span class="co">#&gt;     model({</span></span>
@@ -380,52 +388,52 @@ speeds up LDL-C clearance from its pre-treatment rate
 <span><span class="co">#&gt;         kint &lt;- exp(lkint + etalkint)</span></span>
 <span><span class="co">#&gt;         kdeg &lt;- exp(lkdeg + etalkdeg)</span></span>
 <span><span class="co">#&gt;         kd &lt;- exp(lkd)</span></span>
-<span><span class="co">#&gt;         k1 &lt;- exp(lk1)</span></span>
-<span><span class="co">#&gt;         kss &lt;- kd + kint/k1</span></span>
+<span><span class="co">#&gt;         kon &lt;- exp(lkon)</span></span>
+<span><span class="co">#&gt;         kss &lt;- kd + kint/kon</span></span>
 <span><span class="co">#&gt;         kout &lt;- exp(lkout + etalkout)</span></span>
 <span><span class="co">#&gt;         imax_typ &lt;- expit(logitimax, 0, 1) + cov_conmed_statin_imax * </span></span>
 <span><span class="co">#&gt;             CONMED_STATIN</span></span>
 <span><span class="co">#&gt;         imax &lt;- expit(logit(imax_typ, 0, 1) + etalogitimax, 0, </span></span>
 <span><span class="co">#&gt;             1)</span></span>
-<span><span class="co">#&gt;         ki50 &lt;- exp(lki50 + etalki50) * (TPCSK9_BASE/6.99)^cov_tpcsk9_base_ki50</span></span>
+<span><span class="co">#&gt;         ic50_pcsk9 &lt;- exp(lic50_pcsk9 + etalic50_pcsk9) * (TPCSK9_BASE/6.99)^cov_tpcsk9_base_ic50_pcsk9</span></span>
 <span><span class="co">#&gt;         hill &lt;- exp(lhill)</span></span>
 <span><span class="co">#&gt;         kel &lt;- cl/vc</span></span>
 <span><span class="co">#&gt;         kcp &lt;- q/vc</span></span>
 <span><span class="co">#&gt;         kpc &lt;- q/vp</span></span>
 <span><span class="co">#&gt;         ksyn &lt;- kdeg * TPCSK9_BASE</span></span>
-<span><span class="co">#&gt;         kout0 &lt;- kout * (1 - imax * TPCSK9_BASE^hill/(ki50^hill + </span></span>
+<span><span class="co">#&gt;         kout0 &lt;- kout * (1 - imax * TPCSK9_BASE^hill/(ic50_pcsk9^hill + </span></span>
 <span><span class="co">#&gt;             TPCSK9_BASE^hill))</span></span>
 <span><span class="co">#&gt;         kin &lt;- kout0 * LDLC</span></span>
-<span><span class="co">#&gt;         atot &lt;- central/vc</span></span>
-<span><span class="co">#&gt;         ptot &lt;- total_target/vc</span></span>
-<span><span class="co">#&gt;         qss_a &lt;- atot - ptot - kss</span></span>
-<span><span class="co">#&gt;         qss_s &lt;- sqrt(qss_a^2 + 4 * kss * atot)</span></span>
+<span><span class="co">#&gt;         Cc_total &lt;- central/vc</span></span>
+<span><span class="co">#&gt;         target_conc_total &lt;- target_total/vc</span></span>
+<span><span class="co">#&gt;         qss_a &lt;- Cc_total - target_conc_total - kss</span></span>
+<span><span class="co">#&gt;         qss_s &lt;- sqrt(qss_a^2 + 4 * kss * Cc_total)</span></span>
 <span><span class="co">#&gt;         if (qss_a &lt; 0) {</span></span>
-<span><span class="co">#&gt;             afree &lt;- 2 * kss * atot/(qss_s - qss_a)</span></span>
+<span><span class="co">#&gt;             Cc_unbound &lt;- 2 * kss * Cc_total/(qss_s - qss_a)</span></span>
 <span><span class="co">#&gt;         }</span></span>
 <span><span class="co">#&gt;         else {</span></span>
-<span><span class="co">#&gt;             afree &lt;- (qss_a + qss_s)/2</span></span>
+<span><span class="co">#&gt;             Cc_unbound &lt;- (qss_a + qss_s)/2</span></span>
 <span><span class="co">#&gt;         }</span></span>
-<span><span class="co">#&gt;         fbound &lt;- afree/(kss + afree)</span></span>
-<span><span class="co">#&gt;         pfree &lt;- ptot * (1 - fbound)</span></span>
-<span><span class="co">#&gt;         cplx &lt;- ptot * fbound</span></span>
+<span><span class="co">#&gt;         fbound_target &lt;- Cc_unbound/(kss + Cc_unbound)</span></span>
+<span><span class="co">#&gt;         target_conc_unbound &lt;- target_conc_total * (1 - fbound_target)</span></span>
+<span><span class="co">#&gt;         cplx &lt;- target_conc_total * fbound_target</span></span>
 <span><span class="co">#&gt;         d/dt(depot) &lt;- -ka * depot</span></span>
-<span><span class="co">#&gt;         d/dt(central) &lt;- ka * depot - (kel + kcp) * afree * vc + </span></span>
-<span><span class="co">#&gt;             kpc * peripheral1 - kint * total_target * fbound</span></span>
-<span><span class="co">#&gt;         d/dt(peripheral1) &lt;- kcp * afree * vc - kpc * peripheral1</span></span>
-<span><span class="co">#&gt;         d/dt(total_target) &lt;- ksyn * vc - kdeg * total_target - </span></span>
-<span><span class="co">#&gt;             (kint - kdeg) * total_target * fbound</span></span>
-<span><span class="co">#&gt;         d/dt(ldl) &lt;- kin - kout * (1 - imax * pfree^hill/(ki50^hill + </span></span>
-<span><span class="co">#&gt;             pfree^hill)) * ldl</span></span>
-<span><span class="co">#&gt;         total_target(0) &lt;- TPCSK9_BASE * vc</span></span>
+<span><span class="co">#&gt;         d/dt(central) &lt;- ka * depot - (kel + kcp) * Cc_unbound * </span></span>
+<span><span class="co">#&gt;             vc + kpc * peripheral1 - kint * target_total * fbound_target</span></span>
+<span><span class="co">#&gt;         d/dt(peripheral1) &lt;- kcp * Cc_unbound * vc - kpc * peripheral1</span></span>
+<span><span class="co">#&gt;         d/dt(target_total) &lt;- ksyn * vc - kdeg * target_total - </span></span>
+<span><span class="co">#&gt;             (kint - kdeg) * target_total * fbound_target</span></span>
+<span><span class="co">#&gt;         d/dt(ldl) &lt;- kin - kout * (1 - imax * target_conc_unbound^hill/(ic50_pcsk9^hill + </span></span>
+<span><span class="co">#&gt;             target_conc_unbound^hill)) * ldl</span></span>
+<span><span class="co">#&gt;         target_total(0) &lt;- TPCSK9_BASE * vc</span></span>
 <span><span class="co">#&gt;         ldl(0) &lt;- LDLC</span></span>
 <span><span class="co">#&gt;         f(depot) &lt;- fdepot * nmol_per_mg</span></span>
 <span><span class="co">#&gt;         alag(depot) &lt;- tlag</span></span>
 <span><span class="co">#&gt;         f(central) &lt;- nmol_per_mg</span></span>
-<span><span class="co">#&gt;         Cc &lt;- atot</span></span>
-<span><span class="co">#&gt;         Ctotal_target &lt;- ptot</span></span>
+<span><span class="co">#&gt;         Cc &lt;- Cc_total</span></span>
+<span><span class="co">#&gt;         Ctarget_total &lt;- target_conc_total</span></span>
 <span><span class="co">#&gt;         Cc ~ add(addSd) + prop(propSd)</span></span>
-<span><span class="co">#&gt;         Ctotal_target ~ add(addSd_Ctotal_target) + prop(propSd_Ctotal_target)</span></span>
+<span><span class="co">#&gt;         Ctarget_total ~ add(addSd_Ctarget_total) + prop(propSd_Ctarget_total)</span></span>
 <span><span class="co">#&gt;         ldl ~ add(addSd_ldl) + prop(propSd_ldl)</span></span>
 <span><span class="co">#&gt;     })</span></span>
 <span><span class="co">#&gt; }</span></span></code></pre></div>
@@ -513,7 +521,7 @@ location in the paper. The equations follow Table 3.</p>
 <td>Table 4, Table 3</td>
 </tr>
 <tr class="odd">
-<td>kon (<code>k1</code>)</td>
+<td>kon (<code>kon</code>)</td>
 <td>559 /nM/day (fixed)</td>
 <td>Table 4, Sect. 3.2.1</td>
 </tr>
@@ -528,7 +536,7 @@ location in the paper. The equations follow Table 3.</p>
 <td>Table 4</td>
 </tr>
 <tr class="even">
-<td>IC50 of free PCSK9 (<code>ki50</code>)</td>
+<td>IC50 of free PCSK9 (<code>ic50_pcsk9</code>)</td>
 <td>6.03 nM</td>
 <td>Table 4</td>
 </tr>
@@ -648,10 +656,10 @@ and 300 mg SC Q4W, each for 12 weeks.</p>
 </h2>
 <p>Observation rows sit on the <code>central</code> state with
 <code>dvid = 1</code>; rxode2 returns every model output (total
-alirocumab <code>Cc</code>, total PCSK9 <code>Ctotal_target</code>,
-<code>ldl</code>, free PCSK9 <code>pfree</code>) on each of those rows.
-Concentrations below are individual predictions (between-subject
-variability, no residual error).</p>
+alirocumab <code>Cc</code>, total PCSK9 <code>Ctarget_total</code>,
+<code>ldl</code>, free PCSK9 <code>target_conc_unbound</code>) on each
+of those rows. Concentrations below are individual predictions
+(between-subject variability, no residual error).</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">ui</span>, <span class="va">events</span>, sigma <span class="op">=</span> <span class="cn">NA</span>, keep <span class="op">=</span> <span class="st">"treatment"</span>,</span>
 <span>                       returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -663,7 +671,7 @@ variability, no residual error).</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">vpc</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">select</span><span class="op">(</span><span class="va">treatment</span>, <span class="va">time</span>, `Total alirocumab (nM)` <span class="op">=</span> <span class="va">Cc</span>,</span>
-<span>         `Total PCSK9 (nM)` <span class="op">=</span> <span class="va">Ctotal_target</span>, `Free PCSK9 (nM)` <span class="op">=</span> <span class="va">pfree</span>,</span>
+<span>         `Total PCSK9 (nM)` <span class="op">=</span> <span class="va">Ctarget_total</span>, `Free PCSK9 (nM)` <span class="op">=</span> <span class="va">target_conc_unbound</span>,</span>
 <span>         `LDL-C change from baseline (%)` <span class="op">=</span> <span class="va">ldl_pct</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">treatment</span>, <span class="va">time</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"output"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">treatment</span>, <span class="va">time</span>, <span class="va">output</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -704,7 +712,7 @@ user, so both covariate states are drawn here.</p>
 <span></span>
 <span><span class="va">typ</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">select</span><span class="op">(</span><span class="va">treatment</span>, <span class="va">statin</span>, <span class="va">time</span>, `a: Total alirocumab (nM)` <span class="op">=</span> <span class="va">Cc</span>,</span>
-<span>         `b: Free PCSK9 (nM)` <span class="op">=</span> <span class="va">pfree</span>, `c: LDL-C change from baseline (%)` <span class="op">=</span> <span class="va">ldl_pct</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>         `b: Free PCSK9 (nM)` <span class="op">=</span> <span class="va">target_conc_unbound</span>, `c: LDL-C change from baseline (%)` <span class="op">=</span> <span class="va">ldl_pct</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">treatment</span>, <span class="va">statin</span>, <span class="va">time</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"panel"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">value</span>, colour <span class="op">=</span> <span class="va">treatment</span>, linetype <span class="op">=</span> <span class="va">statin</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -720,7 +728,7 @@ curves:</p>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">treatment</span>, <span class="va">CONMED_STATIN</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">summarise</span><span class="op">(</span></span>
 <span>    cmax_first <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">[</span><span class="va">time</span> <span class="op">&lt;</span> <span class="fl">14</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>    pfree_day14 <span class="op">=</span> <span class="va">pfree</span><span class="op">[</span><span class="va">time</span> <span class="op">==</span> <span class="fl">13.5</span><span class="op">]</span>,</span>
+<span>    pfree_day14 <span class="op">=</span> <span class="va">target_conc_unbound</span><span class="op">[</span><span class="va">time</span> <span class="op">==</span> <span class="fl">13.5</span><span class="op">]</span>,</span>
 <span>    ldl_plateau <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">ldl_pct</span><span class="op">)</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span></span>
@@ -813,15 +821,15 @@ change). The AUC is computed with PKNCA.</p>
 <span>  <span class="va">sc</span> <span class="op">&lt;-</span> <span class="va">fig2_scenarios</span><span class="op">[[</span><span class="va">nm</span><span class="op">]</span><span class="op">]</span></span>
 <span>  <span class="co"># The p75 scenario moves only the covariate inside the IC50 equation (Eq. 6)</span></span>
 <span>  <span class="co"># and keeps the PCSK9 turnover at the median baseline, as Figure 2b does.</span></span>
-<span>  <span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">sc</span><span class="op">$</span><span class="va">mod</span>, lki50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">6.03</span> <span class="op">*</span> <span class="op">(</span><span class="va">sc</span><span class="op">$</span><span class="va">ic50_pcsk9</span> <span class="op">/</span> <span class="fl">6.99</span><span class="op">)</span><span class="op">^</span><span class="fl">0.930</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">sc</span><span class="op">$</span><span class="va">mod</span>, lic50_pcsk9 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">6.03</span> <span class="op">*</span> <span class="op">(</span><span class="va">sc</span><span class="op">$</span><span class="va">ic50_pcsk9</span> <span class="op">/</span> <span class="fl">6.99</span><span class="op">)</span><span class="op">^</span><span class="fl">0.930</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">mutate</span><span class="op">(</span><span class="va">fig2_events</span>, CONMED_STATIN <span class="op">=</span> <span class="va">sc</span><span class="op">$</span><span class="va">statin</span><span class="op">)</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">m</span>, <span class="va">ev</span>, omega <span class="op">=</span> <span class="cn">NA</span>, sigma <span class="op">=</span> <span class="cn">NA</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">mutate</span><span class="op">(</span>scenario <span class="op">=</span> <span class="va">nm</span>, id <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lki50` to `1.79674701073909`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lki50` to `1.79674701073909`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lki50` to `1.79674701073909`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lki50` to `2.04207529800678`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lic50_pcsk9` to `1.79674701073909`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lic50_pcsk9` to `1.79674701073909`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lic50_pcsk9` to `1.79674701073909`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lic50_pcsk9` to `2.04207529800678`</span></span>
 <span></span>
 <span><span class="va">conc_obj</span> <span class="op">&lt;-</span> <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/PKNCAconc.html" class="external-link">PKNCAconc</a></span><span class="op">(</span></span>
 <span>  <span class="va">fig2_sim</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">select</span><span class="op">(</span><span class="va">scenario</span>, <span class="va">id</span>, <span class="va">time</span>, <span class="va">Cc</span><span class="op">)</span>,</span>
@@ -963,7 +971,7 @@ baseline PCSK9 <code>P0</code>. At the median baseline (6.99 nM) that is
 <span><span class="va">mech_summary</span> <span class="op">&lt;-</span> <span class="va">mech</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">treatment</span>, <span class="va">CONMED_STATIN</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">summarise</span><span class="op">(</span></span>
-<span>    ptot_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">Ctotal_target</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    ptot_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">Ctarget_total</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    ldl_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">ldl</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    max_ldl_drop <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">ldl</span><span class="op">)</span> <span class="op">/</span> <span class="fl">140</span><span class="op">)</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
@@ -1177,9 +1185,10 @@ cancellation when the drug is far below the target.</li>
 <li>
 <strong>Parameter names.</strong> The paper’s complex clearance rate
 <code>kclear</code> is stored as the canonical <code>kint</code>,
-<code>kon</code> as <code>k1</code>, <code>kD</code> as <code>kd</code>,
-and the IC50 of <strong>free PCSK9</strong> (a target concentration, not
-a drug concentration) as <code>ki50</code>.</li>
+<code>kon</code> as <code>kon</code>, <code>kD</code> as
+<code>kd</code>, and the IC50 of <strong>free PCSK9</strong> (a target
+concentration, not a drug concentration) as
+<code>ic50_pcsk9</code>.</li>
 <li>
 <strong>Dropped covariates.</strong> The statin effect on kout, the
 sex effect on Imax and the baseline-PCSK9 effect on kdeg were tested a

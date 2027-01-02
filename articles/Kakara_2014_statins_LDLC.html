@@ -361,7 +361,7 @@ table below collects the joint-model parameter values in one place.</p>
 log-normal identity <code>omega^2 = log(1 + CV^2)</code>. The ID50 IIV
 is one shared variance across all three statins in the joint fit; each
 per-statin model file therefore carries the same
-<code>log(1 + 0.554^2)</code> on <code>etalid50</code>.</p>
+<code>log(1 + 0.554^2)</code> on <code>etaled50</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="steady-state-hold-no-drug-baseline">Steady-state hold (no-drug baseline)<a class="anchor" aria-label="anchor" href="#steady-state-hold-no-drug-baseline"></a>
@@ -385,7 +385,7 @@ this on a 60-year-old typical patient with no random effects:</p>
 <span></span>
 <span><span class="va">sim_ss</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">events_ss</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalimax', 'etalid50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalimax', 'etaled50'</span></span>
 <span></span>
 <span><span class="va">base_60</span> <span class="op">&lt;-</span> <span class="fl">152</span> <span class="op">*</span> <span class="op">(</span><span class="fl">60</span> <span class="op">/</span> <span class="fl">62</span><span class="op">)</span><span class="op">^</span><span class="op">(</span><span class="op">-</span><span class="fl">0.240</span><span class="op">)</span></span>
 <span><span class="va">range_sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">sim_ss</span><span class="op">$</span><span class="va">Cc</span><span class="op">[</span><span class="va">sim_ss</span><span class="op">$</span><span class="va">time</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">]</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>

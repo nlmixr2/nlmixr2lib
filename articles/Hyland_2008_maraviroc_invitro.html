@@ -353,7 +353,7 @@ microsomes” (display equation)</td>
 </tr>
 <tr class="odd">
 <td>HLM</td>
-<td><code>fumic</code></td>
+<td><code>fu_microsomes</code></td>
 <td>0.72 at 1.5 mg/mL</td>
 <td>Results, “CLint estimates from HLM and rCYP”</td>
 </tr>
@@ -398,13 +398,13 @@ reference 13)</td>
 </tr>
 <tr class="even">
 <td>rCYP3A4</td>
-<td><code>fumic</code></td>
+<td><code>fu_microsomes</code></td>
 <td>0.86 at 0.63 mg/mL</td>
 <td>Results, “CLint estimates from HLM and rCYP”; Table 1</td>
 </tr>
 <tr class="odd">
 <td>rCYP3A4</td>
-<td><code>cyp_inc</code></td>
+<td><code>conc_cyp_incubation</code></td>
 <td>10 pmol/mL</td>
 <td>Results, “Kinetics of maraviroc N-dealkylation by rCYP3A4”</td>
 </tr>
@@ -446,7 +446,7 @@ term needs one explicit conversion.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>cyp_inc</code> (HLM)</td>
+<code>conc_cyp_incubation</code> (HLM)</td>
 <td>
 <code>prot_inc</code> mg/mL x <code>cyp_total</code> pmol/mg</td>
 <td>pmol CYP/mL</td>
@@ -479,7 +479,7 @@ term needs one explicit conversion.</p>
 <td>uL/(min mg)</td>
 </tr>
 <tr class="even">
-<td><code>clint_u_mg</code></td>
+<td><code>clint_unbound_mg</code></td>
 <td>uL/(min mg) / unitless</td>
 <td>uL/(min mg)</td>
 <td>uL/(min mg)</td>
@@ -686,8 +686,8 @@ than restated here.</p>
 <span>  <span class="op">)</span>,</span>
 <span>  Units <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"uL/min/mg"</span>, <span class="st">"uL/min/mg"</span>, <span class="st">"uL/min/pmol CYP3A4"</span>,</span>
 <span>            <span class="st">"uL/min/mg"</span>, <span class="st">"uL/min/mg"</span><span class="op">)</span>,</span>
-<span>  Model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">d0_hlm</span><span class="op">$</span><span class="va">clint_mg</span>, <span class="va">d0_hlm</span><span class="op">$</span><span class="va">clint_u_mg</span>, <span class="va">d0_rec</span><span class="op">$</span><span class="va">clint_isef</span>,</span>
-<span>            <span class="va">d0_rec</span><span class="op">$</span><span class="va">clint_mg</span>, <span class="va">d0_rec</span><span class="op">$</span><span class="va">clint_u_mg</span><span class="op">)</span>,</span>
+<span>  Model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">d0_hlm</span><span class="op">$</span><span class="va">clint_mg</span>, <span class="va">d0_hlm</span><span class="op">$</span><span class="va">clint_unbound_mg</span>, <span class="va">d0_rec</span><span class="op">$</span><span class="va">clint_isef</span>,</span>
+<span>            <span class="va">d0_rec</span><span class="op">$</span><span class="va">clint_mg</span>, <span class="va">d0_rec</span><span class="op">$</span><span class="va">clint_unbound_mg</span><span class="op">)</span>,</span>
 <span>  Published <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">35.0</span>, <span class="fl">48.6</span>, <span class="fl">0.34</span>, <span class="fl">40.8</span>, <span class="fl">47.4</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>pct_diff <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">Model</span> <span class="op">-</span> <span class="va">Published</span><span class="op">)</span> <span class="op">/</span> <span class="va">Published</span><span class="op">)</span></span>
@@ -759,9 +759,9 @@ unbound intrinsic clearances, reached by completely different scaling
 routes, agree to within a few percent, which is the evidence the authors
 give that CYP3A4 is the enzyme responsible in both systems.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">cross</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">d0_hlm</span><span class="op">$</span><span class="va">clint_u_mg</span> <span class="op">-</span> <span class="va">d0_rec</span><span class="op">$</span><span class="va">clint_u_mg</span><span class="op">)</span> <span class="op">/</span> <span class="va">d0_hlm</span><span class="op">$</span><span class="va">clint_u_mg</span></span>
+<code class="sourceCode R"><span><span class="va">cross</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">d0_hlm</span><span class="op">$</span><span class="va">clint_unbound_mg</span> <span class="op">-</span> <span class="va">d0_rec</span><span class="op">$</span><span class="va">clint_unbound_mg</span><span class="op">)</span> <span class="op">/</span> <span class="va">d0_hlm</span><span class="op">$</span><span class="va">clint_unbound_mg</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"HLM %.1f vs rCYP3A4 %.1f uL/min/mg -- %.1f%% apart\n"</span>,</span>
-<span>            <span class="va">d0_hlm</span><span class="op">$</span><span class="va">clint_u_mg</span>, <span class="va">d0_rec</span><span class="op">$</span><span class="va">clint_u_mg</span>, <span class="va">cross</span><span class="op">)</span><span class="op">)</span></span>
+<span>            <span class="va">d0_hlm</span><span class="op">$</span><span class="va">clint_unbound_mg</span>, <span class="va">d0_rec</span><span class="op">$</span><span class="va">clint_unbound_mg</span>, <span class="va">cross</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; HLM 48.6 vs rCYP3A4 47.4 uL/min/mg -- 2.3% apart</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">cross</span> <span class="op">&lt;</span> <span class="fl">5</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -862,8 +862,8 @@ confirms the three quantities close.</p>
 <span>                  rel_residual <span class="op">=</span> <span class="va">residual</span> <span class="op">/</span> <span class="va">consumed</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
-<span><span class="va">mb_hlm</span> <span class="op">&lt;-</span> <span class="fu">mass_balance</span><span class="op">(</span><span class="va">sim_hlm</span>, <span class="va">d0_hlm</span><span class="op">$</span><span class="va">clint_other</span>, <span class="va">d0_hlm</span><span class="op">$</span><span class="va">cyp_inc</span><span class="op">)</span></span>
-<span><span class="va">mb_rec</span> <span class="op">&lt;-</span> <span class="fu">mass_balance</span><span class="op">(</span><span class="va">sim_rec</span>, <span class="va">d0_rec</span><span class="op">$</span><span class="va">clint_other</span>, <span class="fu">ini_val</span><span class="op">(</span><span class="va">mod_rec</span>, <span class="st">"cyp_inc"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">mb_hlm</span> <span class="op">&lt;-</span> <span class="fu">mass_balance</span><span class="op">(</span><span class="va">sim_hlm</span>, <span class="va">d0_hlm</span><span class="op">$</span><span class="va">clint_other</span>, <span class="va">d0_hlm</span><span class="op">$</span><span class="va">conc_cyp_incubation</span><span class="op">)</span></span>
+<span><span class="va">mb_rec</span> <span class="op">&lt;-</span> <span class="fu">mass_balance</span><span class="op">(</span><span class="va">sim_rec</span>, <span class="va">d0_rec</span><span class="op">$</span><span class="va">clint_other</span>, <span class="fu">ini_val</span><span class="op">(</span><span class="va">mod_rec</span>, <span class="st">"conc_cyp_incubation"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
@@ -995,8 +995,8 @@ incubations.
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">ungroup</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    k_expected <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>      <span class="fu">ini_val</span><span class="op">(</span><span class="va">mod_hlm</span>, <span class="st">"clint"</span><span class="op">)</span> <span class="op">*</span> <span class="va">d0_hlm</span><span class="op">$</span><span class="va">cyp_inc</span> <span class="op">/</span> <span class="fl">1000</span>,</span>
-<span>      <span class="fu">ini_val</span><span class="op">(</span><span class="va">mod_rec</span>, <span class="st">"clint"</span><span class="op">)</span> <span class="op">*</span> <span class="fu">ini_val</span><span class="op">(</span><span class="va">mod_rec</span>, <span class="st">"cyp_inc"</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1000</span></span>
+<span>      <span class="fu">ini_val</span><span class="op">(</span><span class="va">mod_hlm</span>, <span class="st">"clint"</span><span class="op">)</span> <span class="op">*</span> <span class="va">d0_hlm</span><span class="op">$</span><span class="va">conc_cyp_incubation</span> <span class="op">/</span> <span class="fl">1000</span>,</span>
+<span>      <span class="fu">ini_val</span><span class="op">(</span><span class="va">mod_rec</span>, <span class="st">"clint"</span><span class="op">)</span> <span class="op">*</span> <span class="fu">ini_val</span><span class="op">(</span><span class="va">mod_rec</span>, <span class="st">"conc_cyp_incubation"</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1000</span></span>
 <span>    <span class="op">)</span>,</span>
 <span>    pct_diff <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">k_fitted</span> <span class="op">-</span> <span class="va">k_expected</span><span class="op">)</span> <span class="op">/</span> <span class="va">k_expected</span></span>
 <span>  <span class="op">)</span></span>
@@ -1251,13 +1251,13 @@ variance components, so a random-effects structure would have to be
 invented.</li>
 <li>
 <strong>Fraction unbound in microsomes is applied as the paper
-applies it.</strong> The measured <code>fumic</code> values (0.72 and
-0.86) were determined at protein concentrations of 1.5 and 0.63 mg/mL,
-which are the intrinsic-clearance assay conditions, not the 0.1 mg/mL
-and 10 pmol/mL kinetic incubations. At the kinetic protein
+applies it.</strong> The measured <code>fu_microsomes</code> values
+(0.72 and 0.86) were determined at protein concentrations of 1.5 and
+0.63 mg/mL, which are the intrinsic-clearance assay conditions, not the
+0.1 mg/mL and 10 pmol/mL kinetic incubations. At the kinetic protein
 concentrations the authors calculate maraviroc to be 98% free, so the
 <code>Km</code> values are treated as close to unbound values, as the
-paper does, and <code>fumic</code> is used only in the
+paper does, and <code>fu_microsomes</code> is used only in the
 intrinsic-clearance scaling chain.</li>
 <li>
 <strong><code>Vmax</code> has different denominators in the two

@@ -1,1 +1,0 @@
-{"names":["FORM_TEPOTINIB_TF1"],"notes":"Time-varying per dose record. Mutually exclusive with `FORM_TEPOTINIB_TF1FINE`, the version of TF1 made with finely micronised drug substance. Development formulation.","aliases":["`TF1` -- Xiong 2022 Tables 1-3."],"models":[{"n":"Xiong_2022_tepotinib","v":"Xiong_2022_tepotinib"}]}

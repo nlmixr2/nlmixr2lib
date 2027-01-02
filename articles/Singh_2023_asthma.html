@@ -275,7 +275,7 @@ sine)</td>
 </tr>
 <tr class="even">
 <td>Base hazard (FP, reference covariates)</td>
-<td><code>llam_haz</code></td>
+<td><code>lhaz_rate</code></td>
 <td>log(0.188) per year</td>
 <td>Table 1</td>
 </tr>
@@ -466,7 +466,7 @@ correct.</p>
 <code class="sourceCode R"><span><span class="va">th</span> <span class="op">&lt;-</span> <span class="va">tte</span><span class="op">$</span><span class="va">theta</span></span>
 <span><span class="co"># Covariate part of the hazard (1/year), built from the model's own parameters.</span></span>
 <span><span class="va">h_cov</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"llam_haz"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lhaz_rate"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span></span>
 <span>    <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"cov_smoke_former_haz"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">SMOKE_FORMER</span><span class="op">)</span> <span class="op">*</span></span>
 <span>    <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"cov_smoke_current_haz"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">SMOKE_CURRENT</span><span class="op">)</span> <span class="op">*</span></span>
 <span>    <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"cov_bmi_haz"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">BMI</span> <span class="op">-</span> <span class="fl">27.6</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span></span>

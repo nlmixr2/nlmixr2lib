@@ -391,6 +391,11 @@ line of <code>model()</code>.</p>
 here it is what identifies a defect in the printed equation (next
 section).</p>
 <table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
 <thead><tr class="header">
 <th>Symbol</th>
 <th>Units</th>
@@ -414,14 +419,15 @@ section).</p>
 </tr>
 <tr class="even">
 <td>
-<code>ks</code>, <code>ki</code>
+<code>kd_substrate</code>, <code>k_substrateinh</code>
 </td>
 <td>umol/L</td>
 <td>dissociation constants</td>
 </tr>
 <tr class="odd">
 <td>
-<code>alpha</code>, <code>beta</code>, <code>hill</code>
+<code>fold_kd_substrate_second_site</code>,
+<code>sf_turnover_doubly_bound</code>, <code>hill</code>
 </td>
 <td>unitless</td>
 <td>shape factors</td>
@@ -688,10 +694,10 @@ throughout with the HLM curve generally the upper of the two. That is
 reproduced, with one caveat recorded below: between roughly 150 and 345
 umol/L the implemented curves cross, putting rUGT1A4 up to 3% above HLM
 where the published figure keeps HLM on top. The offset is a few
-pmol/min/mg and is consistent with Table 4 reporting <code>alpha</code>
-and <code>n</code> – the two parameters that most strongly set the curve
-shape – to only two or three significant figures. It is recorded rather
-than tuned away.</p>
+pmol/min/mg and is consistent with Table 4 reporting
+<code>fold_kd_substrate_second_site</code> and <code>n</code> – the two
+parameters that most strongly set the curve shape – to only two or three
+significant figures. It is recorded rather than tuned away.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pk_hlm</span> <span class="op">&lt;-</span> <span class="va">curve_hlm</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">curve_hlm</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>, <span class="op">]</span></span>
 <span><span class="va">pk_ugt</span> <span class="op">&lt;-</span> <span class="va">curve_ugt</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">curve_ugt</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>, <span class="op">]</span></span>
@@ -1275,8 +1281,9 @@ the same reasoning inline.</li>
 rUGT1A4 curve across the whole descending limb. The implemented pair
 cross twice, with rUGT1A4 up to 3.2% (about 5 pmol/min/mg) above HLM in
 that window; outside it the published ordering is reproduced, reaching a
-20% gap by 800 umol/L. Table 4 reports <code>alpha</code> (18.3 vs 14.9)
-and <code>n</code> (2.3 vs 2.6) to two or three significant figures, and
+20% gap by 800 umol/L. Table 4 reports
+<code>fold_kd_substrate_second_site</code> (18.3 vs 14.9) and
+<code>n</code> (2.3 vs 2.6) to two or three significant figures, and
 those two parameters dominate the curve shape, so a sub-5% vertical
 offset between two nearly-coincident curves is within the published
 precision. No parameter was adjusted to remove it; the ordering gate is
@@ -1340,7 +1347,7 @@ analysis.</li>
 Discussion call the productive-binding dissociation constant
 <code>Km</code> (46 and 64 umol/L); Table 4 and Equation 2 call it
 <code>Ks</code>. They are the same quantity. The model files use
-<code>lks</code>, matching the equation.</li>
+<code>lkd_substrate</code>, matching the equation.</li>
 <li>
 <strong>No parameter was digitised.</strong> Every value in both
 <code>ini()</code> blocks comes from Table 4 or from the Results text.

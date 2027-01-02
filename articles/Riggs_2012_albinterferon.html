@@ -1606,21 +1606,21 @@ deliberate</strong>, arising from two root causes.
 <code><a href="../reference/checkModelConventions.html">checkModelConventions()</a></code> reports, for each SVR model,
 that</p>
 <ol style="list-style-type: lower-alpha">
-<li>the single-output observation variable <code>svr</code> “is not
+<li>the single-output observation variable <code>prob_svr</code> “is not
 canonical”, that</li>
 <li>the parameter <code>rx.svr.binom</code> does not match the canonical
 <code>propSd</code> / <code>addSd</code> residual-error names, and that
 (c) <code>rx.svr.binom</code> has no label. All three are accepted
 rather than worked around.</li>
 </ol>
-<p><code>svr</code> is the paper’s own endpoint name. Clearing (a) would
-mean registering <code>svr</code> as a new PD-output canonical in
-<code>R/conventions.R</code>; renaming it to <code>Cc</code> – the
-checker’s suggestion for concentration outputs – would be actively
-misleading for a probability. Registering it was offered to the
-maintainers and <strong>declined</strong>, on the grounds that a
-PD-output canonical is a separate concept that should be raised by a
-model that actually needs it rather than as a side effect of this
+<p><code>prob_svr</code> is the paper’s own endpoint name. Clearing (a)
+would mean registering <code>prob_svr</code> as a new PD-output
+canonical in <code>R/conventions.R</code>; renaming it to
+<code>Cc</code> – the checker’s suggestion for concentration outputs –
+would be actively misleading for a probability. Registering it was
+offered to the maintainers and <strong>declined</strong>, on the grounds
+that a PD-output canonical is a separate concept that should be raised
+by a model that actually needs it rather than as a side effect of this
 extraction.</p>
 <ol start="2" style="list-style-type: lower-alpha">
 <li>and (c) are the same artifact: <code>rx.svr.binom</code> is

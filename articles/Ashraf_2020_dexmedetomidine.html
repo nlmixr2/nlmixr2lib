@@ -311,31 +311,31 @@ endpoint column.</p>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">iv</span> <span class="op">&lt;-</span> <span class="fu">solve_route</span><span class="op">(</span><span class="va">modt</span>, <span class="st">"central"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalffat', 'etalce0', 'etalkoutr', 'etalec50neSap', 'etale0sap', 'etalec50dexSap', 'etalec50neDap', 'etalec50dexDap', 'etalec50neHr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalf_available_fat', 'etalrbase_norepinephrine', 'etalkoutr', 'etalec50neSap', 'etale0sap', 'etalec50dexSap', 'etalec50neDap', 'etalec50dexDap', 'etalec50neHr'</span></span>
 <span><span class="va">sc</span> <span class="op">&lt;-</span> <span class="fu">solve_route</span><span class="op">(</span><span class="va">modt</span>, <span class="st">"depot"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalffat', 'etalce0', 'etalkoutr', 'etalec50neSap', 'etale0sap', 'etalec50dexSap', 'etalec50neDap', 'etalec50dexDap', 'etalec50neHr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalf_available_fat', 'etalrbase_norepinephrine', 'etalkoutr', 'etalec50neSap', 'etale0sap', 'etalec50dexSap', 'etalec50neDap', 'etalec50dexDap', 'etalec50neHr'</span></span>
 <span><span class="va">both</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="va">iv</span>, <span class="va">sc</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">base</span> <span class="op">&lt;-</span> <span class="va">iv</span><span class="op">[</span><span class="va">iv</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">0</span>, <span class="op">]</span></span>
 <span><span class="va">base</span></span>
-<span><span class="co">#&gt;   time   cl vc    q   vp kafast kaslow kfat fdepot  ffat      k10      k12</span></span>
-<span><span class="co">#&gt; 1    0 31.1 15 82.4 58.6  0.983  0.151 3.36  0.788 0.552 2.073333 5.493333</span></span>
-<span><span class="co">#&gt;        k21 C1 ec50neRel   ce0 koutr koutp   rbaseR   kinr0   kinp    kinr</span></span>
-<span><span class="co">#&gt; 1 1.406143  0     0.334 0.814  9.03  11.4 5.426667 49.0028 1.3545 49.0028</span></span>
-<span><span class="co">#&gt;   ke0hpnSap ec50neSap hillHpnSap eminSap e0sap ke0htnSap ec50dexSap hillHtnSap</span></span>
-<span><span class="co">#&gt; 1      22.1      4.56       6.01    49.6   136      22.1       2.37       1.52</span></span>
-<span><span class="co">#&gt;   ke0hpnDap ec50neDap hillHpnDap eminDap e0dap ke0htnDap ec50dexDap hillHtnDap</span></span>
-<span><span class="co">#&gt; 1      24.3      4.32       4.99    30.2  83.5        30      0.761       1.99</span></span>
-<span><span class="co">#&gt;   ke0hrNe e0hr ec50neHr hillNeHr eminHr koutcns ke0cns hillNr  EhpnSap EhtnSap</span></span>
-<span><span class="co">#&gt; 1    6.15   62     3.12     2.85  24.28   0.428  0.438   12.4 1.739959       1</span></span>
-<span><span class="co">#&gt;    sapHat  EhpnDap EhtnDap   dapHat  kincns0       kincns    EhrNe ecnsPos</span></span>
-<span><span class="co">#&gt; 1 135.902 1.757325       1 83.27121 4.28e-05 3.149327e-11 44.40432   1e-04</span></span>
-<span><span class="co">#&gt;   EhrCns    hrHat Cc   NEp SAP  DAP HR ipredSim sim depot fat central</span></span>
-<span><span class="co">#&gt; 1  12.14 56.54432  0 0.814 136 83.5 62        0   0     0   0       0</span></span>
-<span><span class="co">#&gt;   peripheral1  release neplasma   esapNe esapDex   edapNe edapDex    ehrNe</span></span>
-<span><span class="co">#&gt; 1           0 5.426667    0.814 5.426667       0 5.426667       0 5.426667</span></span>
-<span><span class="co">#&gt;     cns  ecns CMT route</span></span>
-<span><span class="co">#&gt; 1 1e-04 1e-04  14    IV</span></span></code></pre></div>
+<span><span class="co">#&gt;   time   cl vc    q   vp kafast kaslow k_depot_fat fdepot f_available_fat</span></span>
+<span><span class="co">#&gt; 1    0 31.1 15 82.4 58.6  0.983  0.151        3.36  0.788           0.552</span></span>
+<span><span class="co">#&gt;        k10      k12      k21 C1 ec50neRel rbase_norepinephrine koutr koutp</span></span>
+<span><span class="co">#&gt; 1 2.073333 5.493333 1.406143  0     0.334                0.814  9.03  11.4</span></span>
+<span><span class="co">#&gt;     rbaseR   kinr0   kinp    kinr ke0hpnSap ec50neSap hillHpnSap eminSap e0sap</span></span>
+<span><span class="co">#&gt; 1 5.426667 49.0028 1.3545 49.0028      22.1      4.56       6.01    49.6   136</span></span>
+<span><span class="co">#&gt;   ke0htnSap ec50dexSap hillHtnSap ke0hpnDap ec50neDap hillHpnDap eminDap e0dap</span></span>
+<span><span class="co">#&gt; 1      22.1       2.37       1.52      24.3      4.32       4.99    30.2  83.5</span></span>
+<span><span class="co">#&gt;   ke0htnDap ec50dexDap hillHtnDap ke0hrNe rbase_hr ec50neHr hillNeHr eminHr</span></span>
+<span><span class="co">#&gt; 1        30      0.761       1.99    6.15       62     3.12     2.85  24.28</span></span>
+<span><span class="co">#&gt;   koutcns ke0cns hillNr  EhpnSap EhtnSap  sapHat  EhpnDap EhtnDap   dapHat</span></span>
+<span><span class="co">#&gt; 1   0.428  0.438   12.4 1.739959       1 135.902 1.757325       1 83.27121</span></span>
+<span><span class="co">#&gt;    kincns0       kincns    EhrNe ecnsPos EhrCns    hrHat Cc   NEp SAP  DAP HR</span></span>
+<span><span class="co">#&gt; 1 4.28e-05 3.149327e-11 44.40432   1e-04  12.14 56.54432  0 0.814 136 83.5 62</span></span>
+<span><span class="co">#&gt;   ipredSim sim depot fat central peripheral1  release neplasma   esapNe esapDex</span></span>
+<span><span class="co">#&gt; 1        0   0     0   0       0           0 5.426667    0.814 5.426667       0</span></span>
+<span><span class="co">#&gt;     edapNe edapDex    ehrNe   cns  ecns CMT route</span></span>
+<span><span class="co">#&gt; 1 5.426667       0 5.426667 1e-04 1e-04  14    IV</span></span></code></pre></div>
 <p>At <code>t = 0</code> the model returns the published baselines
 exactly: SAP 136 mmHg, DAP 83.5 mmHg, HR 62 beats/min, plasma NE 0.814
 nM (Tables 2-3).</p>
@@ -378,9 +378,9 @@ The SC/IV AUC ratio is the effective bioavailability produced by the
 printed absorption ODEs.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">iv72</span> <span class="op">&lt;-</span> <span class="fu">solve_route</span><span class="op">(</span><span class="va">modt</span>, <span class="st">"central"</span>, tmax <span class="op">=</span> <span class="fl">72</span>, by <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalffat', 'etalce0', 'etalkoutr', 'etalec50neSap', 'etale0sap', 'etalec50dexSap', 'etalec50neDap', 'etalec50dexDap', 'etalec50neHr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalf_available_fat', 'etalrbase_norepinephrine', 'etalkoutr', 'etalec50neSap', 'etale0sap', 'etalec50dexSap', 'etalec50neDap', 'etalec50dexDap', 'etalec50neHr'</span></span>
 <span><span class="va">sc72</span> <span class="op">&lt;-</span> <span class="fu">solve_route</span><span class="op">(</span><span class="va">modt</span>, <span class="st">"depot"</span>, tmax <span class="op">=</span> <span class="fl">72</span>, by <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalffat', 'etalce0', 'etalkoutr', 'etalec50neSap', 'etale0sap', 'etalec50dexSap', 'etalec50neDap', 'etalec50dexDap', 'etalec50neHr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalf_available_fat', 'etalrbase_norepinephrine', 'etalkoutr', 'etalec50neSap', 'etale0sap', 'etalec50dexSap', 'etalec50neDap', 'etalec50dexDap', 'etalec50neHr'</span></span>
 <span><span class="va">trap</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">s</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">Cc</span><span class="op">[</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="va">s</span><span class="op">$</span><span class="va">Cc</span><span class="op">[</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">time</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">auc_iv</span> <span class="op">&lt;-</span> <span class="fu">trap</span><span class="op">(</span><span class="va">iv72</span><span class="op">)</span></span>
 <span><span class="va">auc_sc</span> <span class="op">&lt;-</span> <span class="fu">trap</span><span class="op">(</span><span class="va">sc72</span><span class="op">)</span></span>
@@ -429,12 +429,12 @@ zero.</p>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">infuse</span><span class="op">(</span><span class="va">modt</span>, <span class="st">"central"</span>, rate_ugph <span class="op">=</span> <span class="va">d</span> <span class="op">*</span> <span class="fl">80</span>, inf_dur <span class="op">=</span> <span class="fl">10</span>, tmax <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>time <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">time</span>, release <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">release</span>, dose <span class="op">=</span> <span class="va">d</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalffat', 'etalce0', 'etalkoutr', 'etalec50neSap', 'etale0sap', 'etalec50dexSap', 'etalec50neDap', 'etalec50dexDap', 'etalec50neHr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalffat', 'etalce0', 'etalkoutr', 'etalec50neSap', 'etale0sap', 'etalec50dexSap', 'etalec50neDap', 'etalec50dexDap', 'etalec50neHr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalffat', 'etalce0', 'etalkoutr', 'etalec50neSap', 'etale0sap', 'etalec50dexSap', 'etalec50neDap', 'etalec50dexDap', 'etalec50neHr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalffat', 'etalce0', 'etalkoutr', 'etalec50neSap', 'etale0sap', 'etalec50dexSap', 'etalec50neDap', 'etalec50dexDap', 'etalec50neHr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalffat', 'etalce0', 'etalkoutr', 'etalec50neSap', 'etale0sap', 'etalec50dexSap', 'etalec50neDap', 'etalec50dexDap', 'etalec50neHr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalffat', 'etalce0', 'etalkoutr', 'etalec50neSap', 'etale0sap', 'etalec50dexSap', 'etalec50neDap', 'etalec50dexDap', 'etalec50neHr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalf_available_fat', 'etalrbase_norepinephrine', 'etalkoutr', 'etalec50neSap', 'etale0sap', 'etalec50dexSap', 'etalec50neDap', 'etalec50dexDap', 'etalec50neHr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalf_available_fat', 'etalrbase_norepinephrine', 'etalkoutr', 'etalec50neSap', 'etale0sap', 'etalec50dexSap', 'etalec50neDap', 'etalec50dexDap', 'etalec50neHr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalf_available_fat', 'etalrbase_norepinephrine', 'etalkoutr', 'etalec50neSap', 'etale0sap', 'etalec50dexSap', 'etalec50neDap', 'etalec50dexDap', 'etalec50neHr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalf_available_fat', 'etalrbase_norepinephrine', 'etalkoutr', 'etalec50neSap', 'etale0sap', 'etalec50dexSap', 'etalec50neDap', 'etalec50dexDap', 'etalec50neHr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalf_available_fat', 'etalrbase_norepinephrine', 'etalkoutr', 'etalec50neSap', 'etale0sap', 'etalec50dexSap', 'etalec50neDap', 'etalec50dexDap', 'etalec50neHr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalf_available_fat', 'etalrbase_norepinephrine', 'etalkoutr', 'etalec50neSap', 'etale0sap', 'etalec50dexSap', 'etalec50neDap', 'etalec50dexDap', 'etalec50neHr'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">ne_grid</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">release</span>, colour <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">dose</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -465,12 +465,12 @@ zero.</p>
 <span>    <span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"time"</span>, <span class="st">"Cc"</span>, <span class="st">"dose"</span>, <span class="st">"route"</span><span class="op">)</span><span class="op">]</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalffat', 'etalce0', 'etalkoutr', 'etalec50neSap', 'etale0sap', 'etalec50dexSap', 'etalec50neDap', 'etalec50dexDap', 'etalec50neHr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalffat', 'etalce0', 'etalkoutr', 'etalec50neSap', 'etale0sap', 'etalec50dexSap', 'etalec50neDap', 'etalec50dexDap', 'etalec50neHr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalffat', 'etalce0', 'etalkoutr', 'etalec50neSap', 'etale0sap', 'etalec50dexSap', 'etalec50neDap', 'etalec50dexDap', 'etalec50neHr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalffat', 'etalce0', 'etalkoutr', 'etalec50neSap', 'etale0sap', 'etalec50dexSap', 'etalec50neDap', 'etalec50dexDap', 'etalec50neHr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalffat', 'etalce0', 'etalkoutr', 'etalec50neSap', 'etale0sap', 'etalec50dexSap', 'etalec50neDap', 'etalec50dexDap', 'etalec50neHr'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalffat', 'etalce0', 'etalkoutr', 'etalec50neSap', 'etale0sap', 'etalec50dexSap', 'etalec50neDap', 'etalec50dexDap', 'etalec50neHr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalf_available_fat', 'etalrbase_norepinephrine', 'etalkoutr', 'etalec50neSap', 'etale0sap', 'etalec50dexSap', 'etalec50neDap', 'etalec50dexDap', 'etalec50neHr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalf_available_fat', 'etalrbase_norepinephrine', 'etalkoutr', 'etalec50neSap', 'etale0sap', 'etalec50dexSap', 'etalec50neDap', 'etalec50dexDap', 'etalec50neHr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalf_available_fat', 'etalrbase_norepinephrine', 'etalkoutr', 'etalec50neSap', 'etale0sap', 'etalec50dexSap', 'etalec50neDap', 'etalec50dexDap', 'etalec50neHr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalf_available_fat', 'etalrbase_norepinephrine', 'etalkoutr', 'etalec50neSap', 'etale0sap', 'etalec50dexSap', 'etalec50neDap', 'etalec50dexDap', 'etalec50neHr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalf_available_fat', 'etalrbase_norepinephrine', 'etalkoutr', 'etalec50neSap', 'etale0sap', 'etalec50dexSap', 'etalec50neDap', 'etalec50dexDap', 'etalec50neHr'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalfdepot', 'etalf_available_fat', 'etalrbase_norepinephrine', 'etalkoutr', 'etalec50neSap', 'etale0sap', 'etalec50dexSap', 'etalec50neDap', 'etalec50dexDap', 'etalec50neHr'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">inf_profiles</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc</span>, colour <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">dose</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>

@@ -845,7 +845,7 @@ mass 261.09 g/mol), the unit of the Kerbusch 2000 model.</p>
 <span><span class="co"># average doubling of the relative enzyme amount'.</span></span>
 <span><span class="va">enz_24</span> <span class="op">&lt;-</span> <span class="va">combo</span><span class="op">$</span><span class="va">enz_pool</span><span class="op">[</span><span class="va">combo</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="va">ifo_start</span> <span class="op">+</span> <span class="fl">24</span><span class="op">]</span></span>
 <span><span class="va">enz_24</span></span>
-<span><span class="co">#&gt; [1] 1.904888</span></span>
+<span><span class="co">#&gt; [1] 1.904887</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">alone</span><span class="op">$</span><span class="va">enz_pool</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span>,</span>
 <span>  <span class="va">enz_24</span> <span class="op">&gt;</span> <span class="fl">1.6</span>, <span class="va">enz_24</span> <span class="op">&lt;</span> <span class="fl">2.6</span>,</span>

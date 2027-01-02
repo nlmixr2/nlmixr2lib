@@ -284,7 +284,7 @@ here for review.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>ltin</code> (Tin)</td>
+<code>ldur_intestine</code> (Tin)</td>
 <td>85.9 min</td>
 <td>Table III, Structural</td>
 </tr>
@@ -547,7 +547,7 @@ prose.</p>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
 <span><span class="va">th</span> <span class="op">&lt;-</span> <span class="va">ui</span><span class="op">$</span><span class="va">theta</span></span>
 <span></span>
-<span><span class="va">tin</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"ltin"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">dur_intestine</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"ldur_intestine"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">smax</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lsmax"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">fglc</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lfglucose"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">kout</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkout"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
@@ -562,7 +562,7 @@ prose.</p>
 <span></span>
 <span><span class="co"># Equation 5 with S = 1 (placebo). Fang 2013 Discussion: "the estimated glucose</span></span>
 <span><span class="co"># emptying rate is similar at about 491 mg/min".</span></span>
-<span><span class="va">k0_placebo</span> <span class="op">&lt;-</span> <span class="va">D_MEAL_MG</span> <span class="op">*</span> <span class="va">fglc</span> <span class="op">/</span> <span class="va">tin</span></span>
+<span><span class="va">k0_placebo</span> <span class="op">&lt;-</span> <span class="va">D_MEAL_MG</span> <span class="op">*</span> <span class="va">fglc</span> <span class="op">/</span> <span class="va">dur_intestine</span></span>
 <span></span>
 <span><span class="co"># Equation 4. Fang 2013 Discussion: "The estimated stimulatory effect of</span></span>
 <span><span class="co"># pramlintide on Tin was about 2-3-fold in this study".</span></span>
@@ -790,73 +790,73 @@ automatic ODE-to-<code>linCmt()</code> conversion corrupts the
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
 <span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_lcl_1, etaiov_lcl_2, etaiov_lrbase_1, etaiov_lrbase_2, etaiov_lrbase_3, etaiov_lrbase_4</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etald1', 'etaiov_lcl_1', 'etaiov_lcl_2', 'etaltin', 'etalkout', 'etalfglucose', 'etalrbase', 'etaiov_lrbase_1', 'etaiov_lrbase_2', 'etaiov_lrbase_3', 'etaiov_lrbase_4', 'etaexpSd_Gc'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etald1', 'etaiov_lcl_1', 'etaiov_lcl_2', 'etaldur_intestine', 'etalkout', 'etalfglucose', 'etalrbase', 'etaiov_lrbase_1', 'etaiov_lrbase_2', 'etaiov_lrbase_3', 'etaiov_lrbase_4', 'etaexpSd_Gc'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_lcl_1, etaiov_lcl_2, etaiov_lrbase_1, etaiov_lrbase_2, etaiov_lrbase_3, etaiov_lrbase_4</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
 <span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_lcl_1, etaiov_lcl_2, etaiov_lrbase_1, etaiov_lrbase_2, etaiov_lrbase_3, etaiov_lrbase_4</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etald1', 'etaiov_lcl_1', 'etaiov_lcl_2', 'etaltin', 'etalkout', 'etalfglucose', 'etalrbase', 'etaiov_lrbase_1', 'etaiov_lrbase_2', 'etaiov_lrbase_3', 'etaiov_lrbase_4', 'etaexpSd_Gc'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etald1', 'etaiov_lcl_1', 'etaiov_lcl_2', 'etaldur_intestine', 'etalkout', 'etalfglucose', 'etalrbase', 'etaiov_lrbase_1', 'etaiov_lrbase_2', 'etaiov_lrbase_3', 'etaiov_lrbase_4', 'etaexpSd_Gc'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_lcl_1, etaiov_lcl_2, etaiov_lrbase_1, etaiov_lrbase_2, etaiov_lrbase_3, etaiov_lrbase_4</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
 <span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_lcl_1, etaiov_lcl_2, etaiov_lrbase_1, etaiov_lrbase_2, etaiov_lrbase_3, etaiov_lrbase_4</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etald1', 'etaiov_lcl_1', 'etaiov_lcl_2', 'etaltin', 'etalkout', 'etalfglucose', 'etalrbase', 'etaiov_lrbase_1', 'etaiov_lrbase_2', 'etaiov_lrbase_3', 'etaiov_lrbase_4', 'etaexpSd_Gc'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etald1', 'etaiov_lcl_1', 'etaiov_lcl_2', 'etaldur_intestine', 'etalkout', 'etalfglucose', 'etalrbase', 'etaiov_lrbase_1', 'etaiov_lrbase_2', 'etaiov_lrbase_3', 'etaiov_lrbase_4', 'etaexpSd_Gc'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_lcl_1, etaiov_lcl_2, etaiov_lrbase_1, etaiov_lrbase_2, etaiov_lrbase_3, etaiov_lrbase_4</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
 <span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_lcl_1, etaiov_lcl_2, etaiov_lrbase_1, etaiov_lrbase_2, etaiov_lrbase_3, etaiov_lrbase_4</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etald1', 'etaiov_lcl_1', 'etaiov_lcl_2', 'etaltin', 'etalkout', 'etalfglucose', 'etalrbase', 'etaiov_lrbase_1', 'etaiov_lrbase_2', 'etaiov_lrbase_3', 'etaiov_lrbase_4', 'etaexpSd_Gc'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etald1', 'etaiov_lcl_1', 'etaiov_lcl_2', 'etaldur_intestine', 'etalkout', 'etalfglucose', 'etalrbase', 'etaiov_lrbase_1', 'etaiov_lrbase_2', 'etaiov_lrbase_3', 'etaiov_lrbase_4', 'etaexpSd_Gc'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_lcl_1, etaiov_lcl_2, etaiov_lrbase_1, etaiov_lrbase_2, etaiov_lrbase_3, etaiov_lrbase_4</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
 <span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_lcl_1, etaiov_lcl_2, etaiov_lrbase_1, etaiov_lrbase_2, etaiov_lrbase_3, etaiov_lrbase_4</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etald1', 'etaiov_lcl_1', 'etaiov_lcl_2', 'etaltin', 'etalkout', 'etalfglucose', 'etalrbase', 'etaiov_lrbase_1', 'etaiov_lrbase_2', 'etaiov_lrbase_3', 'etaiov_lrbase_4', 'etaexpSd_Gc'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etald1', 'etaiov_lcl_1', 'etaiov_lcl_2', 'etaldur_intestine', 'etalkout', 'etalfglucose', 'etalrbase', 'etaiov_lrbase_1', 'etaiov_lrbase_2', 'etaiov_lrbase_3', 'etaiov_lrbase_4', 'etaexpSd_Gc'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_lcl_1, etaiov_lcl_2, etaiov_lrbase_1, etaiov_lrbase_2, etaiov_lrbase_3, etaiov_lrbase_4</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
 <span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_lcl_1, etaiov_lcl_2, etaiov_lrbase_1, etaiov_lrbase_2, etaiov_lrbase_3, etaiov_lrbase_4</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etald1', 'etaiov_lcl_1', 'etaiov_lcl_2', 'etaltin', 'etalkout', 'etalfglucose', 'etalrbase', 'etaiov_lrbase_1', 'etaiov_lrbase_2', 'etaiov_lrbase_3', 'etaiov_lrbase_4', 'etaexpSd_Gc'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etald1', 'etaiov_lcl_1', 'etaiov_lcl_2', 'etaldur_intestine', 'etalkout', 'etalfglucose', 'etalrbase', 'etaiov_lrbase_1', 'etaiov_lrbase_2', 'etaiov_lrbase_3', 'etaiov_lrbase_4', 'etaexpSd_Gc'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_lcl_1, etaiov_lcl_2, etaiov_lrbase_1, etaiov_lrbase_2, etaiov_lrbase_3, etaiov_lrbase_4</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
 <span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_lcl_1, etaiov_lcl_2, etaiov_lrbase_1, etaiov_lrbase_2, etaiov_lrbase_3, etaiov_lrbase_4</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etald1', 'etaiov_lcl_1', 'etaiov_lcl_2', 'etaltin', 'etalkout', 'etalfglucose', 'etalrbase', 'etaiov_lrbase_1', 'etaiov_lrbase_2', 'etaiov_lrbase_3', 'etaiov_lrbase_4', 'etaexpSd_Gc'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etald1', 'etaiov_lcl_1', 'etaiov_lcl_2', 'etaldur_intestine', 'etalkout', 'etalfglucose', 'etalrbase', 'etaiov_lrbase_1', 'etaiov_lrbase_2', 'etaiov_lrbase_3', 'etaiov_lrbase_4', 'etaexpSd_Gc'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_lcl_1, etaiov_lcl_2, etaiov_lrbase_1, etaiov_lrbase_2, etaiov_lrbase_3, etaiov_lrbase_4</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
 <span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_lcl_1, etaiov_lcl_2, etaiov_lrbase_1, etaiov_lrbase_2, etaiov_lrbase_3, etaiov_lrbase_4</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etald1', 'etaiov_lcl_1', 'etaiov_lcl_2', 'etaltin', 'etalkout', 'etalfglucose', 'etalrbase', 'etaiov_lrbase_1', 'etaiov_lrbase_2', 'etaiov_lrbase_3', 'etaiov_lrbase_4', 'etaexpSd_Gc'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etald1', 'etaiov_lcl_1', 'etaiov_lcl_2', 'etaldur_intestine', 'etalkout', 'etalfglucose', 'etalrbase', 'etaiov_lrbase_1', 'etaiov_lrbase_2', 'etaiov_lrbase_3', 'etaiov_lrbase_4', 'etaexpSd_Gc'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_lcl_1, etaiov_lcl_2, etaiov_lrbase_1, etaiov_lrbase_2, etaiov_lrbase_3, etaiov_lrbase_4</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
 <span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_lcl_1, etaiov_lcl_2, etaiov_lrbase_1, etaiov_lrbase_2, etaiov_lrbase_3, etaiov_lrbase_4</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etald1', 'etaiov_lcl_1', 'etaiov_lcl_2', 'etaltin', 'etalkout', 'etalfglucose', 'etalrbase', 'etaiov_lrbase_1', 'etaiov_lrbase_2', 'etaiov_lrbase_3', 'etaiov_lrbase_4', 'etaexpSd_Gc'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etald1', 'etaiov_lcl_1', 'etaiov_lcl_2', 'etaldur_intestine', 'etalkout', 'etalfglucose', 'etalrbase', 'etaiov_lrbase_1', 'etaiov_lrbase_2', 'etaiov_lrbase_3', 'etaiov_lrbase_4', 'etaexpSd_Gc'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_lcl_1, etaiov_lcl_2, etaiov_lrbase_1, etaiov_lrbase_2, etaiov_lrbase_3, etaiov_lrbase_4</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
 <span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_lcl_1, etaiov_lcl_2, etaiov_lrbase_1, etaiov_lrbase_2, etaiov_lrbase_3, etaiov_lrbase_4</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etald1', 'etaiov_lcl_1', 'etaiov_lcl_2', 'etaltin', 'etalkout', 'etalfglucose', 'etalrbase', 'etaiov_lrbase_1', 'etaiov_lrbase_2', 'etaiov_lrbase_3', 'etaiov_lrbase_4', 'etaexpSd_Gc'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etald1', 'etaiov_lcl_1', 'etaiov_lcl_2', 'etaldur_intestine', 'etalkout', 'etalfglucose', 'etalrbase', 'etaiov_lrbase_1', 'etaiov_lrbase_2', 'etaiov_lrbase_3', 'etaiov_lrbase_4', 'etaexpSd_Gc'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_lcl_1, etaiov_lcl_2, etaiov_lrbase_1, etaiov_lrbase_2, etaiov_lrbase_3, etaiov_lrbase_4</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
 <span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_lcl_1, etaiov_lcl_2, etaiov_lrbase_1, etaiov_lrbase_2, etaiov_lrbase_3, etaiov_lrbase_4</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etald1', 'etaiov_lcl_1', 'etaiov_lcl_2', 'etaltin', 'etalkout', 'etalfglucose', 'etalrbase', 'etaiov_lrbase_1', 'etaiov_lrbase_2', 'etaiov_lrbase_3', 'etaiov_lrbase_4', 'etaexpSd_Gc'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etald1', 'etaiov_lcl_1', 'etaiov_lcl_2', 'etaldur_intestine', 'etalkout', 'etalfglucose', 'etalrbase', 'etaiov_lrbase_1', 'etaiov_lrbase_2', 'etaiov_lrbase_3', 'etaiov_lrbase_4', 'etaexpSd_Gc'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_lcl_1, etaiov_lcl_2, etaiov_lrbase_1, etaiov_lrbase_2, etaiov_lrbase_3, etaiov_lrbase_4</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
 <span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etaiov_lcl_1, etaiov_lcl_2, etaiov_lrbase_1, etaiov_lrbase_2, etaiov_lrbase_3, etaiov_lrbase_4</span></span>
 <span><span class="co">#&gt; as a work-around try putting the mu-referenced expression on a simple line</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etald1', 'etaiov_lcl_1', 'etaiov_lcl_2', 'etaltin', 'etalkout', 'etalfglucose', 'etalrbase', 'etaiov_lrbase_1', 'etaiov_lrbase_2', 'etaiov_lrbase_3', 'etaiov_lrbase_4', 'etaexpSd_Gc'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etald1', 'etaiov_lcl_1', 'etaiov_lcl_2', 'etaldur_intestine', 'etalkout', 'etalfglucose', 'etalrbase', 'etaiov_lrbase_1', 'etaiov_lrbase_2', 'etaiov_lrbase_3', 'etaiov_lrbase_4', 'etaexpSd_Gc'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">sim</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Gc</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co"># Solver tolerance can put the far tail marginally below zero; assert a</span></span>

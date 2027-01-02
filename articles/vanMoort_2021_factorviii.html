@@ -271,7 +271,7 @@ V2</td>
 <td>Table 2 final model, 13.7%</td>
 </tr>
 <tr class="odd">
-<td><code>theta_bdp</code></td>
+<td><code>f_underread_bdd</code></td>
 <td>fixed(0) (unreported)</td>
 <td>Supplementary Table S2 model 13 ‘correction for FVIII-BDD’</td>
 </tr>
@@ -1063,8 +1063,8 @@ model of Tables 2 and 3). The correction added no parameter (9
 parameters in both models 10 and 13), so it was fixed, but its value is
 not reported anywhere in the paper or the supplement. It is encoded in
 the form the same group used in Preijers 2021
-(<code>Cc = prediction * (1 - theta_bdp * FORM_FVIII_BDD)</code>) with
-<code>theta_bdp</code> held at <code>fixed(0)</code>, so
+(<code>Cc = prediction * (1 - f_underread_bdd * FORM_FVIII_BDD)</code>)
+with <code>f_underread_bdd</code> held at <code>fixed(0)</code>, so
 <code>FORM_FVIII_BDD</code> currently has no effect. The population
 parameters describe the FVIII activity of full-length and plasma-derived
 products; Refacto AF samples (4 of 57 patients) would read lower by the

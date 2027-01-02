@@ -184,7 +184,8 @@ hilum). The paper reports 1386 platelet count observations. Age, body
 surface area, sex, total proteins, and HIO carrier solution were tested
 as covariates on the PD model parameters and did not reach significance;
 only prior splenectomy was retained (multiplicative factor Phi = 0.475
-on the platelet random-destruction rate constant <code>ks</code>).</p>
+on the platelet random-destruction rate constant
+<code>kdeath_platelet</code>).</p>
 <p><code>readModelDb("PerezRuixo_2015_oxaliplatin_platelet_dynamics")()$population</code>
 returns the same information programmatically.</p>
 </div>
@@ -216,7 +217,7 @@ feedback</td>
 </tr>
 <tr class="even">
 <td>5-compartment Friberg-Bulitta transit chain,
-<code>d/dt(transit_i) = ktr * transit_{i-1} - ktr * transit_i - ks * transit_i</code>
+<code>d/dt(transit_i) = ktr * transit_{i-1} - ktr * transit_i - kdeath_platelet * transit_i</code>
 </td>
 <td>Eqs. 2-3</td>
 <td>Methods paragraph “The differential equations governing the platelet
@@ -260,12 +261,13 @@ assumed to inhibit”</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lks = log(8.86e-3)</code> (1/h; spleen-intact reference)</td>
+<code>lkdeath_platelet = log(8.86e-3)</code> (1/h; spleen-intact
+reference)</td>
 <td>ks</td>
 <td>Table I row “k s (x 10^-3 /h)” = 8.86 (RSE 16.8%)</td>
 </tr>
 <tr class="even">
-<td><code>lphi_splen = log(0.475)</code></td>
+<td><code>lsf_splen_kdeath_platelet = log(0.475)</code></td>
 <td>Splenectomy factor Phi</td>
 <td>Table I row “Splenectomy factor (Phi)” = 0.475 (RSE 26.2%)</td>
 </tr>
@@ -287,12 +289,12 @@ assumed to inhibit”</td>
 </tr>
 <tr class="even">
 <td>
-<code>lalpha = log(0.881)</code> (L/mg)</td>
+<code>lslope_drug_effect = log(0.881)</code> (L/mg)</td>
 <td>alpha</td>
 <td>Table I row “alpha (L/mg)” = 0.881 (RSE 17.2%)</td>
 </tr>
 <tr class="odd">
-<td><code>lbeta = log(2.63)</code></td>
+<td><code>lpow_drug_effect = log(2.63)</code></td>
 <td>beta</td>
 <td>Table I row “beta” = 2.63 (RSE 17.4%)</td>
 </tr>
@@ -310,7 +312,7 @@ assumed to inhibit”</td>
 </tr>
 <tr class="even">
 <td>
-<code>etalks ~ 0.4947</code> (CV 80.0%)</td>
+<code>etalkdeath_platelet ~ 0.4947</code> (CV 80.0%)</td>
 <td>omega_ks</td>
 <td>Table I IIV row “omega k s” = 80.0%</td>
 </tr>
@@ -364,7 +366,7 @@ Perez-Ruixo 2013 popPK (not packaged here); this vignette approximates
 it with a placeholder rise-and-decay profile.</li>
 <li>
 <code>PRIOR_SPLEN</code> (0/1) – prior splenectomy indicator.
-Multiplicative effect on <code>ks</code> via
+Multiplicative effect on <code>kdeath_platelet</code> via
 <code>ks_i = ks * 0.475^PRIOR_SPLEN</code> (splenectomized patients have
 47.5% reduction in random platelet destruction, prolonging platelet
 lifespan from 3.23 to 7.78 days).</li>
@@ -467,7 +469,7 @@ interindividual random effects and simulate the four arms.</p>
 <span>  addDosing <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  keep      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"arm"</span>, <span class="st">"PRIOR_SPLEN"</span>, <span class="st">"CP_OXA_MGL"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalplt0', 'etalktr', 'etalks', 'etalkp', 'etalalpha'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcirc0', 'etalktr', 'etalkdeath_platelet', 'etalk_decay_surgery', 'etalslope_drug_effect'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="co"># Report units in days for plotting.</span></span>
@@ -500,8 +502,8 @@ signature: a thrombocytopenia nadir around day 7 in HIO-treated arms, a
 rebound thrombocytosis peak around day 25, and a slow return to baseline
 by day 50. Splenectomized subjects should show a lower nadir and a
 higher peak than spleen-intact subjects (paper Discussion: 47.5%
-reduction in <code>ks</code> translates to a 2.1-fold longer platelet
-lifespan).</p>
+reduction in <code>kdeath_platelet</code> translates to a 2.1-fold
+longer platelet lifespan).</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim_typ</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">arm</span>, <span class="va">day</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -729,10 +731,10 @@ simulation can layer an exogenous decay on the observation.</p></li>
 conditions.</strong> The paper’s Eq. 4 states an approximate
 <code>transit_i = PLT0 / N_PLT</code> uniform initialization, which is
 NOT the exact steady state of a Friberg-Bulitta chain with
-per-compartment random-destruction rate <code>ks</code>. The packaged
-model computes the exact geometric-decay SS
+per-compartment random-destruction rate <code>kdeath_platelet</code>.
+The packaged model computes the exact geometric-decay SS
 <code>transit_i(0) = transit_1(0) * r_ss^(i-1)</code> with
-<code>r_ss &lt;- ktr / (ktr + ks)</code> and normalises so
+<code>r_ss &lt;- ktr / (ktr + kdeath_platelet)</code> and normalises so
 <code>sum(transit_i(0), i = 1..5) = PLT0</code> exactly. This preserves
 the paper’s baseline platelet count as the pre-surgery equilibrium
 without transient drift. The <code>ic-check</code> chunk above verifies

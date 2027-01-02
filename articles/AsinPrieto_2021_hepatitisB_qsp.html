@@ -276,9 +276,9 @@ comments)</td>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">ini_df</span>, digits <span class="op">=</span> <span class="fl">6</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <colgroup>
-<col width="14%">
-<col width="10%">
-<col width="75%">
+<col width="20%">
+<col width="9%">
+<col width="70%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">name</th>
@@ -302,13 +302,13 @@ comments)</td>
 <td align="left">Lymph nodes volume (mL)</td>
 </tr>
 <tr class="even">
-<td align="left">hbv0</td>
+<td align="left">rbase_hbv</td>
 <td align="right">6.7000e-01</td>
 <td align="left">Initial liver HBV inoculum; 0 = uninfected baseline
 (virion/mL)</td>
 </tr>
 <tr class="odd">
-<td align="left">kinf</td>
+<td align="left">k_infection_hepatocyte</td>
 <td align="right">0.0000e+00</td>
 <td align="left">Hepatocyte infection rate constant (mL/virion/day)</td>
 </tr>
@@ -405,7 +405,7 @@ comments)</td>
 <td align="left">CTL production in the lymph node (cell/mL/day)</td>
 </tr>
 <tr class="odd">
-<td align="left">krec_ctl</td>
+<td align="left">k_recruitment_ctl</td>
 <td align="right">1.0000e-01</td>
 <td align="left">CTL recruitment by activated DC in the lymph node
 (cell/cell/day)</td>
@@ -531,7 +531,7 @@ comments)</td>
 <td align="left">Mean transit time of plasmablasts (day)</td>
 </tr>
 <tr class="odd">
-<td align="left">n_pb</td>
+<td align="left">n_transit_plasmablast</td>
 <td align="right">5.0000e+00</td>
 <td align="left">Number of plasmablast transit compartments
 (unitless)</td>
@@ -548,7 +548,7 @@ comments)</td>
 (1/day)</td>
 </tr>
 <tr class="even">
-<td align="left">hep_tot</td>
+<td align="left">hep_total</td>
 <td align="right">1.3300e+08</td>
 <td align="left">Total liver hepatocytes (cell/mL)</td>
 </tr>
@@ -704,7 +704,7 @@ synthesis (molecule/mL)</td>
 (virion/mL)</td>
 </tr>
 <tr class="even">
-<td align="left">gamma_ctl</td>
+<td align="left">hill_ctl</td>
 <td align="right">4.0000e+00</td>
 <td align="left">Shape parameter of HBV effect on CTL proliferation
 (unitless)</td>
@@ -744,7 +744,7 @@ derived several synthesis rates and initial conditions “to keep
 homeostasis” (Table S1 footnotes 3-5, 8-12 and Table S2 footnotes 32 and
 35).</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">base</span> <span class="op">&lt;-</span> <span class="fu">solve_hbv</span><span class="op">(</span>params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>hbv0 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">base</span> <span class="op">&lt;-</span> <span class="fu">solve_hbv</span><span class="op">(</span>params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>rbase_hbv <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">drift</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>state <span class="op">=</span> <span class="va">mod</span><span class="op">$</span><span class="va">state</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rowwise.html" class="external-link">rowwise</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>

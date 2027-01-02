@@ -240,7 +240,7 @@ The table below collects them in one place for review.</p>
 <td>Table 3, K_m_R column (shared between arms)</td>
 </tr>
 <tr class="odd">
-<td><code>lki</code></td>
+<td><code>lki_renal_probenecid</code></td>
 <td>log(69.3 mg/L)</td>
 <td>Table 3, K_ic column (probenecid competitive inhibition
 constant)</td>
@@ -304,7 +304,7 @@ rows</td>
 <td>log(1 + 0.20^2); Table 3 K_m_R CV = 20%</td>
 </tr>
 <tr class="odd">
-<td><code>etalki</code></td>
+<td><code>etalki_renal_probenecid</code></td>
 <td>0.06541</td>
 <td>log(1 + 0.26^2); Table 3 K_ic CV = 26%</td>
 </tr>
@@ -473,7 +473,7 @@ lognormal IIV on Ka and Tlag (both with CV 100%+).</p>
 <span>  covsInterpolation <span class="op">=</span> <span class="st">"linear"</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etaltlag', 'etalcl_nonrenal', 'etalvc', 'etalvp', 'etalq', 'etalvmax', 'etalkm', 'etalki'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etaltlag', 'etalcl_nonrenal', 'etalvc', 'etalvp', 'etalq', 'etalvmax', 'etalkm', 'etalki_renal_probenecid'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_typical</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -684,8 +684,8 @@ plus the competitively inhibited saturable secretion, evaluated on the
 from the paper’s sampling design), and non-renal CL is their
 difference.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">renal_rate</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">Cc</span>, <span class="va">vmax</span>, <span class="va">km</span>, <span class="va">ki</span>, <span class="va">cp_prb</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fl">2</span> <span class="op">*</span> <span class="va">Cc</span> <span class="op">+</span> <span class="va">vmax</span> <span class="op">*</span> <span class="va">Cc</span> <span class="op">/</span> <span class="op">(</span><span class="va">km</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">cp_prb</span> <span class="op">/</span> <span class="va">ki</span><span class="op">)</span> <span class="op">+</span> <span class="va">Cc</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">renal_rate</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">Cc</span>, <span class="va">vmax</span>, <span class="va">km</span>, <span class="va">ki_renal_probenecid</span>, <span class="va">cp_prb</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fl">2</span> <span class="op">*</span> <span class="va">Cc</span> <span class="op">+</span> <span class="va">vmax</span> <span class="op">*</span> <span class="va">Cc</span> <span class="op">/</span> <span class="op">(</span><span class="va">km</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">cp_prb</span> <span class="op">/</span> <span class="va">ki_renal_probenecid</span><span class="op">)</span> <span class="op">+</span> <span class="va">Cc</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">clr_subject</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
@@ -693,7 +693,7 @@ difference.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">treatment</span>, <span class="va">id</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
 <span>    auc_0_72 <span class="op">=</span> <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/pk.calc.auxc.html" class="external-link">pk.calc.auc</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="va">time</span>, interval <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">72</span><span class="op">)</span>, auc.type <span class="op">=</span> <span class="st">"AUClast"</span>, method <span class="op">=</span> <span class="st">"linear"</span><span class="op">)</span>,</span>
-<span>    ae_0_72  <span class="op">=</span> <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/pk.calc.auxc.html" class="external-link">pk.calc.auc</a></span><span class="op">(</span><span class="fu">renal_rate</span><span class="op">(</span><span class="va">Cc</span>, <span class="va">vmax</span>, <span class="va">km</span>, <span class="va">ki</span>, <span class="va">CP_PRB_MGL</span><span class="op">)</span>, <span class="va">time</span>,</span>
+<span>    ae_0_72  <span class="op">=</span> <span class="fu">PKNCA</span><span class="fu">::</span><span class="fu"><a href="https://humanpred.github.io/pknca/reference/pk.calc.auxc.html" class="external-link">pk.calc.auc</a></span><span class="op">(</span><span class="fu">renal_rate</span><span class="op">(</span><span class="va">Cc</span>, <span class="va">vmax</span>, <span class="va">km</span>, <span class="va">ki_renal_probenecid</span>, <span class="va">CP_PRB_MGL</span><span class="op">)</span>, <span class="va">time</span>,</span>
 <span>                                  interval <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">72</span><span class="op">)</span>, auc.type <span class="op">=</span> <span class="st">"AUClast"</span>, method <span class="op">=</span> <span class="st">"linear"</span><span class="op">)</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>

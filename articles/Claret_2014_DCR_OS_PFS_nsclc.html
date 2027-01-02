@@ -319,7 +319,7 @@ review.</p>
 <tbody>
 <tr class="odd">
 <td>OS</td>
-<td><code>mu_os_int</code></td>
+<td><code>mean_log_time_os_int</code></td>
 <td>1.855</td>
 <td>0.0613</td>
 <td>Table 2, row “Intercept”</td>
@@ -340,14 +340,14 @@ review.</p>
 </tr>
 <tr class="even">
 <td>OS</td>
-<td><code>lsigma_os</code></td>
+<td><code>lsd_log_time_os</code></td>
 <td>-0.370</td>
 <td>0.0308</td>
 <td>Table 2, row “Log (scale)”</td>
 </tr>
 <tr class="odd">
 <td>PFS</td>
-<td><code>mu_pfs_int</code></td>
+<td><code>mean_log_time_pfs_int</code></td>
 <td>0.466</td>
 <td>0.0477</td>
 <td>Table 3, row “Intercept”</td>
@@ -368,7 +368,7 @@ review.</p>
 </tr>
 <tr class="even">
 <td>PFS</td>
-<td><code>lsigma_pfs</code></td>
+<td><code>lsd_log_time_pfs</code></td>
 <td>-0.641</td>
 <td>0.0282</td>
 <td>Table 3, row “Log (scale)”</td>
@@ -613,7 +613,7 @@ identities, so they are asserted tightly.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_os</span><span class="op">$</span><span class="va">cumhazard_os</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">sim_os</span><span class="op">$</span><span class="va">sur_os</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 3. sur_os matches the closed-form log-normal survivor function.</span></span>
-<span><span class="va">sur_closed</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">pnorm</a></span><span class="op">(</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">sim_os</span><span class="op">$</span><span class="va">time</span><span class="op">)</span> <span class="op">-</span> <span class="va">sim_os</span><span class="op">$</span><span class="va">mu_os</span><span class="op">)</span> <span class="op">/</span> <span class="va">sim_os</span><span class="op">$</span><span class="va">sigma_os</span><span class="op">)</span></span>
+<span><span class="va">sur_closed</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">pnorm</a></span><span class="op">(</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">sim_os</span><span class="op">$</span><span class="va">time</span><span class="op">)</span> <span class="op">-</span> <span class="va">sim_os</span><span class="op">$</span><span class="va">mu_os</span><span class="op">)</span> <span class="op">/</span> <span class="va">sim_os</span><span class="op">$</span><span class="va">sd_log_time_os</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_os</span><span class="op">$</span><span class="va">sur_os</span> <span class="op">-</span> <span class="va">sur_closed</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 4. Covariate effects are exact multipliers on the median. Compare the four</span></span>
@@ -693,7 +693,7 @@ multipliers.</caption>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_pfs</span><span class="op">$</span><span class="va">median_pfs</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">sim_pfs</span><span class="op">$</span><span class="va">mu_pfs</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-10</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_pfs</span><span class="op">$</span><span class="va">cumhazard_pfs</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">sim_pfs</span><span class="op">$</span><span class="va">sur_pfs</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_pfs</span><span class="op">$</span><span class="va">sur_pfs</span> <span class="op">-</span></span>
-<span>          <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">pnorm</a></span><span class="op">(</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">sim_pfs</span><span class="op">$</span><span class="va">time</span><span class="op">)</span> <span class="op">-</span> <span class="va">sim_pfs</span><span class="op">$</span><span class="va">mu_pfs</span><span class="op">)</span> <span class="op">/</span> <span class="va">sim_pfs</span><span class="op">$</span><span class="va">sigma_pfs</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span></span>
+<span>          <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">pnorm</a></span><span class="op">(</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">sim_pfs</span><span class="op">$</span><span class="va">time</span><span class="op">)</span> <span class="op">-</span> <span class="va">sim_pfs</span><span class="op">$</span><span class="va">mu_pfs</span><span class="op">)</span> <span class="op">/</span> <span class="va">sim_pfs</span><span class="op">$</span><span class="va">sd_log_time_pfs</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">med_pfs</span> <span class="op">&lt;-</span> <span class="va">sim_pfs</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">RESP_DCR</span>, <span class="va">DRUG_BEV</span>, <span class="va">median_pfs</span><span class="op">)</span></span>
@@ -1037,8 +1037,8 @@ the two underlying trials.</p>
 <span>          <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.01</span>, <span class="fl">500</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">root</span></span>
 <span><span class="op">}</span></span>
 <span></span>
-<span><span class="va">sigma_os</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.370</span><span class="op">)</span></span>
-<span><span class="va">sigma_pfs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.641</span><span class="op">)</span></span>
+<span><span class="va">sd_log_time_os</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.370</span><span class="op">)</span></span>
+<span><span class="va">sd_log_time_pfs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.641</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">arm_medians</span> <span class="op">&lt;-</span> <span class="va">arms</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rowwise.html" class="external-link">rowwise</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1047,9 +1047,9 @@ the two underlying trials.</p>
 <span>    w <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">dcr</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">p_alb_low</span><span class="op">)</span>, <span class="va">dcr</span> <span class="op">*</span> <span class="va">p_alb_low</span>,</span>
 <span>               <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">dcr</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">p_alb_low</span><span class="op">)</span>, <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">dcr</span><span class="op">)</span> <span class="op">*</span> <span class="va">p_alb_low</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    median_os  <span class="op">=</span> <span class="fu">mixture_median</span><span class="op">(</span><span class="fl">1.855</span> <span class="op">+</span> <span class="fl">0.939</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span> <span class="op">-</span> <span class="fl">0.270</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span>
-<span>                                <span class="va">sigma_os</span>, <span class="va">w</span><span class="op">)</span>,</span>
+<span>                                <span class="va">sd_log_time_os</span>, <span class="va">w</span><span class="op">)</span>,</span>
 <span>    median_pfs <span class="op">=</span> <span class="fu">mixture_median</span><span class="op">(</span><span class="fl">0.466</span> <span class="op">+</span> <span class="fl">1.378</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0.232</span> <span class="op">*</span> <span class="va">bev</span>,</span>
-<span>                                <span class="va">sigma_pfs</span>, <span class="va">w</span><span class="op">)</span></span>
+<span>                                <span class="va">sd_log_time_pfs</span>, <span class="va">w</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">ungroup</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="op">-</span><span class="va">w</span><span class="op">)</span></span>

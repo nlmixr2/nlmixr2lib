@@ -502,7 +502,7 @@ the IIV is zeroed out via <code><a href="https://nlmixr2.github.io/rxode2/refere
 <span>  events <span class="op">=</span> <span class="va">events_typ</span>,</span>
 <span>  keep   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"dose_mg"</span>, <span class="st">"route"</span>, <span class="st">"WT"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalvc', 'etalkm', 'etalrsa', 'etalec50', 'etalhgbbl', 'etalcf'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalvc', 'etalkm', 'etalconc_prior_esa', 'etalec50', 'etalhgbbl', 'etalk_drift_hgb'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -567,7 +567,7 @@ the IIV is zeroed out via <code><a href="https://nlmixr2.github.io/rxode2/refere
 <span>  events <span class="op">=</span> <span class="va">events_chronic</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">id</span> <span class="op">==</span> <span class="fl">1L</span><span class="op">)</span>,</span>
 <span>  keep   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"dose_mg"</span>, <span class="st">"route"</span>, <span class="st">"WT"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalvc', 'etalkm', 'etalrsa', 'etalec50', 'etalhgbbl', 'etalcf'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalvc', 'etalkm', 'etalconc_prior_esa', 'etalec50', 'etalhgbbl', 'etalk_drift_hgb'</span></span>
 <span></span>
 <span><span class="va">sim_chronic</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">evid</span> <span class="op">!=</span> <span class="fl">1L</span>, <span class="va">time</span> <span class="op">&lt;=</span> <span class="fl">24</span> <span class="op">*</span> <span class="fl">365</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -805,16 +805,16 @@ component, which is implausible for a validated ELISA assay.</p></li>
 reporting.</strong> Naik 2013 Table 7 reports omega^2 = 8.92 for EC50
 (with IIV “298.7% CV”) and omega^2 = 10.6 for CF (with IIV “325.6% CV”).
 The omega^2 values are used directly as the log-normal variances of
-<code>etalec50</code> and <code>etalcf</code>. The reported CV% uses the
-linear approximation <code>sqrt(omega^2) * 100</code>, which is accurate
-when omega^2 is small but breaks down for large values: the rigorous
-log-normal CV of EC50 is <code>sqrt(exp(8.92) - 1)</code> ~= 8,640%,
-which spans many orders of magnitude in individual EC50 estimates. The
-packaged model retains the literal omega^2 values so the IIV faithfully
-reproduces the published NONMEM run; downstream simulations with the
-full omega matrix will therefore have very wide prediction intervals on
-EC50 / CF and on the secondary Hgb response. For typical-value
-simulation (e.g., Figure 6 replication) use
+<code>etalec50</code> and <code>etalk_drift_hgb</code>. The reported CV%
+uses the linear approximation <code>sqrt(omega^2) * 100</code>, which is
+accurate when omega^2 is small but breaks down for large values: the
+rigorous log-normal CV of EC50 is <code>sqrt(exp(8.92) - 1)</code> ~=
+8,640%, which spans many orders of magnitude in individual EC50
+estimates. The packaged model retains the literal omega^2 values so the
+IIV faithfully reproduces the published NONMEM run; downstream
+simulations with the full omega matrix will therefore have very wide
+prediction intervals on EC50 / CF and on the secondary Hgb response. For
+typical-value simulation (e.g., Figure 6 replication) use
 <code><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">rxode2::zeroRe()</a></code> to drop the IIV.</p></li>
 <li><p><strong>ESAD covariate column.</strong> The Naik 2013 ESAD
 covariate is registered canonically in

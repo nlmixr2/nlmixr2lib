@@ -264,7 +264,8 @@ apparent volume (<code>kem</code>, <code>Vm</code>, <code>mk12</code>,
 </td>
 </tr>
 <tr class="odd">
-<td>Cytotoxicity <code>kkill</code> / feedback <code>gamma</code>
+<td>Cytotoxicity <code>kkill</code> / feedback
+<code>pow_feedback</code>
 </td>
 <td>
 <code>12.6 1/uM/day</code> / <code>0.602</code>
@@ -308,7 +309,7 @@ intestinal cell dynamics to Shankaran et al. (2018), and human plasma
 citrulline turnover to Crenn et al. (2008) and Moinard et al. (2008).
 Only <code>kkill</code> was calibrated against published mean duodenal
 villus area loss after cancer chemotherapy (Keefe et al. 2000), and
-<code>gamma</code> was set to half the rat estimate
+<code>pow_feedback</code> was set to half the rat estimate
 (<code>0.602 / 2 = 0.301</code>) to reflect slower human enterocyte
 proliferation. Predictions were evaluated against clinical diarrhea time
 courses for 125 mg/m^2 weekly (4 weeks on / 2 weeks off; Shankaran et
@@ -413,7 +414,7 @@ and
 <td>Table 1 (Irinotecan TK)</td>
 </tr>
 <tr class="odd">
-<td><code>ldmp</code></td>
+<td><code>led50_presystemic_irinotecan</code></td>
 <td>
 <code>log(458)</code> (<code>458 mg/kg</code>)</td>
 <td>
@@ -463,7 +464,7 @@ and
 <td>Table 1 (SN-38 TK)</td>
 </tr>
 <tr class="odd">
-<td><code>ldmm</code></td>
+<td><code>led50_presystemic_sn38</code></td>
 <td>
 <code>log(4.16)</code> (<code>4.16 mg/kg</code>)</td>
 <td>
@@ -472,8 +473,8 @@ and
 </tr>
 <tr class="even">
 <td>
-<code>lsc_ss</code>, <code>lk_sc</code>, <code>lk_ppc</code>,
-<code>lk_ent</code>, <code>cv_ratio</code>
+<code>lrbase_stem</code>, <code>lkgrow_stem</code>,
+<code>lk_ppc</code>, <code>lk_ent</code>, <code>cv_ratio</code>
 </td>
 <td>
 <code>fixed</code>: <code>10</code>, <code>1.5</code>,
@@ -494,7 +495,7 @@ and
 <td>Table 1 (TD)</td>
 </tr>
 <tr class="even">
-<td><code>lgamma</code></td>
+<td><code>lpow_feedback</code></td>
 <td>
 <code>log(0.602)</code> (<code>0.602</code>)</td>
 <td>
@@ -642,8 +643,8 @@ and
 </tr>
 <tr class="even">
 <td>
-<code>lsc_ss</code>, <code>lk_sc</code>, <code>lk_ppc</code>,
-<code>lk_ent</code>, <code>cv_ratio</code>
+<code>lrbase_stem</code>, <code>lkgrow_stem</code>,
+<code>lk_ppc</code>, <code>lk_ent</code>, <code>cv_ratio</code>
 </td>
 <td>
 <code>fixed</code>: <code>10</code>, <code>0.333</code>,
@@ -664,7 +665,7 @@ and
 <td>Table 2; calibrated to Keefe 2000</td>
 </tr>
 <tr class="even">
-<td><code>lgamma</code></td>
+<td><code>lpow_feedback</code></td>
 <td><code>fixed(log(0.301))</code></td>
 <td><code>0.301</code></td>
 <td>Table 2 (<code>0.602 / 2</code>)</td>

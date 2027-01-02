@@ -242,7 +242,7 @@ model):</p>
 e_ba      = imax * DOSE^hill / (ed50^hill + DOSE^hill)
 e_statin  = imax_statin * CONMED_&lt;STATIN&gt;_DOSE^hill_statin /
               (ed50_statin^hill_statin + CONMED_&lt;STATIN&gt;_DOSE^hill_statin)
-e_total   = e_ba + e_statin + gamma_statin_ba * e_ba * e_statin
+e_total   = e_ba + e_statin + interaction_statin_bempedoic_acid * e_ba * e_statin
 d/dt(ldl) = kin * (1 - e_total) - kout * ldl
 ldl(0)    = rbase</code></pre>
 <p>For the monotherapy model, <code>e_statin = 0</code> and
@@ -430,7 +430,8 @@ ldl(0)    = rbase</code></pre>
 </tr>
 <tr class="odd">
 <td>
-<code>gamma_statin_ba</code> (unitless, fixed)</td>
+<code>interaction_statin_bempedoic_acid</code> (unitless,
+fixed)</td>
 <td align="right">n/a</td>
 <td align="right">-1.35</td>
 <td align="right">-1.35</td>
@@ -1631,8 +1632,8 @@ states that <code>E_BA</code>, <code>E_statin</code>, and
 reproducing every cell of Table 3 and Table 4, <code>E_BA</code> and
 <code>E_statin</code> enter as positive fractional inhibitions
 (<code>imax = 0.34</code>, <code>imax_statin = 0.787</code>) with
-<code>gamma_statin_ba = -1.35</code>, giving sub-additive (less than
-multiplicative) combination inhibition. Encoding
+<code>interaction_statin_bempedoic_acid = -1.35</code>, giving
+sub-additive (less than multiplicative) combination inhibition. Encoding
 <code>limax = log(0.34)</code> also matches the log-normal IIV
 (<code>theta_i = theta_TV * exp(eta_i)</code>) applied to
 <code>Emax-BA</code> in Table 1.</li>

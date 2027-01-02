@@ -300,31 +300,31 @@ were done at weeks 0, 12, 24, 36, 48, 84, 96, 108 and 116 (Table 3).</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lbase</code> (tvbase)</td>
+<code>lrbase</code> (tvbase)</td>
 <td>1.87 counts</td>
 <td>Table 4</td>
 </tr>
 <tr class="even">
 <td>
-<code>cov_time_base</code> (tv-alpha)</td>
+<code>cov_time_rbase</code> (tv-alpha)</td>
 <td>-0.0058 per week</td>
 <td>Table 4</td>
 </tr>
 <tr class="odd">
 <td>
-<code>cov_trt_time_base</code> (tv-beta)</td>
+<code>cov_trt_time_rbase</code> (tv-beta)</td>
 <td>-0.0058 per week</td>
 <td>Table 4</td>
 </tr>
 <tr class="even">
 <td>
-<code>cov_cavphos_base</code> (tvdPhos)</td>
+<code>cov_cavphos_rbase</code> (tvdPhos)</td>
 <td>-0.26 per mg/dL</td>
 <td>Table 4</td>
 </tr>
 <tr class="odd">
 <td>
-<code>etalbase</code> (IIV-base)</td>
+<code>etalrbase</code> (IIV-base)</td>
 <td>CV 45.15%</td>
 <td>Table 4</td>
 </tr>
@@ -370,9 +370,9 @@ were done at weeks 0, 12, 24, 36, 48, 84, 96, 108 and 116 (Table 3).</p>
 <span>    <span class="st">"Typical elimination half-life at 70 kg (day)"</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"cov_time_base"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>,</span>
-<span>    <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"cov_trt_time_base"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>,</span>
-<span>    <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"cov_cavphos_base"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>,</span>
+<span>    <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"cov_time_rbase"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>,</span>
+<span>    <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"cov_trt_time_rbase"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>,</span>
+<span>    <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"cov_cavphos_rbase"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lec50"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"le0"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">^</span><span class="va">th</span><span class="op">[[</span><span class="st">"cov_e0_ec50"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lvc"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lcl"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fl">24</span></span>
 <span>  <span class="op">)</span>,</span>
@@ -424,7 +424,7 @@ phosphorus</td>
 </table>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"cov_cavphos_base"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">-</span> <span class="op">(</span><span class="op">-</span><span class="fl">23</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.5</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"cov_cavphos_rbase"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">-</span> <span class="op">(</span><span class="op">-</span><span class="fl">23</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.5</span><span class="op">)</span></span></code></pre></div>
 <p>The serum phosphorus effect gives the 23% reduction per mg/dL that
 the Abstract states. The Abstract also says the count falls by “1% each
 week”, plus another 1% on burosumab. The Table 4 estimates give 0.58%
@@ -1184,12 +1184,12 @@ following:</p>
 <span><span class="va">scen</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>cav <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">3.5</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    from_bsl <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span></span>
-<span>      <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"cov_time_base"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"cov_trt_time_base"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="fl">24</span> <span class="op">+</span></span>
-<span>        <span class="va">th</span><span class="op">[[</span><span class="st">"cov_cavphos_base"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="va">cav</span> <span class="op">-</span> <span class="va">bl_cav</span><span class="op">)</span></span>
+<span>      <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"cov_time_rbase"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"cov_trt_time_rbase"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="fl">24</span> <span class="op">+</span></span>
+<span>        <span class="va">th</span><span class="op">[[</span><span class="st">"cov_cavphos_rbase"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="va">cav</span> <span class="op">-</span> <span class="va">bl_cav</span><span class="op">)</span></span>
 <span>    <span class="op">)</span><span class="op">)</span>,</span>
 <span>    from_llnorm <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span></span>
-<span>      <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"cov_time_base"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"cov_trt_time_base"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="fl">24</span> <span class="op">+</span></span>
-<span>        <span class="va">th</span><span class="op">[[</span><span class="st">"cov_cavphos_base"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="va">cav</span> <span class="op">-</span> <span class="fl">2.5</span><span class="op">)</span></span>
+<span>      <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"cov_time_rbase"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"cov_trt_time_rbase"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="fl">24</span> <span class="op">+</span></span>
+<span>        <span class="va">th</span><span class="op">[[</span><span class="st">"cov_cavphos_rbase"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="va">cav</span> <span class="op">-</span> <span class="fl">2.5</span><span class="op">)</span></span>
 <span>    <span class="op">)</span><span class="op">)</span>,</span>
 <span>    paper <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">48</span>, <span class="fl">74</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>

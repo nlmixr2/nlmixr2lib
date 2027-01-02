@@ -275,7 +275,7 @@ example eGFR TH1 initial 3.79 vs final 3.77, TH2 initial 3.1 vs final
 </tr>
 <tr class="even">
 <td>
-<code>prog</code> (progression rate)</td>
+<code>kprog_uacr</code> (progression rate)</td>
 <td>0.137 /year</td>
 <td>ESM Table S1, theta_pop,PROG</td>
 </tr>
@@ -296,7 +296,7 @@ example eGFR TH1 initial 3.79 vs final 3.77, TH2 initial 3.1 vs final
 <td>ESM Table S1, theta_pop,ESLOPE</td>
 </tr>
 <tr class="even">
-<td><code>epow</code></td>
+<td><code>pow_drug_effect_uacr</code></td>
 <td>0.613</td>
 <td>ESM Table S1, theta_pop,EPOW</td>
 </tr>
@@ -326,12 +326,12 @@ example eGFR TH1 initial 3.79 vs final 3.77, TH2 initial 3.1 vs final
 <td>ESM Table S1, theta_CHILDPUGH,BSLUACR</td>
 </tr>
 <tr class="even">
-<td><code>cov_crcl_prog</code></td>
+<td><code>cov_crcl_kprog_uacr</code></td>
 <td>-0.00257</td>
 <td>ESM Table S1, theta_EGFREPI0,PROG</td>
 </tr>
 <tr class="odd">
-<td><code>cov_race_asian_prog</code></td>
+<td><code>cov_race_asian_kprog_uacr</code></td>
 <td>0.0634 /year</td>
 <td>ESM Table S1, theta_ASIAN,PROG</td>
 </tr>
@@ -413,7 +413,7 @@ example eGFR TH1 initial 3.79 vs final 3.77, TH2 initial 3.1 vs final
 </tr>
 <tr class="odd">
 <td>
-<code>lpint</code> (fixed)</td>
+<code>legfr_decline_stop</code> (fixed)</td>
 <td>ln = 2.78</td>
 <td>ESM Table S2, theta_pop,PINT (fixed to the placebo model)</td>
 </tr>
@@ -436,7 +436,7 @@ example eGFR TH1 initial 3.79 vs final 3.77, TH2 initial 3.1 vs final
 </tr>
 <tr class="odd">
 <td>
-<code>dpow</code> (DPOW)</td>
+<code>pow_drug_effect_egfr</code> (DPOW)</td>
 <td>0.555</td>
 <td>ESM Table S2, theta_pop,DPOW</td>
 </tr>
@@ -498,7 +498,8 @@ example eGFR TH1 initial 3.79 vs final 3.77, TH2 initial 3.1 vs final
 <td>ESM Table S2, BOXCOX BSL / PROG</td>
 </tr>
 <tr class="odd">
-<td>omega block, <code>etapdecline</code>, <code>etalpint</code>
+<td>omega block, <code>etapdecline</code>,
+<code>etalegfr_decline_stop</code>
 </td>
 <td>see <code>ini()</code>
 </td>
@@ -711,9 +712,9 @@ record models discontinuation.</p>
 <span>                     labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Placebo"</span>, <span class="st">"Finerenone 10 mg OD"</span>, <span class="st">"Finerenone 20 mg OD"</span><span class="op">)</span><span class="op">)</span></span>
 <span>    <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaprog', 'etaeslope'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaprog', 'etaeslope'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaprog', 'etaeslope'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etakprog_uacr', 'etaeslope'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etakprog_uacr', 'etaeslope'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etakprog_uacr', 'etaeslope'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">fig3a</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">years</span>, <span class="va">ratio</span>, colour <span class="op">=</span> <span class="va">dose</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
@@ -743,9 +744,9 @@ UACR effect is already saturating between the two marketed doses.</p>
 <span>                     labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Placebo"</span>, <span class="st">"Finerenone 10 mg OD"</span>, <span class="st">"Finerenone 20 mg OD"</span><span class="op">)</span><span class="op">)</span></span>
 <span>    <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">fig3b</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">years</span>, <span class="va">egfr</span>, colour <span class="op">=</span> <span class="va">dose</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
@@ -776,9 +777,9 @@ discontinuation<a class="anchor" aria-label="anchor" href="#figure-3c---reversib
 <span>  <span class="fu">simTypical</span><span class="op">(</span><span class="va">egfrTyp</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">transmute</span><span class="op">(</span>years <span class="op">=</span> <span class="va">time</span> <span class="op">/</span> <span class="op">(</span><span class="fl">365</span> <span class="op">*</span> <span class="fl">24</span><span class="op">)</span>, egfr <span class="op">=</span> <span class="va">egfrObs</span>, arm <span class="op">=</span> <span class="st">"Placebo"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">fig3c</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">years</span>, <span class="va">egfr</span>, colour <span class="op">=</span> <span class="va">arm</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
@@ -798,9 +799,9 @@ discontinuation<a class="anchor" aria-label="anchor" href="#figure-3c---reversib
 <span><span class="va">stopAt</span>   <span class="op">&lt;-</span> <span class="fl">3</span> <span class="op">*</span> <span class="fl">365</span> <span class="op">*</span> <span class="fl">24</span></span>
 <span><span class="va">window</span>   <span class="op">&lt;-</span> <span class="fl">90</span> <span class="op">*</span> <span class="fl">24</span>                       <span class="co"># ESM: follow-up eGFR within 90 days</span></span>
 <span><span class="va">stopped</span>  <span class="op">&lt;-</span> <span class="fu">simTypical</span><span class="op">(</span><span class="va">egfrTyp</span>, <span class="fl">20</span>, <span class="fl">0</span>, stopTime <span class="op">=</span> <span class="va">stopAt</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
 <span><span class="va">placebo</span>  <span class="op">&lt;-</span> <span class="fu">simTypical</span><span class="op">(</span><span class="va">egfrTyp</span>,  <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
 <span><span class="va">at</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">d</span>, <span class="va">tt</span><span class="op">)</span> <span class="va">d</span><span class="op">$</span><span class="va">egfrObs</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">time</span> <span class="op">-</span> <span class="va">tt</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span>
 <span></span>
 <span><span class="va">reboundActive</span>  <span class="op">&lt;-</span> <span class="fu">at</span><span class="op">(</span><span class="va">stopped</span>, <span class="va">stopAt</span> <span class="op">+</span> <span class="va">window</span><span class="op">)</span> <span class="op">/</span> <span class="fu">at</span><span class="op">(</span><span class="va">stopped</span>, <span class="va">stopAt</span> <span class="op">-</span> <span class="fl">24</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span></span>
@@ -834,9 +835,9 @@ discontinuation<a class="anchor" aria-label="anchor" href="#figure-3c---reversib
 <span>                <span class="st">"5.4% (model-based, ESM Sect. 1.1)"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>caption <span class="op">=</span> <span class="st">"Reversibility of the acute eGFR decline (Goulooze 2022 Sect. 3.3, ESM Sect. 1.1)."</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span></code></pre></div>
 <table class="table">
 <caption>Reversibility of the acute eGFR decline (Goulooze 2022 Sect.
 3.3, ESM Sect. 1.1).</caption>
@@ -914,18 +915,18 @@ expected to coincide exactly.</p>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">UACR</span>, <span class="va">eGFR</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"endpoint"</span>, values_to <span class="op">=</span> <span class="st">"value"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaprog', 'etaeslope'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaprog', 'etaeslope'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaprog', 'etaeslope'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaprog', 'etaeslope'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaprog', 'etaeslope'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaprog', 'etaeslope'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaprog', 'etaeslope'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaprog', 'etaeslope'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etakprog_uacr', 'etaeslope'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etakprog_uacr', 'etaeslope'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etakprog_uacr', 'etaeslope'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etakprog_uacr', 'etaeslope'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etakprog_uacr', 'etaeslope'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etakprog_uacr', 'etaeslope'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etakprog_uacr', 'etaeslope'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etakprog_uacr', 'etaeslope'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">fig6</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">years</span>, <span class="va">value</span>, colour <span class="op">=</span> <span class="va">arm</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
@@ -961,7 +962,7 @@ and the exposure metric together.</p>
 <code class="sourceCode R"><span><span class="co"># Maximal UACR decline vs placebo, and change in the chronic eGFR slope (the</span></span>
 <span><span class="co"># rate of decline between years 1 and 4, per Sect. 2.3) vs placebo.</span></span>
 <span><span class="va">placeboUacr</span> <span class="op">&lt;-</span> <span class="fu">simTypical</span><span class="op">(</span><span class="va">uacrTyp</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaprog', 'etaeslope'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etakprog_uacr', 'etaeslope'</span></span>
 <span></span>
 <span><span class="va">maxUacrDecline</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">dose</span>, <span class="va">sglt</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="fu">simTypical</span><span class="op">(</span><span class="va">uacrTyp</span>, <span class="va">dose</span>, <span class="va">sglt</span><span class="op">)</span><span class="op">$</span><span class="va">uacrObs</span> <span class="op">/</span> <span class="va">placeboUacr</span><span class="op">$</span><span class="va">uacrObs</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
@@ -998,18 +999,18 @@ and the exposure metric together.</p>
 <span>    `Chronic eGFR slope change, simulated (%)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">simSlope</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>    `Chronic eGFR slope change, published (%)` <span class="op">=</span> <span class="va">pubSlope</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaprog', 'etaeslope'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaprog', 'etaeslope'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaprog', 'etaeslope'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etaprog', 'etaeslope'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etakprog_uacr', 'etaeslope'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etakprog_uacr', 'etaeslope'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etakprog_uacr', 'etaeslope'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etakprog_uacr', 'etaeslope'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">table4</span><span class="op">$</span><span class="va">`Maximal UACR decline, simulated (%)`</span> <span class="op">-</span></span>
@@ -1099,38 +1100,38 @@ decline<a class="anchor" aria-label="anchor" href="#table-3---covariate-impact-o
 <span>    `20 mg, simulated (%)`  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">sim20</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>    `20 mg, published (%)`  <span class="op">=</span> <span class="va">pub20</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">table3</span><span class="op">$</span><span class="va">`10 mg, simulated (%)`</span> <span class="op">-</span> <span class="va">table3</span><span class="op">$</span><span class="va">`10 mg, published (%)`</span><span class="op">)</span>,</span>
 <span>              <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">table3</span><span class="op">$</span><span class="va">`20 mg, simulated (%)`</span> <span class="op">-</span> <span class="va">table3</span><span class="op">$</span><span class="va">`20 mg, published (%)`</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;=</span> <span class="fl">0.3</span><span class="op">)</span></span>
@@ -1408,17 +1409,17 @@ that point as 16.2 mL/min/1.73 m^2 (Sect. 3.3). This is a steady-state
 check: released at the stabilisation point with no drug, the state
 should hold.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">pint</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">2.78</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">egfr_decline_stop</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">2.78</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Placebo, typical covariates, started exactly at the stabilisation point.</span></span>
 <span><span class="va">held</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="va">egfrTyp</span>,</span>
 <span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">refSubject</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>CONMED_SGLT2I <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  events <span class="op">=</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">4</span> <span class="op">*</span> <span class="fl">365</span> <span class="op">*</span> <span class="fl">24</span>, by <span class="op">=</span> <span class="fl">30</span> <span class="op">*</span> <span class="fl">24</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  inits  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>egfr <span class="op">=</span> <span class="va">pint</span><span class="op">)</span>,</span>
+<span>  inits  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>egfr <span class="op">=</span> <span class="va">egfr_decline_stop</span><span class="op">)</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalpint'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase_egfr', 'etaldslope', 'etapdecline', 'etalegfr_decline_stop'</span></span>
 <span><span class="co"># Simulated columns used below are finite.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">held</span><span class="op">$</span><span class="va">egfr</span><span class="op">)</span><span class="op">)</span></span>
@@ -1430,7 +1431,7 @@ should hold.</p>
 <span>               <span class="st">"eGFR at t = 0 when released at the stabilisation point"</span>,</span>
 <span>               <span class="st">"eGFR after 4 years"</span>,</span>
 <span>               <span class="st">"Total drift over 4 years"</span><span class="op">)</span>,</span>
-<span>  Value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2f mL/min/1.73 m^2"</span>, <span class="va">pint</span><span class="op">)</span>,</span>
+<span>  Value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2f mL/min/1.73 m^2"</span>, <span class="va">egfr_decline_stop</span><span class="op">)</span>,</span>
 <span>            <span class="st">"16.2 mL/min/1.73 m^2"</span>,</span>
 <span>            <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.4f"</span>, <span class="va">held</span><span class="op">$</span><span class="va">egfr</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>            <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.4f"</span>, <span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">held</span><span class="op">$</span><span class="va">egfr</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>

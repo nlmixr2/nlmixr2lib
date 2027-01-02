@@ -186,13 +186,13 @@ zero (S4 Text Table A), the final model sets <code>g = 0</code> and
 couples the two upper-respiratory compartments statistically through
 shared subject-level random effects on infectivity (<code>beta</code>)
 and viral production (<code>p</code>), and a shared infected-cell loss
-rate (<code>delta</code>) across sites (S4 Text Table B). Because this
-is a mechanistic natural-history viral dynamics model without systemic
-drug pharmacokinetics, validation follows mechanistic checks
-(disease-free equilibrium, dimensional analysis, cell mass balance,
-derived epidemiological metrics) and replication of the published
-trajectories (Figure 6, S6 Text, and Figures 1 and 3) rather than PK
-non-compartmental analysis.</p>
+rate (<code>kdeath_infected</code>) across sites (S4 Text Table B).
+Because this is a mechanistic natural-history viral dynamics model
+without systemic drug pharmacokinetics, validation follows mechanistic
+checks (disease-free equilibrium, dimensional analysis, cell mass
+balance, derived epidemiological metrics) and replication of the
+published trajectories (Figure 6, S6 Text, and Figures 1 and 3) rather
+than PK non-compartmental analysis.</p>
 </div>
 <div class="section level2">
 <h2 id="population">Population<a class="anchor" aria-label="anchor" href="#population"></a>
@@ -298,28 +298,28 @@ A)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lbeta_nasopharynx</code> (<code>beta_N</code>)</td>
+<code>lkinfect_nasopharynx</code> (<code>beta_N</code>)</td>
 <td>
 <code>log(1.2e-3)</code> mL/copies/day</td>
 <td>Table 1 (RSE 12%); S3 Text Table B</td>
 </tr>
 <tr class="even">
 <td>
-<code>lbeta_trachea</code> (<code>beta_T</code>)</td>
+<code>lkinfect_trachea</code> (<code>beta_T</code>)</td>
 <td>
 <code>log(1.8e-3)</code> mL/copies/day</td>
 <td>Table 1 (RSE 42%); S3 Text Table C</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lp_nasopharynx</code> (<code>p_N</code>)</td>
+<code>lprod_virus_nasopharynx</code> (<code>p_N</code>)</td>
 <td>
 <code>log(4.8e4)</code> copies/cell/day</td>
 <td>Table 1 (RSE 40%); S3 Text Table B</td>
 </tr>
 <tr class="even">
 <td>
-<code>lp_trachea</code> (<code>p_T</code>)</td>
+<code>lprod_virus_trachea</code> (<code>p_T</code>)</td>
 <td>
 <code>log(2.2e4)</code> copies/cell/day</td>
 <td>Table 1 (RSE 49%)</td>
@@ -340,20 +340,20 @@ A)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>ldelta</code> (<code>delta</code>)</td>
+<code>lkdeath_infected</code> (<code>kdeath_infected</code>)</td>
 <td>
 <code>log(1.9)</code> 1/day</td>
 <td>Table 1 (RSE 9%); S4 Text Table B</td>
 </tr>
 <tr class="even">
 <td>
-<code>lc</code> (<code>c</code>)</td>
+<code>lkel_virus</code> (<code>kel_virus</code>)</td>
 <td>
 <code>fixed(log(10))</code> 1/day</td>
 <td>Table 1 and Methods, “Fixed parameters”</td>
 </tr>
 <tr class="odd">
-<td><code>mu</code></td>
+<td><code>f_virus_infectious</code></td>
 <td>
 <code>fixed(1e-4)</code> (fraction)</td>
 <td>Methods, “Fixed parameters”; S3 Text Tables B-C; S8 Text rebuttal
@@ -361,7 +361,8 @@ A)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lk</code> (<code>k</code>)</td>
+<code>lk_eclipse_infected</code>
+(<code>k_eclipse_infected</code>)</td>
 <td>
 <code>fixed(log(3))</code> 1/day</td>
 <td>Table 1 and Methods, “Fixed parameters” (8 h eclipse phase)</td>
@@ -382,7 +383,7 @@ A)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>etalbeta</code> (shared IIV on <code>beta_N</code>,
+<code>etalkinfect</code> (shared IIV on <code>beta_N</code>,
 <code>beta_T</code>)</td>
 <td><code>(0.3 * log(10))^2 = 0.4772</code></td>
 <td>Table 1 (SD 0.3, RSE 33%) + S2 Text
@@ -390,14 +391,15 @@ A)</td>
 </tr>
 <tr class="even">
 <td>
-<code>etalp</code> (shared IIV on <code>p_N</code>,
+<code>etalprod_virus</code> (shared IIV on <code>p_N</code>,
 <code>p_T</code>)</td>
 <td><code>1.0^2 = 1.0</code></td>
 <td>Table 1 (SD 1.0, RSE 27%); Eq. (7); S2 Text</td>
 </tr>
 <tr class="odd">
 <td>
-<code>etaldelta</code> (IIV on <code>delta</code>)</td>
+<code>etalkdeath_infected</code> (IIV on
+<code>kdeath_infected</code>)</td>
 <td><code>0.2^2 = 0.04</code></td>
 <td>Table 1 (SD 0.2, RSE 37%); Eq. (7); S2 Text</td>
 </tr>
@@ -419,8 +421,8 @@ A)</td>
 </tr>
 <tr class="even">
 <td>
-<code>imax_beta</code>, <code>imax_p</code>, <code>imax_mu</code>,
-<code>inoculum_scale</code>
+<code>imax_beta</code>, <code>imax_p</code>,
+<code>imax_f_infectious</code>, <code>inoculum_scale</code>
 </td>
 <td>
 <code>fixed(0)</code> / <code>fixed(1)</code>
@@ -520,7 +522,7 @@ must hold indefinitely without drift.</p>
 <span>  atol <span class="op">=</span> <span class="fl">1e-12</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etalp', 'etaldelta'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkinfect', 'etalprod_virus', 'etalkdeath_infected'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_dfe</span><span class="op">$</span><span class="va">target_nasopharynx</span><span class="op">)</span>,</span>
 <span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_dfe</span><span class="op">$</span><span class="va">target_trachea</span><span class="op">)</span>,</span>
@@ -553,7 +555,7 @@ must equal <code>T0</code>.</p>
 <span>  atol <span class="op">=</span> <span class="fl">1e-12</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etalp', 'etaldelta'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkinfect', 'etalprod_virus', 'etalkdeath_infected'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_det</span><span class="op">$</span><span class="va">log10_viral_load_nasopharynx</span><span class="op">)</span>,</span>
 <span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_det</span><span class="op">$</span><span class="va">log10_viral_load_trachea</span><span class="op">)</span>,</span>
@@ -563,8 +565,8 @@ must equal <code>T0</code>.</p>
 <span></span>
 <span><span class="co"># Trapezoidal cumulative dead cells: integral_0^t delta * infected(s) ds</span></span>
 <span><span class="va">cum_trap</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/cumsum.html" class="external-link">cumsum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">y</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">y</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">dead_N</span> <span class="op">&lt;-</span> <span class="fu">cum_trap</span><span class="op">(</span><span class="va">sim_det</span><span class="op">$</span><span class="va">time</span>, <span class="va">sim_det</span><span class="op">$</span><span class="va">delta</span> <span class="op">*</span> <span class="va">sim_det</span><span class="op">$</span><span class="va">infected_nasopharynx</span><span class="op">)</span></span>
-<span><span class="va">dead_T</span> <span class="op">&lt;-</span> <span class="fu">cum_trap</span><span class="op">(</span><span class="va">sim_det</span><span class="op">$</span><span class="va">time</span>, <span class="va">sim_det</span><span class="op">$</span><span class="va">delta</span> <span class="op">*</span> <span class="va">sim_det</span><span class="op">$</span><span class="va">infected_trachea</span><span class="op">)</span></span>
+<span><span class="va">dead_N</span> <span class="op">&lt;-</span> <span class="fu">cum_trap</span><span class="op">(</span><span class="va">sim_det</span><span class="op">$</span><span class="va">time</span>, <span class="va">sim_det</span><span class="op">$</span><span class="va">kdeath_infected</span> <span class="op">*</span> <span class="va">sim_det</span><span class="op">$</span><span class="va">infected_nasopharynx</span><span class="op">)</span></span>
+<span><span class="va">dead_T</span> <span class="op">&lt;-</span> <span class="fu">cum_trap</span><span class="op">(</span><span class="va">sim_det</span><span class="op">$</span><span class="va">time</span>, <span class="va">sim_det</span><span class="op">$</span><span class="va">kdeath_infected</span> <span class="op">*</span> <span class="va">sim_det</span><span class="op">$</span><span class="va">infected_trachea</span><span class="op">)</span></span>
 <span><span class="va">mass_err_N</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="op">(</span><span class="va">sim_det</span><span class="op">$</span><span class="va">target_nasopharynx</span> <span class="op">+</span> <span class="va">sim_det</span><span class="op">$</span><span class="va">eclipse_nasopharynx</span> <span class="op">+</span></span>
 <span>  <span class="va">sim_det</span><span class="op">$</span><span class="va">infected_nasopharynx</span> <span class="op">+</span> <span class="va">dead_N</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1.98e4</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">mass_err_T</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="op">(</span><span class="va">sim_det</span><span class="op">$</span><span class="va">target_trachea</span> <span class="op">+</span> <span class="va">sim_det</span><span class="op">$</span><span class="va">eclipse_trachea</span> <span class="op">+</span></span>
@@ -577,9 +579,9 @@ must equal <code>T0</code>.</p>
 <span>  <span class="st">"R0, trachea"</span>, <span class="st">"3.8 (CI95% 0.7-18)"</span>, <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2f"</span>, <span class="va">sim_det</span><span class="op">$</span><span class="va">R0_trachea</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span>, <span class="st">"unitless"</span>,</span>
 <span>  <span class="st">"Burst size N, nasopharynx"</span>, <span class="st">"25,000 (CI95% 5,900-72,000)"</span>, <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.0f"</span>, <span class="va">sim_det</span><span class="op">$</span><span class="va">burst_size_nasopharynx</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span>, <span class="st">"copies/cell"</span>,</span>
 <span>  <span class="st">"Burst size N, trachea"</span>, <span class="st">"11,000 (CI95% 4,000-19,000)"</span>, <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.0f"</span>, <span class="va">sim_det</span><span class="op">$</span><span class="va">burst_size_trachea</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span>, <span class="st">"copies/cell"</span>,</span>
-<span>  <span class="st">"p_N * T_N0"</span>, <span class="st">"9.5e8 (CI95% 2.0-17e8)"</span>, <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2e"</span>, <span class="va">sim_det</span><span class="op">$</span><span class="va">p_nasopharynx</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">*</span> <span class="fl">1.98e4</span><span class="op">)</span>, <span class="st">"copies/mL/day"</span>,</span>
-<span>  <span class="st">"p_T * T_T0"</span>, <span class="st">"3.9e8 (CI95% 1.2-17.7e8)"</span>, <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2e"</span>, <span class="va">sim_det</span><span class="op">$</span><span class="va">p_trachea</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">*</span> <span class="fl">1.88e4</span><span class="op">)</span>, <span class="st">"copies/mL/day"</span>,</span>
-<span>  <span class="st">"Infected-cell half-life (log(2)/delta)"</span>, <span class="st">"9 (CI95% 7-13)"</span>, <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2f"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="va">sim_det</span><span class="op">$</span><span class="va">delta</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">*</span> <span class="fl">24</span><span class="op">)</span>, <span class="st">"h"</span>,</span>
+<span>  <span class="st">"p_N * T_N0"</span>, <span class="st">"9.5e8 (CI95% 2.0-17e8)"</span>, <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2e"</span>, <span class="va">sim_det</span><span class="op">$</span><span class="va">prod_virus_nasopharynx</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">*</span> <span class="fl">1.98e4</span><span class="op">)</span>, <span class="st">"copies/mL/day"</span>,</span>
+<span>  <span class="st">"p_T * T_T0"</span>, <span class="st">"3.9e8 (CI95% 1.2-17.7e8)"</span>, <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2e"</span>, <span class="va">sim_det</span><span class="op">$</span><span class="va">prod_virus_trachea</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">*</span> <span class="fl">1.88e4</span><span class="op">)</span>, <span class="st">"copies/mL/day"</span>,</span>
+<span>  <span class="st">"Infected-cell half-life (log(2)/delta)"</span>, <span class="st">"9 (CI95% 7-13)"</span>, <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2f"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="va">sim_det</span><span class="op">$</span><span class="va">kdeath_infected</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">*</span> <span class="fl">24</span><span class="op">)</span>, <span class="st">"h"</span>,</span>
 <span>  <span class="st">"Max cell mass-balance error (nasopharynx)"</span>, <span class="st">"0"</span>, <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2e"</span>, <span class="va">mass_err_N</span><span class="op">)</span>, <span class="st">"relative"</span>,</span>
 <span>  <span class="st">"Max cell mass-balance error (trachea)"</span>, <span class="st">"0"</span>, <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2e"</span>, <span class="va">mass_err_T</span><span class="op">)</span>, <span class="st">"relative"</span></span>
 <span><span class="op">)</span></span>
@@ -673,7 +675,7 @@ from the Table 1 typical parameters (with mu = 1e-4).</caption>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_det</span><span class="op">$</span><span class="va">R0_trachea</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">/</span> <span class="fl">3.8</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.10</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_det</span><span class="op">$</span><span class="va">burst_size_nasopharynx</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">/</span> <span class="fl">25000</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.05</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_det</span><span class="op">$</span><span class="va">burst_size_trachea</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">/</span> <span class="fl">11000</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.10</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="va">sim_det</span><span class="op">$</span><span class="va">delta</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">*</span> <span class="fl">24</span><span class="op">)</span> <span class="op">-</span> <span class="fl">9</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.5</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="va">sim_det</span><span class="op">$</span><span class="va">kdeath_infected</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">*</span> <span class="fl">24</span><span class="op">)</span> <span class="op">-</span> <span class="fl">9</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.5</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
@@ -733,7 +735,7 @@ Figure 2A).</p>
 <span>  atol <span class="op">=</span> <span class="fl">1e-12</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etalp', 'etaldelta'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkinfect', 'etalprod_virus', 'etalkdeath_infected'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_fig6</span><span class="op">$</span><span class="va">log10_viral_load_nasopharynx</span><span class="op">)</span>,</span>
@@ -945,8 +947,8 @@ days).</p>
 </h3>
 <p>S6 Text compares prophylaxis blocking viral production
 (<code>imax_p</code>, Figure A) and reducing the infectious fraction
-(<code>imax_mu</code>, Figure B) alongside blocking viral entry
-(<code>imax_beta</code>, Figure 6).</p>
+(<code>imax_f_infectious</code>, Figure B) alongside blocking viral
+entry (<code>imax_beta</code>, Figure 6).</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">scen_s6</span> <span class="op">&lt;-</span> <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/expand_grid.html" class="external-link">expand_grid</a></span><span class="op">(</span></span>
 <span>  mechanism <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Block entry (beta)"</span>, <span class="st">"Block production (p)"</span>, <span class="st">"Reduce infectious fraction (mu)"</span><span class="op">)</span>,</span>
@@ -956,7 +958,7 @@ days).</p>
 <span>    id <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/row_number.html" class="external-link">row_number</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>    imax_beta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">mechanism</span> <span class="op">==</span> <span class="st">"Block entry (beta)"</span>, <span class="va">efficacy</span>, <span class="fl">0</span><span class="op">)</span>,</span>
 <span>    imax_p <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">mechanism</span> <span class="op">==</span> <span class="st">"Block production (p)"</span>, <span class="va">efficacy</span>, <span class="fl">0</span><span class="op">)</span>,</span>
-<span>    imax_mu <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">mechanism</span> <span class="op">==</span> <span class="st">"Reduce infectious fraction (mu)"</span>, <span class="va">efficacy</span>, <span class="fl">0</span><span class="op">)</span>,</span>
+<span>    imax_f_infectious <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">mechanism</span> <span class="op">==</span> <span class="st">"Reduce infectious fraction (mu)"</span>, <span class="va">efficacy</span>, <span class="fl">0</span><span class="op">)</span>,</span>
 <span>    efficacy_label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">efficacy</span> <span class="op">*</span> <span class="fl">100</span><span class="op">)</span>, <span class="st">"%"</span><span class="op">)</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"0%"</span>, <span class="st">"90%"</span>, <span class="st">"99%"</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
@@ -974,7 +976,7 @@ days).</p>
 <span>  atol <span class="op">=</span> <span class="fl">1e-12</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etalp', 'etaldelta'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkinfect', 'etalprod_virus', 'etalkdeath_infected'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_s6</span><span class="op">$</span><span class="va">log10_viral_load_nasopharynx</span><span class="op">)</span>,</span>
@@ -1014,8 +1016,8 @@ days).</p>
 <h2 id="virtual-cohort-simulation-figures-1-and-3">Virtual cohort simulation (Figures 1 and 3)<a class="anchor" aria-label="anchor" href="#virtual-cohort-simulation-figures-1-and-3"></a>
 </h2>
 <p>To verify the full population model (structural ODEs plus shared IIV
-on <code>beta</code>, <code>p</code>, and <code>delta</code>, and
-compartment-specific residual errors <code>sigma_N</code> and
+on <code>beta</code>, <code>p</code>, and <code>kdeath_infected</code>,
+and compartment-specific residual errors <code>sigma_N</code> and
 <code>sigma_T</code>), we simulate a virtual cohort of 200 cynomolgus
 macaques challenged with <code>10^6</code> pfu. Both endpoints
 (<code>dvid = 1</code> for nasopharynx, <code>dvid = 2</code> for
@@ -1211,7 +1213,7 @@ vs. Table 1 typo <code>1e-3</code>).</strong> Table 1 prints
 parameters”), the S3 Text sensitivity tables (Tables B and C, row
 <code>c = 10, mu = 10^-4</code>), and the published peer-review rebuttal
 (S8 Text, responses to Reviewers 2 and 3) explicitly state that
-<code>mu</code> was revised from <code>10^-3</code> to
+<code>f_virus_infectious</code> was revised from <code>10^-3</code> to
 <code>10^-4</code> during peer review. Only <code>mu = 1e-4</code>
 reproduces the reported basic reproduction numbers
 (<code>R0,N = 5.6</code>, <code>R0,T = 3.8</code>;
@@ -1223,7 +1225,7 @@ clears nasopharyngeal virus at <code>3.5</code> days with
 <code>mu = fixed(1e-4)</code>.</li>
 <li>
 <strong>IIV scale for viral infectivity <code>beta</code>
-(<code>etalbeta</code>).</strong> Equation (7) of the Methods states
+(<code>etalkinfect</code>).</strong> Equation (7) of the Methods states
 generically that individual parameters follow a log-normal distribution
 <code>theta_ik = gamma * exp(eta_i) * exp(alpha * I_{k=2})</code>, and
 Table 1 reports a shared random-effect SD of <code>0.3</code> (RSE 33%)
@@ -1232,16 +1234,17 @@ published Monolix structural model file (S2 Text) parameterizes
 <code>beta</code> on the base-10 log scale
 (<code>beta = 10^(bet)</code>, <code>bet2 = bet + b_bet</code>,
 <code>beta2 = 10^(bet2)</code>) while parameterizing <code>p</code> and
-<code>delta</code> on the natural-log scale
+<code>kdeath_infected</code> on the natural-log scale
 (<code>p2 = p * exp(b_p)</code>,
 <code>delta2 = delta * exp(b_delta)</code>). Because
 <code>log10(beta)</code> is negative, Monolix assigns a Normal
 distribution to <code>bet</code>, so the estimated SD <code>0.3</code>
 is on the base-10 log scale. Following the authors’ published model
-code, the maintainers encoded <code>etalbeta ~ (0.3 * log(10))^2</code>
-(natural-log variance <code>0.4772</code>, natural-log SD
-<code>0.6908</code>). Under the alternative literal-Eq. (7) natural-log
-reading (<code>etalbeta ~ 0.3^2 = 0.09</code>), median trajectories are
+code, the maintainers encoded
+<code>etalkinfect ~ (0.3 * log(10))^2</code> (natural-log variance
+<code>0.4772</code>, natural-log SD <code>0.6908</code>). Under the
+alternative literal-Eq. (7) natural-log reading
+(<code>etalkinfect ~ 0.3^2 = 0.09</code>), median trajectories are
 unchanged while between-animal spread in <code>beta</code> is
 narrower.</li>
 <li>
@@ -1274,18 +1277,19 @@ and <code>181</code> copies/mL; the difference is
 <li>
 <strong>Excluded exploratory models.</strong> Hydroxychloroquine
 effect models (S1 Text; no efficacy detected), sensitivity analyses
-varying <code>c</code>, <code>mu</code>, and ACE2+ target-cell fraction
-(S3 Text), intermediate model-selection runs (S4 Text), and alternative
-innate-immune / target-cell-proliferation models (S5 Text; explicitly
-rejected by the authors on statistical and biological grounds) are not
-packaged separately.</li>
+varying <code>kel_virus</code>, <code>f_virus_infectious</code>, and
+ACE2+ target-cell fraction (S3 Text), intermediate model-selection runs
+(S4 Text), and alternative innate-immune / target-cell-proliferation
+models (S5 Text; explicitly rejected by the authors on statistical and
+biological grounds) are not packaged separately.</li>
 <li>
 <strong>Prophylactic simulation modifiers.</strong> Parameters
-<code>imax_beta</code>, <code>imax_p</code>, <code>imax_mu</code> (all
-<code>fixed(0)</code>), and <code>inoculum_scale</code>
-(<code>fixed(1)</code>) are included to support direct replication of
-Figure 6 and S6 Text; at their defaults the model reduces identically to
-the fitted untreated natural-history model.</li>
+<code>imax_beta</code>, <code>imax_p</code>,
+<code>imax_f_infectious</code> (all <code>fixed(0)</code>), and
+<code>inoculum_scale</code> (<code>fixed(1)</code>) are included to
+support direct replication of Figure 6 and S6 Text; at their defaults
+the model reduces identically to the fitted untreated natural-history
+model.</li>
 <li>
 <strong>Errata check.</strong> The PMC JATS XML record
 (<code>PMC8007039.1</code>, PLoS Comput Biol 2021;17(3):e1008785)

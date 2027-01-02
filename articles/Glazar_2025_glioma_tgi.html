@@ -178,21 +178,21 @@ the residual error and Equation 4 for the time to progression, with the
 population values of Table 1.</p>
 <p>The tumor volume <code>tumor_size</code> (cm^3) obeys</p>
 <p><code>d/dt(tumor_size) = p * tumor_size - kkill * exp(-res * t) * tumor_size</code></p>
-<p>from treatment initiation (<code>t = 0</code>), where <code>p</code>
-is the exponential growth rate (the paper’s <code>k_ge</code>),
-<code>kkill</code> the initial kill rate and <code>res</code> the rate
-of evolution of resistance (the paper’s <code>lambda</code>). Before
-treatment the tumor grows as <code>TS0 * exp(p * t)</code>. A patient
-progresses when the tumor volume reaches <code>kappa = 1.4</code> times
-its nadir; the model output <code>ttp</code> is that time, computed in
-closed form.</p>
+<p>from treatment initiation (<code>t = 0</code>), where
+<code>kgrow</code> is the exponential growth rate (the paper’s
+<code>k_ge</code>), <code>kkill</code> the initial kill rate and
+<code>kdecay_drug_effect</code> the rate of evolution of resistance (the
+paper’s <code>lambda</code>). Before treatment the tumor grows as
+<code>TS0 * exp(p * t)</code>. A patient progresses when the tumor
+volume reaches <code>kappa = 1.4</code> times its nadir; the model
+output <code>ttp</code> is that time, computed in closed form.</p>
 <p>The three treatment modalities (hypofractionated stereotactic
 radiotherapy, bevacizumab and an immune checkpoint inhibitor) act
-together through <code>kkill</code> and <code>res</code>. There is no
-pharmacokinetics and no dose input, so the event tables below contain
-observation records only, and the PKNCA section of a usual validation is
-replaced by checks against the closed-form solutions the paper derives
-in Data S1.</p>
+together through <code>kkill</code> and <code>kdecay_drug_effect</code>.
+There is no pharmacokinetics and no dose input, so the event tables
+below contain observation records only, and the PKNCA section of a usual
+validation is replaced by checks against the closed-form solutions the
+paper derives in Data S1.</p>
 </div>
 <div class="section level2">
 <h2 id="population">Population<a class="anchor" aria-label="anchor" href="#population"></a>
@@ -234,7 +234,7 @@ censoring at day 714. No demographics are tabulated.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lp</code> (k_ge)</td>
+<code>lkgrow</code> (k_ge)</td>
 <td>log(0.0020 1/day)</td>
 <td>Table 1; Data S3 <code>kge_pop</code>
 </td>
@@ -248,13 +248,13 @@ censoring at day 714. No demographics are tabulated.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lres</code> (lambda)</td>
+<code>lkdecay_drug_effect</code> (lambda)</td>
 <td>log(0.0474 1/day)</td>
 <td>Table 1; Data S3 <code>lambda_pop</code>
 </td>
 </tr>
 <tr class="odd">
-<td><code>kappa</code></td>
+<td><code>ratio_progression_nadir</code></td>
 <td>1.4 (fixed)</td>
 <td>Methods, Progression-free survival; Data S1 section 2; Data S2</td>
 </tr>
@@ -264,7 +264,7 @@ censoring at day 714. No demographics are tabulated.</p>
 <td>Table 1 omega (SD of log-parameter, Equation 2)</td>
 </tr>
 <tr class="odd">
-<td><code>etalp</code></td>
+<td><code>etalkgrow</code></td>
 <td>0.56^2 = 0.3136</td>
 <td>Table 1 omega</td>
 </tr>
@@ -274,7 +274,7 @@ censoring at day 714. No demographics are tabulated.</p>
 <td>Table 1 omega</td>
 </tr>
 <tr class="odd">
-<td><code>etalres</code></td>
+<td><code>etalkdecay_drug_effect</code></td>
 <td>0.73^2 = 0.5329</td>
 <td>Table 1 omega</td>
 </tr>
@@ -339,7 +339,7 @@ model’s time zero; it is added below from the pre-treatment course
 <span></span>
 <span><span class="va">subj</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">rbase</span>, <span class="va">p</span>, <span class="va">kkill</span>, <span class="va">res</span>, <span class="va">ttp</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">rbase</span>, <span class="va">kgrow</span>, <span class="va">kkill</span>, <span class="va">kdecay_drug_effect</span>, <span class="va">ttp</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="check-1-the-ode-matches-the-analytic-tumor-volume-solution">Check 1: the ODE matches the analytic tumor-volume solution<a class="anchor" aria-label="anchor" href="#check-1-the-ode-matches-the-analytic-tumor-volume-solution"></a>
@@ -348,13 +348,13 @@ model’s time zero; it is added below from the pre-treatment course
 <code>t &gt;= 0</code>:
 <code>TS(t) = TS0 * exp(p * t + kkill / res * (exp(-res * t) - 1))</code>.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ts_analytic</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">t</span>, <span class="va">ts0</span>, <span class="va">p</span>, <span class="va">kkill</span>, <span class="va">res</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">ts0</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span> <span class="op">*</span> <span class="va">t</span> <span class="op">+</span> <span class="va">kkill</span> <span class="op">/</span> <span class="va">res</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">res</span> <span class="op">*</span> <span class="va">t</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">ts_analytic</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">t</span>, <span class="va">ts0</span>, <span class="va">kgrow</span>, <span class="va">kkill</span>, <span class="va">kdecay_drug_effect</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">ts0</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">kgrow</span> <span class="op">*</span> <span class="va">t</span> <span class="op">+</span> <span class="va">kkill</span> <span class="op">/</span> <span class="va">kdecay_drug_effect</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">kdecay_drug_effect</span> <span class="op">*</span> <span class="va">t</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">chk1</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
-<span>    ts_closed <span class="op">=</span> <span class="fu">ts_analytic</span><span class="op">(</span><span class="va">time</span>, <span class="va">rbase</span>, <span class="va">p</span>, <span class="va">kkill</span>, <span class="va">res</span><span class="op">)</span>,</span>
+<span>    ts_closed <span class="op">=</span> <span class="fu">ts_analytic</span><span class="op">(</span><span class="va">time</span>, <span class="va">rbase</span>, <span class="va">kgrow</span>, <span class="va">kkill</span>, <span class="va">kdecay_drug_effect</span><span class="op">)</span>,</span>
 <span>    rel_err <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">tumor_size</span> <span class="op">/</span> <span class="va">ts_closed</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
@@ -375,10 +375,10 @@ authors’ closed-form approximation (Data S1 section 4). Here the same
 root is found numerically from the analytic solution, on the log scale
 so it cannot overflow.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ttp_root</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">ts0</span>, <span class="va">p</span>, <span class="va">kkill</span>, <span class="va">res</span>, <span class="va">kappa</span> <span class="op">=</span> <span class="fl">1.4</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">log_ts</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">t</span><span class="op">)</span> <span class="va">p</span> <span class="op">*</span> <span class="va">t</span> <span class="op">+</span> <span class="va">kkill</span> <span class="op">/</span> <span class="va">res</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">res</span> <span class="op">*</span> <span class="va">t</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
-<span>  <span class="va">tstar</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">p</span> <span class="op">&lt;</span> <span class="va">kkill</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">kkill</span> <span class="op">/</span> <span class="va">p</span><span class="op">)</span> <span class="op">/</span> <span class="va">res</span> <span class="kw">else</span> <span class="fl">0</span></span>
-<span>  <span class="va">target</span> <span class="op">&lt;-</span> <span class="fu">log_ts</span><span class="op">(</span><span class="va">tstar</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">kappa</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">ttp_root</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">ts0</span>, <span class="va">kgrow</span>, <span class="va">kkill</span>, <span class="va">kdecay_drug_effect</span>, <span class="va">ratio_progression_nadir</span> <span class="op">=</span> <span class="fl">1.4</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">log_ts</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">t</span><span class="op">)</span> <span class="va">kgrow</span> <span class="op">*</span> <span class="va">t</span> <span class="op">+</span> <span class="va">kkill</span> <span class="op">/</span> <span class="va">kdecay_drug_effect</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">kdecay_drug_effect</span> <span class="op">*</span> <span class="va">t</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
+<span>  <span class="va">tstar</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">kgrow</span> <span class="op">&lt;</span> <span class="va">kkill</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">kkill</span> <span class="op">/</span> <span class="va">kgrow</span><span class="op">)</span> <span class="op">/</span> <span class="va">kdecay_drug_effect</span> <span class="kw">else</span> <span class="fl">0</span></span>
+<span>  <span class="va">target</span> <span class="op">&lt;-</span> <span class="fu">log_ts</span><span class="op">(</span><span class="va">tstar</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">ratio_progression_nadir</span><span class="op">)</span></span>
 <span>  <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/uniroot.html" class="external-link">uniroot</a></span><span class="op">(</span></span>
 <span>    <span class="kw">function</span><span class="op">(</span><span class="va">t</span><span class="op">)</span> <span class="fu">log_ts</span><span class="op">(</span><span class="va">t</span><span class="op">)</span> <span class="op">-</span> <span class="va">target</span>,</span>
 <span>    lower <span class="op">=</span> <span class="va">tstar</span>,</span>
@@ -387,10 +387,10 @@ so it cannot overflow.</p>
 <span>  <span class="op">)</span><span class="op">$</span><span class="va">root</span></span>
 <span><span class="op">}</span></span>
 <span></span>
-<span><span class="va">subj</span><span class="op">$</span><span class="va">ttp_root</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mapply.html" class="external-link">mapply</a></span><span class="op">(</span><span class="va">ttp_root</span>, <span class="va">subj</span><span class="op">$</span><span class="va">rbase</span>, <span class="va">subj</span><span class="op">$</span><span class="va">p</span>, <span class="va">subj</span><span class="op">$</span><span class="va">kkill</span>, <span class="va">subj</span><span class="op">$</span><span class="va">res</span><span class="op">)</span></span>
+<span><span class="va">subj</span><span class="op">$</span><span class="va">ttp_root</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mapply.html" class="external-link">mapply</a></span><span class="op">(</span><span class="va">ttp_root</span>, <span class="va">subj</span><span class="op">$</span><span class="va">rbase</span>, <span class="va">subj</span><span class="op">$</span><span class="va">kgrow</span>, <span class="va">subj</span><span class="op">$</span><span class="va">kkill</span>, <span class="va">subj</span><span class="op">$</span><span class="va">kdecay_drug_effect</span><span class="op">)</span></span>
 <span><span class="va">subj</span><span class="op">$</span><span class="va">ttp_rel_err</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">subj</span><span class="op">$</span><span class="va">ttp</span> <span class="op">/</span> <span class="va">subj</span><span class="op">$</span><span class="va">ttp_root</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>n_branch_shrink <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">subj</span><span class="op">$</span><span class="va">p</span> <span class="op">&lt;</span> <span class="va">subj</span><span class="op">$</span><span class="va">kkill</span><span class="op">)</span>, max_rel_err <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">subj</span><span class="op">$</span><span class="va">ttp_rel_err</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>n_branch_shrink <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">subj</span><span class="op">$</span><span class="va">kgrow</span> <span class="op">&lt;</span> <span class="va">subj</span><span class="op">$</span><span class="va">kkill</span><span class="op">)</span>, max_rel_err <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">subj</span><span class="op">$</span><span class="va">ttp_rel_err</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; n_branch_shrink     max_rel_err </span></span>
 <span><span class="co">#&gt;    2.000000e+02    9.638576e-09</span></span>
 <span><span class="co"># Deterministic given the drawn parameters; the residual is the error of the</span></span>
@@ -405,7 +405,7 @@ kill rate.</p>
 <code class="sourceCode R"><span><span class="va">mod_typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="va">branch_par</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  lp <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.0020</span>, <span class="fl">0.010</span>, <span class="fl">0.030</span>, <span class="fl">0.050</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  lkgrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.0020</span>, <span class="fl">0.010</span>, <span class="fl">0.030</span>, <span class="fl">0.050</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  lkkill <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.0245</span>, <span class="fl">0.0245</span>, <span class="fl">0.0245</span>, <span class="fl">0.0245</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">branch_ev</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fl">0</span>, cmt <span class="op">=</span> <span class="st">"tumor_size"</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span></span>
@@ -415,21 +415,21 @@ kill rate.</p>
 <span>  params <span class="op">=</span> <span class="va">branch_par</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalp', 'etalkkill', 'etalres'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow', 'etalkkill', 'etalkdecay_drug_effect'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="va">branch</span><span class="op">$</span><span class="va">ttp_root</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mapply.html" class="external-link">mapply</a></span><span class="op">(</span><span class="va">ttp_root</span>, <span class="va">branch</span><span class="op">$</span><span class="va">rbase</span>, <span class="va">branch</span><span class="op">$</span><span class="va">p</span>, <span class="va">branch</span><span class="op">$</span><span class="va">kkill</span>, <span class="va">branch</span><span class="op">$</span><span class="va">res</span><span class="op">)</span></span>
+<span><span class="va">branch</span><span class="op">$</span><span class="va">ttp_root</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mapply.html" class="external-link">mapply</a></span><span class="op">(</span><span class="va">ttp_root</span>, <span class="va">branch</span><span class="op">$</span><span class="va">rbase</span>, <span class="va">branch</span><span class="op">$</span><span class="va">kgrow</span>, <span class="va">branch</span><span class="op">$</span><span class="va">kkill</span>, <span class="va">branch</span><span class="op">$</span><span class="va">kdecay_drug_effect</span><span class="op">)</span></span>
 <span><span class="va">branch_tab</span> <span class="op">&lt;-</span> <span class="va">branch</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span></span>
-<span>    <span class="va">p</span>,</span>
+<span>    <span class="va">kgrow</span>,</span>
 <span>    <span class="va">kkill</span>,</span>
-<span>    branch <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">p</span> <span class="op">&lt;</span> <span class="va">kkill</span>, <span class="st">"shrinks first"</span>, <span class="st">"never shrinks"</span><span class="op">)</span>,</span>
+<span>    branch <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">kgrow</span> <span class="op">&lt;</span> <span class="va">kkill</span>, <span class="st">"shrinks first"</span>, <span class="st">"never shrinks"</span><span class="op">)</span>,</span>
 <span>    ttp_model <span class="op">=</span> <span class="va">ttp</span>,</span>
 <span>    <span class="va">ttp_root</span>,</span>
 <span>    rel_err <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ttp</span> <span class="op">/</span> <span class="va">ttp_root</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="va">branch_tab</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span></span>
-<span>    <span class="st">"Growth rate p (1/day)"</span> <span class="op">=</span> <span class="va">p</span>,</span>
+<span>    <span class="st">"Growth rate p (1/day)"</span> <span class="op">=</span> <span class="va">kgrow</span>,</span>
 <span>    <span class="st">"Kill rate kkill (1/day)"</span> <span class="op">=</span> <span class="va">kkill</span>,</span>
 <span>    <span class="st">"Branch of Equation 4"</span> <span class="op">=</span> <span class="va">branch</span>,</span>
 <span>    <span class="st">"Model ttp (day)"</span> <span class="op">=</span> <span class="va">ttp_model</span>,</span>
@@ -492,7 +492,7 @@ kill rate.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">branch_tab</span><span class="op">$</span><span class="va">p</span> <span class="op">&gt;=</span> <span class="va">branch_tab</span><span class="op">$</span><span class="va">kkill</span><span class="op">)</span> <span class="op">==</span> <span class="fl">2</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">branch_tab</span><span class="op">$</span><span class="va">kgrow</span> <span class="op">&gt;=</span> <span class="va">branch_tab</span><span class="op">$</span><span class="va">kkill</span><span class="op">)</span> <span class="op">==</span> <span class="fl">2</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">branch_tab</span><span class="op">$</span><span class="va">rel_err</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co"># The typical patient of Table 1 progresses 242.2 days after treatment</span></span>
@@ -506,7 +506,7 @@ kill rate.</p>
 <code class="sourceCode R"><span><span class="co"># Pre-treatment baseline scan at day -14 from the pre-treatment course of</span></span>
 <span><span class="co"># Equation 1 (no kill term before treatment), then the on-treatment scans.</span></span>
 <span><span class="va">baseline_scan</span> <span class="op">&lt;-</span> <span class="va">subj</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">id</span>, time <span class="op">=</span> <span class="op">-</span><span class="fl">14</span>, tumor_size <span class="op">=</span> <span class="va">rbase</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">14</span> <span class="op">*</span> <span class="va">p</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">id</span>, time <span class="op">=</span> <span class="op">-</span><span class="fl">14</span>, tumor_size <span class="op">=</span> <span class="va">rbase</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">14</span> <span class="op">*</span> <span class="va">kgrow</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">scans</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="va">baseline_scan</span>,</span>
 <span>  <span class="va">sim</span> <span class="op">|&gt;</span></span>
@@ -666,11 +666,11 @@ treatment is obtained from the pre-treatment growth
 negative times.</li>
 <li>
 <strong>Parameter names.</strong> The paper’s <code>k_ge</code> is
-the generic TGI growth constant <code>p</code> of the package
+the generic TGI growth constant <code>kgrow</code> of the package
 conventions, and the paper’s <code>lambda</code> (rate of evolution of
-resistance) is <code>res</code>, the name used by the other Claret-type
-models in the package. <code>TS0</code> is the baseline
-<code>rbase</code>.</li>
+resistance) is <code>kdecay_drug_effect</code>, the name used by the
+other Claret-type models in the package. <code>TS0</code> is the
+baseline <code>rbase</code>.</li>
 <li>
 <strong>Continuous TTP.</strong> The <code>TTE()</code> function of
 Data S2 rounds TTP up to whole days with <code>ceil()</code>. The model

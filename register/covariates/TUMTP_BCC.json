@@ -1,1 +1,0 @@
-{"names":["TUMTP_BCC"],"notes":"Follows the `TUMTP_<type>` decomposition pattern. Not to be confused with `TUMTP_BCL` (B-cell lymphoma).","aliases":["`TUMTYPN` (integer-coded tumor type; level 2 = BCC in the Nguyen 2022 control stream) -- decompose into `TUMTP_BCC = as.integer(TUMTYPN == 2)`."],"models":[{"n":"Nguyen_2022_cemiplimab","v":"Nguyen_2022_cemiplimab"}]}

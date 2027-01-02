@@ -414,7 +414,7 @@ parameter set for its burn-in, as in
 <span>  <span class="op">}</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">solve_robust</span><span class="op">(</span></span>
 <span>    <span class="va">ev</span>,</span>
-<span>    params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">params</span>, hat1 <span class="op">=</span> <span class="va">base</span><span class="op">[[</span><span class="st">"AT1"</span><span class="op">]</span><span class="op">]</span>, hat2 <span class="op">=</span> <span class="va">base</span><span class="op">[[</span><span class="st">"AT2"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>    params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">params</span>, rbase_at1 <span class="op">=</span> <span class="va">base</span><span class="op">[[</span><span class="st">"AT1"</span><span class="op">]</span><span class="op">]</span>, rbase_at2 <span class="op">=</span> <span class="va">base</span><span class="op">[[</span><span class="st">"AT2"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>    inits <span class="op">=</span> <span class="va">base</span></span>
 <span>  <span class="op">)</span></span>
 <span>  <span class="va">s</span><span class="op">$</span><span class="va">day</span> <span class="op">&lt;-</span> <span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">/</span> <span class="va">day</span> <span class="op">-</span> <span class="va">pre</span></span>
@@ -449,7 +449,7 @@ is the pre-infection steady state the authors’ driver uses.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ini_est</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">mod</span><span class="op">$</span><span class="va">iniDf</span><span class="op">$</span><span class="va">est</span>, <span class="va">mod</span><span class="op">$</span><span class="va">iniDf</span><span class="op">$</span><span class="va">name</span><span class="op">)</span></span>
 <span><span class="va">p_u2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  a_ifnb_i <span class="op">=</span> <span class="fl">0</span>, a_ifnb_dc <span class="op">=</span> <span class="fl">0</span>, k_v <span class="op">=</span> <span class="fl">0</span>, k_i <span class="op">=</span> <span class="fl">0</span>, k_dat <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  a_ifnb_i <span class="op">=</span> <span class="fl">0</span>, a_ifnb_dc <span class="op">=</span> <span class="fl">0</span>, emax_activation_virus <span class="op">=</span> <span class="fl">0</span>, emax_activation_infected <span class="op">=</span> <span class="fl">0</span>, k_dat <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  k_n_ifng <span class="op">=</span> <span class="fl">0</span>, k_n_tnfa <span class="op">=</span> <span class="fl">0</span>, k_n_gmcsf <span class="op">=</span> <span class="fl">0</span>, k_n_il17c <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  a_il6_i <span class="op">=</span> <span class="fl">0</span>, a_tnf_i <span class="op">=</span> <span class="fl">0</span></span>
 <span><span class="op">)</span></span>
@@ -752,11 +752,11 @@ where the nominal curve also reaches 1e2 near day 50.</p>
 <h2 id="sensitivity-of-the-innate-response-figure-6">Sensitivity of the innate response (Figure 6)<a class="anchor" aria-label="anchor" href="#sensitivity-of-the-innate-response-figure-6"></a>
 </h2>
 <p><code>run_parameter_sweep.m</code> scales the strength
-(<code>k_v</code>, <code>k_I</code>) and the half-saturation constants
-(<code>km_v</code>, <code>km_I</code>) of innate activation by virus and
-infected cells over a 9 x 9 grid, starting every run from the nominal
-burned-in state. Sensitivity is the inverse of the <code>km</code>
-multiplier.</p>
+(<code>emax_activation_virus</code>, <code>k_I</code>) and the
+half-saturation constants (<code>ec50_activation_virus</code>,
+<code>km_I</code>) of innate activation by virus and infected cells over
+a 9 x 9 grid, starting every run from the nominal burned-in state.
+Sensitivity is the inverse of the <code>km</code> multiplier.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">km_samples</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.01</span>, <span class="fl">0.05</span>, <span class="fl">0.1</span>, <span class="fl">0.5</span>, <span class="fl">1</span>, <span class="fl">5</span>, <span class="fl">10</span>, <span class="fl">50</span>, <span class="fl">100</span><span class="op">)</span></span>
 <span><span class="va">k_samples</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.25</span>, <span class="fl">0.5</span>, <span class="fl">0.75</span>, <span class="fl">1</span>, <span class="fl">2.5</span>, <span class="fl">5</span>, <span class="fl">7.5</span>, <span class="fl">10</span><span class="op">)</span></span>
@@ -764,8 +764,8 @@ multiplier.</p>
 <span><span class="va">sweep</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">grid</span><span class="op">)</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">g</span> <span class="op">&lt;-</span> <span class="va">grid</span><span class="op">[</span><span class="va">i</span>, <span class="op">]</span></span>
 <span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    k_v <span class="op">=</span> <span class="va">ini_est</span><span class="op">[[</span><span class="st">"k_v"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">g</span><span class="op">$</span><span class="va">k_mult</span>, k_i <span class="op">=</span> <span class="va">ini_est</span><span class="op">[[</span><span class="st">"k_i"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">g</span><span class="op">$</span><span class="va">k_mult</span>,</span>
-<span>    km_v <span class="op">=</span> <span class="va">ini_est</span><span class="op">[[</span><span class="st">"km_v"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">g</span><span class="op">$</span><span class="va">km_mult</span>, km_i <span class="op">=</span> <span class="va">ini_est</span><span class="op">[[</span><span class="st">"km_i"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">g</span><span class="op">$</span><span class="va">km_mult</span></span>
+<span>    emax_activation_virus <span class="op">=</span> <span class="va">ini_est</span><span class="op">[[</span><span class="st">"emax_activation_virus"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">g</span><span class="op">$</span><span class="va">k_mult</span>, emax_activation_infected <span class="op">=</span> <span class="va">ini_est</span><span class="op">[[</span><span class="st">"emax_activation_infected"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">g</span><span class="op">$</span><span class="va">k_mult</span>,</span>
+<span>    ec50_activation_virus <span class="op">=</span> <span class="va">ini_est</span><span class="op">[[</span><span class="st">"ec50_activation_virus"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">g</span><span class="op">$</span><span class="va">km_mult</span>, ec50_activation_infected <span class="op">=</span> <span class="va">ini_est</span><span class="op">[[</span><span class="st">"ec50_activation_infected"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">g</span><span class="op">$</span><span class="va">km_mult</span></span>
 <span>  <span class="op">)</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">run_infection</span><span class="op">(</span><span class="va">p</span>, base <span class="op">=</span> <span class="va">base_u1</span>, days <span class="op">=</span> <span class="fl">150</span>, pre <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span>  <span class="va">i_pk</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">V</span><span class="op">)</span></span>
@@ -877,22 +877,22 @@ causes extensive alveolar damage despite faster viral clearance).</p>
 <h2 id="virtual-population-figure-7">Virtual population (Figure 7)<a class="anchor" aria-label="anchor" href="#virtual-population-figure-7"></a>
 </h2>
 <p><code>run_VP.m</code> draws a Latin hypercube over 14 parameters and
-the inoculum: <code>A_V</code>, <code>k_int</code>, <code>b_V</code>,
+the inoculum: <code>A_V</code>, <code>kinfect</code>, <code>b_V</code>,
 <code>k_v_innate</code> and <code>f_int</code> uniformly between 0.5 and
-1.5 times nominal; <code>k_v</code>, <code>k_I</code>,
-<code>k_dAT</code>, <code>km_v</code>, <code>km_I</code>,
-<code>km_dat</code>, <code>k_kill</code>, <code>km_kill</code> and
-<code>k_damage_cyt</code> log-uniformly between 0.1 and 10 times
-nominal; and the inoculum log-uniformly between 1e5 and 1e7 RNA
-molecules/mL. Each virtual patient is burned in for 500 days with its
-own parameters (<code>function_run_model_noplots.m</code>). The paper
-used 1000 virtual patients; 200 are simulated here.</p>
+1.5 times nominal; <code>emax_activation_virus</code>, <code>k_I</code>,
+<code>k_dAT</code>, <code>ec50_activation_virus</code>,
+<code>km_I</code>, <code>km_dat</code>, <code>k_kill</code>,
+<code>km_kill</code> and <code>k_damage_cyt</code> log-uniformly between
+0.1 and 10 times nominal; and the inoculum log-uniformly between 1e5 and
+1e7 RNA molecules/mL. Each virtual patient is burned in for 500 days
+with its own parameters (<code>function_run_model_noplots.m</code>). The
+paper used 1000 virtual patients; 200 are simulated here.</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">20201221</span><span class="op">)</span></span>
 <span><span class="va">n_vp</span> <span class="op">&lt;-</span> <span class="fl">200</span></span>
 <span><span class="va">lhs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">15</span>, <span class="kw">function</span><span class="op">(</span><span class="va">j</span><span class="op">)</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="va">n_vp</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n_vp</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="va">n_vp</span><span class="op">)</span></span>
-<span><span class="va">lin_par</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a_v"</span>, <span class="st">"k_int"</span>, <span class="st">"b_v"</span>, <span class="st">"k_v_innate"</span>, <span class="st">"f_int"</span><span class="op">)</span></span>
-<span><span class="va">log_par</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"k_v"</span>, <span class="st">"k_i"</span>, <span class="st">"k_dat"</span>, <span class="st">"km_v"</span>, <span class="st">"km_i"</span>, <span class="st">"km_dat"</span>, <span class="st">"k_kill"</span>, <span class="st">"km_kill"</span>, <span class="st">"k_damage_cyt"</span><span class="op">)</span></span>
+<span><span class="va">lin_par</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"prod_virus"</span>, <span class="st">"kinfect"</span>, <span class="st">"kel_virus"</span>, <span class="st">"k_v_innate"</span>, <span class="st">"f_int"</span><span class="op">)</span></span>
+<span><span class="va">log_par</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"emax_activation_virus"</span>, <span class="st">"emax_activation_infected"</span>, <span class="st">"k_dat"</span>, <span class="st">"ec50_activation_virus"</span>, <span class="st">"ec50_activation_infected"</span>, <span class="st">"km_dat"</span>, <span class="st">"k_kill"</span>, <span class="st">"km_kill"</span>, <span class="st">"k_damage_cyt"</span><span class="op">)</span></span>
 <span><span class="va">mult</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">lhs</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span> <span class="op">+</span> <span class="fl">0.5</span>, <span class="fl">10</span><span class="op">^</span><span class="op">(</span><span class="va">lhs</span><span class="op">[</span>, <span class="fl">6</span><span class="op">:</span><span class="fl">15</span><span class="op">]</span> <span class="op">*</span> <span class="fl">2</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">mult</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">lin_par</span>, <span class="va">log_par</span>, <span class="st">"inoculum"</span><span class="op">)</span></span>
 <span></span>
@@ -1009,7 +1009,7 @@ omitted: <code>k_ROS_AT1</code>, <code>km_ROS_AT1</code>,
 <li>
 <strong>Viral-clearance event.</strong> The MATLAB solver stops when
 <code>V</code> falls through 100 RNA molecules/mL and restarts with
-infection (<code>k_int</code>) and shedding (<code>A_V</code>) set to
+infection (<code>kinfect</code>) and shedding (<code>A_V</code>) set to
 zero and with the alveolar regeneration references reset to the AT1 and
 AT2 counts at that moment (the restart reuses the current state as
 <code>IC</code>). rxode2 has no terminal events, so the model encodes
@@ -1089,8 +1089,9 @@ Tolerances of 1e-10 can fail just after viral clearance.</li>
 <li>
 <strong>Sensitivity sweep.</strong> The Methods name
 <code>k_dAT</code> and <code>km_dat</code> among the explored constants,
-but <code>run_parameter_sweep.m</code> scales only <code>k_v</code>,
-<code>k_I</code>, <code>km_v</code> and <code>km_I</code>; the code was
+but <code>run_parameter_sweep.m</code> scales only
+<code>emax_activation_virus</code>, <code>k_I</code>,
+<code>ec50_activation_virus</code> and <code>km_I</code>; the code was
 followed. The IL-6 heat map is the alveolar IL-6 concentration (the code
 converts the lung state to pg/mL), although the caption calls it
 circulating IL-6.</li>

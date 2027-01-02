@@ -217,7 +217,7 @@ review.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lra</code> (<code>ka</code>, micellar ref)</td>
+<code>lrate_weibull</code> (<code>ka</code>, micellar ref)</td>
 <td>
 <code>log(0.99)</code> (<code>0.99 1/h</code>)</td>
 <td>Table 1 &amp; Supp Table 1 (<code>ka = 0.99 1/h</code>, 95% CI
@@ -225,7 +225,7 @@ review.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lgam1</code> (<code>beta</code>, micellar ref)</td>
+<code>lshape_weibull</code> (<code>beta</code>, micellar ref)</td>
 <td>
 <code>log(1.59)</code> (<code>1.59</code>)</td>
 <td>Table 1 &amp; Supp Table 1 (<code>beta = 1.59</code>, 95% CI
@@ -287,14 +287,14 @@ review.</p>
 0.003-0.0075)</td>
 </tr>
 <tr class="odd">
-<td><code>cov_form_cbg_oil_ra</code></td>
+<td><code>cov_form_cbg_oil_rate_weibull</code></td>
 <td><code>-1.18</code></td>
 <td>Supp Table 1 (<code>Covka_formulation = -1.18</code>, 95% CI -1.65
 to -0.71); Eq. 7; gives oil <code>ra = 0.304 1/h</code> (Table 1 rounds
 to <code>0.31</code>)</td>
 </tr>
 <tr class="even">
-<td><code>cov_form_cbg_oil_gam1</code></td>
+<td><code>cov_form_cbg_oil_shape_weibull</code></td>
 <td><code>-0.82</code></td>
 <td>Supp Table 1 (<code>Covgamma_formulation = -0.82</code>, 95% CI
 -1.06 to -0.58; <code>Covbeta_formulation</code> in Table 1 footnote);
@@ -310,13 +310,13 @@ logit-normal variance at <code>F = 0.28</code>
 </td>
 </tr>
 <tr class="even">
-<td><code>etalra</code></td>
+<td><code>etalrate_weibull</code></td>
 <td>
 <code>0.19682</code> (<code>log(0.4664^2 + 1)</code>)</td>
 <td>Table 1 &amp; Supp Table 1 (<code>IIV_ka = 46.64%</code> CV)</td>
 </tr>
 <tr class="odd">
-<td><code>etalgam1</code></td>
+<td><code>etalshape_weibull</code></td>
 <td>
 <code>0.06546</code> (<code>log(0.2601^2 + 1)</code>)</td>
 <td>Table 1 &amp; Supp Table 1 (<code>IIV_beta = 26.01%</code> CV)</td>
@@ -362,14 +362,14 @@ logit-normal variance at <code>F = 0.28</code>
 </tr>
 <tr class="even">
 <td>
-<code>etaiov_lra</code> (<code>| OCC</code>)</td>
+<code>etaiov_lrate_weibull</code> (<code>| OCC</code>)</td>
 <td>
 <code>0.13481</code> (<code>log(0.3799^2 + 1)</code>)</td>
 <td>Table 1 &amp; Supp Table 1 (<code>IOV_ka = 37.99%</code> CV)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>etaiov_lgam1</code> (<code>| OCC</code>)</td>
+<code>etaiov_lshape_weibull</code> (<code>| OCC</code>)</td>
 <td>
 <code>0.01625</code> (<code>log(0.128^2 + 1)</code>)</td>
 <td>Table 1 &amp; Supp Table 1 (<code>IOV_beta = 12.8%</code> CV)</td>
@@ -578,7 +578,7 @@ Figure 6 and Table 3.</li>
 <span><span class="co"># Confirm rxode2 drew distinct IOV values for every (subject, OCC) pair</span></span>
 <span><span class="fu">nlmixr2lib</span><span class="fu">:::</span><span class="fu">assertDrawsPerLevel</span><span class="op">(</span></span>
 <span>  <span class="va">sim_sd_raw</span>,</span>
-<span>  eta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"etaiov_logitfdepot"</span>, <span class="st">"etaiov_lra"</span>, <span class="st">"etaiov_lgam1"</span><span class="op">)</span>,</span>
+<span>  eta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"etaiov_logitfdepot"</span>, <span class="st">"etaiov_lrate_weibull"</span>, <span class="st">"etaiov_lshape_weibull"</span><span class="op">)</span>,</span>
 <span>  by <span class="op">=</span> <span class="st">"OCC"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -601,7 +601,7 @@ Figure 6 and Table 3.</li>
 <span><span class="op">)</span></span>
 <span><span class="fu">nlmixr2lib</span><span class="fu">:::</span><span class="fu">assertDrawsPerLevel</span><span class="op">(</span></span>
 <span>  <span class="va">sim_md_raw</span>,</span>
-<span>  eta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"etaiov_logitfdepot"</span>, <span class="st">"etaiov_lra"</span>, <span class="st">"etaiov_lgam1"</span><span class="op">)</span>,</span>
+<span>  eta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"etaiov_logitfdepot"</span>, <span class="st">"etaiov_lrate_weibull"</span>, <span class="st">"etaiov_lshape_weibull"</span><span class="op">)</span>,</span>
 <span>  by <span class="op">=</span> <span class="st">"OCC"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -1659,9 +1659,9 @@ exact Supplementary Table 1 estimates (<code>-1.18</code> and
 <code>-0.82</code>).</li>
 <li>
 <strong>Inter-occasion variability (<code>| OCC</code>).</strong>
-IOV on <code>logitfdepot</code>, <code>lra</code>, and
-<code>lgam1</code> is encoded with nlmixr2’s native nested syntax
-(<code>~ var | OCC</code>). Because <code>rxode2</code> draws
+IOV on <code>logitfdepot</code>, <code>lrate_weibull</code>, and
+<code>lshape_weibull</code> is encoded with nlmixr2’s native nested
+syntax (<code>~ var | OCC</code>). Because <code>rxode2</code> draws
 per-subject-per-occasion random effects only when at least one subject
 carries two or more <code>OCC</code> levels, each virtual horse in this
 vignette carries a trailing <code>evid = 2</code> record at

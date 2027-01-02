@@ -240,7 +240,7 @@ table below collects them in one place for review.</p>
 </tr>
 <tr class="even">
 <td>
-<code>ldur</code> (log infusion duration, fixed)</td>
+<code>ldur_iv</code> (log infusion duration, fixed)</td>
 <td>log(0.5)</td>
 <td>Hennig 2008 Table 2, D2 (fixed); Methods page 503</td>
 </tr>
@@ -631,7 +631,8 @@ wraps <code>cov_wt_cl_q</code> and <code>cov_wt_vc_vp</code> in
 <strong>Infusion duration fixed at 30 min.</strong> Hennig 2008
 fixed D2 = 0.5 h per the hospital protocol; the packaged model imposes
 <code>dur(central) &lt;- 0.5</code> h so users do not need to supply a
-<code>rate</code> or <code>dur</code> column on each dose record.</li>
+<code>rate</code> or <code>dur_iv</code> column on each dose
+record.</li>
 </ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

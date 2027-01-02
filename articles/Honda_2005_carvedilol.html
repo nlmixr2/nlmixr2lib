@@ -205,13 +205,13 @@ table below collects them in one place for review.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>lclf</code> = log(theta_1)</td>
+<code>lcl_r</code> = log(theta_1)</td>
 <td>log(1.01 L/h/kg)</td>
 <td>Table 1, theta_1 = 1.01 (95% CI 0.84-1.18)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lvf</code> = log(theta_2)</td>
+<code>lvc_r</code> = log(theta_2)</td>
 <td>log(2.53 L/kg)</td>
 <td>Table 1, theta_2 = 2.53 (95% CI 2.04-3.02)</td>
 </tr>
@@ -388,7 +388,7 @@ Honda mean trajectories:</p>
 <span>  keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"treatment"</span>, <span class="st">"WT"</span><span class="op">)</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalclf', 'etalvf'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl_r', 'etalvc_r'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span></code></pre></div>
 <p>Stochastic simulation with the published block-IIV and the
 power-variance residual error:</p>
@@ -529,7 +529,7 @@ reported <code>theta_1 * WT</code> (R) and
 <td align="left">14</td>
 <td align="left">29.5 [11.1]</td>
 <td align="left">0.000 [0.000, 0.000]</td>
-<td align="left">1.74 [3.75e-16]</td>
+<td align="left">1.74 [2.22e-16]</td>
 <td align="left">73.9 [11.1]</td>
 </tr>
 <tr class="even">
@@ -539,7 +539,7 @@ reported <code>theta_1 * WT</code> (R) and
 <td align="left">9</td>
 <td align="left">16.8 [9.79]</td>
 <td align="left">0.000 [0.000, 0.000]</td>
-<td align="left">1.74 [5.03e-16]</td>
+<td align="left">1.74 [5.72e-16]</td>
 <td align="left">42.0 [9.79]</td>
 </tr>
 </tbody>
@@ -603,7 +603,7 @@ reported <code>theta_1 * WT</code> (R) and
 <td align="left">9</td>
 <td align="left">5.71 [9.79]</td>
 <td align="left">0.000 [0.000, 0.000]</td>
-<td align="left">2.40 [7.53e-16]</td>
+<td align="left">2.40 [8.88e-16]</td>
 <td align="left">19.7 [9.79]</td>
 </tr>
 </tbody>

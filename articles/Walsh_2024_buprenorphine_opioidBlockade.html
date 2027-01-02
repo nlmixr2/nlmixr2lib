@@ -438,7 +438,7 @@ to 1’</td>
 <code class="sourceCode R"><span><span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">Parameter</span>, <span class="op">~</span><span class="va">Value</span>, <span class="op">~</span><span class="va">Source</span>,</span>
 <span>  <span class="st">"logitrbase"</span>, <span class="st">"logit(92.5, -1, 101)"</span>, <span class="st">"Table S3: Baseline 92.5 VAS units (RSE 0.296%)"</span>,</span>
-<span>  <span class="st">"lambda_base"</span>, <span class="st">"-12.9"</span>, <span class="st">"Table S3: Baseline Box-Cox shape parameter (RSE 4.91%)"</span>,</span>
+<span>  <span class="st">"boxcox_logitrbase"</span>, <span class="st">"-12.9"</span>, <span class="st">"Table S3: Baseline Box-Cox shape parameter (RSE 4.91%)"</span>,</span>
 <span>  <span class="st">"lic50"</span>, <span class="st">"log(0.0129) ng/mL"</span>, <span class="st">"Table S3: IC50 0.0129 ng/mL (RSE 12.3%)"</span>,</span>
 <span>  <span class="st">"imax"</span>, <span class="st">"1 (FIX)"</span>, <span class="st">"Table S3: Imax 1.00 (FIXED)"</span>,</span>
 <span>  <span class="st">"hill"</span>, <span class="st">"1 (FIX)"</span>, <span class="st">"Supplementary Methods: 'The sigmoidicity parameter, gamma, was fixed to 1'"</span>,</span>
@@ -455,8 +455,8 @@ to 1’</td>
 <table class="table">
 <caption>Source trace: Walsh_2024_buprenorphine_desireToUse.</caption>
 <colgroup>
-<col width="11%">
-<col width="37%">
+<col width="12%">
+<col width="36%">
 <col width="51%">
 </colgroup>
 <thead><tr class="header">
@@ -471,7 +471,7 @@ to 1’</td>
 <td align="left">Table S3: Baseline 92.5 VAS units (RSE 0.296%)</td>
 </tr>
 <tr class="even">
-<td align="left">lambda_base</td>
+<td align="left">boxcox_logitrbase</td>
 <td align="left">-12.9</td>
 <td align="left">Table S3: Baseline Box-Cox shape parameter (RSE
 4.91%)</td>
@@ -543,7 +543,7 @@ Cp^g))</td>
 <span>  <span class="op">~</span><span class="va">Parameter</span>, <span class="op">~</span><span class="va">Value</span>, <span class="op">~</span><span class="va">Source</span>,</span>
 <span>  <span class="st">"probitrbase"</span>, <span class="st">"-0.887"</span>, <span class="st">"Table S4: BASEb.int (RSE 8.67%)"</span>,</span>
 <span>  <span class="st">"probitbase_low"</span>, <span class="st">"-2.11"</span>, <span class="st">"Table S4: LBASEb.int (RSE 4.58%)"</span>,</span>
-<span>  <span class="st">"lec90"</span>, <span class="st">"log(0.109) ng/mL"</span>, <span class="st">"Table S4: IC90 0.109 ng/mL (RSE 43.1%)"</span>,</span>
+<span>  <span class="st">"lec90_cows"</span>, <span class="st">"log(0.109) ng/mL"</span>, <span class="st">"Table S4: IC90 0.109 ng/mL (RSE 43.1%)"</span>,</span>
 <span>  <span class="st">"hill"</span>, <span class="st">"1 (FIX)"</span>, <span class="st">"Supplementary Methods: 'the sigmoidicity, gamma, was fixed to 1'"</span>,</span>
 <span>  <span class="st">"addSd"</span>, <span class="st">"0.265"</span>, <span class="st">"Table S4: SDb.int scaling parameter (RSE 5.66%)"</span>,</span>
 <span>  <span class="st">"IIV block"</span>, <span class="st">"0.454^2, corr 0.0203, 0.0948^2"</span>, <span class="st">"Table S4: IIV BASEb.int 0.454, IIV LBASEb.int 0.0948, correlation 0.0203 (RSE 478%)"</span>,</span>
@@ -576,7 +576,7 @@ Cp^g))</td>
 <td align="left">Table S4: LBASEb.int (RSE 4.58%)</td>
 </tr>
 <tr class="odd">
-<td align="left">lec90</td>
+<td align="left">lec90_cows</td>
 <td align="left">log(0.109) ng/mL</td>
 <td align="left">Table S4: IC90 0.109 ng/mL (RSE 43.1%)</td>
 </tr>

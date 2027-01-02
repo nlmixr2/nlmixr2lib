@@ -254,7 +254,7 @@ spanned 53-96 kg (Discussion).</p>
 <td>Table S1</td>
 </tr>
 <tr class="even">
-<td><code>logitffo</code></td>
+<td><code>logitf_first_order</code></td>
 <td>logit(1 - 0.3)</td>
 <td>Table S1, F0 = 0.3 (zero-order fraction)</td>
 </tr>
@@ -268,7 +268,7 @@ spanned 53-96 kg (Discussion).</p>
 <tr class="even">
 <td>
 <code>etalcl</code>, <code>etalvc</code>, <code>etalka</code>,
-<code>etalogitffo</code>
+<code>etalogitf_first_order</code>
 </td>
 <td>29%, 38%, 22%, 24%</td>
 <td>Table S1 BSV column</td>
@@ -318,8 +318,8 @@ spanned 53-96 kg (Discussion).</p>
 </tr>
 <tr class="even">
 <td>
-<code>addSd_freecortisolcfb</code>,
-<code>propSd_freecortisolcfb</code>
+<code>addSd_cortisolcfb_unbound</code>,
+<code>propSd_cortisolcfb_unbound</code>
 </td>
 <td>2 ng/mL, 7%</td>
 <td>Table S2 residual rows</td>
@@ -345,7 +345,7 @@ weight drawn from a normal distribution with the Table 1 cohort mean and
 SD, truncated to the 53-96 kg range of the modelling data set.</p>
 <p>Every dose of the depot is split into two records of the full amount:
 one into <code>depot</code> (the lagged first-order fraction
-<code>ffo</code>) and one into <code>central</code> with
+<code>f_first_order</code>) and one into <code>central</code> with
 <code>rate = -2</code> (the zero-order fraction <code>1 - ffo</code>
 over <code>dur(central)</code>). The model’s <code>f()</code> on each
 compartment apportions the dose.</p>
@@ -375,7 +375,7 @@ compartment apportions the dose.</p>
 <span>  <span class="co"># row must name an endpoint compartment; freecortisolcfb is an ODE state,</span></span>
 <span>  <span class="co"># and every row of the solve still reports Cc.</span></span>
 <span>  <span class="va">obs</span> <span class="op">&lt;-</span> <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/expand.html" class="external-link">crossing</a></span><span class="op">(</span><span class="va">subj</span>, time <span class="op">=</span> <span class="va">obs_times</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">mutate</span><span class="op">(</span>cmt <span class="op">=</span> <span class="st">"freecortisolcfb"</span>, rate <span class="op">=</span> <span class="fl">0</span>, evid <span class="op">=</span> <span class="fl">0L</span>, amt <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span>    <span class="fu">mutate</span><span class="op">(</span>cmt <span class="op">=</span> <span class="st">"cortisolcfb_unbound"</span>, rate <span class="op">=</span> <span class="fl">0</span>, evid <span class="op">=</span> <span class="fl">0L</span>, amt <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span>  <span class="fu">bind_rows</span><span class="op">(</span><span class="va">doses</span>, <span class="va">obs</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">arrange</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="fu">desc</span><span class="op">(</span><span class="va">evid</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
@@ -433,7 +433,7 @@ can never exceed Emax / Kout = 21 / 0.4 = 52.5 ng/mL.</p>
 <span>  atol <span class="op">=</span> <span class="fl">1e-12</span>,</span>
 <span>  rtol <span class="op">=</span> <span class="fl">1e-10</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka', 'etalogitffo', 'etaiov_cl_1', 'etaiov_cl_2', 'etalemax', 'etalkout', 'etalec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka', 'etalogitf_first_order', 'etaiov_cl_1', 'etaiov_cl_2', 'etalemax', 'etalkout', 'etalec50'</span></span>
 <span><span class="va">auc_typ</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">sim_typ</span>, <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">time</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">auc_closed</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">1538</span> <span class="op">*</span> <span class="fl">1e6</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>simulated <span class="op">=</span> <span class="va">auc_typ</span>, closed_form <span class="op">=</span> <span class="va">auc_closed</span><span class="op">)</span></span>
@@ -441,7 +441,7 @@ can never exceed Emax / Kout = 21 / 0.4 = 52.5 ng/mL.</p>
 <span><span class="co">#&gt;    650.1872    650.1951</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">auc_typ</span> <span class="op">/</span> <span class="va">auc_closed</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.01</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_typ</span><span class="op">$</span><span class="va">freecortisolcfb</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">21</span> <span class="op">/</span> <span class="fl">0.4</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim_typ</span><span class="op">$</span><span class="va">cortisolcfb_unbound</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">21</span> <span class="op">/</span> <span class="fl">0.4</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
@@ -452,10 +452,10 @@ can never exceed Emax / Kout = 21 / 0.4 = 52.5 ng/mL.</p>
 <code class="sourceCode R"><span><span class="va">sim_sd</span><span class="op">[</span><span class="va">sim_sd</span><span class="op">$</span><span class="va">time</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="op">]</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">time</span>, <span class="va">treatment</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">summarise</span><span class="op">(</span></span>
-<span>    Q05 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">freecortisolcfb</span>, <span class="fl">0.05</span><span class="op">)</span>,</span>
-<span>    Q50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">freecortisolcfb</span>, <span class="fl">0.50</span><span class="op">)</span>,</span>
-<span>    Q95 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">freecortisolcfb</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
-<span>    mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">freecortisolcfb</span><span class="op">)</span>,</span>
+<span>    Q05 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">cortisolcfb_unbound</span>, <span class="fl">0.05</span><span class="op">)</span>,</span>
+<span>    Q50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">cortisolcfb_unbound</span>, <span class="fl">0.50</span><span class="op">)</span>,</span>
+<span>    Q95 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">cortisolcfb_unbound</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
+<span>    mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">cortisolcfb_unbound</span><span class="op">)</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">Q50</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -506,7 +506,7 @@ can never exceed Emax / Kout = 21 / 0.4 = 52.5 ng/mL.</p>
 cohort, and Table 4 the day-1 Emax[BA] and AUEC0-24[BA] of
 baseline-adjusted free cortisol. Supplementary Table S3 gives the
 authors’ own simulated single 1 mg SC dose. PKNCA runs over 0-24 h on
-<code>freecortisolcfb</code> and twice on <code>Cc</code>: once as
+<code>cortisolcfb_unbound</code> and twice on <code>Cc</code>: once as
 simulated, and once with concentrations below the 10 pg/mL assay LLOQ
 set to zero. The observed AUClast of Table 3 ends at the last
 quantifiable sample, so it is compared with the censored run.</p>
@@ -532,7 +532,7 @@ quantifiable sample, so it is compared with the censored run.</p>
 <span><span class="op">}</span></span>
 <span><span class="va">nca_pk</span> <span class="op">&lt;-</span> <span class="fu">run_nca</span><span class="op">(</span><span class="fu">nca_input</span><span class="op">(</span><span class="va">sim_sd</span>, <span class="st">"Cc"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">nca_pk_lloq</span> <span class="op">&lt;-</span> <span class="fu">run_nca</span><span class="op">(</span><span class="fu">nca_input</span><span class="op">(</span><span class="va">sim_sd</span>, <span class="st">"Cc"</span>, lloq <span class="op">=</span> <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">nca_pd</span> <span class="op">&lt;-</span> <span class="fu">run_nca</span><span class="op">(</span><span class="fu">nca_input</span><span class="op">(</span><span class="va">sim_sd</span>, <span class="st">"freecortisolcfb"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">nca_pd</span> <span class="op">&lt;-</span> <span class="fu">run_nca</span><span class="op">(</span><span class="fu">nca_input</span><span class="op">(</span><span class="va">sim_sd</span>, <span class="st">"cortisolcfb_unbound"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">mean_by_group</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">res</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -809,7 +809,7 @@ baseline-adjusted free cortisol.</p>
 <span></span>
 <span><span class="va">auec</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">d</span>, <span class="va">t0</span>, <span class="va">t1</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">[</span><span class="va">d</span><span class="op">$</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="va">t0</span> <span class="op">&amp;</span> <span class="va">d</span><span class="op">$</span><span class="va">time</span> <span class="op">&lt;=</span> <span class="va">t1</span>, <span class="op">]</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">time</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">freecortisolcfb</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">freecortisolcfb</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">time</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">cortisolcfb_unbound</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">cortisolcfb_unbound</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">biw_summary</span> <span class="op">&lt;-</span> <span class="va">sim_biw</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">id</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -820,7 +820,7 @@ baseline-adjusted free cortisol.</p>
 <span>    auec_ss_d1 <span class="op">=</span> <span class="fu">auec</span><span class="op">(</span><span class="fu">pick</span><span class="op">(</span><span class="fu">everything</span><span class="op">(</span><span class="op">)</span><span class="op">)</span>, <span class="fl">504</span>, <span class="fl">528</span><span class="op">)</span>,</span>
 <span>    auec_ss_d4 <span class="op">=</span> <span class="fu">auec</span><span class="op">(</span><span class="fu">pick</span><span class="op">(</span><span class="fu">everything</span><span class="op">(</span><span class="op">)</span><span class="op">)</span>, <span class="fl">576</span>, <span class="fl">600</span><span class="op">)</span>,</span>
 <span>    auec_wk4 <span class="op">=</span> <span class="fu">auec</span><span class="op">(</span><span class="fu">pick</span><span class="op">(</span><span class="fu">everything</span><span class="op">(</span><span class="op">)</span><span class="op">)</span>, <span class="fl">504</span>, <span class="fl">672</span><span class="op">)</span>,</span>
-<span>    emax_wk4 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">freecortisolcfb</span><span class="op">[</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">504</span><span class="op">]</span><span class="op">)</span></span>
+<span>    emax_wk4 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">cortisolcfb_unbound</span><span class="op">[</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">504</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
 <span><span class="va">table5</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
@@ -954,9 +954,9 @@ once daily:</p>
 <code class="sourceCode R"><span><span class="va">sim_biw</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">time</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">summarise</span><span class="op">(</span></span>
-<span>    Q05 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">freecortisolcfb</span>, <span class="fl">0.05</span><span class="op">)</span>,</span>
-<span>    Q50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">freecortisolcfb</span>, <span class="fl">0.50</span><span class="op">)</span>,</span>
-<span>    Q95 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">freecortisolcfb</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
+<span>    Q05 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">cortisolcfb_unbound</span>, <span class="fl">0.05</span><span class="op">)</span>,</span>
+<span>    Q50 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">cortisolcfb_unbound</span>, <span class="fl">0.50</span><span class="op">)</span>,</span>
+<span>    Q95 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">cortisolcfb_unbound</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">time</span> <span class="op">/</span> <span class="fl">24</span>, <span class="va">Q50</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -997,9 +997,10 @@ AUC0-inf (650 pg h/mL) almost entirely inside 24 h.</li>
 <li>
 <strong>Zero-order fraction.</strong> Table S1 estimates F0, the
 zero-order fraction, with BSV ‘on the logit for F0’. The library’s
-canonical <code>logitffo</code> is the complementary first-order
-fraction, so <code>logitffo = logit(1 - 0.3)</code> and the eta on it is
-the paper’s eta with its sign reversed (same variance).</li>
+canonical <code>logitf_first_order</code> is the complementary
+first-order fraction, so <code>logitffo = logit(1 - 0.3)</code> and the
+eta on it is the paper’s eta with its sign reversed (same
+variance).</li>
 <li>
 <strong>Relative bioavailability.</strong> Table S1 reports Frel for
 the day-1 dose, relative to the day-5 dose, as 1 (RSE 7%). As the

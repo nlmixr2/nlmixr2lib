@@ -1,1 +1,0 @@
-{"names":["ANTAGONIST_ID"],"notes":"Scope: specific. Same row-order semantics as `OPIOID_ID` (Mann 2022 Table S2 rows 1..12 verbatim; Laffont 2024 Supp Table S3 nalmefene at row 13). Out-of-range values zero the antagonist slot rates safely.","models":[{"n":"Mann_2022_mu_receptor_binding","v":"Laffont_2025_opioid_overdose_reversal_simulation"}]}

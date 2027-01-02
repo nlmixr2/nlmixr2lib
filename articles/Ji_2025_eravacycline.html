@@ -185,7 +185,7 @@ a fixed power-law binding relationship taken from published binding data
 (supplement eq. 1). The packaged model therefore has three ODE states
 and two outputs: total plasma <code>Cc</code> and unbound ELF
 <code>Celf</code>. The unbound plasma concentration is returned as
-<code>Cu</code>.</p>
+<code>Cc_unbound</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="population">Population<a class="anchor" aria-label="anchor" href="#population"></a>
@@ -370,7 +370,7 @@ typical 81.4 kg subject.</p>
 <span><span class="va">day7</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">sim_typ</span>, <span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">144</span><span class="op">)</span></span>
 <span><span class="va">typ</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  quantity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Total AUC24,ss (mg*h/L)"</span>, <span class="st">"Unbound plasma AUC24,ss (mg*h/L)"</span>, <span class="st">"Unbound ELF AUC24,ss (mg*h/L)"</span><span class="op">)</span>,</span>
-<span>  simulated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">trap</span><span class="op">(</span><span class="va">day7</span><span class="op">$</span><span class="va">time</span>, <span class="va">day7</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>, <span class="fu">trap</span><span class="op">(</span><span class="va">day7</span><span class="op">$</span><span class="va">time</span>, <span class="va">day7</span><span class="op">$</span><span class="va">Cu</span><span class="op">)</span>, <span class="fu">trap</span><span class="op">(</span><span class="va">day7</span><span class="op">$</span><span class="va">time</span>, <span class="va">day7</span><span class="op">$</span><span class="va">Celf</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  simulated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">trap</span><span class="op">(</span><span class="va">day7</span><span class="op">$</span><span class="va">time</span>, <span class="va">day7</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>, <span class="fu">trap</span><span class="op">(</span><span class="va">day7</span><span class="op">$</span><span class="va">time</span>, <span class="va">day7</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">)</span>, <span class="fu">trap</span><span class="op">(</span><span class="va">day7</span><span class="op">$</span><span class="va">time</span>, <span class="va">day7</span><span class="op">$</span><span class="va">Celf</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  expected <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">wt_typ</span> <span class="op">/</span> <span class="fl">16.3</span>, <span class="fl">1.5</span>, <span class="cn">NA</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">typ</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
@@ -503,23 +503,23 @@ q12h.
 </h2>
 <p>The PK/PD index of the paper is the unbound AUC at steady state.
 PKNCA computes it over the last 24 h of the seventh day (144-168 h) for
-the unbound plasma (<code>Cu</code>) and unbound ELF (<code>Celf</code>)
-concentrations, grouped by regimen.</p>
+the unbound plasma (<code>Cc_unbound</code>) and unbound ELF
+(<code>Celf</code>) concentrations, grouped by regimen.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dose_df</span> <span class="op">&lt;-</span> <span class="va">events</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">evid</span> <span class="op">==</span> <span class="fl">1L</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">amt</span>, <span class="va">regimen</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cu</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Celf</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Celf</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">conc_cu</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">Cu</span>, <span class="va">regimen</span><span class="op">)</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">Cc_unbound</span>, <span class="va">regimen</span><span class="op">)</span></span>
 <span><span class="va">conc_elf</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">Celf</span>, <span class="va">regimen</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">intervals</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>start <span class="op">=</span> <span class="fl">144</span>, end <span class="op">=</span> <span class="fl">168</span>, auclast <span class="op">=</span> <span class="cn">TRUE</span>, cmax <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">nca_cu</span> <span class="op">&lt;-</span> <span class="fu">pk.nca</span><span class="op">(</span><span class="fu">PKNCAdata</span><span class="op">(</span></span>
-<span>  <span class="fu">PKNCAconc</span><span class="op">(</span><span class="va">conc_cu</span>, <span class="va">Cu</span> <span class="op">~</span> <span class="va">time</span> <span class="op">|</span> <span class="va">regimen</span> <span class="op">+</span> <span class="va">id</span><span class="op">)</span>,</span>
+<span>  <span class="fu">PKNCAconc</span><span class="op">(</span><span class="va">conc_cu</span>, <span class="va">Cc_unbound</span> <span class="op">~</span> <span class="va">time</span> <span class="op">|</span> <span class="va">regimen</span> <span class="op">+</span> <span class="va">id</span><span class="op">)</span>,</span>
 <span>  <span class="fu">PKNCAdose</span><span class="op">(</span><span class="va">dose_df</span>, <span class="va">amt</span> <span class="op">~</span> <span class="va">time</span> <span class="op">|</span> <span class="va">regimen</span> <span class="op">+</span> <span class="va">id</span><span class="op">)</span>,</span>
 <span>  intervals <span class="op">=</span> <span class="va">intervals</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>

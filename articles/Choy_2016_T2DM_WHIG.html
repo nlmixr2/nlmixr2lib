@@ -171,10 +171,10 @@ through <code>EFS = 1 + scaleefs * dWGT</code>.</li>
 <li>
 <strong>beta-cell function</strong>: baseline
 <code>B_baseline = 1 / (1 + exp(b0))</code>; logistic decline over time
-on the logit scale (<code>rb</code> logits/year). A composite empirical
-treatment effect <code>EFB = 1 + EFBD</code> (power-logistic rise
-<code>EFBI = efbmax / (1 + (t / tTRT)^sefbi)</code> followed by
-power-logistic decline
+on the logit scale (<code>slope_beta_cell_function</code> logits/year).
+A composite empirical treatment effect <code>EFB = 1 + EFBD</code>
+(power-logistic rise <code>EFBI = efbmax / (1 + (t / tTRT)^sefbi)</code>
+followed by power-logistic decline
 <code>EFBD = EFBI / (1 + (t / efb50)^sefbd)</code>, Eqs. 8-10)
 multiplies the natural beta-cell function during the first ~300
 days.</li>
@@ -308,12 +308,12 @@ parameters from Choy 2016 and Supplementary Appendix S1.</p>
 <td>Choy 2016, Table 1</td>
 </tr>
 <tr class="odd">
-<td><code>b0</code></td>
+<td><code>logitf_beta_cell_function_lost</code></td>
 <td>-0.446 (RSE 25.1%)</td>
 <td>Choy 2016, Table 1</td>
 </tr>
 <tr class="even">
-<td><code>rb</code></td>
+<td><code>slope_beta_cell_function</code></td>
 <td>0.209 logits/year (RSE 34.9%)</td>
 <td>Choy 2016, Table 1</td>
 </tr>
@@ -340,17 +340,17 @@ parameters from Choy 2016 and Supplementary Appendix S1.</p>
 <td>Choy 2016, Table 1</td>
 </tr>
 <tr class="odd">
-<td><code>efde</code></td>
+<td><code>effect_diet_exercise</code></td>
 <td>4.08% (RSE 29.1%)</td>
 <td>Choy 2016, Table 1</td>
 </tr>
 <tr class="even">
-<td><code>efp</code></td>
+<td><code>effect_placebo_weight_input</code></td>
 <td>2.28% (RSE 28.9%)</td>
 <td>Choy 2016, Table 1</td>
 </tr>
 <tr class="odd">
-<td><code>efup</code></td>
+<td><code>slope_weight_input_regain</code></td>
 <td>2.99%/year (RSE 52.3%)</td>
 <td>Choy 2016, Table 1</td>
 </tr>
@@ -362,7 +362,7 @@ parameters from Choy 2016 and Supplementary Appendix S1.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lppg</code> (exp)</td>
+<code>lkin_hba1c_fpg_independent</code> (exp)</td>
 <td>0.0709 %/d (RSE 9.9%)</td>
 <td>Choy 2016, Table 1</td>
 </tr>
@@ -722,7 +722,7 @@ with the full Appendix S2 <code>BLOCK(10)</code> IIV matrix, independent
 <span><span class="va">sim_tv</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_tv</span>, events <span class="op">=</span> <span class="va">ev_tv</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">WGT</span>, <span class="va">FSI</span>, <span class="va">FPG</span>, <span class="va">HbA1c</span>, <span class="va">EFW_t</span>, <span class="va">EFS</span>, <span class="va">EFB</span>, <span class="va">IS</span>, <span class="va">B</span>, <span class="va">Beff</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalefbmax', 'etab0', 'etarb', 'etais0', 'etalppg', 'etalscaleefs', 'etalrbase_wt', 'etaefde', 'etaefp', 'etaefup', 'etalefb50', 'etaexpSd_FSI', 'etaexpSd_FPG', 'etaexpSd_HbA1c'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalefbmax', 'etalogitf_beta_cell_function_lost', 'etaslope_beta_cell_function', 'etais0', 'etalkin_hba1c_fpg_independent', 'etalscaleefs', 'etalrbase_wt', 'etaeffect_diet_exercise', 'etaeffect_placebo_weight_input', 'etaslope_weight_input_regain', 'etalefb50', 'etaexpSd_FSI', 'etaexpSd_FPG', 'etaexpSd_HbA1c'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_tv</span><span class="op">$</span><span class="va">WGT</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_tv</span><span class="op">$</span><span class="va">FSI</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_tv</span><span class="op">$</span><span class="va">FPG</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_tv</span><span class="op">$</span><span class="va">HbA1c</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
@@ -907,22 +907,22 @@ out all treatment effects and the beta-cell progression rate and
 simulate for the full 67-week horizon.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod_ss</span> <span class="op">&lt;-</span> <span class="va">mod_tv</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>efde <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>efp  <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>efup <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>rb   <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>effect_diet_exercise <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>effect_placebo_weight_input  <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>slope_weight_input_regain <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>slope_beta_cell_function   <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>lefbmax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>scaleppg <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `efde` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `efp` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `efup` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `rb` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `effect_diet_exercise` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `effect_placebo_weight_input` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `slope_weight_input_regain` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `slope_beta_cell_function` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `lefbmax` to `-27.6310211159285`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `scaleppg` to `1`</span></span>
 <span></span>
 <span><span class="va">sim_ss</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_ss</span>, events <span class="op">=</span> <span class="va">ev_tv</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalefbmax', 'etab0', 'etarb', 'etais0', 'etalppg', 'etalscaleefs', 'etalrbase_wt', 'etaefde', 'etaefp', 'etaefup', 'etalefb50', 'etaexpSd_FSI', 'etaexpSd_FPG', 'etaexpSd_HbA1c'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalefbmax', 'etalogitf_beta_cell_function_lost', 'etaslope_beta_cell_function', 'etais0', 'etalkin_hba1c_fpg_independent', 'etalscaleefs', 'etalrbase_wt', 'etaeffect_diet_exercise', 'etaeffect_placebo_weight_input', 'etaslope_weight_input_regain', 'etalefb50', 'etaexpSd_FSI', 'etaexpSd_FPG', 'etaexpSd_HbA1c'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_ss</span><span class="op">$</span><span class="va">WGT</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_ss</span><span class="op">$</span><span class="va">FSI</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_ss</span><span class="op">$</span><span class="va">FPG</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim_ss</span><span class="op">$</span><span class="va">HbA1c</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>

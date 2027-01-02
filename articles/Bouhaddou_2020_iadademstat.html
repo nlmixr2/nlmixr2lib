@@ -322,7 +322,7 @@ files.</p>
 </td>
 </tr>
 <tr class="even">
-<td><code>ki</code></td>
+<td><code>ki_inact_lsd1</code></td>
 <td>19 nM (measured)</td>
 <td>Table S2</td>
 </tr>
@@ -345,7 +345,7 @@ files.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lte50</code>, <code>hill_te</code>
+<code>lic50_engagement_grp</code>, <code>hill_te</code>
 </td>
 <td>log(26.513) %, 2.0819</td>
 <td>Table S2</td>
@@ -358,12 +358,12 @@ files.</p>
 <td>Table S2</td>
 </tr>
 <tr class="even">
-<td><code>lkp</code></td>
+<td><code>lkgrow</code></td>
 <td>log(0.023) in vitro; log(0.0037) in vivo (1/h)</td>
 <td>Table S2</td>
 </tr>
 <tr class="odd">
-<td><code>lk50p</code></td>
+<td><code>lic50_growth_prolif</code></td>
 <td>log(100000)</td>
 <td>Table S2</td>
 </tr>
@@ -389,7 +389,7 @@ files.</p>
 <td>Table S2</td>
 </tr>
 <tr class="odd">
-<td><code>bs</code></td>
+<td><code>f_basal_switch_quiesc_prolif</code></td>
 <td>0.033328</td>
 <td>Table S2</td>
 </tr>
@@ -428,7 +428,7 @@ must agree to solver precision.</p>
 <span>  Ki <span class="op">=</span> <span class="fl">19</span>, kinact <span class="op">=</span> <span class="fl">0.87052</span>, vm <span class="op">=</span> <span class="fl">0.03515</span>, km <span class="op">=</span> <span class="fl">0.9028</span>, LSD1_0 <span class="op">=</span> <span class="fl">3.0833</span>,</span>
 <span>  k50 <span class="op">=</span> <span class="fl">26.513</span>, n <span class="op">=</span> <span class="fl">2.0819</span>, kd <span class="op">=</span> <span class="fl">0.025567</span>, b <span class="op">=</span> <span class="fl">0.083048</span>, kP <span class="op">=</span> <span class="fl">0.0037</span>,</span>
 <span>  k50P <span class="op">=</span> <span class="fl">1e5</span>, kmaxPQ <span class="op">=</span> <span class="fl">0.5932</span>, kmaxQP <span class="op">=</span> <span class="fl">4.4908</span>, k50PQ <span class="op">=</span> <span class="fl">0.8836</span>,</span>
-<span>  k50QP <span class="op">=</span> <span class="fl">0.99897</span>, nPQ <span class="op">=</span> <span class="fl">3.8313</span>, nQP <span class="op">=</span> <span class="fl">37.455</span>, bs <span class="op">=</span> <span class="fl">0.033328</span>,</span>
+<span>  k50QP <span class="op">=</span> <span class="fl">0.99897</span>, nPQ <span class="op">=</span> <span class="fl">3.8313</span>, nQP <span class="op">=</span> <span class="fl">37.455</span>, f_basal_switch_quiesc_prolif <span class="op">=</span> <span class="fl">0.033328</span>,</span>
 <span>  ka <span class="op">=</span> <span class="fl">0.88205</span>, k12 <span class="op">=</span> <span class="fl">0.47004</span>, k21 <span class="op">=</span> <span class="fl">0.25469</span>, V <span class="op">=</span> <span class="fl">577.49</span>, D50 <span class="op">=</span> <span class="fl">1123.9</span>,</span>
 <span>  CLml <span class="op">=</span> <span class="fl">117.66</span>, fu <span class="op">=</span> <span class="fl">0.75</span>, MW <span class="op">=</span> <span class="fl">230.4</span></span>
 <span><span class="op">)</span></span>
@@ -451,7 +451,7 @@ must agree to solver precision.</p>
 <span><span class="st">  BM = abs(1 - GRP);</span></span>
 <span><span class="st">  vPQ = kmaxPQ * BM^nPQ / (k50PQ^nPQ + BM^nPQ) * P;</span></span>
 <span><span class="st">  BMQP = 1 - BM;</span></span>
-<span><span class="st">  vQP = kmaxQP * (BMQP^nQP / (k50QP^nQP + BMQP^nQP) + bs) * Q;</span></span>
+<span><span class="st">  vQP = kmaxQP * (BMQP^nQP / (k50QP^nQP + BMQP^nQP) + f_basal_switch_quiesc_prolif) * Q;</span></span>
 <span><span class="st">  d/dt(P) = vP - vPQ + vQP;</span></span>
 <span><span class="st">  d/dt(Q) = vPQ - vQP;</span></span>
 <span><span class="st">  d/dt(X) = -ka * X;</span></span>
@@ -1301,7 +1301,7 @@ least squares on mean data, with no between-animal variability or
 residual-error model; both files are deterministic. The paper’s Figure
 S2 illustrates between-mouse spread by varying kP between 0.0022 and
 0.0048 1/h, which users can reproduce by overriding
-<code>lkp</code>.</li>
+<code>lkgrow</code>.</li>
 <li>
 <strong>Observed data.</strong> The observed points in the figures
 are the means in the authors’ deposited

@@ -297,7 +297,7 @@ value</td>
 </tr>
 <tr class="even">
 <td>
-<code>lklag</code> (klag, 1/h)</td>
+<code>lk_transit2_central</code> (klag, 1/h)</td>
 <td>log(0.087)</td>
 <td>Kleideiter 2018 Table 13 klag Reference value</td>
 </tr>
@@ -349,13 +349,13 @@ Vp</td>
 <td>Kleideiter 2018 Table 13 Capsules Ka 2.09 / Reference Ka 0.864</td>
 </tr>
 <tr class="even">
-<td><code>cov_solution_klag</code></td>
+<td><code>cov_solution_k_transit2_central</code></td>
 <td>0.885</td>
 <td>Kleideiter 2018 Table 13 Oral-solution klag 0.077 / Reference klag
 0.087</td>
 </tr>
 <tr class="odd">
-<td><code>cov_capsule_klag</code></td>
+<td><code>cov_capsule_k_transit2_central</code></td>
 <td>0.885</td>
 <td>Kleideiter 2018 Table 13 Capsules klag 0.077 / Reference klag
 0.087</td>
@@ -552,7 +552,7 @@ on Day 40”).</p>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, events <span class="op">=</span> <span class="va">events</span>, keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"arm"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka', 'etalklag'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalka', 'etalk_transit2_central'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -861,20 +861,21 @@ Kleideiter 2018 Section 3.2.7 describes the absorption model as “a
 two-compartment disposition model with two lagged transition
 compartments” without writing out the explicit ODEs, and Table 13
 reports two formulation-dependent rate constants <code>Ka</code> and
-<code>klag</code> whose individual roles in the chain are not stated.
-The model file uses the biologically-motivated reading in which
-<code>Ka</code> governs the depot-to- transit1 step (dissolution-limited
-absorption from the dosage form; values vary ~2.8-fold across tablet,
-capsule, and oral solution) and <code>klag</code> governs both
-subsequent transit steps (transit1 -&gt; transit2 -&gt; central; uniform
-0.077- 0.087 1/h across formulations). The alternative reading -
-<code>klag</code> at the depot + transit1 steps and <code>Ka</code> at
-the final transit2 -&gt; central step (the Bienczak 2016 nevirapine
-convention used elsewhere in nlmixr2lib) - is equally consistent with
-the paper’s prose; without the NONMEM control stream or appendix, the
-ambiguity cannot be resolved from the available sources. Either reading
-places the rate-limiting step at the slow <code>klag</code> rate, so the
-simulated peak time and concentration-time-profile shape will not
+<code>k_transit2_central</code> whose individual roles in the chain are
+not stated. The model file uses the biologically-motivated reading in
+which <code>Ka</code> governs the depot-to- transit1 step
+(dissolution-limited absorption from the dosage form; values vary
+~2.8-fold across tablet, capsule, and oral solution) and
+<code>k_transit2_central</code> governs both subsequent transit steps
+(transit1 -&gt; transit2 -&gt; central; uniform 0.077- 0.087 1/h across
+formulations). The alternative reading - <code>k_transit2_central</code>
+at the depot + transit1 steps and <code>Ka</code> at the final transit2
+-&gt; central step (the Bienczak 2016 nevirapine convention used
+elsewhere in nlmixr2lib) - is equally consistent with the paper’s prose;
+without the NONMEM control stream or appendix, the ambiguity cannot be
+resolved from the available sources. Either reading places the
+rate-limiting step at the slow <code>k_transit2_central</code> rate, so
+the simulated peak time and concentration-time-profile shape will not
 precisely reproduce the paper’s reported Tmax of 4-6 h (the NCA-derived
 Tmax from the single-dose trials). The Table 14 covariate-percent-change
 comparison is more robust to this structural ambiguity than the absolute

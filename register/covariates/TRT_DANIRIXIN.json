@@ -1,1 +1,0 @@
-{"names":["TRT_DANIRIXIN"],"notes":"Specific scope. Follows the `TRT_<INN>` convention (see `TRT_BENRALIZUMAB`). The indicator is needed because the drug effect is not concentration-driven: the trial's PK data were left out of the analysis, and each arm has its own step in the latent variable.","models":[{"n":"LlanosPaez_2021_danirixin","v":"LlanosPaez_2021_danirixin"}]}

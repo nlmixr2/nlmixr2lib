@@ -211,19 +211,19 @@ The table below collects them in one place for review.</p>
 </tr>
 <tr class="even">
 <td>
-<code>logitfc</code> (logit F_C)</td>
+<code>logitf_dose_central_lung</code> (logit F_C)</td>
 <td>log(0.5 / 0.5) = 0</td>
 <td>Weber 2015 Table I: F_C = 0.50</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lkdiss</code> (log k_diss)</td>
+<code>lk_dissolution_lung</code> (log k_diss)</td>
 <td>log(0.189)</td>
 <td>Weber 2015 Table I: k_diss = 0.189 1/h</td>
 </tr>
 <tr class="even">
 <td>
-<code>lkmuc</code> (log k_muc)</td>
+<code>lkel_mucociliary</code> (log k_muc)</td>
 <td>log(0.938)</td>
 <td>Weber 2015 Table I: k_muc = 0.938 1/h</td>
 </tr>
@@ -386,7 +386,7 @@ inhaler), zero out the random effects:</p>
 <span></span>
 <span><span class="va">sim_typical</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, events <span class="op">=</span> <span class="va">events_typical</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitflung', 'etalogitfc', 'etalkdiss', 'etalkmuc', 'etalkpulc', 'etalkpulp', 'etalcl', 'etalvc', 'etalk12', 'etalk21'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalogitflung', 'etalogitf_dose_central_lung', 'etalk_dissolution_lung', 'etalkel_mucociliary', 'etalkpulc', 'etalkpulp', 'etalcl', 'etalvc', 'etalk12', 'etalk21'</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="replicate-published-figures">Replicate published figures<a class="anchor" aria-label="anchor" href="#replicate-published-figures"></a>
@@ -829,8 +829,9 @@ bioequivalence assessment (Weber 2015 Methods, “Pharmacokinetic Model”
 final paragraph). Encoding BOV portably would require a per-record
 occasion column in every downstream event table, which fragments the
 model file’s interface. Users replicating Weber 2015 series-by-series
-should multiplex <code>etalogitflung</code>, <code>etalogitfc</code>,
-and <code>etalkmuc</code> by an explicit occasion column (cf.
+should multiplex <code>etalogitflung</code>,
+<code>etalogitf_dose_central_lung</code>, and
+<code>etalkel_mucociliary</code> by an explicit occasion column (cf.
 <code>Wilkins_2008_rifampicin</code> for the IOV pattern). This is the
 same trade-off the <code>Ting_2014_tobramycin_inhaled</code> model file
 makes for CL/F IOV (see that model’s vignette).</li>
@@ -850,8 +851,8 @@ on the typical value (delta-method approximation: SD_original ~= p * (1
 0.074, CV ~ 15%). The qualitative bioequivalence-power results are
 robust to this approximation; users replicating the exact Weber 2015
 Series 1 pass rates should re-derive <code>etalogitflung</code> and
-<code>etalogitfc</code> to match their preferred back-transformed CV
-target.</li>
+<code>etalogitf_dose_central_lung</code> to match their preferred
+back-transformed CV target.</li>
 <li>
 <strong>Two-compartment body parameterisation in rate-constant
 form.</strong> Weber 2015 Table I parameterises the body 2-compartment

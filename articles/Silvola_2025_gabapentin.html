@@ -259,7 +259,7 @@ covariate columns.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lcmpr</code> (MPR)</td>
+<code>lratio_milk_plasma</code> (MPR)</td>
 <td><code>log(0.401)</code></td>
 <td>–</td>
 <td>Table 2</td>
@@ -298,7 +298,7 @@ covariate columns.</p>
 <td>Table 2 / Table 3 omega^2 V2/F</td>
 </tr>
 <tr class="odd">
-<td><code>etalcmpr</code></td>
+<td><code>etalratio_milk_plasma</code></td>
 <td>0.153</td>
 <td>–</td>
 <td>Table 2 omega^2 MPR</td>
@@ -476,7 +476,7 @@ added: Table 4 summarises individual predictions.</p>
 <span>  id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n_sub</span><span class="op">)</span>,</span>
 <span>  etalcl <span class="op">=</span> <span class="fu">draw_eta</span><span class="op">(</span><span class="va">n_sub</span>, <span class="fl">0.0249</span><span class="op">)</span>,</span>
 <span>  etalvc <span class="op">=</span> <span class="fu">draw_eta</span><span class="op">(</span><span class="va">n_sub</span>, <span class="fl">0.163</span><span class="op">)</span>,</span>
-<span>  etalcmpr <span class="op">=</span> <span class="fu">draw_eta</span><span class="op">(</span><span class="va">n_sub</span>, <span class="fl">0.153</span><span class="op">)</span></span>
+<span>  etalratio_milk_plasma <span class="op">=</span> <span class="fu">draw_eta</span><span class="op">(</span><span class="va">n_sub</span>, <span class="fl">0.153</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">etas_b</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n_sub</span><span class="op">)</span>,</span>

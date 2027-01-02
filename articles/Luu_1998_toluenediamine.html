@@ -272,7 +272,7 @@ likewise commented.</p>
 </tr>
 <tr class="even">
 <td>
-<code>kmm</code> (mol/mL)</td>
+<code>km_aat</code> (mol/mL)</td>
 <td>3e-7</td>
 <td>3e-7</td>
 <td>Table 3</td>
@@ -286,7 +286,7 @@ likewise commented.</p>
 </tr>
 <tr class="even">
 <td>
-<code>sel</code> 4-AAT selectivity</td>
+<code>fm_aat</code> 4-AAT selectivity</td>
 <td>0.32</td>
 <td>0.32</td>
 <td>Appendix</td>
@@ -320,14 +320,14 @@ likewise commented.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>k0</code> implant degradation</td>
+<code>rate_foam_degradation</code> implant degradation</td>
 <td>3.0e-11 mol/hr/g</td>
 <td>same</td>
 <td>88 ng/g/day (Methods)</td>
 </tr>
 <tr class="even">
 <td>
-<code>mi</code> implant mass (g)</td>
+<code>mass_implant_foam</code> implant mass (g)</td>
 <td>0.021</td>
 <td>4.872</td>
 <td>Table 2</td>
@@ -379,8 +379,8 @@ would be ~10-fold higher).</p>
 <span>  <span class="fu">solve1</span><span class="op">(</span><span class="va">rat</span>, <span class="va">tg</span>, <span class="va">pars</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">time</span>, TDA <span class="op">=</span> <span class="va">Cc</span>, AAT <span class="op">=</span> <span class="va">Caat</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
-<span><span class="va">iv</span> <span class="op">&lt;-</span> <span class="fu">mk</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>iv_dose <span class="op">=</span> <span class="va">dose</span>, oral_dose <span class="op">=</span> <span class="fl">0</span>, mi <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">oral</span> <span class="op">&lt;-</span> <span class="fu">mk</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>iv_dose <span class="op">=</span> <span class="fl">0</span>, oral_dose <span class="op">=</span> <span class="va">dose</span>, mi <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">iv</span> <span class="op">&lt;-</span> <span class="fu">mk</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>iv_dose <span class="op">=</span> <span class="va">dose</span>, oral_dose <span class="op">=</span> <span class="fl">0</span>, mass_implant_foam <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">oral</span> <span class="op">&lt;-</span> <span class="fu">mk</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>iv_dose <span class="op">=</span> <span class="fl">0</span>, oral_dose <span class="op">=</span> <span class="va">dose</span>, mass_implant_foam <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">routes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="va">iv</span>, Route <span class="op">=</span> <span class="st">"iv bolus"</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="va">oral</span>, Route <span class="op">=</span> <span class="st">"oral feeding"</span><span class="op">)</span></span>
@@ -441,7 +441,7 @@ clearance.</p>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">solve1</span><span class="op">(</span><span class="va">mod</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">20000</span>, <span class="fl">20</span><span class="op">)</span>, <span class="va">pars</span><span class="op">)</span></span>
 <span>  <span class="va">s</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span>, <span class="op">]</span></span>
 <span><span class="op">}</span></span>
-<span><span class="va">rat_im</span> <span class="op">&lt;-</span> <span class="fu">ss</span><span class="op">(</span><span class="va">rat</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>iv_dose <span class="op">=</span> <span class="fl">0</span>, oral_dose <span class="op">=</span> <span class="fl">0</span>, mi <span class="op">=</span> <span class="fl">0.021</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">rat_im</span> <span class="op">&lt;-</span> <span class="fu">ss</span><span class="op">(</span><span class="va">rat</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>iv_dose <span class="op">=</span> <span class="fl">0</span>, oral_dose <span class="op">=</span> <span class="fl">0</span>, mass_implant_foam <span class="op">=</span> <span class="fl">0.021</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">hum_im</span> <span class="op">&lt;-</span> <span class="fu">ss</span><span class="op">(</span><span class="va">hum</span>, <span class="cn">NULL</span><span class="op">)</span> <span class="co"># human default scenario is the 4.872 g implant</span></span>
 <span></span>
 <span><span class="va">tbl</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>

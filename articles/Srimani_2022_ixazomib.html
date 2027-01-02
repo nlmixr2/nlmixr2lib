@@ -259,7 +259,9 @@ nadir</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lkr</code>, <code>lyss</code>, <code>lkl</code>
+<code>lk_response_mprotein</code>,
+<code>lf_steady_state_mprotein</code>,
+<code>lkgrow_resistant</code>
 </td>
 <td>-6.70, -1.95, -9.78</td>
 <td>Table 2</td>
@@ -273,15 +275,17 @@ nadir</td>
 </tr>
 <tr class="odd">
 <td>
-<code>cov_cytohr_kr</code>, <code>cov_imidnaive_yss</code>
+<code>cov_cytohr_k_response_mprotein</code>,
+<code>cov_imidnaive_f_steady_state_mprotein</code>
 </td>
 <td>0.590, -0.427</td>
 <td>Table 2; Equations 6-7</td>
 </tr>
 <tr class="even">
 <td>
-<code>etalkr</code>, <code>etalyss</code>, <code>etalkl</code>
-(variances)</td>
+<code>etalk_response_mprotein</code>,
+<code>etalf_steady_state_mprotein</code>,
+<code>etalkgrow_resistant</code> (variances)</td>
 <td>0.655, 2.39, 1.34</td>
 <td>Table 2</td>
 </tr>
@@ -299,9 +303,10 @@ nadir</td>
 </tr>
 <tr class="odd">
 <td>
-<code>llambda0_drop</code>, <code>lambda_rss_drop</code>,
+<code>lhaz_base_drop</code>, <code>slope_rss_haz_drop</code>,
 <code>let50_drop</code>, <code>lt0_drop</code>,
-<code>llambda_mprot_drop</code>, <code>lalpha_bl_drop</code>
+<code>lslope_mprotein_haz_drop</code>,
+<code>lthreshold_mprotein_haz_drop</code>
 </td>
 <td>-10.1, 1.25e-5, 8.14, 6.86, -6.60, 0.148</td>
 <td>Table 2</td>
@@ -313,16 +318,17 @@ nadir</td>
 </tr>
 <tr class="odd">
 <td>
-<code>llambda0_relapse</code>, <code>lalpha_relapse</code>,
-<code>lbeta_relapse</code>, <code>probit_tnadir0</code>
+<code>lsf_haz_relapse</code>, <code>lhaz_time_relapse</code>,
+<code>lhaz_shape_relapse</code>, <code>probit_tnadir0</code>
 </td>
 <td>-1.23, 10.9, 0.938, -1.67</td>
 <td>Table 2</td>
 </tr>
 <tr class="even">
 <td>
-<code>alpha_ixa_relapse</code>, <code>alpha_kr_relapse</code>,
-<code>alpha_kr0_relapse</code>
+<code>cov_cc_haz_time_relapse</code>,
+<code>cov_k_response_haz_time_relapse</code>,
+<code>offset_haz_time_relapse</code>
 </td>
 <td>0.0509, -2960, 0.0509</td>
 <td>Table 2</td>
@@ -334,7 +340,7 @@ nadir</td>
 </tr>
 <tr class="even">
 <td>
-<code>llambda0_pfs</code>, <code>lambda_ixa_pfs</code>,
+<code>lhaz_base_pfs</code>, <code>cov_aucwk_pfs</code>,
 <code>let50_pfs</code>
 </td>
 <td>-9.21, -0.00108, 7.82</td>
@@ -371,7 +377,7 @@ nadir</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lkprp</code>, <code>lkin</code>, <code>rbase</code>,
+<code>lktr</code>, <code>lkin</code>, <code>rbase</code>,
 <code>cov_plt_base_rbase</code>
 </td>
 <td>-3.20, -3.21, 203, 0.837</td>
@@ -398,7 +404,8 @@ nadir</td>
 <td>Equation 14; Supplementary Equations S1-S2</td>
 </tr>
 <tr class="odd">
-<td>Diarrhea <code>b01</code> … <code>b33</code>
+<td>Diarrhea <code>logit_grade_ge1_prev0</code> …
+<code>ldlogit_grade_ge3_prev3</code>
 </td>
 <td>-5.28 … -1.78</td>
 <td>Table 3</td>
@@ -412,13 +419,16 @@ nadir</td>
 <td>Table 3</td>
 </tr>
 <tr class="odd">
-<td>Diarrhea <code>etab01</code>, <code>etab11</code>,
-<code>etab21</code>, <code>etab31</code> (variances)</td>
+<td>Diarrhea <code>etalogit_grade_ge1_prev0</code>,
+<code>etalogit_grade_ge1_prev1</code>,
+<code>etalogit_grade_ge1_prev2</code>,
+<code>etalogit_grade_ge1_prev3</code> (variances)</td>
 <td>1.86, 3.72, 3.24, 2.74</td>
 <td>Table 3</td>
 </tr>
 <tr class="even">
-<td>Rash <code>b01</code> … <code>b33</code>
+<td>Rash <code>logit_grade_ge1_prev0</code> …
+<code>ldlogit_grade_ge3_prev3</code>
 </td>
 <td>-7.37 … -2.19</td>
 <td>Supplementary Table 5</td>
@@ -432,8 +442,9 @@ nadir</td>
 <td>Supplementary Table 5</td>
 </tr>
 <tr class="even">
-<td>Rash <code>etab01</code>, <code>etab11</code>, <code>etab21</code>
-(variances)</td>
+<td>Rash <code>etalogit_grade_ge1_prev0</code>,
+<code>etalogit_grade_ge1_prev1</code>,
+<code>etalogit_grade_ge1_prev2</code> (variances)</td>
 <td>1.80, 0.685, 0.523</td>
 <td>Supplementary Table 5</td>
 </tr>
@@ -561,7 +572,7 @@ the unit handling of every file.</p>
 <span>  atol <span class="op">=</span> <span class="fl">1e-6</span>, rtol <span class="op">=</span> <span class="fl">1e-6</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalfdepot', 'etalvp2', 'etalkr', 'etalyss', 'etalkl'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalfdepot', 'etalvp2', 'etalk_response_mprotein', 'etalf_steady_state_mprotein', 'etalkgrow_resistant'</span></span>
 <span><span class="co"># A one-subject solve returns no id column.</span></span>
 <span><span class="va">pk_sim</span><span class="op">$</span><span class="va">id</span> <span class="op">&lt;-</span> <span class="fl">1L</span></span>
 <span><span class="va">pk_sim</span><span class="op">$</span><span class="va">treatment</span> <span class="op">&lt;-</span> <span class="st">"Ixazomib 4 mg single dose"</span></span>
@@ -1155,13 +1166,13 @@ current grade by column.</p>
 <span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalfdepot', 'etalvp2', 'etab01', 'etab11', 'etab21', 'etab31'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalfdepot', 'etalvp2', 'etalogit_grade_ge1_prev0', 'etalogit_grade_ge1_prev1', 'etalogit_grade_ge1_prev2', 'etalogit_grade_ge1_prev3'</span></span>
 <span><span class="va">rash_base</span> <span class="op">&lt;-</span> <span class="fu">to_matrix</span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod_rash</span><span class="op">)</span>, <span class="va">base_ev</span>,</span>
 <span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lemax_time_g10 <span class="op">=</span> <span class="op">-</span><span class="cn">Inf</span>, cov_transient_g0 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalfdepot', 'etalvp2', 'etab01', 'etab11', 'etab21'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalfdepot', 'etalvp2', 'etalogit_grade_ge1_prev0', 'etalogit_grade_ge1_prev1', 'etalogit_grade_ge1_prev2'</span></span>
 <span><span class="co"># Supplementary Equations S3 and 14, rows = destination grade 3, 2, 1, 0;</span></span>
 <span><span class="co"># columns = current grade 3, 2, 1, 0.</span></span>
 <span><span class="va">s3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -1208,16 +1219,16 @@ current grade by column.</p>
 S10 and S12)<a class="anchor" aria-label="anchor" href="#transitions-out-of-grade-0-versus-weekly-auc-supplementary-figures-s10-and-s12"></a>
 </h3>
 <p>The ixazomib effect is linear in the weekly AUC on the logits out of
-grade 0. Shifting <code>b01</code> by <code>slp_aucwk_g0 * AUC</code>
-for a drug-free patient traces the curves of Supplementary Figures S10
-and S12.</p>
+grade 0. Shifting <code>logit_grade_ge1_prev0</code> by
+<code>slp_aucwk_g0 * AUC</code> for a drug-free patient traces the
+curves of Supplementary Figures S10 and S12.</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">auc_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2500</span>, by <span class="op">=</span> <span class="fl">250</span><span class="op">)</span></span>
 <span><span class="va">grid_ev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">auc_grid</span><span class="op">)</span>, time <span class="op">=</span> <span class="fl">1000</span>, amt <span class="op">=</span> <span class="fl">0</span>, evid <span class="op">=</span> <span class="fl">0L</span>, cmt <span class="op">=</span> <span class="st">"central"</span>, BSA <span class="op">=</span> <span class="fl">1.87</span>, PRIOR_IMMUNOMODULATORY_DRUG <span class="op">=</span> <span class="fl">1</span>, RACE_ASIAN <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
-<span><span class="va">curve_one</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">mod</span>, <span class="va">b01</span>, <span class="va">slp</span>, <span class="va">label</span>, <span class="va">asian</span> <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span><span class="va">curve_one</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">mod</span>, <span class="va">logit_grade_ge1_prev0</span>, <span class="va">slp</span>, <span class="va">label</span>, <span class="va">asian</span> <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="va">grid_ev</span></span>
 <span>  <span class="va">ev</span><span class="op">$</span><span class="va">RACE_ASIAN</span> <span class="op">&lt;-</span> <span class="va">asian</span></span>
-<span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="va">ev</span><span class="op">$</span><span class="va">id</span>, b01 <span class="op">=</span> <span class="va">b01</span> <span class="op">+</span> <span class="va">slp</span> <span class="op">*</span> <span class="va">auc_grid</span>, lemax_time_g10 <span class="op">=</span> <span class="op">-</span><span class="cn">Inf</span><span class="op">)</span></span>
+<span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="va">ev</span><span class="op">$</span><span class="va">id</span>, logit_grade_ge1_prev0 <span class="op">=</span> <span class="va">logit_grade_ge1_prev0</span> <span class="op">+</span> <span class="va">slp</span> <span class="op">*</span> <span class="va">auc_grid</span>, lemax_time_g10 <span class="op">=</span> <span class="op">-</span><span class="cn">Inf</span><span class="op">)</span></span>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="st">"cov_week1_g01"</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span><span class="op">$</span><span class="va">iniDf</span><span class="op">$</span><span class="va">name</span><span class="op">)</span> <span class="va">p</span><span class="op">$</span><span class="va">cov_week1_g01</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="st">"cov_transient_g0"</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span><span class="op">$</span><span class="va">iniDf</span><span class="op">$</span><span class="va">name</span><span class="op">)</span> <span class="va">p</span><span class="op">$</span><span class="va">cov_transient_g0</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span>, <span class="va">ev</span>, params <span class="op">=</span> <span class="va">p</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span><span class="op">)</span></span>
@@ -1233,17 +1244,17 @@ and S12.</p>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalfdepot', 'etalvp2', 'etab01', 'etab11', 'etab21', 'etab31'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalfdepot', 'etalvp2', 'etalogit_grade_ge1_prev0', 'etalogit_grade_ge1_prev1', 'etalogit_grade_ge1_prev2', 'etalogit_grade_ge1_prev3'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalfdepot', 'etalvp2', 'etab01', 'etab11', 'etab21'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalfdepot', 'etalvp2', 'etalogit_grade_ge1_prev0', 'etalogit_grade_ge1_prev1', 'etalogit_grade_ge1_prev2'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalfdepot', 'etalvp2', 'etab01', 'etab11', 'etab21'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalfdepot', 'etalvp2', 'etalogit_grade_ge1_prev0', 'etalogit_grade_ge1_prev1', 'etalogit_grade_ge1_prev2'</span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">curves</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">AUC</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">p</span>, colour <span class="op">=</span> <span class="va">model</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span><span class="va">transition</span>, scales <span class="op">=</span> <span class="st">"free_y"</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1344,11 +1355,11 @@ schedule.</p>
 <span><span class="va">dia_1y</span> <span class="op">&lt;-</span> <span class="fu">one_year</span><span class="op">(</span><span class="va">mod_dia</span>, <span class="st">"Diarrhea"</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">RACE_ASIAN</span> <span class="op">==</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalfdepot', 'etalvp2', 'etab01', 'etab11', 'etab21', 'etab31'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalfdepot', 'etalvp2', 'etalogit_grade_ge1_prev0', 'etalogit_grade_ge1_prev1', 'etalogit_grade_ge1_prev2', 'etalogit_grade_ge1_prev3'</span></span>
 <span><span class="va">rash_1y</span> <span class="op">&lt;-</span> <span class="fu">one_year</span><span class="op">(</span><span class="va">mod_rash</span>, <span class="st">"Rash"</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">PRIOR_IMMUNOMODULATORY_DRUG</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalfdepot', 'etalvp2', 'etab01', 'etab11', 'etab21'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalfdepot', 'etalvp2', 'etalogit_grade_ge1_prev0', 'etalogit_grade_ge1_prev1', 'etalogit_grade_ge1_prev2'</span></span>
 <span></span>
 <span><span class="va">dia_tab</span> <span class="op">&lt;-</span> <span class="va">dia_1y</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">transmute</span><span class="op">(</span><span class="va">arm</span>, IMiD <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">PRIOR_IMMUNOMODULATORY_DRUG</span> <span class="op">==</span> <span class="fl">1</span>, <span class="st">"exposed"</span>, <span class="st">"naive"</span><span class="op">)</span>, sim_G3 <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">G3</span><span class="op">)</span> <span class="op">|&gt;</span></span>

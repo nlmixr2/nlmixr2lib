@@ -190,14 +190,14 @@ in adults with relapsing forms of multiple sclerosis. The PK side is a
 quasi-steady-state (QSS) approximation of the Mager-Krzyzanski TMDD
 framework with two drug compartments (central + peripheral) and
 first-order SC absorption with estimated bioavailability F. CD20
-receptor synthesis decays exponentially from <code>ksyn0</code> to
-<code>ksyn_inf</code> with rate constant <code>kdes</code> to capture a
-slight upward drift in trough concentrations across the phase 3
-ASCLEPIOS studies. The B-cell side is an indirect-response model: free
-ofatumumab concentration stimulates B-cell lysis through a sigmoid Emax
-function; B cells distribute between a central compartment (sharing
-volume with the PK central compartment) and a peripheral compartment
-specific to B cells.</p>
+receptor synthesis decays exponentially from
+<code>ksyn_target_initial</code> to <code>ksyn_inf</code> with rate
+constant <code>kdes</code> to capture a slight upward drift in trough
+concentrations across the phase 3 ASCLEPIOS studies. The B-cell side is
+an indirect-response model: free ofatumumab concentration stimulates
+B-cell lysis through a sigmoid Emax function; B cells distribute between
+a central compartment (sharing volume with the PK central compartment)
+and a peripheral compartment specific to B cells.</p>
 </div>
 <div class="section level2">
 <h2 id="population">Population<a class="anchor" aria-label="anchor" href="#population"></a>
@@ -322,7 +322,7 @@ below collects equation and parameter provenance in one place.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>ksyn0</code> (CD20 synthesis at t=0)</td>
+<code>ksyn_target_initial</code> (CD20 synthesis at t=0)</td>
 <td>0.985 nmol/L/day</td>
 <td>0.146765 mg/L/day</td>
 <td>Table 3</td>
@@ -714,12 +714,12 @@ depletion and that no further benefit is gained at 40 mg.</p>
 <span>      <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>dose_mg <span class="op">=</span> <span class="va">d</span><span class="op">)</span></span>
 <span>  <span class="op">}</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalkdes', 'etalkep', 'etalrbase_target', 'etalksyninf', 'etalvb', 'etalkout', 'etalemax', 'etalogitfdepot', 'etalvc', 'etalksyn0', 'etalq', 'etalb0', 'etalec50', 'etalhill'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalkdes', 'etalkep', 'etalrbase_target', 'etalksyninf', 'etalvb', 'etalkout', 'etalemax', 'etalogitfdepot', 'etalvc', 'etalksyn0', 'etalq', 'etalb0', 'etalec50', 'etalhill'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalkdes', 'etalkep', 'etalrbase_target', 'etalksyninf', 'etalvb', 'etalkout', 'etalemax', 'etalogitfdepot', 'etalvc', 'etalksyn0', 'etalq', 'etalb0', 'etalec50', 'etalhill'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalkdes', 'etalkep', 'etalrbase_target', 'etalksyninf', 'etalvb', 'etalkout', 'etalemax', 'etalogitfdepot', 'etalvc', 'etalksyn0', 'etalq', 'etalb0', 'etalec50', 'etalhill'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalkdes', 'etalkep', 'etalrbase_target', 'etalksyninf', 'etalvb', 'etalkout', 'etalemax', 'etalogitfdepot', 'etalvc', 'etalksyn0', 'etalq', 'etalb0', 'etalec50', 'etalhill'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalkdes', 'etalkep', 'etalrbase_target', 'etalksyninf', 'etalvb', 'etalkout', 'etalemax', 'etalogitfdepot', 'etalvc', 'etalksyn0', 'etalq', 'etalb0', 'etalec50', 'etalhill'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalkdes', 'etalkint', 'etalrbase_target', 'etalksyn_target_asymptotic', 'etalv_bcell_periph', 'etalkout', 'etalemax', 'etalogitfdepot', 'etalvc', 'etalksyn_target_initial', 'etalq', 'etalrbase_bcell', 'etalec50', 'etalhill'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalkdes', 'etalkint', 'etalrbase_target', 'etalksyn_target_asymptotic', 'etalv_bcell_periph', 'etalkout', 'etalemax', 'etalogitfdepot', 'etalvc', 'etalksyn_target_initial', 'etalq', 'etalrbase_bcell', 'etalec50', 'etalhill'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalkdes', 'etalkint', 'etalrbase_target', 'etalksyn_target_asymptotic', 'etalv_bcell_periph', 'etalkout', 'etalemax', 'etalogitfdepot', 'etalvc', 'etalksyn_target_initial', 'etalq', 'etalrbase_bcell', 'etalec50', 'etalhill'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalkdes', 'etalkint', 'etalrbase_target', 'etalksyn_target_asymptotic', 'etalv_bcell_periph', 'etalkout', 'etalemax', 'etalogitfdepot', 'etalvc', 'etalksyn_target_initial', 'etalq', 'etalrbase_bcell', 'etalec50', 'etalhill'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalkdes', 'etalkint', 'etalrbase_target', 'etalksyn_target_asymptotic', 'etalv_bcell_periph', 'etalkout', 'etalemax', 'etalogitfdepot', 'etalvc', 'etalksyn_target_initial', 'etalq', 'etalrbase_bcell', 'etalec50', 'etalhill'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalkdes', 'etalkint', 'etalrbase_target', 'etalksyn_target_asymptotic', 'etalv_bcell_periph', 'etalkout', 'etalemax', 'etalogitfdepot', 'etalvc', 'etalksyn_target_initial', 'etalq', 'etalrbase_bcell', 'etalec50', 'etalhill'</span></span>
 <span></span>
 <span><span class="va">eval_days</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">7</span>, <span class="fl">28</span>, <span class="fl">84</span>, <span class="fl">182</span>, <span class="fl">365</span>, <span class="fl">730</span><span class="op">)</span></span>
 <span><span class="va">sim_doses_eval</span> <span class="op">&lt;-</span> <span class="va">sim_doses</span> <span class="op">|&gt;</span></span>
@@ -752,7 +752,7 @@ first year and after the last dose at 2 years for 20 mg SC q4w (with
 three weekly loading doses).</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim_20mg</span> <span class="op">&lt;-</span> <span class="fu">sim_one</span><span class="op">(</span><span class="fl">20</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalkdes', 'etalkep', 'etalrbase_target', 'etalksyninf', 'etalvb', 'etalkout', 'etalemax', 'etalogitfdepot', 'etalvc', 'etalksyn0', 'etalq', 'etalb0', 'etalec50', 'etalhill'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalkdes', 'etalkint', 'etalrbase_target', 'etalksyn_target_asymptotic', 'etalv_bcell_periph', 'etalkout', 'etalemax', 'etalogitfdepot', 'etalvc', 'etalksyn_target_initial', 'etalq', 'etalrbase_bcell', 'etalec50', 'etalhill'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">sim_20mg</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"steelblue"</span>, linewidth <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
@@ -824,10 +824,10 @@ state (weeks 104-108) by baseline weight: median 33.3 mg.day/L at 70 kg,
 <span>  <span class="va">s</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="va">auc_window</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="va">time</span> <span class="op">&lt;=</span> <span class="va">auc_window</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>WT <span class="op">=</span> <span class="va">w</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalkdes', 'etalkep', 'etalrbase_target', 'etalksyninf', 'etalvb', 'etalkout', 'etalemax', 'etalogitfdepot', 'etalvc', 'etalksyn0', 'etalq', 'etalb0', 'etalec50', 'etalhill'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalkdes', 'etalkep', 'etalrbase_target', 'etalksyninf', 'etalvb', 'etalkout', 'etalemax', 'etalogitfdepot', 'etalvc', 'etalksyn0', 'etalq', 'etalb0', 'etalec50', 'etalhill'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalkdes', 'etalkep', 'etalrbase_target', 'etalksyninf', 'etalvb', 'etalkout', 'etalemax', 'etalogitfdepot', 'etalvc', 'etalksyn0', 'etalq', 'etalb0', 'etalec50', 'etalhill'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalkdes', 'etalkep', 'etalrbase_target', 'etalksyninf', 'etalvb', 'etalkout', 'etalemax', 'etalogitfdepot', 'etalvc', 'etalksyn0', 'etalq', 'etalb0', 'etalec50', 'etalhill'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalkdes', 'etalkint', 'etalrbase_target', 'etalksyn_target_asymptotic', 'etalv_bcell_periph', 'etalkout', 'etalemax', 'etalogitfdepot', 'etalvc', 'etalksyn_target_initial', 'etalq', 'etalrbase_bcell', 'etalec50', 'etalhill'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalkdes', 'etalkint', 'etalrbase_target', 'etalksyn_target_asymptotic', 'etalv_bcell_periph', 'etalkout', 'etalemax', 'etalogitfdepot', 'etalvc', 'etalksyn_target_initial', 'etalq', 'etalrbase_bcell', 'etalec50', 'etalhill'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalkdes', 'etalkint', 'etalrbase_target', 'etalksyn_target_asymptotic', 'etalv_bcell_periph', 'etalkout', 'etalemax', 'etalogitfdepot', 'etalvc', 'etalksyn_target_initial', 'etalq', 'etalrbase_bcell', 'etalec50', 'etalhill'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalkdes', 'etalkint', 'etalrbase_target', 'etalksyn_target_asymptotic', 'etalv_bcell_periph', 'etalkout', 'etalemax', 'etalogitfdepot', 'etalvc', 'etalksyn_target_initial', 'etalq', 'etalrbase_bcell', 'etalec50', 'etalhill'</span></span>
 <span></span>
 <span><span class="va">auc_by_wt</span> <span class="op">&lt;-</span> <span class="va">sim_by_wt</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">WT</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1156,9 +1156,9 @@ post-last-dose)</td>
 <code>Cc = central / Vc</code> is natively in <code>mg/L</code>. The
 QSS-TMDD arithmetic requires drug, target receptor, and <code>Ks</code>
 to share a single concentration scale; the paper’s <code>nmol/L</code>
-values for <code>R0</code>, <code>ksyn0</code>, <code>ksyn_inf</code>,
-and <code>KD</code> are stored as drug-equivalent <code>mg/L</code>
-using <code>MW = 149 kDa</code>:
+values for <code>R0</code>, <code>ksyn_target_initial</code>,
+<code>ksyn_inf</code>, and <code>KD</code> are stored as drug-equivalent
+<code>mg/L</code> using <code>MW = 149 kDa</code>:
 <ul>
 <li><code>R0 = 32.5 nmol/L * 0.149 = 4.8425 mg/L</code></li>
 <li><code>ksyn0 = 0.985 nmol/L/day * 0.149 = 0.146765 mg/L/day</code></li>
@@ -1224,7 +1224,7 @@ and <code>bcell_periph</code> are not in the canonical compartment list
 because they describe a mechanism-specific B-cell pool that does not map
 onto the standard PK-only compartment nomenclature; the standard set
 (<code>depot</code>, <code>central</code>, <code>peripheral1</code>,
-<code>target</code>, <code>total_target</code>) is used for the drug and
+<code>target</code>, <code>target_total</code>) is used for the drug and
 target-receptor side. <code><a href="../reference/checkModelConventions.html">checkModelConventions()</a></code> raises these
 as warnings (not errors).</li>
 <li>

@@ -156,7 +156,7 @@ of the paper). Alongside it the authors fit a deliberately simple
 which is the model packaged here.</p>
 <p>In the simple model, absorbed BaP enters a whole-body pool through
 route-specific first-order absorption. The pool is eliminated at a
-single rate <code>kb</code>, and a route-specific fraction
+single rate <code>kel</code>, and a route-specific fraction
 <code>alpha</code> of that elimination appears in urine as 3-OHBaP (the
 rest leaves by other routes). The authors parameterised the inhalation
 and dermal routes for the occupational cohort; the published general
@@ -404,7 +404,7 @@ carries no random effects, so every check is deterministic.</p>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">ev</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
-<span><span class="va">kb</span> <span class="op">&lt;-</span> <span class="fl">0.19826</span></span>
+<span><span class="va">kel</span> <span class="op">&lt;-</span> <span class="fl">0.19826</span></span>
 <span><span class="va">alpha_inh</span> <span class="op">&lt;-</span> <span class="fl">0.0399</span></span>
 <span><span class="va">alpha_der</span> <span class="op">&lt;-</span> <span class="fl">0.0164</span></span></code></pre></div>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
@@ -430,12 +430,12 @@ carries no random effects, so every check is deterministic.</p>
 <span><span class="op">)</span></span>
 <span><span class="va">late</span> <span class="op">&lt;-</span> <span class="va">body_bolus</span><span class="op">[</span><span class="va">body_bolus</span><span class="op">$</span><span class="va">time</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">40</span><span class="op">)</span>, <span class="op">]</span></span>
 <span><span class="va">k_est</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">late</span><span class="op">$</span><span class="va">body</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">late</span><span class="op">$</span><span class="va">body</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">40</span> <span class="op">-</span> <span class="fl">20</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">k_est</span> <span class="op">-</span> <span class="va">kb</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-4</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">k_est</span> <span class="op">-</span> <span class="va">kel</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-4</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 3. The urinary-rate peak time matches the one-compartment closed form</span></span>
 <span><span class="co">#    log(kb/ka)/(kb - ka).</span></span>
 <span><span class="va">tpk_der</span> <span class="op">&lt;-</span> <span class="va">der</span><span class="op">$</span><span class="va">time</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">der</span><span class="op">$</span><span class="va">ohbap_urine_rate</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="va">tpk_cf</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">kb</span> <span class="op">/</span> <span class="fl">0.06181</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">kb</span> <span class="op">-</span> <span class="fl">0.06181</span><span class="op">)</span></span>
+<span><span class="va">tpk_cf</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">kel</span> <span class="op">/</span> <span class="fl">0.06181</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">kel</span> <span class="op">-</span> <span class="fl">0.06181</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">tpk_der</span> <span class="op">-</span> <span class="va">tpk_cf</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.5</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 4. Flip-flop: both absorption rates (ka_der = 0.0618, ka_inh = 0.0484 /h) are</span></span>
@@ -452,7 +452,7 @@ carries no random effects, so every check is deterministic.</p>
 <span>            <span class="st">"Dermal urinary-rate peak time (h)"</span>,</span>
 <span>            <span class="st">"Terminal slope of a dermal depot dose = ka_der (1/h)"</span><span class="op">)</span>,</span>
 <span>  Model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">U_der</span>, <span class="va">U_inh</span>, <span class="va">k_est</span>, <span class="va">tpk_der</span>, <span class="va">k_tail</span><span class="op">)</span>, <span class="fl">5</span><span class="op">)</span>,</span>
-<span>  Expected <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">alpha_der</span> <span class="op">*</span> <span class="fl">1000</span>, <span class="va">alpha_inh</span> <span class="op">*</span> <span class="fl">1000</span>, <span class="va">kb</span>, <span class="va">tpk_cf</span>, <span class="fl">0.06181</span><span class="op">)</span>, <span class="fl">5</span><span class="op">)</span></span>
+<span>  Expected <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">alpha_der</span> <span class="op">*</span> <span class="fl">1000</span>, <span class="va">alpha_inh</span> <span class="op">*</span> <span class="fl">1000</span>, <span class="va">kel</span>, <span class="va">tpk_cf</span>, <span class="fl">0.06181</span><span class="op">)</span>, <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>caption <span class="op">=</span> <span class="st">"Exact structural checks against the equations and fitted constants."</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -607,13 +607,13 @@ days off.</p>
 <p>The delayed, days-long washout after exposure ends is the model’s
 central qualitative result. In this lumped model the persistence is
 absorption-rate limited: both fitted absorption rates are slower than
-the body elimination rate <code>kb</code>, so the slowly-emptying depots
-sustain urinary 3-OHBaP well into the days off work (the “flip-flop”
-terminal slope checked above). This is the simple model’s counterpart to
-the PBPK model’s explanation – slow release of retained BaP from adipose
-tissue and lungs – and it is the behaviour the authors use to argue that
-complete urine voids over a full week are needed to reconstruct
-exposure.</p>
+the body elimination rate <code>kel</code>, so the slowly-emptying
+depots sustain urinary 3-OHBaP well into the days off work (the
+“flip-flop” terminal slope checked above). This is the simple model’s
+counterpart to the PBPK model’s explanation – slow release of retained
+BaP from adipose tissue and lungs – and it is the behaviour the authors
+use to argue that complete urine voids over a full week are needed to
+reconstruct exposure.</p>
 </div>
 <div class="section level2">
 <h2 id="route-comparison">Route comparison<a class="anchor" aria-label="anchor" href="#route-comparison"></a>
@@ -692,7 +692,7 @@ inter-individual or residual variability, so the packaged model carries
 no <code>eta</code> terms and no residual error.</li>
 <li>
 <strong>Rate constants are kept on the linear scale.</strong>
-<code>ka_inh</code>, <code>ka_der</code> and <code>kb</code> are fixed
+<code>ka_inh</code>, <code>ka_der</code> and <code>kel</code> are fixed
 mechanistic rate constants reported as point values, not estimated
 population-PK parameters, so they are written on the natural (linear)
 scale per the mechanistic-parameter convention.

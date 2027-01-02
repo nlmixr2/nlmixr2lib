@@ -222,21 +222,21 @@ collects the per-parameter and per-equation origin in one place.</p>
 </td>
 </tr>
 <tr class="even">
-<td><code>d_ag</code></td>
+<td><code>kdeg_antigen</code></td>
 <td>1 day^-1</td>
 <td>Table 1 row <code>d_Ag</code> (decay rate of free and bound
 antigen); <code>model.m</code> line 6 <code>d = param(2)</code>
 </td>
 </tr>
 <tr class="odd">
-<td><code>d_ab</code></td>
+<td><code>kdeg_antibody</code></td>
 <td>0.1 day^-1</td>
 <td>Table 1 row <code>d_Ab</code> (decay rate of antibody);
 <code>model.m</code> line 7 <code>da = param(3)</code>
 </td>
 </tr>
 <tr class="even">
-<td><code>lambda_b</code></td>
+<td><code>kgrow_bcell</code></td>
 <td>1 day^-1</td>
 <td>Table 1 row for max B-cell proliferation (<code>l</code> in the
 plain-text extraction of the table; symbol lambda in the equations);
@@ -244,7 +244,7 @@ plain-text extraction of the table; symbol lambda in the equations);
 </td>
 </tr>
 <tr class="odd">
-<td><code>phi</code></td>
+<td><code>ec50_proliferation_bcell</code></td>
 <td>100 (scaled units s)</td>
 <td>Table 1 row for antigen amount that half-maximally stimulates B-cell
 proliferation; <code>model.m</code> line 9
@@ -252,14 +252,14 @@ proliferation; <code>model.m</code> line 9
 </td>
 </tr>
 <tr class="even">
-<td><code>p_ab</code></td>
+<td><code>kprod_antibody</code></td>
 <td>0.1 day^-1</td>
 <td>Table 1 row <code>p</code> (antibody production rate per unit B
 cell); <code>model.m</code> line 10 <code>p = param(6)</code>
 </td>
 </tr>
 <tr class="odd">
-<td><code>d_b</code></td>
+<td><code>kdeath_bcell</code></td>
 <td>ln(2)/47 day^-1 approx 0.01475</td>
 <td>Table 1 row <code>d_B</code> (B-cell decay rate; 47-day half-life
 anchored to Cromer et al. 2021); <code>model.m</code> line 11
@@ -268,7 +268,7 @@ anchored to Cromer et al. 2021); <code>model.m</code> line 11
 </td>
 </tr>
 <tr class="even">
-<td><code>f_b</code></td>
+<td><code>f_bcell_stimulation_nonhomotypic</code></td>
 <td>0.075</td>
 <td>Table 1 row for fractional stimulation of B cells in secondary
 responses by non-homotypic antigen (paper symbol <code>f</code>);
@@ -503,7 +503,7 @@ carry s, and k_bind absorbs the extra s^-1 to make the bimolecular
 collision rate <code>(s * s)/day / s = s/day</code>.</td>
 </tr>
 <tr class="even">
-<td><code>-d_ag * agW</code></td>
+<td><code>-kdeg_antigen * agW</code></td>
 <td>
 <code>(1/day) * s = s / day</code>.</td>
 </tr>
@@ -512,26 +512,26 @@ collision rate <code>(s * s)/day / s = s/day</code>.</td>
 <td>Same as first row.</td>
 </tr>
 <tr class="even">
-<td><code>-d_ab * Aw</code></td>
+<td><code>-kdeg_antibody * Aw</code></td>
 <td>
 <code>(1/day) * s = s / day</code>.</td>
 </tr>
 <tr class="odd">
-<td><code>+p_ab * Bw</code></td>
+<td><code>+kprod_antibody * Bw</code></td>
 <td>
 <code>(1/day) * s = s / day</code>.</td>
 </tr>
 <tr class="even">
-<td><code>-d_b * Bc</code></td>
+<td><code>-kdeath_bcell * Bc</code></td>
 <td>
 <code>(1/day) * s = s / day</code>.</td>
 </tr>
 <tr class="odd">
-<td><code>lambda_b * Bc * (Ag_sum)/(phi + Ag_sum)</code></td>
+<td><code>kgrow_bcell * Bc * (Ag_sum)/(phi + Ag_sum)</code></td>
 <td>
-<code>(1/day) * s * dimensionless = s / day</code>. <code>phi</code>
-carries the same s units as the antigen sum inside the saturating
-dose-response.</td>
+<code>(1/day) * s * dimensionless = s / day</code>.
+<code>ec50_proliferation_bcell</code> carries the same s units as the
+antigen sum inside the saturating dose-response.</td>
 </tr>
 </tbody>
 </table>
@@ -605,15 +605,16 @@ supplementary code.</p>
 <p>Before any vaccination, only the conserved-epitope-specific B cells
 and antibodies (Bc, Ac) are present, at their naive levels (m_conserved
 = 1). With no antigen the B-cell dose-response term is zero, so Bc
-decays first-order at <code>d_b = ln(2)/47</code> (47-day half-life). Ac
-is fed by <code>p_ab * Bc</code> and lost at rate
-<code>d_ab = 0.1 /day</code>; because <code>d_ab / p_ab = 1</code>, the
-paper’s “antibody = B cell at steady state” holds at any true steady
-state where Bc is constant, but during free decay Ac slightly leads Bc
-because Ac equilibrates ~7x faster than Bc decays
-(<code>d_ab / d_b = 0.1 / 0.01475 = 6.8</code>). Confirm the 47-day Bc
-half-life and the absence of any W- or V-specific pool by running the
-model with no vaccination events.</p>
+decays first-order at <code>kdeath_bcell = ln(2)/47</code> (47-day
+half-life). Ac is fed by <code>kprod_antibody * Bc</code> and lost at
+rate <code>kdeg_antibody = 0.1 /day</code>; because
+<code>kdeg_antibody / kprod_antibody = 1</code>, the paper’s “antibody =
+B cell at steady state” holds at any true steady state where Bc is
+constant, but during free decay Ac slightly leads Bc because Ac
+equilibrates ~7x faster than Bc decays
+(<code>kdeg_antibody / kdeath_bcell = 0.1 / 0.01475 = 6.8</code>).
+Confirm the 47-day Bc half-life and the absence of any W- or V-specific
+pool by running the model with no vaccination events.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ev_null</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">200</span>, by <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
@@ -640,7 +641,7 @@ model with no vaccination events.</p>
 are exactly zero throughout (no seeding dose).</li>
 <li>
 <code>Ac(t)</code> stays within
-<code>[Bc(t), (d_ab / (d_ab - d_b)) * Bc(t)] approx [Bc, 1.173 * Bc]</code>
+<code>[Bc(t), (kdeg_antibody / (kdeg_antibody - kdeath_bcell)) * Bc(t)] approx [Bc, 1.173 * Bc]</code>
 (the analytic transient bound).</li>
 </ul>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
@@ -1014,10 +1015,11 @@ or residual error. The model is presented and used as a deterministic
 mechanistic framework; the paper does not fit any parameters to
 per-subject longitudinal data. If a downstream user wishes to add IIV
 (e.g., to explore parameter sensitivity), the natural targets are
-<code>k_bind</code>, <code>lambda_b</code>, <code>phi</code> and
-<code>f_b</code>, with all other values held at literature-anchored
-biology (antigen and antibody half-lives; B-cell half-life from Cromer
-et al. 2021).</li>
+<code>k_bind</code>, <code>kgrow_bcell</code>,
+<code>ec50_proliferation_bcell</code> and
+<code>f_bcell_stimulation_nonhomotypic</code>, with all other values
+held at literature-anchored biology (antigen and antibody half-lives;
+B-cell half-life from Cromer et al. 2021).</li>
 <li>
 <strong>Seeding of naive precursors via one-shot dose
 events.</strong> In the MATLAB supplement, WU-unique-specific B cells

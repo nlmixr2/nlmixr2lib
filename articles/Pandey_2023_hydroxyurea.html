@@ -312,7 +312,7 @@ plasma</td>
 <td>Pandey 2022 Table 3 (median)</td>
 </tr>
 <tr class="odd">
-<td><code>kte</code></td>
+<td><code>ktr_erythroid</code></td>
 <td>0.2 1/day</td>
 <td>Pandey 2022 Table 3 (median)</td>
 </tr>
@@ -342,12 +342,12 @@ plasma</td>
 <td>Pandey 2022 Table 5 (median)</td>
 </tr>
 <tr class="odd">
-<td><code>kdi</code></td>
+<td><code>kdeg_hbf_intermediate</code></td>
 <td>0.03 1/day</td>
 <td>Pandey 2022 Table 5 (median)</td>
 </tr>
 <tr class="even">
-<td><code>kaf</code></td>
+<td><code>kprod_max_hbf_activated</code></td>
 <td>1.5 pg/day</td>
 <td>Pandey 2022 Table 5 (median)</td>
 </tr>
@@ -362,7 +362,7 @@ plasma</td>
 <td>Pandey 2022 Table 5 (median)</td>
 </tr>
 <tr class="odd">
-<td><code>kdf</code></td>
+<td><code>kdeg_hbf</code></td>
 <td>0.07 1/day</td>
 <td>Pandey 2022 Table 5 (median)</td>
 </tr>
@@ -613,22 +613,22 @@ red-cell count satisfies
 <span><span class="va">s1</span> <span class="op">&lt;-</span> <span class="fu">solve_days</span><span class="op">(</span><span class="va">daily</span><span class="op">)</span></span>
 <span><span class="va">last</span> <span class="op">&lt;-</span> <span class="va">s1</span><span class="op">[</span><span class="va">s1</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">2999</span>, <span class="op">]</span></span>
 <span><span class="va">C</span> <span class="op">&lt;-</span> <span class="va">last</span><span class="op">$</span><span class="va">Cavg_uM</span></span>
-<span><span class="va">ci_ss</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kmet"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">C</span> <span class="op">/</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"kmmet"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">C</span><span class="op">)</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kdi"</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="va">fm_ss</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"kdf"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"rbase_fm"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span></span>
-<span>  <span class="va">th</span><span class="op">[[</span><span class="st">"kaf"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">ci_ss</span><span class="op">^</span><span class="va">th</span><span class="op">[[</span><span class="st">"hill_hbf"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"kaf50"</span><span class="op">]</span><span class="op">]</span><span class="op">^</span><span class="va">th</span><span class="op">[[</span><span class="st">"hill_hbf"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">ci_ss</span><span class="op">^</span><span class="va">th</span><span class="op">[[</span><span class="st">"hill_hbf"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kdf"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">ci_ss</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kmet"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">C</span> <span class="op">/</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"kmmet"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">C</span><span class="op">)</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kdeg_hbf_intermediate"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">fm_ss</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"kdeg_hbf"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"rbase_fm"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span></span>
+<span>  <span class="va">th</span><span class="op">[[</span><span class="st">"kprod_max_hbf_activated"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">ci_ss</span><span class="op">^</span><span class="va">th</span><span class="op">[[</span><span class="st">"hill_hbf"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"kaf50"</span><span class="op">]</span><span class="op">]</span><span class="op">^</span><span class="va">th</span><span class="op">[[</span><span class="st">"hill_hbf"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">ci_ss</span><span class="op">^</span><span class="va">th</span><span class="op">[[</span><span class="st">"hill_hbf"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kdeg_hbf"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">kde_ss</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kdemax"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">C</span> <span class="op">/</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"kde50"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">C</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">kdse_ss</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kdsemax"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">C</span> <span class="op">/</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"kdse50"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">C</span><span class="op">)</span></span>
-<span><span class="va">prol0</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kdemax"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"rbase_rbc"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kte"</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="va">kpemax</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kte"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">prol0</span> <span class="op">*</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"psi_rbc"</span><span class="op">]</span><span class="op">]</span><span class="op">^</span><span class="va">th</span><span class="op">[[</span><span class="st">"gamma_rbc"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"rbase_rbc"</span><span class="op">]</span><span class="op">]</span><span class="op">^</span><span class="va">th</span><span class="op">[[</span><span class="st">"gamma_rbc"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span></span>
-<span>  <span class="va">th</span><span class="op">[[</span><span class="st">"psi_rbc"</span><span class="op">]</span><span class="op">]</span><span class="op">^</span><span class="va">th</span><span class="op">[[</span><span class="st">"gamma_rbc"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">prol0</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kdemax"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"rbase_rbc"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"ktr_erythroid"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">kpemax</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"ktr_erythroid"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">prol0</span> <span class="op">*</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"ec50_feedback_rbc"</span><span class="op">]</span><span class="op">]</span><span class="op">^</span><span class="va">th</span><span class="op">[[</span><span class="st">"hill_rbc"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"rbase_rbc"</span><span class="op">]</span><span class="op">]</span><span class="op">^</span><span class="va">th</span><span class="op">[[</span><span class="st">"hill_rbc"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span></span>
+<span>  <span class="va">th</span><span class="op">[[</span><span class="st">"ec50_feedback_rbc"</span><span class="op">]</span><span class="op">]</span><span class="op">^</span><span class="va">th</span><span class="op">[[</span><span class="st">"hill_rbc"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">rbc_ss</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/uniroot.html" class="external-link">uniroot</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">ne</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">kpemax</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"psi_rbc"</span><span class="op">]</span><span class="op">]</span><span class="op">^</span><span class="va">th</span><span class="op">[[</span><span class="st">"gamma_rbc"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"psi_rbc"</span><span class="op">]</span><span class="op">]</span><span class="op">^</span><span class="va">th</span><span class="op">[[</span><span class="st">"gamma_rbc"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">ne</span><span class="op">^</span><span class="va">th</span><span class="op">[[</span><span class="st">"gamma_rbc"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span></span>
-<span>    <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"kte"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">kdse_ss</span><span class="op">)</span> <span class="op">*</span> <span class="va">kde_ss</span> <span class="op">*</span> <span class="va">ne</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kte"</span><span class="op">]</span><span class="op">]</span></span>
+<span>  <span class="va">kpemax</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"ec50_feedback_rbc"</span><span class="op">]</span><span class="op">]</span><span class="op">^</span><span class="va">th</span><span class="op">[[</span><span class="st">"hill_rbc"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"ec50_feedback_rbc"</span><span class="op">]</span><span class="op">]</span><span class="op">^</span><span class="va">th</span><span class="op">[[</span><span class="st">"hill_rbc"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">ne</span><span class="op">^</span><span class="va">th</span><span class="op">[[</span><span class="st">"hill_rbc"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span></span>
+<span>    <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"ktr_erythroid"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">kdse_ss</span><span class="op">)</span> <span class="op">*</span> <span class="va">kde_ss</span> <span class="op">*</span> <span class="va">ne</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"ktr_erythroid"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.01</span>, <span class="fl">10</span><span class="op">)</span>, tol <span class="op">=</span> <span class="fl">1e-12</span><span class="op">)</span><span class="op">$</span><span class="va">root</span></span>
 <span><span class="va">ss</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  quantity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"MCV (fL)"</span>, <span class="st">"Mean cell HbF (pg)"</span>, <span class="st">"RBC (10^12/L)"</span><span class="op">)</span>,</span>
 <span>  simulated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">last</span><span class="op">$</span><span class="va">MCV</span>, <span class="va">last</span><span class="op">$</span><span class="va">hbf_mc</span>, <span class="va">last</span><span class="op">$</span><span class="va">RBC</span><span class="op">)</span>,</span>
-<span>  analytic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"rbase_mcv"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"alpha_mcv"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">C</span>, <span class="va">fm_ss</span>, <span class="va">rbc_ss</span><span class="op">)</span></span>
+<span>  analytic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"rbase_mcv"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"slope_mcv"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">C</span>, <span class="va">fm_ss</span>, <span class="va">rbc_ss</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">ss</span>, digits <span class="op">=</span> <span class="fl">4</span>, caption <span class="op">=</span> <span class="st">"Day-3000 state vs. analytic steady state, uninterrupted 20 mg/kg/day."</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -912,7 +912,7 @@ below the daily average concentration of about 40 uM, where stem-cell
 kill is near its maximum.</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">s2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.table</a></span><span class="op">(</span>header <span class="op">=</span> <span class="cn">TRUE</span>, text <span class="op">=</span> <span class="st">"</span></span>
-<span><span class="st">id psi_rbc gamma_rbc kdsemax kdse50 kte kdemax kde50 alpha_mcv</span></span>
+<span><span class="st">id ec50_feedback_rbc gamma_rbc kdsemax kdse50 ktr_erythroid kdemax kde50 slope_mcv</span></span>
 <span><span class="st">1 9.0E+11 0.12 0.068 41.72 0.2913 0.014 859.49 0.325</span></span>
 <span><span class="st">2 7.2E+12 1.91 0.110 54.89 0.5474 0.027 948.49 0.390</span></span>
 <span><span class="st">3 1.8E+11 1.29 0.025 2.13 0.2270 0.040 516.24 1.124</span></span>
@@ -955,7 +955,7 @@ kill is near its maximum.</p>
 <span><span class="st">40 1.0E+10 0.87 0.000 0.03 0.0006 0.014 331.64 0.363</span></span>
 <span><span class="st">"</span><span class="op">)</span></span>
 <span><span class="va">s4</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.table</a></span><span class="op">(</span>header <span class="op">=</span> <span class="cn">TRUE</span>, text <span class="op">=</span> <span class="st">"</span></span>
-<span><span class="st">id kmet kmmet kdi kaf kaf50 hill_hbf kdf</span></span>
+<span><span class="st">id kmet kmmet kdi kprod_max_hbf_activated kaf50 hill_hbf kdf</span></span>
 <span><span class="st">1 0.565 2.75 0.735 5.40 5.12 1.93 0.027</span></span>
 <span><span class="st">2 3.589 19.67 0.161 2.17 100.00 1.03 0.039</span></span>
 <span><span class="st">3 0.584 29.25 0.073 0.27 2.22 3.25 0.018</span></span>
@@ -998,8 +998,8 @@ kill is near its maximum.</p>
 <span><span class="st">40 7.699 96.47 0.031 0.27 94.71 0.65 0.017</span></span>
 <span><span class="st">"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">s2</span><span class="op">)</span> <span class="op">==</span> <span class="fl">40</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">s4</span><span class="op">)</span> <span class="op">==</span> <span class="fl">40</span><span class="op">)</span></span>
-<span><span class="co"># psi_rbc is tabulated in cells/L; the model carries 10^12 cells/L.</span></span>
-<span><span class="va">s2</span><span class="op">$</span><span class="va">psi_rbc</span> <span class="op">&lt;-</span> <span class="va">s2</span><span class="op">$</span><span class="va">psi_rbc</span> <span class="op">/</span> <span class="fl">1e12</span></span>
+<span><span class="co"># ec50_feedback_rbc is tabulated in cells/L; the model carries 10^12 cells/L.</span></span>
+<span><span class="va">s2</span><span class="op">$</span><span class="va">ec50_feedback_rbc</span> <span class="op">&lt;-</span> <span class="va">s2</span><span class="op">$</span><span class="va">ec50_feedback_rbc</span> <span class="op">/</span> <span class="fl">1e12</span></span>
 <span><span class="va">typical</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">s2</span><span class="op">)</span><span class="op">[</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">s4</span><span class="op">)</span><span class="op">[</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">summ</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">s2</span><span class="op">)</span><span class="op">[</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span>, <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>parameter <span class="op">=</span> <span class="va">p</span>, x <span class="op">=</span> <span class="va">s2</span><span class="op">[[</span><span class="va">p</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -1014,16 +1014,17 @@ kill is near its maximum.</p>
 <span>    Parameter <span class="op">=</span> <span class="va">parameter</span>, <span class="st">"Q1 (2023)"</span> <span class="op">=</span> <span class="va">q1</span>, <span class="st">"Median (2023)"</span> <span class="op">=</span> <span class="va">median</span>,</span>
 <span>    <span class="st">"Q3 (2023)"</span> <span class="op">=</span> <span class="va">q3</span>, <span class="st">"Packaged typical value (2022 median)"</span> <span class="op">=</span> <span class="va">typical_value</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">3</span>, caption <span class="op">=</span> <span class="st">"Corrected per-participant estimates of Pandey 2023 (Tables S2, S4) vs. the packaged typical values. psi_rbc in 10^12 cells/L."</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">3</span>, caption <span class="op">=</span> <span class="st">"Corrected per-participant estimates of Pandey 2023 (Tables S2, S4) vs. the packaged typical values. ec50_feedback_rbc in 10^12 cells/L."</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <caption>Corrected per-participant estimates of Pandey 2023 (Tables S2,
-S4) vs. the packaged typical values. psi_rbc in 10^12 cells/L.</caption>
+S4) vs. the packaged typical values. ec50_feedback_rbc in 10^12
+cells/L.</caption>
 <colgroup>
-<col width="12%">
-<col width="12%">
-<col width="17%">
-<col width="12%">
-<col width="45%">
+<col width="25%">
+<col width="10%">
+<col width="14%">
+<col width="10%">
+<col width="38%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Parameter</th>
@@ -1034,84 +1035,70 @@ S4) vs. the packaged typical values. psi_rbc in 10^12 cells/L.</caption>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">psi_rbc</td>
+<td align="left">ec50_feedback_rbc</td>
 <td align="right">0.270</td>
 <td align="right">1.000</td>
 <td align="right">2.700</td>
 <td align="right">0.22</td>
 </tr>
 <tr class="even">
-<td align="left">gamma_rbc</td>
-<td align="right">0.968</td>
-<td align="right">1.655</td>
-<td align="right">2.205</td>
-<td align="right">1.60</td>
-</tr>
-<tr class="odd">
 <td align="left">kdsemax</td>
 <td align="right">0.024</td>
 <td align="right">0.119</td>
 <td align="right">0.444</td>
 <td align="right">0.17</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">kdse50</td>
 <td align="right">3.220</td>
 <td align="right">21.595</td>
 <td align="right">43.130</td>
 <td align="right">0.43</td>
 </tr>
-<tr class="odd">
-<td align="left">kte</td>
+<tr class="even">
+<td align="left">ktr_erythroid</td>
 <td align="right">0.149</td>
 <td align="right">0.245</td>
 <td align="right">0.502</td>
 <td align="right">0.20</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">kdemax</td>
 <td align="right">0.015</td>
 <td align="right">0.026</td>
 <td align="right">0.041</td>
 <td align="right">0.03</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">kde50</td>
 <td align="right">330.828</td>
 <td align="right">606.135</td>
 <td align="right">863.683</td>
 <td align="right">310.00</td>
 </tr>
-<tr class="even">
-<td align="left">alpha_mcv</td>
+<tr class="odd">
+<td align="left">slope_mcv</td>
 <td align="right">0.364</td>
 <td align="right">0.450</td>
 <td align="right">0.643</td>
 <td align="right">0.37</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">kmet</td>
 <td align="right">0.478</td>
 <td align="right">1.437</td>
 <td align="right">4.320</td>
 <td align="right">1.20</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">kmmet</td>
 <td align="right">11.105</td>
 <td align="right">35.525</td>
 <td align="right">95.637</td>
 <td align="right">27.00</td>
 </tr>
-<tr class="odd">
-<td align="left">kdi</td>
-<td align="right">0.014</td>
-<td align="right">0.042</td>
-<td align="right">0.078</td>
-<td align="right">0.03</td>
-</tr>
 <tr class="even">
-<td align="left">kaf</td>
+<td align="left">kprod_max_hbf_activated</td>
 <td align="right">0.488</td>
 <td align="right">2.335</td>
 <td align="right">5.102</td>
@@ -1132,11 +1119,25 @@ S4) vs. the packaged typical values. psi_rbc in 10^12 cells/L.</caption>
 <td align="right">3.20</td>
 </tr>
 <tr class="odd">
+<td align="left">gamma_rbc</td>
+<td align="right">0.968</td>
+<td align="right">1.655</td>
+<td align="right">2.205</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
 <td align="left">kdf</td>
 <td align="right">0.020</td>
 <td align="right">0.074</td>
 <td align="right">0.166</td>
-<td align="right">0.07</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">kdi</td>
+<td align="right">0.014</td>
+<td align="right">0.042</td>
+<td align="right">0.078</td>
+<td align="right">NA</td>
 </tr>
 </tbody>
 </table>
@@ -1160,9 +1161,9 @@ participants’ own baselines and dosing records are not published).</p>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">time</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co"># Each participant's own kte must be in force (params rows map to ids in order).</span></span>
-<span><span class="va">kte_used</span> <span class="op">&lt;-</span> <span class="va">part_sim</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">kte</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">kte_used</span><span class="op">$</span><span class="va">kte</span> <span class="op">/</span> <span class="va">s2</span><span class="op">$</span><span class="va">kte</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">kte_used</span><span class="op">$</span><span class="va">id</span>, <span class="va">s2</span><span class="op">$</span><span class="va">id</span><span class="op">)</span><span class="op">]</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co"># Each participant's own ktr_erythroid must be in force (params rows map to ids in order).</span></span>
+<span><span class="va">ktr_used</span> <span class="op">&lt;-</span> <span class="va">part_sim</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">ktr_erythroid</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ktr_used</span><span class="op">$</span><span class="va">ktr_erythroid</span> <span class="op">/</span> <span class="va">s2</span><span class="op">$</span><span class="va">ktr_erythroid</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">ktr_used</span><span class="op">$</span><span class="va">id</span>, <span class="va">s2</span><span class="op">$</span><span class="va">id</span><span class="op">)</span><span class="op">]</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">part_sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">regimen</span>, `MCV (fL)` <span class="op">=</span> <span class="va">MCV</span>, `Mean cell HbF (pg)` <span class="op">=</span> <span class="va">hbf_mc</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">regimen</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>

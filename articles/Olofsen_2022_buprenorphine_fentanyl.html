@@ -389,7 +389,7 @@ IIV</td>
 </tr>
 <tr class="even">
 <td>
-<code>ltau_noise</code> (<code>tau</code>), IIV</td>
+<code>ltime_constant_noise</code> (<code>tau</code>), IIV</td>
 <td>28.7 min; <code>omega^2 = 0.001</code> (fixed)</td>
 <td>Table 3</td>
 </tr>
@@ -522,7 +522,7 @@ use) with occasion index <code>OCC</code> (1-5).</p>
 <span>      vent_kf <span class="op">=</span> <span class="op">{</span></span>
 <span>        <span class="va">n_t</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/context.html" class="external-link">n</a></span><span class="op">(</span><span class="op">)</span></span>
 <span>        <span class="va">dt_vec</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">time</span><span class="op">)</span><span class="op">)</span></span>
-<span>        <span class="va">tau_i</span> <span class="op">&lt;-</span> <span class="va">tau_noise</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
+<span>        <span class="va">tau_i</span> <span class="op">&lt;-</span> <span class="va">time_constant_noise</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
 <span>        <span class="va">sig_nu_i</span> <span class="op">&lt;-</span> <span class="va">sigma_nu_vent</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
 <span>        <span class="va">sig_i</span> <span class="op">&lt;-</span> <span class="va">sigma_vent</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
 <span>        <span class="va">sd_stat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">sig_nu_i</span><span class="op">^</span><span class="fl">2</span> <span class="op">*</span> <span class="va">tau_i</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span></span>
@@ -579,7 +579,7 @@ on top of placebo, 1 ng/mL, or 5 ng/mL target buprenorphine infusions
 <span>  atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvp2', 'etalcl', 'etalq2', 'etalvc_fentanyl', 'etalvp_fentanyl', 'etalvp2_fentanyl', 'etalcl_fentanyl', 'etalq_fentanyl', 'etalq2_fentanyl', 'etale0', 'etalkon', 'etalkoff', 'etalke0', 'etalimax', 'etalec50_fentanyl', 'etalimax_fentanyl', 'etalke0_fentanyl', 'etaiov_vc_1', 'etaiov_vc_2', 'etaiov_vc_3', 'etaiov_vc_4', 'etaiov_vc_5', 'etaiov_cl_1', 'etaiov_cl_2', 'etaiov_cl_3', 'etaiov_cl_4', 'etaiov_cl_5', 'etaiov_q2_1', 'etaiov_q2_2', 'etaiov_q2_3', 'etaiov_q2_4', 'etaiov_q2_5', 'etaiov_vc_fentanyl_1', 'etaiov_vc_fentanyl_2', 'etaiov_vc_fentanyl_3', 'etaiov_vc_fentanyl_4', 'etaiov_vc_fentanyl_5', 'etaiov_cl_fentanyl_1', 'etaiov_cl_fentanyl_2', 'etaiov_cl_fentanyl_3', 'etaiov_cl_fentanyl_4', 'etaiov_cl_fentanyl_5', 'etaiov_q_fentanyl_1', 'etaiov_q_fentanyl_2', 'etaiov_q_fentanyl_3', 'etaiov_q_fentanyl_4', 'etaiov_q_fentanyl_5', 'etaiov_q2_fentanyl_1', 'etaiov_q2_fentanyl_2', 'etaiov_q2_fentanyl_3', 'etaiov_q2_fentanyl_4', 'etaiov_q2_fentanyl_5', 'etaiov_e0_1', 'etaiov_e0_2', 'etaiov_e0_3', 'etaiov_e0_4', 'etaiov_e0_5', 'etaaddSd_vent', 'etaiov_addSd_vent_1', 'etaiov_addSd_vent_2', 'etaiov_addSd_vent_3', 'etaiov_addSd_vent_4', 'etaiov_addSd_vent_5', 'etalprocSd_vent', 'etaiov_procSd_vent_1', 'etaiov_procSd_vent_2', 'etaiov_procSd_vent_3', 'etaiov_procSd_vent_4', 'etaiov_procSd_vent_5', 'etaltau_noise'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvp2', 'etalcl', 'etalq2', 'etalvc_fentanyl', 'etalvp_fentanyl', 'etalvp2_fentanyl', 'etalcl_fentanyl', 'etalq_fentanyl', 'etalq2_fentanyl', 'etale0', 'etalkon', 'etalkoff', 'etalke0', 'etalimax', 'etalec50_fentanyl', 'etalimax_fentanyl', 'etalke0_fentanyl', 'etaiov_vc_1', 'etaiov_vc_2', 'etaiov_vc_3', 'etaiov_vc_4', 'etaiov_vc_5', 'etaiov_cl_1', 'etaiov_cl_2', 'etaiov_cl_3', 'etaiov_cl_4', 'etaiov_cl_5', 'etaiov_q2_1', 'etaiov_q2_2', 'etaiov_q2_3', 'etaiov_q2_4', 'etaiov_q2_5', 'etaiov_vc_fentanyl_1', 'etaiov_vc_fentanyl_2', 'etaiov_vc_fentanyl_3', 'etaiov_vc_fentanyl_4', 'etaiov_vc_fentanyl_5', 'etaiov_cl_fentanyl_1', 'etaiov_cl_fentanyl_2', 'etaiov_cl_fentanyl_3', 'etaiov_cl_fentanyl_4', 'etaiov_cl_fentanyl_5', 'etaiov_q_fentanyl_1', 'etaiov_q_fentanyl_2', 'etaiov_q_fentanyl_3', 'etaiov_q_fentanyl_4', 'etaiov_q_fentanyl_5', 'etaiov_q2_fentanyl_1', 'etaiov_q2_fentanyl_2', 'etaiov_q2_fentanyl_3', 'etaiov_q2_fentanyl_4', 'etaiov_q2_fentanyl_5', 'etaiov_e0_1', 'etaiov_e0_2', 'etaiov_e0_3', 'etaiov_e0_4', 'etaiov_e0_5', 'etaaddSd_vent', 'etaiov_addSd_vent_1', 'etaiov_addSd_vent_2', 'etaiov_addSd_vent_3', 'etaiov_addSd_vent_4', 'etaiov_addSd_vent_5', 'etalprocSd_vent', 'etaiov_procSd_vent_1', 'etaiov_procSd_vent_2', 'etaiov_procSd_vent_3', 'etaiov_procSd_vent_4', 'etaiov_procSd_vent_5', 'etaltime_constant_noise'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">sim_fig8</span><span class="op">$</span><span class="va">treatment</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span></span>
@@ -728,7 +728,7 @@ opioid-naive volunteers; <code>Occ4</code>-<code>Occ5</code> in chronic
 opioid users), with the discrete-time Ornstein-Uhlenbeck Kalman-filter
 noise process applied to the model’s <code>vent_raw</code>,
 <code>sigma_vent</code>, <code>sigma_nu_vent</code>, and
-<code>tau_noise</code> outputs.</p>
+<code>time_constant_noise</code> outputs.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">n_vpc</span> <span class="op">&lt;-</span> <span class="fl">100L</span></span>
 <span><span class="va">obs_vpc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">360</span>, by <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
@@ -961,7 +961,7 @@ with <code>PKNCA</code> to confirm that non-compartmental
 <span>  atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvp2', 'etalcl', 'etalq2', 'etalvc_fentanyl', 'etalvp_fentanyl', 'etalvp2_fentanyl', 'etalcl_fentanyl', 'etalq_fentanyl', 'etalq2_fentanyl', 'etale0', 'etalkon', 'etalkoff', 'etalke0', 'etalimax', 'etalec50_fentanyl', 'etalimax_fentanyl', 'etalke0_fentanyl', 'etaiov_vc_1', 'etaiov_vc_2', 'etaiov_vc_3', 'etaiov_vc_4', 'etaiov_vc_5', 'etaiov_cl_1', 'etaiov_cl_2', 'etaiov_cl_3', 'etaiov_cl_4', 'etaiov_cl_5', 'etaiov_q2_1', 'etaiov_q2_2', 'etaiov_q2_3', 'etaiov_q2_4', 'etaiov_q2_5', 'etaiov_vc_fentanyl_1', 'etaiov_vc_fentanyl_2', 'etaiov_vc_fentanyl_3', 'etaiov_vc_fentanyl_4', 'etaiov_vc_fentanyl_5', 'etaiov_cl_fentanyl_1', 'etaiov_cl_fentanyl_2', 'etaiov_cl_fentanyl_3', 'etaiov_cl_fentanyl_4', 'etaiov_cl_fentanyl_5', 'etaiov_q_fentanyl_1', 'etaiov_q_fentanyl_2', 'etaiov_q_fentanyl_3', 'etaiov_q_fentanyl_4', 'etaiov_q_fentanyl_5', 'etaiov_q2_fentanyl_1', 'etaiov_q2_fentanyl_2', 'etaiov_q2_fentanyl_3', 'etaiov_q2_fentanyl_4', 'etaiov_q2_fentanyl_5', 'etaiov_e0_1', 'etaiov_e0_2', 'etaiov_e0_3', 'etaiov_e0_4', 'etaiov_e0_5', 'etaaddSd_vent', 'etaiov_addSd_vent_1', 'etaiov_addSd_vent_2', 'etaiov_addSd_vent_3', 'etaiov_addSd_vent_4', 'etaiov_addSd_vent_5', 'etalprocSd_vent', 'etaiov_procSd_vent_1', 'etaiov_procSd_vent_2', 'etaiov_procSd_vent_3', 'etaiov_procSd_vent_4', 'etaiov_procSd_vent_5', 'etaltau_noise'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvp2', 'etalcl', 'etalq2', 'etalvc_fentanyl', 'etalvp_fentanyl', 'etalvp2_fentanyl', 'etalcl_fentanyl', 'etalq_fentanyl', 'etalq2_fentanyl', 'etale0', 'etalkon', 'etalkoff', 'etalke0', 'etalimax', 'etalec50_fentanyl', 'etalimax_fentanyl', 'etalke0_fentanyl', 'etaiov_vc_1', 'etaiov_vc_2', 'etaiov_vc_3', 'etaiov_vc_4', 'etaiov_vc_5', 'etaiov_cl_1', 'etaiov_cl_2', 'etaiov_cl_3', 'etaiov_cl_4', 'etaiov_cl_5', 'etaiov_q2_1', 'etaiov_q2_2', 'etaiov_q2_3', 'etaiov_q2_4', 'etaiov_q2_5', 'etaiov_vc_fentanyl_1', 'etaiov_vc_fentanyl_2', 'etaiov_vc_fentanyl_3', 'etaiov_vc_fentanyl_4', 'etaiov_vc_fentanyl_5', 'etaiov_cl_fentanyl_1', 'etaiov_cl_fentanyl_2', 'etaiov_cl_fentanyl_3', 'etaiov_cl_fentanyl_4', 'etaiov_cl_fentanyl_5', 'etaiov_q_fentanyl_1', 'etaiov_q_fentanyl_2', 'etaiov_q_fentanyl_3', 'etaiov_q_fentanyl_4', 'etaiov_q_fentanyl_5', 'etaiov_q2_fentanyl_1', 'etaiov_q2_fentanyl_2', 'etaiov_q2_fentanyl_3', 'etaiov_q2_fentanyl_4', 'etaiov_q2_fentanyl_5', 'etaiov_e0_1', 'etaiov_e0_2', 'etaiov_e0_3', 'etaiov_e0_4', 'etaiov_e0_5', 'etaaddSd_vent', 'etaiov_addSd_vent_1', 'etaiov_addSd_vent_2', 'etaiov_addSd_vent_3', 'etaiov_addSd_vent_4', 'etaiov_addSd_vent_5', 'etalprocSd_vent', 'etaiov_procSd_vent_1', 'etaiov_procSd_vent_2', 'etaiov_procSd_vent_3', 'etaiov_procSd_vent_4', 'etaiov_procSd_vent_5', 'etaltime_constant_noise'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">sim_sd</span><span class="op">$</span><span class="va">id</span><span class="op">)</span><span class="op">)</span> <span class="va">sim_sd</span><span class="op">$</span><span class="va">id</span> <span class="op">&lt;-</span> <span class="fl">1L</span></span>
 <span></span>
@@ -1223,10 +1223,10 @@ Ornstein-Uhlenbeck Kalman-filter noise component
 (<code>sigma</code>). Because <code>rxode2</code> observation residual
 errors are independent across records, the packaged model stores all
 Table 3 noise parameters (<code>addSd_vent</code>,
-<code>lprocSd_vent</code>, <code>ltau_noise</code>, and their occasion
-scalings and random effects) and combines measurement and stationary
-process-noise variances into
-<code>sd_vent = sqrt(sigma_vent^2 + sigma_nu_vent^2 * tau_noise / 2)</code>
+<code>lprocSd_vent</code>, <code>ltime_constant_noise</code>, and their
+occasion scalings and random effects) and combines measurement and
+stationary process-noise variances into
+<code>sd_vent = sqrt(sigma_vent^2 + sigma_nu_vent^2 * time_constant_noise / 2)</code>
 so that pointwise prediction intervals match the marginal variance.
 Temporal autocorrelation across 1-minute ventilation samples (needed to
 replicate episode-level apnea probability in Figure 9A) is demonstrated

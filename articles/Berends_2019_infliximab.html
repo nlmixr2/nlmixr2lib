@@ -490,9 +490,9 @@ variability via <code><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe
 <span>  <span class="co"># is computed from and select it with dvid (1 = Cc, 2 = Rtot). et() does not</span></span>
 <span>  <span class="co"># carry dvid, so it is set on the data-frame form.</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="va">ev</span>, time <span class="op">=</span> <span class="va">obs_t</span>, cmt <span class="op">=</span> <span class="st">"central"</span>,      id <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="va">ev</span>, time <span class="op">=</span> <span class="va">obs_t</span>, cmt <span class="op">=</span> <span class="st">"total_target"</span>, id <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="va">ev</span>, time <span class="op">=</span> <span class="va">obs_t</span>, cmt <span class="op">=</span> <span class="st">"target_total"</span>, id <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">ev</span><span class="op">)</span></span>
-<span>  <span class="va">ev</span><span class="op">$</span><span class="va">dvid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>central <span class="op">=</span> <span class="fl">1L</span>, total_target <span class="op">=</span> <span class="fl">2L</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">ev</span><span class="op">$</span><span class="va">cmt</span><span class="op">)</span><span class="op">]</span></span>
+<span>  <span class="va">ev</span><span class="op">$</span><span class="va">dvid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>central <span class="op">=</span> <span class="fl">1L</span>, target_total <span class="op">=</span> <span class="fl">2L</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">ev</span><span class="op">$</span><span class="va">cmt</span><span class="op">)</span><span class="op">]</span></span>
 <span>  <span class="va">ev</span><span class="op">$</span><span class="va">dvid</span><span class="op">[</span><span class="va">ev</span><span class="op">$</span><span class="va">evid</span> <span class="op">!=</span> <span class="fl">0</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA_integer_</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>ev <span class="op">=</span> <span class="va">ev</span>,</span>
 <span>       iCov <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1</span>, ALB <span class="op">=</span> <span class="va">alb_value</span>, ADA_POS <span class="op">=</span> <span class="va">ada_status</span><span class="op">)</span><span class="op">)</span></span>
@@ -527,15 +527,15 @@ much slower than free-TNF degradation <code>kdeg</code> = 5.12/day) and
 subsequently declining once IFX clears below <code>Kss</code>.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tnf_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
-<span>  <span class="va">sim_neg_med</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">Rtot_pgml</span>,</span>
+<span>  <span class="va">sim_neg_med</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">target_total_pgml</span>,</span>
 <span>                            scenario <span class="op">=</span> <span class="st">"ADA-, ALB 38 g/L (typical)"</span><span class="op">)</span>,</span>
-<span>  <span class="va">sim_pos_med</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">Rtot_pgml</span>,</span>
+<span>  <span class="va">sim_pos_med</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">target_total_pgml</span>,</span>
 <span>                            scenario <span class="op">=</span> <span class="st">"ADA+, ALB 38 g/L"</span><span class="op">)</span>,</span>
-<span>  <span class="va">sim_neg_lo</span>  <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">Rtot_pgml</span>,</span>
+<span>  <span class="va">sim_neg_lo</span>  <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">target_total_pgml</span>,</span>
 <span>                            scenario <span class="op">=</span> <span class="st">"ADA-, ALB 23 g/L (low)"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">tnf_df</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">Rtot_pgml</span>, colour <span class="op">=</span> <span class="va">scenario</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">tnf_df</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">target_total_pgml</span>, colour <span class="op">=</span> <span class="va">scenario</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">19.8</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, colour <span class="op">=</span> <span class="st">"grey50"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
@@ -627,12 +627,12 @@ period. Below we reproduce the equivalent typical-value lines for a 70
 kg / 38 g/L albumin / ADA-negative subject.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">plot_df</span> <span class="op">&lt;-</span> <span class="va">sim_neg_med</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="va">Rtot_pgml</span>, <span class="va">free_TNF_pgml</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="va">target_total_pgml</span>, <span class="va">TNF_unbound_pgml</span><span class="op">)</span>,</span>
 <span>               names_to <span class="op">=</span> <span class="st">"panel"</span>, values_to <span class="op">=</span> <span class="st">"value"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>panel <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/recode.html" class="external-link">recode</a></span><span class="op">(</span><span class="va">panel</span>,</span>
 <span>                        Cc            <span class="op">=</span> <span class="st">"IFX serum concentration (ug/mL)"</span>,</span>
-<span>                        Rtot_pgml     <span class="op">=</span> <span class="st">"Total TNF concentration (pg/mL)"</span>,</span>
-<span>                        free_TNF_pgml <span class="op">=</span> <span class="st">"Free TNF concentration (pg/mL)"</span><span class="op">)</span><span class="op">)</span></span>
+<span>                        target_total_pgml     <span class="op">=</span> <span class="st">"Total TNF concentration (pg/mL)"</span>,</span>
+<span>                        TNF_unbound_pgml <span class="op">=</span> <span class="st">"Free TNF concentration (pg/mL)"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">plot_df</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">value</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.7</span>, colour <span class="op">=</span> <span class="st">"steelblue"</span><span class="op">)</span> <span class="op">+</span></span>
@@ -916,10 +916,10 @@ nM values for <code>Kss</code> and pM/pg/mL values for TNF are stored as
 IFX-mass-equivalent ug/mL using <code>MW_IFX = 149 kDa</code>:
 <code>Kss = 13.6 nM × 149/1000 = 2.0264 ug/mL</code>,
 <code>Bmax = 0.38 pM × 149/1000 = 5.662e-5 ug/mL</code>. The display
-variables <code>Rtot_pgml</code> and <code>free_TNF_pgml</code> apply
-the inverse conversion (using <code>MW_TNF = 52 kDa</code>) to recover
-the paper’s TNF units. This convention follows
-<code>Valenzuela_2025_nipocalimab.R</code>.</li>
+variables <code>target_total_pgml</code> and
+<code>TNF_unbound_pgml</code> apply the inverse conversion (using
+<code>MW_TNF = 52 kDa</code>) to recover the paper’s TNF units. This
+convention follows <code>Valenzuela_2025_nipocalimab.R</code>.</li>
 <li>
 <strong><code>Kss</code> value.</strong> Table 2 reports an
 integer-rounded <code>Estimate</code> of 14 nM, while the Results “Final
@@ -959,10 +959,11 @@ week 14) was not included in the analysis dataset and has therefore not
 been validated here.</li>
 <li>
 <strong>Free-TNF readout.</strong> The model exposes both total TNF
-(<code>Rtot</code>, <code>Rtot_pgml</code>) and free TNF
+(<code>Ctarget_total</code>, <code>target_total_pgml</code>) and free
+TNF
 (<code>free_TNF_pgml = (Rtot - complex) × MW_TNF/MW_IFX × 1e6</code>).
 The paper measured free TNF using a Singulex ultrasensitive immunoassay;
-its <code>Rtot</code> state is the total (free + bound) pool by
+its <code>Ctarget_total</code> state is the total (free + bound) pool by
 definition (Eq. 13).</li>
 </ul>
 </div>

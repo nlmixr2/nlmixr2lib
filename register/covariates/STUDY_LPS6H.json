@@ -1,1 +1,0 @@
-{"names":["STUDY_LPS6H"],"notes":"Specific scope because the cohort is tied to the Kutumova 2024 murine LPS acute-lung-injury protocol. Animal-level (time-fixed) indicator; mutually exclusive with `STUDY_LPS30M` and `STUDY_LPS24H`.","models":[{"n":"Kutumova_2024_albuminNanoparticles_mouse_pbpk","v":"Kutumova_2024_albuminNanoparticles"}]}

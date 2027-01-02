@@ -223,13 +223,15 @@ and <code>1 - fm_m2</code> enters a <strong>two</strong>-transit chain
 feeding the parent central compartment.</li>
 <li>Each analyte has a two-compartment disposition <strong>plus a
 gallbladder reservoir</strong>. Drug leaves the central compartment for
-the gallbladder at a constant first-order rate <code>kbm</code> (the
-paper’s <code>k_CG</code>), independent of food.</li>
+the gallbladder at a constant first-order rate
+<code>k_central_gallbladder</code> (the paper’s <code>k_CG</code>),
+independent of food.</li>
 <li>Release back to the central compartment is <strong>gated by food
-intake</strong>: it happens only during the <code>dge</code> = 0.5 h
-window after each of three daily meals, and is then essentially
-instantaneous (<code>kehc</code> = 100 1/h). This is the “Not during
-meal” / “During meal” pair of ODE systems in the Figure 1 caption.</li>
+intake</strong>: it happens only during the
+<code>dur_gallbladder_emptying</code> = 0.5 h window after each of three
+daily meals, and is then essentially instantaneous (<code>kehc</code> =
+100 1/h). This is the “Not during meal” / “During meal” pair of ODE
+systems in the Figure 1 caption.</li>
 <li>M-5 is formed <strong>systemically</strong>, as the fraction
 <code>fm_m5</code> of parent clearance leaving the parent central
 compartment.</li>
@@ -365,7 +367,7 @@ compartments”</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lkbm</code> (paper <code>k_CG</code>)</td>
+<code>lk_central_gallbladder</code> (paper <code>k_CG</code>)</td>
 <td>0.141 1/h, Fixed</td>
 <td>0.141 1/h, Fixed</td>
 <td>Table 2 / 3 row “k CG, h-1”</td>
@@ -386,7 +388,7 @@ compartments”</td>
 <td>Table 2 / 3 rows “Breakfast / Lunch / Dinner, h”; section 2.2</td>
 </tr>
 <tr class="even">
-<td><code>dge</code></td>
+<td><code>dur_gallbladder_emptying</code></td>
 <td>0.5 h, Fixed</td>
 <td>0.5 h, Fixed</td>
 <td>Table 2 / 3 row “DGE, h”; section 2.3.1 “approximately 30 min”</td>
@@ -589,8 +591,8 @@ Figure A1 shows the same thing per patient, with the
 gallbladder-emptying windows shaded.</p>
 <p>Below, the same typical phase 1 patient is simulated with EHC as
 published and with the central-to-gallbladder transfer switched off
-(<code>kbm</code> set to effectively zero), over day 21 of once-daily
-dosing.</p>
+(<code>k_central_gallbladder</code> set to effectively zero), over day
+21 of once-daily dosing.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">obs_day21</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">20</span> <span class="op">*</span> <span class="fl">24</span>, <span class="fl">21</span> <span class="op">*</span> <span class="fl">24</span>, by <span class="op">=</span> <span class="fl">0.02</span><span class="op">)</span></span>
 <span><span class="va">ev_typ_p1</span> <span class="op">&lt;-</span> <span class="fu">make_subject</span><span class="op">(</span><span class="fl">1L</span>, dose_t <span class="op">=</span> <span class="fl">8.5</span>, ndays <span class="op">=</span> <span class="fl">21</span>, obs_times <span class="op">=</span> <span class="va">obs_day21</span><span class="op">)</span></span>
@@ -602,12 +604,12 @@ dosing.</p>
 <span></span>
 <span><span class="va">sim_ehc</span>  <span class="op">&lt;-</span> <span class="fu">solve_typ</span><span class="op">(</span><span class="va">mod_p1</span>, <span class="va">ev_typ_p1</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalcl_m2', 'etalcl_m5', 'etalogitfm_m2', 'etalogitfm_m5'</span></span>
-<span><span class="va">sim_noehc</span> <span class="op">&lt;-</span> <span class="fu">solve_typ</span><span class="op">(</span><span class="va">mod_p1</span>, <span class="va">ev_typ_p1</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lkbm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-8</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">sim_noehc</span> <span class="op">&lt;-</span> <span class="fu">solve_typ</span><span class="op">(</span><span class="va">mod_p1</span>, <span class="va">ev_typ_p1</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lk_central_gallbladder <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-8</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka', 'etalcl', 'etalcl_m2', 'etalcl_m5', 'etalogitfm_m2', 'etalogitfm_m5'</span></span>
 <span></span>
 <span><span class="va">ehc_cmp</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span></span>
 <span>  <span class="va">sim_ehc</span>  <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>model <span class="op">=</span> <span class="st">"EHC model (as published)"</span><span class="op">)</span>,</span>
-<span>  <span class="va">sim_noehc</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>model <span class="op">=</span> <span class="st">"EHC switched off (kbm ~ 0)"</span><span class="op">)</span></span>
+<span>  <span class="va">sim_noehc</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>model <span class="op">=</span> <span class="st">"EHC switched off (k_central_gallbladder ~ 0)"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">20</span> <span class="op">*</span> <span class="fl">24</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>clock <span class="op">=</span> <span class="va">time</span> <span class="op">-</span> <span class="fl">20</span> <span class="op">*</span> <span class="fl">24</span><span class="op">)</span></span>

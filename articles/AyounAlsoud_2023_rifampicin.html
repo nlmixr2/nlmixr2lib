@@ -216,37 +216,37 @@ infection, modelled as 150 days since infection at treatment start.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lkfslin</code> kFSlin</td>
+<code>lk_fast_slow_time_slope</code> kFSlin</td>
 <td>0.00166 /day^2 FIX</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
 <td>
-<code>lkfn</code> kFN</td>
+<code>lk_fast_nonm</code> kFN</td>
 <td>8.97e-7 /day FIX</td>
 <td>Table 1</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lksf</code> kSF</td>
+<code>lk_slow_fast</code> kSF</td>
 <td>0.0145 /day FIX</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
 <td>
-<code>lksn</code> kSN</td>
+<code>lk_slow_nonm</code> kSN</td>
 <td>0.186 /day FIX</td>
 <td>Table 1</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lkns</code> kNS</td>
+<code>lk_nonm_slow</code> kNS</td>
 <td>0.00123 /day FIX</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
 <td>
-<code>lf0</code> F0</td>
+<code>lrbase_fast</code> F0</td>
 <td>4.1 /mL FIX</td>
 <td>Table 1</td>
 </tr>
@@ -270,7 +270,7 @@ infection, modelled as 150 days since infection at treatment start.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lfdk</code> fast-multiplying death FDk (linear)</td>
+<code>lkkill_fast</code> fast-multiplying death FDk (linear)</td>
 <td>16.5 L/mg/day</td>
 <td>Table 1 (exposure-response)</td>
 </tr>
@@ -296,7 +296,7 @@ EC50</td>
 </tr>
 <tr class="even">
 <td>
-<code>lkglc</code> liquid-culture growth kG,lc</td>
+<code>lkgrow_liquid_culture</code> liquid-culture growth kG,lc</td>
 <td>0.22 /day</td>
 <td>Table 1</td>
 </tr>
@@ -450,9 +450,9 @@ which survival crosses 0.5.</p>
 <code class="sourceCode R"><span><span class="co"># Total MTP bacteria at each integer treatment day, per arm.</span></span>
 <span><span class="va">transfer</span> <span class="op">&lt;-</span> <span class="va">sim_cfu</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">trt_day</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fl">0</span><span class="op">:</span><span class="fl">7</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>total_bact <span class="op">=</span> <span class="va">fast</span> <span class="op">+</span> <span class="va">slow</span> <span class="op">+</span> <span class="va">nonm</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>bact_total <span class="op">=</span> <span class="va">fast</span> <span class="op">+</span> <span class="va">slow</span> <span class="op">+</span> <span class="va">nonm</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">mgkg</span>, <span class="va">trt_day</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>B0 <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/nth.html" class="external-link">first</a></span><span class="op">(</span><span class="va">total_bact</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>B0 <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/nth.html" class="external-link">first</a></span><span class="op">(</span><span class="va">bact_total</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">lc_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">42</span>, by <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span>
 <span><span class="va">median_ttp</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">b0</span><span class="op">)</span> <span class="op">{</span></span>

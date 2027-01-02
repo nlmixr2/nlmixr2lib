@@ -288,7 +288,7 @@ directly to Hsin 2020 (Table 3, Model 4; Table 1; Table 4; Methods):</p>
 </tr>
 <tr class="even">
 <td>
-<code>lffo</code> (<code>FF1</code>)</td>
+<code>lf_first_order</code> (<code>FF1</code>)</td>
 <td><code>log(0.267)</code></td>
 <td>Table 3, row <code>Percentage of first order absorption</code> =
 0.267 (bootstrap 0.278, 95% CI 0.217-0.343)</td>
@@ -357,7 +357,7 @@ theoretical exponents at 70 kg assumed)</td>
 <tr class="odd">
 <td>
 <code>etald2</code>, <code>etaltlag2</code>, <code>etalka</code>,
-<code>etaltlag</code>, <code>etalffo</code>,
+<code>etaltlag</code>, <code>etalf_first_order</code>,
 <code>etalfdepot</code>
 </td>
 <td>
@@ -555,7 +555,7 @@ times (<code>alag()</code>).</p>
 <span>  atol <span class="op">=</span> <span class="fl">1e-10</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl_renal', 'etalvc', 'etalq', 'etalvp', 'etald2', 'etaltlag2', 'etalka', 'etaltlag', 'etalffo', 'etalfdepot'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl_renal', 'etalvc', 'etalq', 'etalvp', 'etald2', 'etaltlag2', 'etalka', 'etaltlag', 'etalf_first_order', 'etalfdepot'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="va">sim_typ_168</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
@@ -568,7 +568,7 @@ times (<code>alag()</code>).</p>
 <span>  atol <span class="op">=</span> <span class="fl">1e-10</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl_renal', 'etalvc', 'etalq', 'etalvp', 'etald2', 'etaltlag2', 'etalka', 'etaltlag', 'etalffo', 'etalfdepot'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl_renal', 'etalvc', 'etalq', 'etalvp', 'etald2', 'etaltlag2', 'etalka', 'etaltlag', 'etalf_first_order', 'etalfdepot'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>

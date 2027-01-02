@@ -300,7 +300,7 @@ and five Pb-Tx built from it, combining masks M1 / M2 with substrates S1
 / S2, plus Pb-Tx M1,0, which has no protease-activatable substrate.
 Physiologic parameters and the parameters describing shared molecular
 features were held common across all six; only <code>Kmask</code> and
-<code>kcleave</code> distinguish them.</p>
+<code>k_cleavage_mask</code> distinguish them.</p>
 </div>
 <div class="section level2">
 <h2 id="source-trace">Source trace<a class="anchor" aria-label="anchor" href="#source-trace"></a>
@@ -329,12 +329,12 @@ it cannot drift from them.</p>
 <span>  ksynr_central <span class="op">=</span> <span class="st">"Figure 2b: no CD166 is drawn in the plasma compartment"</span>,</span>
 <span>  lksynr_peripheral <span class="op">=</span> <span class="st">"Table 1 (fitted) / Table 2 (k_synR = k_endo * R_T)"</span>,</span>
 <span>  lksynr_tumor <span class="op">=</span> <span class="st">"Table 2, tumour k_synR"</span>,</span>
-<span>  lkon1 <span class="op">=</span> <span class="st">"Table 1 / Table 2, forward binding rate k_on1"</span>,</span>
-<span>  lkon2 <span class="op">=</span> <span class="st">"Table 1 / Table 2, forward binding rate k_on2"</span>,</span>
-<span>  lkoff1 <span class="op">=</span> <span class="st">"Table 1 / Table 2, reverse binding rate k_off1"</span>,</span>
+<span>  lkon_cd166 <span class="op">=</span> <span class="st">"Table 1 / Table 2, forward binding rate k_on1"</span>,</span>
+<span>  lkon_cd166_bivalent <span class="op">=</span> <span class="st">"Table 1 / Table 2, forward binding rate k_on2"</span>,</span>
+<span>  lkoff_cd166 <span class="op">=</span> <span class="st">"Table 1 / Table 2, reverse binding rate k_off1"</span>,</span>
 <span>  lkopen <span class="op">=</span> <span class="st">"Supporting Information 'Model code', A1 entry (3,2) = 2 * kopen"</span>,</span>
 <span>  lkmask <span class="op">=</span> <span class="st">"Table 1 / Table 2, fold-masking K_mask"</span>,</span>
-<span>  lkcleave <span class="op">=</span> <span class="st">"Table 1 / Table 2, k_cleave upper bound carried forward"</span>,</span>
+<span>  lk_cleavage_mask <span class="op">=</span> <span class="st">"Table 1 / Table 2, k_cleave upper bound carried forward"</span>,</span>
 <span>  lfcleave_tumor <span class="op">=</span> <span class="st">"Discussion, 10-fold increased k_cleave in tumour scenario"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">tr</span><span class="op">$</span><span class="va">name</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">src</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="co"># a new parameter must be traced, not silently omitted</span></span>
@@ -346,13 +346,13 @@ it cannot drift from them.</p>
 <span>    `Source location` <span class="op">=</span> <span class="va">src</span><span class="op">[</span><span class="va">name</span><span class="op">]</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<table style="width:100%;" class="table">
+<table class="table">
 <colgroup>
 <col width="6%">
-<col width="16%">
+<col width="18%">
 <col width="8%">
 <col width="9%">
-<col width="59%">
+<col width="58%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Model</th>
@@ -423,21 +423,21 @@ compartment</td>
 </tr>
 <tr class="odd">
 <td align="left">monkey</td>
-<td align="left">lkon1</td>
+<td align="left">lkon_cd166</td>
 <td align="right">1.00e-03</td>
 <td align="left">FALSE</td>
 <td align="left">Table 1 / Table 2, forward binding rate k_on1</td>
 </tr>
 <tr class="even">
 <td align="left">monkey</td>
-<td align="left">lkon2</td>
+<td align="left">lkon_cd166_bivalent</td>
 <td align="right">1.00e-03</td>
 <td align="left">FALSE</td>
 <td align="left">Table 1 / Table 2, forward binding rate k_on2</td>
 </tr>
 <tr class="odd">
 <td align="left">monkey</td>
-<td align="left">lkoff1</td>
+<td align="left">lkoff_cd166</td>
 <td align="right">2.00e-03</td>
 <td align="left">FALSE</td>
 <td align="left">Table 1 / Table 2, reverse binding rate k_off1</td>
@@ -459,7 +459,7 @@ compartment</td>
 </tr>
 <tr class="even">
 <td align="left">monkey</td>
-<td align="left">lkcleave</td>
+<td align="left">lk_cleavage_mask</td>
 <td align="right">3.00e-07</td>
 <td align="left">FALSE</td>
 <td align="left">Table 1 / Table 2, k_cleave upper bound carried
@@ -547,21 +547,21 @@ compartment</td>
 </tr>
 <tr class="even">
 <td align="left">human</td>
-<td align="left">lkon1</td>
+<td align="left">lkon_cd166</td>
 <td align="right">1.00e-03</td>
 <td align="left">FALSE</td>
 <td align="left">Table 1 / Table 2, forward binding rate k_on1</td>
 </tr>
 <tr class="odd">
 <td align="left">human</td>
-<td align="left">lkon2</td>
+<td align="left">lkon_cd166_bivalent</td>
 <td align="right">1.00e-03</td>
 <td align="left">FALSE</td>
 <td align="left">Table 1 / Table 2, forward binding rate k_on2</td>
 </tr>
 <tr class="even">
 <td align="left">human</td>
-<td align="left">lkoff1</td>
+<td align="left">lkoff_cd166</td>
 <td align="right">2.00e-03</td>
 <td align="left">FALSE</td>
 <td align="left">Table 1 / Table 2, reverse binding rate k_off1</td>
@@ -583,7 +583,7 @@ compartment</td>
 </tr>
 <tr class="odd">
 <td align="left">human</td>
-<td align="left">lkcleave</td>
+<td align="left">lk_cleavage_mask</td>
 <td align="right">3.00e-07</td>
 <td align="left">FALSE</td>
 <td align="left">Table 1 / Table 2, k_cleave upper bound carried
@@ -698,10 +698,10 @@ coefficients is exercised – including the bound species that stay at
 zero in any ordinary dosing simulation.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">depositInstance</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  lkopen <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.16e-2</span><span class="op">)</span>, lkmask <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">20</span><span class="op">)</span>, lkcleave <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-6</span><span class="op">)</span>,</span>
+<span>  lkopen <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.16e-2</span><span class="op">)</span>, lkmask <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">20</span><span class="op">)</span>, lk_cleavage_mask <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-6</span><span class="op">)</span>,</span>
 <span>  lfcleave_tumor <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span>, lkel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">6.3e-7</span><span class="op">)</span>, lk12 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">4.8e-6</span><span class="op">)</span>,</span>
 <span>  lk21 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">4.4e-6</span><span class="op">)</span>, lk13 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2.5e-9</span><span class="op">)</span>, lk31 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">4.4e-6</span><span class="op">)</span>,</span>
-<span>  lkint <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-4</span><span class="op">)</span>, lkon1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-3</span><span class="op">)</span>, lkon2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-3</span><span class="op">)</span>, lkoff1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2e-3</span><span class="op">)</span>,</span>
+<span>  lkint <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-4</span><span class="op">)</span>, lkon_cd166 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-3</span><span class="op">)</span>, lkon_cd166_bivalent <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-3</span><span class="op">)</span>, lkoff_cd166 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2e-3</span><span class="op">)</span>,</span>
 <span>  ksynr_central <span class="op">=</span> <span class="va">ksyn</span><span class="op">[[</span><span class="st">"1"</span><span class="op">]</span><span class="op">]</span>, lksynr_peripheral <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">ksyn</span><span class="op">[[</span><span class="st">"18"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>  lksynr_tumor <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">ksyn</span><span class="op">[[</span><span class="st">"37"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, lvc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2.6</span><span class="op">)</span>, lv_tumor <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.01</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
@@ -729,7 +729,7 @@ zero in any ordinary dosing simulation.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Mutation control: the gate must go red for a single mis-transcribed coefficient.</span></span>
 <span><span class="va">mutated</span> <span class="op">&lt;-</span> <span class="va">depositInstance</span></span>
-<span><span class="va">mutated</span><span class="op">[[</span><span class="st">"lkoff1"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2e-3</span> <span class="op">*</span> <span class="fl">1.001</span><span class="op">)</span> <span class="co"># koff1 off by one part in a thousand</span></span>
+<span><span class="va">mutated</span><span class="op">[[</span><span class="st">"lkoff_cd166"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2e-3</span> <span class="op">*</span> <span class="fl">1.001</span><span class="op">)</span> <span class="co"># koff1 off by one part in a thousand</span></span>
 <span><span class="va">mutRel</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu">solveGate</span><span class="op">(</span><span class="va">hu</span>, <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">x0</span>, <span class="va">hu</span><span class="op">$</span><span class="va">state</span><span class="op">)</span>, <span class="va">mutated</span><span class="op">)</span> <span class="op">-</span> <span class="va">depTraj</span><span class="op">)</span> <span class="op">/</span> <span class="va">denom</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>agreement <span class="op">=</span> <span class="va">gateRel</span>, mutation_control <span class="op">=</span> <span class="va">mutRel</span>, ratio <span class="op">=</span> <span class="va">mutRel</span> <span class="op">/</span> <span class="va">gateRel</span><span class="op">)</span></span>
 <span><span class="co">#&gt;        agreement mutation_control            ratio </span></span>
@@ -791,12 +791,12 @@ of 1e4/cell, which is in the typical range of receptor expression
 </h2>
 <p>Figure 3 plots total drug (nM) against time (days) for each molecule
 at 3, 5 and 10 mg/kg. The six molecules differ only in
-<code>Kmask</code> and <code>kcleave</code>; the parental antibody is
-simulated by dosing the fully cleaved state <code>pb_m_m_central</code>,
-exactly as a molecule with no mask.</p>
+<code>Kmask</code> and <code>k_cleavage_mask</code>; the parental
+antibody is simulated by dosing the fully cleaved state
+<code>pb_m_m_central</code>, exactly as a molecule with no mask.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">molecules</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">molecule</span>, <span class="op">~</span><span class="va">kmask</span>, <span class="op">~</span><span class="va">kcleave</span>, <span class="op">~</span><span class="va">doseState</span>,</span>
+<span>  <span class="op">~</span><span class="va">molecule</span>, <span class="op">~</span><span class="va">kmask</span>, <span class="op">~</span><span class="va">k_cleavage_mask</span>, <span class="op">~</span><span class="va">doseState</span>,</span>
 <span>  <span class="st">"mAb(0,0)"</span>, <span class="fl">220</span>, <span class="fl">3e-7</span>, <span class="st">"pb_m_m_central"</span>,</span>
 <span>  <span class="st">"Pb-Tx M1,S1"</span>, <span class="fl">220</span>, <span class="fl">3e-7</span>, <span class="st">"pb_c_c_central"</span>,</span>
 <span>  <span class="st">"Pb-Tx M1,S2"</span>, <span class="fl">220</span>, <span class="fl">3e-7</span>, <span class="st">"pb_c_c_central"</span>,</span>
@@ -809,7 +809,7 @@ exactly as a molecule with no mask.</p>
 <thead><tr class="header">
 <th align="left">molecule</th>
 <th align="right">kmask</th>
-<th align="right">kcleave</th>
+<th align="right">k_cleavage_mask</th>
 <th align="left">doseState</th>
 </tr></thead>
 <tbody>
@@ -855,23 +855,23 @@ exactly as a molecule with no mask.</p>
 dosed with both masks already gone and can never return to a masked
 state. <code>Pb-Tx M1,S1</code> and <code>Pb-Tx M1,S2</code> carry
 identical parameters, and likewise the two M2 molecules, because the
-paper constrained <code>kcleave</code> for S1 and S2 to be equal:
-“Because different substrates could not clearly be distinguished from
-the PK data, the value of k cleave for S1 and S2 was constrained to be
-equal.”</p>
+paper constrained <code>k_cleavage_mask</code> for S1 and S2 to be
+equal: “Because different substrates could not clearly be distinguished
+from the PK data, the value of k cleave for S1 and S2 was constrained to
+be equal.”</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">obsTimes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">28</span> <span class="op">*</span> <span class="va">DAY</span>, length.out <span class="op">=</span> <span class="fl">400</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">DAY</span>, length.out <span class="op">=</span> <span class="fl">60</span><span class="op">)</span></span>
 <span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">solveMolecule</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">mod</span>, <span class="va">kmask</span>, <span class="va">kcleave</span>, <span class="va">doseState</span>, <span class="va">doseNmol</span>, <span class="va">times</span>,</span>
+<span><span class="va">solveMolecule</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">mod</span>, <span class="va">kmask</span>, <span class="va">k_cleavage_mask</span>, <span class="va">doseState</span>, <span class="va">doseNmol</span>, <span class="va">times</span>,</span>
 <span>                          <span class="va">tau</span> <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">nDose</span> <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="co"># kcleave = 0 is a non-cleavable substrate; the model carries kcleave on the</span></span>
 <span>  <span class="co"># log scale, so represent it as a numerically negligible rate rather than -Inf.</span></span>
 <span>  <span class="va">pars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    lkmask <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">kmask</span><span class="op">)</span>,</span>
-<span>    lkcleave <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="va">kcleave</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">kcleave</span><span class="op">)</span> <span class="kw">else</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-300</span><span class="op">)</span></span>
+<span>    lk_cleavage_mask <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="va">k_cleavage_mask</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">k_cleavage_mask</span><span class="op">)</span> <span class="kw">else</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-300</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span>amt <span class="op">=</span> <span class="va">doseNmol</span>, cmt <span class="op">=</span> <span class="va">doseState</span>, time <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="va">nDose</span> <span class="op">&gt;</span> <span class="fl">1L</span><span class="op">)</span> <span class="op">{</span></span>
@@ -900,7 +900,7 @@ equal.”</p>
 <span>  <span class="va">pan</span> <span class="op">&lt;-</span> <span class="va">monkeyPanels</span><span class="op">[</span><span class="va">i</span>, <span class="op">]</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">pan</span><span class="op">$</span><span class="va">shown</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>, <span class="kw">function</span><span class="op">(</span><span class="va">nm</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">m</span> <span class="op">&lt;-</span> <span class="va">molecules</span><span class="op">[</span><span class="va">molecules</span><span class="op">$</span><span class="va">molecule</span> <span class="op">==</span> <span class="va">nm</span>, <span class="op">]</span></span>
-<span>    <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">solveMolecule</span><span class="op">(</span><span class="va">mk</span>, <span class="va">m</span><span class="op">$</span><span class="va">kmask</span>, <span class="va">m</span><span class="op">$</span><span class="va">kcleave</span>, <span class="va">m</span><span class="op">$</span><span class="va">doseState</span>, <span class="va">pan</span><span class="op">$</span><span class="va">doseNmol</span>, <span class="va">obsTimes</span><span class="op">)</span></span>
+<span>    <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">solveMolecule</span><span class="op">(</span><span class="va">mk</span>, <span class="va">m</span><span class="op">$</span><span class="va">kmask</span>, <span class="va">m</span><span class="op">$</span><span class="va">k_cleavage_mask</span>, <span class="va">m</span><span class="op">$</span><span class="va">doseState</span>, <span class="va">pan</span><span class="op">$</span><span class="va">doseNmol</span>, <span class="va">obsTimes</span><span class="op">)</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="va">s</span>, molecule <span class="op">=</span> <span class="va">nm</span>, panel <span class="op">=</span> <span class="va">pan</span><span class="op">$</span><span class="va">panel</span><span class="op">)</span></span>
 <span>  <span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
@@ -1701,21 +1701,21 @@ may pass through an optimum”, which is reproduced. The Discussion
 sharpens this to “concave-down and pass through a maxima”, which is
 <strong>not</strong> reproduced: under the Table 2 parameter set, and
 under every alternative sourced from the paper that was tried (no
-cleavage; 100-fold rather than 10-fold tumour <code>kcleave</code>; the
-deposited instance), the turning point is a <em>minimum</em>. The
-decomposition table above shows the mechanism: uptake via a still-masked
-open arm falls monotonically with <code>Kmask</code> (5.5 to 0.06 nmol)
-while uptake via a cleaved arm rises monotonically (1.0 to 5.0 nmol),
-and a falling plus a rising channel gives a minimum. Obtaining the
-published maximum would require the total tumour Pb-Tx amount to grow
-faster with <code>Kmask</code> than the open fraction shrinks over the
-low-to-mid range, and here it does not – tumour exposure rises about
-eight-fold across the scan while the open fraction falls roughly as
-<code>1/Kmask</code>. The published Figure 4e was produced with an
-unstated <code>Kmask</code> grid and, as noted above, the deposited code
-does not carry the Table 2 values, so the disagreement cannot be
-resolved from the available sources. It is recorded here rather than
-tuned away.</p>
+cleavage; 100-fold rather than 10-fold tumour
+<code>k_cleavage_mask</code>; the deposited instance), the turning point
+is a <em>minimum</em>. The decomposition table above shows the
+mechanism: uptake via a still-masked open arm falls monotonically with
+<code>Kmask</code> (5.5 to 0.06 nmol) while uptake via a cleaved arm
+rises monotonically (1.0 to 5.0 nmol), and a falling plus a rising
+channel gives a minimum. Obtaining the published maximum would require
+the total tumour Pb-Tx amount to grow faster with <code>Kmask</code>
+than the open fraction shrinks over the low-to-mid range, and here it
+does not – tumour exposure rises about eight-fold across the scan while
+the open fraction falls roughly as <code>1/Kmask</code>. The published
+Figure 4e was produced with an unstated <code>Kmask</code> grid and, as
+noted above, the deposited code does not carry the Table 2 values, so
+the disagreement cannot be resolved from the available sources. It is
+recorded here rather than tuned away.</p>
 <p><strong>No variability.</strong> The source model is deterministic:
 no between-subject variability and no residual-error model are reported,
 and none is invented. Both model files therefore carry no

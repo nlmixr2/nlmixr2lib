@@ -177,16 +177,17 @@ daily intake.</p>
 <div class="section level2">
 <h2 id="population">Population<a class="anchor" aria-label="anchor" href="#population"></a>
 </h2>
-<p>Kinetic parameters – the hepatic elimination rate <code>kf</code> and
-the background daily intake <code>input</code> – were estimated from
-repeated serum-dioxin measurements in Operation Ranch Hand (RH) Vietnam
-veterans: 277 exposed veterans with three samples (1982/1987/1992), plus
-additional RH and unexposed reference-group observations (Table 1 of the
-source). The occupational-exposure parameter was then estimated by
-linear regression on a subcohort of 253 male National Institute for
-Occupational Safety and Health (NIOSH) chemical-plant workers who each
-had a single serum-TCDD measurement (Table 2); the full NIOSH cohort is
-5172 male workers at 12 US plants. All subjects were adult males.</p>
+<p>Kinetic parameters – the hepatic elimination rate
+<code>kel_liver</code> and the background daily intake
+<code>input</code> – were estimated from repeated serum-dioxin
+measurements in Operation Ranch Hand (RH) Vietnam veterans: 277 exposed
+veterans with three samples (1982/1987/1992), plus additional RH and
+unexposed reference-group observations (Table 1 of the source). The
+occupational-exposure parameter was then estimated by linear regression
+on a subcohort of 253 male National Institute for Occupational Safety
+and Health (NIOSH) chemical-plant workers who each had a single
+serum-TCDD measurement (Table 2); the full NIOSH cohort is 5172 male
+workers at 12 US plants. All subjects were adult males.</p>
 <p>The population metadata are available programmatically via
 <code>readModelDb("Thomaseth_1998_tcdd")()$population</code>.</p>
 </div>
@@ -231,12 +232,12 @@ of the article; values are cited to their tables/figures within it.</p>
 default</td>
 </tr>
 <tr class="even">
-<td><code>alpha_bmi</code></td>
+<td><code>coef_bmi_age_quadratic</code></td>
 <td>-3.755e-3 kg/m<sup>2/year</sup>2</td>
 <td>Figure 3 text (+/- 0.9e-3 SE)</td>
 </tr>
 <tr class="odd">
-<td><code>beta_bmi</code></td>
+<td><code>coef_bmi_age_linear</code></td>
 <td>0.26907 kg/m^2/year</td>
 <td>Figure 3 text (+/- 0.04 SE)</td>
 </tr>
@@ -262,13 +263,13 @@ default</td>
 <td>page 745, lipid fractions of adipose / liver / other</td>
 </tr>
 <tr class="odd">
-<td><code>ladj0</code></td>
+<td><code>rbase_tcdd_lipid_adjusted</code></td>
 <td>7 ppt</td>
 <td>page 745/749, initial serum level fixed to 7 ppt</td>
 </tr>
 <tr class="even">
 <td>
-<code>etakf</code> (BSV on kf)</td>
+<code>etakel_liver</code> (BSV on kf)</td>
 <td>2.9e-5 (variance)</td>
 <td>Table 4 footnote, additive on kf (Eq 18)</td>
 </tr>
@@ -365,7 +366,7 @@ computed at a body height of 170 cm.</p>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>    <span class="va">mod</span>, <span class="va">ev</span>,</span>
 <span>    <span class="co"># constant body weight (no BMI drift) and no intake -&gt; pure decay</span></span>
-<span>    params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>alpha_bmi <span class="op">=</span> <span class="fl">0</span>, beta_bmi <span class="op">=</span> <span class="fl">0</span>, input <span class="op">=</span> <span class="fl">0</span>, exposure <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>    params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>coef_bmi_age_quadratic <span class="op">=</span> <span class="fl">0</span>, coef_bmi_age_linear <span class="op">=</span> <span class="fl">0</span>, input <span class="op">=</span> <span class="fl">0</span>, exposure <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>               BMI <span class="op">=</span> <span class="va">bmi</span>, HT <span class="op">=</span> <span class="va">ht_cm</span>, AGE_BASE <span class="op">=</span> <span class="fl">40</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span>  <span class="va">idx</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%/%</a></span> <span class="fl">2</span><span class="op">)</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span>
@@ -378,9 +379,9 @@ computed at a body height of 170 cm.</p>
 <span>  simulated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">bw_kg</span>, <span class="va">apparent_halflife</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  published <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">7.68</span>, <span class="fl">9.85</span>, <span class="fl">12.3</span><span class="op">)</span> <span class="co"># Table 7, Thomaseth &amp; Salvan column</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etakf'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etakf'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etakf'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etakel_liver'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etakel_liver'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etakel_liver'</span></span>
 <span><span class="va">halflife_tab</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>pct_diff <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">simulated</span> <span class="op">-</span> <span class="va">published</span><span class="op">)</span> <span class="op">/</span> <span class="va">published</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span></span>
@@ -491,8 +492,8 @@ cm).</caption>
 <p>Figure 6 shows TCDD serum decay (intake off) from an initial level,
 for a subject whose body weight stays constant or changes linearly over
 20 years. A linear body-weight change is produced here by a linear BMI
-drift (<code>alpha_bmi = 0</code>, <code>beta_bmi</code> = the required
-slope).</p>
+drift (<code>coef_bmi_age_quadratic = 0</code>,
+<code>coef_bmi_age_linear</code> = the required slope).</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">decay_scenario</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">bw0</span>, <span class="va">bw_final</span>, <span class="va">ht_cm</span> <span class="op">=</span> <span class="fl">170</span>, <span class="va">years</span> <span class="op">=</span> <span class="fl">20</span>, <span class="va">ladj_start</span> <span class="op">=</span> <span class="fl">100</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">bmi0</span> <span class="op">&lt;-</span> <span class="va">bw0</span> <span class="op">/</span> <span class="op">(</span><span class="va">ht_cm</span> <span class="op">/</span> <span class="fl">100</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span></span>
@@ -501,8 +502,8 @@ slope).</p>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">years</span> <span class="op">*</span> <span class="fl">365.25</span>, length.out <span class="op">=</span> <span class="fl">200</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>    <span class="va">mod</span>, <span class="va">ev</span>,</span>
-<span>    params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>alpha_bmi <span class="op">=</span> <span class="fl">0</span>, beta_bmi <span class="op">=</span> <span class="va">beta</span>, input <span class="op">=</span> <span class="fl">0</span>, exposure <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>               ladj0 <span class="op">=</span> <span class="va">ladj_start</span>, BMI <span class="op">=</span> <span class="va">bmi0</span>, HT <span class="op">=</span> <span class="va">ht_cm</span>, AGE_BASE <span class="op">=</span> <span class="fl">40</span><span class="op">)</span></span>
+<span>    params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>coef_bmi_age_quadratic <span class="op">=</span> <span class="fl">0</span>, coef_bmi_age_linear <span class="op">=</span> <span class="va">beta</span>, input <span class="op">=</span> <span class="fl">0</span>, exposure <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>               rbase_tcdd_lipid_adjusted <span class="op">=</span> <span class="va">ladj_start</span>, BMI <span class="op">=</span> <span class="va">bmi0</span>, HT <span class="op">=</span> <span class="va">ht_cm</span>, AGE_BASE <span class="op">=</span> <span class="fl">40</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>year <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">/</span> <span class="fl">365.25</span>, ladj <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">ladj</span>,</span>
 <span>                scenario <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%d -&gt; %d kg"</span>, <span class="va">bw0</span>, <span class="va">bw_final</span><span class="op">)</span><span class="op">)</span></span>
@@ -513,12 +514,12 @@ slope).</p>
 <span>  <span class="fu">decay_scenario</span><span class="op">(</span><span class="fl">90</span>, <span class="fl">90</span><span class="op">)</span>, <span class="fu">decay_scenario</span><span class="op">(</span><span class="fl">90</span>, <span class="fl">60</span><span class="op">)</span>, <span class="fu">decay_scenario</span><span class="op">(</span><span class="fl">90</span>, <span class="fl">100</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>panel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"^70"</span>, <span class="va">scenario</span><span class="op">)</span>, <span class="st">"A: initial 70 kg"</span>, <span class="st">"B: initial 90 kg"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etakf'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etakf'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etakf'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etakf'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etakf'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etakf'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etakel_liver'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etakel_liver'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etakel_liver'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etakel_liver'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etakel_liver'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etakel_liver'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">fig6</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">year</span>, <span class="va">ladj</span>, colour <span class="op">=</span> <span class="va">scenario</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -544,7 +545,7 @@ relaxes toward a low steady state; adding the fitted NIOSH occupational
 intake (<code>exposure = 232.7</code>, with background re-fit to
 <code>input = 0.293</code>) drives it far higher. A small cohort
 illustrates the between-subject spread from the additive variability on
-<code>kf</code>.</p>
+<code>kel_liver</code>.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1998</span><span class="op">)</span></span>
 <span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="co"># &lt;= 200 per arm</span></span>
@@ -602,12 +603,12 @@ transcribed from the scanned tables and figure text (cited in the
 source-trace table) and cross-checked against the abstract, which quotes
 <code>kf = 0.022 /day</code> and
 <code>input = 0.1251 pg/kg/day</code>.</li>
-<li>Between-subject variability on <code>kf</code> is modelled as
+<li>Between-subject variability on <code>kel_liver</code> is modelled as
 <strong>additive</strong> normal (<code>kf(i) = kf + e_kf</code>,
 Equation 18), not log-normal, reproducing the paper. With the published
-variance (SD ~0.0054, ~24% of <code>kf</code>) a sampled <code>kf</code>
-is positive well beyond the plausible range; the model does not enforce
-positivity, matching the source.</li>
+variance (SD ~0.0054, ~24% of <code>kel_liver</code>) a sampled
+<code>kel_liver</code> is positive well beyond the plausible range; the
+model does not enforce positivity, matching the source.</li>
 <li>The residual error is additive on the log-transformed concentration
 (Equation 19, <code>sigma2_eps = 0.0671</code>), encoded as
 <code>lnorm(expSd)</code> with
@@ -621,8 +622,8 @@ above. Intake is treated as constant; a time-limited work history can be
 reproduced by solving the exposed and unexposed periods piecewise.</li>
 <li>The population BMI age-drift sub-model (Equations 20-21) is the
 authors’ NIOSH-subcohort fit; it is switched off
-(<code>alpha_bmi = beta_bmi = 0</code>) for the constant-body-weight
-checks that reproduce Table 3 and Table 7.</li>
+(<code>coef_bmi_age_quadratic = coef_bmi_age_linear = 0</code>) for the
+constant-body-weight checks that reproduce Table 3 and Table 7.</li>
 <li>Body height is held constant over the adult follow-up, the explicit
 simplifying assumption of the reformulated model (page 746).</li>
 <li>No correction notice for this article was found as of 2026-11-18.

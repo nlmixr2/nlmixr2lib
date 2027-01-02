@@ -237,7 +237,8 @@ L)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lkde</code> (DE bioreactor washout rate kde, 1/h, FIXED)</td>
+<code>lkel_dasatinib_everolimus</code> (DE bioreactor washout rate
+kde, 1/h, FIXED)</td>
 <td>log(0.0636)</td>
 <td>Ande 2018 Methods (BelloCell perfusion 0.53 mL/min / 500 mL)</td>
 </tr>
@@ -249,32 +250,34 @@ L)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lspac</code> (PAC slope on caspase-3 production, L/nmol)</td>
+<code>lslope_caspase3_paclitaxel</code> (PAC slope on caspase-3
+production, L/nmol)</td>
 <td>log(0.312)</td>
 <td>Ande 2018 Table 3 (S_PAC)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lsde</code> (DAS+EVE slope on caspase-3 production,
-L/nmol)</td>
+<code>lslope_caspase3_dasatinib_everolimus</code> (DAS+EVE slope on
+caspase-3 production, L/nmol)</td>
 <td>log(0.306)</td>
 <td>Ande 2018 Table 3 (S_DE)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>llambda0</code> (Simeoni exponential growth, 1/h)</td>
+<code>lkgrow</code> (Simeoni exponential growth, 1/h)</td>
 <td>log(0.0077)</td>
 <td>Ande 2018 Table 3 (lambda0)</td>
 </tr>
 <tr class="even">
 <td>
-<code>llambda1</code> (Simeoni linear growth, cells/h)</td>
+<code>ltumor_lin_growth</code> (Simeoni linear growth, cells/h)</td>
 <td>log(7.3)</td>
 <td>Ande 2018 Table 3 (lambda1)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lpsi</code> (Simeoni transition exponent, FIXED)</td>
+<code>lpow_growth_switch</code> (Simeoni transition exponent,
+FIXED)</td>
 <td>log(20)</td>
 <td>Ande 2018 Table 3 (psi, FIXED)</td>
 </tr>
@@ -286,7 +289,7 @@ L/nmol)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lr0</code> (Initial JIMT-1 cell count, cells)</td>
+<code>ltumor0</code> (Initial JIMT-1 cell count, cells)</td>
 <td>log(1.51e8)</td>
 <td>Ande 2018 Figure 6B (initial treatment-arm point);
 maintainer-derived</td>
@@ -623,7 +626,8 @@ mass balance principles”). The packaged model uses
 <code>kde = 0.0636 /h</code>, derived from the BelloCell Methods
 section’s perfusion rate (0.53 mL/min divided by 500 mL working volume).
 Marked <code>fixed()</code> so the value is not estimated; flagged
-inline in the model file’s <code>lkde</code> block.</p></li>
+inline in the model file’s <code>lkel_dasatinib_everolimus</code>
+block.</p></li>
 <li><p><strong>Initial cell count R0 = 1.51e8 is
 figure-derived.</strong> Ande 2018 Table 3 does not include the JIMT-1
 starting cell count; the value used in the packaged model was read by
@@ -631,8 +635,8 @@ the maintainers from Figure 6B’s initial treatment-arm point (about 151
 million cells). The Methods section seeds 8e7 cells per bottle plus a
 72-h pre-attachment period; the post-attachment count visible at the
 experiment t = 0 in Figure 6B is consistent with this. Marked inline in
-the model file’s <code>lr0</code> block as derived from the Figure 6B
-initial cell count.</p></li>
+the model file’s <code>ltumor0</code> block as derived from the Figure
+6B initial cell count.</p></li>
 <li><p><strong>No residual error in the source paper.</strong> Ande 2018
 reports % RSE on point estimates from the Monolix fit but does NOT
 tabulate residual SDs for PAC concentration, caspase-3 activity, or cell
@@ -656,17 +660,18 @@ exposure window, which integrates to a deeper kill than the published
 curve. The model parameters are kept at the paper’s tabulated values
 (printed values have authority); no tuning is performed to match the
 figure. Possible upstream causes include (a) a difference in how the
-published Monolix fit handled the Simeoni <code>lambda1</code> parameter
-(Table 3 reports 62 % RSE on <code>lambda1</code> – among the highest in
-the parameter set, suggesting it is poorly identified), (b) an
-unreported normalisation of the cell-count state during fitting (e.g., R
-in millions instead of raw cells, which would re-scale the growth-kill
-balance), or (c) the denominator exponent stack of the modified-Simeoni
-equation does not survive plain-text extraction of the PDF; the packaged
-form follows the original Simeoni 2004 equation (4) `dR/dt =
-lambda0<em>R / (1 + (lambda0</em>R/lambda1)<sup>psi)</sup>(1/psi)</p>
+published Monolix fit handled the Simeoni <code>tumor_lin_growth</code>
+parameter (Table 3 reports 62 % RSE on <code>tumor_lin_growth</code> –
+among the highest in the parameter set, suggesting it is poorly
+identified), (b) an unreported normalisation of the cell-count state
+during fitting (e.g., R in millions instead of raw cells, which would
+re-scale the growth-kill balance), or (c) the denominator exponent stack
+of the modified-Simeoni equation does not survive plain-text extraction
+of the PDF; the packaged form follows the original Simeoni 2004 equation
+(4) `dR/dt = lambda0<em>R / (1 +
+(lambda0</em>R/lambda1)<sup>psi)</sup>(1/psi)</p>
 <ul>
-<li>kd<em>deltaC3</em>R<code>which matches the PDF text as best it could be reconstructed. A downstream user wanting to match Figure 6B exactly should consider rescaling either</code>lambda1`
+<li>kd<em>deltaC3</em>R<code>which matches the PDF text as best it could be reconstructed. A downstream user wanting to match Figure 6B exactly should consider rescaling either</code>tumor_lin_growth`
 (the 62 % RSE parameter) or the death rate, with the change documented
 as a deviation from the published values.</li>
 </ul>

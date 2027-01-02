@@ -233,19 +233,20 @@ applied that model without re-estimating it.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>lra_dose1</code> = log(1/ALPHA)</td>
+<code>lrate_weibull_dose1</code> = log(1/ALPHA)</td>
 <td>ALPHA 1.68 h</td>
 <td>van Eijk Table 1, ALPHA 1st daily dose</td>
 </tr>
 <tr class="even">
 <td>
-<code>lra_dose2</code> = log(1/ALPHA)</td>
+<code>lrate_weibull_dose2</code> = log(1/ALPHA)</td>
 <td>ALPHA 1.97 h</td>
 <td>Table 1, ALPHA 2nd daily dose</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lgam1_sol</code> / <code>lgam1_asd</code>
+<code>lshape_weibull_sol</code> /
+<code>lshape_weibull_asd</code>
 </td>
 <td>BETA 2.53 / 3.57</td>
 <td>Table 1, BETA drinking solution / tablet+capsule</td>
@@ -279,7 +280,7 @@ applied that model without re-estimating it.</p>
 <td>Table 1, I max</td>
 </tr>
 <tr class="odd">
-<td><code>lki</code></td>
+<td><code>lki_ritonavir</code></td>
 <td>375 ng/mL</td>
 <td>Table 1, KI</td>
 </tr>
@@ -336,7 +337,7 @@ applied that model without re-estimating it.</p>
 <td>Yu 2020 Table 2, F2nd/1st,rtv and Ftablet/capsule</td>
 </tr>
 <tr class="even">
-<td>BSV <code>etalra</code>, <code>etalclint</code>,
+<td>BSV <code>etalrate_weibull</code>, <code>etalclint</code>,
 <code>etalvc</code>, <code>etalfdepot</code>
 </td>
 <td>35.1, 25.1, 53.8, 38.2 CV%</td>

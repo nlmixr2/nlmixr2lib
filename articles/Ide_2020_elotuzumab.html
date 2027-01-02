@@ -316,7 +316,7 @@ g/dL (supplement S2 abbreviation list)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lrmax</code> (RMAX, μg/mL)</td>
+<code>lrbase_target_peripheral1</code> (RMAX, μg/mL)</td>
 <td>log(832)</td>
 <td>Table 2, “RMAX, μg/mL = 832”</td>
 </tr>
@@ -420,8 +420,8 @@ MCPROT in g/dL inside exp(·))</td>
 </tr>
 <tr class="odd">
 <td>
-<code>sdL</code>, <code>sdH</code>, <code>sd50</code> (residual
-SD)</td>
+<code>sdL</code>, <code>sdH</code>, <code>conc_sd_resid_50</code>
+(residual SD)</td>
 <td>2.78, 0.0984, 5.56</td>
 <td>Table 2, Intraindividual variability</td>
 </tr>
@@ -563,7 +563,7 @@ covariate distributions approximate Ide 2020 Table 1.</p>
 <span></span>
 <span><span class="va">sim_ref</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, events <span class="op">=</span> <span class="va">events_ref</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalrmax', 'etalkirrev', 'etalvmax', 'etalkm'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalrbase_target_peripheral1', 'etalkirrev', 'etalvmax', 'etalkm'</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="replicate-published-figures">Replicate published figures<a class="anchor" aria-label="anchor" href="#replicate-published-figures"></a>
@@ -616,9 +616,9 @@ g/dL from Table 1).</p>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>MCPROT <span class="op">=</span> <span class="va">mp</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalrmax', 'etalkirrev', 'etalvmax', 'etalkm'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalrmax', 'etalkirrev', 'etalvmax', 'etalkm'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalrmax', 'etalkirrev', 'etalvmax', 'etalkm'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalrbase_target_peripheral1', 'etalkirrev', 'etalvmax', 'etalkm'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalrbase_target_peripheral1', 'etalkirrev', 'etalvmax', 'etalkm'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalrbase_target_peripheral1', 'etalkirrev', 'etalvmax', 'etalkm'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_mcprot</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span> <span class="op">/</span> <span class="fl">7</span>, <span class="va">Cc</span>, color <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">MCPROT</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
@@ -667,7 +667,7 @@ weight.</p>
 <span>                              keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"RACE_ASIAN"</span>, <span class="st">"COMBO_LEN_DEX"</span>,</span>
 <span>                                       <span class="st">"LINE_1L"</span>, <span class="st">"WT"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalrmax', 'etalkirrev', 'etalvmax', 'etalkm'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalrbase_target_peripheral1', 'etalkirrev', 'etalvmax', 'etalkm'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span></code></pre></div>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ss_window_lo</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">24L</span> <span class="op">-</span> <span class="fl">2L</span><span class="op">)</span> <span class="op">*</span> <span class="fl">7</span>  <span class="co"># cycle 12 dosing interval ~ weeks 22-24</span></span>

@@ -361,13 +361,15 @@ conversion)</td>
 <code>0.6667 day</code>; see Assumptions and deviations)</td>
 </tr>
 <tr class="even">
-<td>Drug efficacy <code>beta_mtx_i</code>, <code>beta_mtx_c</code>
+<td>Drug efficacy <code>slope_effect_mtx_immune</code>,
+<code>slope_effect_mtx_cancer</code>
 </td>
 <td><code>2.4780 L/mg</code></td>
 <td>Table 2, Eq. (31), ref. [84]</td>
 </tr>
 <tr class="odd">
-<td>Drug efficacy <code>beta_dox_i</code>, <code>beta_dox_c</code>
+<td>Drug efficacy <code>slope_effect_dox_immune</code>,
+<code>slope_effect_dox_cancer</code>
 </td>
 <td>
 <code>1.8328 L/mg</code> (DOX-resistant cancer:
@@ -376,8 +378,8 @@ conversion)</td>
 </td>
 </tr>
 <tr class="even">
-<td>Drug efficacy <code>beta_cddp_i</code>,
-<code>beta_cddp_c</code>
+<td>Drug efficacy <code>slope_effect_cddp_immune</code>,
+<code>slope_effect_cddp_cancer</code>
 </td>
 <td>
 <code>0.1467 L/mg</code> (CDDP-resistant cancer:
@@ -394,22 +396,23 @@ conversion)</td>
 <td>Table 2, Section 2.3, refs. [89, 102]</td>
 </tr>
 <tr class="even">
-<td>Cisplatin cytotoxic enhancement <code>del_c_tc_cddp</code>
+<td>Cisplatin cytotoxic enhancement
+<code>emax_cddp_kkill_cancer</code>
 </td>
 <td>
 <code>1</code> (assumed; doubles Tc killing at saturation)</td>
 <td>Table 2 (<code>delta_CTcA3</code>), Section 2.3</td>
 </tr>
 <tr class="odd">
-<td>Chemo necrotic fraction <code>alpha_nca</code>
+<td>Chemo necrotic fraction <code>f_necrotic_chemo</code>
 </td>
 <td>
 <code>0.8</code> (assumed)</td>
 <td>Table 2 (<code>alpha_NCA</code>), Section 2.3</td>
 </tr>
 <tr class="even">
-<td>Drug decay rates <code>del_mtx</code>, <code>del_dox</code>,
-<code>del_cddp</code>
+<td>Drug decay rates <code>kel_mtx</code>, <code>kel_dox</code>,
+<code>kel_cddp</code>
 </td>
 <td>
 <code>1.4466</code>, <code>8.3178</code>, <code>39.9253 /day</code>
@@ -419,14 +422,15 @@ conversion)</td>
 <tr class="odd">
 <td>Literature immune/cytokine decay rates (12 rates)</td>
 <td>
-<code>del_mn = 0.693</code> … <code>del_h = 58.7 /day</code>
+<code>kdeath_macrophage_naive = 0.693</code> …
+<code>kdeg_hmgb1 = 58.7 /day</code>
 </td>
 <td>
 <code>qspmodel.py::OS_QSP_Functions.SS_system</code>
 (<code>globvals</code>), ref. [58]</td>
 </tr>
 <tr class="even">
-<td>Intrinsic tumor growth <code>lam_c_half</code> and
+<td>Intrinsic tumor growth <code>kgrow_cancer_half</code> and
 <code>c0_bar</code>
 </td>
 <td>
@@ -472,10 +476,12 @@ conversion)</td>
 </td>
 <td><code>unitless / day</code></td>
 <td>
-<code>a_*</code> (<code>1/day</code>),
-<code>lam_* * X_bar * Y_bar</code> (<code>(1/day) * 1 * 1</code>),
-<code>del_* * X_bar</code> (<code>(1/day) * 1</code>),
-<code>kill_* * X_bar</code> (<code>(1/day) * 1</code>)</td>
+<code>a_*</code> (<code>1/day</code>), <code>kact_*</code>,
+<code>ksec_*</code> and <code>kgrow_*</code> times
+<code>X_bar * Y_bar</code> (<code>(1/day) * 1 * 1</code>),
+<code>kdeath_*</code> and <code>kdeg_*</code> times <code>X_bar</code>
+(<code>(1/day) * 1</code>), <code>kill_* * X_bar</code>
+(<code>(1/day) * 1</code>)</td>
 </tr>
 <tr class="even">
 <td>
@@ -484,7 +490,7 @@ conversion)</td>
 </td>
 <td><code>mg / day</code></td>
 <td>IV infusion rate (<code>mg / day</code>) minus
-<code>del_* * A</code> (<code>(1/day) * mg</code>)</td>
+<code>kel_* * A</code> (<code>(1/day) * mg</code>)</td>
 </tr>
 <tr class="odd">
 <td>
@@ -505,12 +511,12 @@ conversion)</td>
 <td><code>alpha_nca_bar</code></td>
 <td><code>unitless</code></td>
 <td>
-<code>alpha_nca * cancer_ss / necrotic_ss</code>
+<code>f_necrotic_chemo * cancer_ss / necrotic_ss</code>
 (<code>fraction * cells / cells</code>)</td>
 </tr>
 <tr class="even">
 <td>
-<code>cancer_cells</code>, <code>total_cells</code>, …</td>
+<code>cancer_cells</code>, <code>cells_total</code>, …</td>
 <td><code>cells</code></td>
 <td>
 <code>X_bar * X_ss</code> (<code>unitless * cells</code>)</td>
@@ -540,25 +546,25 @@ unity.</p>
 <span><span class="va">flux_residual</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">ui</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">th</span> <span class="op">&lt;-</span> <span class="va">ui</span><span class="op">$</span><span class="va">theta</span></span>
 <span>  <span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    mn_bar <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"a_mn"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"del_mn"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"alpha_mnm"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lam_m_ig"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lam_m_mu1"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>    m_bar <span class="op">=</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lam_m_ig"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lam_m_mu1"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"del_m"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    tn_bar <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"a_tn"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"del_tn"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span></span>
-<span>      <span class="va">th</span><span class="op">[[</span><span class="st">"alpha_tnth"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lam_th_m"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lam_th_d"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span></span>
-<span>      <span class="va">th</span><span class="op">[[</span><span class="st">"alpha_tntc"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lam_tc_m"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lam_tc_th"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lam_tc_d"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span></span>
-<span>      <span class="va">th</span><span class="op">[[</span><span class="st">"alpha_tntr"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lam_tr_mu1"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    th_bar <span class="op">=</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lam_th_m"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lam_th_d"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"del_th"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"del_th_tr"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"del_th_mu1"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>    tr_bar <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lam_tr_mu1"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"del_tr"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    tc_bar <span class="op">=</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lam_tc_m"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lam_tc_th"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lam_tc_d"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span></span>
-<span>      <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"del_tc"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"del_tc_tr"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"del_tc_mu1"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>    dn_bar <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"a_dn"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"del_dn"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"alpha_dnd"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lam_d_c"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lam_d_h"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>    d_bar <span class="op">=</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lam_d_c"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lam_d_h"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"del_d"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"del_d_c"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>    cancer_bar <span class="op">=</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">1</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"c0_bar"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lam_c_half"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lam_c_mu1"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lam_c_mu2"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span></span>
-<span>      <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"del_c"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"del_c_tc"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"del_c_ig"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>    necrotic_bar <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"alpha_nc_bar"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"del_c"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"del_c_tc"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"del_c_ig"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"del_n"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    ifng_bar <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lam_ig_th"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lam_ig_tc"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"del_ig"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    mu1_bar <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lam_mu1_th"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lam_mu1_m"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lam_mu1_c"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"del_mu1"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    mu2_bar <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lam_mu2_th"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lam_mu2_m"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lam_mu2_c"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"del_mu2"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    hmgb1_bar <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lam_h_m"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lam_h_d"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"lam_h_n"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"del_h"</span><span class="op">]</span><span class="op">]</span></span>
+<span>    mn_bar <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kprod_macrophage_naive"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kdeath_macrophage_naive"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"ratio_m_mn"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"kact_macrophage_ifng"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kact_macrophage_cytokine_suppressive"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>    m_bar <span class="op">=</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"kact_macrophage_ifng"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kact_macrophage_cytokine_suppressive"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kdeath_macrophage"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    tn_bar <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kprod_tcell_naive"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kdeath_tcell_naive"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span></span>
+<span>      <span class="va">th</span><span class="op">[[</span><span class="st">"ratio_th_tn"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"kact_tcell_helper_macrophage"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kact_tcell_helper_dendritic"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span></span>
+<span>      <span class="va">th</span><span class="op">[[</span><span class="st">"ratio_tc_tn"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"kact_tcell_cytotoxic_macrophage"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kact_tcell_cytotoxic_tcell_helper"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kact_tcell_cytotoxic_dendritic"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span></span>
+<span>      <span class="va">th</span><span class="op">[[</span><span class="st">"ratio_tr_tn"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kact_treg_cytokine_suppressive"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    th_bar <span class="op">=</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"kact_tcell_helper_macrophage"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kact_tcell_helper_dendritic"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"kdeath_tcell_helper"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kdeath_tcell_helper_treg"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kdeath_tcell_helper_cytokine_suppressive"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>    tr_bar <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kact_treg_cytokine_suppressive"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kdeath_treg"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    tc_bar <span class="op">=</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"kact_tcell_cytotoxic_macrophage"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kact_tcell_cytotoxic_tcell_helper"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kact_tcell_cytotoxic_dendritic"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span></span>
+<span>      <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"kdeath_tcell_cytotoxic"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kdeath_tcell_cytotoxic_treg"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kdeath_tcell_cytotoxic_cytokine_suppressive"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>    dn_bar <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kprod_dendritic_naive"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kdeath_dendritic_naive"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"ratio_d_dn"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"kact_dendritic_cancer"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kact_dendritic_hmgb1"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>    d_bar <span class="op">=</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"kact_dendritic_cancer"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kact_dendritic_hmgb1"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"kdeath_dendritic"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kdeath_dendritic_cancer"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>    cancer_bar <span class="op">=</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">1</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"c0_bar"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kgrow_cancer_half"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kgrow_cancer_cytokine_suppressive"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kgrow_cancer_cytokine_il6_il17"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span></span>
+<span>      <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"kdeath_cancer"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kkill_cancer_tcell_cytotoxic"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kkill_cancer_ifng"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>    necrotic_bar <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"sf_necrotic_natural_bar"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"kdeath_cancer"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kkill_cancer_tcell_cytotoxic"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kkill_cancer_ifng"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kdeg_necrotic"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    ifng_bar <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"ksec_ifng_tcell_helper"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"ksec_ifng_tcell_cytotoxic"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kdeg_ifng"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    mu1_bar <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"ksec_cytokine_suppressive_tcell_helper"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"ksec_cytokine_suppressive_macrophage"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"ksec_cytokine_suppressive_cancer"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kdeg_cytokine_suppressive"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    mu2_bar <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"ksec_cytokine_il6_il17_tcell_helper"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"ksec_cytokine_il6_il17_macrophage"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"ksec_cytokine_il6_il17_cancer"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kdeg_cytokine_il6_il17"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    hmgb1_bar <span class="op">=</span> <span class="va">th</span><span class="op">[[</span><span class="st">"ksec_hmgb1_macrophage"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"ksec_hmgb1_dendritic"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"ksec_hmgb1_necrotic"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kdeg_hmgb1"</span><span class="op">]</span><span class="op">]</span></span>
 <span>  <span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
@@ -577,7 +583,7 @@ unity.</p>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Deterministic numerical-tolerance gates (observed max_flux_res &lt;= 1.0e-7</span></span>
-<span><span class="co"># from 10-significant-digit rounding on del_mu1 = 487.48 /day, relative ~2e-10;</span></span>
+<span><span class="co"># from 10-significant-digit rounding on kdeg_cytokine_suppressive = 487.48 /day, relative ~2e-10;</span></span>
 <span><span class="co"># observed max_ss_drift_200d &lt;= 6.2e-10)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">ss_check</span><span class="op">$</span><span class="va">max_flux_res</span> <span class="op">&lt;</span> <span class="fl">1e-6</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">ss_check</span><span class="op">$</span><span class="va">max_ss_drift_200d</span> <span class="op">&lt;</span> <span class="fl">1e-7</span><span class="op">)</span><span class="op">)</span></span>
@@ -926,7 +932,7 @@ infusions on cycle days 22 and 29.</li>
 <span>  mu1_conc <span class="op">=</span> <span class="st">"mu1"</span>,</span>
 <span>  mu2_conc <span class="op">=</span> <span class="st">"mu2"</span>,</span>
 <span>  hmgb1_conc <span class="op">=</span> <span class="st">"HMGB1 (H)"</span>,</span>
-<span>  total_cells <span class="op">=</span> <span class="st">"Total cells"</span></span>
+<span>  cells_total <span class="op">=</span> <span class="st">"Total cells"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
@@ -974,16 +980,17 @@ treatment<a class="anchor" aria-label="anchor" href="#figure-3-microenvironment-
 </h3>
 <p>In Section 3.3 and <code>chemo_resistant_dynamics.ipynb</code>, drug
 resistance is modeled on cancer cells only (immune cells retain
-sensitive drug efficacies): <code>beta_dox_c = 0.2845 L/mg</code> for
-DOX-resistant tumors and <code>beta_cddp_c = 0.0133 L/mg</code> for
+sensitive drug efficacies):
+<code>slope_effect_dox_cancer = 0.2845 L/mg</code> for DOX-resistant
+tumors and <code>slope_effect_cddp_cancer = 0.0133 L/mg</code> for
 CDDP-resistant tumors.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Replicates Figure 5 and Table 3 of Le 2021</span></span>
 <span><span class="va">scenarios</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Sensitive"</span> <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  <span class="st">"Resistant to DOX"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>beta_dox_c <span class="op">=</span> <span class="fl">0.2845</span><span class="op">)</span>,</span>
-<span>  <span class="st">"Resistant to CDDP"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>beta_cddp_c <span class="op">=</span> <span class="fl">0.0133</span><span class="op">)</span>,</span>
-<span>  <span class="st">"Resistant to DOX + CDDP"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>beta_dox_c <span class="op">=</span> <span class="fl">0.2845</span>, beta_cddp_c <span class="op">=</span> <span class="fl">0.0133</span><span class="op">)</span></span>
+<span>  <span class="st">"Resistant to DOX"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>slope_effect_dox_cancer <span class="op">=</span> <span class="fl">0.2845</span><span class="op">)</span>,</span>
+<span>  <span class="st">"Resistant to CDDP"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>slope_effect_cddp_cancer <span class="op">=</span> <span class="fl">0.0133</span><span class="op">)</span>,</span>
+<span>  <span class="st">"Resistant to DOX + CDDP"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>slope_effect_dox_cancer <span class="op">=</span> <span class="fl">0.2845</span>, slope_effect_cddp_cancer <span class="op">=</span> <span class="fl">0.0133</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim_res</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">scenarios</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">sc</span><span class="op">)</span> <span class="op">{</span></span>
@@ -1666,7 +1673,7 @@ implement
 <code>2 * par[10] + par[11] * mu1_bar + par[12] * mu2_bar</code> with
 <code>par[10] = 0.01662 /day</code> (total baseline growth rate
 <code>0.03324 /day</code>). The model files preserve the code’s exact
-form via <code>2 * lam_c_half</code>.</li>
+form via <code>2 * kgrow_cancer_half</code>.</li>
 <li>
 <strong>Single-agent MTX dose typographical error in Section
 3.5.</strong> The text in Section 3.5 prints “8 to 12 mg/m^2” and “10
@@ -1685,8 +1692,8 @@ a <code>1/48 day</code> (30-min) infusion, which is used here.</li>
 notes that doxorubicin- and cisplatin-resistant efficacy coefficients
 were converted from Gardner (2000) [84], but their numerical values are
 not tabulated in Table 2. The exact converted values
-(<code>beta_dox_c = 0.2845 L/mg</code> and
-<code>beta_cddp_c = 0.0133 L/mg</code>) were taken from
+(<code>slope_effect_dox_cancer = 0.2845 L/mg</code> and
+<code>slope_effect_cddp_cancer = 0.0133 L/mg</code>) were taken from
 <code>chemo_resistant_dynamics.ipynb</code> in the authors’ GitHub
 deposit and reproduce Table 3 within <code>&lt; 0.5%</code>.</li>
 <li>

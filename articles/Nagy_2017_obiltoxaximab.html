@@ -937,7 +937,8 @@ Discussion.</caption>
 <p>All three rows now reproduce the paper: the largest gap is at the
 degenerate “no PTT bacteremia” row, where <code>log10(PTT) = 0</code>
 makes the bacteremia penalty <code>exp(0) = 1</code> regardless of
-<code>theta1</code> and <code>theta2</code>.</p>
+<code>cov_bact_ptt_log10cfu_psurv</code> and
+<code>cov_bact_ptt_log10cfu_psurv_exp</code>.</p>
 <p>The same agreement holds across every panel of Supplementary Figure
 S2. The “digitised” columns below were read off the published figure by
 the maintainers (they are not tabulated anywhere in the paper):</p>
@@ -1117,17 +1118,18 @@ dropping out, produces. These rows are reported for completeness and are
 not used as model gates.</p>
 <p><strong>The bacteremia term in <code>logit(psurv)</code> is
 exponential; an earlier revision of this vignette misdiagnosed the
-resulting mismatch as a misprinted <code>theta1</code>.</strong> Nagy
-2017’s displayed <code>logit(psurv)</code> equation prints the
-bacteremia penalty as <code>(theta1 * log10 PTT)^theta2</code>, with no
-<code><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp()</a></code>, and this extraction encoded it that way. With that
-form the model reproduced only the degenerate “no PTT bacteremia” anchor
-and missed every other published value, predicting 85-98% survival at
-essentially every dose and every bacteremia level – including 85%
-survival for <em>untreated</em> animals at 10^6 CFU/mL. An earlier
-revision of this section attributed that gap to
-<code>theta1 = 0.296</code> being misprinted, back-solved a replacement
-value of ~0.65, and declined to resolve the conflict.</p>
+resulting mismatch as a misprinted
+<code>cov_bact_ptt_log10cfu_psurv</code>.</strong> Nagy 2017’s displayed
+<code>logit(psurv)</code> equation prints the bacteremia penalty as
+<code>(theta1 * log10 PTT)^theta2</code>, with no <code><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp()</a></code>,
+and this extraction encoded it that way. With that form the model
+reproduced only the degenerate “no PTT bacteremia” anchor and missed
+every other published value, predicting 85-98% survival at essentially
+every dose and every bacteremia level – including 85% survival for
+<em>untreated</em> animals at 10^6 CFU/mL. An earlier revision of this
+section attributed that gap to <code>theta1 = 0.296</code> being
+misprinted, back-solved a replacement value of ~0.65, and declined to
+resolve the conflict.</p>
 <p>That diagnosis was wrong. <code>theta1 = 0.296</code> is correct as
 published; the <code><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp()</a></code> was missing, and Nagy’s <em>displayed
 equation</em> – not its parameter table – is the defective element.

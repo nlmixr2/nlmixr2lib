@@ -320,8 +320,8 @@ in equations; values not reported</td>
 </tr>
 <tr class="odd">
 <td>
-<code>propSd</code>, <code>propSd_Cu</code>,
-<code>addSd_Cu</code>
+<code>propSd</code>, <code>propSd_Cc_unbound</code>,
+<code>addSd_Cc_unbound</code>
 </td>
 <td><code>fixed(0)</code></td>
 <td>PAGE 33 (2025) Abstr 11504, Results: error forms named; magnitudes
@@ -477,16 +477,16 @@ arm reflects covariate variability in <code>CRCL</code> and
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cc"</span>, <span class="st">"Cu"</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">sim</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cc"</span>, <span class="st">"Cc_unbound"</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">sim</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>,</span>
-<span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cu</span><span class="op">)</span>,</span>
+<span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cc</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cu</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cu</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cc_unbound</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Linear protein binding check: Cu / Cc equals Fu = 0.611 everywhere Cc &gt; 0.</span></span>
 <span><span class="va">pos_idx</span> <span class="op">&lt;-</span> <span class="va">sim</span><span class="op">$</span><span class="va">Cc</span> <span class="op">&gt;</span> <span class="fl">0</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cu</span><span class="op">[</span><span class="va">pos_idx</span><span class="op">]</span> <span class="op">/</span> <span class="va">sim</span><span class="op">$</span><span class="va">Cc</span><span class="op">[</span><span class="va">pos_idx</span><span class="op">]</span> <span class="op">-</span> <span class="fl">0.611</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">[</span><span class="va">pos_idx</span><span class="op">]</span> <span class="op">/</span> <span class="va">sim</span><span class="op">$</span><span class="va">Cc</span><span class="op">[</span><span class="va">pos_idx</span><span class="op">]</span> <span class="op">-</span> <span class="fl">0.611</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim</span><span class="op">$</span><span class="va">treatment</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">treatment</span>, levels <span class="op">=</span> <span class="va">arms</span><span class="op">$</span><span class="va">treatment</span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
@@ -527,7 +527,7 @@ the reference subject (<code>CRCL = 37.2 mL/min</code>,
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">ref_sim</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>,</span>
-<span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">ref_sim</span><span class="op">$</span><span class="va">Cu</span><span class="op">)</span>,</span>
+<span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">ref_sim</span><span class="op">$</span><span class="va">Cc_unbound</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">ref_sim</span><span class="op">$</span><span class="va">Cc</span> <span class="op">&gt;=</span> <span class="op">-</span><span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">ref_sim</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -539,7 +539,7 @@ the reference subject (<code>CRCL = 37.2 mL/min</code>,
 <span><span class="va">ref_plot</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span></span>
 <span>  <span class="va">ref_sim</span> <span class="op">|&gt;</span> <span class="fu">transmute</span><span class="op">(</span><span class="va">time</span>, panel <span class="op">=</span> <span class="st">"Absorption rate ka(t) (1/h)"</span>, series <span class="op">=</span> <span class="st">"ka(t)"</span>, value <span class="op">=</span> <span class="va">ka</span><span class="op">)</span>,</span>
 <span>  <span class="va">ref_sim</span> <span class="op">|&gt;</span> <span class="fu">transmute</span><span class="op">(</span><span class="va">time</span>, panel <span class="op">=</span> <span class="st">"Concentration (ng/mL)"</span>, series <span class="op">=</span> <span class="st">"Total (Cc)"</span>, value <span class="op">=</span> <span class="va">Cc</span><span class="op">)</span>,</span>
-<span>  <span class="va">ref_sim</span> <span class="op">|&gt;</span> <span class="fu">transmute</span><span class="op">(</span><span class="va">time</span>, panel <span class="op">=</span> <span class="st">"Concentration (ng/mL)"</span>, series <span class="op">=</span> <span class="st">"Unbound (Cu)"</span>, value <span class="op">=</span> <span class="va">Cu</span><span class="op">)</span></span>
+<span>  <span class="va">ref_sim</span> <span class="op">|&gt;</span> <span class="fu">transmute</span><span class="op">(</span><span class="va">time</span>, panel <span class="op">=</span> <span class="st">"Concentration (ng/mL)"</span>, series <span class="op">=</span> <span class="st">"Unbound (Cu)"</span>, value <span class="op">=</span> <span class="va">Cc_unbound</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>panel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">panel</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Absorption rate ka(t) (1/h)"</span>, <span class="st">"Concentration (ng/mL)"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -563,7 +563,7 @@ the reference subject (<code>CRCL = 37.2 mL/min</code>,
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">48</span>, <span class="va">time</span> <span class="op">&lt;=</span> <span class="fl">72</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">treatment</span>, Total <span class="op">=</span> <span class="va">Cc</span>, Unbound <span class="op">=</span> <span class="va">Cu</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">treatment</span>, Total <span class="op">=</span> <span class="va">Cc</span>, Unbound <span class="op">=</span> <span class="va">Cc_unbound</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Total</span>, <span class="va">Unbound</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"analyte"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>tad <span class="op">=</span> <span class="va">time</span> <span class="op">-</span> <span class="fl">48</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">treatment</span>, <span class="va">analyte</span>, <span class="va">tad</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -594,11 +594,11 @@ the reference subject (<code>CRCL = 37.2 mL/min</code>,
 </h2>
 <p>The PAGE 2025 abstract does not tabulate observed NCA metrics or
 publish diagnostic figures. We compute PKNCA summaries for total
-(<code>Cc</code>) and unbound (<code>Cu</code>) lenalidomide over both
-the study sampling interval on day 3 (<code>48-72 h</code>) and steady
-state on day 7 (<code>144-168 h</code>, after <code>ka(t)</code> has
-plateaued at <code>3.21 1/h</code>), verify exact mass-balance AUC
-conservation at steady state, and compare the
+(<code>Cc</code>) and unbound (<code>Cc_unbound</code>) lenalidomide
+over both the study sampling interval on day 3 (<code>48-72 h</code>)
+and steady state on day 7 (<code>144-168 h</code>, after
+<code>ka(t)</code> has plateaued at <code>3.21 1/h</code>), verify exact
+mass-balance AUC conservation at steady state, and compare the
 <code>CrCL 60-90 (25 mg QD)</code> arm against the Chen et al. (2017)
 normal-renal-function target AUC range (2124 ng<em>h/mL in Caucasians;
 2305 ng</em>h/mL in Asians) cited on the companion PAGE 2025 poster.</p>
@@ -640,9 +640,9 @@ normal-renal-function target AUC range (2124 ng<em>h/mL in Caucasians;
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">nca_d3_total</span> <span class="op">&lt;-</span> <span class="fu">run_nca_window</span><span class="op">(</span><span class="va">sim</span>, <span class="st">"Cc"</span>, <span class="fl">48</span>, <span class="fl">72</span><span class="op">)</span></span>
-<span><span class="va">nca_d3_unbound</span> <span class="op">&lt;-</span> <span class="fu">run_nca_window</span><span class="op">(</span><span class="va">sim</span>, <span class="st">"Cu"</span>, <span class="fl">48</span>, <span class="fl">72</span><span class="op">)</span></span>
+<span><span class="va">nca_d3_unbound</span> <span class="op">&lt;-</span> <span class="fu">run_nca_window</span><span class="op">(</span><span class="va">sim</span>, <span class="st">"Cc_unbound"</span>, <span class="fl">48</span>, <span class="fl">72</span><span class="op">)</span></span>
 <span><span class="va">nca_d7_total</span> <span class="op">&lt;-</span> <span class="fu">run_nca_window</span><span class="op">(</span><span class="va">sim</span>, <span class="st">"Cc"</span>, <span class="fl">144</span>, <span class="fl">168</span><span class="op">)</span></span>
-<span><span class="va">nca_d7_unbound</span> <span class="op">&lt;-</span> <span class="fu">run_nca_window</span><span class="op">(</span><span class="va">sim</span>, <span class="st">"Cu"</span>, <span class="fl">144</span>, <span class="fl">168</span><span class="op">)</span></span>
+<span><span class="va">nca_d7_unbound</span> <span class="op">&lt;-</span> <span class="fu">run_nca_window</span><span class="op">(</span><span class="va">sim</span>, <span class="st">"Cc_unbound"</span>, <span class="fl">144</span>, <span class="fl">168</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">summarise_nca</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">res</span>, <span class="va">analyte_label</span>, <span class="va">window_label</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">result</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -965,9 +965,9 @@ typical trajectories only.</li>
 (<code>fixed(0)</code>).</strong> The abstract states that residual
 error was proportional for total concentrations and combined
 (proportional plus additive) for unbound concentrations, but does not
-report sigma estimates. <code>propSd</code>, <code>propSd_Cu</code>, and
-<code>addSd_Cu</code> are therefore encoded as
-<code>fixed(0)</code>.</li>
+report sigma estimates. <code>propSd</code>,
+<code>propSd_Cc_unbound</code>, and <code>addSd_Cc_unbound</code> are
+therefore encoded as <code>fixed(0)</code>.</li>
 <li>
 <strong>Functional form of time-dependent absorption
 (<code>ka(t)</code>).</strong> The abstract states that the

@@ -318,7 +318,7 @@ in the paper)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>omega_sc</code>, <code>hill_sc</code>
+<code>emax_kprol_sc</code>, <code>hill_sc</code>
 </td>
 <td>100, 3</td>
 <td>Table 1 <code>omega</code>, <code>n</code>
@@ -326,7 +326,8 @@ in the paper)</td>
 </tr>
 <tr class="even">
 <td>
-<code>ai_h</code>, <code>ai_d</code>
+<code>f_apoptotic_epidermis_healthy</code>,
+<code>f_apoptotic_epidermis_psoriatic</code>
 </td>
 <td>0.0012, 0.00035</td>
 <td>Table 1 <code>AIh</code> (0.12%), <code>AId</code> (0.035%)</td>
@@ -339,14 +340,15 @@ in the paper)</td>
 </tr>
 <tr class="even">
 <td>
-<code>rho_sc</code>, <code>rho_ta</code>, <code>rho_tr</code>,
-<code>rho_de</code>
+<code>sf_psoriasis_sc</code>, <code>sf_psoriasis_ta</code>,
+<code>sf_psoriasis_transit</code>,
+<code>sf_psoriasis_desquamation</code>
 </td>
 <td>4, 4, 5, 4</td>
 <td>Table 1</td>
 </tr>
 <tr class="odd">
-<td><code>lambda_sc</code></td>
+<td><code>sf_psoriasis_popmax_sc</code></td>
 <td>3.5</td>
 <td>Table 1 <code>lambda</code>
 </td>
@@ -375,7 +377,8 @@ in the paper)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>theta_apop_500</code>, <code>theta_apop_750</code>
+<code>kapop_bluelight_500</code>,
+<code>kapop_bluelight_750</code>
 </td>
 <td>0.039, 0.05 /day</td>
 <td>Table 1 <code>thetaBLbeta</code>
@@ -522,7 +525,7 @@ the packaged model must match to rounding.</p>
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">const_tab</span><span class="op">$</span><span class="va">rel_diff</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Table 3 total keratinocyte density.</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">base</span><span class="op">$</span><span class="va">ptot</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">==</span> <span class="fl">217556</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">base</span><span class="op">$</span><span class="va">p_total</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">==</span> <span class="fl">217556</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="figure-5-keratinocyte-populations-through-treatment">Figure 5: keratinocyte populations through treatment<a class="anchor" aria-label="anchor" href="#figure-5-keratinocyte-populations-through-treatment"></a>
@@ -994,12 +997,12 @@ follows the code. Every difference is listed here.</p>
 rate times the matching fold change <code>rho</code>. The printed
 numbers do not equal those products. For example,
 <code>gamma1d = 1.16e-2</code> against
-<code>rho_sc x gamma1hom = 4 x 3.30e-3 = 1.32e-2</code>; most printed
-values match a factor of 3.5 or 4.5 instead. The code and the deposited
-SBML both compute the products with <code>rho = 4, 4, 5, 4</code>. The
-packaged model does the same, so the Table 1 “calculated” column is not
-used. The same applies to the psoriatic apoptosis rates
-<code>beta_d</code> (Eq. 17).</li>
+<code>sf_psoriasis_sc x gamma1hom = 4 x 3.30e-3 = 1.32e-2</code>; most
+printed values match a factor of 3.5 or 4.5 instead. The code and the
+deposited SBML both compute the products with
+<code>rho = 4, 4, 5, 4</code>. The packaged model does the same, so the
+Table 1 “calculated” column is not used. The same applies to the
+psoriatic apoptosis rates <code>beta_d</code> (Eq. 17).</li>
 <li>
 <strong>Unrounded <code>b_gamma</code>.</strong> Table 1 prints
 <code>b_gamma = -3.40e-3</code>. The code and the deposited SBML carry
@@ -1015,8 +1018,8 @@ The code’s form is kept.</li>
 <strong>Psoriatic granular cells.</strong> Eq. 11 sets their
 derivative to 0 with an initial density of 0, so the state is not
 carried. Psoriatic spinous cells feed the psoriatic corneocytes directly
-at rate <code>rho_tr x k4h</code>, as in the code. Eq. 12 as printed
-takes its input from the empty granular pool.</li>
+at rate <code>sf_psoriasis_transit x k4h</code>, as in the code. Eq. 12
+as printed takes its input from the empty granular pool.</li>
 <li>
 <strong>Logistic stem cell growth.</strong> The code uses
 <code>1 - (Psc_h + Psc_d / lambda) / Pscmax</code> for healthy stem

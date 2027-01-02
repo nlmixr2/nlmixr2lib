@@ -1,1 +1,0 @@
-{"names":["FORM_BENZYLPENICILLIN_PROCAINE_BENZATHINE"],"notes":"Member of the auto-approved `FORM_<drug>_<formulation>` family. Mutually exclusive with the other three `FORM_BENZYLPENICILLIN_*` indicators.","models":[{"n":"Lallemand_2023_benzylpenicillin_horse","v":"Lallemand_2023_benzylpenicillin_horse"}]}

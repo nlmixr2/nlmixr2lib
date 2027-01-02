@@ -220,7 +220,7 @@ of M26.</p>
 </tr>
 <tr class="even">
 <td>
-<code>pprod10</code> (log10 p)</td>
+<code>log10_prod_virus</code> (log10 p)</td>
 <td>4.22663</td>
 <td>Table E <code>log10 p</code>; <code>populationParameters.txt</code>
 <code>p_power_pop</code>
@@ -228,53 +228,53 @@ of M26.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>l0init</code> (L0(0))</td>
+<code>latent0</code> (L0(0))</td>
 <td>9.9639</td>
 <td>Table E <code>L0(0)</code>; <code>L0_pop</code> (rode the upper
 bound, S3 Text)</td>
 </tr>
 <tr class="even">
 <td>
-<code>alphapop</code> (alpha)</td>
+<code>emax_reactivation_pop</code> (alpha)</td>
 <td>4.5561</td>
 <td>Table E <code>alpha</code>; <code>alpha_pop</code>
 </td>
 </tr>
 <tr class="odd">
 <td>
-<code>gammapop</code> (gamma)</td>
+<code>ktr_activation_pop</code> (gamma)</td>
 <td>2.2534</td>
 <td>Table E <code>gamma</code>; <code>gamma_pop</code>
 </td>
 </tr>
 <tr class="even">
 <td>
-<code>omegarpop</code> (omega)</td>
+<code>ktr_refractory_pop</code> (omega)</td>
 <td>0.040016</td>
 <td>Table E <code>omega</code>; <code>omega_pop</code>
 </td>
 </tr>
 <tr class="odd">
 <td>
-<code>eps_apop</code> (epsilon_A)</td>
+<code>ratio_reactivated_infected_pop</code> (epsilon_A)</td>
 <td>0.158653</td>
 <td>Table E <code>epsA</code>; <code>eps_A_pop</code>
 </td>
 </tr>
 <tr class="even">
 <td>
-<code>zeta10pop</code> (log10 zeta, ref)</td>
+<code>log10_scale_cadna_pop</code> (log10 zeta, ref)</td>
 <td>1.28224</td>
 <td>Table E <code>log10 zeta1</code>; <code>L_scale_exp_pop</code>
 </td>
 </tr>
 <tr class="odd">
-<td><code>bzetarhmab</code></td>
+<td><code>cov_conmed_rhmab_scale_cadna</code></td>
 <td>1.08398</td>
 <td><code>beta_L_scale_exp_Group_RhmAb_AZD5582</code></td>
 </tr>
 <tr class="even">
-<td><code>bzetan803</code></td>
+<td><code>cov_conmed_n803_scale_cadna</code></td>
 <td>-0.506349</td>
 <td>
 <code>beta_RhmAb_N803</code> (0.5776) minus <code>beta_RhmAb</code>
@@ -282,13 +282,13 @@ bound, S3 Text)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>a_react</code> (a)</td>
+<code>k_latent_infected</code> (a)</td>
 <td>0.001</td>
 <td>Table B (fixed)</td>
 </tr>
 <tr class="even">
 <td>
-<code>dlatent</code> (dL)</td>
+<code>kdeath_latent</code> (dL)</td>
 <td>0.004</td>
 <td>Table B (fixed, = 4a)</td>
 </tr>
@@ -300,7 +300,7 @@ bound, S3 Text)</td>
 </tr>
 <tr class="even">
 <td>
-<code>deltai</code> (delta_I)</td>
+<code>kdeath_infected</code> (delta_I)</td>
 <td>1</td>
 <td>Table B (fixed)</td>
 </tr>
@@ -312,7 +312,7 @@ bound, S3 Text)</td>
 </tr>
 <tr class="even">
 <td>
-<code>kelz</code> (k)</td>
+<code>kel</code> (k)</td>
 <td>90 /day</td>
 <td>Table A/B (fixed; Nixon data)</td>
 </tr>
@@ -390,14 +390,14 @@ and plot plasma viral load and CA-DNA against time.</p>
 <span>  <span class="va">s</span><span class="op">$</span><span class="va">cohort</span> <span class="op">&lt;-</span> <span class="va">nm</span></span>
 <span>  <span class="va">s</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etapprod10', 'etaalpha', 'etagamma', 'etaomegar', 'etaepsA', 'etazeta'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalog10_prod_virus', 'etaemax_reactivation', 'etaktr_activation', 'etaktr_refractory', 'etaratio_reactivated_infected', 'etalog10_scale_cadna'</span></span>
 <span><span class="co">#&gt; Warning: </span></span>
 <span><span class="co">#&gt; with negative times, compartments initialize at first negative observed time</span></span>
 <span><span class="co">#&gt; with positive times, compartments initialize at time zero</span></span>
 <span><span class="co">#&gt; use 'rxSetIni0(FALSE)' to initialize at first observed time</span></span>
 <span><span class="co">#&gt; this warning is displayed once per session</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etapprod10', 'etaalpha', 'etagamma', 'etaomegar', 'etaepsA', 'etazeta'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etapprod10', 'etaalpha', 'etagamma', 'etaomegar', 'etaepsA', 'etazeta'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalog10_prod_virus', 'etaemax_reactivation', 'etaktr_activation', 'etaktr_refractory', 'etaratio_reactivated_infected', 'etalog10_scale_cadna'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalog10_prod_virus', 'etaemax_reactivation', 'etaktr_activation', 'etaktr_refractory', 'etaratio_reactivated_infected', 'etalog10_scale_cadna'</span></span></code></pre></div>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Replicates Figure 4A of Phan 2026: typical-value plasma viral load trajectory.</span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_typ</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">vl</span>, colour <span class="op">=</span> <span class="va">cohort</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -452,7 +452,7 @@ reservoir half-life leaves CA-DNA essentially flat.</p>
 <span><span class="va">pk_ev</span> <span class="op">&lt;-</span> <span class="va">pk_ev</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">pk_ev</span><span class="op">$</span><span class="va">time</span>, <span class="op">-</span><span class="va">pk_ev</span><span class="op">$</span><span class="va">evid</span><span class="op">)</span>, <span class="op">]</span></span>
 <span><span class="va">pk</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_t</span>, <span class="va">pk_ev</span>, method <span class="op">=</span> <span class="st">"lsoda"</span>,</span>
 <span>                                    atol <span class="op">=</span> <span class="fl">1e-10</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etapprod10', 'etaalpha', 'etagamma', 'etaomegar', 'etaepsA', 'etazeta'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalog10_prod_virus', 'etaemax_reactivation', 'etaktr_activation', 'etaktr_refractory', 'etaratio_reactivated_infected', 'etalog10_scale_cadna'</span></span>
 <span><span class="va">azd_cmax</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">pk</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span></span>
 <span><span class="co"># Paper: each macaque reaches a maximum concentration of ~465 nM.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">azd_cmax</span> <span class="op">-</span> <span class="fl">465</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">25</span><span class="op">)</span></span>
@@ -508,10 +508,10 @@ estimates<a class="anchor" aria-label="anchor" href="#mechanistic-summaries-that
 </h3>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Phan_2026_azd5582_qsp"</span><span class="op">)</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">est</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"eps_apop"</span>, <span class="st">"omegarpop"</span>, <span class="st">"gammapop"</span>, <span class="st">"deltai"</span><span class="op">)</span>,</span>
+<span><span class="va">est</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ratio_reactivated_infected_pop"</span>, <span class="st">"ktr_refractory_pop"</span>, <span class="st">"ktr_activation_pop"</span>, <span class="st">"kdeath_infected"</span><span class="op">)</span>,</span>
 <span>              <span class="kw">function</span><span class="op">(</span><span class="va">nm</span><span class="op">)</span> <span class="va">p</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="va">nm</span><span class="op">]</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">epsA</span> <span class="op">&lt;-</span> <span class="va">est</span><span class="op">[[</span><span class="st">"eps_apop"</span><span class="op">]</span><span class="op">]</span>; <span class="va">omega</span> <span class="op">&lt;-</span> <span class="va">est</span><span class="op">[[</span><span class="st">"omegarpop"</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="va">gamma</span> <span class="op">&lt;-</span> <span class="va">est</span><span class="op">[[</span><span class="st">"gammapop"</span><span class="op">]</span><span class="op">]</span>; <span class="va">deltaI</span> <span class="op">&lt;-</span> <span class="va">est</span><span class="op">[[</span><span class="st">"deltai"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">epsA</span> <span class="op">&lt;-</span> <span class="va">est</span><span class="op">[[</span><span class="st">"ratio_reactivated_infected_pop"</span><span class="op">]</span><span class="op">]</span>; <span class="va">omega</span> <span class="op">&lt;-</span> <span class="va">est</span><span class="op">[[</span><span class="st">"ktr_refractory_pop"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">gamma</span> <span class="op">&lt;-</span> <span class="va">est</span><span class="op">[[</span><span class="st">"ktr_activation_pop"</span><span class="op">]</span><span class="op">]</span>; <span class="va">deltaI</span> <span class="op">&lt;-</span> <span class="va">est</span><span class="op">[[</span><span class="st">"kdeath_infected"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">N</span> <span class="op">&lt;-</span> <span class="fl">10</span>; <span class="va">M</span> <span class="op">&lt;-</span> <span class="fl">10</span></span>
 <span></span>
 <span><span class="co"># Half-life of AZD-reactivated cells = log(2) / (epsA * deltaI). Paper: 4.5 days.</span></span>
@@ -553,7 +553,7 @@ reservoir.</p>
 <span><span class="va">s5b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_t</span>, <span class="va">ev5b</span>, method <span class="op">=</span> <span class="st">"lsoda"</span>,</span>
 <span>                                     atol <span class="op">=</span> <span class="fl">1e-10</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span>,</span>
 <span>                                     covsInterpolation <span class="op">=</span> <span class="st">"locf"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etapprod10', 'etaalpha', 'etagamma', 'etaomegar', 'etaepsA', 'etazeta'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalog10_prod_virus', 'etaemax_reactivation', 'etaktr_activation', 'etaktr_refractory', 'etaratio_reactivated_infected', 'etalog10_scale_cadna'</span></span>
 <span><span class="va">flux</span> <span class="op">&lt;-</span> <span class="va">s5b</span><span class="op">$</span><span class="va">alphar</span> <span class="op">*</span> <span class="va">s5b</span><span class="op">$</span><span class="va">drive</span> <span class="op">*</span> <span class="va">s5b</span><span class="op">$</span><span class="va">latent</span></span>
 <span><span class="va">per_dose</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">sched10</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">t0</span> <span class="op">&lt;-</span> <span class="va">sched10</span><span class="op">[</span><span class="va">i</span><span class="op">]</span></span>

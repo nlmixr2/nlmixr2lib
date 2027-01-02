@@ -189,8 +189,10 @@ supplies them from their own PK model or PBPK output.</p>
 <span><span class="co">#&gt;  ── rxode2-based free-form 2-cmt ODE model ────────────────────────────────────── </span></span>
 <span><span class="co">#&gt;  ── Initalization: ──  </span></span>
 <span><span class="co">#&gt; Fixed Effects ($theta): </span></span>
-<span><span class="co">#&gt;  lk1e_thc  lke0_thc lke0_11oh     lemax     lec50     addSd </span></span>
-<span><span class="co">#&gt;  1.386294  1.871802  2.708050  4.653960 -1.897120  0.000000 </span></span>
+<span><span class="co">#&gt; lkin_effect_thc        lke0_thc       lke0_11oh           lemax           lec50 </span></span>
+<span><span class="co">#&gt;        1.386294        1.871802        2.708050        4.653960       -1.897120 </span></span>
+<span><span class="co">#&gt;           addSd </span></span>
+<span><span class="co">#&gt;        0.000000 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Omega ($omega): </span></span>
 <span><span class="co">#&gt;          etalemax etalec50</span></span>
@@ -241,7 +243,7 @@ supplies them from their own PK model or PBPK output.</p>
 <span><span class="co">#&gt;         concentration = "umol/L (THC and 11-OH-THC heart and effect-compartment concentrations; hr is in beats/min)")</span></span>
 <span><span class="co">#&gt;     vignette &lt;- "Qian_2025_tetrahydrocannabinol"</span></span>
 <span><span class="co">#&gt;     ini({</span></span>
-<span><span class="co">#&gt;         lk1e_thc &lt;- 1.38629436111989</span></span>
+<span><span class="co">#&gt;         lkin_effect_thc &lt;- 1.38629436111989</span></span>
 <span><span class="co">#&gt;         label("THC transfer rate constant from the heart compartment into its effect compartment k1e (1/h)")</span></span>
 <span><span class="co">#&gt;         lke0_thc &lt;- 1.87180217690159</span></span>
 <span><span class="co">#&gt;         label("THC effect-compartment loss rate constant ke0 (1/h)")</span></span>
@@ -257,12 +259,12 @@ supplies them from their own PK model or PBPK output.</p>
 <span><span class="co">#&gt;         etalec50 ~ fix(0.484954)</span></span>
 <span><span class="co">#&gt;     })</span></span>
 <span><span class="co">#&gt;     model({</span></span>
-<span><span class="co">#&gt;         k1e_thc &lt;- exp(lk1e_thc)</span></span>
+<span><span class="co">#&gt;         kin_effect_thc &lt;- exp(lkin_effect_thc)</span></span>
 <span><span class="co">#&gt;         ke0_thc &lt;- exp(lke0_thc)</span></span>
 <span><span class="co">#&gt;         ke0_11oh &lt;- exp(lke0_11oh)</span></span>
 <span><span class="co">#&gt;         emax &lt;- exp(lemax + etalemax)</span></span>
 <span><span class="co">#&gt;         ec50 &lt;- exp(lec50 + etalec50)</span></span>
-<span><span class="co">#&gt;         d/dt(effect) &lt;- k1e_thc * CHEART_TETRAHYDROCANNABINOL_UM - </span></span>
+<span><span class="co">#&gt;         d/dt(effect) &lt;- kin_effect_thc * CHEART_TETRAHYDROCANNABINOL_UM - </span></span>
 <span><span class="co">#&gt;             ke0_thc * effect</span></span>
 <span><span class="co">#&gt;         d/dt(effect_11oh) &lt;- ke0_11oh * (CHEART_11OH_TETRAHYDROCANNABINOL_UM - </span></span>
 <span><span class="co">#&gt;             effect_11oh)</span></span>
@@ -341,7 +343,7 @@ served as its baseline, without inter-individual variability.</p>
 </td>
 </tr>
 <tr class="even">
-<td><code>k1e_thc</code></td>
+<td><code>kin_effect_thc</code></td>
 <td>4 1/h</td>
 <td>Table 1 (Optimized); Lua <code>k1e1</code>
 </td>
@@ -398,7 +400,7 @@ constants differ, while the 11-OH-THC effect compartment settles at
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span>
 <span><span class="va">p</span> <span class="op">&lt;-</span> <span class="va">ui</span><span class="op">$</span><span class="va">theta</span></span>
-<span><span class="va">k1e</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lk1e_thc"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">k1e</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lkin_effect_thc"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">ke0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lke0_thc"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">emax</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lemax"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">ec50</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lec50"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
@@ -742,7 +744,7 @@ tracks it.</p>
 <span>  <span class="fu">summarise</span><span class="op">(</span>peak <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">pchg_hr</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">peak_by_id</span><span class="op">$</span><span class="va">peak</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. </span></span>
-<span><span class="co">#&gt;   12.48   37.27   49.98   53.82   69.44  136.20</span></span>
+<span><span class="co">#&gt;   12.48   37.27   49.98   53.83   69.44  136.20</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="co"># Convex in EC50, linear in Emax: the population mean sits at or above the</span></span>

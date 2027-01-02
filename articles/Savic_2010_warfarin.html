@@ -235,19 +235,21 @@ block</td>
 </tr>
 <tr class="even">
 <td>
-<code>alpha1</code> (cum-logit intercept for P(Y &gt;= 2))</td>
+<code>logit_grade_ge2</code> (cum-logit intercept for P(Y &gt;=
+2))</td>
 <td>-10.5</td>
 <td>Page 8 Fig. 4 row “alpha1 : -10.5 (s.e. 1.6, r.s.e. 15)”</td>
 </tr>
 <tr class="odd">
 <td>
-<code>alpha2</code> (cum-logit increment for P(Y &gt;= 1))</td>
+<code>logitstep_ge1</code> (cum-logit increment for P(Y &gt;=
+1))</td>
 <td>5.41</td>
 <td>Page 8 Fig. 4 row “alpha2 : 5.41 (s.e. 0.92, r.s.e. 17)”</td>
 </tr>
 <tr class="even">
 <td>
-<code>beta</code> (cum-logit slope on Ce)</td>
+<code>slope_logit_ce</code> (cum-logit slope on Ce)</td>
 <td>4.5 1/(mg/L)</td>
 <td>Page 8 Fig. 4 row “beta : 4.5 (s.e. 0.56, r.s.e. 12)”</td>
 </tr>
@@ -354,7 +356,7 @@ random effects are zeroed out and a single subject is simulated:</p>
 <span><span class="va">sim_typical</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, events <span class="op">=</span> <span class="va">events_typical</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span>time_h <span class="op">=</span> <span class="va">time</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltlag', 'etalka', 'etalvc', 'etalcl', 'etalke0', 'etaalpha1'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etaltlag', 'etalka', 'etalvc', 'etalcl', 'etalke0', 'etalogit_grade_ge2'</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="replicate-published-figures">Replicate published figures<a class="anchor" aria-label="anchor" href="#replicate-published-figures"></a>
@@ -581,9 +583,9 @@ mathematically equivalent to the Sheiner-style concentration form
 <code>Ce = effect/vc</code>.</p></li>
 <li><p><strong>Founding-example status.</strong> This is the registry’s
 founding example of proportional-odds (ordered-categorical) PD
-parameters (<code>alpha1</code>, <code>alpha2</code>, <code>beta</code>)
-and of the effect-compartment rate constant <code>ke0</code>. Entries
-for these parameters have been added to
+parameters (<code>logit_grade_ge2</code>, <code>logitstep_ge1</code>,
+<code>slope_logit_ce</code>) and of the effect-compartment rate constant
+<code>ke0</code>. Entries for these parameters have been added to
 <code>data-raw/registers/parameters/</code> alongside this model
 file.</p></li>
 </ul>

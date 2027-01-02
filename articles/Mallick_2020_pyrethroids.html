@@ -218,10 +218,11 @@ pass straight into plasma, while the remainder enters the GI portal path
 to the liver. Hepatic elimination is first-order
 <strong>restrictive</strong> clearance,</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">rate</mtext><mo>=</mo><mfrac><mrow><mtext mathvariant="monospace">𝚌𝚕𝚒𝚗𝚝_𝚕𝚒𝚟𝚎𝚛</mtext><mo>⋅</mo><msub><mi>V</mi><mtext mathvariant="normal">liver</mtext></msub></mrow><mtext mathvariant="monospace">𝚔𝚖𝚏</mtext></mfrac><mo>⋅</mo><msub><mi>C</mi><mrow><mi>L</mi><mo>,</mo><mtext mathvariant="normal">free</mtext></mrow></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">\text{rate} = \frac{\texttt{clint\_liver}\cdot V_\text{liver}}{\texttt{kmf}}\cdot C_{L,\text{free}},</annotation></semantics></math></p>
-<p>where <code>kmf</code> is an empirical free-concentration adjustment
-factor that reduces the <em>in vitro</em>-derived clearance to the
-observed <em>in vivo</em> value. The model is deterministic (no IIV, no
-residual error); it was parameterised, not fitted.</p>
+<p>where <code>sf_restrictive_clearance</code> is an empirical
+free-concentration adjustment factor that reduces the <em>in
+vitro</em>-derived clearance to the observed <em>in vivo</em> value. The
+model is deterministic (no IIV, no residual error); it was
+parameterised, not fitted.</p>
 <p>Concentrations are in molar units (umol/L). The chemical molecular
 weights, which the acslX code uses only to convert amounts to ng/mL for
 plotting against data, are <strong>not reported in the paper or its
@@ -289,7 +290,8 @@ Supplementary 3.</p>
 <td>Suppl 2, Table 1S (PFAT, PBRN, PSP)</td>
 </tr>
 <tr class="odd">
-<td>Liver/GI/RP partition (from <code>kmf</code>)</td>
+<td>Liver/GI/RP partition (from
+<code>sf_restrictive_clearance</code>)</td>
 <td>Suppl 2, Table 1S footnote (scaled PLIV)</td>
 </tr>
 <tr class="even">
@@ -299,8 +301,8 @@ Supplementary 3.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>k_uptake</code>, <code>flnode</code>, <code>fu_plasma</code>,
-<code>kmf</code>
+<code>ka</code>, <code>flnode</code>, <code>fu_plasma</code>,
+<code>sf_restrictive_clearance</code>
 </td>
 <td>Suppl 2, Table 1S (KA, LYMPHSWTCH, FuPLS, KMF)</td>
 </tr>
@@ -362,7 +364,7 @@ drive every simulation below. To simulate an age, the adult
 <span>  fq_liver_arterial <span class="op">=</span> <span class="fl">0.05</span>, f_vascular_tissue <span class="op">=</span> <span class="fl">0.05</span>,</span>
 <span>  pc_fat <span class="op">=</span> <span class="fl">68.7</span>, pc_brain <span class="op">=</span> <span class="fl">0.44</span>, pc_slowly_perfused <span class="op">=</span> <span class="fl">3.94</span>,</span>
 <span>  pa_fat_coef <span class="op">=</span> <span class="fl">1.5</span>, pa_brain_coef <span class="op">=</span> <span class="fl">0.095</span>, pa_slowly_perfused_coef <span class="op">=</span> <span class="fl">0.05</span>,</span>
-<span>  k_uptake <span class="op">=</span> <span class="fl">5</span>, flnode <span class="op">=</span> <span class="fl">0.086</span>, fu_plasma <span class="op">=</span> <span class="fl">0.1</span>, kmf <span class="op">=</span> <span class="fl">5</span></span>
+<span>  ka <span class="op">=</span> <span class="fl">5</span>, flnode <span class="op">=</span> <span class="fl">0.086</span>, fu_plasma <span class="op">=</span> <span class="fl">0.1</span>, sf_restrictive_clearance <span class="op">=</span> <span class="fl">5</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">phys</span>, digits <span class="op">=</span> <span class="fl">4</span>, caption <span class="op">=</span> <span class="st">"Table 1S physiology at the six tabulated ages (male)."</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -519,16 +521,17 @@ drive every simulation below. To simulate an age, the adult
 <h2 id="validation-1-exact-hepatic-intrinsic-clearance-vs-table-2">Validation 1 (exact): hepatic intrinsic clearance vs Table 2<a class="anchor" aria-label="anchor" href="#validation-1-exact-hepatic-intrinsic-clearance-vs-table-2"></a>
 </h2>
 <p>The effective hepatic clearance emerging from the model is
-<code>clint_liver</code> * <code>VOLLIVER</code> / <code>kmf</code>,
-with <code>VOLLIVER</code> = <code>fvol_liver</code> * <code>WT</code>.
-This is the quantity the paper tabulates as the model-estimated hepatic
+<code>clint_liver</code> * <code>VOLLIVER</code> /
+<code>sf_restrictive_clearance</code>, with <code>VOLLIVER</code> =
+<code>fvol_liver</code> * <code>WT</code>. This is the quantity the
+paper tabulates as the model-estimated hepatic
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><msub><mi>L</mi><mrow><mi>i</mi><mi>n</mi><mi>t</mi><mo>,</mo><mi>v</mi><mi>i</mi><mi>v</mi><mi>o</mi></mrow></msub></mrow><annotation encoding="application/x-tex">CL_{int,vivo}</annotation></semantics></math>
 in Table 2. Reproducing all six ages for the three representative
 compounds is a deterministic, dose- and molecular-weight-free check on
 the entire metabolic parameterisation.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">kmf</span> <span class="op">&lt;-</span> <span class="fl">5</span></span>
-<span><span class="va">hepatic_cl</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">cmp</span><span class="op">)</span> <span class="va">clint</span><span class="op">[[</span><span class="va">cmp</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">phys</span><span class="op">$</span><span class="va">fvol_liver</span> <span class="op">*</span> <span class="va">phys</span><span class="op">$</span><span class="va">WT</span> <span class="op">/</span> <span class="va">kmf</span></span>
+<code class="sourceCode R"><span><span class="va">sf_restrictive_clearance</span> <span class="op">&lt;-</span> <span class="fl">5</span></span>
+<span><span class="va">hepatic_cl</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">cmp</span><span class="op">)</span> <span class="va">clint</span><span class="op">[[</span><span class="va">cmp</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">phys</span><span class="op">$</span><span class="va">fvol_liver</span> <span class="op">*</span> <span class="va">phys</span><span class="op">$</span><span class="va">WT</span> <span class="op">/</span> <span class="va">sf_restrictive_clearance</span></span>
 <span></span>
 <span><span class="va">t2_cl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  Deltamethrin <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">224</span>, <span class="fl">375</span>, <span class="fl">565</span>, <span class="fl">1282</span>, <span class="fl">2066</span>, <span class="fl">2417</span><span class="op">)</span>,</span>

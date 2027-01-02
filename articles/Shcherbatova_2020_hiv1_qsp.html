@@ -215,44 +215,45 @@ place.</p>
 <td>Entry</td>
 <td>1-2</td>
 <td>
-<code>kbind</code>, <code>dvir</code> (= <code>d</code>),
-<code>dbound</code>, <code>kfuse</code>
+<code>k_v_unbound_v_bound</code>, <code>kel_virus</code> (=
+<code>d</code>), <code>d_bound</code>, <code>kfuse</code>
 </td>
 </tr>
 <tr class="even">
 <td>Reverse transcription</td>
 <td>3-4</td>
 <td>
-<code>kRT</code>, <code>dRNAcor</code>, <code>dDNAcor</code>
+<code>k_RNAcor_DNAcor</code>, <code>dRNAcor</code>,
+<code>dDNAcor</code>
 </td>
 </tr>
 <tr class="odd">
 <td>Integration</td>
 <td>5-6</td>
 <td>
-<code>kDNAt</code>, <code>dDNAnuc</code>, <code>kint</code>,
-<code>dDNAint</code>
+<code>k_DNAcor_DNAnuc</code>, <code>dDNAnuc</code>,
+<code>k_DNAnuc_DNAint</code>, <code>dDNAint</code>
 </td>
 </tr>
 <tr class="even">
 <td>Transcription + Tat/Rev regulation</td>
 <td>7-14</td>
 <td>
-<code>TRcell</code>, <code>TRTat</code>, <code>thetaTat</code>,
-<code>thetaRev</code>, <code>beta</code>, <code>ktpRNA</code>,
-<code>keRNAg</code>, <code>keRNAss</code>, <code>keRNAds</code>,
-<code>kssRNAg</code>, <code>kdsRNAss</code>, <code>dRNAg</code>,
-<code>dRNAss</code>, <code>dRNAds</code>
+<code>TRcell</code>, <code>TRTat</code>, <code>ec50_tat</code>,
+<code>ec50_rev</code>, <code>imax_rev_splicing</code>,
+<code>ktpRNA</code>, <code>keRNAg</code>, <code>keRNAss</code>,
+<code>keRNAds</code>, <code>kssRNAg</code>, <code>kdsRNAss</code>,
+<code>dRNAg</code>, <code>dRNAss</code>, <code>dRNAds</code>
 </td>
 </tr>
 <tr class="odd">
 <td>Translation</td>
 <td>15-19</td>
 <td>
-<code>ktrans</code>, <code>fgGagPol</code>, <code>fgGag</code>,
-<code>fssgp160</code>, <code>fdsTat</code>, <code>fdsRev</code>,
-<code>dpTat</code>, <code>dpRev</code>, <code>dpGagPol</code>,
-<code>dpGag</code>, <code>dpgp160</code>
+<code>ktranslation</code>, <code>fgGagPol</code>,
+<code>fgGag</code>, <code>fssgp160</code>, <code>fdsTat</code>,
+<code>fdsRev</code>, <code>dpTat</code>, <code>dpRev</code>,
+<code>dpGagPol</code>, <code>dpGag</code>, <code>dpgp160</code>
 </td>
 </tr>
 <tr class="even">
@@ -261,10 +262,11 @@ place.</p>
 <td>
 <code>ktpGagPol</code>, <code>ktpGag</code>, <code>ktpgp160</code>,
 <code>dmemGagPol</code>, <code>dmemGag</code>, <code>dmemgp160</code>,
-<code>kcomb</code>, <code>NRNA</code>, <code>NGag</code>,
-<code>NGagPol</code>, <code>Ngp160</code>, <code>dcomb</code>,
-<code>kbud</code>, <code>dbud</code> (= <code>d</code>),
-<code>kmat</code>
+<code>kcomb</code>, <code>n_rna_per_virion</code>,
+<code>n_gag_per_virion</code>, <code>NGagPol</code>,
+<code>Ngp160</code>, <code>dcomb</code>, <code>k_Vprevirion_Vbud</code>,
+<code>kdeg_virion_budded</code> (= <code>d</code>),
+<code>kmat_virion</code>
 </td>
 </tr>
 </tbody>
@@ -280,16 +282,17 @@ can be perturbed separately in the sensitivity analysis.</p>
 <h3 id="units-and-dimensional-consistency">Units and dimensional consistency<a class="anchor" aria-label="anchor" href="#units-and-dimensional-consistency"></a>
 </h3>
 <p>All rate constants are in <code>1/h</code>; thresholds
-(<code>thetaTat</code>, <code>thetaRev</code>) and stoichiometries
-(<code>NGag</code>, <code>NGagPol</code>, <code>Ngp160</code>,
-<code>NRNA</code>) are molecule counts; fractions (<code>fg,*</code>,
-<code>fss,*</code>, <code>fds,*</code>, <code>beta</code>) are unitless;
-<code>ktrans</code> is proteins per mRNA per hour, which reduces to
-<code>1/h</code> because the mRNA count it multiplies is a pure number.
-Each state is a count of molecules (or virions), so every ODE right-hand
-side has units of <code>count/h</code>, matching
-<code>d/dt(state)</code>. The assembly terms multiply <code>kcomb</code>
-(<code>1/h</code>) by a stoichiometric number and by the product
+(<code>ec50_tat</code>, <code>ec50_rev</code>) and stoichiometries
+(<code>n_gag_per_virion</code>, <code>NGagPol</code>,
+<code>Ngp160</code>, <code>n_rna_per_virion</code>) are molecule counts;
+fractions (<code>fg,*</code>, <code>fss,*</code>, <code>fds,*</code>,
+<code>imax_rev_splicing</code>) are unitless; <code>ktranslation</code>
+is proteins per mRNA per hour, which reduces to <code>1/h</code> because
+the mRNA count it multiplies is a pure number. Each state is a count of
+molecules (or virions), so every ODE right-hand side has units of
+<code>count/h</code>, matching <code>d/dt(state)</code>. The assembly
+terms multiply <code>kcomb</code> (<code>1/h</code>) by a stoichiometric
+number and by the product
 <code>RNAmem * PmemGagPol * PmemGag * Pmemgp160</code> (count^4); this
 reproduces the paper’s mass-action assembly rate exactly as written in
 Equations 20-24.</p>
@@ -386,27 +389,27 @@ differences and compare them with the published values.</p>
 <span>  <span class="op">~</span><span class="va">param</span>, <span class="op">~</span><span class="va">base</span>, <span class="op">~</span><span class="va">paper</span>,</span>
 <span>  <span class="co"># Positive effect on J</span></span>
 <span>  <span class="st">"TRTat"</span>, <span class="fl">1500</span>, <span class="fl">1971</span>,</span>
-<span>  <span class="st">"kDNAt"</span>, <span class="fl">0.12</span>, <span class="fl">938</span>,</span>
-<span>  <span class="st">"beta"</span>, <span class="fl">0.9</span>, <span class="fl">895</span>,</span>
-<span>  <span class="st">"kRT"</span>, <span class="fl">0.43</span>, <span class="fl">781</span>,</span>
-<span>  <span class="st">"kint"</span>, <span class="fl">0.14</span>, <span class="fl">712</span>,</span>
+<span>  <span class="st">"k_DNAcor_DNAnuc"</span>, <span class="fl">0.12</span>, <span class="fl">938</span>,</span>
+<span>  <span class="st">"imax_rev_splicing"</span>, <span class="fl">0.9</span>, <span class="fl">895</span>,</span>
+<span>  <span class="st">"k_RNAcor_DNAcor"</span>, <span class="fl">0.43</span>, <span class="fl">781</span>,</span>
+<span>  <span class="st">"k_DNAnuc_DNAint"</span>, <span class="fl">0.14</span>, <span class="fl">712</span>,</span>
 <span>  <span class="st">"keRNAg"</span>, <span class="fl">2.3</span>, <span class="fl">415</span>,</span>
-<span>  <span class="st">"kbud"</span>, <span class="fl">2.0</span>, <span class="fl">412</span>,</span>
-<span>  <span class="st">"kmat"</span>, <span class="fl">2.4</span>, <span class="fl">285</span>,</span>
-<span>  <span class="st">"kbind"</span>, <span class="fl">3.1</span>, <span class="fl">250</span>,</span>
+<span>  <span class="st">"k_Vprevirion_Vbud"</span>, <span class="fl">2.0</span>, <span class="fl">412</span>,</span>
+<span>  <span class="st">"kmat_virion"</span>, <span class="fl">2.4</span>, <span class="fl">285</span>,</span>
+<span>  <span class="st">"k_v_unbound_v_bound"</span>, <span class="fl">3.1</span>, <span class="fl">250</span>,</span>
 <span>  <span class="st">"kfuse"</span>, <span class="fl">0.7</span>, <span class="fl">166</span>,</span>
 <span>  <span class="st">"kdsRNAss"</span>, <span class="fl">2.4</span>, <span class="fl">104</span>,</span>
 <span>  <span class="co"># Negative effect on J (Gag contribution via NGag; d via dvir; dbud separate)</span></span>
-<span>  <span class="st">"NGag"</span>, <span class="fl">5000</span>, <span class="op">-</span><span class="fl">1810</span>,</span>
-<span>  <span class="st">"dvir"</span>, <span class="fl">0.38</span>, <span class="op">-</span><span class="fl">1721</span>,</span>
+<span>  <span class="st">"n_gag_per_virion"</span>, <span class="fl">5000</span>, <span class="op">-</span><span class="fl">1810</span>,</span>
+<span>  <span class="st">"kel_virus"</span>, <span class="fl">0.38</span>, <span class="op">-</span><span class="fl">1721</span>,</span>
 <span>  <span class="st">"ktpRNA"</span>, <span class="fl">2.8</span>, <span class="op">-</span><span class="fl">1697</span>,</span>
 <span>  <span class="st">"dRNAcor"</span>, <span class="fl">0.21</span>, <span class="op">-</span><span class="fl">602</span>,</span>
 <span>  <span class="st">"dcomb"</span>, <span class="fl">0.52</span>, <span class="op">-</span><span class="fl">364</span>,</span>
 <span>  <span class="st">"dDNAcor"</span>, <span class="fl">0.03</span>, <span class="op">-</span><span class="fl">268</span>,</span>
 <span>  <span class="st">"kssRNAg"</span>, <span class="fl">2.4</span>, <span class="op">-</span><span class="fl">262</span>,</span>
-<span>  <span class="st">"dbud"</span>, <span class="fl">0.38</span>, <span class="op">-</span><span class="fl">242</span>,</span>
+<span>  <span class="st">"kdeg_virion_budded"</span>, <span class="fl">0.38</span>, <span class="op">-</span><span class="fl">242</span>,</span>
 <span>  <span class="st">"dRNAg"</span>, <span class="fl">0.12</span>, <span class="op">-</span><span class="fl">161</span>,</span>
-<span>  <span class="st">"thetaRev"</span>, <span class="fl">77000</span>, <span class="op">-</span><span class="fl">118</span></span>
+<span>  <span class="st">"ec50_rev"</span>, <span class="fl">77000</span>, <span class="op">-</span><span class="fl">118</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">ev_s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">36</span>, by <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span><span class="op">)</span></span>
@@ -442,15 +445,15 @@ differences and compare them with the published values.</p>
 <span>    digits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">4</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>,</span>
 <span>    caption <span class="op">=</span> <span class="st">"Normalized sensitivities (Table 2): published vs. recomputed from the packaged model."</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
-<table style="width:100%;" class="table">
+<table class="table">
 <caption>Normalized sensitivities (Table 2): published vs. recomputed
 from the packaged model.</caption>
 <colgroup>
-<col width="13%">
-<col width="20%">
-<col width="19%">
-<col width="26%">
-<col width="20%">
+<col width="24%">
+<col width="18%">
+<col width="16%">
+<col width="22%">
+<col width="18%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Parameter</th>
@@ -468,28 +471,28 @@ from the packaged model.</caption>
 <td align="right">-0.01</td>
 </tr>
 <tr class="even">
-<td align="left">kDNAt</td>
+<td align="left">k_DNAcor_DNAnuc</td>
 <td align="right">1.2e-01</td>
 <td align="right">938</td>
 <td align="right">938.4</td>
 <td align="right">0.04</td>
 </tr>
 <tr class="odd">
-<td align="left">beta</td>
+<td align="left">imax_rev_splicing</td>
 <td align="right">9.0e-01</td>
 <td align="right">895</td>
 <td align="right">895.3</td>
 <td align="right">0.03</td>
 </tr>
 <tr class="even">
-<td align="left">kRT</td>
+<td align="left">k_RNAcor_DNAcor</td>
 <td align="right">4.3e-01</td>
 <td align="right">781</td>
 <td align="right">780.5</td>
 <td align="right">-0.06</td>
 </tr>
 <tr class="odd">
-<td align="left">kint</td>
+<td align="left">k_DNAnuc_DNAint</td>
 <td align="right">1.4e-01</td>
 <td align="right">712</td>
 <td align="right">711.8</td>
@@ -503,21 +506,21 @@ from the packaged model.</caption>
 <td align="right">0.02</td>
 </tr>
 <tr class="odd">
-<td align="left">kbud</td>
+<td align="left">k_Vprevirion_Vbud</td>
 <td align="right">2.0e+00</td>
 <td align="right">412</td>
 <td align="right">411.9</td>
 <td align="right">-0.02</td>
 </tr>
 <tr class="even">
-<td align="left">kmat</td>
+<td align="left">kmat_virion</td>
 <td align="right">2.4e+00</td>
 <td align="right">285</td>
 <td align="right">285.2</td>
 <td align="right">0.08</td>
 </tr>
 <tr class="odd">
-<td align="left">kbind</td>
+<td align="left">k_v_unbound_v_bound</td>
 <td align="right">3.1e+00</td>
 <td align="right">250</td>
 <td align="right">250.3</td>
@@ -538,14 +541,14 @@ from the packaged model.</caption>
 <td align="right">0.01</td>
 </tr>
 <tr class="even">
-<td align="left">NGag</td>
+<td align="left">n_gag_per_virion</td>
 <td align="right">5.0e+03</td>
 <td align="right">-1810</td>
 <td align="right">-1811.2</td>
 <td align="right">0.06</td>
 </tr>
 <tr class="odd">
-<td align="left">dvir</td>
+<td align="left">kel_virus</td>
 <td align="right">3.8e-01</td>
 <td align="right">-1721</td>
 <td align="right">-1721.2</td>
@@ -587,7 +590,7 @@ from the packaged model.</caption>
 <td align="right">-0.16</td>
 </tr>
 <tr class="odd">
-<td align="left">dbud</td>
+<td align="left">kdeg_virion_budded</td>
 <td align="right">3.8e-01</td>
 <td align="right">-242</td>
 <td align="right">-241.6</td>
@@ -601,7 +604,7 @@ from the packaged model.</caption>
 <td align="right">0.25</td>
 </tr>
 <tr class="odd">
-<td align="left">thetaRev</td>
+<td align="left">ec50_rev</td>
 <td align="right">7.7e+04</td>
 <td align="right">-118</td>
 <td align="right">-118.5</td>
@@ -613,11 +616,11 @@ from the packaged model.</caption>
 both the sign (which steps raise vs. lower virion output) and the
 magnitude. The two strongest positive targets – Tat-induced
 transcription (<code>TRTat</code>) and Gag availability for assembly
-(via <code>NGag</code>, the paper’s <code>kcomb*NGag</code>
+(via <code>n_gag_per_virion</code>, the paper’s <code>kcomb*NGag</code>
 Gag-contribution row) – and the strongest controllable losses
-(<code>dvir</code>, <code>ktpRNA</code>) are all recovered, confirming
-the full 24-state model is wired correctly rather than only the scalar
-<code>J</code>.</p>
+(<code>kel_virus</code>, <code>ktpRNA</code>) are all recovered,
+confirming the full 24-state model is wired correctly rather than only
+the scalar <code>J</code>.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Deterministic finite differences: assert each matches the paper within 3%.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="op">(</span><span class="va">tab2</span><span class="op">$</span><span class="va">fd</span> <span class="op">-</span> <span class="va">tab2</span><span class="op">$</span><span class="va">paper</span><span class="op">)</span> <span class="op">/</span> <span class="va">tab2</span><span class="op">$</span><span class="va">paper</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.03</span><span class="op">)</span><span class="op">)</span></span>
@@ -643,12 +646,14 @@ into its individually named members (e.g. <code>dRNAg</code>,
 species’ rate can be perturbed independently in the sensitivity
 analysis.</li>
 <li>
-<strong><code>dbud</code> kept distinct from
-<code>dvir</code>.</strong> Table 1 sets the budded-immature-particle
-degradation rate <code>dbud</code> equal to the free/mature-virion
+<strong><code>kdeg_virion_budded</code> kept distinct from
+<code>kel_virus</code>.</strong> Table 1 sets the
+budded-immature-particle degradation rate
+<code>kdeg_virion_budded</code> equal to the free/mature-virion
 clearance rate <code>d</code> (both 0.38 /h). The maintainers encode
 them as two parameters with the same value so that the separate Table 2
-sensitivity rows for <code>d</code> (1721) and <code>dbud</code>
+sensitivity rows for <code>d</code> (1721) and
+<code>kdeg_virion_budded</code>
 <ol start="242" style="list-style-type: decimal">
 <li>each reproduce; collapsing them into one parameter would yield their
 sum (~1963) instead.</li>
@@ -676,7 +681,8 @@ response is saturated. The maintainers therefore omit <code>kcomb</code>
 (and the composite <code>kcomb*NGag</code> / <code>ktrans*f</code> rows,
 which are products of two tabulated parameters) from the
 finite-difference reproduction above; the Gag-contribution magnitude is
-still recovered through the single parameter <code>NGag</code>.</li>
+still recovered through the single parameter
+<code>n_gag_per_virion</code>.</li>
 <li>
 <strong>No correction notice</strong> for this article was found as
 of 2026-12-26.</li>

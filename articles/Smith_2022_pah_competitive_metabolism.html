@@ -330,8 +330,8 @@ file.</caption>
 </h3>
 <p>The per-mg metabolism rate is in nmol/min/mg microsomal protein, the
 concentrations in uM (= nmol/mL), and time in minutes. Multiplying the
-per-mg rate by the microsomal protein concentration <code>cmic</code>
-(mg/mL) turns it into a concentration rate:</p>
+per-mg rate by the microsomal protein concentration
+<code>prot_inc</code> (mg/mL) turns it into a concentration rate:</p>
 <table class="table">
 <caption>Units of every symbol in the ODE system.</caption>
 <colgroup>
@@ -377,7 +377,7 @@ arm</td>
 <td align="left">per-mg disappearance rate (Eq. 4)</td>
 </tr>
 <tr class="odd">
-<td align="left">cmic</td>
+<td align="left">prot_inc</td>
 <td align="left">mg/mL</td>
 <td align="left">microsomal protein concentration</td>
 </tr>
@@ -759,10 +759,11 @@ respectively) but is a fit to these data, not an exact reproduction of
 them.</li>
 <li>
 <strong>Microsomal protein concentration is an incubation
-condition.</strong> <code>cmic</code> is fixed at the 2.0 mg/mL used in
-the assays (Methods 2.2); the per-mg kinetic constants are independent
-of it, so a user studying a different microsomal density can override
-<code>cmic</code> without changing the fitted parameters. ```</li>
+condition.</strong> <code>prot_inc</code> is fixed at the 2.0 mg/mL used
+in the assays (Methods 2.2); the per-mg kinetic constants are
+independent of it, so a user studying a different microsomal density can
+override <code>prot_inc</code> without changing the fitted parameters.
+```</li>
 </ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

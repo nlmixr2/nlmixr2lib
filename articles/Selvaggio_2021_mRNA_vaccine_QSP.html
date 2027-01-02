@@ -233,8 +233,8 @@ Below is a consolidated summary organised by biological subsystem.</p>
 <tr class="even">
 <td>Myeloid DC</td>
 <td>
-<code>mdc0</code>, <code>k_dt_mdc</code>, <code>k_rc_mdc</code>,
-<code>k_up_mdc</code>, <code>k_exp_mdc</code>,
+<code>rbase_mdc_injection_site</code>, <code>k_dt_mdc</code>,
+<code>k_rc_mdc</code>, <code>k_up_mdc</code>, <code>k_exp_mdc</code>,
 <code>k_is2ln_mdc_lnp</code>, <code>k_is2ln_mdc_ag</code>,
 <code>k_ln2bl_mdc_ag</code>, <code>k_is2bl_mdc</code>
 </td>
@@ -254,15 +254,16 @@ others fitted)</td>
 <tr class="even">
 <td>DC MHC / transport</td>
 <td>
-<code>mhc0</code>, <code>k_antigen_mhc_transport</code>
+<code>number_mhc_per_dc</code>,
+<code>k_antigen_mhc_transport</code>
 </td>
 <td>Table S1, ref [1]</td>
 </tr>
 <tr class="odd">
 <td>Monocytes</td>
 <td>
-<code>mc0</code>, <code>k_dt_mc</code>, <code>k_rc_mc</code>,
-<code>k_up_mc</code>, <code>k_exp_mc</code>,
+<code>rbase_monocyte_injection_site</code>, <code>k_dt_mc</code>,
+<code>k_rc_mc</code>, <code>k_up_mc</code>, <code>k_exp_mc</code>,
 <code>k_is2ln_mc_lnp</code>, <code>k_is2ln_mc_ag</code>,
 <code>k_ln2bl_mc_ag</code>, <code>k_is2bl_mc</code>
 </td>
@@ -281,20 +282,24 @@ others fitted)</td>
 <tr class="odd">
 <td>T cells</td>
 <td>
-<code>nt0</code>, <code>k_dt_nt</code>, <code>k_dt_at</code>,
-<code>k_dt_mt</code>, <code>k_dt_ft</code>, <code>k_act_nt</code>,
-<code>k_act_mt</code>, <code>k_prol_at</code>, <code>f1_t</code>
+<code>rbase_tcell_naive</code>, <code>k_dt_nt</code>,
+<code>k_dt_at</code>, <code>k_dt_mt</code>, <code>k_dt_ft</code>,
+<code>k_act_nt</code>, <code>k_act_mt</code>, <code>k_prol_at</code>,
+<code>f_differentiation_tcell_memory</code>
 </td>
 <td>Table S1, ref [1]</td>
 </tr>
 <tr class="even">
 <td>B cells</td>
 <td>
-<code>nb0</code>, <code>brn</code>, <code>ka_mean</code>,
-<code>kr_bcr</code>, <code>cc_n</code>, <code>cc_m</code>,
+<code>rbase_bcell_naive</code>, <code>n_bcr_per_bcell</code>,
+<code>kassociation_mean</code>, <code>kr_bcr</code>,
+<code>popmax_bcell_naive_per_tcell_functional</code>,
+<code>popmax_bcell_memory_per_tcell_functional</code>,
 <code>k_prol_anb</code>, <code>k_prol_amb</code>,
 <code>k_dt_ab_b</code>, <code>k_dt_mb</code>, <code>k_dt_lp</code>,
-<code>k_dt_sp</code>, <code>g1_b</code>, <code>g2_b</code>,
+<code>k_dt_sp</code>, <code>f_differentiation_bcell_memory</code>,
+<code>f_differentiation_plasma_short_lived</code>,
 <code>k_act_nb</code>, <code>k_act_mb</code>
 </td>
 <td>Table S1, ref [1] (mean-affinity subgroup extraction; see
@@ -544,15 +549,15 @@ aware of the scope of the packaged deterministic simulator.</p>
 subclone carries its own
 <code>NB_i / ANB_i / AMB_i / MB_i / SP_i / LP_i / Ab_i</code> state. The
 packaged model uses a single mean-affinity subgroup with
-<code>ka_mean = 0.010005 /pM</code> (geometric mean of the endpoints).
-Reason: 17 subclones times 7 states plus the transcendental receptor-
-competition equation for <code>Ag_f</code> are not natively expressible
-in rxode2 (see item 2), and the practical simulation cost of enumerating
-119 additional ODEs is high enough to push the vignette’s render time
-well past 5 minutes. Downstream users who need the full affinity
-distribution can extend the shipped model by hand-authoring the 17-clone
-block; the mean-field version is sufficient for the sensitivity-style
-analyses that motivated the original paper.</li>
+<code>kassociation_mean = 0.010005 /pM</code> (geometric mean of the
+endpoints). Reason: 17 subclones times 7 states plus the transcendental
+receptor- competition equation for <code>Ag_f</code> are not natively
+expressible in rxode2 (see item 2), and the practical simulation cost of
+enumerating 119 additional ODEs is high enough to push the vignette’s
+render time well past 5 minutes. Downstream users who need the full
+affinity distribution can extend the shipped model by hand-authoring the
+17-clone block; the mean-field version is sufficient for the
+sensitivity-style analyses that motivated the original paper.</li>
 <li>
 <strong>Explicit <code>Ag_f</code> closure.</strong> The paper’s
 receptor-competition equation

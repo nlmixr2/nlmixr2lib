@@ -272,7 +272,7 @@ after the model is loaded:</p>
 </tr>
 <tr class="even">
 <td>
-<code>lbaseline</code> (IL-2 stim ratio)</td>
+<code>lrbase</code> (IL-2 stim ratio)</td>
 <td>log(2.09)</td>
 <td>Elassaiss-Schaap 2017 Table 2: Base = 2.09</td>
 </tr>
@@ -299,7 +299,7 @@ mg/L)</td>
 <td>Table 2: F IOV 37.7%; recast as IIV; omega^2 = log(1 + 0.377^2)</td>
 </tr>
 <tr class="odd">
-<td><code>etalbaseline</code></td>
+<td><code>etalrbase</code></td>
 <td>0.01430</td>
 <td>Table 2: Base BSV 12.0% CV; omega^2 = log(1 + 0.120^2)</td>
 </tr>
@@ -463,7 +463,7 @@ that figure deterministically.</p>
 <h2 id="pd-il-2-stimulation-ratio-vs-concentration">PD: IL-2 stimulation ratio vs concentration<a class="anchor" aria-label="anchor" href="#pd-il-2-stimulation-ratio-vs-concentration"></a>
 </h2>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">baseline_iv</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ini_vals</span><span class="op">[</span><span class="st">"lbaseline"</span><span class="op">]</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">baseline_iv</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ini_vals</span><span class="op">[</span><span class="st">"lrbase"</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">imax_iv</span>     <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ini_vals</span><span class="op">[</span><span class="st">"limax"</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">ic50_iv</span>     <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">ini_vals</span><span class="op">[</span><span class="st">"lic50"</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>

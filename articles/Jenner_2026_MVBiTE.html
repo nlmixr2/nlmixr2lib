@@ -265,17 +265,17 @@ protocol</td>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ptab</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">Parameter</span>, <span class="op">~</span><span class="va">`Mouse (in vivo)`</span>, <span class="op">~</span><span class="va">`Human (rescaled)`</span>, <span class="op">~</span><span class="va">Units</span>, <span class="op">~</span><span class="va">Source</span>,</span>
-<span>  <span class="st">"r"</span>, <span class="st">"0.1321"</span>, <span class="st">"0.1321"</span>, <span class="st">"1/day"</span>, <span class="st">"Table 2, Fig 4B"</span>,</span>
-<span>  <span class="st">"l"</span>, <span class="st">"2.73e9"</span>, <span class="st">"5.6e9"</span>, <span class="st">"cells"</span>, <span class="st">"Table 2 / S1 sec 3"</span>,</span>
-<span>  <span class="st">"beta"</span>, <span class="st">"25"</span>, <span class="st">"25"</span>, <span class="st">"1/day"</span>, <span class="st">"Table 2 (in vivo)"</span>,</span>
+<span>  <span class="st">"kgrow"</span>, <span class="st">"0.1321"</span>, <span class="st">"0.1321"</span>, <span class="st">"1/day"</span>, <span class="st">"Table 2, Fig 4B"</span>,</span>
+<span>  <span class="st">"popmax"</span>, <span class="st">"2.73e9"</span>, <span class="st">"5.6e9"</span>, <span class="st">"cells"</span>, <span class="st">"Table 2 / S1 sec 3"</span>,</span>
+<span>  <span class="st">"kinfect"</span>, <span class="st">"25"</span>, <span class="st">"25"</span>, <span class="st">"1/day"</span>, <span class="st">"Table 2 (in vivo)"</span>,</span>
 <span>  <span class="st">"kmInf (eta)"</span>, <span class="st">"9.04e5"</span>, <span class="st">"4.7e8"</span>, <span class="st">"cells"</span>, <span class="st">"Table 2 / S1 sec 3"</span>,</span>
 <span>  <span class="st">"kkill"</span>, <span class="st">"0.2567"</span>, <span class="st">"0.2567"</span>, <span class="st">"1/day"</span>, <span class="st">"Table 2, Fig 4C-E"</span>,</span>
 <span>  <span class="st">"ebase (epsilon)"</span>, <span class="st">"0.98"</span>, <span class="st">"0.98"</span>, <span class="st">"unitless"</span>, <span class="st">"Table 2, Fig 4C-E"</span>,</span>
 <span>  <span class="st">"kmBite (gamma)"</span>, <span class="st">"4.25e-3"</span>, <span class="st">"4.25e-3"</span>, <span class="st">"ug/mL"</span>, <span class="st">"Table 2 (S2 Fig)"</span>,</span>
 <span>  <span class="st">"dD"</span>, <span class="st">"5.8"</span>, <span class="st">"5.8"</span>, <span class="st">"1/day"</span>, <span class="st">"Table 2, Fig 4C-E"</span>,</span>
 <span>  <span class="st">"dV"</span>, <span class="st">"23.11"</span>, <span class="st">"23.11"</span>, <span class="st">"1/day"</span>, <span class="st">"Table 2 (S1 Fig)"</span>,</span>
-<span>  <span class="st">"alphav"</span>, <span class="st">"100.56"</span>, <span class="st">"100.56"</span>, <span class="st">"virions/cell"</span>, <span class="st">"Table 2 (S1 Fig)"</span>,</span>
-<span>  <span class="st">"alphab"</span>, <span class="st">"4.6e4"</span>, <span class="st">"87.85"</span>, <span class="st">"1/cell"</span>, <span class="st">"Table 2 / S1 sec 3"</span>,</span>
+<span>  <span class="st">"n_burst"</span>, <span class="st">"100.56"</span>, <span class="st">"100.56"</span>, <span class="st">"virions/cell"</span>, <span class="st">"Table 2 (S1 Fig)"</span>,</span>
+<span>  <span class="st">"prod_bite"</span>, <span class="st">"4.6e4"</span>, <span class="st">"87.85"</span>, <span class="st">"1/cell"</span>, <span class="st">"Table 2 / S1 sec 3"</span>,</span>
 <span>  <span class="st">"dB"</span>, <span class="st">"2.65"</span>, <span class="st">"2.65"</span>, <span class="st">"1/day"</span>, <span class="st">"Table 2, Fig 4C-E"</span>,</span>
 <span>  <span class="st">"k_recruitment_t_cell"</span>, <span class="st">"28.7"</span>, <span class="st">"28.7"</span>, <span class="st">"1/day"</span>, <span class="st">"Table 2, Fig 4C-E"</span>,</span>
 <span>  <span class="st">"dT"</span>, <span class="st">"0.35"</span>, <span class="st">"0.35"</span>, <span class="st">"1/day"</span>, <span class="st">"Table 2 (ref 47)"</span>,</span>
@@ -301,21 +301,21 @@ protocol</td>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">r</td>
+<td align="left">kgrow</td>
 <td align="left">0.1321</td>
 <td align="left">0.1321</td>
 <td align="left">1/day</td>
 <td align="left">Table 2, Fig 4B</td>
 </tr>
 <tr class="even">
-<td align="left">l</td>
+<td align="left">popmax</td>
 <td align="left">2.73e9</td>
 <td align="left">5.6e9</td>
 <td align="left">cells</td>
 <td align="left">Table 2 / S1 sec 3</td>
 </tr>
 <tr class="odd">
-<td align="left">beta</td>
+<td align="left">kinfect</td>
 <td align="left">25</td>
 <td align="left">25</td>
 <td align="left">1/day</td>
@@ -364,14 +364,14 @@ protocol</td>
 <td align="left">Table 2 (S1 Fig)</td>
 </tr>
 <tr class="even">
-<td align="left">alphav</td>
+<td align="left">n_burst</td>
 <td align="left">100.56</td>
 <td align="left">100.56</td>
 <td align="left">virions/cell</td>
 <td align="left">Table 2 (S1 Fig)</td>
 </tr>
 <tr class="odd">
-<td align="left">alphab</td>
+<td align="left">prod_bite</td>
 <td align="left">4.6e4</td>
 <td align="left">87.85</td>
 <td align="left">1/cell</td>
@@ -448,7 +448,7 @@ compared at day 25 (the paper’s local-sensitivity horizon).</p>
 <span><span class="va">arms</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="fu">mouse_arm</span><span class="op">(</span><span class="cn">FALSE</span>, <span class="cn">FALSE</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>tcell0 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span>, arm <span class="op">=</span> <span class="st">"mock (control)"</span><span class="op">)</span>,</span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="fu">mouse_arm</span><span class="op">(</span><span class="cn">FALSE</span>, <span class="cn">TRUE</span><span class="op">)</span>, arm <span class="op">=</span> <span class="st">"BiTE only"</span><span class="op">)</span>,</span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="fu">mouse_arm</span><span class="op">(</span><span class="cn">TRUE</span>, <span class="cn">FALSE</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>alphab <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span>, arm <span class="op">=</span> <span class="st">"MV only"</span><span class="op">)</span>,</span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="fu">mouse_arm</span><span class="op">(</span><span class="cn">TRUE</span>, <span class="cn">FALSE</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>prod_bite <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span>, arm <span class="op">=</span> <span class="st">"MV only"</span><span class="op">)</span>,</span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="fu">mouse_arm</span><span class="op">(</span><span class="cn">TRUE</span>, <span class="cn">TRUE</span><span class="op">)</span>, arm <span class="op">=</span> <span class="st">"MV-BiTE"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">arms</span><span class="op">$</span><span class="va">arm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">arms</span><span class="op">$</span><span class="va">arm</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mock (control)"</span>, <span class="st">"BiTE only"</span>, <span class="st">"MV only"</span>, <span class="st">"MV-BiTE"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -525,7 +525,7 @@ weeks, each carrying the same <code>21.7 ug/mL</code> BiTE as the mouse
 experiment, out to the trial endpoint of T = 23 weeks (161 days). The
 initial tumour is the median 13 mm melanoma (<code>U(0) = 1.15e9</code>
 cells). The paper generates virtual patients by optimising the growth
-rate <code>r</code>, killing rate <code>k</code> and BiTE clearance
+rate <code>kgrow</code>, killing rate <code>k</code> and BiTE clearance
 <code>dB</code> per patient; here the typical-parameter trajectory is
 shown.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">

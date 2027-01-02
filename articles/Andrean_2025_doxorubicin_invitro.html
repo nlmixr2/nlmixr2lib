@@ -245,7 +245,7 @@ parameters, equations, and dimensional units in one place.</p>
 <td>Table 1, Eq. 2</td>
 </tr>
 <tr class="odd">
-<td><code>lkfe</code></td>
+<td><code>lk_conc_dox_intracellular_unbound</code></td>
 <td>kFE</td>
 <td>log(5.63e-4)</td>
 <td>1/h</td>
@@ -253,7 +253,7 @@ parameters, equations, and dimensional units in one place.</p>
 <td>Table 1, Eq. 1</td>
 </tr>
 <tr class="even">
-<td><code>lkbf</code></td>
+<td><code>lk_intracellular_unbound_intracellular_bound</code></td>
 <td>KBF (kBF)</td>
 <td>log(1.22)</td>
 <td>1/h</td>
@@ -261,7 +261,7 @@ parameters, equations, and dimensional units in one place.</p>
 <td>Table 1, Eq. 1</td>
 </tr>
 <tr class="odd">
-<td><code>lvext</code></td>
+<td><code>lv_medium</code></td>
 <td>VE</td>
 <td>log(100)</td>
 <td>uL</td>
@@ -269,7 +269,7 @@ parameters, equations, and dimensional units in one place.</p>
 <td>Table 1, Eq. 1</td>
 </tr>
 <tr class="even">
-<td><code>lvint</code></td>
+<td><code>lv_intracellular</code></td>
 <td>VI</td>
 <td>log(0.07)</td>
 <td>uL</td>
@@ -469,7 +469,7 @@ decayed pools, and (4) the analytical DNA-bound efficacy threshold
 <span><span class="va">cum_decay_fmol</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/cumsum.html" class="external-link">cumsum</a></span><span class="op">(</span><span class="va">vi</span> <span class="op">*</span> <span class="va">gamma</span> <span class="op">*</span> <span class="va">xb_mid</span> <span class="op">*</span> <span class="va">dt</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co"># 1 nM * 1 uL = 1 fmol</span></span>
 <span><span class="va">total_fmol</span> <span class="op">&lt;-</span> <span class="va">ve</span> <span class="op">*</span> <span class="va">sim_mb</span><span class="op">$</span><span class="va">conc_dox</span> <span class="op">+</span></span>
-<span>  <span class="va">vi</span> <span class="op">*</span> <span class="op">(</span><span class="va">sim_mb</span><span class="op">$</span><span class="va">intracellular_free</span> <span class="op">+</span> <span class="va">sim_mb</span><span class="op">$</span><span class="va">intracellular_bound</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">vi</span> <span class="op">*</span> <span class="op">(</span><span class="va">sim_mb</span><span class="op">$</span><span class="va">intracellular_unbound</span> <span class="op">+</span> <span class="va">sim_mb</span><span class="op">$</span><span class="va">intracellular_bound</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="va">cum_decay_fmol</span></span>
 <span><span class="va">mb_rel_err</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">total_fmol</span> <span class="op">/</span> <span class="op">(</span><span class="fl">200</span> <span class="op">*</span> <span class="va">ve</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">mb_rel_err</span> <span class="op">&lt;</span> <span class="fl">1e-6</span><span class="op">)</span></span>
@@ -1002,7 +1002,7 @@ regimens.</caption>
 <span><span class="co"># Middle-left panel: First-bolus zoom (t = 50 to 56 h) showing Free, Bound, and Total</span></span>
 <span><span class="va">zoom_df</span> <span class="op">&lt;-</span> <span class="va">sim_fig5</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">50</span>, <span class="va">time</span> <span class="op">&lt;=</span> <span class="fl">56</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">regimen</span>, Free <span class="op">=</span> <span class="va">intracellular_free</span>, Bound <span class="op">=</span> <span class="va">intracellular_bound</span>, Total <span class="op">=</span> <span class="va">cint</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">regimen</span>, Free <span class="op">=</span> <span class="va">intracellular_unbound</span>, Bound <span class="op">=</span> <span class="va">intracellular_bound</span>, Total <span class="op">=</span> <span class="va">cint</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span>cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Free</span>, <span class="va">Bound</span>, <span class="va">Total</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"species"</span>, values_to <span class="op">=</span> <span class="st">"conc_nm"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>species <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">species</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Free"</span>, <span class="st">"Bound"</span>, <span class="st">"Total"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>

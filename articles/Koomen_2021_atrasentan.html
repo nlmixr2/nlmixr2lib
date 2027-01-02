@@ -164,7 +164,7 @@ data column. There is no PK layer: in the paper the AUC is the 0.75 mg
 daily dose divided by each patient’s post hoc clearance from a
 previously published population PK model. Time is in days.</p>
 <p><strong>Kidney composite.</strong> A log-logistic hazard with rate
-<code>lambda</code> and shape <code>gamma</code>, multiplied by
+<code>haz_rate</code> and shape <code>haz_shape</code>, multiplied by
 uncentred covariate terms and reduced by an Emax function of AUC with
 the maximum fixed at 1:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>γ</mi><msup><mi>λ</mi><mi>γ</mi></msup><msup><mi>t</mi><mrow><mi>γ</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow><mrow><mn>1</mn><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>λ</mi><mi>t</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>γ</mi></msup></mrow></mfrac><mspace width="0.167em"></mspace><msup><mi>e</mi><mrow><mn>1.14</mn><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mi>U</mi><mi>A</mi><mi>C</mi><mi>R</mi><mo>−</mo><mn>2.40</mn><mspace width="0.167em"></mspace><mi>A</mi><mi>L</mi><mi>B</mi><mi>/</mi><mn>40</mn><mo>−</mo><mn>2.35</mn><mspace width="0.167em"></mspace><mi>A</mi><mi>G</mi><mi>E</mi><mi>/</mi><mn>65</mn><mo>−</mo><mn>2.28</mn><mspace width="0.167em"></mspace><mi>e</mi><mi>G</mi><mi>F</mi><mi>R</mi><mi>/</mi><mn>40</mn><mo>−</mo><mn>0.75</mn><mspace width="0.167em"></mspace><mi>W</mi><mi>H</mi><mi>I</mi><mi>T</mi><mi>E</mi><mo>−</mo><mn>0.40</mn><mspace width="0.167em"></mspace><mi>A</mi><mi>S</mi><mi>I</mi><mi>A</mi><mi>N</mi></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mi>A</mi><mi>U</mi><mi>C</mi></mrow><mrow><mi>A</mi><mi>U</mi><mi>C</mi><mo>+</mo><mi>A</mi><mi>U</mi><msub><mi>C</mi><mn>50</mn></msub></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">h(t) = \frac{\gamma \lambda^{\gamma} t^{\gamma - 1}}{1 + (\lambda t)^{\gamma}} \,
@@ -221,7 +221,7 @@ years. The geometric-mean AUC on atrasentan was 41.4 ng*h/mL
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td>Kidney: <code>llambda</code>
+<td>Kidney: <code>lhaz_rate</code>
 </td>
 <td>log(380.51e-6) 1/day</td>
 <td>Table 2 ‘Baseline hazard’ 380.51; control stream
@@ -229,7 +229,7 @@ years. The geometric-mean AUC on atrasentan was 41.4 ng*h/mL
 </td>
 </tr>
 <tr class="even">
-<td>Kidney: <code>lgamma</code>
+<td>Kidney: <code>lhaz_shape</code>
 </td>
 <td>log(2.14)</td>
 <td>Table 2 ‘Shape parameter’</td>
@@ -290,7 +290,7 @@ years. The geometric-mean AUC on atrasentan was 41.4 ng*h/mL
 </td>
 </tr>
 <tr class="odd">
-<td>Kidney: <code>cov_uacr_red_gamma</code>
+<td>Kidney: <code>cov_uacr_red_haz_shape</code>
 </td>
 <td>0.48</td>
 <td>Table 2 ‘UACR reduction %’ on shape; control stream
@@ -510,7 +510,7 @@ and for the heart-failure model
 The ODE solution is checked against both for a spread of AUC values and
 UACR changes, including a UACR increase large enough to hit the control
 stream’s floor (<code>RCFB6_UACR = 2.5</code> is treated as 2, which
-makes <code>gamma</code> smaller than 1).</p>
+makes <code>haz_shape</code> smaller than 1).</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cf_cases</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>,</span>

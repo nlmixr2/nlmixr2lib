@@ -314,7 +314,7 @@ law”</td>
 </tr>
 <tr class="even">
 <td>
-<code>lp</code> (b)</td>
+<code>lkgrow</code> (b)</td>
 <td>log(0.08)</td>
 <td>log(0.11)</td>
 <td>Table S1 / Table S2, b Mean</td>
@@ -326,7 +326,7 @@ law”</td>
 <td>Table S1 / Table S2, a Variance</td>
 </tr>
 <tr class="even">
-<td><code>etalp</code></td>
+<td><code>etalkgrow</code></td>
 <td>0.5633</td>
 <td>0.148</td>
 <td>Table S1 / Table S2, b Variance</td>
@@ -503,10 +503,10 @@ parameters, so the tolerance is numerical.</p>
 <span><span class="op">}</span></span>
 <span><span class="va">typ_pdx</span> <span class="op">&lt;-</span> <span class="fu">typ</span><span class="op">(</span><span class="va">mod_pdx</span>, <span class="fl">3.82</span>, <span class="fl">0.08</span>, <span class="fl">0</span><span class="op">:</span><span class="fl">14</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalp'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow'</span></span>
 <span><span class="va">typ_cdx</span> <span class="op">&lt;-</span> <span class="fu">typ</span><span class="op">(</span><span class="va">mod_cdx</span>, <span class="fl">4.15</span>, <span class="fl">0.11</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">45</span>, by <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalp'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">typ_pdx</span><span class="op">$</span><span class="va">tumor_size</span> <span class="op">-</span> <span class="va">typ_pdx</span><span class="op">$</span><span class="va">expected</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">typ_cdx</span><span class="op">$</span><span class="va">tumor_size</span> <span class="op">-</span> <span class="va">typ_cdx</span><span class="op">$</span><span class="va">expected</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span>,</span>
@@ -597,7 +597,7 @@ added to either packaged model by piping in the extra term and fixing
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>d <span class="op">=</span> <span class="fu">d_for_tgi</span><span class="op">(</span><span class="va">tgi</span>, <span class="fl">3.82</span>, <span class="fl">0.08</span>, <span class="va">tend</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">simulate_tgi</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">tgi</span>, <span class="va">tend</span>, <span class="va">d</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">mod_trt</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/model.html" class="external-link">model</a></span><span class="op">(</span><span class="va">mod_pdx</span>, <span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">tumor_size</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">p</span> <span class="op">-</span> <span class="va">dtrt</span><span class="op">)</span></span>
+<span>  <span class="va">mod_trt</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/model.html" class="external-link">model</a></span><span class="op">(</span><span class="va">mod_pdx</span>, <span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">tumor_size</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">kgrow</span> <span class="op">-</span> <span class="va">dtrt</span><span class="op">)</span></span>
 <span>  <span class="va">mod_trt</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mod_trt</span>, dtrt <span class="op">=</span> <span class="fu">fixed</span><span class="op">(</span><span class="va">d</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">make_obs</span><span class="op">(</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">tend</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">ctl</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod_pdx</span><span class="op">)</span>, events <span class="op">=</span> <span class="va">ev</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -610,43 +610,43 @@ added to either packaged model by piping in the extra term and fixing
 <span><span class="co">#&gt; ℹ fix `dtrt` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `dtrt` to `0.0349672381536653`</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalp'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalp'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; ℹ add population parameter `dtrt` and set estimate to 1</span></span>
 <span><span class="co">#&gt; ℹ fix `dtrt` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `dtrt` to `0.0330120644258698`</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalp'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalp'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; ℹ add population parameter `dtrt` and set estimate to 1</span></span>
 <span><span class="co">#&gt; ℹ fix `dtrt` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `dtrt` to `0.0313610870455731`</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalp'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalp'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; ℹ add population parameter `dtrt` and set estimate to 1</span></span>
 <span><span class="co">#&gt; ℹ fix `dtrt` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `dtrt` to `0.08`</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalp'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalp'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; ℹ add population parameter `dtrt` and set estimate to 1</span></span>
 <span><span class="co">#&gt; ℹ fix `dtrt` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `dtrt` to `0.08`</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalp'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalp'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; ℹ add population parameter `dtrt` and set estimate to 1</span></span>
 <span><span class="co">#&gt; ℹ fix `dtrt` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `dtrt` to `0.08`</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalp'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalp'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalkgrow'</span></span>
 <span></span>
 <span><span class="va">tgi_tab</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span></span>

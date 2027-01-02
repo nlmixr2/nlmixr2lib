@@ -354,7 +354,7 @@ log scale.</caption>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">ldil6</td>
+<td align="left">lkdeg_il6</td>
 <td align="right">1.3762440</td>
 <td align="left">TRUE</td>
 <td align="left">IL-6 natural elimination rate constant (1/day)</td>
@@ -376,7 +376,7 @@ log scale.</caption>
 <td align="right">1.510e+00</td>
 </tr>
 <tr class="even">
-<td align="left">ag</td>
+<td align="left">f_ifng_residual_il10</td>
 <td align="right">0.5900000</td>
 <td align="left">TRUE</td>
 <td align="left">Asymptotic residual IFN-gamma secretion under maximal
@@ -384,7 +384,7 @@ IL-10 inhibition (unitless)</td>
 <td align="right">5.900e-01</td>
 </tr>
 <tr class="odd">
-<td align="left">lbg</td>
+<td align="left">lic50_il10</td>
 <td align="right">6.4769724</td>
 <td align="left">TRUE</td>
 <td align="left">IL-10 concentration giving half-maximal inhibition of
@@ -392,7 +392,7 @@ IFN-gamma secretion (pg/mL)</td>
 <td align="right">6.500e+02</td>
 </tr>
 <tr class="even">
-<td align="left">lrm</td>
+<td align="left">lkgrow_cartm</td>
 <td align="right">-2.9778924</td>
 <td align="left">TRUE</td>
 <td align="left">Memory CART natural growth rate constant (1/day)</td>
@@ -407,7 +407,7 @@ IFN-gamma secretion (pg/mL)</td>
 <td align="right">4.080e-01</td>
 </tr>
 <tr class="even">
-<td align="left">lam</td>
+<td align="left">lk_cartm_carte</td>
 <td align="right">0.0000000</td>
 <td align="left">TRUE</td>
 <td align="left">Activation rate constant, memory CART to effector CART
@@ -415,7 +415,7 @@ IFN-gamma secretion (pg/mL)</td>
 <td align="right">1.000e+00</td>
 </tr>
 <tr class="odd">
-<td align="left">lkin</td>
+<td align="left">lkin_tissue</td>
 <td align="right">4.3409442</td>
 <td align="left">TRUE</td>
 <td align="left">CART distribution rate constant, peripheral blood to
@@ -423,7 +423,7 @@ tissue (1/day)</td>
 <td align="right">7.678e+01</td>
 </tr>
 <tr class="even">
-<td align="left">lkout</td>
+<td align="left">lkout_tissue</td>
 <td align="right">0.6097656</td>
 <td align="left">TRUE</td>
 <td align="left">CART distribution rate constant, tissue to peripheral
@@ -447,14 +447,14 @@ function f(B) (1e9 cells)</td>
 <td align="right">9.300e-03</td>
 </tr>
 <tr class="odd">
-<td align="left">ldb</td>
+<td align="left">lkdeath_cll</td>
 <td align="right">-4.8796070</td>
 <td align="left">TRUE</td>
 <td align="left">CLL B-cell natural death rate constant (1/day)</td>
 <td align="right">7.600e-03</td>
 </tr>
 <tr class="even">
-<td align="left">lpil6</td>
+<td align="left">lkprod_il6</td>
 <td align="right">-6.3199686</td>
 <td align="left">FALSE</td>
 <td align="left">CART-driven IL-6 production rate constant (pg/uL/(10^15
@@ -478,7 +478,7 @@ cells^2)/day)</td>
 <td align="right">3.000e-04</td>
 </tr>
 <tr class="odd">
-<td align="left">lre</td>
+<td align="left">lkgrow_carte</td>
 <td align="right">2.7825391</td>
 <td align="left">FALSE</td>
 <td align="left">Effector CART replication rate constant (1/(10^9
@@ -493,7 +493,7 @@ cells*day))</td>
 <td align="right">2.304e+01</td>
 </tr>
 <tr class="odd">
-<td align="left">lae</td>
+<td align="left">lk_carte_cartm</td>
 <td align="right">-3.7297014</td>
 <td align="left">FALSE</td>
 <td align="left">Activation rate constant, effector CART to memory CART
@@ -501,7 +501,7 @@ cells*day))</td>
 <td align="right">2.400e-02</td>
 </tr>
 <tr class="even">
-<td align="left">lkbc</td>
+<td align="left">lkkill_cll</td>
 <td align="right">-1.6607312</td>
 <td align="left">FALSE</td>
 <td align="left">Effector-CART-mediated CLL B-cell killing rate constant
@@ -533,7 +533,7 @@ cells*day))</td>
 <td align="right">2.300e+00</td>
 </tr>
 <tr class="even">
-<td align="left">lb0</td>
+<td align="left">lrbase</td>
 <td align="right">1.4206958</td>
 <td align="left">TRUE</td>
 <td align="left">Baseline CLL B-cell disease burden in peripheral blood
@@ -915,8 +915,8 @@ exactly, at every time point.</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">s1</span> <span class="op">&lt;-</span> <span class="va">sim</span><span class="op">[</span><span class="va">sim</span><span class="op">$</span><span class="va">subject</span> <span class="op">==</span> <span class="st">"UPN1"</span>, <span class="op">]</span></span>
 <span><span class="va">inert</span> <span class="op">&lt;-</span> <span class="fu">solve_subject</span><span class="op">(</span><span class="st">"UPN1"</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  lre <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span>, ldcarte <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span>,</span>
-<span>  lrm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span>, ldcartm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span></span>
+<span>  lkgrow_carte <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span>, ldcarte <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span>,</span>
+<span>  lkgrow_cartm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span>, ldcartm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-12</span><span class="op">)</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">total_cart</span> <span class="op">&lt;-</span> <span class="va">inert</span><span class="op">$</span><span class="va">carte_pb</span> <span class="op">+</span> <span class="va">inert</span><span class="op">$</span><span class="va">carte_t</span> <span class="op">+</span> <span class="va">inert</span><span class="op">$</span><span class="va">cartm_pb</span> <span class="op">+</span> <span class="va">inert</span><span class="op">$</span><span class="va">cartm_t</span></span>
 <span><span class="va">infused</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">inert</span><span class="op">$</span><span class="va">time</span> <span class="op">&lt;</span> <span class="fl">1</span>, <span class="fl">0.11</span>, <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">inert</span><span class="op">$</span><span class="va">time</span> <span class="op">&lt;</span> <span class="fl">2</span>, <span class="fl">0.44</span>, <span class="fl">1.10</span><span class="op">)</span><span class="op">)</span></span>
@@ -1035,22 +1035,22 @@ forever.</p>
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">eq7_printed</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode2</a></span><span class="op">(</span><span class="op">{</span></span>
 <span>  <span class="va">fb</span> <span class="op">&lt;-</span> <span class="va">b_pb</span> <span class="op">/</span> <span class="op">(</span><span class="va">b_pb</span> <span class="op">+</span> <span class="va">h</span><span class="op">)</span></span>
-<span>  <span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">b_pb</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">kgrow_cll</span> <span class="op">*</span> <span class="va">b_pb</span> <span class="op">-</span> <span class="va">db</span> <span class="op">*</span> <span class="va">b_pb</span> <span class="op">-</span> <span class="va">kbc</span> <span class="op">*</span> <span class="va">carte_pb</span> <span class="op">*</span> <span class="va">b_pb</span></span>
-<span>  <span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">carte_pb</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">re</span> <span class="op">*</span> <span class="va">carte_pb</span> <span class="op">*</span> <span class="va">b_pb</span> <span class="op">-</span> <span class="va">dcarte</span> <span class="op">*</span> <span class="va">carte_pb</span> <span class="op">-</span></span>
-<span>    <span class="va">kin</span> <span class="op">*</span> <span class="va">carte_pb</span> <span class="op">+</span> <span class="va">kout</span> <span class="op">*</span> <span class="va">carte_t</span> <span class="op">-</span></span>
-<span>    <span class="va">ae</span> <span class="op">*</span> <span class="va">carte_pb</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">fb</span><span class="op">)</span> <span class="op">+</span> <span class="va">am</span> <span class="op">*</span> <span class="va">cartm_pb</span> <span class="op">*</span> <span class="va">fb</span></span>
-<span>  <span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">carte_t</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">kin</span> <span class="op">*</span> <span class="va">carte_pb</span> <span class="op">-</span> <span class="va">kout</span> <span class="op">*</span> <span class="va">carte_t</span></span>
+<span>  <span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">b_pb</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">kgrow_cll</span> <span class="op">*</span> <span class="va">b_pb</span> <span class="op">-</span> <span class="va">kdeath_cll</span> <span class="op">*</span> <span class="va">b_pb</span> <span class="op">-</span> <span class="va">kkill_cll</span> <span class="op">*</span> <span class="va">carte_pb</span> <span class="op">*</span> <span class="va">b_pb</span></span>
+<span>  <span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">carte_pb</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">kgrow_carte</span> <span class="op">*</span> <span class="va">carte_pb</span> <span class="op">*</span> <span class="va">b_pb</span> <span class="op">-</span> <span class="va">dcarte</span> <span class="op">*</span> <span class="va">carte_pb</span> <span class="op">-</span></span>
+<span>    <span class="va">kin_tissue</span> <span class="op">*</span> <span class="va">carte_pb</span> <span class="op">+</span> <span class="va">kout_tissue</span> <span class="op">*</span> <span class="va">carte_t</span> <span class="op">-</span></span>
+<span>    <span class="va">ae</span> <span class="op">*</span> <span class="va">carte_pb</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">fb</span><span class="op">)</span> <span class="op">+</span> <span class="va">k_cartm_carte</span> <span class="op">*</span> <span class="va">cartm_pb</span> <span class="op">*</span> <span class="va">fb</span></span>
+<span>  <span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">carte_t</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">kin_tissue</span> <span class="op">*</span> <span class="va">carte_pb</span> <span class="op">-</span> <span class="va">kout_tissue</span> <span class="op">*</span> <span class="va">carte_t</span></span>
 <span>  <span class="co"># Eq. 7 exactly as printed in the supplement:</span></span>
 <span>  <span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">cartm_pb</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">rm_</span> <span class="op">*</span> <span class="va">cartm_pb</span> <span class="op">-</span> <span class="va">dcartm</span> <span class="op">*</span> <span class="va">cartm_pb</span> <span class="op">-</span></span>
-<span>    <span class="va">kin</span> <span class="op">*</span> <span class="va">cartm_pb</span> <span class="op">+</span> <span class="va">kout</span> <span class="op">*</span> <span class="va">cartm_t</span> <span class="op">+</span></span>
-<span>    <span class="va">ae</span> <span class="op">*</span> <span class="va">cartm_pb</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">fb</span><span class="op">)</span> <span class="op">-</span> <span class="va">am</span> <span class="op">*</span> <span class="va">cartm_pb</span> <span class="op">*</span> <span class="va">fb</span></span>
-<span>  <span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">cartm_t</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">kin</span> <span class="op">*</span> <span class="va">cartm_pb</span> <span class="op">-</span> <span class="va">kout</span> <span class="op">*</span> <span class="va">cartm_t</span></span>
+<span>    <span class="va">kin_tissue</span> <span class="op">*</span> <span class="va">cartm_pb</span> <span class="op">+</span> <span class="va">kout_tissue</span> <span class="op">*</span> <span class="va">cartm_t</span> <span class="op">+</span></span>
+<span>    <span class="va">ae</span> <span class="op">*</span> <span class="va">cartm_pb</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">fb</span><span class="op">)</span> <span class="op">-</span> <span class="va">k_cartm_carte</span> <span class="op">*</span> <span class="va">cartm_pb</span> <span class="op">*</span> <span class="va">fb</span></span>
+<span>  <span class="va">d</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">cartm_t</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">kin_tissue</span> <span class="op">*</span> <span class="va">cartm_pb</span> <span class="op">-</span> <span class="va">kout_tissue</span> <span class="op">*</span> <span class="va">cartm_t</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">pars_printed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  kgrow_cll <span class="op">=</span> <span class="fl">9.30e-3</span>, db <span class="op">=</span> <span class="fl">7.60e-3</span>, kbc <span class="op">=</span> <span class="fl">0.19</span>, re <span class="op">=</span> <span class="fl">16.16</span>, dcarte <span class="op">=</span> <span class="fl">23.04</span>,</span>
-<span>  ae <span class="op">=</span> <span class="fl">2.4e-2</span>, am <span class="op">=</span> <span class="fl">1</span>, rm_ <span class="op">=</span> <span class="fl">5.09e-2</span>, dcartm <span class="op">=</span> <span class="fl">4.08e-1</span>,</span>
-<span>  kin <span class="op">=</span> <span class="fl">76.78</span>, kout <span class="op">=</span> <span class="fl">1.84</span>, h <span class="op">=</span> <span class="fl">1e5</span></span>
+<span>  kgrow_cll <span class="op">=</span> <span class="fl">9.30e-3</span>, kdeath_cll <span class="op">=</span> <span class="fl">7.60e-3</span>, kkill_cll <span class="op">=</span> <span class="fl">0.19</span>, kgrow_carte <span class="op">=</span> <span class="fl">16.16</span>, dcarte <span class="op">=</span> <span class="fl">23.04</span>,</span>
+<span>  ae <span class="op">=</span> <span class="fl">2.4e-2</span>, k_cartm_carte <span class="op">=</span> <span class="fl">1</span>, rm_ <span class="op">=</span> <span class="fl">5.09e-2</span>, dcartm <span class="op">=</span> <span class="fl">4.08e-1</span>,</span>
+<span>  kin_tissue <span class="op">=</span> <span class="fl">76.78</span>, kout_tissue <span class="op">=</span> <span class="fl">1.84</span>, h <span class="op">=</span> <span class="fl">1e5</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">out_printed</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="va">eq7_printed</span>, <span class="va">pars_printed</span>, <span class="fu">cart_events</span><span class="op">(</span><span class="va">doses</span><span class="op">[[</span><span class="st">"UPN1"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
@@ -1152,11 +1152,11 @@ baseline burden and dose.</p>
 <code class="sourceCode R"><span><span class="va">mult</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1</span>, <span class="fl">1.5</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sweep_one</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">subj</span>, <span class="va">m</span>, <span class="va">what</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">b0</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">what</span> <span class="op">==</span> <span class="st">"burden"</span><span class="op">)</span> <span class="va">uis</span><span class="op">[[</span><span class="va">subj</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lb0"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="kw">else</span> <span class="va">uis</span><span class="op">[[</span><span class="va">subj</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lb0"</span><span class="op">]</span><span class="op">]</span></span>
+<span>  <span class="va">b0</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">what</span> <span class="op">==</span> <span class="st">"burden"</span><span class="op">)</span> <span class="va">uis</span><span class="op">[[</span><span class="va">subj</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lrbase"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="kw">else</span> <span class="va">uis</span><span class="op">[[</span><span class="va">subj</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">theta</span><span class="op">[[</span><span class="st">"lrbase"</span><span class="op">]</span><span class="op">]</span></span>
 <span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">what</span> <span class="op">==</span> <span class="st">"dose"</span><span class="op">)</span> <span class="va">doses</span><span class="op">[[</span><span class="va">subj</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">m</span> <span class="kw">else</span> <span class="va">doses</span><span class="op">[[</span><span class="va">subj</span><span class="op">]</span><span class="op">]</span></span>
 <span>  <span class="va">out</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>    <span class="va">uis</span><span class="op">[[</span><span class="va">subj</span><span class="op">]</span><span class="op">]</span>, <span class="fu">cart_events</span><span class="op">(</span><span class="va">d</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">120</span>, by <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lb0 <span class="op">=</span> <span class="va">b0</span><span class="op">)</span>, useLinCmt <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>    params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lrbase <span class="op">=</span> <span class="va">b0</span><span class="op">)</span>, useLinCmt <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>    atol <span class="op">=</span> <span class="fl">1e-12</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span>, maxsteps <span class="op">=</span> <span class="fl">1e6</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span>  <span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -1362,8 +1362,8 @@ separate model files sharing one structure and one vignette.</li>
 <li>
 <strong>Baseline disease burden as a parameter.</strong>
 <code>b_pb(0)</code> is encoded as a fixed model parameter
-(<code>lb0</code>) rather than a covariate column, so no new canonical
-covariate name was introduced.</li>
+(<code>lrbase</code>) rather than a covariate column, so no new
+canonical covariate name was introduced.</li>
 <li>
 <strong>External validation is not reproduced numerically.</strong>
 Figure 2a (CART Cmax and AUC0-28 against Mueller 2017) and Figures S2-S3

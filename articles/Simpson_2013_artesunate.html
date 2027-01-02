@@ -191,7 +191,7 @@ controls.</li>
 <tbody>
 <tr class="odd">
 <td>
-<code>e0</code> (fixed)</td>
+<code>emin</code> (fixed)</td>
 <td>0.01</td>
 <td>Table 3 footnote <code>#E0 fixed to 0.01</code>
 </td>
@@ -212,7 +212,7 @@ controls.</li>
 </tr>
 <tr class="even">
 <td>
-<code>lgamma</code> (gamma 5.86)</td>
+<code>lhill</code> (gamma 5.86)</td>
 <td>log(5.86)</td>
 <td>Table 1, NLME row artesunate, slope estimate 5.86 (95% reference
 range 1.70-20.10)</td>
@@ -250,7 +250,7 @@ range 1.70-20.10)</td>
 </tr>
 <tr class="even">
 <td>
-<code>etalgamma</code> variance</td>
+<code>etalhill</code> variance</td>
 <td>0.63^2 = 0.3969</td>
 <td>Table 1 NLME artesunate slope SD (log_e units) = 0.63</td>
 </tr>
@@ -354,18 +354,18 @@ largest copy-number effect across the four drugs).</p>
 <span>  keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"genotype"</span>, <span class="st">"STIM_ARTESUNATE_NM"</span>,</span>
 <span>           <span class="st">"PFMDR1_86Y"</span>, <span class="st">"PFMDR1_1042D"</span>, <span class="st">"PFMDR1_CN2"</span>, <span class="st">"PFMDR1_CN3PLUS"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50', 'etalgamma'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalec50', 'etalhill'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="va">sim_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">sim</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">genotype</span>, <span class="va">STIM_ARTESUNATE_NM</span>, <span class="va">ec50</span>, <span class="va">gamma</span>, <span class="va">effect</span><span class="op">)</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, <span class="va">genotype</span>, <span class="va">STIM_ARTESUNATE_NM</span>, <span class="va">ec50</span>, <span class="va">hill</span>, <span class="va">effect</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">sim_df</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   id time  genotype STIM_ARTESUNATE_NM ec50 gamma    effect</span></span>
-<span><span class="co">#&gt; 1  1    0 Single WT                0.0  2.3  5.86 0.9800000</span></span>
-<span><span class="co">#&gt; 2  2    0 Single WT                0.1  2.3  5.86 0.9800000</span></span>
-<span><span class="co">#&gt; 3  3    0 Single WT                0.5  2.3  5.86 0.9798732</span></span>
-<span><span class="co">#&gt; 4  4    0 Single WT                1.0  2.3  5.86 0.9726926</span></span>
-<span><span class="co">#&gt; 5  5    0 Single WT                1.5  2.3  5.86 0.9067448</span></span>
-<span><span class="co">#&gt; 6  6    0 Single WT                2.0  2.3  5.86 0.6832043</span></span></code></pre></div>
+<span><span class="co">#&gt;   id time  genotype STIM_ARTESUNATE_NM ec50 hill    effect</span></span>
+<span><span class="co">#&gt; 1  1    0 Single WT                0.0  2.3 5.86 0.9800000</span></span>
+<span><span class="co">#&gt; 2  2    0 Single WT                0.1  2.3 5.86 0.9800000</span></span>
+<span><span class="co">#&gt; 3  3    0 Single WT                0.5  2.3 5.86 0.9798732</span></span>
+<span><span class="co">#&gt; 4  4    0 Single WT                1.0  2.3 5.86 0.9726926</span></span>
+<span><span class="co">#&gt; 5  5    0 Single WT                1.5  2.3 5.86 0.9067448</span></span>
+<span><span class="co">#&gt; 6  6    0 Single WT                2.0  2.3 5.86 0.6832043</span></span></code></pre></div>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim_df</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">STIM_ARTESUNATE_NM</span>, <span class="va">effect</span>,</span>

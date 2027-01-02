@@ -651,10 +651,10 @@ disposition.</p>
 given once to four times daily as a 0.5-h or 3-h infusion, simulated for
 typical patients at CLcr = 10, 30, 60 and 90 mL/min with interindividual
 variability on all four parameters. The unbound concentration
-<code>Cu</code> (65% free) is compared with each MIC from 0.125 to 64
-ug/mL; a subject attains the target when <code>Cu</code> exceeds the MIC
-for at least 70% of a 24-h window, and the PK/PD breakpoint is the
-largest MIC with a PTA of at least 90%.</p>
+<code>Cc_unbound</code> (65% free) is compared with each MIC from 0.125
+to 64 ug/mL; a subject attains the target when <code>Cc_unbound</code>
+exceeds the MIC for at least 70% of a 24-h window, and the PK/PD
+breakpoint is the largest MIC with a PTA of at least 90%.</p>
 <p>The paper computes <em>fT</em> &gt; MIC ‘as a cumulative percentage
 over 24 h’ without saying which 24 h. Both the first day and a
 steady-state day (72-96 h) are computed here from the same solve; steady
@@ -692,7 +692,7 @@ vignette uses 200, drawn once and shared by all 32 scenarios.</p>
 <span>        window <span class="op">=</span> <span class="va">w</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, infusion_h <span class="op">=</span> <span class="va">infusion_h</span>, tau <span class="op">=</span> <span class="va">tau</span>, crcl <span class="op">=</span> <span class="va">crcl</span>,</span>
 <span>        mic <span class="op">=</span> <span class="va">mic_ladder</span>,</span>
 <span>        pta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">mic_ladder</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="op">{</span></span>
-<span>          <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">win</span><span class="op">$</span><span class="va">Cu</span> <span class="op">&gt;</span> <span class="va">m</span>, <span class="va">win</span><span class="op">$</span><span class="va">id</span>, <span class="va">mean</span><span class="op">)</span> <span class="op">&gt;=</span> <span class="fl">0.70</span><span class="op">)</span></span>
+<span>          <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">win</span><span class="op">$</span><span class="va">Cc_unbound</span> <span class="op">&gt;</span> <span class="va">m</span>, <span class="va">win</span><span class="op">$</span><span class="va">id</span>, <span class="va">mean</span><span class="op">)</span> <span class="op">&gt;=</span> <span class="fl">0.70</span><span class="op">)</span></span>
 <span>        <span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span>      <span class="op">)</span></span>
 <span>    <span class="op">}</span></span>

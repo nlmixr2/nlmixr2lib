@@ -387,7 +387,7 @@ GE/mL for viral load.</p>
 <td><code>depot_antigen</code></td>
 <td>dimensionless</td>
 <td>
-<code>t_np</code> (day)</td>
+<code>time_constant_nanoparticle_clearance</code> (day)</td>
 </tr>
 <tr class="even">
 <td>
@@ -395,7 +395,7 @@ GE/mL for viral load.</p>
 </td>
 <td>cell/mL</td>
 <td>
-<code>gamma_apc</code>, <code>delta_apc</code> (1/d);
+<code>kgrow_apc</code>, <code>kdeath_apc</code> (1/d);
 <code>t_apc</code> (1/d, MM-scaled)</td>
 </tr>
 <tr class="odd">
@@ -404,7 +404,7 @@ GE/mL for viral load.</p>
 </td>
 <td>cell/mL</td>
 <td>
-<code>gamma_cd4</code>, <code>delta_t</code> (1/d);
+<code>kgrow_cd4</code>, <code>kdeath_tcell_effector</code> (1/d);
 <code>t_cd4</code> (mL/cell/d)</td>
 </tr>
 <tr class="even">
@@ -413,7 +413,7 @@ GE/mL for viral load.</p>
 </td>
 <td>cell/mL</td>
 <td>
-<code>gamma_cd8</code>, <code>delta_t</code> (1/d);
+<code>kgrow_cd8</code>, <code>kdeath_tcell_effector</code> (1/d);
 <code>t_cd8</code> (mL/cell/d)</td>
 </tr>
 <tr class="odd">
@@ -422,20 +422,22 @@ GE/mL for viral load.</p>
 </td>
 <td>cell/mL</td>
 <td>
-<code>gamma_b</code> (1/d); <code>t_b</code>, <code>t_bc</code>
-(mL/cell/d)</td>
+<code>kgrow_b</code> (1/d); <code>kact_bcell</code>,
+<code>kdifferentiation_plasma</code> (mL/cell/d)</td>
 </tr>
 <tr class="even">
 <td><code>plasma_cell</code></td>
 <td>cell/mL</td>
 <td>
-<code>delta_p</code> (1/d); <code>t_bc</code> (mL/cell/d)</td>
+<code>kdeath_plasma_b</code> (1/d);
+<code>kdifferentiation_plasma</code> (mL/cell/d)</td>
 </tr>
 <tr class="odd">
 <td><code>antibody</code></td>
 <td>U/mL</td>
 <td>
-<code>p_ab</code> (U/cell/d); <code>cl_ab</code> (1/d)</td>
+<code>kprod_antibody</code> (U/cell/d); <code>cl_ab</code>
+(1/d)</td>
 </tr>
 <tr class="even">
 <td>
@@ -443,8 +445,9 @@ GE/mL for viral load.</p>
 </td>
 <td>pg/mL</td>
 <td>
-<code>p_ifn1</code>, <code>p_ifn2</code>, <code>p_il6</code>
-(pg/cell/d); <code>delta_cyt</code> (1/d)</td>
+<code>kprod_ifn1</code>, <code>kprod_ifn2</code>,
+<code>kprod_il6</code> (pg/cell/d); <code>kdeg_cytokine</code>
+(1/d)</td>
 </tr>
 <tr class="odd">
 <td>
@@ -452,15 +455,16 @@ GE/mL for viral load.</p>
 </td>
 <td>cell/mL</td>
 <td>
-<code>beta_inf</code> (mL/GE/d); <code>delta_ic</code> (1/d);
-<code>delta_c</code> (mL/cell/d)</td>
+<code>kinfect</code> (mL/GE/d); <code>kdeath_infected</code> (1/d);
+<code>kkill_infected_cd8</code> (mL/cell/d)</td>
 </tr>
 <tr class="even">
 <td><code>virus</code></td>
 <td>GE/mL</td>
 <td>
-<code>p_v</code> (GE/cell/d); <code>k_ab</code> (mL/U/d);
-<code>k_apc</code> (mL/cell/d)</td>
+<code>prod_virus</code> (GE/cell/d);
+<code>kneutralization_virus</code> (mL/U/d); <code>k_apc</code>
+(mL/cell/d)</td>
 </tr>
 </tbody>
 </table>
@@ -744,7 +748,7 @@ logistic-growth regeneration for the naive lymphocyte pools:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>N</mi><mo accent="true">̇</mo></mover><mo>=</mo><msub><mi>γ</mi><mi>N</mi></msub><mo>⋅</mo><mi>N</mi><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>N</mi><mi>/</mi><mi>K</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mtext mathvariant="normal">activation</mtext></mrow><annotation encoding="application/x-tex">\dot N = \gamma_N \cdot N \cdot (1 - N/K) - \text{activation}</annotation></semantics></math>.
 When the first vaccine dose drives the naive B and CD4 pools to
 numerical zero (which occurs quickly under the paper’s Table 1
-activation rates: <code>t_b = 0.4965 mL/cell/d</code> and
+activation rates: <code>kact_bcell = 0.4965 mL/cell/d</code> and
 <code>t_cd4 = 0.0223 mL/cell/d</code> at APC-active peaks around
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><msup><mn>10</mn><mn>4</mn></msup></mrow><annotation encoding="application/x-tex">3 \times 10^4</annotation></semantics></math>
 cells/mL), the logistic term
@@ -786,14 +790,15 @@ Michaelis-Menten curve. The (Ab * ab_escape) form is used in this
 file.</li>
 <li>
 <strong>VCH calibration is the default.</strong> Six parameters
-(<code>t_apc</code>, <code>k_v</code>, <code>delta_t</code>,
-<code>delta_p</code>, <code>p_ab</code>, <code>cl_ab</code>) have
-different values under the infection-mode calibration (IC column of
-Table 1) and the vaccine-mode calibration (VCH column). This file uses
-VCH throughout because the primary intended use is vaccine-response
-simulation; the IC values are documented in the model-file inline
-comments and can be applied for infection-mode simulations by overriding
-at <code>rxSolve</code> time.</li>
+(<code>t_apc</code>, <code>km_activation_apc</code>,
+<code>kdeath_tcell_effector</code>, <code>kdeath_plasma_b</code>,
+<code>kprod_antibody</code>, <code>cl_ab</code>) have different values
+under the infection-mode calibration (IC column of Table 1) and the
+vaccine-mode calibration (VCH column). This file uses VCH throughout
+because the primary intended use is vaccine-response simulation; the IC
+values are documented in the model-file inline comments and can be
+applied for infection-mode simulations by overriding at
+<code>rxSolve</code> time.</li>
 <li>
 <strong>No IIV, no residual error.</strong> The paper’s
 deterministic mechanistic model has no per-subject random effects and no

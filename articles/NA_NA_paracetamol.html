@@ -532,10 +532,10 @@ qualitative OGTT-response checks.</p>
 <span></span>
 <span><span class="va">sim_healthy</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">ev_healthy</span>, returnType <span class="op">=</span> <span class="st">"tibble"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>group <span class="op">=</span> <span class="st">"Healthy"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalapapbl', 'etalgss_h', 'etalgss_d', 'etalclg_h', 'etalclgi_h', 'etalclg_d', 'etalclgi_d', 'etalkw', 'etaligd50', 'etalt50', 'etalbglp1', 'etalbgip'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalapapbl', 'etalgss_h', 'etalgss_d', 'etalcl_glucose_insulin_independent_healthy', 'etalcl_glucose_insulin_dependent_healthy', 'etalcl_glucose_insulin_independent_diabetic', 'etalcl_glucose_insulin_dependent_diabetic', 'etalkst', 'etaligd50', 'etalt50_lag_gastric_emptying', 'etalbglp1', 'etalrbase_gip'</span></span>
 <span><span class="va">sim_t2dm</span>    <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">ev_t2dm</span>,    returnType <span class="op">=</span> <span class="st">"tibble"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>group <span class="op">=</span> <span class="st">"DIS_DIAB"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalapapbl', 'etalgss_h', 'etalgss_d', 'etalclg_h', 'etalclgi_h', 'etalclg_d', 'etalclgi_d', 'etalkw', 'etaligd50', 'etalt50', 'etalbglp1', 'etalbgip'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalapapbl', 'etalgss_h', 'etalgss_d', 'etalcl_glucose_insulin_independent_healthy', 'etalcl_glucose_insulin_dependent_healthy', 'etalcl_glucose_insulin_independent_diabetic', 'etalcl_glucose_insulin_dependent_diabetic', 'etalkst', 'etaligd50', 'etalt50_lag_gastric_emptying', 'etalbglp1', 'etalrbase_gip'</span></span>
 <span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="va">sim_healthy</span>, <span class="va">sim_t2dm</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -590,7 +590,7 @@ qualitative OGTT-response checks.</p>
 <span><span class="va">ev_baseline</span><span class="op">$</span><span class="va">INS</span>    <span class="op">&lt;-</span> <span class="fl">47.75</span></span>
 <span></span>
 <span><span class="va">ss</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, <span class="va">ev_baseline</span>, returnType <span class="op">=</span> <span class="st">"tibble"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalapapbl', 'etalgss_h', 'etalgss_d', 'etalclg_h', 'etalclgi_h', 'etalclg_d', 'etalclgi_d', 'etalkw', 'etaligd50', 'etalt50', 'etalbglp1', 'etalbgip'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalapapbl', 'etalgss_h', 'etalgss_d', 'etalcl_glucose_insulin_independent_healthy', 'etalcl_glucose_insulin_dependent_healthy', 'etalcl_glucose_insulin_independent_diabetic', 'etalcl_glucose_insulin_dependent_diabetic', 'etalkst', 'etaligd50', 'etalt50_lag_gastric_emptying', 'etalbglp1', 'etalrbase_gip'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"Healthy steady-state hold (no dosing, INS = INS_BL):\n"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Healthy steady-state hold (no dosing, INS = INS_BL):</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"  paracetamol Cc range:"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">ss</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span>, <span class="st">"uM\n"</span><span class="op">)</span></span>
@@ -740,10 +740,11 @@ parameter.</strong> Source <code>$OMEGA</code> declares three
 three-slot structure carries no additional information beyond a
 single-eta per parameter with variance 0.0338 (APAPBL) or 0.0538 (T50).
 This translation uses one <code>etalapapbl</code> and one
-<code>etalt50</code>. The bundle’s simulated dataset uses STUDY = 6
-uniformly, which suppresses the per-study selector entirely; the
-packaged single-eta form matches that simulated-dataset interpretation
-natively without requiring a STUDY covariate column.</li>
+<code>etalt50_lag_gastric_emptying</code>. The bundle’s simulated
+dataset uses STUDY = 6 uniformly, which suppresses the per-study
+selector entirely; the packaged single-eta form matches that
+simulated-dataset interpretation natively without requiring a STUDY
+covariate column.</li>
 <li>
 <strong>Non-canonical compartment names.</strong> Thirteen of the
 fifteen compartments use mechanism-specific names

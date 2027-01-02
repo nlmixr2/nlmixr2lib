@@ -386,12 +386,12 @@ block</td>
 <td>Table 3, sigma_PI = 7.82 mm</td>
 </tr>
 <tr class="even">
-<td><code>llambda_haz</code></td>
+<td><code>lhaz_rate</code></td>
 <td>log(0.00999)</td>
 <td>Table 3, lambda = 0.00999</td>
 </tr>
 <tr class="odd">
-<td><code>lalpha_haz</code></td>
+<td><code>lhaz_shape</code></td>
 <td>log(0.729)</td>
 <td>Table 3, alpha = 0.729</td>
 </tr>
@@ -656,20 +656,20 @@ are taken at their population-typical values via
 <span><span class="co">#&gt; 10 5.975189e-20 7.004239e-17     52.7  0.202    0.237    1 0.135 1.61</span></span>
 <span><span class="co">#&gt; 11 7.284739e-20 8.539319e-17     52.7  0.202    0.237    1 0.135 1.61</span></span>
 <span><span class="co">#&gt; 12 4.993829e-18 5.853868e-15     52.7  0.202    0.237    1 0.135 1.61</span></span>
-<span><span class="co">#&gt;          cu_pos    placebo     drug_eff   pi_raw       PI t_haz lambda_haz</span></span>
-<span><span class="co">#&gt; 1  0.000000e+00 0.00000000 0.000000e+00 52.70000 52.70000   0.0    0.00999</span></span>
-<span><span class="co">#&gt; 2  1.984840e-20 0.02257313 4.780800e-31 51.51040 51.51040   0.0    0.00999</span></span>
-<span><span class="co">#&gt; 3  4.971793e-20 0.04262376 2.096760e-30 50.45373 50.45373   0.0    0.00999</span></span>
-<span><span class="co">#&gt; 4  5.883689e-20 0.06043377 2.749784e-30 49.51514 49.51514   0.0    0.00999</span></span>
-<span><span class="co">#&gt; 5  6.717271e-20 0.07625353 3.403637e-30 48.68144 48.68144   0.5    0.00999</span></span>
-<span><span class="co">#&gt; 6  7.347448e-20 0.09030547 3.932262e-30 47.94090 47.94090   1.0    0.00999</span></span>
-<span><span class="co">#&gt; 7  7.627883e-20 0.10278713 4.176698e-30 47.28312 47.28312   1.5    0.00999</span></span>
-<span><span class="co">#&gt; 8  7.384490e-20 0.12372191 3.964228e-30 46.17986 46.17986   2.5    0.00999</span></span>
-<span><span class="co">#&gt; 9  6.702096e-20 0.14023927 3.391266e-30 45.30939 45.30939   3.5    0.00999</span></span>
-<span><span class="co">#&gt; 10 5.975189e-20 0.15327132 2.818959e-30 44.62260 44.62260   4.5    0.00999</span></span>
-<span><span class="co">#&gt; 11 7.284739e-20 0.16355350 3.878369e-30 44.08073 44.08073   5.5    0.00999</span></span>
-<span><span class="co">#&gt; 12 4.993829e-18 0.17166605 3.504619e-27 43.65320 43.65320   6.5    0.00999</span></span>
-<span><span class="co">#&gt;    alpha_haz         h0 slope_pi     hazard         sur     ipredSim</span></span>
+<span><span class="co">#&gt;    cc_pos_unbound    placebo     drug_eff   pi_raw       PI t_haz haz_rate</span></span>
+<span><span class="co">#&gt; 1    0.000000e+00 0.00000000 0.000000e+00 52.70000 52.70000   0.0  0.00999</span></span>
+<span><span class="co">#&gt; 2    1.984840e-20 0.02257313 4.780800e-31 51.51040 51.51040   0.0  0.00999</span></span>
+<span><span class="co">#&gt; 3    4.971793e-20 0.04262376 2.096760e-30 50.45373 50.45373   0.0  0.00999</span></span>
+<span><span class="co">#&gt; 4    5.883689e-20 0.06043377 2.749784e-30 49.51514 49.51514   0.0  0.00999</span></span>
+<span><span class="co">#&gt; 5    6.717271e-20 0.07625353 3.403637e-30 48.68144 48.68144   0.5  0.00999</span></span>
+<span><span class="co">#&gt; 6    7.347448e-20 0.09030547 3.932262e-30 47.94090 47.94090   1.0  0.00999</span></span>
+<span><span class="co">#&gt; 7    7.627883e-20 0.10278713 4.176698e-30 47.28312 47.28312   1.5  0.00999</span></span>
+<span><span class="co">#&gt; 8    7.384490e-20 0.12372191 3.964228e-30 46.17986 46.17986   2.5  0.00999</span></span>
+<span><span class="co">#&gt; 9    6.702096e-20 0.14023927 3.391266e-30 45.30939 45.30939   3.5  0.00999</span></span>
+<span><span class="co">#&gt; 10   5.975189e-20 0.15327132 2.818959e-30 44.62260 44.62260   4.5  0.00999</span></span>
+<span><span class="co">#&gt; 11   7.284739e-20 0.16355350 3.878369e-30 44.08073 44.08073   5.5  0.00999</span></span>
+<span><span class="co">#&gt; 12   4.993829e-18 0.17166605 3.504619e-27 43.65320 43.65320   6.5  0.00999</span></span>
+<span><span class="co">#&gt;    haz_shape         h0 slope_pi     hazard         sur     ipredSim</span></span>
 <span><span class="co">#&gt; 1      0.729 1.07253326 0.084203  0.0000000 1.000000000 0.000000e+00</span></span>
 <span><span class="co">#&gt; 2      0.729 1.07253326 0.084203  0.0000000 1.000000000 2.326670e-17</span></span>
 <span><span class="co">#&gt; 3      0.729 1.07253326 0.084203  0.0000000 1.000000000 5.828037e-17</span></span>

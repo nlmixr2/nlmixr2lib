@@ -174,10 +174,11 @@ shipped here.</p>
 <p>Ten parameters were fitted per patient – the antigen number in each
 of the five organs, the red-marrow and splenic plasma flows, the
 effective dissociation constant <code>K_D</code>, the degradation rate
-of bound antibody <code>lambda_db</code> and the total plasma volume –
-and the association rate <code>k_on</code> was fitted jointly to all
-patients. The model file ships the means of Table 3 as typical values;
-this vignette runs each patient with their own Table 3 estimates.</p>
+of bound antibody <code>kdeg_antibody_bound</code> and the total plasma
+volume – and the association rate <code>k_on</code> was fitted jointly
+to all patients. The model file ships the means of Table 3 as typical
+values; this vignette runs each patient with their own Table 3
+estimates.</p>
 <p>The successor of this model, with immunoreactivity and bivalent
 binding, is <code>Kletting_2015_antiCD66_pbpk_model1</code> /
 <code>_model2</code>.</p>
@@ -366,7 +367,7 @@ unlabelled and the labelled injection.</p>
 <span>  ag0_spleen <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">56.8</span>, <span class="fl">12.3</span>, <span class="fl">21.1</span>, <span class="fl">37.9</span>, <span class="fl">41.2</span><span class="op">)</span>,</span>
 <span>  ag0_lymph <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">80.1</span>, <span class="fl">0.0</span>, <span class="fl">54.8</span>, <span class="fl">36.8</span>, <span class="fl">20.0</span><span class="op">)</span>,</span>
 <span>  kd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.03</span>, <span class="fl">0.31</span>, <span class="fl">0.04</span>, <span class="fl">0.02</span>, <span class="fl">0.02</span><span class="op">)</span>,</span>
-<span>  lambda_db <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">6.7</span>, <span class="fl">6.6</span>, <span class="fl">5.7</span>, <span class="fl">4.7</span>, <span class="fl">2.8</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1e-5</span>,</span>
+<span>  kdeg_antibody_bound <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">6.7</span>, <span class="fl">6.6</span>, <span class="fl">5.7</span>, <span class="fl">4.7</span>, <span class="fl">2.8</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1e-5</span>,</span>
 <span>  v_plasma <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3.10</span>, <span class="fl">3.62</span>, <span class="fl">2.76</span>, <span class="fl">3.19</span>, <span class="fl">3.95</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">table1</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
@@ -375,8 +376,8 @@ unlabelled and the labelled injection.</p>
 <span>  delay_min <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">22</span>, <span class="fl">30</span>, <span class="fl">34</span>, <span class="fl">16</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="va">table1</span>, <span class="va">patients</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>lambda_db <span class="op">=</span> <span class="va">lambda_db</span> <span class="op">*</span> <span class="fl">1e5</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span><span class="st">"lambdaDb (1e-5 /min)"</span> <span class="op">=</span> <span class="va">lambda_db</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>kdeg_antibody_bound <span class="op">=</span> <span class="va">kdeg_antibody_bound</span> <span class="op">*</span> <span class="fl">1e5</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span><span class="st">"lambdaDb (1e-5 /min)"</span> <span class="op">=</span> <span class="va">kdeg_antibody_bound</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <colgroup>
@@ -637,9 +638,10 @@ patients 2 and 3, as the Discussion describes.</p>
 <div class="section level3">
 <h3 id="mass-balance">1. Mass balance<a class="anchor" aria-label="anchor" href="#mass-balance"></a>
 </h3>
-<p>The only route out of the body is <code>lambda_cl</code>; the
-<code>cleared_*</code> bookkeeping states make the total
-antibody-derived amount exactly conserved.</p>
+<p>The only route out of the body is
+<code>kel_degradation_product</code>; the <code>cleared_*</code>
+bookkeeping states make the total antibody-derived amount exactly
+conserved.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">injected</span> <span class="op">&lt;-</span> <span class="va">table1</span><span class="op">$</span><span class="va">preload_nmol</span> <span class="op">+</span> <span class="va">labDose</span></span>
 <span><span class="va">massDev</span> <span class="op">&lt;-</span> <span class="va">simActual</span> <span class="op">|&gt;</span></span>
@@ -1054,12 +1056,12 @@ antigen sites.</li>
 <li>
 <strong>Decay terms in the liver equations.</strong> The printed
 <code>d/dt Ab_L</code> and <code>d/dt Ab*_L</code> carry
-<code>lambda_phy Ab*_i</code>; the liver’s own labelled state
+<code>kdecay_physical Ab*_i</code>; the liver’s own labelled state
 <code>Ab*_L</code> is encoded.</li>
 <li>
 <strong>Degradation-product inflow from bound antibody</strong> sums
-<code>lambda_db AgAb_i</code> over all five antigen sites, including
-plasma and liver, which keeps mass conserved.</li>
+<code>kdeg_antibody_bound AgAb_i</code> over all five antigen sites,
+including plasma and liver, which keeps mass conserved.</li>
 <li>
 <strong>Organ readouts.</strong> The paper does not print how model
 states map to the gamma-camera regions of interest or the blood samples.
@@ -1108,14 +1110,14 @@ no IIV or residual error is encoded.</li>
 <strong>Units.</strong> Supplemental Table A gives volumes in mL and
 flows in mL/min; the model uses L and L/min, which leaves every
 flow/volume ratio unchanged and matches <code>k_on</code> in L/nmol/min.
-Table 2 prints <code>lambda_phy</code> as “1.72 x 10^4”; Supplemental
-Table A’s 1.72e-4 /min (the <code>111In</code> half-life of 2.8 days) is
-used.</li>
+Table 2 prints <code>kdecay_physical</code> as “1.72 x 10^4”;
+Supplemental Table A’s 1.72e-4 /min (the <code>111In</code> half-life of
+2.8 days) is used.</li>
 <li>
 <strong>90Y therapy.</strong> The model was fitted to
 <code>111In</code> data. For the <code>90Y</code> therapy the physical
 decay constant is about 1.80e-4 /min
-(<code>rxode2::ini(mod, lambda_phy = 1.80e-4)</code>).</li>
+(<code>rxode2::ini(mod, kdecay_physical = 1.80e-4)</code>).</li>
 </ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

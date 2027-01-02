@@ -260,13 +260,13 @@ from the Results text and Supplementary Figure 2.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>lalpha_bf</code> (fixed)</td>
+<code>ltime_weibull_bf</code> (fixed)</td>
 <td>518.12</td>
 <td>Table 1 (Weibull scale, Eq 4)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lbeta_bf</code> (fixed)</td>
+<code>lshape_weibull_bf</code> (fixed)</td>
 <td>0.78</td>
 <td>Table 1 (Weibull shape, Eq 4)</td>
 </tr>
@@ -284,13 +284,13 @@ from the Results text and Supplementary Figure 2.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>linoc</code> (N0)</td>
+<code>linoculum</code> (N0)</td>
 <td>10^5.68 CFU/mL</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
 <td>
-<code>lk0</code> (K0)</td>
+<code>lkgrow</code> (K0)</td>
 <td>0.12 1/h</td>
 <td>Table 1</td>
 </tr>
@@ -332,13 +332,13 @@ from the Results text and Supplementary Figure 2.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>ladjk0</code> (ADJk0)</td>
+<code>lsf_kgrow_biofilm</code> (ADJk0)</td>
 <td>0.96</td>
 <td>Table 1</td>
 </tr>
 <tr class="even">
 <td>
-<code>mics</code> (fixed)</td>
+<code>mic_susceptible</code> (fixed)</td>
 <td>3.13 mg/L</td>
 <td>Results (naive MIC)</td>
 </tr>
@@ -350,7 +350,7 @@ from the Results text and Supplementary Figure 2.</p>
 </tr>
 <tr class="even">
 <td>
-<code>etalk0</code> / <code>etalpopmax</code> /
+<code>etalkgrow</code> / <code>etalpopmax</code> /
 <code>etalkkill_max</code>
 </td>
 <td>8.99 / 10.04 / 9.60 CV%</td>
@@ -407,7 +407,7 @@ declines through media exchange and chemical degradation.</p>
 <code class="sourceCode R"><span><span class="va">pk</span> <span class="op">&lt;-</span> <span class="fu">solve_regimen</span><span class="op">(</span><span class="fl">600</span>, days <span class="op">=</span> <span class="fl">1</span>, tmax <span class="op">=</span> <span class="fl">24</span>, by <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: 'ii' requires non zero additional doses ('addl') or steady state</span></span>
 <span><span class="co">#&gt; dosing ('ii': 24.000000, 'ss': 0; 'addl': 0), reset 'ii' to zero</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk0', 'etalpopmax', 'etalkkill_max'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkkill_max'</span></span>
 <span></span>
 <span><span class="va">pk</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">Ccart</span>, <span class="va">Ccent</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -445,12 +445,12 @@ counting without regrowth.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">doses</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">180</span>, <span class="fl">600</span>, <span class="fl">1800</span>, <span class="fl">6000</span>, <span class="fl">18000</span><span class="op">)</span></span>
 <span><span class="va">tk</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">doses</span>, <span class="va">solve_regimen</span>, days <span class="op">=</span> <span class="fl">7</span>, by <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk0', 'etalpopmax', 'etalkkill_max'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk0', 'etalpopmax', 'etalkkill_max'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk0', 'etalpopmax', 'etalkkill_max'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk0', 'etalpopmax', 'etalkkill_max'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk0', 'etalpopmax', 'etalkkill_max'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk0', 'etalpopmax', 'etalkkill_max'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkkill_max'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkkill_max'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkkill_max'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkkill_max'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkkill_max'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkkill_max'</span></span>
 <span></span>
 <span><span class="va">floor_cfu</span> <span class="op">&lt;-</span> <span class="fl">1</span>  <span class="co"># counting floor for the log axis</span></span>
 <span><span class="va">tk</span> <span class="op">|&gt;</span></span>
@@ -509,10 +509,10 @@ confirms the 3200 µg threshold.</p>
 <code class="sourceCode R"><span><span class="va">med_doses</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2000</span>, <span class="fl">3000</span>, <span class="fl">3200</span>, <span class="fl">3600</span><span class="op">)</span></span>
 <span><span class="va">med</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">med_doses</span>, <span class="va">solve_regimen</span>, days <span class="op">=</span> <span class="fl">28</span>,</span>
 <span>                               tmax <span class="op">=</span> <span class="fl">28</span> <span class="op">*</span> <span class="fl">24</span>, by <span class="op">=</span> <span class="fl">12</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk0', 'etalpopmax', 'etalkkill_max'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk0', 'etalpopmax', 'etalkkill_max'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk0', 'etalpopmax', 'etalkkill_max'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk0', 'etalpopmax', 'etalkkill_max'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkkill_max'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkkill_max'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkkill_max'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkkill_max'</span></span>
 <span></span>
 <span><span class="co"># Total less-susceptible burden expressed per total cartridge volume, as in</span></span>
 <span><span class="co"># Equations 21-22 (weight each population by its compartment volume fraction).</span></span>
@@ -581,7 +581,7 @@ The low-dose regimen below lets the bacterial density, and hence the
 biofilm, build up.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bf</span> <span class="op">&lt;-</span> <span class="fu">solve_regimen</span><span class="op">(</span><span class="fl">600</span>, days <span class="op">=</span> <span class="fl">14</span>, tmax <span class="op">=</span> <span class="fl">14</span> <span class="op">*</span> <span class="fl">24</span>, by <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk0', 'etalpopmax', 'etalkkill_max'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow', 'etalpopmax', 'etalkkill_max'</span></span>
 <span><span class="va">kc50ls</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">50</span> <span class="op">/</span> <span class="fl">3.13</span><span class="op">)</span> <span class="op">*</span> <span class="fl">0.23</span> <span class="co"># Eq 20</span></span>
 <span></span>
 <span><span class="va">bf</span> <span class="op">|&gt;</span></span>

@@ -195,8 +195,8 @@ reported relative to the first positive test and shifted to days
 post-infection by the fit (symptom onset to infection time estimated at
 a typical 2.06 days). Values below the assay limit of detection were
 left-censored. The final model carried no covariates: a rebounder
-covariate on the baseline death rate <code>delta0</code> was screened
-but not retained (BICc difference &lt; 4).</p>
+covariate on the baseline death rate <code>kdeath_infected_base</code>
+was screened but not retained (BICc difference &lt; 4).</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="fu">mod</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">population</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"species"</span>, <span class="st">"n_subjects"</span>, <span class="st">"disease_state"</span>, <span class="st">"dose_range"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: some etas defaulted to non-mu referenced, possible parsing error: etanlbeta, etanlphi, etat_adaptive_immunity</span></span>
@@ -299,7 +299,7 @@ provenance as an in-file comment.</p>
 </tr>
 <tr class="even">
 <td>
-<code>delta0</code> (1/day)</td>
+<code>kdeath_infected_base</code> (1/day)</td>
 <td>1.85</td>
 <td>
 <code>Pop_est(5)</code>; log-normal</td>
@@ -331,7 +331,7 @@ provenance as an in-file comment.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>sigma</code> (1/day)</td>
+<code>k_immune_on</code> (1/day)</td>
 <td>0.5</td>
 <td>Methods (fixed)</td>
 </tr>
@@ -360,7 +360,7 @@ provenance as an in-file comment.</p>
 </tr>
 <tr class="even">
 <td>
-<code>ka</code>, <code>ke</code> (1/day)</td>
+<code>ka</code>, <code>kel</code> (1/day)</td>
 <td>17.53, 2.77</td>
 <td>authors’ PK (<code>mAb()</code>): tmax and 6 h half-life</td>
 </tr>
@@ -398,15 +398,15 @@ provenance as an in-file comment.</p>
 <code>beta*T*V</code> is <code>cells/day</code>; <code>phi</code> is
 <code>(cells)^-1 day^-1</code> so <code>phi*I*T</code> is
 <code>cells/day</code>; <code>rho</code>, <code>k</code>,
-<code>c</code>, <code>delta</code> and <code>sigma</code> are
-<code>1/day</code>; <code>p</code> is <code>copies/mL/cell/day</code> so
-<code>p*I</code> is <code>copies/mL/day</code>; <code>Krho</code> is in
-cells (same as <code>I</code>); <code>EC50</code> and <code>C</code> are
-both nM so <code>eff</code> is dimensionless. The states
-<code>target</code>, <code>refractory</code>, <code>eclipse</code> and
-<code>infected</code> are cell counts and <code>virus</code> is
-copies/mL (the authors’ mixed cell/concentration units; reproduced
-verbatim).</p>
+<code>c</code>, <code>delta</code> and <code>k_immune_on</code> are
+<code>1/day</code>; <code>prod_virus</code> is
+<code>copies/mL/cell/day</code> so <code>p*I</code> is
+<code>copies/mL/day</code>; <code>Krho</code> is in cells (same as
+<code>I</code>); <code>EC50</code> and <code>C</code> are both nM so
+<code>eff</code> is dimensionless. The states <code>target</code>,
+<code>refractory</code>, <code>eclipse</code> and <code>infected</code>
+are cell counts and <code>virus</code> is copies/mL (the authors’ mixed
+cell/concentration units; reproduced verbatim).</p>
 </div>
 </div>
 <div class="section level2">
@@ -428,7 +428,7 @@ so these checks use tight bounds.</p>
 <span><span class="va">ev_un</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">28</span>, by <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">s_un</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">modz</span>, <span class="va">ev_un</span>, atol <span class="op">=</span> <span class="fl">1e-12</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etanlbeta', 'etalp', 'etarho', 'etanlphi', 'etadelta0', 'etat_adaptive_immunity', 'etalkrho'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etanlbeta', 'etalprod_virus', 'etak_refractory_target', 'etanlphi', 'etakdeath_infected_base', 'etat_adaptive_immunity', 'etalic50_infected_refractory_reversion'</span></span>
 <span><span class="va">untreated</span> <span class="op">&lt;-</span> <span class="va">s_un</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">summarise</span><span class="op">(</span></span>
 <span>    tpeak <span class="op">=</span> <span class="va">time</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">virus</span><span class="op">)</span><span class="op">]</span>,</span>
@@ -476,7 +476,7 @@ roughly 2-fold accumulation at steady state. A standard 5-day course is
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">28</span>, by <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">s_tx</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">modz</span>, <span class="va">course5</span>, atol <span class="op">=</span> <span class="fl">1e-12</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span>,</span>
 <span>  addlKeepsCov <span class="op">=</span> <span class="cn">FALSE</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etanlbeta', 'etalp', 'etarho', 'etanlphi', 'etadelta0', 'etat_adaptive_immunity', 'etalkrho'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etanlbeta', 'etalprod_virus', 'etak_refractory_target', 'etanlphi', 'etakdeath_infected_base', 'etat_adaptive_immunity', 'etalic50_infected_refractory_reversion'</span></span>
 <span><span class="co"># eff across the 5-day course, from just after the first dose is absorbed to</span></span>
 <span><span class="co"># the end (the instant of each dose has central = 0 and is excluded).</span></span>
 <span><span class="va">during</span> <span class="op">&lt;-</span> <span class="va">s_tx</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="va">ti</span> <span class="op">+</span> <span class="fl">0.25</span>, <span class="va">time</span> <span class="op">&lt;=</span> <span class="va">ti</span> <span class="op">+</span> <span class="fl">5</span><span class="op">)</span></span>

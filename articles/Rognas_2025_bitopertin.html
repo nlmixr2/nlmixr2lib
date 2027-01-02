@@ -955,10 +955,10 @@ hemoglobin-driven feedback while on treatment.</li>
 </ul>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mechanisms</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  A <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mech_mch <span class="op">=</span> <span class="fl">1</span>, mech_kinpre <span class="op">=</span> <span class="fl">0</span>, mech_ktrpre <span class="op">=</span> <span class="fl">0</span>, mech_fb <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
-<span>  B <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mech_mch <span class="op">=</span> <span class="fl">0</span>, mech_kinpre <span class="op">=</span> <span class="fl">1</span>, mech_ktrpre <span class="op">=</span> <span class="fl">0</span>, mech_fb <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
-<span>  C <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mech_mch <span class="op">=</span> <span class="fl">0</span>, mech_kinpre <span class="op">=</span> <span class="fl">0</span>, mech_ktrpre <span class="op">=</span> <span class="fl">1</span>, mech_fb <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
-<span>  D <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mech_mch <span class="op">=</span> <span class="fl">1</span>, mech_kinpre <span class="op">=</span> <span class="fl">0</span>, mech_ktrpre <span class="op">=</span> <span class="fl">0</span>, mech_fb <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span>  A <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mech_mch <span class="op">=</span> <span class="fl">1</span>, mech_kinpre <span class="op">=</span> <span class="fl">0</span>, mech_ktrpre <span class="op">=</span> <span class="fl">0</span>, mech_feedback <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
+<span>  B <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mech_mch <span class="op">=</span> <span class="fl">0</span>, mech_kinpre <span class="op">=</span> <span class="fl">1</span>, mech_ktrpre <span class="op">=</span> <span class="fl">0</span>, mech_feedback <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
+<span>  C <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mech_mch <span class="op">=</span> <span class="fl">0</span>, mech_kinpre <span class="op">=</span> <span class="fl">0</span>, mech_ktrpre <span class="op">=</span> <span class="fl">1</span>, mech_feedback <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
+<span>  D <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mech_mch <span class="op">=</span> <span class="fl">1</span>, mech_kinpre <span class="op">=</span> <span class="fl">0</span>, mech_ktrpre <span class="op">=</span> <span class="fl">0</span>, mech_feedback <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">mechModel</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">switches</span>, <span class="va">stripIiv</span><span class="op">)</span> <span class="op">{</span></span>
@@ -982,42 +982,42 @@ hemoglobin-driven feedback while on treatment.</li>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_mch` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_kinpre` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_ktrpre` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `mech_fb` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `mech_feedback` to `0`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt_rbc', 'etalrbase_ret', 'etalrbase_rbc', 'etalrbase_mch', 'etalrbase_irf', 'etalauc50'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_mch` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_kinpre` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_ktrpre` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `mech_fb` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `mech_feedback` to `0`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt_rbc', 'etalrbase_ret', 'etalrbase_rbc', 'etalrbase_mch', 'etalrbase_irf', 'etalauc50'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_mch` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_kinpre` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_ktrpre` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `mech_fb` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `mech_feedback` to `0`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt_rbc', 'etalrbase_ret', 'etalrbase_rbc', 'etalrbase_mch', 'etalrbase_irf', 'etalauc50'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_mch` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_kinpre` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_ktrpre` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `mech_fb` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `mech_feedback` to `0`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt_rbc', 'etalrbase_ret', 'etalrbase_rbc', 'etalrbase_mch', 'etalrbase_irf', 'etalauc50'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_mch` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_kinpre` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_ktrpre` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `mech_fb` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `mech_feedback` to `0`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt_rbc', 'etalrbase_ret', 'etalrbase_rbc', 'etalrbase_mch', 'etalrbase_irf', 'etalauc50'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_mch` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_kinpre` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_ktrpre` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `mech_fb` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `mech_feedback` to `0`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt_rbc', 'etalrbase_ret', 'etalrbase_rbc', 'etalrbase_mch', 'etalrbase_irf', 'etalauc50'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_mch` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_kinpre` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_ktrpre` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `mech_fb` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `mech_feedback` to `1`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt_rbc', 'etalrbase_ret', 'etalrbase_rbc', 'etalrbase_mch', 'etalrbase_irf', 'etalauc50'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_mch` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_kinpre` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_ktrpre` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `mech_fb` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `mech_feedback` to `1`</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalmtt_rbc', 'etalrbase_ret', 'etalrbase_rbc', 'etalrbase_mch', 'etalrbase_irf', 'etalauc50'</span></span>
 <span></span>
 <span><span class="va">typicalLong</span> <span class="op">&lt;-</span></span>
@@ -1430,19 +1430,19 @@ rebound.</p>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_mch` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_kinpre` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_ktrpre` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `mech_fb` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `mech_feedback` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_mch` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_kinpre` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_ktrpre` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `mech_fb` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `mech_feedback` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_mch` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_kinpre` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_ktrpre` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `mech_fb` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `mech_feedback` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_mch` to `1`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_kinpre` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `mech_ktrpre` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `mech_fb` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `mech_feedback` to `1`</span></span>
 <span></span>
 <span><span class="va">cohortBands</span> <span class="op">&lt;-</span></span>
 <span>  <span class="va">cohortRuns</span> <span class="op">|&gt;</span></span>
@@ -1740,8 +1740,8 @@ course; the helper in this vignette sets <code>AUC_BTP</code> to zero
 from day 122 onward.</p></li>
 <li><p><strong>Mechanism switches.</strong> <code>mech_mch</code>,
 <code>mech_kinpre</code>, <code>mech_ktrpre</code> and
-<code>mech_fb</code> are <code>fixed()</code> structural switches, not
-estimated parameters. Their defaults reproduce bitopertin exactly
+<code>mech_feedback</code> are <code>fixed()</code> structural switches,
+not estimated parameters. Their defaults reproduce bitopertin exactly
 (Mechanism A), so <code>modellib("Rognas_2025_bitopertin")</code> is the
 published bitopertin model; overriding them via <code>ini()</code>
 reproduces the paper’s hypothetical Mechanisms B, C and D. Mechanism

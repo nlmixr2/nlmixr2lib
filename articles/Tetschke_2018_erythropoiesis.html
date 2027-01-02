@@ -165,13 +165,14 @@ measured pre-donation and at multiple time points during regeneration
 via the optimised CO-rebreathing method (Schmidt 2005).</p>
 <p>Tetschke 2018 fit the model to 276 tHb observations from 29 subjects
 in NONMEM 7.4 with FOCE-I, diagonal OMEGA, exponential (log-normal) IIV
-on <code>beta</code> and <code>gamma</code>, and an additive residual
-error model. The subject-specific Base value was held fixed per subject
-from the arithmetic mean of pre-donation tHb measurements (Section 3.3).
-The additive residual SD was not reported in the manuscript, so the
-packaged model omits residual error – it is intended for typical-value +
-IIV simulation (and for reproducing the published goodness-of-fit
-behaviour) rather than for refitting against new data.</p>
+on <code>sf_maturation</code> and <code>gain_feedback</code>, and an
+additive residual error model. The subject-specific Base value was held
+fixed per subject from the arithmetic mean of pre-donation tHb
+measurements (Section 3.3). The additive residual SD was not reported in
+the manuscript, so the packaged model omits residual error – it is
+intended for typical-value + IIV simulation (and for reproducing the
+published goodness-of-fit behaviour) rather than for refitting against
+new data.</p>
 <p>The same metadata is available programmatically:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod_fn</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Tetschke_2018_erythropoiesis"</span><span class="op">)</span></span>
@@ -218,7 +219,7 @@ table below collects them in one place for review.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>lbeta = log(1.02)</code> (typical beta)</td>
+<code>lsf_maturation = log(1.02)</code> (typical beta)</td>
 <td>1.02</td>
 <td>Tetschke 2018 Section 4.2 (population fixed effect, SE 0.151)</td>
 </tr>
@@ -393,7 +394,7 @@ so the product carries the [1]/day rate</td>
 </h2>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  parameter   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"beta"</span>, <span class="st">"gamma"</span>,</span>
+<span>  parameter   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sf_maturation"</span>, <span class="st">"gain_feedback"</span>,</span>
 <span>                  <span class="st">"IIV(beta) variance"</span>, <span class="st">"IIV(gamma) variance"</span>,</span>
 <span>                  <span class="st">"k1 (1/d)"</span>, <span class="st">"k2 (1/d)"</span>, <span class="st">"alpha (1/d)"</span>,</span>
 <span>                  <span class="st">"Base reference (g)"</span><span class="op">)</span>,</span>
@@ -407,8 +408,8 @@ so the product carries the [1]/day rate</td>
 <span>                  <span class="st">"supplied as covariate THB_MASS"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;             parameter</span></span>
-<span><span class="co">#&gt; 1                beta</span></span>
-<span><span class="co">#&gt; 2               gamma</span></span>
+<span><span class="co">#&gt; 1       sf_maturation</span></span>
+<span><span class="co">#&gt; 2       gain_feedback</span></span>
 <span><span class="co">#&gt; 3  IIV(beta) variance</span></span>
 <span><span class="co">#&gt; 4 IIV(gamma) variance</span></span>
 <span><span class="co">#&gt; 5            k1 (1/d)</span></span>
@@ -454,7 +455,7 @@ seeded baseline to numerical tolerance.</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim_ss</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">ev_ss</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etalgamma'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsf_maturation', 'etalgain_feedback'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">sim_ss</span><span class="op">$</span><span class="va">thb</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 885.42 885.42</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">sim_ss</span><span class="op">$</span><span class="va">precursor1</span><span class="op">)</span></span>
@@ -487,7 +488,7 @@ pre-donation tHb, i.e. ~60 – 70 g for a typical 870 g baseline).</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim_typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, events <span class="op">=</span> <span class="va">ev_phleb</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etalgamma'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsf_maturation', 'etalgain_feedback'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_typ</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">thb</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
@@ -569,10 +570,10 @@ inter-individual variability reported in Tetschke 2018 Section 4.2.</p>
 3)<a class="anchor" aria-label="anchor" href="#sensitivity-analysis-replicates-tetschke-2018-figure-2-and-figure-3"></a>
 </h2>
 <p>The paper’s Figures 2 and 3 are Monte-Carlo plots showing how varying
-<code>beta</code> (holding <code>gamma</code> fixed) and
-<code>gamma</code> (holding <code>beta</code> fixed) shape the
-regeneration trajectory. Reproduce the same sensitivity here using a
-typical <code>Base = 885.42</code>:</p>
+<code>sf_maturation</code> (holding <code>gain_feedback</code> fixed)
+and <code>gain_feedback</code> (holding <code>sf_maturation</code>
+fixed) shape the regeneration trajectory. Reproduce the same sensitivity
+here using a typical <code>Base = 885.42</code>:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ev_one</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">THB_MASS</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
@@ -586,31 +587,31 @@ typical <code>Base = 885.42</code>:</p>
 <span><span class="va">beta_grid</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0.6</span>, <span class="fl">3.0</span>, length.out <span class="op">=</span> <span class="fl">8</span><span class="op">)</span></span>
 <span><span class="va">sens_beta</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">beta_grid</span>, <span class="kw">function</span><span class="op">(</span><span class="va">b</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">mod_b</span> <span class="op">&lt;-</span> <span class="va">mod_typ</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>lbeta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">b</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>lsf_maturation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">b</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_b</span>, events <span class="op">=</span> <span class="fu">ev_one</span><span class="op">(</span><span class="fl">885.42</span><span class="op">)</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span>  <span class="va">s</span><span class="op">$</span><span class="va">beta_set</span> <span class="op">&lt;-</span> <span class="va">b</span></span>
 <span>  <span class="va">s</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-0.510825623765991`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etalgamma'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `-0.0588405000229335`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etalgamma'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `0.251314428280906`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etalgamma'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `0.487703206345136`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etalgamma'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `0.678758443107846`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etalgamma'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `0.839101093183025`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etalgamma'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `0.977251431663842`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etalgamma'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lbeta` to `1.09861228866811`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etalgamma'</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_maturation` to `-0.510825623765991`</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsf_maturation', 'etalgain_feedback'</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_maturation` to `-0.0588405000229335`</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsf_maturation', 'etalgain_feedback'</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_maturation` to `0.251314428280906`</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsf_maturation', 'etalgain_feedback'</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_maturation` to `0.487703206345136`</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsf_maturation', 'etalgain_feedback'</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_maturation` to `0.678758443107846`</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsf_maturation', 'etalgain_feedback'</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_maturation` to `0.839101093183025`</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsf_maturation', 'etalgain_feedback'</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_maturation` to `0.977251431663842`</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsf_maturation', 'etalgain_feedback'</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lsf_maturation` to `1.09861228866811`</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsf_maturation', 'etalgain_feedback'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sens_beta</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">thb</span>, group <span class="op">=</span> <span class="va">beta_set</span>, colour <span class="op">=</span> <span class="va">beta_set</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">scale_colour_viridis_c</span><span class="op">(</span>name <span class="op">=</span> <span class="st">"beta"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">scale_colour_viridis_c</span><span class="op">(</span>name <span class="op">=</span> <span class="st">"sf_maturation"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Time (day)"</span>, y <span class="op">=</span> <span class="st">"tHb (g)"</span>,</span>
 <span>       title <span class="op">=</span> <span class="st">"Sensitivity to beta (gamma fixed at typical 0.46)"</span>,</span>
 <span>       caption <span class="op">=</span> <span class="st">"Replicates Tetschke 2018 Figure 2 -- larger beta -&gt; faster regeneration."</span><span class="op">)</span> <span class="op">+</span></span>
@@ -620,31 +621,31 @@ typical <code>Base = 885.42</code>:</p>
 <code class="sourceCode R"><span><span class="va">gamma_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">1.5</span>, length.out <span class="op">=</span> <span class="fl">8</span><span class="op">)</span></span>
 <span><span class="va">sens_gamma</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">gamma_grid</span>, <span class="kw">function</span><span class="op">(</span><span class="va">g</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">mod_g</span> <span class="op">&lt;-</span> <span class="va">mod_typ</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>lgamma <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>lgain_feedback <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_g</span>, events <span class="op">=</span> <span class="fu">ev_one</span><span class="op">(</span><span class="fl">885.42</span><span class="op">)</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span>  <span class="va">s</span><span class="op">$</span><span class="va">gamma_set</span> <span class="op">&lt;-</span> <span class="va">g</span></span>
 <span>  <span class="va">s</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lgamma` to `-2.30258509299405`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etalgamma'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lgamma` to `-1.20397280432594`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etalgamma'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lgamma` to `-0.693147180559945`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etalgamma'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lgamma` to `-0.356674943938732`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etalgamma'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lgamma` to `-0.105360515657826`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etalgamma'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lgamma` to `0.0953101798043247`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etalgamma'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lgamma` to `0.262364264467491`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etalgamma'</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `lgamma` to `0.405465108108164`</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalbeta', 'etalgamma'</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lgain_feedback` to `-2.30258509299405`</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsf_maturation', 'etalgain_feedback'</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lgain_feedback` to `-1.20397280432594`</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsf_maturation', 'etalgain_feedback'</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lgain_feedback` to `-0.693147180559945`</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsf_maturation', 'etalgain_feedback'</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lgain_feedback` to `-0.356674943938732`</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsf_maturation', 'etalgain_feedback'</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lgain_feedback` to `-0.105360515657826`</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsf_maturation', 'etalgain_feedback'</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lgain_feedback` to `0.0953101798043247`</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsf_maturation', 'etalgain_feedback'</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lgain_feedback` to `0.262364264467491`</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsf_maturation', 'etalgain_feedback'</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `lgain_feedback` to `0.405465108108164`</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalsf_maturation', 'etalgain_feedback'</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sens_gamma</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">thb</span>, group <span class="op">=</span> <span class="va">gamma_set</span>, colour <span class="op">=</span> <span class="va">gamma_set</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">scale_colour_viridis_c</span><span class="op">(</span>name <span class="op">=</span> <span class="st">"gamma"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">scale_colour_viridis_c</span><span class="op">(</span>name <span class="op">=</span> <span class="st">"gain_feedback"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Time (day)"</span>, y <span class="op">=</span> <span class="st">"tHb (g)"</span>,</span>
 <span>       title <span class="op">=</span> <span class="st">"Sensitivity to gamma (beta fixed at typical 1.02)"</span>,</span>
 <span>       caption <span class="op">=</span> <span class="st">"Replicates Tetschke 2018 Figure 3 -- larger gamma -&gt; faster regeneration with possible small overshoot at high gamma."</span><span class="op">)</span> <span class="op">+</span></span>
@@ -659,8 +660,8 @@ conditions, every ODE right-hand side should evaluate to zero. Verify
 symbolically with the example values from Tetschke 2018 Table 1.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">Base</span>  <span class="op">&lt;-</span> <span class="fl">885.42</span></span>
-<span><span class="va">beta</span>  <span class="op">&lt;-</span> <span class="fl">1.02</span></span>
-<span><span class="va">gamma</span> <span class="op">&lt;-</span> <span class="fl">0.46</span></span>
+<span><span class="va">sf_maturation</span>  <span class="op">&lt;-</span> <span class="fl">1.02</span></span>
+<span><span class="va">gain_feedback</span> <span class="op">&lt;-</span> <span class="fl">0.46</span></span>
 <span><span class="va">k1</span>    <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">8</span></span>
 <span><span class="va">k2</span>    <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">6</span></span>
 <span><span class="va">alpha</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">120</span></span>
@@ -669,7 +670,7 @@ symbolically with the example values from Tetschke 2018 Table 1.</p>
 <span><span class="va">x2_bar</span> <span class="op">&lt;-</span> <span class="va">alpha</span> <span class="op">/</span> <span class="va">k2</span> <span class="op">*</span> <span class="va">Base</span></span>
 <span><span class="va">x3_bar</span> <span class="op">&lt;-</span> <span class="va">Base</span></span>
 <span><span class="va">X0</span>     <span class="op">&lt;-</span> <span class="va">alpha</span> <span class="op">*</span> <span class="va">Base</span></span>
-<span><span class="va">Fb_bar</span> <span class="op">&lt;-</span> <span class="va">gamma</span> <span class="op">*</span> <span class="op">(</span><span class="va">Base</span> <span class="op">-</span> <span class="va">x3_bar</span><span class="op">)</span> <span class="op">/</span> <span class="va">Base</span></span>
+<span><span class="va">Fb_bar</span> <span class="op">&lt;-</span> <span class="va">gain_feedback</span> <span class="op">*</span> <span class="op">(</span><span class="va">Base</span> <span class="op">-</span> <span class="va">x3_bar</span><span class="op">)</span> <span class="op">/</span> <span class="va">Base</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  x1_bar <span class="op">=</span> <span class="va">x1_bar</span>, x2_bar <span class="op">=</span> <span class="va">x2_bar</span>, x3_bar <span class="op">=</span> <span class="va">x3_bar</span>,</span>
@@ -678,9 +679,9 @@ symbolically with the example values from Tetschke 2018 Table 1.</p>
 <span><span class="co">#&gt;   x1_bar   x2_bar   x3_bar       X0   Fb_bar </span></span>
 <span><span class="co">#&gt;  59.0280  44.2710 885.4200   7.3785   0.0000</span></span>
 <span></span>
-<span><span class="va">dx1</span> <span class="op">&lt;-</span> <span class="va">beta</span> <span class="op">*</span> <span class="op">(</span><span class="va">X0</span> <span class="op">-</span> <span class="va">k1</span> <span class="op">*</span> <span class="va">x1_bar</span><span class="op">)</span> <span class="op">+</span> <span class="va">Fb_bar</span> <span class="op">*</span> <span class="va">x1_bar</span></span>
-<span><span class="va">dx2</span> <span class="op">&lt;-</span> <span class="va">beta</span> <span class="op">*</span> <span class="op">(</span><span class="va">k1</span> <span class="op">*</span> <span class="va">x1_bar</span> <span class="op">-</span> <span class="va">k2</span> <span class="op">*</span> <span class="va">x2_bar</span><span class="op">)</span></span>
-<span><span class="va">dx3</span> <span class="op">&lt;-</span> <span class="va">beta</span> <span class="op">*</span> <span class="op">(</span><span class="va">k2</span> <span class="op">*</span> <span class="va">x2_bar</span> <span class="op">-</span> <span class="va">alpha</span> <span class="op">*</span> <span class="va">x3_bar</span><span class="op">)</span></span>
+<span><span class="va">dx1</span> <span class="op">&lt;-</span> <span class="va">sf_maturation</span> <span class="op">*</span> <span class="op">(</span><span class="va">X0</span> <span class="op">-</span> <span class="va">k1</span> <span class="op">*</span> <span class="va">x1_bar</span><span class="op">)</span> <span class="op">+</span> <span class="va">Fb_bar</span> <span class="op">*</span> <span class="va">x1_bar</span></span>
+<span><span class="va">dx2</span> <span class="op">&lt;-</span> <span class="va">sf_maturation</span> <span class="op">*</span> <span class="op">(</span><span class="va">k1</span> <span class="op">*</span> <span class="va">x1_bar</span> <span class="op">-</span> <span class="va">k2</span> <span class="op">*</span> <span class="va">x2_bar</span><span class="op">)</span></span>
+<span><span class="va">dx3</span> <span class="op">&lt;-</span> <span class="va">sf_maturation</span> <span class="op">*</span> <span class="op">(</span><span class="va">k2</span> <span class="op">*</span> <span class="va">x2_bar</span> <span class="op">-</span> <span class="va">alpha</span> <span class="op">*</span> <span class="va">x3_bar</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>dx1 <span class="op">=</span> <span class="va">dx1</span>, dx2 <span class="op">=</span> <span class="va">dx2</span>, dx3 <span class="op">=</span> <span class="va">dx3</span><span class="op">)</span></span>
 <span><span class="co">#&gt; dx1 dx2 dx3 </span></span>
 <span><span class="co">#&gt;   0   0   0</span></span>

@@ -201,7 +201,7 @@ in ISF binds to tau seeds; both complexes are cleared by a common
 first-order rate constant (<code>kint</code>), and both are also subject
 to dissociation back to free target. The CSF and ISF p217+tau / tau-seed
 compartments have zero-order endogenous production and first-order
-elimination (<code>kc</code>). Allometric scaling of all PK parameters
+elimination (<code>kdeg</code>). Allometric scaling of all PK parameters
 to a 70 kg reference subject is applied with fixed exponents 0.75
 (clearances) and 1.00 (volumes). Alzheimer’s disease status is the only
 retained PK-PD covariate; it shifts baseline free p217+tau in CSF
@@ -346,7 +346,7 @@ CSF-ISF)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>kc</code> (free p217+tau elimination)</td>
+<code>kdeg</code> (free p217+tau elimination)</td>
 <td>0.040 1/h</td>
 <td>log(0.040)</td>
 <td>Table 2</td>
@@ -584,9 +584,9 @@ at both AD and healthy R0 baselines.</p>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">sim_hv30</span>  <span class="op">&lt;-</span> <span class="fu">run_typ</span><span class="op">(</span><span class="va">dose_mg_30mgkg</span>, dis_ad <span class="op">=</span> <span class="fl">0</span>, weight_kg <span class="op">=</span> <span class="va">ref_wt_kg</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalq_csf', 'etalv_csf', 'etalvisf', 'etalrbase_target', 'etalkc', 'etalkint'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalq_csf', 'etalv_csf', 'etalv_isf', 'etalrbase_target', 'etalkdeg', 'etalkint'</span></span>
 <span><span class="va">sim_ad30</span>  <span class="op">&lt;-</span> <span class="fu">run_typ</span><span class="op">(</span><span class="va">dose_mg_30mgkg</span>, dis_ad <span class="op">=</span> <span class="fl">1</span>, weight_kg <span class="op">=</span> <span class="va">ref_wt_kg</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalq_csf', 'etalv_csf', 'etalvisf', 'etalrbase_target', 'etalkc', 'etalkint'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalq_csf', 'etalv_csf', 'etalv_isf', 'etalrbase_target', 'etalkdeg', 'etalkint'</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="replicate-published-figures">Replicate published figures<a class="anchor" aria-label="anchor" href="#replicate-published-figures"></a>
@@ -601,13 +601,13 @@ the SAD cohorts. Below we reproduce the typical-value time courses for
 the 30 mg/kg cohort in a healthy 80 kg subject.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sad_long</span> <span class="op">&lt;-</span> <span class="va">sim_hv30</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="va">Ccsf</span>, <span class="va">FreeTau</span>, <span class="va">TotalTau</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="va">Ccsf</span>, <span class="va">Tau_unbound</span>, <span class="va">Tau_total</span><span class="op">)</span>,</span>
 <span>               names_to <span class="op">=</span> <span class="st">"panel"</span>, values_to <span class="op">=</span> <span class="st">"value"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>panel <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/recode.html" class="external-link">recode</a></span><span class="op">(</span><span class="va">panel</span>,</span>
 <span>                        Cc       <span class="op">=</span> <span class="st">"Serum posdinemab (pmol/L)"</span>,</span>
 <span>                        Ccsf     <span class="op">=</span> <span class="st">"CSF posdinemab (pmol/L)"</span>,</span>
-<span>                        FreeTau  <span class="op">=</span> <span class="st">"CSF free p217+tau (pmol/L)"</span>,</span>
-<span>                        TotalTau <span class="op">=</span> <span class="st">"CSF total p217+tau (pmol/L)"</span><span class="op">)</span>,</span>
+<span>                        Tau_unbound  <span class="op">=</span> <span class="st">"CSF free p217+tau (pmol/L)"</span>,</span>
+<span>                        Tau_total <span class="op">=</span> <span class="st">"CSF total p217+tau (pmol/L)"</span><span class="op">)</span>,</span>
 <span>         panel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">panel</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>           <span class="st">"Serum posdinemab (pmol/L)"</span>,</span>
 <span>           <span class="st">"CSF posdinemab (pmol/L)"</span>,</span>
@@ -662,19 +662,19 @@ for a 25 mg/kg Q4W regimen.</p>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">mad_ad</span> <span class="op">&lt;-</span> <span class="fu">build_mad</span><span class="op">(</span>dis_ad <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalq_csf', 'etalv_csf', 'etalvisf', 'etalrbase_target', 'etalkc', 'etalkint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalq_csf', 'etalv_csf', 'etalvisf', 'etalrbase_target', 'etalkc', 'etalkint'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalq_csf', 'etalv_csf', 'etalv_isf', 'etalrbase_target', 'etalkdeg', 'etalkint'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalq_csf', 'etalv_csf', 'etalv_isf', 'etalrbase_target', 'etalkdeg', 'etalkint'</span></span>
 <span><span class="va">mad_hv</span> <span class="op">&lt;-</span> <span class="fu">build_mad</span><span class="op">(</span>dis_ad <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalq_csf', 'etalv_csf', 'etalvisf', 'etalrbase_target', 'etalkc', 'etalkint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalq_csf', 'etalv_csf', 'etalvisf', 'etalrbase_target', 'etalkc', 'etalkint'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalq_csf', 'etalv_csf', 'etalv_isf', 'etalrbase_target', 'etalkdeg', 'etalkint'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalq_csf', 'etalv_csf', 'etalv_isf', 'etalrbase_target', 'etalkdeg', 'etalkint'</span></span>
 <span></span>
 <span><span class="co"># Pct of p217+tau bound to posdinemab in CSF: complex / (free + complex)</span></span>
 <span><span class="va">mad_long</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
-<span>  <span class="va">mad_ad</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">day</span>, <span class="va">Cc</span>, <span class="va">Ccsf</span>, <span class="va">FreeTau</span>, <span class="va">TotalTau</span>,</span>
-<span>                       pct_bound <span class="op">=</span> <span class="op">(</span><span class="va">TotalTau</span> <span class="op">-</span> <span class="va">FreeTau</span><span class="op">)</span> <span class="op">/</span> <span class="va">TotalTau</span> <span class="op">*</span> <span class="fl">100</span>,</span>
+<span>  <span class="va">mad_ad</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">day</span>, <span class="va">Cc</span>, <span class="va">Ccsf</span>, <span class="va">Tau_unbound</span>, <span class="va">Tau_total</span>,</span>
+<span>                       pct_bound <span class="op">=</span> <span class="op">(</span><span class="va">Tau_total</span> <span class="op">-</span> <span class="va">Tau_unbound</span><span class="op">)</span> <span class="op">/</span> <span class="va">Tau_total</span> <span class="op">*</span> <span class="fl">100</span>,</span>
 <span>                       group <span class="op">=</span> <span class="st">"AD"</span><span class="op">)</span>,</span>
-<span>  <span class="va">mad_hv</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">day</span>, <span class="va">Cc</span>, <span class="va">Ccsf</span>, <span class="va">FreeTau</span>, <span class="va">TotalTau</span>,</span>
-<span>                       pct_bound <span class="op">=</span> <span class="op">(</span><span class="va">TotalTau</span> <span class="op">-</span> <span class="va">FreeTau</span><span class="op">)</span> <span class="op">/</span> <span class="va">TotalTau</span> <span class="op">*</span> <span class="fl">100</span>,</span>
+<span>  <span class="va">mad_hv</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">day</span>, <span class="va">Cc</span>, <span class="va">Ccsf</span>, <span class="va">Tau_unbound</span>, <span class="va">Tau_total</span>,</span>
+<span>                       pct_bound <span class="op">=</span> <span class="op">(</span><span class="va">Tau_total</span> <span class="op">-</span> <span class="va">Tau_unbound</span><span class="op">)</span> <span class="op">/</span> <span class="va">Tau_total</span> <span class="op">*</span> <span class="fl">100</span>,</span>
 <span>                       group <span class="op">=</span> <span class="st">"Healthy"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -725,9 +725,9 @@ regimens. Below we reproduce the deterministic typical-value lines for
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">fixed_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu">build_fixed</span><span class="op">(</span><span class="fl">40</span><span class="op">)</span>, <span class="fu">build_fixed</span><span class="op">(</span><span class="fl">80</span><span class="op">)</span>, <span class="fu">build_fixed</span><span class="op">(</span><span class="fl">120</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalq_csf', 'etalv_csf', 'etalvisf', 'etalrbase_target', 'etalkc', 'etalkint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalq_csf', 'etalv_csf', 'etalvisf', 'etalrbase_target', 'etalkc', 'etalkint'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalq_csf', 'etalv_csf', 'etalvisf', 'etalrbase_target', 'etalkc', 'etalkint'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalq_csf', 'etalv_csf', 'etalv_isf', 'etalrbase_target', 'etalkdeg', 'etalkint'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalq_csf', 'etalv_csf', 'etalv_isf', 'etalrbase_target', 'etalkdeg', 'etalkint'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalq_csf', 'etalv_csf', 'etalv_isf', 'etalrbase_target', 'etalkdeg', 'etalkint'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">fixed_df</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">day</span>, <span class="va">Cc</span>, colour <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">weight</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>

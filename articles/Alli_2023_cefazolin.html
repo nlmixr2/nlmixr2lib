@@ -291,7 +291,8 @@ re-dosed with 2 g at 4 hours if surgery was ongoing. The analysis used
 </tr>
 <tr class="even">
 <td>
-<code>addSd_Cu</code>, <code>propSd_Cu</code> (unbound)</td>
+<code>addSd_Cc_unbound</code>, <code>propSd_Cc_unbound</code>
+(unbound)</td>
 <td>0.1 mg/L, 0.1</td>
 <td>Results, assay error C0 and C1 for unbound data</td>
 </tr>
@@ -401,7 +402,7 @@ that figure by the maintainers (approximately +/- 5 mg/L).</p>
 <span><span class="va">typ_cmp</span> <span class="op">&lt;-</span> <span class="va">sim_typ</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>minute <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">time</span> <span class="op">*</span> <span class="fl">60</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">minute</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">minute</span>, total_typ <span class="op">=</span> <span class="va">Cc</span>, unbound_typ <span class="op">=</span> <span class="va">Cu</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">minute</span>, total_typ <span class="op">=</span> <span class="va">Cc</span>, unbound_typ <span class="op">=</span> <span class="va">Cc_unbound</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">left_join</span><span class="op">(</span><span class="va">fig1</span>, by <span class="op">=</span> <span class="st">"minute"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
 <span>    total_pct <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">total_typ</span> <span class="op">-</span> <span class="va">total_obs</span><span class="op">)</span> <span class="op">/</span> <span class="va">total_obs</span>,</span>
@@ -570,14 +571,14 @@ against the Figure 1 observed means.</caption>
 <span><span class="co"># Unbound fraction implied by the binding structure at the typical covariates.</span></span>
 <span><span class="co"># The model's Cu / Cc settles near 0.36; the observed means in Figure 1 sit</span></span>
 <span><span class="co"># nearer 0.45-0.5 (see Assumptions and deviations).</span></span>
-<span><span class="va">fu_typ</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">sim_typ</span><span class="op">[</span><span class="va">sim_typ</span><span class="op">$</span><span class="va">time</span> <span class="op">&gt;</span> <span class="fl">1</span>, <span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">Cu</span> <span class="op">/</span> <span class="va">Cc</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">fu_typ</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">sim_typ</span><span class="op">[</span><span class="va">sim_typ</span><span class="op">$</span><span class="va">time</span> <span class="op">&gt;</span> <span class="fl">1</span>, <span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">Cc_unbound</span> <span class="op">/</span> <span class="va">Cc</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">fu_typ</span> <span class="op">&gt;</span> <span class="fl">0.3</span>, <span class="va">fu_typ</span> <span class="op">&lt;</span> <span class="fl">0.45</span><span class="op">)</span></span>
 <span><span class="va">fu_typ</span></span>
 <span><span class="co">#&gt; [1] 0.3624384</span></span></code></pre></div>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Replicates Figure 1 of Alli 2023 (observed means) with a VPC overlay.</span></span>
 <span><span class="va">vpc</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, Total <span class="op">=</span> <span class="va">Cc</span>, Unbound <span class="op">=</span> <span class="va">Cu</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, Total <span class="op">=</span> <span class="va">Cc</span>, Unbound <span class="op">=</span> <span class="va">Cc_unbound</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Total</span>, <span class="va">Unbound</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"analyte"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">time</span>, <span class="va">analyte</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">summarise</span><span class="op">(</span></span>
@@ -808,7 +809,7 @@ first plotted point of Figure 1, which serves as the reference.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">nca_conc</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&lt;=</span> <span class="fl">4</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, Total <span class="op">=</span> <span class="va">Cc</span>, Unbound <span class="op">=</span> <span class="va">Cu</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, Total <span class="op">=</span> <span class="va">Cc</span>, Unbound <span class="op">=</span> <span class="va">Cc_unbound</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Total</span>, <span class="va">Unbound</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"analyte"</span>, values_to <span class="op">=</span> <span class="st">"Cc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co"># Pre-dose rows are present at time 0 (Cc = 0); guard anyway.</span></span>

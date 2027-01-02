@@ -214,8 +214,8 @@ Fattinger et al. (2001).</p>
 overridable fixed parameters): a log-normal <strong>BSEP
 abundance</strong> <code>aBSEP</code> (meanlog -0.26, sdlog 0.403; Burt
 et al. 2016, truncated at +/- 3 SD), and an empirical
-<strong>pool-scaling factor</strong> <code>sens</code> (0.5 / 1 / 1.5)
-that multiplies the total BA pool size.</p>
+<strong>pool-scaling factor</strong> <code>sf_bile_acid_pool</code> (0.5
+/ 1 / 1.5) that multiplies the total BA pool size.</p>
 <p>The same information is available programmatically via the model’s
 <code>population</code> metadata
 (<code>readModelDb("deBruijn_2022_bileacid_bosentan_pbpk")()$population</code>).</p>
@@ -534,15 +534,15 @@ at 200 subjects.</p>
 <h2 id="empirical-scaling-of-the-total-bile-acid-pool-figure-6-and-bosentan-effect-figure-9">Empirical scaling of the total bile-acid pool (Figure 6) and
 bosentan effect (Figure 9)<a class="anchor" aria-label="anchor" href="#empirical-scaling-of-the-total-bile-acid-pool-figure-6-and-bosentan-effect-figure-9"></a>
 </h2>
-<p>Approach 2: the empirical factor <code>sens</code> (0.5 / 1 / 1.5)
-multiplies the gall-bladder content, de novo synthesis, faecal excretion
-and fasting concentration, spanning the reported between-subject range
-in total pool size. Bosentan 500 mg twice daily (08:00 and 20:00) is
-then superimposed to show the cholestatic rise in systemic bile
-acids.</p>
+<p>Approach 2: the empirical factor <code>sf_bile_acid_pool</code> (0.5
+/ 1 / 1.5) multiplies the gall-bladder content, de novo synthesis,
+faecal excretion and fasting concentration, spanning the reported
+between-subject range in total pool size. Bosentan 500 mg twice daily
+(08:00 and 20:00) is then superimposed to show the cholestatic rise in
+systemic bile acids.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">solve_sens</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">sens_val</span>, <span class="va">with_bosentan</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mod</span>, sens <span class="op">=</span> <span class="va">sens_val</span><span class="op">)</span></span>
+<span>  <span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span><span class="va">mod</span>, sf_bile_acid_pool <span class="op">=</span> <span class="va">sens_val</span><span class="op">)</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">56</span>, by <span class="op">=</span> <span class="fl">0.02</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="va">with_bosentan</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="co"># 500 mg bosentan at 08:00 and 20:00 each day</span></span>
@@ -552,7 +552,7 @@ acids.</p>
 <span>  <span class="op">}</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">m</span>, <span class="va">ev</span>, atol <span class="op">=</span> <span class="fl">1e-9</span>, rtol <span class="op">=</span> <span class="fl">1e-9</span>, maxsteps <span class="op">=</span> <span class="fl">1000000L</span>,</span>
 <span>                       returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>time <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">time</span>, Cc <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">Cc</span>, sens <span class="op">=</span> <span class="va">sens_val</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>time <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">time</span>, Cc <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">Cc</span>, sf_bile_acid_pool <span class="op">=</span> <span class="va">sens_val</span>,</span>
 <span>             bosentan <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">with_bosentan</span>, <span class="st">"with bosentan"</span>, <span class="st">"no bosentan"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
@@ -560,17 +560,17 @@ acids.</p>
 <span>  <span class="fu">solve_sens</span><span class="op">(</span><span class="fl">0.5</span>, <span class="cn">FALSE</span><span class="op">)</span>, <span class="fu">solve_sens</span><span class="op">(</span><span class="fl">1</span>, <span class="cn">FALSE</span><span class="op">)</span>, <span class="fu">solve_sens</span><span class="op">(</span><span class="fl">1.5</span>, <span class="cn">FALSE</span><span class="op">)</span>,</span>
 <span>  <span class="fu">solve_sens</span><span class="op">(</span><span class="fl">0.5</span>, <span class="cn">TRUE</span><span class="op">)</span>, <span class="fu">solve_sens</span><span class="op">(</span><span class="fl">1</span>, <span class="cn">TRUE</span><span class="op">)</span>, <span class="fu">solve_sens</span><span class="op">(</span><span class="fl">1.5</span>, <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sens` to `0.5`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sens` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sens` to `1.5`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sens` to `0.5`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sens` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `sens` to `1.5`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_bile_acid_pool` to `0.5`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_bile_acid_pool` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_bile_acid_pool` to `1.5`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_bile_acid_pool` to `0.5`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_bile_acid_pool` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `sf_bile_acid_pool` to `1.5`</span></span>
 <span></span>
-<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sens_grid</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc</span>, color <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">sens</span><span class="op">)</span>, linetype <span class="op">=</span> <span class="va">bosentan</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sens_grid</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc</span>, color <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">sf_bile_acid_pool</span><span class="op">)</span>, linetype <span class="op">=</span> <span class="va">bosentan</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Time (h)"</span>, y <span class="op">=</span> <span class="st">"Plasma bile-acid concentration (uM)"</span>,</span>
-<span>       color <span class="op">=</span> <span class="st">"sens"</span>, linetype <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>       color <span class="op">=</span> <span class="st">"sf_bile_acid_pool"</span>, linetype <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>       title <span class="op">=</span> <span class="st">"Figures 6 &amp; 9 - pool scaling and bosentan-induced cholestasis"</span>,</span>
 <span>       caption <span class="op">=</span> <span class="st">"Dashed = no bosentan; solid = 500 mg bosentan twice daily."</span><span class="op">)</span></span></code></pre></div>
 <p><img src="deBruijn_2022_bile_acid_cholestasis_files/figure-html/figure-6-9-1.png" class="r-plt" alt="" width="672"></p>
@@ -578,16 +578,16 @@ acids.</p>
 <code class="sourceCode R"><span></span>
 <span><span class="co"># Peak BA by scenario.</span></span>
 <span><span class="va">peak_by</span> <span class="op">&lt;-</span> <span class="va">sens_grid</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">sens</span>, <span class="va">bosentan</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">sf_bile_acid_pool</span>, <span class="va">bosentan</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>cmax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span>
 <span><span class="va">peak_by</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span><span class="st">"sens"</span> <span class="op">=</span> <span class="va">sens</span>, <span class="st">"Scenario"</span> <span class="op">=</span> <span class="va">bosentan</span>, <span class="st">"BA Cmax (uM)"</span> <span class="op">=</span> <span class="va">cmax</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span><span class="st">"sf_bile_acid_pool"</span> <span class="op">=</span> <span class="va">sf_bile_acid_pool</span>, <span class="st">"Scenario"</span> <span class="op">=</span> <span class="va">bosentan</span>, <span class="st">"BA Cmax (uM)"</span> <span class="op">=</span> <span class="va">cmax</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">2</span>, caption <span class="op">=</span> <span class="st">"Peak systemic BA by pool-scaling scenario and bosentan treatment."</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <caption>Peak systemic BA by pool-scaling scenario and bosentan
 treatment.</caption>
 <thead><tr class="header">
-<th align="right">sens</th>
+<th align="right">sf_bile_acid_pool</th>
 <th align="left">Scenario</th>
 <th align="right">BA Cmax (uM)</th>
 </tr></thead>
@@ -626,10 +626,10 @@ treatment.</caption>
 </table>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
-<span><span class="va">cmax_s1_no</span> <span class="op">&lt;-</span> <span class="va">peak_by</span><span class="op">$</span><span class="va">cmax</span><span class="op">[</span><span class="va">peak_by</span><span class="op">$</span><span class="va">sens</span> <span class="op">==</span> <span class="fl">1</span> <span class="op">&amp;</span> <span class="va">peak_by</span><span class="op">$</span><span class="va">bosentan</span> <span class="op">==</span> <span class="st">"no bosentan"</span><span class="op">]</span></span>
-<span><span class="va">cmax_s1_yes</span> <span class="op">&lt;-</span> <span class="va">peak_by</span><span class="op">$</span><span class="va">cmax</span><span class="op">[</span><span class="va">peak_by</span><span class="op">$</span><span class="va">sens</span> <span class="op">==</span> <span class="fl">1</span> <span class="op">&amp;</span> <span class="va">peak_by</span><span class="op">$</span><span class="va">bosentan</span> <span class="op">==</span> <span class="st">"with bosentan"</span><span class="op">]</span></span>
-<span><span class="va">cmax_s15_no</span> <span class="op">&lt;-</span> <span class="va">peak_by</span><span class="op">$</span><span class="va">cmax</span><span class="op">[</span><span class="va">peak_by</span><span class="op">$</span><span class="va">sens</span> <span class="op">==</span> <span class="fl">1.5</span> <span class="op">&amp;</span> <span class="va">peak_by</span><span class="op">$</span><span class="va">bosentan</span> <span class="op">==</span> <span class="st">"no bosentan"</span><span class="op">]</span></span>
-<span><span class="va">cmax_s05_no</span> <span class="op">&lt;-</span> <span class="va">peak_by</span><span class="op">$</span><span class="va">cmax</span><span class="op">[</span><span class="va">peak_by</span><span class="op">$</span><span class="va">sens</span> <span class="op">==</span> <span class="fl">0.5</span> <span class="op">&amp;</span> <span class="va">peak_by</span><span class="op">$</span><span class="va">bosentan</span> <span class="op">==</span> <span class="st">"no bosentan"</span><span class="op">]</span></span>
+<span><span class="va">cmax_s1_no</span> <span class="op">&lt;-</span> <span class="va">peak_by</span><span class="op">$</span><span class="va">cmax</span><span class="op">[</span><span class="va">peak_by</span><span class="op">$</span><span class="va">sf_bile_acid_pool</span> <span class="op">==</span> <span class="fl">1</span> <span class="op">&amp;</span> <span class="va">peak_by</span><span class="op">$</span><span class="va">bosentan</span> <span class="op">==</span> <span class="st">"no bosentan"</span><span class="op">]</span></span>
+<span><span class="va">cmax_s1_yes</span> <span class="op">&lt;-</span> <span class="va">peak_by</span><span class="op">$</span><span class="va">cmax</span><span class="op">[</span><span class="va">peak_by</span><span class="op">$</span><span class="va">sf_bile_acid_pool</span> <span class="op">==</span> <span class="fl">1</span> <span class="op">&amp;</span> <span class="va">peak_by</span><span class="op">$</span><span class="va">bosentan</span> <span class="op">==</span> <span class="st">"with bosentan"</span><span class="op">]</span></span>
+<span><span class="va">cmax_s15_no</span> <span class="op">&lt;-</span> <span class="va">peak_by</span><span class="op">$</span><span class="va">cmax</span><span class="op">[</span><span class="va">peak_by</span><span class="op">$</span><span class="va">sf_bile_acid_pool</span> <span class="op">==</span> <span class="fl">1.5</span> <span class="op">&amp;</span> <span class="va">peak_by</span><span class="op">$</span><span class="va">bosentan</span> <span class="op">==</span> <span class="st">"no bosentan"</span><span class="op">]</span></span>
+<span><span class="va">cmax_s05_no</span> <span class="op">&lt;-</span> <span class="va">peak_by</span><span class="op">$</span><span class="va">cmax</span><span class="op">[</span><span class="va">peak_by</span><span class="op">$</span><span class="va">sf_bile_acid_pool</span> <span class="op">==</span> <span class="fl">0.5</span> <span class="op">&amp;</span> <span class="va">peak_by</span><span class="op">$</span><span class="va">bosentan</span> <span class="op">==</span> <span class="st">"no bosentan"</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="va">cmax_s1_yes</span> <span class="op">&gt;</span> <span class="va">cmax_s1_no</span>, <span class="co"># bosentan raises systemic bile acids</span></span>
 <span>  <span class="va">cmax_s15_no</span> <span class="op">&gt;</span> <span class="va">cmax_s1_no</span>, <span class="co"># larger pool -&gt; higher peak</span></span>
@@ -702,9 +702,9 @@ deposited code zeroes out-of-bound draws; this vignette excludes them
 Monte Carlo iterations.</li>
 <li>
 <strong>Empirical pool scaling.</strong> Approach 2’s factor
-<code>sens</code> (0.5 / 1 / 1.5) multiplies the gall-bladder content,
-de novo synthesis, faecal excretion and fasting concentration, as in the
-deposited code.</li>
+<code>sf_bile_acid_pool</code> (0.5 / 1 / 1.5) multiplies the
+gall-bladder content, de novo synthesis, faecal excretion and fasting
+concentration, as in the deposited code.</li>
 <li>
 <strong>Molecular weights for dosing.</strong> The bosentan oral
 dose is converted from mg to umol with MW 551.6 g/mol (Table 1). The

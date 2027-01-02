@@ -304,7 +304,7 @@ absorption/gastric rates</td>
 <td>Table 3 / MCSim defaults</td>
 </tr>
 <tr class="odd">
-<td>Enterohepatic bile-transit delay <code>tau</code> = 8 h</td>
+<td>Enterohepatic bile-transit delay <code>tlag_bile</code> = 8 h</td>
 <td>MCSim Dynamics (<code>CalcDelay(..., 8)</code>)</td>
 </tr>
 <tr class="even">
@@ -929,9 +929,9 @@ order-of-magnitude agreement of all four outputs.</li>
 <strong>Tabulated but unused delay terms.</strong> Table 3 lists
 <code>Lymphlag</code> and <code>Gutlag</code> (each 3.01 h), but the
 deposited MCSim code does not use them in its dynamics; only the 8 h
-liver-to-gut bile-transit delay (<code>tau</code>) is active in the
-enterohepatic recirculation. The maintainers follow the deposited code,
-which is what was fitted. One consequence is that the pronounced
+liver-to-gut bile-transit delay (<code>tlag_bile</code>) is active in
+the enterohepatic recirculation. The maintainers follow the deposited
+code, which is what was fitted. One consequence is that the pronounced
 absorption lag of the published per-volunteer blood DPHP curves (which
 also used calibrated local uptake parameters) is not reproduced by the
 default parameter set.</li>

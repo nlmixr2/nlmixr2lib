@@ -317,7 +317,7 @@ The table below collects all equations and parameters in one place.</p>
 </tr>
 <tr class="odd">
 <td>PK</td>
-<td><code>lra</code></td>
+<td><code>lrate_weibull</code></td>
 <td>
 <code>log(1 / 58.1)</code> (1/h)</td>
 <td>Supplement Table S1: <code>MDT = 58.1 h</code> (RSE 4.7%, 95% CI
@@ -325,7 +325,7 @@ The table below collects all equations and parameters in one place.</p>
 </tr>
 <tr class="even">
 <td>PK</td>
-<td><code>lgam1</code></td>
+<td><code>lshape_weibull</code></td>
 <td>
 <code>log(1.85)</code> (unitless)</td>
 <td>Supplement Table S1: <code>B = 1.85</code> (RSE 3.3%, 95% CI
@@ -380,7 +380,7 @@ The table below collects all equations and parameters in one place.</p>
 </tr>
 <tr class="odd">
 <td>PK</td>
-<td><code>etalra</code></td>
+<td><code>etalrate_weibull</code></td>
 <td>
 <code>0.0609</code> (variance)</td>
 <td>Supplement Table S1: <code>omega^2 MDT = 0.0609</code> (RSE 23.7%,
@@ -653,7 +653,7 @@ deterministic verification.</p>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>treatment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">treatment</span>, levels <span class="op">=</span> <span class="va">treatment_levels</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalra', 'etalvc', 'etalcl', 'etalogitfrel'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrate_weibull', 'etalvc', 'etalcl', 'etalogitfrel'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span></span>
 <span><span class="co"># Stochastic motor and sensory block simulations (IIV on PK and PD; sigma = NA</span></span>
@@ -1452,8 +1452,8 @@ packaged models use the library’s canonical Weibull release parameters
 <code>lra = log(1/MDT)</code> and <code>lgam1 = log(B)</code>, which
 evaluate to the exact same hazard
 <code>kd = gam1 * ra * (ra * t)^(gam1 - 1)</code>. Because
-<code>log(ra) = -log(MDT)</code> and <code>etalra</code> is independent
-of all other random effects (diagonal omega matrix),
+<code>log(ra) = -log(MDT)</code> and <code>etalrate_weibull</code> is
+independent of all other random effects (diagonal omega matrix),
 <code>etalra ~ 0.0609</code> has the exact same distribution as
 <code>etalmdt ~ 0.0609</code>.</li>
 <li>

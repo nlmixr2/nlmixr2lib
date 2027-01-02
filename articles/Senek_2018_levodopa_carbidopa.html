@@ -281,14 +281,14 @@ Q/F, 1 for VC/F and VP/F</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lmtt1</code>, <code>lmtt2</code> (LD)</td>
+<code>lmtt_fast</code>, <code>lmtt_slow</code> (LD)</td>
 <td>
 <code>log(16.1)</code>, <code>log(86.2)</code> min</td>
 <td>Table 2</td>
 </tr>
 <tr class="even">
 <td>
-<code>logitffo</code> (LD <code>fa1</code>)</td>
+<code>logitf_fast</code> (LD <code>fa1</code>)</td>
 <td><code>logit(0.749)</code></td>
 <td>Table 2 (logit scale, footnote double-dagger)</td>
 </tr>
@@ -332,7 +332,8 @@ Q/F, 1 for VC/F and VP/F</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lmtt1_carbidopa</code>, <code>lmtt2_carbidopa</code>
+<code>lmtt_fast_carbidopa</code>,
+<code>lmtt_slow_carbidopa</code>
 </td>
 <td>
 <code>log(34.6)</code>, <code>log(121)</code> min</td>
@@ -340,7 +341,7 @@ Q/F, 1 for VC/F and VP/F</td>
 </tr>
 <tr class="even">
 <td>
-<code>logitffo_carbidopa</code> (CD <code>fa1</code>)</td>
+<code>logitf_fast_carbidopa</code> (CD <code>fa1</code>)</td>
 <td><code>logit(0.570)</code></td>
 <td>Table 2</td>
 </tr>
@@ -359,7 +360,7 @@ Q/F, 1 for VC/F and VP/F</td>
 <td>
 <code>cov_age_cl_carbidopa</code>,
 <code>cov_dis_pd_hy_cl_carbidopa</code>,
-<code>cov_sexf_mtt2_carbidopa</code>
+<code>cov_sexf_mtt_slow_carbidopa</code>
 </td>
 <td>
 <code>fixed(-0.0119)</code>, <code>fixed(0.0141)</code>,
@@ -413,7 +414,7 @@ pass.</p>
 <span><span class="op">}</span></span>
 <span><span class="va">vc_cd</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">wt</span> <span class="op">=</span> <span class="fl">70</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lvc_carbidopa"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">wt</span> <span class="op">/</span> <span class="fl">70</span></span>
 <span><span class="va">mtt2_cd</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">sexf</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lmtt2_carbidopa"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"cov_sexf_mtt2_carbidopa"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="va">sexf</span> <span class="op">-</span> <span class="fl">0.389</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"lmtt_slow_carbidopa"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"cov_sexf_mtt_slow_carbidopa"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="va">sexf</span> <span class="op">-</span> <span class="fl">0.389</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">frel_ld</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">age</span><span class="op">)</span> <span class="fl">1</span> <span class="op">+</span> <span class="va">p</span><span class="op">[[</span><span class="st">"cov_age_fdepot"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="va">age</span> <span class="op">-</span> <span class="fl">48.7</span><span class="op">)</span></span>
 <span></span>

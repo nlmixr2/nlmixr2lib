@@ -293,8 +293,8 @@ initial value R02</li>
 </ul>
 <p>The packaged models use <code>central</code> (plasma, nmol),
 <code>is_tumor</code> (PT interstitium, nmol), <code>lnode</code> (TDLN
-interstitium, nmol), and <code>total_target_tumor</code> /
-<code>total_target_lnode</code> (nM). Outputs are the total antibody
+interstitium, nmol), and <code>target_tumor_total</code> /
+<code>target_lnode_total</code> (nM). Outputs are the total antibody
 concentrations <code>Cc</code>, <code>Ctumor</code> and
 <code>Clnode</code> (nM). Doses are in nmol.</p>
 <div class="section level3">
@@ -440,7 +440,7 @@ the second table lists the organ- and antibody-specific values (Salgado
 <tbody>
 <tr class="odd">
 <td>
-<code>sigma_l</code> (sigma_L)</td>
+<code>reflection_lymph</code> (sigma_L)</td>
 <td>0.2 (fixed)</td>
 <td>Table 1 footnote (ref 27)</td>
 </tr>
@@ -494,8 +494,8 @@ the second table lists the organ- and antibody-specific values (Salgado
 </tr>
 <tr class="even">
 <td>ODEs <code>central</code>, <code>is_tumor</code>,
-<code>total_target_tumor</code>, <code>lnode</code>,
-<code>total_target_lnode</code>
+<code>target_tumor_total</code>, <code>lnode</code>,
+<code>target_lnode_total</code>
 </td>
 <td>n/a</td>
 <td>Appendix A Eqs. A1-A5 (synthesis term: see above)</td>
@@ -525,15 +525,15 @@ the second table lists the organ- and antibody-specific values (Salgado
 </table>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">param_names</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  <span class="st">"sigma_v"</span>, <span class="st">"q_lymph_organ"</span>, <span class="st">"v_isf_tumor"</span>, <span class="st">"lvc"</span>, <span class="st">"r0_tumor"</span>, <span class="st">"r0_lnode"</span>,</span>
-<span>  <span class="st">"kd"</span>, <span class="st">"kd_fcrn"</span>, <span class="st">"dln"</span>, <span class="st">"lcl"</span></span>
+<span>  <span class="st">"reflection_vascular"</span>, <span class="st">"q_lymph_organ"</span>, <span class="st">"v_isf_tumor"</span>, <span class="st">"lvc"</span>, <span class="st">"r0_tumor"</span>, <span class="st">"r0_lnode"</span>,</span>
+<span>  <span class="st">"kd"</span>, <span class="st">"kd_fcrn"</span>, <span class="st">"pow_fcrn_bound_fraction"</span>, <span class="st">"lcl"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">ptab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">models</span><span class="op">)</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">ini</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode</a></span><span class="op">(</span><span class="va">mods</span><span class="op">[[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">$</span><span class="va">iniDf</span></span>
 <span>  <span class="va">est</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">ini</span><span class="op">$</span><span class="va">est</span>, <span class="va">ini</span><span class="op">$</span><span class="va">name</span><span class="op">)</span><span class="op">[</span><span class="va">param_names</span><span class="op">]</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    panel <span class="op">=</span> <span class="va">models</span><span class="op">$</span><span class="va">panel</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>,</span>
-<span>    sigma_V <span class="op">=</span> <span class="va">est</span><span class="op">[[</span><span class="st">"sigma_v"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    sigma_V <span class="op">=</span> <span class="va">est</span><span class="op">[[</span><span class="st">"reflection_vascular"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>    Lorgan <span class="op">=</span> <span class="va">est</span><span class="op">[[</span><span class="st">"q_lymph_organ"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>    VISF_PT <span class="op">=</span> <span class="va">est</span><span class="op">[[</span><span class="st">"v_isf_tumor"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>    Vp <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">est</span><span class="op">[[</span><span class="st">"lvc"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
@@ -541,7 +541,7 @@ the second table lists the organ- and antibody-specific values (Salgado
 <span>    R02 <span class="op">=</span> <span class="va">est</span><span class="op">[[</span><span class="st">"r0_lnode"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>    Kd <span class="op">=</span> <span class="va">est</span><span class="op">[[</span><span class="st">"kd"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>    Kd_FcRn <span class="op">=</span> <span class="va">est</span><span class="op">[[</span><span class="st">"kd_fcrn"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>    dln <span class="op">=</span> <span class="va">est</span><span class="op">[[</span><span class="st">"dln"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    pow_fcrn_bound_fraction <span class="op">=</span> <span class="va">est</span><span class="op">[[</span><span class="st">"pow_fcrn_bound_fraction"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>    CLp <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">est</span><span class="op">[[</span><span class="st">"lcl"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -550,25 +550,25 @@ the second table lists the organ- and antibody-specific values (Salgado
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span></span>
 <span>    <span class="st">"Panel"</span> <span class="op">=</span> <span class="va">panel</span>, <span class="st">"sigma_V"</span> <span class="op">=</span> <span class="va">sigma_V</span>, <span class="st">"Lorgan (L/h)"</span> <span class="op">=</span> <span class="va">Lorgan</span>,</span>
 <span>    <span class="st">"VISF,PT (L)"</span> <span class="op">=</span> <span class="va">VISF_PT</span>, <span class="st">"Vp (L)"</span> <span class="op">=</span> <span class="va">Vp</span>, <span class="st">"R01 (nM)"</span> <span class="op">=</span> <span class="va">R01</span>, <span class="st">"R02 (nM)"</span> <span class="op">=</span> <span class="va">R02</span>,</span>
-<span>    <span class="st">"Kd (nM)"</span> <span class="op">=</span> <span class="va">Kd</span>, <span class="st">"Kd,FcRn (nM)"</span> <span class="op">=</span> <span class="va">Kd_FcRn</span>, <span class="st">"dln"</span> <span class="op">=</span> <span class="va">dln</span>, <span class="st">"CLp (L/h)"</span> <span class="op">=</span> <span class="va">CLp</span></span>
+<span>    <span class="st">"Kd (nM)"</span> <span class="op">=</span> <span class="va">Kd</span>, <span class="st">"Kd,FcRn (nM)"</span> <span class="op">=</span> <span class="va">Kd_FcRn</span>, <span class="st">"pow_fcrn_bound_fraction"</span> <span class="op">=</span> <span class="va">pow_fcrn_bound_fraction</span>, <span class="st">"CLp (L/h)"</span> <span class="op">=</span> <span class="va">CLp</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>caption <span class="op">=</span> <span class="st">"Organ- and antibody-specific parameters as packaged (Salgado 2022 Table 1: sigma_V, Lorgan, VISF,PT, Vp; Table 2: R01, R02, Kd, Kd,FcRn, dln, CLp)."</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
+<table style="width:100%;" class="table">
 <caption>Organ- and antibody-specific parameters as packaged (Salgado
 2022 Table 1: sigma_V, Lorgan, VISF,PT, Vp; Table 2: R01, R02, Kd,
 Kd,FcRn, dln, CLp).</caption>
 <colgroup>
+<col width="5%">
 <col width="6%">
-<col width="8%">
-<col width="13%">
-<col width="12%">
-<col width="7%">
-<col width="9%">
-<col width="9%">
-<col width="8%">
-<col width="13%">
-<col width="4%">
 <col width="10%">
+<col width="10%">
+<col width="5%">
+<col width="7%">
+<col width="7%">
+<col width="6%">
+<col width="10%">
+<col width="20%">
+<col width="8%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Panel</th>
@@ -580,7 +580,7 @@ Kd,FcRn, dln, CLp).</caption>
 <th align="right">R02 (nM)</th>
 <th align="right">Kd (nM)</th>
 <th align="right">Kd,FcRn (nM)</th>
-<th align="right">dln</th>
+<th align="right">pow_fcrn_bound_fraction</th>
 <th align="right">CLp (L/h)</th>
 </tr></thead>
 <tbody>
@@ -1098,7 +1098,7 @@ dln = 5, and the text reduces the local lymph flows (Lorgan and Laff) by
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">brA</span> <span class="op">&lt;-</span> <span class="va">mods</span><span class="op">[[</span><span class="st">"j"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">brA_ini</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode</a></span><span class="op">(</span><span class="va">brA</span><span class="op">)</span><span class="op">$</span><span class="va">iniDf</span><span class="op">$</span><span class="va">est</span>, <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode</a></span><span class="op">(</span><span class="va">brA</span><span class="op">)</span><span class="op">$</span><span class="va">iniDf</span><span class="op">$</span><span class="va">name</span><span class="op">)</span></span>
-<span><span class="va">resected</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>r0_tumor <span class="op">=</span> <span class="fl">0.001</span>, r0_lnode <span class="op">=</span> <span class="fl">2.5</span>, dln <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="va">resected</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>r0_tumor <span class="op">=</span> <span class="fl">0.001</span>, r0_lnode <span class="op">=</span> <span class="fl">2.5</span>, pow_fcrn_bound_fraction <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="va">fig4</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="fu">simulate_suv</span><span class="op">(</span><span class="va">brA</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>scenario <span class="op">=</span> <span class="st">"Neoadjuvant (Table 2 breast, atezolizumab)"</span><span class="op">)</span>,</span>
 <span>  <span class="fu">simulate_suv</span><span class="op">(</span><span class="va">brA</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">resected</span>, q_lymph_organ <span class="op">=</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">brA_ini</span><span class="op">[[</span><span class="st">"q_lymph_organ"</span><span class="op">]</span><span class="op">]</span>, q_tumor_lymph_node <span class="op">=</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">brA_ini</span><span class="op">[[</span><span class="st">"q_tumor_lymph_node"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1173,8 +1173,8 @@ intratumoral node with no target (R02 = 0). The values are used exactly
 as printed, including the CLp column.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">brT</span> <span class="op">&lt;-</span> <span class="va">mods</span><span class="op">[[</span><span class="st">"e"</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="va">appE_common</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>sigma_v <span class="op">=</span> <span class="fl">0.87</span>, q_lymph_organ <span class="op">=</span> <span class="fl">0.008</span>, v_isf_tumor <span class="op">=</span> <span class="fl">0.1122</span>, lvc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span>,</span>
-<span>                 r0_tumor <span class="op">=</span> <span class="fl">500</span>, kd <span class="op">=</span> <span class="fl">5</span>, kd_fcrn <span class="op">=</span> <span class="fl">2400</span>, dln <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="va">appE_common</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>reflection_vascular <span class="op">=</span> <span class="fl">0.87</span>, q_lymph_organ <span class="op">=</span> <span class="fl">0.008</span>, v_isf_tumor <span class="op">=</span> <span class="fl">0.1122</span>, lvc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span>,</span>
+<span>                 r0_tumor <span class="op">=</span> <span class="fl">500</span>, kd <span class="op">=</span> <span class="fl">5</span>, kd_fcrn <span class="op">=</span> <span class="fl">2400</span>, pow_fcrn_bound_fraction <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="va">fig5</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="fu">simulate_suv</span><span class="op">(</span><span class="va">brT</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">appE_common</span>, q_tumor_lymph_node <span class="op">=</span> <span class="fl">0.04</span>, q_lymph_node_plasma <span class="op">=</span> <span class="fl">0.004</span>, r0_lnode <span class="op">=</span> <span class="fl">100</span>, lcl <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.004</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>scenario <span class="op">=</span> <span class="st">"Peritumoral"</span><span class="op">)</span>,</span>
@@ -1239,7 +1239,7 @@ insensitive to kdeg.</p>
 <code class="sourceCode R"><span><span class="va">bl</span> <span class="op">&lt;-</span> <span class="va">mods</span><span class="op">[[</span><span class="st">"k"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">bl_ini</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode</a></span><span class="op">(</span><span class="va">bl</span><span class="op">)</span><span class="op">$</span><span class="va">iniDf</span><span class="op">$</span><span class="va">est</span>, <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxode2.html" class="external-link">rxode</a></span><span class="op">(</span><span class="va">bl</span><span class="op">)</span><span class="op">$</span><span class="va">iniDf</span><span class="op">$</span><span class="va">name</span><span class="op">)</span></span>
 <span><span class="va">folds</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.3</span>, <span class="fl">0.5</span>, <span class="fl">0.7</span>, <span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">5</span>, <span class="fl">7</span>, <span class="fl">10</span>, <span class="fl">50</span>, <span class="fl">100</span><span class="op">)</span></span>
-<span><span class="va">sens_par</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"r0_tumor"</span>, <span class="st">"dln"</span>, <span class="st">"kd"</span>, <span class="st">"kint"</span>, <span class="st">"kdeg"</span><span class="op">)</span></span>
+<span><span class="va">sens_par</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"r0_tumor"</span>, <span class="st">"pow_fcrn_bound_fraction"</span>, <span class="st">"kd"</span>, <span class="st">"kint"</span>, <span class="st">"kdeg"</span><span class="op">)</span></span>
 <span><span class="va">fig6</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">sens_par</span>, <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">folds</span>, <span class="kw">function</span><span class="op">(</span><span class="va">f</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">pp</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">f</span> <span class="op">*</span> <span class="va">bl_ini</span><span class="op">[[</span><span class="va">p</span><span class="op">]</span><span class="op">]</span>, <span class="va">p</span><span class="op">)</span></span>
@@ -1283,7 +1283,7 @@ insensitive to kdeg.</p>
 <td align="right">15.16</td>
 </tr>
 <tr class="even">
-<td align="left">dln</td>
+<td align="left">pow_fcrn_bound_fraction</td>
 <td align="right">6.26</td>
 <td align="right">9.21</td>
 <td align="right">11.18</td>
@@ -1311,7 +1311,7 @@ insensitive to kdeg.</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu">at</span><span class="op">(</span><span class="st">"r0_tumor"</span>, <span class="fl">10</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fu">at</span><span class="op">(</span><span class="st">"r0_tumor"</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fu">at</span><span class="op">(</span><span class="st">"r0_tumor"</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fu">at</span><span class="op">(</span><span class="st">"r0_tumor"</span>, <span class="fl">0.1</span><span class="op">)</span>,</span>
-<span>  <span class="fu">at</span><span class="op">(</span><span class="st">"dln"</span>, <span class="fl">10</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fu">at</span><span class="op">(</span><span class="st">"dln"</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>  <span class="fu">at</span><span class="op">(</span><span class="st">"pow_fcrn_bound_fraction"</span>, <span class="fl">10</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fu">at</span><span class="op">(</span><span class="st">"pow_fcrn_bound_fraction"</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>  <span class="fu">at</span><span class="op">(</span><span class="st">"kd"</span>, <span class="fl">10</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu">at</span><span class="op">(</span><span class="st">"kd"</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fu">at</span><span class="op">(</span><span class="st">"kd"</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu">at</span><span class="op">(</span><span class="st">"kd"</span>, <span class="fl">0.1</span><span class="op">)</span>,</span>
 <span>  <span class="fu">at</span><span class="op">(</span><span class="st">"kint"</span>, <span class="fl">10</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu">at</span><span class="op">(</span><span class="st">"kint"</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fu">at</span><span class="op">(</span><span class="st">"kint"</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu">at</span><span class="op">(</span><span class="st">"kint"</span>, <span class="fl">0.1</span><span class="op">)</span>,</span>
 <span>  <span class="co"># kdeg: Section 3.5 calls it 'not a sensitive model parameter'</span></span>

@@ -304,31 +304,31 @@ table below collects the key origins.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lklb</code> (k_LB)</td>
+<code>lk_liver_blood</code> (k_LB)</td>
 <td>6 1/h (fixed)</td>
 <td>Table 3</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lt50</code> (T50)</td>
+<code>lt50_release_liver</code> (T50)</td>
 <td>144 h (fixed)</td>
 <td>Table 3</td>
 </tr>
 <tr class="even">
 <td>
-<code>lsigtliver</code> (sigma_LB)</td>
+<code>lwidth_release_liver</code> (sigma_LB)</td>
 <td>0.1 h (fixed)</td>
 <td>Table 3</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lfinc</code> (F_inc)</td>
+<code>lf_invasion_sporozoite</code> (F_inc)</td>
 <td>0.00119 (fixed)</td>
 <td>Table 3 / Table S3</td>
 </tr>
 <tr class="even">
 <td>
-<code>lrhogr</code> / <code>lrhoec50</code> (correlation
+<code>lscale_kgrow</code> / <code>lscale_ec50</code> (correlation
 scalings)</td>
 <td>1 (fixed)</td>
 <td>Table 3 (rho = 1)</td>
@@ -593,7 +593,7 @@ and then burst near Day 6, seeding the blood stage, which either grows
 <span></span>
 <span><span class="va">one_mod</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span></span>
 <span>  etalcl <span class="op">=</span> <span class="fl">0</span>, etalvc <span class="op">=</span> <span class="fl">0</span>, etalvp <span class="op">=</span> <span class="fl">0</span>, etald1 <span class="op">=</span> <span class="fl">0</span>, etaltlag <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>  etalfrel <span class="op">=</span> <span class="fl">0</span>, etalfinc <span class="op">=</span> <span class="fl">0</span>, etalrhogr <span class="op">=</span> <span class="fl">0</span>, etalrhoec50 <span class="op">=</span> <span class="fl">0</span></span>
+<span>  etalfrel <span class="op">=</span> <span class="fl">0</span>, etalf_invasion_sporozoite <span class="op">=</span> <span class="fl">0</span>, etalscale_kgrow <span class="op">=</span> <span class="fl">0</span>, etalscale_ec50 <span class="op">=</span> <span class="fl">0</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `etalcl` to `0`</span></span>
@@ -602,12 +602,12 @@ and then burst near Day 6, seeding the blood stage, which either grows
 <span><span class="co">#&gt; ℹ change initial estimate of `etald1` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `etaltlag` to `0`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `etalfrel` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `etalfinc` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `etalrhogr` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `etalrhoec50` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `etalf_invasion_sporozoite` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `etalscale_kgrow` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `etalscale_ec50` to `0`</span></span>
 <span><span class="va">one_sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">one_mod</span>, events <span class="op">=</span> <span class="va">one_events</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etald1', 'etaltlag', 'etalfrel', 'etalfinc', 'etalrhogr', 'etalrhoec50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etald1', 'etaltlag', 'etalfrel', 'etalf_invasion_sporozoite', 'etalscale_kgrow', 'etalscale_ec50'</span></span>
 <span><span class="co">#&gt; Warning: </span></span>
 <span><span class="co">#&gt; with negative times, compartments initialize at first negative observed time</span></span>
 <span><span class="co">#&gt; with positive times, compartments initialize at time zero</span></span>

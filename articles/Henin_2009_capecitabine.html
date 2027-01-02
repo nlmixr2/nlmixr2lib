@@ -202,28 +202,28 @@ into central</td>
 </tr>
 <tr class="even">
 <td>
-<code>lk</code> ↔︎ K (1/week)</td>
+<code>lkel</code> ↔︎ K (1/week)</td>
 <td>log(0.102)</td>
 <td>
 <code>.lst</code> FINAL PARAMETER ESTIMATE TH 1 (TVK)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>b00</code> ↔︎ B00</td>
+<code>logite0_pdv0</code> ↔︎ B00</td>
 <td>4.14</td>
 <td>
 <code>.lst</code> FINAL PARAMETER ESTIMATE TH 2</td>
 </tr>
 <tr class="even">
 <td>
-<code>b10</code> ↔︎ B10</td>
+<code>logite0_pdv1</code> ↔︎ B10</td>
 <td>0.855</td>
 <td>
 <code>.lst</code> FINAL PARAMETER ESTIMATE TH 3</td>
 </tr>
 <tr class="odd">
 <td>
-<code>b20</code> ↔︎ B20</td>
+<code>logite0_pdv2</code> ↔︎ B20</td>
 <td>1.47</td>
 <td>
 <code>.lst</code> FINAL PARAMETER ESTIMATE TH 4</td>
@@ -244,21 +244,21 @@ into central</td>
 </tr>
 <tr class="even">
 <td>
-<code>lb01</code> ↔︎ B01</td>
+<code>llogit_increment_le1_pdv0</code> ↔︎ B01</td>
 <td>log(0.626)</td>
 <td>
 <code>.lst</code> FINAL PARAMETER ESTIMATE TH 7</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lb11</code> ↔︎ B11</td>
+<code>llogit_increment_le1_pdv1</code> ↔︎ B11</td>
 <td>log(7.24)</td>
 <td>
 <code>.lst</code> FINAL PARAMETER ESTIMATE TH 8</td>
 </tr>
 <tr class="even">
 <td>
-<code>lb21</code> ↔︎ B21</td>
+<code>llogit_increment_le1_pdv2</code> ↔︎ B21</td>
 <td>log(0.330)</td>
 <td>
 <code>.lst</code> FINAL PARAMETER ESTIMATE TH 9</td>
@@ -366,9 +366,11 @@ Emax ordering <code>EMAX2 &gt; EMAX1 &gt; EMAX0</code> (paper Table 4)
 gives steeper transitions out of higher previous grades.</li>
 <li>The “dose-off” baseline check: with no dosing,
 <code>eff_s* = 0</code> and the typical-subject probabilities reduce to
-the Markov transition matrix defined by <code>b00</code>,
-<code>b10</code>, <code>b20</code>, <code>lb01</code>,
-<code>lb11</code>, <code>lb21</code> alone.</li>
+the Markov transition matrix defined by <code>logite0_pdv0</code>,
+<code>logite0_pdv1</code>, <code>logite0_pdv2</code>,
+<code>llogit_increment_le1_pdv0</code>,
+<code>llogit_increment_le1_pdv1</code>,
+<code>llogit_increment_le1_pdv2</code> alone.</li>
 </ol>
 </div>
 <div class="section level2">
@@ -414,7 +416,7 @@ week starting at week 0 and again at week 1) followed by a 7-day rest
 <span><span class="va">mod_typical</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/zeroRe.html" class="external-link">zeroRe</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: No sigma parameters in the model</span></span>
 <span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, events <span class="op">=</span> <span class="va">events</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk', 'etab00'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalogite0_pdv0'</span></span></code></pre></div>
 <p>The simulation exposes the K-PD compartment amount
 (<code>central</code>, mg), the effective rate (<code>effrate</code>,
 mg/week), the per-Markov-state Emax effect (<code>eff_s0</code>,
@@ -505,7 +507,7 @@ IIV / centred CRCL effect:</p>
 <span></span>
 <span><span class="va">sim_off</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, events <span class="op">=</span> <span class="va">events_off</span>,</span>
 <span>                            returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk', 'etab00'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkel', 'etalogite0_pdv0'</span></span>
 <span></span>
 <span><span class="va">baseline</span> <span class="op">&lt;-</span> <span class="va">sim_off</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -716,15 +718,15 @@ choice, not a deviation from the publication’s model — the cumulative
 log-odds and probability formulas are identical to the source
 <code>.mod</code> <code>$ERROR</code> block.</li>
 <li>
-<strong><code>etab00</code> naming for the shared-intercept random
-effect.</strong> The NONMEM source adds <code>ETA(2)</code> to the
-cumulative log-odds intercept regardless of which Markov state is
-active, so the same draw shifts <code>b00</code>, <code>b10</code>, and
-<code>b20</code>. The package’s naming convention requires
-<code>eta</code> + a transformed-parameter name; we associate the eta
-with <code>b00</code> (the first Markov-state intercept) and document
-the shared-shift semantics in the model file’s comments and in the IIV
-section above.</li>
+<strong><code>etalogite0_pdv0</code> naming for the shared-intercept
+random effect.</strong> The NONMEM source adds <code>ETA(2)</code> to
+the cumulative log-odds intercept regardless of which Markov state is
+active, so the same draw shifts <code>logite0_pdv0</code>,
+<code>logite0_pdv1</code>, and <code>logite0_pdv2</code>. The package’s
+naming convention requires <code>eta</code> + a transformed-parameter
+name; we associate the eta with <code>logite0_pdv0</code> (the first
+Markov-state intercept) and document the shared-shift semantics in the
+model file’s comments and in the IIV section above.</li>
 <li>
 <strong>CRCL is Cockcroft-Gault, not BSA-normalized.</strong> The
 canonical <code>CRCL</code> covariate in

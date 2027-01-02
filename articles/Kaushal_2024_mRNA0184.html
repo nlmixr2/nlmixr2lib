@@ -275,14 +275,14 @@ right-hand columns double as a check of Equation 1:
 28.</p>
 <table class="table">
 <colgroup>
-<col width="8%">
-<col width="27%">
-<col width="8%">
-<col width="9%">
-<col width="10%">
+<col width="14%">
+<col width="25%">
+<col width="7%">
 <col width="8%">
 <col width="10%">
-<col width="16%">
+<col width="8%">
+<col width="10%">
+<col width="15%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Parameter</th>
@@ -306,7 +306,7 @@ right-hand columns double as a check of Equation 1:
 <td align="left">Table 1 tvV1 (fixed) / Table 2</td>
 </tr>
 <tr class="even">
-<td align="left">lcl12</td>
+<td align="left">lcl_plasma_tissue</td>
 <td align="left">CL, plasma-1 to tissue clearance (mL/h)</td>
 <td align="right">258.000</td>
 <td align="right">0.75</td>
@@ -316,7 +316,7 @@ right-hand columns double as a check of Equation 1:
 <td align="left">Table 1 tvCL / Table 2</td>
 </tr>
 <tr class="odd">
-<td align="left">lcl20</td>
+<td align="left">lcl_tissue</td>
 <td align="left">CL2, tissue elimination clearance (mL/h)</td>
 <td align="right">42.400</td>
 <td align="right">0.75</td>
@@ -336,7 +336,7 @@ right-hand columns double as a check of Equation 1:
 <td align="left">Table 1 tvV2 / Table 2</td>
 </tr>
 <tr class="odd">
-<td align="left">lcl23</td>
+<td align="left">lcl_tissue_plasma_delayed</td>
 <td align="left">CL3, tissue to/from plasma-2 clearance (mL/h)</td>
 <td align="right">9.860</td>
 <td align="right">0.75</td>
@@ -386,7 +386,7 @@ right-hand columns double as a check of Equation 1:
 <td align="left">Table 1 tvKprot / Table 2</td>
 </tr>
 <tr class="even">
-<td align="left">lk50</td>
+<td align="left">lcl_rel2vlk</td>
 <td align="left">K50, protein elimination clearance (mL/h)</td>
 <td align="right">4.580</td>
 <td align="right">0.85</td>
@@ -406,7 +406,7 @@ right-hand columns double as a check of Equation 1:
 <td align="left">Table 1 tvSlope / Table 2</td>
 </tr>
 <tr class="even">
-<td align="left">etalcl12</td>
+<td align="left">etalcl_plasma_tissue</td>
 <td align="left">IIV variance on CL</td>
 <td align="right">0.266</td>
 <td align="right">NA</td>
@@ -426,7 +426,7 @@ right-hand columns double as a check of Equation 1:
 <td align="left">Table 1 etaV2 / Table 2</td>
 </tr>
 <tr class="even">
-<td align="left">etalcl23</td>
+<td align="left">etalcl_tissue_plasma_delayed</td>
 <td align="left">IIV variance on CL3</td>
 <td align="right">0.171</td>
 <td align="right">NA</td>
@@ -436,7 +436,7 @@ right-hand columns double as a check of Equation 1:
 <td align="left">Table 1 etaCL3 / Table 2</td>
 </tr>
 <tr class="odd">
-<td align="left">etalk50</td>
+<td align="left">etalcl_rel2vlk</td>
 <td align="left">IIV variance on K50</td>
 <td align="right">0.073</td>
 <td align="right">NA</td>
@@ -485,10 +485,14 @@ largest discrepancy is V2 (4480 expected vs 4490 printed, 0.22%).</p>
 <span><span class="va">pct</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">chk</span><span class="op">$</span><span class="va">Human</span> <span class="op">-</span> <span class="va">chk</span><span class="op">$</span><span class="va">Cyno</span> <span class="op">*</span> <span class="fl">28</span><span class="op">^</span><span class="va">chk</span><span class="op">$</span><span class="va">Coef</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">chk</span><span class="op">$</span><span class="va">Cyno</span> <span class="op">*</span> <span class="fl">28</span><span class="op">^</span><span class="va">chk</span><span class="op">$</span><span class="va">Coef</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">pct</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">chk</span><span class="op">$</span><span class="va">Parameter</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">pct</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      lvc    lcl12    lcl20      lvp    lcl23 lvc_prot lvp_prot   lkprot </span></span>
-<span><span class="co">#&gt;    0.000    0.114    0.019    0.223    0.015    0.307    0.098    0.031 </span></span>
-<span><span class="co">#&gt;     lk50   lslope </span></span>
-<span><span class="co">#&gt;    0.122    0.132</span></span>
+<span><span class="co">#&gt;                       lvc         lcl_plasma_tissue                lcl_tissue </span></span>
+<span><span class="co">#&gt;                     0.000                     0.114                     0.019 </span></span>
+<span><span class="co">#&gt;                       lvp lcl_tissue_plasma_delayed                  lvc_prot </span></span>
+<span><span class="co">#&gt;                     0.223                     0.015                     0.307 </span></span>
+<span><span class="co">#&gt;                  lvp_prot                    lkprot               lcl_rel2vlk </span></span>
+<span><span class="co">#&gt;                     0.098                     0.031                     0.122 </span></span>
+<span><span class="co">#&gt;                    lslope </span></span>
+<span><span class="co">#&gt;                     0.132</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">pct</span> <span class="op">&lt;</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -521,8 +525,12 @@ drift from <code>ini()</code>.</p>
 <span></span>
 <span><span class="va">sd_cyno</span> <span class="op">&lt;-</span> <span class="fu">eta_sd</span><span class="op">(</span><span class="va">mod_cyno</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">sd_cyno</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;  etalcl12    etalvp  etalcl23   etalk50 etalslope </span></span>
-<span><span class="co">#&gt;    0.5158    1.0296    0.4135    0.2702    0.6458</span></span></code></pre></div>
+<span><span class="co">#&gt;         etalcl_plasma_tissue                       etalvp </span></span>
+<span><span class="co">#&gt;                       0.5158                       1.0296 </span></span>
+<span><span class="co">#&gt; etalcl_tissue_plasma_delayed               etalcl_rel2vlk </span></span>
+<span><span class="co">#&gt;                       0.4135                       0.2702 </span></span>
+<span><span class="co">#&gt;                    etalslope </span></span>
+<span><span class="co">#&gt;                       0.6458</span></span></code></pre></div>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">n_per_arm</span> <span class="op">&lt;-</span> <span class="fl">60L</span></span>
 <span><span class="va">cyno_doses</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.15</span>, <span class="fl">0.5</span>, <span class="fl">1</span><span class="op">)</span>          <span class="co"># mg/kg, Methods</span></span>
@@ -631,8 +639,8 @@ the infusion ends, and that second peak must be carried by the plasma-2
 compartment.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">typ</span> <span class="op">&lt;-</span> <span class="fu">make_arm</span><span class="op">(</span><span class="fl">0.15</span>, <span class="va">cyno_wt</span>,</span>
-<span>                <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1L</span>, etalcl12 <span class="op">=</span> <span class="fl">0</span>, etalvp <span class="op">=</span> <span class="fl">0</span>, etalcl23 <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>                           etalk50 <span class="op">=</span> <span class="fl">0</span>, etalslope <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
+<span>                <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1L</span>, etalcl_plasma_tissue <span class="op">=</span> <span class="fl">0</span>, etalvp <span class="op">=</span> <span class="fl">0</span>, etalcl_tissue_plasma_delayed <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>                           etalcl_rel2vlk <span class="op">=</span> <span class="fl">0</span>, etalslope <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
 <span>                <span class="fl">1L</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">60</span>, by <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">sim_typ</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_cyno</span>, <span class="va">typ</span>, omega <span class="op">=</span> <span class="cn">NA</span>, useLinCmt <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>                           returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
@@ -671,8 +679,8 @@ biexponential decline observable across the 337 h sampling window.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">half_life</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">mod</span>, <span class="va">dose_mgkg</span>, <span class="va">wt</span>, <span class="va">t_end</span>, <span class="va">lo</span>, <span class="va">hi</span>, <span class="va">col</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">make_arm</span><span class="op">(</span><span class="va">dose_mgkg</span>, <span class="va">wt</span>,</span>
-<span>                 <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1L</span>, etalcl12 <span class="op">=</span> <span class="fl">0</span>, etalvp <span class="op">=</span> <span class="fl">0</span>, etalcl23 <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>                            etalk50 <span class="op">=</span> <span class="fl">0</span>, etalslope <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
+<span>                 <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1L</span>, etalcl_plasma_tissue <span class="op">=</span> <span class="fl">0</span>, etalvp <span class="op">=</span> <span class="fl">0</span>, etalcl_tissue_plasma_delayed <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>                            etalcl_rel2vlk <span class="op">=</span> <span class="fl">0</span>, etalslope <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
 <span>                 <span class="fl">1L</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">t_end</span>, by <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">ev</span>, omega <span class="op">=</span> <span class="cn">NA</span>, useLinCmt <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>                       returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
@@ -981,8 +989,8 @@ estimates.</p>
 <code class="sourceCode R"><span><span class="va">nca_events</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">cyno_doses</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="fu">make_arm</span><span class="op">(</span><span class="va">cyno_doses</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="va">cyno_wt</span>,</span>
-<span>             <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1L</span>, etalcl12 <span class="op">=</span> <span class="fl">0</span>, etalvp <span class="op">=</span> <span class="fl">0</span>, etalcl23 <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>                        etalk50 <span class="op">=</span> <span class="fl">0</span>, etalslope <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
+<span>             <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1L</span>, etalcl_plasma_tissue <span class="op">=</span> <span class="fl">0</span>, etalvp <span class="op">=</span> <span class="fl">0</span>, etalcl_tissue_plasma_delayed <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>                        etalcl_rel2vlk <span class="op">=</span> <span class="fl">0</span>, etalslope <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
 <span>             <span class="va">i</span>, <span class="va">t_obs</span><span class="op">)</span></span>
 <span>  <span class="op">}</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>

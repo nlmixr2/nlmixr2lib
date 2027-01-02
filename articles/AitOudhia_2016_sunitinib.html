@@ -316,7 +316,8 @@ fixed)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lalpha_svegfr2</code> -&gt; intrinsic activity alpha</td>
+<code>lslope_inhibition_svegfr2</code> -&gt; intrinsic activity
+alpha</td>
 <td>0.77</td>
 <td>Table 2</td>
 </tr>
@@ -465,7 +466,7 @@ variability), zero the random effects:</p>
 <span>  <span class="va">mod_typical</span>,</span>
 <span>  events <span class="op">=</span> <span class="va">events</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">id</span> <span class="op">==</span> <span class="fl">1L</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl', 'etalka', 'etalvc_su12662', 'etalcl_su12662', 'etalka_su12662', 'etalr0_svegfr2', 'etalalpha_svegfr2', 'etalkout_svegfr2', 'etaldic50'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl', 'etalka', 'etalvc_su12662', 'etalcl_su12662', 'etalka_su12662', 'etalr0_svegfr2', 'etalslope_inhibition_svegfr2', 'etalkout_svegfr2', 'etaldic50'</span></span>
 <span><span class="va">sim_typical</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">sim_typical</span><span class="op">)</span></span>
 <span><span class="va">sim_typical</span><span class="op">$</span><span class="va">day</span> <span class="op">&lt;-</span> <span class="va">sim_typical</span><span class="op">$</span><span class="va">time</span> <span class="op">/</span> <span class="fl">24</span></span></code></pre></div>
 </div>

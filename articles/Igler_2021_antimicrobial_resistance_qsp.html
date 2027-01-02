@@ -376,7 +376,7 @@ provenance entries together.</p>
 </td>
 </tr>
 <tr class="odd">
-<td><code>psi_min</code></td>
+<td><code>kgrow_net_min</code></td>
 <td><code>-5</code></td>
 <td><code>-50</code></td>
 <td><code>1/h</code></td>
@@ -482,7 +482,7 @@ consistent:</p>
 <td>Yes</td>
 </tr>
 <tr class="odd">
-<td><code>gamma_drug,i = (psi_max,i - psi_min) * ratio_i / (ratio_i - psi_min / psi_max,i)</code></td>
+<td><code>gamma_drug,i = (psi_max,i - kgrow_net_min) * ratio_i / (ratio_i - kgrow_net_min / psi_max,i)</code></td>
 <td><code>(1/h) * 1 / (1 - (1/h)/(1/h))</code></td>
 <td><code>1/h</code></td>
 <td>Yes</td>
@@ -725,8 +725,9 @@ overcome a typical <code>10 xMIC</code> dose (blue, illustrated with
 <code>b = 3.5 xMIC</code> so <code>MIC_1 = 3.5</code>,
 <code>MIC_2 = 7.0</code>, <code>MIC_3 = 10.5 xMIC</code>), and a
 single-step mutant (<code>b = 25 xMIC</code>, orange) for both AB
-(solid, <code>kappa = 1.5</code>, <code>psi_min = -5 /h</code>) and AMP
-(dashed, <code>kappa = 5</code>, <code>psi_min = -50 /h</code>).</p>
+(solid, <code>kappa = 1.5</code>, <code>kgrow_net_min = -5 /h</code>)
+and AMP (dashed, <code>kappa = 5</code>,
+<code>kgrow_net_min = -50 /h</code>).</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">conc_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span>, by <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">5.5</span>, <span class="fl">50</span>, by <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -1285,8 +1286,8 @@ table (bolus vs. <code>dur = 1</code>).</li>
 separately.</strong> The paper also explores three auxiliary extensions:
 (i) bacteriostatic drug action (Figure 3-figure supplement 6, adding
 immune clearance <code>gamma_cl = 0.1 /h</code>, for which the exact
-reduced <code>psi_min</code> value is not numerically reported in the
-text, Supplementary file 1, or Source code 1),
+reduced <code>kgrow_net_min</code> value is not numerically reported in
+the text, Supplementary file 1, or Source code 1),
 <ol start="2" style="list-style-type: lower-roman">
 <li>horizontal gene transfer via a resistance plasmid
 (<code>alpha = 3e-10 /h</code>, <code>beta = 3e-8 /h</code>, Figure

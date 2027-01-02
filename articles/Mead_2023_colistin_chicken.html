@@ -157,11 +157,12 @@ PMC10406827)</li>
 the drug where it acts: in the luminal content of the small intestine
 (jejunum and ileum). The dose is deposited in the crop
 (<code>depot</code>), transits into the small-intestine content
-(<code>central</code>) at the first-order rate <code>ka</code>, and
-leaves towards the colon at an intestinal “clearance” that is really a
-flow of intestinal content. Volume and clearance are expressed in grams
-of intestinal content per kg body weight, and the observation
-<code>Cc</code> is mg colistin per kg of intestinal content.</p>
+(<code>central</code>) at the first-order rate
+<code>k_crop_emptying</code>, and leaves towards the colon at an
+intestinal “clearance” that is really a flow of intestinal content.
+Volume and clearance are expressed in grams of intestinal content per kg
+body weight, and the observation <code>Cc</code> is mg colistin per kg
+of intestinal content.</p>
 <p>The paper also couples this PK model to the heteroresistance
 pharmacodynamic (time-kill) model of Mead et al. 2022 (Antimicrob Agents
 Chemother 66:e00793-22) to derive the PK/PD targets of its Table 4. That
@@ -204,7 +205,7 @@ given.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>lka</code></td>
+<td><code>lk_crop_emptying</code></td>
 <td>log(0.221) 1/h</td>
 <td>Table 1, ka</td>
 </tr>

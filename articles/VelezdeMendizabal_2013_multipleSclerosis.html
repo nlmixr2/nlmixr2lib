@@ -230,37 +230,37 @@ The table below collects them in one place.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>llambda0</code></td>
+<td><code>lrbase</code></td>
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mn>0</mn></msub><mo>=</mo><mn>0.923</mn></mrow><annotation encoding="application/x-tex">\lambda_0 = 0.923</annotation></semantics></math></td>
 <td>Table 3, row 1</td>
 <td>26.54%</td>
 </tr>
 <tr class="even">
-<td><code>lovdp</code></td>
+<td><code>loverdispersion</code></td>
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">V</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">P</mi></mrow><mo>=</mo><mn>0.132</mn></mrow><annotation encoding="application/x-tex">\mathrm{OVDP} = 0.132</annotation></semantics></math></td>
 <td>Table 3, row 2</td>
 <td>25.37%</td>
 </tr>
 <tr class="odd">
-<td><code>ltheta_pdv</code></td>
+<td><code>lcoef_pdv</code></td>
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">V</mi></mrow></msub><mo>=</mo><mn>0.447</mn></mrow><annotation encoding="application/x-tex">\theta_{\mathrm{PDV}} = 0.447</annotation></semantics></math></td>
 <td>Table 3, row 3</td>
 <td>21.40%</td>
 </tr>
 <tr class="even">
-<td><code>ltheta_pdv_s</code></td>
+<td><code>lcoef_pdv_steroid</code></td>
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">V</mi><mi mathvariant="normal">_</mi><mi mathvariant="normal">S</mi></mrow></msub><mo>=</mo><mn>0.145</mn></mrow><annotation encoding="application/x-tex">\theta_{\mathrm{PDV\_S}} = 0.145</annotation></semantics></math></td>
 <td>Table 3, row 4</td>
 <td>32.06%</td>
 </tr>
 <tr class="odd">
-<td><code>ltheta_ppdv</code></td>
+<td><code>lcoef_ppdv</code></td>
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">P</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">V</mi></mrow></msub><mo>=</mo><mn>0.150</mn></mrow><annotation encoding="application/x-tex">\theta_{\mathrm{PPDV}} = 0.150</annotation></semantics></math></td>
 <td>Table 3, row 5</td>
 <td>48.00%</td>
 </tr>
 <tr class="even">
-<td><code>etallambda0</code></td>
+<td><code>etalrbase</code></td>
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ω</mi><mn>2</mn></msup><mo>=</mo><mn>0.438</mn></mrow><annotation encoding="application/x-tex">\omega^2 = 0.438</annotation></semantics></math></td>
 <td>Table 1 (NB_nested MAK2 steroids row,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ω</mi><mi>λ</mi></msub><annotation encoding="application/x-tex">\omega_{\lambda}</annotation></semantics></math>)</td>
@@ -269,7 +269,7 @@ The table below collects them in one place.</p>
 </td>
 </tr>
 <tr class="odd">
-<td><code>etaltheta_pdv</code></td>
+<td><code>etalcoef_pdv</code></td>
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ω</mi><mn>2</mn></msup><mo>=</mo><mn>0.127</mn></mrow><annotation encoding="application/x-tex">\omega^2 = 0.127</annotation></semantics></math></td>
 <td>Table 1 (NB_nested MAK2 steroids row,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ω</mi><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">V</mi></mrow></msub><annotation encoding="application/x-tex">\omega_{\mathrm{PDV}}</annotation></semantics></math>)</td>
@@ -352,7 +352,7 @@ combinations.</p>
 <span><span class="va">grid</span><span class="op">$</span><span class="va">evid</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
 <span></span>
 <span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typical</span>, events <span class="op">=</span> <span class="va">grid</span>, keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PDV"</span>, <span class="st">"PPDV"</span>, <span class="st">"CONMED_STEROID"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etallambda0', 'etaltheta_pdv'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalrbase', 'etalcoef_pdv'</span></span>
 <span></span>
 <span><span class="co"># Closed-form equation 5 with the steroid switch</span></span>
 <span><span class="va">expected_lambda</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">pdv</span>, <span class="va">ppdv</span>, <span class="va">steroid</span><span class="op">)</span> <span class="op">{</span></span>
@@ -610,18 +610,18 @@ drawing one column of <code><a href="https://rdrr.io/r/stats/Poisson.html" class
 simulated columns.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">simulate_cohort_markov</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">n_sub</span>, <span class="va">n_months</span>,</span>
-<span>                                   <span class="va">lambda0</span> <span class="op">=</span> <span class="fl">0.923</span>,</span>
-<span>                                   <span class="va">theta_pdv</span> <span class="op">=</span> <span class="fl">0.447</span>,</span>
-<span>                                   <span class="va">theta_pdv_s</span> <span class="op">=</span> <span class="fl">0.145</span>,</span>
-<span>                                   <span class="va">theta_ppdv</span> <span class="op">=</span> <span class="fl">0.150</span>,</span>
+<span>                                   <span class="va">rbase</span> <span class="op">=</span> <span class="fl">0.923</span>,</span>
+<span>                                   <span class="va">coef_pdv</span> <span class="op">=</span> <span class="fl">0.447</span>,</span>
+<span>                                   <span class="va">coef_pdv_steroid</span> <span class="op">=</span> <span class="fl">0.145</span>,</span>
+<span>                                   <span class="va">coef_ppdv</span> <span class="op">=</span> <span class="fl">0.150</span>,</span>
 <span>                                   <span class="va">steroid_mask</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">0L</span>, <span class="va">n_sub</span>, <span class="va">n_months</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">0L</span>, nrow <span class="op">=</span> <span class="va">n_sub</span>, ncol <span class="op">=</span> <span class="va">n_months</span><span class="op">)</span></span>
 <span>  <span class="kw">for</span> <span class="op">(</span><span class="va">t</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n_months</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">pdv</span>  <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">t</span> <span class="op">==</span> <span class="fl">1L</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">integer</a></span><span class="op">(</span><span class="va">n_sub</span><span class="op">)</span> <span class="kw">else</span> <span class="va">counts</span><span class="op">[</span>, <span class="va">t</span> <span class="op">-</span> <span class="fl">1L</span><span class="op">]</span></span>
 <span>    <span class="va">ppdv</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">t</span> <span class="op">&lt;=</span> <span class="fl">2L</span><span class="op">)</span>  <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">integer</a></span><span class="op">(</span><span class="va">n_sub</span><span class="op">)</span> <span class="kw">else</span> <span class="va">counts</span><span class="op">[</span>, <span class="va">t</span> <span class="op">-</span> <span class="fl">2L</span><span class="op">]</span></span>
 <span>    <span class="va">steroid_t</span> <span class="op">&lt;-</span> <span class="va">steroid_mask</span><span class="op">[</span>, <span class="va">t</span><span class="op">]</span></span>
-<span>    <span class="va">theta_pdv_eff</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">steroid_t</span><span class="op">)</span> <span class="op">*</span> <span class="va">theta_pdv</span> <span class="op">+</span> <span class="va">steroid_t</span> <span class="op">*</span> <span class="va">theta_pdv_s</span></span>
-<span>    <span class="va">lam</span> <span class="op">&lt;-</span> <span class="va">lambda0</span> <span class="op">+</span> <span class="va">pdv</span> <span class="op">*</span> <span class="va">theta_pdv_eff</span> <span class="op">+</span> <span class="va">ppdv</span> <span class="op">*</span> <span class="va">theta_ppdv</span></span>
+<span>    <span class="va">theta_pdv_eff</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">steroid_t</span><span class="op">)</span> <span class="op">*</span> <span class="va">coef_pdv</span> <span class="op">+</span> <span class="va">steroid_t</span> <span class="op">*</span> <span class="va">coef_pdv_steroid</span></span>
+<span>    <span class="va">lam</span> <span class="op">&lt;-</span> <span class="va">rbase</span> <span class="op">+</span> <span class="va">pdv</span> <span class="op">*</span> <span class="va">theta_pdv_eff</span> <span class="op">+</span> <span class="va">ppdv</span> <span class="op">*</span> <span class="va">coef_ppdv</span></span>
 <span>    <span class="va">counts</span><span class="op">[</span>, <span class="va">t</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="va">n_sub</span>, <span class="va">lam</span><span class="op">)</span></span>
 <span>  <span class="op">}</span></span>
 <span>  <span class="va">counts</span></span>
@@ -849,13 +849,14 @@ but not for
 suggesting the original NONMEM <code>$PK</code> block applied the eta
 only in the no-steroid branch (the steroid branch substitutes the
 population-typical reduced value). This is the encoding adopted here:
-<code>theta_pdv_eff = (1 - CONMED_STEROID) * theta_pdv_subject + CONMED_STEROID * theta_pdv_s</code>,
+<code>theta_pdv_eff = (1 - CONMED_STEROID) * theta_pdv_subject + CONMED_STEROID * coef_pdv_steroid</code>,
 with <code>theta_pdv_subject</code> carrying the eta. A downstream
 re-fitter who wishes to attach an eta to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">V</mi><mi mathvariant="normal">_</mi><mi mathvariant="normal">S</mi></mrow></msub><annotation encoding="application/x-tex">\theta_{\mathrm{PDV\_S}}</annotation></semantics></math>
-as well can change the <code>theta_pdv_s &lt;- exp(ltheta_pdv_s)</code>
-line in <code>model()</code> to
-<code>theta_pdv_s &lt;- exp(ltheta_pdv_s + etaltheta_pdv)</code>
+as well can change the
+<code>coef_pdv_steroid &lt;- exp(lcoef_pdv_steroid)</code> line in
+<code>model()</code> to
+<code>coef_pdv_steroid &lt;- exp(lcoef_pdv_steroid + etaltheta_pdv)</code>
 (sharing the eta with the no-steroid branch) or introduce a separate eta
 in <code>ini()</code>.</p></li>
 <li><p><strong>No PKNCA validation; no NCA in source.</strong> This is a

@@ -190,7 +190,7 @@ target_membrane, complex_soluble, complex_membrane</td>
 <tr class="even">
 <td align="left">Gibiansky_2010_mab_two_target_tmdd_qss</td>
 <td align="left">Eqs 12-17 (model M3)</td>
-<td align="left">depot, central, peripheral1, total_target_soluble</td>
+<td align="left">depot, central, peripheral1, target_soluble_total</td>
 </tr>
 </tbody>
 </table>
@@ -293,7 +293,7 @@ its source. The table collects them.</p>
 </tr>
 <tr class="even">
 <td>QSS model ODEs (<code>depot</code>, <code>central</code>,
-<code>peripheral1</code>, <code>total_target_soluble</code>)</td>
+<code>peripheral1</code>, <code>target_soluble_total</code>)</td>
 <td>n/a</td>
 <td>Eqs 13-16 (pp. 329-330)</td>
 </tr>
@@ -393,7 +393,7 @@ its source. The table collects them.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>expSd</code>, <code>expSd_Ctotal_target_soluble</code>
+<code>expSd</code>, <code>expSd_Ctarget_soluble_total</code>
 </td>
 <td>0.149167, 0.198042</td>
 <td>Simulation study: methods, 15% and 20% CV</td>
@@ -487,7 +487,7 @@ exactly.</p>
 <h3 id="event-table-helper">Event-table helper<a class="anchor" aria-label="anchor" href="#event-table-helper"></a>
 </h3>
 <p>Both models expose two residual-error endpoints (<code>Cc</code> and
-<code>Ctotal_target_soluble</code>), so observation rows carry
+<code>Ctarget_soluble_total</code>), so observation rows carry
 <code>dvid</code> (1 = free drug, 2 = total soluble target). rxode2
 returns both observable columns at every observation row.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
@@ -542,7 +542,7 @@ ksyn/kdeg.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">b_full</span><span class="op">$</span><span class="va">target_soluble</span> <span class="op">/</span> <span class="fl">0.1</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">b_full</span><span class="op">$</span><span class="va">target_membrane</span> <span class="op">/</span> <span class="fl">0.1</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">b_qss</span><span class="op">$</span><span class="va">total_target_soluble</span> <span class="op">/</span> <span class="fl">0.1</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">b_qss</span><span class="op">$</span><span class="va">target_soluble_total</span> <span class="op">/</span> <span class="fl">0.1</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
@@ -590,7 +590,7 @@ free-drug concentration of about 200 nmol/L (600 nmol / 3 L).</p>
 <span>                  <span class="fu">params_qss</span><span class="op">(</span><span class="va">ksyn_s</span>, <span class="va">ksyn_m</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>      <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>model <span class="op">=</span> <span class="st">"QSS"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">model</span>, <span class="va">time</span>, <span class="va">Cc</span>, <span class="va">Ctotal_target_soluble</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">model</span>, <span class="va">time</span>, <span class="va">Cc</span>, <span class="va">Ctarget_soluble_total</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">ungroup</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/unnest.html" class="external-link">unnest</a></span><span class="op">(</span><span class="va">sim</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
@@ -619,11 +619,11 @@ free-drug concentration of about 200 nmol/L (600 nmol / 3 L).</p>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalq', 'etalvp', 'etalka', 'etalkint_s', 'etalkdeg_s'</span></span>
 <span></span>
 <span><span class="va">fig2</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="va">Ctotal_target_soluble</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"output"</span>, values_to <span class="op">=</span> <span class="st">"value"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc</span>, <span class="va">Ctarget_soluble_total</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"output"</span>, values_to <span class="op">=</span> <span class="st">"value"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="op">(</span><span class="va">output</span> <span class="op">==</span> <span class="st">"Cc"</span> <span class="op">&amp;</span> <span class="va">value</span> <span class="op">&lt;</span> <span class="fl">0.01</span><span class="op">)</span>, <span class="va">time</span> <span class="op">&lt;=</span> <span class="fl">125</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>output <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/recode.html" class="external-link">recode</a></span><span class="op">(</span><span class="va">output</span>,</span>
 <span>    Cc <span class="op">=</span> <span class="st">"Free drug (nmol/L)"</span>,</span>
-<span>    Ctotal_target_soluble <span class="op">=</span> <span class="st">"Total S-target (nmol/L)"</span></span>
+<span>    Ctarget_soluble_total <span class="op">=</span> <span class="st">"Total S-target (nmol/L)"</span></span>
 <span>  <span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">value</span>, colour <span class="op">=</span> <span class="va">model</span>, group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/interaction.html" class="external-link">interaction</a></span><span class="op">(</span><span class="va">model</span>, <span class="va">dose</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -650,7 +650,7 @@ and 13 nmol/L at 100 nmol), and are compared with both models.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">peaks</span> <span class="op">&lt;-</span> <span class="va">fig2</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">scenario</span>, <span class="va">dose</span>, <span class="va">model</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>peak <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">Ctotal_target_soluble</span><span class="op">)</span>, tpeak <span class="op">=</span> <span class="va">time</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">Ctotal_target_soluble</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>peak <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">Ctarget_soluble_total</span><span class="op">)</span>, tpeak <span class="op">=</span> <span class="va">time</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">Ctarget_soluble_total</span><span class="op">)</span><span class="op">]</span>,</span>
 <span>                   .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_wider.html" class="external-link">pivot_wider</a></span><span class="op">(</span>names_from <span class="op">=</span> <span class="va">model</span>, values_from <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">peak</span>, <span class="va">tpeak</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span></span>
@@ -1146,7 +1146,7 @@ Pre-dose samples are placed one minute before the dose.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">obs</span><span class="op">$</span><span class="va">ipredSim</span><span class="op">[</span><span class="va">obs</span><span class="op">$</span><span class="va">output</span> <span class="op">==</span> <span class="st">"Free drug"</span><span class="op">]</span>, <span class="va">obs</span><span class="op">$</span><span class="va">Cc</span><span class="op">[</span><span class="va">obs</span><span class="op">$</span><span class="va">output</span> <span class="op">==</span> <span class="st">"Free drug"</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">obs</span><span class="op">$</span><span class="va">ipredSim</span><span class="op">[</span><span class="va">obs</span><span class="op">$</span><span class="va">output</span> <span class="op">==</span> <span class="st">"Total S-target"</span><span class="op">]</span>,</span>
-<span>                   <span class="va">obs</span><span class="op">$</span><span class="va">Ctotal_target_soluble</span><span class="op">[</span><span class="va">obs</span><span class="op">$</span><span class="va">output</span> <span class="op">==</span> <span class="st">"Total S-target"</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span>                   <span class="va">obs</span><span class="op">$</span><span class="va">Ctarget_soluble_total</span><span class="op">[</span><span class="va">obs</span><span class="op">$</span><span class="va">output</span> <span class="op">==</span> <span class="st">"Total S-target"</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">counts</span> <span class="op">&lt;-</span> <span class="va">obs</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">output</span><span class="op">)</span> <span class="op">|&gt;</span></span>

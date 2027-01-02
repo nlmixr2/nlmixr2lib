@@ -213,7 +213,7 @@ and Section 2.1.4).</caption>
 <tr class="even">
 <td align="left">Disease state</td>
 <td align="left">healthy baseline (modifiable to PNH via CD59_per_cell,
-aHUS via ks_FH_fluid, SLE via CR1_per_cell)</td>
+aHUS via ksyn_FH_fluid, SLE via CR1_per_cell)</td>
 </tr>
 <tr class="odd">
 <td align="left">Notes</td>
@@ -234,7 +234,7 @@ per liter). Erythrocyte surface regulator densities are set to
 <code>CD59/cell = 25000</code>, <code>CR1/cell = 1000</code>, and
 <code>SA/cell = 7e8</code>. Regulator-deficiency disease states are
 simulated by reducing <code>CD59_per_cell</code> by 99% (paroxysmal
-nocturnal hemoglobinuria, PNH), <code>ks_FH_fluid</code> to 40% or 50%
+nocturnal hemoglobinuria, PNH), <code>ksyn_FH_fluid</code> to 40% or 50%
 of baseline (atypical hemolytic uremic syndrome, aHUS),
 <code>CR1_per_cell</code> by 99% (systemic lupus erythematosus, SLE), or
 <code>DAF_per_cell</code> by 99%.</p>
@@ -270,8 +270,8 @@ kinetic, regulator-density, synthesis, and degradation constants) plus 7
 derived kinetic parameters computed inside <code>model()</code> per
 SimBiology <code>initialAssignment</code> rules and 32 algebraic summary
 outputs (<code>surface_MAC</code>, <code>fluid_MAC</code>,
-<code>Lysis</code>, <code>Total_C3bBb</code>,
-<code>Total_Surf_iC3b_perRBC</code>, etc.).</li>
+<code>Lysis</code>, <code>C3bBb_total</code>,
+<code>Surf_iC3b_perRBC_total</code>, etc.).</li>
 </ul>
 <table class="table">
 <caption>Source trace for the 13 baseline plasma complement proteins
@@ -681,23 +681,23 @@ and are neither consumed nor produced by any binding reaction. Their
 exact steady states are therefore closed-form ratios of zero-order
 synthesis to first-order degradation:</p>
 <ul>
-<li><code>FD* = ks_FD_fluid / kd_FD_fluid = 0.000777778 / 0.0133333 = 0.0583333 umol/L</code></li>
-<li><code>FI* = ks_FI_fluid / kd_FI_fluid = 9.91667e-5 / 0.000256667 = 0.386364 umol/L</code></li>
+<li><code>FD* = ksyn_FD_fluid / kd_FD_fluid = 0.000777778 / 0.0133333 = 0.0583333 umol/L</code></li>
+<li><code>FI* = ksyn_FI_fluid / kd_FI_fluid = 9.91667e-5 / 0.000256667 = 0.386364 umol/L</code></li>
 </ul>
-<p>For <code>fluid_C3</code>, net production <code>ks_C3_fluid</code>
+<p>For <code>fluid_C3</code>, net production <code>ksyn_C3_fluid</code>
 balances first-order catabolism (<code>kd_C3_fluid * C3</code>) plus
 spontaneous tickover hydrolysis (<code>k_cat_C3_H2O * C3</code>) plus
 convertase cleavage (<code>C3(H2O)Bb</code>, <code>C3bBb</code>,
 <code>C3bBbP</code> in fluid and on surface).</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fd_exact</span> <span class="op">&lt;-</span> <span class="va">base_params</span><span class="op">[[</span><span class="st">"ks_FD_fluid"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">base_params</span><span class="op">[[</span><span class="st">"kd_FD_fluid"</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="va">fi_exact</span> <span class="op">&lt;-</span> <span class="va">base_params</span><span class="op">[[</span><span class="st">"ks_FI_fluid"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">base_params</span><span class="op">[[</span><span class="st">"kd_FI_fluid"</span><span class="op">]</span><span class="op">]</span></span>
+<code class="sourceCode R"><span><span class="va">fd_exact</span> <span class="op">&lt;-</span> <span class="va">base_params</span><span class="op">[[</span><span class="st">"ksyn_FD_fluid"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">base_params</span><span class="op">[[</span><span class="st">"kd_FD_fluid"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">fi_exact</span> <span class="op">&lt;-</span> <span class="va">base_params</span><span class="op">[[</span><span class="st">"ksyn_FI_fluid"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">base_params</span><span class="op">[[</span><span class="st">"kd_FI_fluid"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">fd_rel</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ss_row</span><span class="op">$</span><span class="va">fluid_FD</span> <span class="op">-</span> <span class="va">fd_exact</span><span class="op">)</span> <span class="op">/</span> <span class="va">fd_exact</span></span>
 <span><span class="va">fi_rel</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ss_row</span><span class="op">$</span><span class="va">fluid_FI</span> <span class="op">-</span> <span class="va">fi_exact</span><span class="op">)</span> <span class="op">/</span> <span class="va">fi_exact</span></span>
 <span></span>
 <span><span class="co"># At steady state, C3 clearance by hydrolysis + enzymatic cleavage accounts for the</span></span>
 <span><span class="co"># difference between C3 synthesis and baseline C3 catabolism:</span></span>
-<span><span class="va">c3_syn</span> <span class="op">&lt;-</span> <span class="va">base_params</span><span class="op">[[</span><span class="st">"ks_C3_fluid"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">c3_syn</span> <span class="op">&lt;-</span> <span class="va">base_params</span><span class="op">[[</span><span class="st">"ksyn_C3_fluid"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">c3_deg</span> <span class="op">&lt;-</span> <span class="va">base_params</span><span class="op">[[</span><span class="st">"kd_C3_fluid"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">ss_row</span><span class="op">$</span><span class="va">fluid_C3</span></span>
 <span><span class="va">c3_hyd</span> <span class="op">&lt;-</span> <span class="va">base_params</span><span class="op">[[</span><span class="st">"k_cat_C3_H2O"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">ss_row</span><span class="op">$</span><span class="va">fluid_C3</span></span>
 <span><span class="va">c3_c3a_out</span> <span class="op">&lt;-</span> <span class="va">base_params</span><span class="op">[[</span><span class="st">"kd_C3a_fluid"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">ss_row</span><span class="op">$</span><span class="va">fluid_C3a</span></span>
@@ -807,7 +807,7 @@ FD present, and regulated C3 decay when FH and FI are also added
 (Pangburn et al. 1981).</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_closed</span> <span class="op">&lt;-</span> <span class="va">base_params</span></span>
-<span><span class="va">p_closed</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"^(ks|kd)_"</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">p_closed</span><span class="op">)</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
+<span><span class="va">p_closed</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"^(ksyn|kd)_"</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">p_closed</span><span class="op">)</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
 <span><span class="va">p_closed</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"_0$"</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">p_closed</span><span class="op">)</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
 <span><span class="va">p_closed</span><span class="op">[</span><span class="st">"surface_Cells"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
 <span><span class="va">c3_init_val</span> <span class="op">&lt;-</span> <span class="va">base_params</span><span class="op">[[</span><span class="st">"fluid_C3_0"</span><span class="op">]</span><span class="op">]</span></span>
@@ -920,7 +920,7 @@ Figure 8D).</p>
 <span>  `CR1(-)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>p <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/replace.html" class="external-link">replace</a></span><span class="op">(</span><span class="va">base_params</span>, <span class="st">"CR1_per_cell"</span>, <span class="va">base_params</span><span class="op">[[</span><span class="st">"CR1_per_cell"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="fl">0.01</span><span class="op">)</span>, yr <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>,</span>
 <span>  `DAF(-)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>p <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/replace.html" class="external-link">replace</a></span><span class="op">(</span><span class="va">base_params</span>, <span class="st">"DAF_per_cell"</span>, <span class="va">base_params</span><span class="op">[[</span><span class="st">"DAF_per_cell"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="fl">0.01</span><span class="op">)</span>, yr <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>,</span>
 <span>  `CD59(-)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>p <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/replace.html" class="external-link">replace</a></span><span class="op">(</span><span class="va">base_params</span>, <span class="st">"CD59_per_cell"</span>, <span class="va">base_params</span><span class="op">[[</span><span class="st">"CD59_per_cell"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="fl">0.01</span><span class="op">)</span>, yr <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>,</span>
-<span>  `FH def (50%)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>p <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/replace.html" class="external-link">replace</a></span><span class="op">(</span><span class="va">base_params</span>, <span class="st">"ks_FH_fluid"</span>, <span class="va">base_params</span><span class="op">[[</span><span class="st">"ks_FH_fluid"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="fl">0.50</span><span class="op">)</span>, yr <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>
+<span>  `FH def (50%)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>p <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/replace.html" class="external-link">replace</a></span><span class="op">(</span><span class="va">base_params</span>, <span class="st">"ksyn_FH_fluid"</span>, <span class="va">base_params</span><span class="op">[[</span><span class="st">"ksyn_FH_fluid"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="fl">0.50</span><span class="op">)</span>, yr <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">dis_df</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">dis_specs</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">nm</span><span class="op">)</span> <span class="op">{</span></span>
@@ -1048,7 +1048,7 @@ regulator deficiencies (Figures 7 and 8B-C).</caption>
 <span>  CR1_per_RBC <span class="op">=</span> <span class="va">cr1_vals</span>,</span>
 <span>  ln_iC3b_per_RBC <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">cr1_vals</span>, <span class="kw">function</span><span class="op">(</span><span class="va">v</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">r</span> <span class="op">&lt;-</span> <span class="fu">solve_qsp</span><span class="op">(</span>params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/replace.html" class="external-link">replace</a></span><span class="op">(</span><span class="va">base_params</span>, <span class="st">"CR1_per_cell"</span>, <span class="va">v</span><span class="op">)</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1440</span> <span class="op">*</span> <span class="fl">365</span> <span class="op">*</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">Total_Surf_iC3b_perRBC</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">Surf_iC3b_perRBC_total</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">fit8a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">ln_iC3b_per_RBC</span> <span class="op">~</span> <span class="va">CR1_per_RBC</span>, data <span class="op">=</span> <span class="va">fig8a_df</span><span class="op">)</span></span>
@@ -1084,7 +1084,7 @@ regulator deficiencies (Figures 7 and 8B-C).</caption>
 <span><span class="va">fh_pct</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">5</span>, <span class="fl">10</span>, <span class="fl">20</span>, <span class="fl">30</span>, <span class="fl">40</span>, <span class="fl">50</span>, <span class="fl">60</span>, <span class="fl">80</span>, <span class="fl">100</span><span class="op">)</span></span>
 <span><span class="va">fig8d_df</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">fh_pct</span>, <span class="kw">function</span><span class="op">(</span><span class="va">pct</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">r</span> <span class="op">&lt;-</span> <span class="fu">solve_qsp</span><span class="op">(</span></span>
-<span>    params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/replace.html" class="external-link">replace</a></span><span class="op">(</span><span class="va">base_params</span>, <span class="st">"ks_FH_fluid"</span>, <span class="va">base_params</span><span class="op">[[</span><span class="st">"ks_FH_fluid"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">pct</span> <span class="op">/</span> <span class="fl">100</span><span class="op">)</span>,</span>
+<span>    params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/replace.html" class="external-link">replace</a></span><span class="op">(</span><span class="va">base_params</span>, <span class="st">"ksyn_FH_fluid"</span>, <span class="va">base_params</span><span class="op">[[</span><span class="st">"ksyn_FH_fluid"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">pct</span> <span class="op">/</span> <span class="fl">100</span><span class="op">)</span>,</span>
 <span>    times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1440</span> <span class="op">*</span> <span class="fl">365</span> <span class="op">*</span> <span class="fl">5</span><span class="op">)</span>,</span>
 <span>    rtol <span class="op">=</span> <span class="fl">1e-6</span>, atol <span class="op">=</span> <span class="fl">1e-10</span></span>
 <span>  <span class="op">)</span></span>
@@ -1128,9 +1128,9 @@ multipliers <code>fact1</code> and <code>fact2</code> in
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">run_treatment_sweep</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">disease_params</span>, <span class="va">horizon_yr</span>, <span class="va">disease_label</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">ks_map</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    C3i <span class="op">=</span> <span class="st">"ks_C3_fluid"</span>, FBi <span class="op">=</span> <span class="st">"ks_FB_fluid"</span>, FDi <span class="op">=</span> <span class="st">"ks_FD_fluid"</span>,</span>
-<span>    C5i <span class="op">=</span> <span class="st">"ks_C5_fluid"</span>, C6i <span class="op">=</span> <span class="st">"ks_C6_fluid"</span>, C7i <span class="op">=</span> <span class="st">"ks_C7_fluid"</span>,</span>
-<span>    C8i <span class="op">=</span> <span class="st">"ks_C8_fluid"</span>, C9i <span class="op">=</span> <span class="st">"ks_C9_fluid"</span>, FPi <span class="op">=</span> <span class="st">"ks_FP_fluid"</span></span>
+<span>    C3i <span class="op">=</span> <span class="st">"ksyn_C3_fluid"</span>, FBi <span class="op">=</span> <span class="st">"ksyn_FB_fluid"</span>, FDi <span class="op">=</span> <span class="st">"ksyn_FD_fluid"</span>,</span>
+<span>    C5i <span class="op">=</span> <span class="st">"ksyn_C5_fluid"</span>, C6i <span class="op">=</span> <span class="st">"ksyn_C6_fluid"</span>, C7i <span class="op">=</span> <span class="st">"ksyn_C7_fluid"</span>,</span>
+<span>    C8i <span class="op">=</span> <span class="st">"ksyn_C8_fluid"</span>, C9i <span class="op">=</span> <span class="st">"ksyn_C9_fluid"</span>, FPi <span class="op">=</span> <span class="st">"ksyn_FP_fluid"</span></span>
 <span>  <span class="op">)</span></span>
 <span>  <span class="va">kd_map</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    C3bi <span class="op">=</span> <span class="st">"kd_C3b_fluid"</span>, C3bBi <span class="op">=</span> <span class="st">"kd_C3bB_fluid"</span>,</span>
@@ -1173,7 +1173,7 @@ multipliers <code>fact1</code> and <code>fact2</code> in
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">p_pnh</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/replace.html" class="external-link">replace</a></span><span class="op">(</span><span class="va">base_params</span>, <span class="st">"CD59_per_cell"</span>, <span class="va">base_params</span><span class="op">[[</span><span class="st">"CD59_per_cell"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="fl">100</span><span class="op">)</span></span>
-<span><span class="va">p_ahus</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/replace.html" class="external-link">replace</a></span><span class="op">(</span><span class="va">base_params</span>, <span class="st">"ks_FH_fluid"</span>, <span class="va">base_params</span><span class="op">[[</span><span class="st">"ks_FH_fluid"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="fl">0.40</span><span class="op">)</span></span>
+<span><span class="va">p_ahus</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/replace.html" class="external-link">replace</a></span><span class="op">(</span><span class="va">base_params</span>, <span class="st">"ksyn_FH_fluid"</span>, <span class="va">base_params</span><span class="op">[[</span><span class="st">"ksyn_FH_fluid"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="fl">0.40</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">fig9_df</span> <span class="op">&lt;-</span> <span class="fu">run_treatment_sweep</span><span class="op">(</span><span class="va">p_pnh</span>, <span class="fl">2</span>, <span class="st">"CD59(-)"</span><span class="op">)</span></span>
 <span><span class="va">fig10_df</span> <span class="op">&lt;-</span> <span class="fu">run_treatment_sweep</span><span class="op">(</span><span class="va">p_ahus</span>, <span class="fl">10</span>, <span class="st">"FHdef"</span><span class="op">)</span></span>
@@ -1248,9 +1248,9 @@ Table 1 of the main text and <code>Complement_model_Jan22.mat</code>
 (<code>3.750</code> and <code>6.785714 umol/L</code>). The MAT / Table 1
 values are used.</li>
 <li>Full-precision MAT values differ slightly from rounded or earlier
-entries in Supplement 1 for <code>ks_FP_fluid</code>
+entries in Supplement 1 for <code>ksyn_FP_fluid</code>
 (<code>8.621667e-5</code> vs <code>6.8973e-5 umol/(L*min)</code>),
-<code>ks_C3_fluid</code> (<code>2.513077e-3</code> vs
+<code>ksyn_C3_fluid</code> (<code>2.513077e-3</code> vs
 <code>0.0025 umol/(L*min)</code>), <code>k_C3bBPclose_on</code>
 (<code>2.175 = 2.5 * k_C3bP_on</code> vs <code>2.18</code>),
 <code>k_deg_C3bBb_DAF</code> (<code>0.924196</code> vs

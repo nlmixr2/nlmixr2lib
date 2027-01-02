@@ -236,7 +236,7 @@ dose administration at which EHC starts”</td>
 </tr>
 <tr class="even">
 <td>
-<code>fent</code> (fraction of dose undergoing EHC)</td>
+<code>f_ehc</code> (fraction of dose undergoing EHC)</td>
 <td>0.498</td>
 <td>Table 3, Fent row (CI 0.464-0.498); derived from estimated Ferts via
 Fent = 1 / (1 + Ferts) per Table 3 footnote</td>
@@ -656,7 +656,7 @@ rate constant) separately and found the joint model unstable; the
 assumption kb = ke (both equal to CL/V) was retained for stability
 (Results, p. 300). The packaged model implements this via a single
 <code>kel = cl/vc</code> term, with the gallbladder receiving the
-<code>fent</code> fraction of the central-compartment outflow and the
+<code>f_ehc</code> fraction of the central-compartment outflow and the
 rest eliminated irreversibly.</li>
 <li>
 <strong>MAT vs. ka parameterisation.</strong> The paper estimates

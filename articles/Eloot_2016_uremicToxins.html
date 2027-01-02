@@ -290,7 +290,7 @@ concentration</td>
 </tr>
 <tr class="even">
 <td>
-<code>qpfr</code> (QUF = 0.41 L/h)</td>
+<code>q_fluid_removal</code> (QUF = 0.41 L/h)</td>
 <td>Methods, “Patients”</td>
 </tr>
 <tr class="odd">
@@ -589,7 +589,7 @@ concentration before the Wednesday session in the steady-state week.</p>
 <span>  <span class="va">quf</span> <span class="op">&lt;-</span> <span class="fl">0.41</span> <span class="op">/</span> <span class="fl">60</span> <span class="op">*</span> <span class="fl">12</span> <span class="op">/</span> <span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">n</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">dur</span> <span class="op">/</span> <span class="fl">60</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    lcl_hemodialysis <span class="op">=</span> <span class="va">lk</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">kfac</span><span class="op">)</span>,</span>
-<span>    qpfr <span class="op">=</span> <span class="va">quf</span>,</span>
+<span>    q_fluid_removal <span class="op">=</span> <span class="va">quf</span>,</span>
 <span>    qgain <span class="op">=</span> <span class="va">quf</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">n</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">dur</span> <span class="op">/</span> <span class="op">(</span><span class="va">week</span> <span class="op">-</span> <span class="va">s</span><span class="op">$</span><span class="va">n</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">dur</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span>
@@ -648,7 +648,7 @@ equal the solute generated, <code>G x 10080 min</code>:</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>pct_diff <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">removed_last_week</span> <span class="op">/</span> <span class="op">(</span><span class="va">G</span> <span class="op">*</span> <span class="va">week</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">mb</span><span class="op">$</span><span class="va">pct_diff</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">mb</span><span class="op">$</span><span class="va">pct_diff</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] -6.846101e-05  3.687010e-04</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] -6.998603e-05  3.260549e-04</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="comparison-with-table-4">Comparison with Table 4<a class="anchor" aria-label="anchor" href="#comparison-with-table-4"></a>
@@ -1085,7 +1085,7 @@ equal the solute generated, <code>G x 10080 min</code>:</p>
 <td align="left">PCG</td>
 <td align="left">6x4h_300/w</td>
 <td align="left">TSR</td>
-<td align="right">95.209</td>
+<td align="right">95.210</td>
 <td align="right">185.00</td>
 <td align="right">1.943</td>
 <td align="right">-48.535</td>
@@ -1106,7 +1106,7 @@ equal the solute generated, <code>G x 10080 min</code>:</p>
 <td align="right">28.447</td>
 <td align="right">44.30</td>
 <td align="right">1.557</td>
-<td align="right">-35.786</td>
+<td align="right">-35.787</td>
 </tr>
 <tr class="even">
 <td align="left">HA</td>
@@ -1229,7 +1229,7 @@ equal the solute generated, <code>G x 10080 min</code>:</p>
 <td align="left">HA</td>
 <td align="left">3x4h_300/w</td>
 <td align="left">TSR</td>
-<td align="right">431.989</td>
+<td align="right">431.990</td>
 <td align="right">679.00</td>
 <td align="right">1.572</td>
 <td align="right">-36.379</td>
@@ -1274,7 +1274,7 @@ equal the solute generated, <code>G x 10080 min</code>:</p>
 <td align="left">HA</td>
 <td align="left">6x4h_300/w</td>
 <td align="left">TSR</td>
-<td align="right">693.641</td>
+<td align="right">693.642</td>
 <td align="right">1114.00</td>
 <td align="right">1.606</td>
 <td align="right">-37.734</td>
@@ -1304,7 +1304,7 @@ equal the solute generated, <code>G x 10080 min</code>:</p>
 <td align="right">1.771</td>
 <td align="right">1.72</td>
 <td align="right">0.971</td>
-<td align="right">2.953</td>
+<td align="right">2.954</td>
 </tr>
 <tr class="even">
 <td align="left">IAA</td>
@@ -1349,7 +1349,7 @@ equal the solute generated, <code>G x 10080 min</code>:</p>
 <td align="right">0.873</td>
 <td align="right">0.98</td>
 <td align="right">1.123</td>
-<td align="right">-10.926</td>
+<td align="right">-10.927</td>
 </tr>
 <tr class="odd">
 <td align="left">IAA</td>
@@ -1421,7 +1421,7 @@ equal the solute generated, <code>G x 10080 min</code>:</p>
 <td align="right">16.555</td>
 <td align="right">17.10</td>
 <td align="right">1.033</td>
-<td align="right">-3.186</td>
+<td align="right">-3.185</td>
 </tr>
 <tr class="odd">
 <td align="left">IAA</td>
@@ -1911,7 +1911,7 @@ over the 21 comparisons (7 strategies x 3 metrics):</p>
 <td align="left">IAA</td>
 <td align="right">1.013</td>
 <td align="right">5.029</td>
-<td align="right">2.953</td>
+<td align="right">2.954</td>
 <td align="right">14.060</td>
 </tr>
 <tr class="odd">
@@ -2107,8 +2107,8 @@ strategies above reset <code>qgain</code> for their own interdialytic
 time.</li>
 <li>
 <strong>Ultrafiltration at the cohort mean.</strong>
-<code>qpfr</code> is fixed at the cohort mean of 0.41 L/h. Users with
-patient-specific ultrafiltration should override it (and
+<code>q_fluid_removal</code> is fixed at the cohort mean of 0.41 L/h.
+Users with patient-specific ultrafiltration should override it (and
 <code>qgain</code>).</li>
 <li>
 <strong>Residual renal function</strong> (median 2.6 mL/min) was not

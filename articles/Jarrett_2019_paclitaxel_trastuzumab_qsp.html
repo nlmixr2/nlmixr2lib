@@ -246,7 +246,7 @@ across the single-agent and control sets; those serve as the default
 </tr>
 <tr class="even">
 <td>
-<code>theta_cc</code> (<code>theta</code>)</td>
+<code>popmax_confluence</code> (<code>theta</code>)</td>
 <td><code>0.67</code></td>
 <td><code>fraction</code></td>
 <td>Table 2 &amp; Table S.1 median (range 0.44-0.91); scaled by
@@ -255,7 +255,7 @@ across the single-agent and control sets; those serve as the default
 </tr>
 <tr class="odd">
 <td>
-<code>eta_a</code> (<code>eta_A</code>)</td>
+<code>slope_trastuzumab_bound</code> (<code>eta_A</code>)</td>
 <td><code>2.51</code></td>
 <td><code>unitless</code></td>
 <td>Table 2 &amp; Table S.3 median (25 ug/mL; range 1.82-4.29);
@@ -272,7 +272,7 @@ multiplied by <code>100 / her2_exp</code> in
 </tr>
 <tr class="odd">
 <td>
-<code>beta_a</code> (<code>beta_A</code>)</td>
+<code>kon_trastuzumab</code> (<code>beta_A</code>)</td>
 <td><code>8.78</code></td>
 <td><code>1/day</code></td>
 <td>Table 2 &amp; Table S.3 median (25 ug/mL; range 6.62-9.26); scaled
@@ -281,7 +281,7 @@ by <code>1e-19</code> in <code>rhsinvitro.m</code>
 </tr>
 <tr class="even">
 <td>
-<code>delta_p</code> (<code>delta_P</code>)</td>
+<code>slope_paclitaxel_popmax</code> (<code>delta_P</code>)</td>
 <td><code>23</code></td>
 <td><code>1/pmol</code></td>
 <td>Table 2 median (<code>0.23 x 10^2</code>; Table S.2 range
@@ -289,7 +289,7 @@ by <code>1e-19</code> in <code>rhsinvitro.m</code>
 </tr>
 <tr class="odd">
 <td>
-<code>gamma_p</code> (<code>gamma_P</code>)</td>
+<code>kdecay_toxicity_paclitaxel</code> (<code>gamma_P</code>)</td>
 <td><code>6.35</code></td>
 <td><code>1/day</code></td>
 <td>Table 2 &amp; Table S.2 median (range 5.37-9.63)</td>
@@ -303,14 +303,15 @@ by <code>1e-19</code> in <code>rhsinvitro.m</code>
 </tr>
 <tr class="odd">
 <td>
-<code>alpha_p</code> (<code>alpha_P</code>)</td>
+<code>kint_paclitaxel</code> (<code>alpha_P</code>)</td>
 <td><code>0.68</code></td>
 <td><code>1/day</code></td>
 <td>Table 2 &amp; Table S.2 median (range 0.58-0.75)</td>
 </tr>
 <tr class="even">
 <td>
-<code>syn</code> (<code>S</code>, <code>S1</code>)</td>
+<code>interaction_paclitaxel_trastuzumab</code> (<code>S</code>,
+<code>S1</code>)</td>
 <td><code>1</code></td>
 <td><code>unitless</code></td>
 <td>Table 2 nominal (monotherapy / no synergy); Table 5 calibrated
@@ -350,7 +351,7 @@ user-overridable</td>
 </tr>
 <tr class="odd">
 <td>
-<code>af_free</code>, <code>t_start_a</code>
+<code>af_unbound</code>, <code>t_start_a</code>
 </td>
 <td>
 <code>0</code>, <code>1</code>
@@ -364,7 +365,7 @@ user-overridable</td>
 </tr>
 <tr class="even">
 <td>
-<code>pf_free</code>, <code>t_start_p</code>
+<code>pf_unbound</code>, <code>t_start_p</code>
 </td>
 <td>
 <code>0</code>, <code>1</code>
@@ -419,20 +420,20 @@ user-overridable</td>
 confluence)</td>
 </tr>
 <tr class="even">
-<td><code>ab_adjust = 1 - I(t &gt;= t_A* + t_start_a - 1) * eta_a * 100 * Ab / her2_exp</code></td>
+<td><code>ab_adjust = 1 - I(t &gt;= t_A* + t_start_a - 1) * slope_trastuzumab_bound * 100 * Ab / her2_exp</code></td>
 <td>
 <code>1 - (unitless) * (molecules / (receptors/cell))</code> (scaled
 in <code>rhsinvitro.m</code>)</td>
 <td><code>unitless</code></td>
 </tr>
 <tr class="odd">
-<td><code>pi_effect = delta_p * (exp(-gamma_p * (t - (t_P* + t_start_p - 1))) + syn) * Pi</code></td>
+<td><code>pi_effect = delta_p * (exp(-kdecay_toxicity_paclitaxel * (t - (t_P* + t_start_p - 1))) + syn) * Pi</code></td>
 <td><code>(1/pmol) * (unitless) * pmol</code></td>
 <td>
 <code>fraction</code> (confluence reduction)</td>
 </tr>
 <tr class="even">
-<td><code>pi_adjust = (theta_cc - pi_effect) * cell_num_convert</code></td>
+<td><code>pi_adjust = (popmax_confluence - pi_effect) * cell_num_convert</code></td>
 <td><code>(fraction) * cells</code></td>
 <td>
 <code>cells</code> (effective carrying capacity)</td>
@@ -443,14 +444,14 @@ in <code>rhsinvitro.m</code>)</td>
 <td><code>cells/day</code></td>
 </tr>
 <tr class="even">
-<td><code>d/dt(bound_trastuzumab) = beta_a * 1e-19 * (Af - Ab) * (T * her2_exp - Ab) * a_on</code></td>
+<td><code>d/dt(bound_trastuzumab) = kon_trastuzumab * 1e-19 * (Af - Ab) * (T * her2_exp - Ab) * a_on</code></td>
 <td>
 <code>(1 / (molecules * day)) * molecules * receptors</code> (1:1
 stoichiometry)</td>
 <td><code>molecules/day</code></td>
 </tr>
 <tr class="odd">
-<td><code>d/dt(internalized_paclitaxel) = alpha_p * (Pf - Pi) * (T / cell_num_convert) * p_on</code></td>
+<td><code>d/dt(internalized_paclitaxel) = kint_paclitaxel * (Pf - Pi) * (T / cell_num_convert) * p_on</code></td>
 <td><code>(1/day) * pmol * fraction</code></td>
 <td><code>pmol/day</code></td>
 </tr>
@@ -476,8 +477,9 @@ published figures and tables.</p>
 </h3>
 <p>In the absence of drug (<code>af_free = 0</code>,
 <code>pf_free = 0</code>), the logistic growth ODE has a stable
-equilibrium at <code>tumor = K = theta_cc * cell_num_convert</code>
-(<code>confluence = theta_cc = 0.67</code>). Initializing at
+equilibrium at
+<code>tumor = K = popmax_confluence * cell_num_convert</code>
+(<code>confluence = popmax_confluence = 0.67</code>). Initializing at
 <code>K</code> must hold <code>tumor</code> and <code>confluence</code>
 constant over 30 days.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
@@ -494,7 +496,7 @@ constant over 30 days.</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">max_drift_conf</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_ss</span><span class="op">$</span><span class="va">confluence</span> <span class="op">-</span> <span class="fl">0.67</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">max_drift_ab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_ss</span><span class="op">$</span><span class="va">bound_trastuzumab</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">max_drift_ab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_ss</span><span class="op">$</span><span class="va">trastuzumab_bound</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">max_drift_pi</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_ss</span><span class="op">$</span><span class="va">internalized_paclitaxel</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">max_drift_conf</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span></span>
@@ -611,9 +613,9 @@ degradation per Methods). We verify this numerically over
 <span>  events <span class="op">=</span> <span class="va">ev_4d</span>,</span>
 <span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    t0_cells <span class="op">=</span> <span class="fl">2.0e4</span>,</span>
-<span>    af_free <span class="op">=</span> <span class="fu">tmab_ugmL_to_af</span><span class="op">(</span><span class="fl">25</span><span class="op">)</span>,</span>
+<span>    af_unbound <span class="op">=</span> <span class="fu">tmab_ugmL_to_af</span><span class="op">(</span><span class="fl">25</span><span class="op">)</span>,</span>
 <span>    t_start_a <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>    pf_free <span class="op">=</span> <span class="fu">pac_nM_to_pf</span><span class="op">(</span><span class="fl">25</span><span class="op">)</span>,</span>
+<span>    pf_unbound <span class="op">=</span> <span class="fu">pac_nM_to_pf</span><span class="op">(</span><span class="fl">25</span><span class="op">)</span>,</span>
 <span>    t_start_p <span class="op">=</span> <span class="fl">1</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  rtol <span class="op">=</span> <span class="fl">1e-10</span>,</span>
@@ -622,17 +624,17 @@ degradation per Methods). We verify this numerically over
 <span><span class="co">#&gt; [lsoda -- internal t + h = t (h too small for machine precision)]: 7 warning(s) for subject(s): 1</span></span>
 <span></span>
 <span><span class="va">post_wash</span> <span class="op">&lt;-</span> <span class="va">sim_wash</span><span class="op">[</span><span class="va">sim_wash</span><span class="op">$</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">2.05</span>, <span class="op">]</span></span>
-<span><span class="va">ab_post_spread</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">post_wash</span><span class="op">$</span><span class="va">bound_trastuzumab</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">ab_post_spread</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">post_wash</span><span class="op">$</span><span class="va">trastuzumab_bound</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">pi_post_spread</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">post_wash</span><span class="op">$</span><span class="va">internalized_paclitaxel</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">post_wash</span><span class="op">$</span><span class="va">bound_trastuzumab</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">post_wash</span><span class="op">$</span><span class="va">trastuzumab_bound</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">post_wash</span><span class="op">$</span><span class="va">internalized_paclitaxel</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">ab_post_spread</span> <span class="op">&lt;</span> <span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">post_wash</span><span class="op">$</span><span class="va">bound_trastuzumab</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">ab_post_spread</span> <span class="op">&lt;</span> <span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">post_wash</span><span class="op">$</span><span class="va">trastuzumab_bound</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">pi_post_spread</span> <span class="op">&lt;</span> <span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">post_wash</span><span class="op">$</span><span class="va">internalized_paclitaxel</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  state <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"bound_trastuzumab (molecules)"</span>, <span class="st">"internalized_paclitaxel (pmol)"</span><span class="op">)</span>,</span>
-<span>  post_wash_level <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">post_wash</span><span class="op">$</span><span class="va">bound_trastuzumab</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="va">post_wash</span><span class="op">$</span><span class="va">internalized_paclitaxel</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>  post_wash_level <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">post_wash</span><span class="op">$</span><span class="va">trastuzumab_bound</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="va">post_wash</span><span class="op">$</span><span class="va">internalized_paclitaxel</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>  post_wash_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">ab_post_spread</span>, <span class="va">pi_post_spread</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span></span>
@@ -693,9 +695,9 @@ line (<code>0.8 * 65189.86 = 52,152</code> cells).</p>
 <span>  <span class="va">ui</span>,</span>
 <span>  events <span class="op">=</span> <span class="va">ev_dense</span>,</span>
 <span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    kgrow <span class="op">=</span> <span class="fl">0.84</span>, theta_cc <span class="op">=</span> <span class="fl">0.91</span>,</span>
-<span>    delta_p <span class="op">=</span> <span class="fl">93</span>, gamma_p <span class="op">=</span> <span class="fl">6.68</span>, t_delay_p <span class="op">=</span> <span class="fl">1.48</span>, alpha_p <span class="op">=</span> <span class="fl">0.67</span>,</span>
-<span>    t0_cells <span class="op">=</span> <span class="fl">1.6e4</span>, af_free <span class="op">=</span> <span class="fl">0</span>, pf_free <span class="op">=</span> <span class="fu">pac_nM_to_pf</span><span class="op">(</span><span class="fl">25</span><span class="op">)</span>, t_start_p <span class="op">=</span> <span class="fl">1</span>, syn <span class="op">=</span> <span class="fl">1</span></span>
+<span>    kgrow <span class="op">=</span> <span class="fl">0.84</span>, popmax_confluence <span class="op">=</span> <span class="fl">0.91</span>,</span>
+<span>    slope_paclitaxel_popmax <span class="op">=</span> <span class="fl">93</span>, kdecay_toxicity_paclitaxel <span class="op">=</span> <span class="fl">6.68</span>, t_delay_p <span class="op">=</span> <span class="fl">1.48</span>, kint_paclitaxel <span class="op">=</span> <span class="fl">0.67</span>,</span>
+<span>    t0_cells <span class="op">=</span> <span class="fl">1.6e4</span>, af_unbound <span class="op">=</span> <span class="fl">0</span>, pf_unbound <span class="op">=</span> <span class="fu">pac_nM_to_pf</span><span class="op">(</span><span class="fl">25</span><span class="op">)</span>, t_start_p <span class="op">=</span> <span class="fl">1</span>, interaction_paclitaxel_trastuzumab <span class="op">=</span> <span class="fl">1</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -706,9 +708,9 @@ line (<code>0.8 * 65189.86 = 52,152</code> cells).</p>
 <span>  <span class="va">ui</span>,</span>
 <span>  events <span class="op">=</span> <span class="va">ev_dense</span>,</span>
 <span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    kgrow <span class="op">=</span> <span class="fl">0.79</span>, theta_cc <span class="op">=</span> <span class="fl">0.71</span>,</span>
-<span>    eta_a <span class="op">=</span> <span class="fl">2.51</span>, t_delay_a <span class="op">=</span> <span class="fl">1.99</span>, beta_a <span class="op">=</span> <span class="fl">8.78</span>,</span>
-<span>    t0_cells <span class="op">=</span> <span class="fl">1.5e4</span>, af_free <span class="op">=</span> <span class="fu">tmab_ugmL_to_af</span><span class="op">(</span><span class="fl">25</span><span class="op">)</span>, t_start_a <span class="op">=</span> <span class="fl">1</span>, pf_free <span class="op">=</span> <span class="fl">0</span></span>
+<span>    kgrow <span class="op">=</span> <span class="fl">0.79</span>, popmax_confluence <span class="op">=</span> <span class="fl">0.71</span>,</span>
+<span>    slope_trastuzumab_bound <span class="op">=</span> <span class="fl">2.51</span>, t_delay_a <span class="op">=</span> <span class="fl">1.99</span>, kon_trastuzumab <span class="op">=</span> <span class="fl">8.78</span>,</span>
+<span>    t0_cells <span class="op">=</span> <span class="fl">1.5e4</span>, af_unbound <span class="op">=</span> <span class="fu">tmab_ugmL_to_af</span><span class="op">(</span><span class="fl">25</span><span class="op">)</span>, t_start_a <span class="op">=</span> <span class="fl">1</span>, pf_unbound <span class="op">=</span> <span class="fl">0</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -771,10 +773,10 @@ from Figure 3b).</p>
 <span>    <span class="va">ui</span>,</span>
 <span>    events <span class="op">=</span> <span class="va">ev_4d</span>,</span>
 <span>    params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>      kgrow <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">k</span>, theta_cc <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">theta</span>,</span>
-<span>      delta_p <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">dP</span>, gamma_p <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">gP</span>, t_delay_p <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">tP</span>, alpha_p <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">aP</span>,</span>
+<span>      kgrow <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">k</span>, popmax_confluence <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">theta</span>,</span>
+<span>      slope_paclitaxel_popmax <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">dP</span>, kdecay_toxicity_paclitaxel <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">gP</span>, t_delay_p <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">tP</span>, kint_paclitaxel <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">aP</span>,</span>
 <span>      t0_cells <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">t0_conf</span> <span class="op">*</span> <span class="va">cell_num_convert</span>,</span>
-<span>      af_free <span class="op">=</span> <span class="fl">0</span>, pf_free <span class="op">=</span> <span class="fu">pac_nM_to_pf</span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">dose_nM</span><span class="op">)</span>, t_start_p <span class="op">=</span> <span class="fl">1</span>, syn <span class="op">=</span> <span class="fl">1</span></span>
+<span>      af_unbound <span class="op">=</span> <span class="fl">0</span>, pf_unbound <span class="op">=</span> <span class="fu">pac_nM_to_pf</span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">dose_nM</span><span class="op">)</span>, t_start_p <span class="op">=</span> <span class="fl">1</span>, interaction_paclitaxel_trastuzumab <span class="op">=</span> <span class="fl">1</span></span>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">confluence</span>, <span class="fl">1</span><span class="op">)</span></span>
@@ -890,7 +892,7 @@ Control Set 1 (<code>k = 0.36</code>, <code>theta = 0.91</code>, Table
 S.1) that matches the mild day 0-1 growth in Figure 6.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">combo_specs</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">regimen</span>,            <span class="op">~</span><span class="va">curve</span>,                 <span class="op">~</span><span class="va">t_start_a</span>, <span class="op">~</span><span class="va">t_start_p</span>, <span class="op">~</span><span class="va">syn</span>,</span>
+<span>  <span class="op">~</span><span class="va">regimen</span>,            <span class="op">~</span><span class="va">curve</span>,                 <span class="op">~</span><span class="va">t_start_a</span>, <span class="op">~</span><span class="va">t_start_p</span>, <span class="op">~</span><span class="va">interaction_paclitaxel_trastuzumab</span>,</span>
 <span>  <span class="st">"Pac -&gt; TmAb"</span>,       <span class="st">"Without synergy (S=1)"</span>,         <span class="fl">2</span>,          <span class="fl">1</span>, <span class="fl">1.00</span>,</span>
 <span>  <span class="st">"Pac -&gt; TmAb"</span>,       <span class="st">"With synergy (Table 5)"</span>,        <span class="fl">2</span>,          <span class="fl">1</span>, <span class="fl">0.09</span>,</span>
 <span>  <span class="st">"Simultaneous"</span>,      <span class="st">"Without synergy (S=1)"</span>,         <span class="fl">1</span>,          <span class="fl">1</span>, <span class="fl">1.00</span>,</span>
@@ -905,15 +907,15 @@ S.1) that matches the mild day 0-1 growth in Figure 6.</p>
 <span>    <span class="va">ui</span>,</span>
 <span>    events <span class="op">=</span> <span class="va">ev_dense</span>,</span>
 <span>    params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>      kgrow <span class="op">=</span> <span class="fl">0.36</span>, theta_cc <span class="op">=</span> <span class="fl">0.91</span>,</span>
-<span>      eta_a <span class="op">=</span> <span class="fl">2.51</span>, t_delay_a <span class="op">=</span> <span class="fl">1.99</span>, beta_a <span class="op">=</span> <span class="fl">8.78</span>,</span>
-<span>      delta_p <span class="op">=</span> <span class="fl">93</span>, gamma_p <span class="op">=</span> <span class="fl">6.68</span>, t_delay_p <span class="op">=</span> <span class="fl">1.48</span>, alpha_p <span class="op">=</span> <span class="fl">0.67</span>,</span>
+<span>      kgrow <span class="op">=</span> <span class="fl">0.36</span>, popmax_confluence <span class="op">=</span> <span class="fl">0.91</span>,</span>
+<span>      slope_trastuzumab_bound <span class="op">=</span> <span class="fl">2.51</span>, t_delay_a <span class="op">=</span> <span class="fl">1.99</span>, kon_trastuzumab <span class="op">=</span> <span class="fl">8.78</span>,</span>
+<span>      slope_paclitaxel_popmax <span class="op">=</span> <span class="fl">93</span>, kdecay_toxicity_paclitaxel <span class="op">=</span> <span class="fl">6.68</span>, t_delay_p <span class="op">=</span> <span class="fl">1.48</span>, kint_paclitaxel <span class="op">=</span> <span class="fl">0.67</span>,</span>
 <span>      t0_cells <span class="op">=</span> <span class="fl">1.8e4</span>,</span>
-<span>      af_free <span class="op">=</span> <span class="fu">tmab_ugmL_to_af</span><span class="op">(</span><span class="fl">25</span><span class="op">)</span>,</span>
-<span>      pf_free <span class="op">=</span> <span class="fu">pac_nM_to_pf</span><span class="op">(</span><span class="fl">25</span><span class="op">)</span>,</span>
+<span>      af_unbound <span class="op">=</span> <span class="fu">tmab_ugmL_to_af</span><span class="op">(</span><span class="fl">25</span><span class="op">)</span>,</span>
+<span>      pf_unbound <span class="op">=</span> <span class="fu">pac_nM_to_pf</span><span class="op">(</span><span class="fl">25</span><span class="op">)</span>,</span>
 <span>      t_start_a <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">t_start_a</span>,</span>
 <span>      t_start_p <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">t_start_p</span>,</span>
-<span>      syn <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">syn</span></span>
+<span>      interaction_paclitaxel_trastuzumab <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">interaction_paclitaxel_trastuzumab</span></span>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1031,11 +1033,12 @@ numerical scaling factors or differ from the authors’ published code,
 the code’s implementation is used:
 <ol style="list-style-type: decimal">
 <li>
-<strong>Carrying capacity units (<code>theta_cc</code>).</strong>
-Table 2 lists <code>theta</code> with units <code>cells</code>
-(<code>0.67</code>), whereas <code>rhsinvitro.m</code> treats
-<code>theta</code> as fractionated confluence and multiplies
-<code>(theta - h(Pi, t))</code> by
+<strong>Carrying capacity units
+(<code>popmax_confluence</code>).</strong> Table 2 lists
+<code>theta</code> with units <code>cells</code> (<code>0.67</code>),
+whereas <code>rhsinvitro.m</code> treats <code>theta</code> as
+fractionated confluence and multiplies <code>(theta - h(Pi, t))</code>
+by
 <code>CellNumConvert = areaofdish / (pi * cellradius^2) = 65189.86</code>
 cells.</li>
 <li>
@@ -1075,19 +1078,19 @@ conversion.</li>
 </li>
 <li>
 <strong>Paclitaxel free-drug input scaling
-(<code>pf_free</code>).</strong> The public GitHub repository contains
-the ODE right-hand side (<code>rhsinvitro.m</code>) and the control and
-trastuzumab driver scripts, but omits the paclitaxel driver script
-(<code>invitroMultiGuessPacOnly.m</code>). Table 2 reports
+(<code>pf_unbound</code>).</strong> The public GitHub repository
+contains the ODE right-hand side (<code>rhsinvitro.m</code>) and the
+control and trastuzumab driver scripts, but omits the paclitaxel driver
+script (<code>invitroMultiGuessPacOnly.m</code>). Table 2 reports
 <code>Pf</code> in <code>pmol</code>, and a literal 100 uL well volume
 gives <code>0.1 * Dose_nM</code> pmol (<code>2.5 pmol</code> at 25 nM),
 which is 100-fold larger than compatible with Table 2 / Table S.2
 <code>delta_P</code> values (<code>0.04 x 10^2</code> to
 <code>1.36 x 10^2</code>) in <code>rhsinvitro.m</code> (causing
 <code>Piadjust</code> to collapse negative). The model file accepts
-<code>pf_free</code> directly as <code>rhsinvitro.m</code> does; in the
-vignette simulations, <code>pf_free = 0.001 * Dose_nM</code> (100-fold
-scaled <code>pmol</code> matching <code>delta_P</code>’s
+<code>pf_unbound</code> directly as <code>rhsinvitro.m</code> does; in
+the vignette simulations, <code>pf_free = 0.001 * Dose_nM</code>
+(100-fold scaled <code>pmol</code> matching <code>delta_P</code>’s
 <code>10^2</code> scaling, numerically equal to bath concentration in
 uM) reproduces all six Table 3 paclitaxel single-agent arms within
 4-10%.</li>

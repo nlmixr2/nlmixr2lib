@@ -258,7 +258,7 @@ lower floor applied before the log transform.</p>
 <td>Total belantamab mafodotin (mg)</td>
 </tr>
 <tr class="even">
-<td><code>total_target</code></td>
+<td><code>target_total</code></td>
 <td>SBCMAt</td>
 <td>Total sBCMA in the central compartment (nM)</td>
 </tr>
@@ -278,12 +278,12 @@ lower floor applied before the log transform.</p>
 <td>M-protein kill rate per unit free drug</td>
 </tr>
 <tr class="even">
-<td><code>p</code></td>
+<td><code>kgrow</code></td>
 <td>KGR</td>
 <td>M-protein growth rate</td>
 </tr>
 <tr class="odd">
-<td><code>kpout</code></td>
+<td><code>kout_precursor</code></td>
 <td>KDIFF</td>
 <td>Diffusion out of the sBCMA reservoir</td>
 </tr>
@@ -294,7 +294,7 @@ lower floor applied before the log transform.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>sbcma_free</code>, <code>sbcma_complex</code>
+<code>sbcma_unbound</code>, <code>sbcma_complex</code>
 </td>
 <td>CP3FC, CP3CC</td>
 <td>Free and complexed sBCMA as measured (nM)</td>
@@ -366,13 +366,13 @@ lower floor applied before the log transform.</p>
 </tr>
 <tr class="even">
 <td>
-<code>lp</code> (KGR)</td>
+<code>lkgrow</code> (KGR)</td>
 <td>0.00319 1/day</td>
 <td>Table 2</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lkpout</code> (KDIFF)</td>
+<code>lkout_precursor</code> (KDIFF)</td>
 <td>4.45 1/day</td>
 <td>Table 2</td>
 </tr>
@@ -419,7 +419,7 @@ lower floor applied before the log transform.</p>
 <tr class="even">
 <td>
 <code>etalcl</code>, <code>etalvc</code>, <code>etalvp</code>,
-<code>etalkkill</code>, <code>etalp</code>
+<code>etalkkill</code>, <code>etalkgrow</code>
 </td>
 <td>0.152, 0.063, 1.038, 1.028, 2.385</td>
 <td>Table 2 BSV CV% 40.5, 25.5, 135, 134, 314, as log(1 + CV^2)</td>
@@ -427,14 +427,14 @@ lower floor applied before the log transform.</p>
 <tr class="odd">
 <td>
 <code>etalq</code>, <code>etalkdeg</code>, <code>etalkd</code>,
-<code>etalkpout</code>
+<code>etalkout_precursor</code>
 </td>
 <td>0.0225 (fixed)</td>
 <td>Control stream <code>$OMEGA</code> (FIX)</td>
 </tr>
 <tr class="even">
 <td>
-<code>expSd_sbcma_free</code>, <code>expSd_sbcma_complex</code>,
+<code>expSd_sbcma_unbound</code>, <code>expSd_sbcma_complex</code>,
 <code>expSd</code>, <code>expSd_mprotein_obs</code>
 </td>
 <td>sqrt of 0.424, 0.609, 0.131, 0.108</td>
@@ -502,7 +502,7 @@ the equations.</p>
 <span>  <span class="va">mod_typ</span>, <span class="fu">make_events</span><span class="op">(</span><span class="fl">200</span>, <span class="va">typ_times</span><span class="op">)</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span>, atol <span class="op">=</span> <span class="fl">1e-12</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalkkill', 'etalp', 'etalq', 'etalkdeg', 'etalkd', 'etalkpout'</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalkkill', 'etalkgrow', 'etalq', 'etalkdeg', 'etalkd', 'etalkout_precursor'</span></span></code></pre></div>
 <p><strong>Quasi-equilibrium binding.</strong> Free drug, free sBCMA and
 complex must satisfy
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mi>D</mi></msub><mo>=</mo><msub><mi>C</mi><mi>F</mi></msub><mo>⋅</mo><msub><mi>S</mi><mi>F</mi></msub><mi>/</mi><mtext mathvariant="normal">complex</mtext></mrow><annotation encoding="application/x-tex">K_D = C_F \cdot S_F / \text{complex}</annotation></semantics></math>
@@ -514,8 +514,8 @@ tolerance is numerical.</p>
 <code class="sourceCode R"><span><span class="va">chk_bind</span> <span class="op">&lt;-</span> <span class="va">sim_typ</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
-<span>    kd_implied <span class="op">=</span> <span class="va">cf_obs</span> <span class="op">*</span> <span class="va">sbcma_free_true</span> <span class="op">/</span> <span class="va">sbcma_cplx_true</span>,</span>
-<span>    mass_err <span class="op">=</span> <span class="op">(</span><span class="va">sbcma_free_true</span> <span class="op">+</span> <span class="va">sbcma_cplx_true</span><span class="op">)</span> <span class="op">/</span> <span class="va">total_target</span> <span class="op">-</span> <span class="fl">1</span></span>
+<span>    kd_implied <span class="op">=</span> <span class="va">Cc_obs_unbound</span> <span class="op">*</span> <span class="va">sbcma_true_unbound</span> <span class="op">/</span> <span class="va">sbcma_cplx_true</span>,</span>
+<span>    mass_err <span class="op">=</span> <span class="op">(</span><span class="va">sbcma_true_unbound</span> <span class="op">+</span> <span class="va">sbcma_cplx_true</span><span class="op">)</span> <span class="op">/</span> <span class="va">target_total</span> <span class="op">-</span> <span class="fl">1</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">chk_bind</span><span class="op">$</span><span class="va">kd_implied</span> <span class="op">/</span> <span class="fl">1.11</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-6</span>,</span>
@@ -547,7 +547,7 @@ closed-form two-compartment infusion solution.</p>
 <span><span class="va">chk_lin</span> <span class="op">&lt;-</span> <span class="va">sim_typ</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>closed <span class="op">=</span> <span class="fu">twocmt_infusion</span><span class="op">(</span><span class="va">time</span>, <span class="fl">200</span>, <span class="va">inf_dur</span>, <span class="fl">0.7</span>, <span class="fl">4.81</span>, <span class="fl">0.771</span>, <span class="fl">12.7</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1000</span> <span class="op">/</span> <span class="va">mw_adc</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">chk_lin</span><span class="op">$</span><span class="va">ctot</span> <span class="op">/</span> <span class="va">chk_lin</span><span class="op">$</span><span class="va">closed</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-5</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">chk_lin</span><span class="op">$</span><span class="va">Cc_total</span> <span class="op">/</span> <span class="va">chk_lin</span><span class="op">$</span><span class="va">closed</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-5</span><span class="op">)</span></span></code></pre></div>
 <p><strong>Drug-free sBCMA transient.</strong> The reservoir starts at
 the baseline sBCMA concentration rather than at its drug-free steady
 state
@@ -564,13 +564,13 @@ uses a 2% tolerance.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ev_nodrug</span> <span class="op">&lt;-</span> <span class="fu">make_events</span><span class="op">(</span><span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span>, by <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">sim_nodrug</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod_typ</span>, <span class="va">ev_nodrug</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalkkill', 'etalp', 'etalq', 'etalkdeg', 'etalkd', 'etalkpout'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalkkill', 'etalkgrow', 'etalq', 'etalkdeg', 'etalkd', 'etalkout_precursor'</span></span>
 <span><span class="va">s0</span> <span class="op">&lt;-</span> <span class="fl">72.85</span> <span class="op">/</span> <span class="fl">6</span></span>
 <span><span class="va">y0</span> <span class="op">&lt;-</span> <span class="va">s0</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">0.671</span> <span class="op">/</span> <span class="fl">4.45</span><span class="op">)</span></span>
 <span><span class="va">chk_tr</span> <span class="op">&lt;-</span> <span class="va">sim_nodrug</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>analytic <span class="op">=</span> <span class="va">s0</span> <span class="op">+</span> <span class="fl">4.45</span> <span class="op">*</span> <span class="va">y0</span> <span class="op">/</span> <span class="op">(</span><span class="fl">0.671</span> <span class="op">-</span> <span class="fl">4.45</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4.45</span> <span class="op">*</span> <span class="va">time</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.671</span> <span class="op">*</span> <span class="va">time</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">chk_tr</span><span class="op">$</span><span class="va">total_target</span> <span class="op">/</span> <span class="va">chk_tr</span><span class="op">$</span><span class="va">analytic</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.02</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">chk_tr</span><span class="op">$</span><span class="va">total_target</span><span class="op">)</span> <span class="op">/</span> <span class="va">s0</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">chk_tr</span><span class="op">$</span><span class="va">target_total</span> <span class="op">/</span> <span class="va">chk_tr</span><span class="op">$</span><span class="va">analytic</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.02</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">chk_tr</span><span class="op">$</span><span class="va">target_total</span><span class="op">)</span> <span class="op">/</span> <span class="va">s0</span></span>
 <span><span class="co">#&gt; [1] 1.607012</span></span></code></pre></div>
 <p>Free sBCMA in a drug-free patient therefore peaks at about 1.61 times
 its baseline value 0.5 days after time zero. This is a property of the
@@ -638,10 +638,10 @@ regimens are due to dose alone.</p>
 <span></span>
 <span><span class="va">fig5_med</span> <span class="op">&lt;-</span> <span class="va">fig5</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
-<span>    total_ngml <span class="op">=</span> <span class="va">ctot</span> <span class="op">*</span> <span class="va">mw_adc</span>,</span>
-<span>    free_adc_nM <span class="op">=</span> <span class="va">cfree</span>,</span>
-<span>    pct_unbound <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">cfree</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">ctot</span>, <span class="fl">1e-12</span><span class="op">)</span>,</span>
-<span>    free_sbcma_ngml <span class="op">=</span> <span class="va">sbcma_free_true</span> <span class="op">*</span> <span class="fl">6</span>,</span>
+<span>    total_ngml <span class="op">=</span> <span class="va">Cc_total</span> <span class="op">*</span> <span class="va">mw_adc</span>,</span>
+<span>    free_adc_nM <span class="op">=</span> <span class="va">Cc_unbound</span>,</span>
+<span>    pct_unbound <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">Cc_unbound</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">Cc_total</span>, <span class="fl">1e-12</span><span class="op">)</span>,</span>
+<span>    free_sbcma_ngml <span class="op">=</span> <span class="va">sbcma_true_unbound</span> <span class="op">*</span> <span class="fl">6</span>,</span>
 <span>    cplx_sbcma_ngml <span class="op">=</span> <span class="va">sbcma_cplx_true</span> <span class="op">*</span> <span class="fl">6</span>,</span>
 <span>    mprot_ratio <span class="op">=</span> <span class="va">mprotein</span> <span class="op">/</span> <span class="va">MCPROT</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1070,7 +1070,7 @@ months.</p>
 <span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="st">"id"</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">fig3</span><span class="op">)</span><span class="op">)</span> <span class="va">fig3</span><span class="op">$</span><span class="va">id</span> <span class="op">&lt;-</span> <span class="fl">1L</span></span>
 <span></span>
 <span><span class="va">fig3_pct</span> <span class="op">&lt;-</span> <span class="va">fig3</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, `Total ADC (nM)` <span class="op">=</span> <span class="va">Cc</span>, `Free sBCMA (nM)` <span class="op">=</span> <span class="va">sbcma_free</span>,</span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, `Total ADC (nM)` <span class="op">=</span> <span class="va">Cc</span>, `Free sBCMA (nM)` <span class="op">=</span> <span class="va">sbcma_unbound</span>,</span>
 <span>         `Complexed sBCMA (nM)` <span class="op">=</span> <span class="va">sbcma_complex</span>, `M-protein (g/L)` <span class="op">=</span> <span class="va">mprotein_obs</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">name</span>, <span class="va">time</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1349,7 +1349,7 @@ the virtual cohort:</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">conc_first</span> <span class="op">&lt;-</span> <span class="va">fig3</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">&lt;=</span> <span class="fl">21</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">transmute</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, Cc <span class="op">=</span> <span class="va">ctot</span>, <span class="va">treatment</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">transmute</span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, Cc <span class="op">=</span> <span class="va">Cc_total</span>, <span class="va">treatment</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">dose_first</span> <span class="op">&lt;-</span> <span class="va">ev3</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">evid</span> <span class="op">==</span> <span class="fl">1</span>, <span class="va">time</span> <span class="op">==</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1381,13 +1381,13 @@ of the two-compartment model.</p>
 <span>  <span class="va">s</span><span class="op">$</span><span class="va">dose</span> <span class="op">&lt;-</span> <span class="va">d</span></span>
 <span>  <span class="va">s</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalkkill', 'etalp', 'etalq', 'etalkdeg', 'etalkd', 'etalkpout'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalkkill', 'etalp', 'etalq', 'etalkdeg', 'etalkd', 'etalkpout'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalkkill', 'etalp', 'etalq', 'etalkdeg', 'etalkd', 'etalkpout'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalkkill', 'etalp', 'etalq', 'etalkdeg', 'etalkd', 'etalkpout'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalkkill', 'etalkgrow', 'etalq', 'etalkdeg', 'etalkd', 'etalkout_precursor'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalkkill', 'etalkgrow', 'etalq', 'etalkdeg', 'etalkd', 'etalkout_precursor'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalkkill', 'etalkgrow', 'etalq', 'etalkdeg', 'etalkd', 'etalkout_precursor'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalvp', 'etalkkill', 'etalkgrow', 'etalq', 'etalkdeg', 'etalkd', 'etalkout_precursor'</span></span>
 <span></span>
 <span><span class="va">conc_sd</span> <span class="op">&lt;-</span> <span class="va">sim_sd</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">transmute</span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1L</span>, <span class="va">time</span>, Cc <span class="op">=</span> <span class="va">ctot</span>, treatment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">dose</span>, <span class="st">"mg"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">transmute</span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1L</span>, <span class="va">time</span>, Cc <span class="op">=</span> <span class="va">Cc_total</span>, treatment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">dose</span>, <span class="st">"mg"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">dose_sd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1L</span>, time <span class="op">=</span> <span class="fl">0</span>, amt <span class="op">=</span> <span class="va">doses_sd</span>, treatment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">doses_sd</span>, <span class="st">"mg"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">sd_nca</span> <span class="op">&lt;-</span> <span class="fu">pk.nca</span><span class="op">(</span><span class="fu">PKNCAdata</span><span class="op">(</span></span>

@@ -608,9 +608,11 @@ long enough that the pool reaches its asymptote.</p>
 <h3 id="metabolized-fractions-by-phenotype-table-3">Metabolized fractions by phenotype (Table 3)<a class="anchor" aria-label="anchor" href="#metabolized-fractions-by-phenotype-table-3"></a>
 </h3>
 <p>The CYP2C19 effect is an additive shift on the logit scale of the two
-nested fractions. Reading the individual <code>fm1</code> and
-<code>fm2</code> values straight out of a solve and forming the derived
-fractions must reproduce all nine cells of Jung 2024 Table 3.</p>
+nested fractions. Reading the individual
+<code>f_h4_of_measured_metabolites</code> and
+<code>fm_measured_metabolites</code> values straight out of a solve and
+forming the derived fractions must reproduce all nine cells of Jung 2024
+Table 3.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">phen</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>phenotype <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"EM"</span>, <span class="st">"IM"</span>, <span class="st">"PM"</span><span class="op">)</span>,</span>
 <span>                   CYP2C19_IM <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0L</span>, <span class="fl">1L</span>, <span class="fl">0L</span><span class="op">)</span>,</span>
@@ -622,16 +624,16 @@ fractions must reproduce all nine cells of Jung 2024 Table 3.</p>
 <span>  <span class="va">d</span><span class="op">$</span><span class="va">CYP2C19_PM</span> <span class="op">&lt;-</span> <span class="va">phen</span><span class="op">$</span><span class="va">CYP2C19_PM</span><span class="op">[</span><span class="va">i</span><span class="op">]</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">d</span>, omega <span class="op">=</span> <span class="cn">NA</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>phenotype <span class="op">=</span> <span class="va">phen</span><span class="op">$</span><span class="va">phenotype</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>,</span>
-<span>             fm1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">fm1</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span>, fm2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">fm2</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span>,</span>
-<span>             fmH4 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">fm1</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">fm2</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span>,</span>
-<span>             fmcarbo <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">s</span><span class="op">$</span><span class="va">fm1</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">fm2</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span>,</span>
-<span>             fmothers <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">s</span><span class="op">$</span><span class="va">fm2</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
+<span>             f_h4_of_measured_metabolites <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">f_h4_of_measured_metabolites</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span>, fm_measured_metabolites <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">fm_measured_metabolites</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span>,</span>
+<span>             fmH4 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">f_h4_of_measured_metabolites</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">fm_measured_metabolites</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span>,</span>
+<span>             fmcarbo <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">s</span><span class="op">$</span><span class="va">f_h4_of_measured_metabolites</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">fm_measured_metabolites</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span>,</span>
+<span>             fmothers <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">s</span><span class="op">$</span><span class="va">fm_measured_metabolites</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">bind_rows</span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">paperT3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  phenotype <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"EM"</span>, <span class="st">"IM"</span>, <span class="st">"PM"</span><span class="op">)</span>,</span>
-<span>  fm1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.125</span>, <span class="fl">0.083</span>, <span class="fl">0.050</span><span class="op">)</span>, fm2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.960</span>, <span class="fl">0.852</span>, <span class="fl">0.678</span><span class="op">)</span>,</span>
+<span>  f_h4_of_measured_metabolites <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.125</span>, <span class="fl">0.083</span>, <span class="fl">0.050</span><span class="op">)</span>, fm_measured_metabolites <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.960</span>, <span class="fl">0.852</span>, <span class="fl">0.678</span><span class="op">)</span>,</span>
 <span>  fmH4 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.120</span>, <span class="fl">0.071</span>, <span class="fl">0.034</span><span class="op">)</span>, fmcarbo <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.840</span>, <span class="fl">0.781</span>, <span class="fl">0.644</span><span class="op">)</span>,</span>
 <span>  fmothers <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.040</span>, <span class="fl">0.148</span>, <span class="fl">0.322</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -639,25 +641,25 @@ fractions must reproduce all nine cells of Jung 2024 Table 3.</p>
 <span>          <span class="fu">mutate</span><span class="op">(</span><span class="va">paperT3</span>, Source <span class="op">=</span> <span class="st">"Jung 2024 Table 3"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">arrange</span><span class="op">(</span><span class="va">phenotype</span>, <span class="va">Source</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">relocate</span><span class="op">(</span><span class="va">Source</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">rename</span><span class="op">(</span><span class="st">"CYP2C19 phenotype"</span> <span class="op">=</span> <span class="va">phenotype</span>, <span class="st">"fm1"</span> <span class="op">=</span> <span class="va">fm1</span>, <span class="st">"fm2"</span> <span class="op">=</span> <span class="va">fm2</span>,</span>
+<span>  <span class="fu">rename</span><span class="op">(</span><span class="st">"CYP2C19 phenotype"</span> <span class="op">=</span> <span class="va">phenotype</span>, <span class="st">"f_h4_of_measured_metabolites"</span> <span class="op">=</span> <span class="va">f_h4_of_measured_metabolites</span>, <span class="st">"fm_measured_metabolites"</span> <span class="op">=</span> <span class="va">fm_measured_metabolites</span>,</span>
 <span>         <span class="st">"fm(H4)"</span> <span class="op">=</span> <span class="va">fmH4</span>, <span class="st">"fm(carboxylic acid)"</span> <span class="op">=</span> <span class="va">fmcarbo</span>,</span>
 <span>         <span class="st">"fm(others)"</span> <span class="op">=</span> <span class="va">fmothers</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
+<table style="width:100%;" class="table">
 <colgroup>
-<col width="20%">
-<col width="20%">
-<col width="6%">
-<col width="6%">
+<col width="14%">
+<col width="14%">
+<col width="22%">
+<col width="18%">
+<col width="5%">
+<col width="15%">
 <col width="8%">
-<col width="23%">
-<col width="12%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Source</th>
 <th align="left">CYP2C19 phenotype</th>
-<th align="right">fm1</th>
-<th align="right">fm2</th>
+<th align="right">f_h4_of_measured_metabolites</th>
+<th align="right">fm_measured_metabolites</th>
 <th align="right">fm(H4)</th>
 <th align="right">fm(carboxylic acid)</th>
 <th align="right">fm(others)</th>
@@ -752,8 +754,8 @@ reported random-effect distribution.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    etalvc <span class="op">=</span> <span class="va">z</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span>, etalcl <span class="op">=</span> <span class="va">z</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>,</span>
 <span>    etalq_liver  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">0.307</span><span class="op">)</span>,</span>
-<span>    etalogitfm1  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">0.255</span><span class="op">)</span>,</span>
-<span>    etalogitfm2  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">1.130</span><span class="op">)</span>,</span>
+<span>    etalogitf_h4_of_measured_metabolites  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">0.255</span><span class="op">)</span>,</span>
+<span>    etalogitfm_measured_metabolites  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">1.130</span><span class="op">)</span>,</span>
 <span>    etalvp_cloca <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">0.285</span><span class="op">)</span>,</span>
 <span>    etalcl_cloca <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">0.123</span><span class="op">)</span>,</span>
 <span>    etalkin      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">0.120</span><span class="op">)</span>,</span>
@@ -804,7 +806,8 @@ endpoints.</p>
 falls from EM through IM to PM, the carboxylic acid falls more modestly,
 and the PRU response is correspondingly blunted in PM subjects. The
 parent drug is essentially unaffected, which is expected because
-<code>fm1</code> and <code>fm2</code> partition the hepatic metabolic
+<code>f_h4_of_measured_metabolites</code> and
+<code>fm_measured_metabolites</code> partition the hepatic metabolic
 flux without changing the parent’s total clearance <code>CLc</code>.</p>
 </div>
 </div>
@@ -1115,7 +1118,7 @@ median.</p>
 <span>  <span class="va">d</span><span class="op">$</span><span class="va">CYP2C19_IM</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">ph</span> <span class="op">==</span> <span class="st">"IM"</span><span class="op">)</span></span>
 <span>  <span class="va">d</span><span class="op">$</span><span class="va">CYP2C19_PM</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">ph</span> <span class="op">==</span> <span class="st">"PM"</span><span class="op">)</span></span>
 <span>  <span class="va">d</span><span class="op">$</span><span class="va">etalkin</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">base</span> <span class="op">*</span> <span class="va">kout</span> <span class="op">/</span> <span class="va">kin</span><span class="op">)</span></span>
-<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">e</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"etalvc"</span>, <span class="st">"etalcl"</span>, <span class="st">"etalq_liver"</span>, <span class="st">"etalogitfm1"</span>, <span class="st">"etalogitfm2"</span>,</span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">e</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"etalvc"</span>, <span class="st">"etalcl"</span>, <span class="st">"etalq_liver"</span>, <span class="st">"etalogitf_h4_of_measured_metabolites"</span>, <span class="st">"etalogitfm_measured_metabolites"</span>,</span>
 <span>              <span class="st">"etalvp_cloca"</span>, <span class="st">"etalcl_cloca"</span>, <span class="st">"etalemax"</span><span class="op">)</span><span class="op">)</span> <span class="va">d</span><span class="op">[[</span><span class="va">e</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">d</span>, omega <span class="op">=</span> <span class="cn">NA</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span>,</span>
 <span>                       atol <span class="op">=</span> <span class="fl">1e-8</span>, rtol <span class="op">=</span> <span class="fl">1e-8</span><span class="op">)</span></span>
@@ -1609,10 +1612,12 @@ standard deviation (omega)”, so the <code>ini()</code> block records
 each variance as the square of the tabulated value.</li>
 <li>
 <strong>The paper’s Delta-method IIV percentages for
-<code>fm1</code> and <code>fm2</code> do not reproduce.</strong> Results
+<code>f_h4_of_measured_metabolites</code> and
+<code>fm_measured_metabolites</code> do not reproduce.</strong> Results
 ‘PK submodel’ reports coefficients of variation of 24.52 / 26.44 /
-27.78% (<code>fm1</code>) and 2.78 / 11.13 / 27.87% (<code>fm2</code>)
-across EM / IM / PM. Neither the first-order Delta approximation
+27.78% (<code>f_h4_of_measured_metabolites</code>) and 2.78 / 11.13 /
+27.87% (<code>fm_measured_metabolites</code>) across EM / IM / PM.
+Neither the first-order Delta approximation
 <code>CV = (1 - p) * omega</code> nor an exact simulation from the
 logit-normal reproduces these from omega = 0.255 and 1.130, under either
 a standard-deviation or a variance reading of the tabulated values.

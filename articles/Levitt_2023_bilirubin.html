@@ -185,30 +185,31 @@ below solves the model to equilibrium.</p>
 <span><span class="co">#&gt; Fixed Effects ($theta): </span></span>
 <span><span class="co">#&gt;             lkin        lcl_renal          lcl_ugt         lcl_bile </span></span>
 <span><span class="co">#&gt;        5.5214609        2.4849066        6.5708830        7.6410842 </span></span>
-<span><span class="co">#&gt;        lps_liver lcl_liver_efflux           lkm_cb           lkm_ub </span></span>
+<span><span class="co">#&gt;        lps_liver lcl_liver_efflux   lkm_conjugated lkm_unconjugated </span></span>
 <span><span class="co">#&gt;        5.0172798        6.2045578       -1.6094379        0.3235317 </span></span>
 <span><span class="co">#&gt;            lvmax         fold_kin      frac_cl_ugt     frac_cl_bile </span></span>
 <span><span class="co">#&gt;        7.1670379        1.0000000        1.0000000        1.0000000 </span></span>
-<span><span class="co">#&gt;         fr_liver </span></span>
+<span><span class="co">#&gt; f_liver_function </span></span>
 <span><span class="co">#&gt;        1.0000000 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; States ($state or $stateDf): </span></span>
-<span><span class="co">#&gt;   Compartment Number Compartment Name</span></span>
-<span><span class="co">#&gt; 1                  1       central_ub</span></span>
-<span><span class="co">#&gt; 2                  2         liver_ub</span></span>
-<span><span class="co">#&gt; 3                  3         liver_cb</span></span>
-<span><span class="co">#&gt; 4                  4       central_cb</span></span>
+<span><span class="co">#&gt;   Compartment Number     Compartment Name</span></span>
+<span><span class="co">#&gt; 1                  1 central_unconjugated</span></span>
+<span><span class="co">#&gt; 2                  2   liver_unconjugated</span></span>
+<span><span class="co">#&gt; 3                  3     liver_conjugated</span></span>
+<span><span class="co">#&gt; 4                  4   central_conjugated</span></span>
 <span><span class="co">#&gt;  ── Model (Normalized Syntax): ── </span></span>
 <span><span class="co">#&gt; function() {</span></span>
-<span><span class="co">#&gt;     compartmentData &lt;- list(central_ub = list(analyte = "unconjugated bilirubin", </span></span>
+<span><span class="co">#&gt;     compartmentData &lt;- list(central_unconjugated = list(analyte = "unconjugated bilirubin", </span></span>
 <span><span class="co">#&gt;         units = "mg/dL", specimen = "plasma", verified = TRUE), </span></span>
-<span><span class="co">#&gt;         central_cb = list(analyte = "conjugated bilirubin", units = "mg/dL", </span></span>
-<span><span class="co">#&gt;             specimen = "plasma", verified = TRUE), liver_ub = list(analyte = "unconjugated bilirubin", </span></span>
+<span><span class="co">#&gt;         central_conjugated = list(analyte = "conjugated bilirubin", </span></span>
+<span><span class="co">#&gt;             units = "mg/dL", specimen = "plasma", verified = TRUE), </span></span>
+<span><span class="co">#&gt;         liver_unconjugated = list(analyte = "unconjugated bilirubin", </span></span>
 <span><span class="co">#&gt;             units = "mg/dL", specimen = "tissue", verified = TRUE), </span></span>
-<span><span class="co">#&gt;         liver_cb = list(analyte = "conjugated bilirubin", units = "mg/dL", </span></span>
-<span><span class="co">#&gt;             specimen = "tissue", verified = TRUE))</span></span>
+<span><span class="co">#&gt;         liver_conjugated = list(analyte = "conjugated bilirubin", </span></span>
+<span><span class="co">#&gt;             units = "mg/dL", specimen = "tissue", verified = TRUE))</span></span>
 <span><span class="co">#&gt;     description &lt;- "Mechanistic steady-state model of plasma unconjugated (UB) and conjugated (CB) bilirubin in humans (Levitt 2023): four pools (plasma and hepatocyte UB and CB) with zero-order bilirubin production into plasma, competitive OATP uptake of UB and CB sharing one Vmax, passive UB permeability, glucuronidation, MRP efflux of CB back to plasma, biliary CB secretion and renal CB clearance. The authors publish the steady state only and print no pool volumes, so each balance is written over a notional 1-dL pool: the equilibrium is the authors' model, the time axis is a numerical relaxation device and is not physiological. Disease states are fixed multipliers on production (hemolysis), glucuronidation (Gilbert's, Crigler-Najjar), biliary secretion (Dubin-Johnson, biliary atresia) and a cirrhosis functional-impairment fraction. Deterministic: no IIV, no residual error."</span></span>
-<span><span class="co">#&gt;     paper_specific_parameters &lt;- "fold_kin"</span></span>
+<span><span class="co">#&gt;     paper_specific_parameters &lt;- c("fold_kin", "f_liver_function")</span></span>
 <span><span class="co">#&gt;     population &lt;- list(species = "human", n_subjects = NA_integer_, </span></span>
 <span><span class="co">#&gt;         n_studies = NA_integer_, disease_state = "Normal adults and hyperbilirubinemic pathologies: Gilbert's syndrome, Crigler-Najjar syndrome, hemolytic anemia, Dubin-Johnson syndrome, Rotor syndrome, biliary atresia and alcoholic cirrhosis", </span></span>
 <span><span class="co">#&gt;         dose_range = "No drug administered; endogenous bilirubin production M = 250 mg/day.", </span></span>
@@ -229,9 +230,9 @@ below solves the model to equilibrium.</p>
 <span><span class="co">#&gt;         label("Passive UB permeability between plasma and hepatocyte P (dL/day)")</span></span>
 <span><span class="co">#&gt;         lcl_liver_efflux &lt;- fix(6.20455776256869)</span></span>
 <span><span class="co">#&gt;         label("Hepatocyte-to-plasma MRP efflux clearance of CB, RMRP (dL/day)")</span></span>
-<span><span class="co">#&gt;         lkm_cb &lt;- fix(-1.6094379124341)</span></span>
+<span><span class="co">#&gt;         lkm_conjugated &lt;- fix(-1.6094379124341)</span></span>
 <span><span class="co">#&gt;         label("OATP Michaelis constant for CB, KCB (mg/dL)")</span></span>
-<span><span class="co">#&gt;         lkm_ub &lt;- fix(0.323531725345478)</span></span>
+<span><span class="co">#&gt;         lkm_unconjugated &lt;- fix(0.323531725345478)</span></span>
 <span><span class="co">#&gt;         label("OATP Michaelis constant for UB, KUB (mg/dL)")</span></span>
 <span><span class="co">#&gt;         lvmax &lt;- fix(7.16703787691222)</span></span>
 <span><span class="co">#&gt;         label("OATP maximum uptake rate VM, shared by UB and CB (mg/day)")</span></span>
@@ -241,36 +242,38 @@ below solves the model to equilibrium.</p>
 <span><span class="co">#&gt;         label("Fraction of normal glucuronidation clearance RGlu (fraction)")</span></span>
 <span><span class="co">#&gt;         frac_cl_bile &lt;- fix(1)</span></span>
 <span><span class="co">#&gt;         label("Fraction of normal biliary secretion clearance RBile (fraction)")</span></span>
-<span><span class="co">#&gt;         fr_liver &lt;- fix(1)</span></span>
+<span><span class="co">#&gt;         f_liver_function &lt;- fix(1)</span></span>
 <span><span class="co">#&gt;         label("Cirrhosis functional impairment parameter FR (fraction)")</span></span>
 <span><span class="co">#&gt;     })</span></span>
 <span><span class="co">#&gt;     model({</span></span>
-<span><span class="co">#&gt;         kappa &lt;- 8/(1 + 7 * fr_liver)</span></span>
+<span><span class="co">#&gt;         kappa &lt;- 8/(1 + 7 * f_liver_function)</span></span>
 <span><span class="co">#&gt;         kin &lt;- exp(lkin) * fold_kin</span></span>
 <span><span class="co">#&gt;         cl_renal &lt;- exp(lcl_renal)</span></span>
-<span><span class="co">#&gt;         vmax &lt;- exp(lvmax) * fr_liver</span></span>
-<span><span class="co">#&gt;         cl_bile &lt;- exp(lcl_bile) * frac_cl_bile * fr_liver</span></span>
-<span><span class="co">#&gt;         cl_ugt &lt;- exp(lcl_ugt) * frac_cl_ugt * kappa * fr_liver</span></span>
-<span><span class="co">#&gt;         cl_liver_efflux &lt;- exp(lcl_liver_efflux) * kappa * fr_liver</span></span>
-<span><span class="co">#&gt;         ps_liver &lt;- exp(lps_liver) * kappa * fr_liver</span></span>
-<span><span class="co">#&gt;         km_ub &lt;- exp(lkm_ub)</span></span>
-<span><span class="co">#&gt;         km_cb &lt;- exp(lkm_cb)</span></span>
-<span><span class="co">#&gt;         j_ub &lt;- vmax * central_ub/(central_ub + km_ub + central_cb * </span></span>
-<span><span class="co">#&gt;             km_ub/km_cb)</span></span>
-<span><span class="co">#&gt;         j_cb &lt;- vmax * central_cb/(central_cb + km_cb + central_ub * </span></span>
-<span><span class="co">#&gt;             km_cb/km_ub)</span></span>
-<span><span class="co">#&gt;         j_p &lt;- ps_liver * (central_ub - liver_ub)</span></span>
-<span><span class="co">#&gt;         j_glu &lt;- cl_ugt * liver_ub</span></span>
-<span><span class="co">#&gt;         j_mrp &lt;- cl_liver_efflux * liver_cb</span></span>
-<span><span class="co">#&gt;         j_bile &lt;- cl_bile * liver_cb</span></span>
-<span><span class="co">#&gt;         j_renal &lt;- cl_renal * central_cb</span></span>
-<span><span class="co">#&gt;         d/dt(central_ub) &lt;- kin - j_ub - j_p</span></span>
-<span><span class="co">#&gt;         d/dt(liver_ub) &lt;- j_ub + j_p - j_glu</span></span>
-<span><span class="co">#&gt;         d/dt(liver_cb) &lt;- j_glu + j_cb - j_mrp - j_bile</span></span>
-<span><span class="co">#&gt;         d/dt(central_cb) &lt;- j_mrp - j_cb - j_renal</span></span>
-<span><span class="co">#&gt;         Cc_ub &lt;- central_ub</span></span>
-<span><span class="co">#&gt;         Cc_cb &lt;- central_cb</span></span>
-<span><span class="co">#&gt;         bili_total &lt;- central_ub + central_cb</span></span>
+<span><span class="co">#&gt;         vmax &lt;- exp(lvmax) * f_liver_function</span></span>
+<span><span class="co">#&gt;         cl_bile &lt;- exp(lcl_bile) * frac_cl_bile * f_liver_function</span></span>
+<span><span class="co">#&gt;         cl_ugt &lt;- exp(lcl_ugt) * frac_cl_ugt * kappa * f_liver_function</span></span>
+<span><span class="co">#&gt;         cl_liver_efflux &lt;- exp(lcl_liver_efflux) * kappa * f_liver_function</span></span>
+<span><span class="co">#&gt;         ps_liver &lt;- exp(lps_liver) * kappa * f_liver_function</span></span>
+<span><span class="co">#&gt;         km_unconjugated &lt;- exp(lkm_unconjugated)</span></span>
+<span><span class="co">#&gt;         km_conjugated &lt;- exp(lkm_conjugated)</span></span>
+<span><span class="co">#&gt;         j_unconjugated &lt;- vmax * central_unconjugated/(central_unconjugated + </span></span>
+<span><span class="co">#&gt;             km_unconjugated + central_conjugated * km_unconjugated/km_conjugated)</span></span>
+<span><span class="co">#&gt;         j_conjugated &lt;- vmax * central_conjugated/(central_conjugated + </span></span>
+<span><span class="co">#&gt;             km_conjugated + central_unconjugated * km_conjugated/km_unconjugated)</span></span>
+<span><span class="co">#&gt;         j_p &lt;- ps_liver * (central_unconjugated - liver_unconjugated)</span></span>
+<span><span class="co">#&gt;         j_glu &lt;- cl_ugt * liver_unconjugated</span></span>
+<span><span class="co">#&gt;         j_mrp &lt;- cl_liver_efflux * liver_conjugated</span></span>
+<span><span class="co">#&gt;         j_bile &lt;- cl_bile * liver_conjugated</span></span>
+<span><span class="co">#&gt;         j_renal &lt;- cl_renal * central_conjugated</span></span>
+<span><span class="co">#&gt;         d/dt(central_unconjugated) &lt;- kin - j_unconjugated - </span></span>
+<span><span class="co">#&gt;             j_p</span></span>
+<span><span class="co">#&gt;         d/dt(liver_unconjugated) &lt;- j_unconjugated + j_p - j_glu</span></span>
+<span><span class="co">#&gt;         d/dt(liver_conjugated) &lt;- j_glu + j_conjugated - j_mrp - </span></span>
+<span><span class="co">#&gt;             j_bile</span></span>
+<span><span class="co">#&gt;         d/dt(central_conjugated) &lt;- j_mrp - j_conjugated - j_renal</span></span>
+<span><span class="co">#&gt;         Cc_unconjugated &lt;- central_unconjugated</span></span>
+<span><span class="co">#&gt;         Cc_conjugated &lt;- central_conjugated</span></span>
+<span><span class="co">#&gt;         bili_total &lt;- central_unconjugated + central_conjugated</span></span>
 <span><span class="co">#&gt;     })</span></span>
 <span><span class="co">#&gt; }</span></span></code></pre></div>
 </div>
@@ -343,13 +346,13 @@ The same information is available as
 </tr>
 <tr class="odd">
 <td>
-<code>lkm_cb</code> (KCB)</td>
+<code>lkm_conjugated</code> (KCB)</td>
 <td>log(0.2) mg/dL</td>
 <td>Table 2 (estimate); Methods text</td>
 </tr>
 <tr class="even">
 <td>
-<code>lkm_ub</code> (KUB)</td>
+<code>lkm_unconjugated</code> (KUB)</td>
 <td>log(1.382) mg/dL</td>
 <td>Table 2; eqs. 8, 14</td>
 </tr>
@@ -375,12 +378,13 @@ The same information is available as
 <td>Table 3 fraction of RBile</td>
 </tr>
 <tr class="odd">
-<td><code>fr_liver</code></td>
+<td><code>f_liver_function</code></td>
 <td>1 (normal)</td>
 <td>Eqs. 15-16, Table 6</td>
 </tr>
 <tr class="even">
-<td>OATP uptake <code>j_ub</code>, <code>j_cb</code>
+<td>OATP uptake <code>j_unconjugated</code>,
+<code>j_conjugated</code>
 </td>
 <td>n/a</td>
 <td>Eq. 1</td>
@@ -517,14 +521,14 @@ change between day 10 and day 20 confirms it.</p>
 <span>  <span class="va">converged</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">id</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
-<span>      change <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">Cc_ub</span><span class="op">[</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">10</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">Cc_cb</span><span class="op">[</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">10</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>      change <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">Cc_unconjugated</span><span class="op">[</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">10</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">Cc_conjugated</span><span class="op">[</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">10</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>      .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>    <span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">converged</span><span class="op">$</span><span class="va">change</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">out</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="fl">20</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="va">id</span><span class="op">)</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_cols.html" class="external-link">bind_cols</a></span><span class="op">(</span><span class="va">scenarios</span>, <span class="va">out</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cc_ub"</span>, <span class="st">"Cc_cb"</span>, <span class="st">"bili_total"</span>, <span class="st">"liver_ub"</span>, <span class="st">"liver_cb"</span>, <span class="st">"j_ub"</span>, <span class="st">"j_cb"</span>, <span class="st">"j_p"</span>, <span class="st">"j_glu"</span>, <span class="st">"j_mrp"</span>, <span class="st">"j_bile"</span>, <span class="st">"j_renal"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_cols.html" class="external-link">bind_cols</a></span><span class="op">(</span><span class="va">scenarios</span>, <span class="va">out</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cc_unconjugated"</span>, <span class="st">"Cc_conjugated"</span>, <span class="st">"bili_total"</span>, <span class="st">"liver_unconjugated"</span>, <span class="st">"liver_conjugated"</span>, <span class="st">"j_unconjugated"</span>, <span class="st">"j_conjugated"</span>, <span class="st">"j_p"</span>, <span class="st">"j_glu"</span>, <span class="st">"j_mrp"</span>, <span class="st">"j_bile"</span>, <span class="st">"j_renal"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">compareTable</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">sim</span>, <span class="va">printed_ub</span>, <span class="va">printed_cb</span><span class="op">)</span> <span class="op">{</span></span>
@@ -532,8 +536,8 @@ change between day 10 and day 20 confirms it.</p>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>      ub_printed <span class="op">=</span> <span class="va">printed_ub</span>,</span>
 <span>      cb_printed <span class="op">=</span> <span class="va">printed_cb</span>,</span>
-<span>      ub_pct <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">Cc_ub</span> <span class="op">/</span> <span class="va">ub_printed</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>,</span>
-<span>      cb_pct <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">Cc_cb</span> <span class="op">/</span> <span class="va">cb_printed</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
+<span>      ub_pct <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">Cc_unconjugated</span> <span class="op">/</span> <span class="va">ub_printed</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>,</span>
+<span>      cb_pct <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">Cc_conjugated</span> <span class="op">/</span> <span class="va">cb_printed</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
 <span>    <span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 <div class="section level3">
@@ -543,10 +547,10 @@ change between day 10 and day 20 confirms it.</p>
 <code class="sourceCode R"><span><span class="va">normal</span> <span class="op">&lt;-</span> <span class="fu">solveSteadyState</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>fold_kin <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>  <span class="va">normal</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">Cc_ub</span>, <span class="va">Cc_cb</span>, <span class="va">liver_ub</span>, <span class="va">liver_cb</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">Cc_unconjugated</span>, <span class="va">Cc_conjugated</span>, <span class="va">liver_unconjugated</span>, <span class="va">liver_conjugated</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span></span>
-<span>      <span class="st">"Plasma UB (mg/dL)"</span> <span class="op">=</span> <span class="va">Cc_ub</span>, <span class="st">"Plasma CB (mg/dL)"</span> <span class="op">=</span> <span class="va">Cc_cb</span>,</span>
-<span>      <span class="st">"Cell UB (mg/dL)"</span> <span class="op">=</span> <span class="va">liver_ub</span>, <span class="st">"Cell CB (mg/dL)"</span> <span class="op">=</span> <span class="va">liver_cb</span></span>
+<span>      <span class="st">"Plasma UB (mg/dL)"</span> <span class="op">=</span> <span class="va">Cc_unconjugated</span>, <span class="st">"Plasma CB (mg/dL)"</span> <span class="op">=</span> <span class="va">Cc_conjugated</span>,</span>
+<span>      <span class="st">"Cell UB (mg/dL)"</span> <span class="op">=</span> <span class="va">liver_unconjugated</span>, <span class="st">"Cell CB (mg/dL)"</span> <span class="op">=</span> <span class="va">liver_conjugated</span></span>
 <span>    <span class="op">)</span>,</span>
 <span>  digits <span class="op">=</span> <span class="fl">4</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -572,10 +576,10 @@ change between day 10 and day 20 confirms it.</p>
 </table>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">normal</span><span class="op">$</span><span class="va">Cc_ub</span> <span class="op">-</span> <span class="fl">0.35</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.0015</span>, <span class="co"># Table 2 UBpo</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">normal</span><span class="op">$</span><span class="va">Cc_cb</span> <span class="op">-</span> <span class="fl">0.012</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.0005</span>, <span class="co"># Table 2 CBpo</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">normal</span><span class="op">$</span><span class="va">liver_ub</span> <span class="op">-</span> <span class="fl">0.35</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.0015</span>, <span class="co"># Table 2 UBco = UBpo</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">normal</span><span class="op">$</span><span class="va">liver_cb</span> <span class="op">-</span> <span class="fl">0.12</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.0015</span> <span class="co"># Table 2 CBco = 10 x CBpo</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">normal</span><span class="op">$</span><span class="va">Cc_unconjugated</span> <span class="op">-</span> <span class="fl">0.35</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.0015</span>, <span class="co"># Table 2 UBpo</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">normal</span><span class="op">$</span><span class="va">Cc_conjugated</span> <span class="op">-</span> <span class="fl">0.012</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.0005</span>, <span class="co"># Table 2 CBpo</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">normal</span><span class="op">$</span><span class="va">liver_unconjugated</span> <span class="op">-</span> <span class="fl">0.35</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.0015</span>, <span class="co"># Table 2 UBco = UBpo</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">normal</span><span class="op">$</span><span class="va">liver_conjugated</span> <span class="op">-</span> <span class="fl">0.12</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.0015</span> <span class="co"># Table 2 CBco = 10 x CBpo</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Mass balance at steady state: production = glucuronidation = biliary + renal</span></span>
@@ -583,8 +587,8 @@ change between day 10 and day 20 confirms it.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">normal</span>, <span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">j_glu</span> <span class="op">/</span> <span class="fl">250</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="op">(</span><span class="va">j_bile</span> <span class="op">+</span> <span class="va">j_renal</span><span class="op">)</span> <span class="op">/</span> <span class="fl">250</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="op">(</span><span class="va">j_cb</span> <span class="op">+</span> <span class="va">j_renal</span><span class="op">)</span> <span class="op">/</span> <span class="va">j_mrp</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="op">(</span><span class="va">j_ub</span> <span class="op">+</span> <span class="va">j_p</span><span class="op">)</span> <span class="op">/</span> <span class="fl">250</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="op">(</span><span class="va">j_conjugated</span> <span class="op">+</span> <span class="va">j_renal</span><span class="op">)</span> <span class="op">/</span> <span class="va">j_mrp</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="op">(</span><span class="va">j_unconjugated</span> <span class="op">+</span> <span class="va">j_p</span><span class="op">)</span> <span class="op">/</span> <span class="fl">250</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span></span>
 <span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>At the normal steady state hepatocytes efflux 59.4 mg/day of CB to
 plasma and take back 59.3 mg/day by OATP, about a quarter of the daily
@@ -594,7 +598,7 @@ feature the authors build the model on.</p>
 model returns to the same equilibrium (one stable steady state):</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.01</span>, <span class="fl">0.05</span>, <span class="fl">0.1</span>, <span class="fl">0.25</span>, <span class="fl">0.5</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">5</span>, <span class="fl">10</span>, <span class="fl">20</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">inits_high</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>central_ub <span class="op">=</span> <span class="fl">0.70</span>, liver_ub <span class="op">=</span> <span class="fl">0.70</span>, liver_cb <span class="op">=</span> <span class="fl">0.24</span>, central_cb <span class="op">=</span> <span class="fl">0.024</span><span class="op">)</span></span>
+<span><span class="va">inits_high</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>central_unconjugated <span class="op">=</span> <span class="fl">0.70</span>, liver_unconjugated <span class="op">=</span> <span class="fl">0.70</span>, liver_conjugated <span class="op">=</span> <span class="fl">0.24</span>, central_conjugated <span class="op">=</span> <span class="fl">0.024</span><span class="op">)</span></span>
 <span><span class="va">rec</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">ev</span>, inits <span class="op">=</span> <span class="va">inits_high</span>, atol <span class="op">=</span> <span class="fl">1e-12</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>start <span class="op">=</span> <span class="st">"2 x normal"</span><span class="op">)</span>,</span>
@@ -603,8 +607,8 @@ model returns to the same equilibrium (one stable steady state):</p>
 <span><span class="op">)</span></span>
 <span><span class="va">final</span> <span class="op">&lt;-</span> <span class="va">rec</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="fl">20</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">final</span><span class="op">$</span><span class="va">Cc_ub</span> <span class="op">-</span> <span class="va">normal</span><span class="op">$</span><span class="va">Cc_ub</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">final</span><span class="op">$</span><span class="va">Cc_cb</span> <span class="op">-</span> <span class="va">normal</span><span class="op">$</span><span class="va">Cc_cb</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">final</span><span class="op">$</span><span class="va">Cc_unconjugated</span> <span class="op">-</span> <span class="va">normal</span><span class="op">$</span><span class="va">Cc_unconjugated</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">final</span><span class="op">$</span><span class="va">Cc_conjugated</span> <span class="op">-</span> <span class="va">normal</span><span class="op">$</span><span class="va">Cc_conjugated</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
@@ -619,8 +623,8 @@ and 4 mg/dL) and the cell CB of the text (0.097 mg/dL), because
 <code class="sourceCode R"><span><span class="va">rotor</span> <span class="op">&lt;-</span> <span class="fu">solveSteadyState</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>lvmax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-9</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>  <span class="va">rotor</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">Cc_ub</span>, <span class="va">Cc_cb</span>, <span class="va">liver_cb</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span><span class="st">"Plasma UB (mg/dL)"</span> <span class="op">=</span> <span class="va">Cc_ub</span>, <span class="st">"Plasma CB (mg/dL)"</span> <span class="op">=</span> <span class="va">Cc_cb</span>, <span class="st">"Cell CB (mg/dL)"</span> <span class="op">=</span> <span class="va">liver_cb</span><span class="op">)</span>,</span>
+<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">Cc_unconjugated</span>, <span class="va">Cc_conjugated</span>, <span class="va">liver_conjugated</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span><span class="st">"Plasma UB (mg/dL)"</span> <span class="op">=</span> <span class="va">Cc_unconjugated</span>, <span class="st">"Plasma CB (mg/dL)"</span> <span class="op">=</span> <span class="va">Cc_conjugated</span>, <span class="st">"Cell CB (mg/dL)"</span> <span class="op">=</span> <span class="va">liver_conjugated</span><span class="op">)</span>,</span>
 <span>  digits <span class="op">=</span> <span class="fl">4</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -637,9 +641,9 @@ and 4 mg/dL) and the cell CB of the text (0.097 mg/dL), because
 </table>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">rotor</span><span class="op">$</span><span class="va">Cc_ub</span> <span class="op">-</span> <span class="fl">2</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.01</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">rotor</span><span class="op">$</span><span class="va">Cc_cb</span> <span class="op">-</span> <span class="fl">4</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.01</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">rotor</span><span class="op">$</span><span class="va">liver_cb</span> <span class="op">-</span> <span class="fl">0.097</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.0005</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">rotor</span><span class="op">$</span><span class="va">Cc_unconjugated</span> <span class="op">-</span> <span class="fl">2</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.01</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">rotor</span><span class="op">$</span><span class="va">Cc_conjugated</span> <span class="op">-</span> <span class="fl">4</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.01</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">rotor</span><span class="op">$</span><span class="va">liver_conjugated</span> <span class="op">-</span> <span class="fl">0.097</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.0005</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
@@ -663,11 +667,11 @@ assertion.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>misprint <span class="op">=</span> <span class="va">frac_cl_bile</span> <span class="op">==</span> <span class="fl">0.02</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>  <span class="va">t3</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">frac_cl_bile</span>, <span class="va">Cc_ub</span>, <span class="va">ub_printed</span>, <span class="va">Cc_cb</span>, <span class="va">cb_printed</span>, <span class="va">misprint</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">frac_cl_bile</span>, <span class="va">Cc_unconjugated</span>, <span class="va">ub_printed</span>, <span class="va">Cc_conjugated</span>, <span class="va">cb_printed</span>, <span class="va">misprint</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span></span>
 <span>      <span class="st">"Fraction of normal RBile"</span> <span class="op">=</span> <span class="va">frac_cl_bile</span>,</span>
-<span>      <span class="st">"UB simulated"</span> <span class="op">=</span> <span class="va">Cc_ub</span>, <span class="st">"UB Table 3"</span> <span class="op">=</span> <span class="va">ub_printed</span>,</span>
-<span>      <span class="st">"CB simulated"</span> <span class="op">=</span> <span class="va">Cc_cb</span>, <span class="st">"CB Table 3"</span> <span class="op">=</span> <span class="va">cb_printed</span>,</span>
+<span>      <span class="st">"UB simulated"</span> <span class="op">=</span> <span class="va">Cc_unconjugated</span>, <span class="st">"UB Table 3"</span> <span class="op">=</span> <span class="va">ub_printed</span>,</span>
+<span>      <span class="st">"CB simulated"</span> <span class="op">=</span> <span class="va">Cc_conjugated</span>, <span class="st">"CB Table 3"</span> <span class="op">=</span> <span class="va">cb_printed</span>,</span>
 <span>      <span class="st">"Flagged misprint"</span> <span class="op">=</span> <span class="va">misprint</span></span>
 <span>    <span class="op">)</span>,</span>
 <span>  digits <span class="op">=</span> <span class="fl">3</span></span>
@@ -754,7 +758,7 @@ assertion.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ok3</span><span class="op">$</span><span class="va">ub_pct</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">2.5</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ok3</span><span class="op">$</span><span class="va">cb_pct</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">2.5</span><span class="op">)</span>,</span>
 <span>  <span class="co"># The 50-fold row: Figure 2 ends at CB about 11.2 mg/dL, not the printed 12.9.</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">t3</span><span class="op">$</span><span class="va">Cc_cb</span><span class="op">[</span><span class="va">t3</span><span class="op">$</span><span class="va">frac_cl_bile</span> <span class="op">==</span> <span class="fl">0.02</span><span class="op">]</span> <span class="op">-</span> <span class="fl">11.2</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.15</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">t3</span><span class="op">$</span><span class="va">Cc_conjugated</span><span class="op">[</span><span class="va">t3</span><span class="op">$</span><span class="va">frac_cl_bile</span> <span class="op">==</span> <span class="fl">0.02</span><span class="op">]</span> <span class="op">-</span> <span class="fl">11.2</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.15</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
@@ -768,11 +772,11 @@ assertion.</p>
 <span>  <span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>  <span class="va">t4</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">frac_cl_ugt</span>, <span class="va">Cc_ub</span>, <span class="va">ub_printed</span>, <span class="va">Cc_cb</span>, <span class="va">cb_printed</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">frac_cl_ugt</span>, <span class="va">Cc_unconjugated</span>, <span class="va">ub_printed</span>, <span class="va">Cc_conjugated</span>, <span class="va">cb_printed</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span></span>
 <span>      <span class="st">"Fraction of normal RGlu"</span> <span class="op">=</span> <span class="va">frac_cl_ugt</span>,</span>
-<span>      <span class="st">"UB simulated"</span> <span class="op">=</span> <span class="va">Cc_ub</span>, <span class="st">"UB Table 4"</span> <span class="op">=</span> <span class="va">ub_printed</span>,</span>
-<span>      <span class="st">"CB simulated"</span> <span class="op">=</span> <span class="va">Cc_cb</span>, <span class="st">"CB Table 4"</span> <span class="op">=</span> <span class="va">cb_printed</span></span>
+<span>      <span class="st">"UB simulated"</span> <span class="op">=</span> <span class="va">Cc_unconjugated</span>, <span class="st">"UB Table 4"</span> <span class="op">=</span> <span class="va">ub_printed</span>,</span>
+<span>      <span class="st">"CB simulated"</span> <span class="op">=</span> <span class="va">Cc_conjugated</span>, <span class="st">"CB Table 4"</span> <span class="op">=</span> <span class="va">cb_printed</span></span>
 <span>    <span class="op">)</span>,</span>
 <span>  digits <span class="op">=</span> <span class="fl">3</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -857,11 +861,11 @@ assertion.</p>
 <span>  <span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>  <span class="va">t5</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">fold_kin</span>, <span class="va">Cc_ub</span>, <span class="va">ub_printed</span>, <span class="va">Cc_cb</span>, <span class="va">cb_printed</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">fold_kin</span>, <span class="va">Cc_unconjugated</span>, <span class="va">ub_printed</span>, <span class="va">Cc_conjugated</span>, <span class="va">cb_printed</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span></span>
 <span>      <span class="st">"Fold increase in M"</span> <span class="op">=</span> <span class="va">fold_kin</span>,</span>
-<span>      <span class="st">"UB simulated"</span> <span class="op">=</span> <span class="va">Cc_ub</span>, <span class="st">"UB Table 5"</span> <span class="op">=</span> <span class="va">ub_printed</span>,</span>
-<span>      <span class="st">"CB simulated"</span> <span class="op">=</span> <span class="va">Cc_cb</span>, <span class="st">"CB Table 5"</span> <span class="op">=</span> <span class="va">cb_printed</span></span>
+<span>      <span class="st">"UB simulated"</span> <span class="op">=</span> <span class="va">Cc_unconjugated</span>, <span class="st">"UB Table 5"</span> <span class="op">=</span> <span class="va">ub_printed</span>,</span>
+<span>      <span class="st">"CB simulated"</span> <span class="op">=</span> <span class="va">Cc_conjugated</span>, <span class="st">"CB Table 5"</span> <span class="op">=</span> <span class="va">cb_printed</span></span>
 <span>    <span class="op">)</span>,</span>
 <span>  digits <span class="op">=</span> <span class="fl">3</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -948,25 +952,25 @@ against a printed 0.07, a two-significant-figure rounding).</p>
 <h3 id="table-6-alcoholic-cirrhosis">Table 6: alcoholic cirrhosis<a class="anchor" aria-label="anchor" href="#table-6-alcoholic-cirrhosis"></a>
 </h3>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">t6</span> <span class="op">&lt;-</span> <span class="fu">solveSteadyState</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>fr_liver <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0.5</span>, <span class="fl">0.2</span>, <span class="fl">0.15</span>, <span class="fl">0.1</span>, <span class="fl">0.05</span>, <span class="fl">0.025</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<code class="sourceCode R"><span><span class="va">t6</span> <span class="op">&lt;-</span> <span class="fu">solveSteadyState</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>f_liver_function <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0.5</span>, <span class="fl">0.2</span>, <span class="fl">0.15</span>, <span class="fl">0.1</span>, <span class="fl">0.05</span>, <span class="fl">0.025</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">compareTable</span><span class="op">(</span></span>
 <span>    printed_ub <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.35</span>, <span class="fl">0.79</span>, <span class="fl">2.45</span>, <span class="fl">3.15</span>, <span class="fl">4.1</span>, <span class="fl">6.62</span>, <span class="fl">11.6</span><span class="op">)</span>,</span>
 <span>    printed_cb <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.02</span>, <span class="fl">0.060</span>, <span class="fl">1.125</span>, <span class="fl">3.08</span>, <span class="fl">6.45</span>, <span class="fl">10.17</span>, <span class="fl">12.0</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
-<span>    reduction_vm <span class="op">=</span> <span class="va">fr_liver</span>,</span>
-<span>    reduction_p <span class="op">=</span> <span class="fl">8</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fl">7</span> <span class="op">*</span> <span class="va">fr_liver</span><span class="op">)</span> <span class="op">*</span> <span class="va">fr_liver</span>,</span>
-<span>    misprint <span class="op">=</span> <span class="va">fr_liver</span> <span class="op">==</span> <span class="fl">1</span></span>
+<span>    reduction_vm <span class="op">=</span> <span class="va">f_liver_function</span>,</span>
+<span>    reduction_p <span class="op">=</span> <span class="fl">8</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fl">7</span> <span class="op">*</span> <span class="va">f_liver_function</span><span class="op">)</span> <span class="op">*</span> <span class="va">f_liver_function</span>,</span>
+<span>    misprint <span class="op">=</span> <span class="va">f_liver_function</span> <span class="op">==</span> <span class="fl">1</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>  <span class="va">t6</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">fr_liver</span>, <span class="va">reduction_vm</span>, <span class="va">reduction_p</span>, <span class="va">Cc_ub</span>, <span class="va">ub_printed</span>, <span class="va">Cc_cb</span>, <span class="va">cb_printed</span>, <span class="va">misprint</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">f_liver_function</span>, <span class="va">reduction_vm</span>, <span class="va">reduction_p</span>, <span class="va">Cc_unconjugated</span>, <span class="va">ub_printed</span>, <span class="va">Cc_conjugated</span>, <span class="va">cb_printed</span>, <span class="va">misprint</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span></span>
-<span>      <span class="st">"FR"</span> <span class="op">=</span> <span class="va">fr_liver</span>,</span>
+<span>      <span class="st">"FR"</span> <span class="op">=</span> <span class="va">f_liver_function</span>,</span>
 <span>      <span class="st">"VM, RBile factor"</span> <span class="op">=</span> <span class="va">reduction_vm</span>,</span>
 <span>      <span class="st">"P, RGlu, RMRP factor"</span> <span class="op">=</span> <span class="va">reduction_p</span>,</span>
-<span>      <span class="st">"UB simulated"</span> <span class="op">=</span> <span class="va">Cc_ub</span>, <span class="st">"UB Table 6"</span> <span class="op">=</span> <span class="va">ub_printed</span>,</span>
-<span>      <span class="st">"CB simulated"</span> <span class="op">=</span> <span class="va">Cc_cb</span>, <span class="st">"CB Table 6"</span> <span class="op">=</span> <span class="va">cb_printed</span>,</span>
+<span>      <span class="st">"UB simulated"</span> <span class="op">=</span> <span class="va">Cc_unconjugated</span>, <span class="st">"UB Table 6"</span> <span class="op">=</span> <span class="va">ub_printed</span>,</span>
+<span>      <span class="st">"CB simulated"</span> <span class="op">=</span> <span class="va">Cc_conjugated</span>, <span class="st">"CB Table 6"</span> <span class="op">=</span> <span class="va">cb_printed</span>,</span>
 <span>      <span class="st">"Flagged misprint"</span> <span class="op">=</span> <span class="va">misprint</span></span>
 <span>    <span class="op">)</span>,</span>
 <span>  digits <span class="op">=</span> <span class="fl">3</span></span>
@@ -1086,10 +1090,10 @@ five-fold, giving plasma UB 4.79 and CB 0.244 mg/dL.</p>
 <span>  lvmax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1296</span> <span class="op">/</span> <span class="fl">5</span><span class="op">)</span>, lps_liver <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">151</span> <span class="op">/</span> <span class="fl">5</span><span class="op">)</span>, lcl_liver_efflux <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">495</span> <span class="op">/</span> <span class="fl">5</span><span class="op">)</span>,</span>
 <span>  lcl_bile <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2082</span> <span class="op">/</span> <span class="fl">5</span><span class="op">)</span>, lcl_ugt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">714</span> <span class="op">/</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">uniform</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">Cc_ub</span>, <span class="va">Cc_cb</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      Cc_ub     Cc_cb</span></span>
-<span><span class="co">#&gt; 1 4.799378 0.2453727</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">uniform</span><span class="op">$</span><span class="va">Cc_ub</span> <span class="op">/</span> <span class="fl">4.79</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.01</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">uniform</span><span class="op">$</span><span class="va">Cc_cb</span> <span class="op">/</span> <span class="fl">0.244</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.01</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">uniform</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">Cc_unconjugated</span>, <span class="va">Cc_conjugated</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   Cc_unconjugated Cc_conjugated</span></span>
+<span><span class="co">#&gt; 1        4.799378     0.2453727</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">uniform</span><span class="op">$</span><span class="va">Cc_unconjugated</span> <span class="op">/</span> <span class="fl">4.79</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.01</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">uniform</span><span class="op">$</span><span class="va">Cc_conjugated</span> <span class="op">/</span> <span class="fl">0.244</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.01</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
@@ -1099,8 +1103,8 @@ five-fold, giving plasma UB 4.79 and CB 0.244 mg/dL.</p>
 <code class="sourceCode R"><span><span class="va">fold</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">50</span>, by <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
 <span><span class="va">fig2</span> <span class="op">&lt;-</span> <span class="fu">solveSteadyState</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>frac_cl_bile <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="va">fold</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>fold <span class="op">=</span> <span class="va">fold</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc_ub</span>, <span class="va">Cc_cb</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"species"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>species <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/recode.html" class="external-link">recode</a></span><span class="op">(</span><span class="va">species</span>, Cc_ub <span class="op">=</span> <span class="st">"Unconjugated"</span>, Cc_cb <span class="op">=</span> <span class="st">"Conjugated"</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc_unconjugated</span>, <span class="va">Cc_conjugated</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"species"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>species <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/recode.html" class="external-link">recode</a></span><span class="op">(</span><span class="va">species</span>, Cc_unconjugated <span class="op">=</span> <span class="st">"Unconjugated"</span>, Cc_conjugated <span class="op">=</span> <span class="st">"Conjugated"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">fig2</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">fold</span>, <span class="va">conc</span>, colour <span class="op">=</span> <span class="va">species</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_colour_manual</span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Unconjugated <span class="op">=</span> <span class="st">"black"</span>, Conjugated <span class="op">=</span> <span class="st">"red"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1114,11 +1118,11 @@ reduction in biliary secretion.
 </div>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">inv_fr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">40</span>, by <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
-<span><span class="va">fig3</span> <span class="op">&lt;-</span> <span class="fu">solveSteadyState</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>fr_liver <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="va">inv_fr</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span><span class="va">fig3</span> <span class="op">&lt;-</span> <span class="fu">solveSteadyState</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>f_liver_function <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="va">inv_fr</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>inv_fr <span class="op">=</span> <span class="va">inv_fr</span><span class="op">)</span></span>
 <span><span class="va">fig3</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc_ub</span>, <span class="va">Cc_cb</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"species"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>species <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/recode.html" class="external-link">recode</a></span><span class="op">(</span><span class="va">species</span>, Cc_ub <span class="op">=</span> <span class="st">"Unconjugated"</span>, Cc_cb <span class="op">=</span> <span class="st">"Conjugated"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc_unconjugated</span>, <span class="va">Cc_conjugated</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"species"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>species <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/recode.html" class="external-link">recode</a></span><span class="op">(</span><span class="va">species</span>, Cc_unconjugated <span class="op">=</span> <span class="st">"Unconjugated"</span>, Cc_conjugated <span class="op">=</span> <span class="st">"Conjugated"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">inv_fr</span>, <span class="va">conc</span>, colour <span class="op">=</span> <span class="va">species</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_colour_manual</span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Unconjugated <span class="op">=</span> <span class="st">"black"</span>, Conjugated <span class="op">=</span> <span class="st">"red"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1132,10 +1136,10 @@ CB against 1/FR.
 </div>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Figure 3: the UB and CB curves cross near 1/FR = 6.5 at about 3.2 mg/dL.</span></span>
-<span><span class="va">cross</span> <span class="op">&lt;-</span> <span class="va">fig3</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">inv_fr</span> <span class="op">&gt;</span> <span class="fl">2</span>, <span class="va">Cc_cb</span> <span class="op">&gt;</span> <span class="va">Cc_ub</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">cross</span> <span class="op">&lt;-</span> <span class="va">fig3</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">inv_fr</span> <span class="op">&gt;</span> <span class="fl">2</span>, <span class="va">Cc_conjugated</span> <span class="op">&gt;</span> <span class="va">Cc_unconjugated</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">cross</span><span class="op">$</span><span class="va">inv_fr</span> <span class="op">&gt;=</span> <span class="fl">6</span>, <span class="va">cross</span><span class="op">$</span><span class="va">inv_fr</span> <span class="op">&lt;=</span> <span class="fl">7.5</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">ggplot</span><span class="op">(</span><span class="va">fig3</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">bili_total</span>, <span class="va">Cc_cb</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<code class="sourceCode R"><span><span class="fu">ggplot</span><span class="op">(</span><span class="va">fig3</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">bili_total</span>, <span class="va">Cc_conjugated</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Total bilirubin (mg/dL)"</span>, y <span class="op">=</span> <span class="st">"Conjugated bilirubin (mg/dL)"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">theme_bw</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
@@ -1148,7 +1152,7 @@ against total bilirubin in alcoholic cirrhosis.
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Figure 4 ends near total 23.5 mg/dL, CB 12 mg/dL (FR = 0.025).</span></span>
 <span><span class="va">end4</span> <span class="op">&lt;-</span> <span class="va">fig3</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">inv_fr</span> <span class="op">==</span> <span class="fl">40</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">end4</span><span class="op">$</span><span class="va">bili_total</span> <span class="op">-</span> <span class="fl">23.5</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.5</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">end4</span><span class="op">$</span><span class="va">Cc_cb</span> <span class="op">-</span> <span class="fl">12</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.2</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">end4</span><span class="op">$</span><span class="va">bili_total</span> <span class="op">-</span> <span class="fl">23.5</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.5</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">end4</span><span class="op">$</span><span class="va">Cc_conjugated</span> <span class="op">-</span> <span class="fl">12</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.2</span><span class="op">)</span></span></code></pre></div>
 <p>The dashed Hur and Park clinical regression in Figure 4 is not
 redrawn: the paper does not print its equation.</p>
 </div>
@@ -1175,12 +1179,13 @@ parameters to carry.</li>
 <li>
 <strong>Disease scenarios as fixed multipliers.</strong>
 <code>fold_kin</code> (Table 5), <code>frac_cl_ugt</code> (Table 4),
-<code>frac_cl_bile</code> (Table 3) and <code>fr_liver</code> (eqs.
-15-16, Table 6) are <code>fixed(1)</code> in <code>ini()</code> and are
-overridden to simulate a pathology. Rotor syndrome (OATP absent) is
-simulated by setting <code>lvmax</code> to a negligible value.
-<code>fr_liver</code> and <code>frac_cl_*</code> multiply each other
-where they act on the same rate; the paper never combines them.</li>
+<code>frac_cl_bile</code> (Table 3) and <code>f_liver_function</code>
+(eqs. 15-16, Table 6) are <code>fixed(1)</code> in <code>ini()</code>
+and are overridden to simulate a pathology. Rotor syndrome (OATP absent)
+is simulated by setting <code>lvmax</code> to a negligible value.
+<code>f_liver_function</code> and <code>frac_cl_*</code> multiply each
+other where they act on the same rate; the paper never combines
+them.</li>
 <li>
 <strong>States start at zero.</strong> The model has no initial
 conditions; the equilibrium is reached from any start (shown

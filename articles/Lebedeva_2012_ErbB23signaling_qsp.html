@@ -251,9 +251,9 @@ parameter value’</td>
 </tr>
 <tr class="even">
 <td>
-<code>k_9</code>, <code>k57</code>, <code>Kd_57</code>,
-<code>k58</code>, <code>Kd_58</code>, <code>bpV</code>,
-<code>LY</code>
+<code>k_reassociation_shcp_gs</code>, <code>kon_bpv_pten</code>,
+<code>Kd_57</code>, <code>kon_ly294002_pi3k</code>, <code>Kd_58</code>,
+<code>bpV</code>, <code>LY</code>
 </td>
 <td>SBML file parameters (not in Table S2; inactive because
 <code>bpV = LY = 0</code>)</td>
@@ -460,11 +460,11 @@ Supplementary Table S2 unless the table above says otherwise):</p>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <colgroup>
-<col width="15%">
-<col width="6%">
-<col width="21%">
+<col width="20%">
+<col width="5%">
+<col width="20%">
 <col width="3%">
-<col width="52%">
+<col width="49%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Parameter</th>
@@ -475,112 +475,112 @@ Supplementary Table S2 unless the table above says otherwise):</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">e3_tot</td>
+<td align="left">e3_total</td>
 <td align="right">8.000e+01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">Total ErbB3 (nM)</td>
 </tr>
 <tr class="even">
-<td align="left">e2_tot</td>
+<td align="left">e2_total</td>
 <td align="right">1.000e+02</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">Total ErbB2 (nM)</td>
 </tr>
 <tr class="odd">
-<td align="left">shc_tot</td>
+<td align="left">shc_total</td>
 <td align="right">1.000e+02</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">Total Shc (nM)</td>
 </tr>
 <tr class="even">
-<td align="left">gs_tot</td>
+<td align="left">gs_total</td>
 <td align="right">1.000e+02</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">Total Grb2-Sos (nM)</td>
 </tr>
 <tr class="odd">
-<td align="left">rasgdp_tot</td>
+<td align="left">rasgdp_total</td>
 <td align="right">1.200e+02</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">Total Ras (initially Ras-GDP) (nM)</td>
 </tr>
 <tr class="even">
-<td align="left">raf_tot</td>
+<td align="left">raf_total</td>
 <td align="right">5.000e+01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">Total Raf (nM)</td>
 </tr>
 <tr class="odd">
-<td align="left">mek_tot</td>
+<td align="left">mek_total</td>
 <td align="right">1.000e+01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">Total MEK (nM)</td>
 </tr>
 <tr class="even">
-<td align="left">pp2a_tot</td>
+<td align="left">pp2a_total</td>
 <td align="right">1.500e+01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">Total PP2A (nM)</td>
 </tr>
 <tr class="odd">
-<td align="left">erk_tot</td>
+<td align="left">erk_total</td>
 <td align="right">1.000e+01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">Total ERK (nM)</td>
 </tr>
 <tr class="even">
-<td align="left">pi3k_tot</td>
+<td align="left">pi3k_total</td>
 <td align="right">2.000e+02</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">Total PI3K (nM)</td>
 </tr>
 <tr class="odd">
-<td align="left">pi_tot</td>
+<td align="left">pi_total</td>
 <td align="right">3.000e+02</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">Total phosphoinositol, PIP2 + PIP3 (nM)</td>
 </tr>
 <tr class="even">
-<td align="left">akt_tot</td>
+<td align="left">akt_total</td>
 <td align="right">5.000e+01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">Total Akt (nM)</td>
 </tr>
 <tr class="odd">
-<td align="left">pten_tot</td>
+<td align="left">pten_total</td>
 <td align="right">3.000e+01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">Total PTEN, PTEN + pPTEN at rest (nM)</td>
 </tr>
 <tr class="even">
-<td align="left">k1</td>
+<td align="left">kon_erbb3_hrg</td>
 <td align="right">5.000e-03</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">ErbB3-heregulin binding rate constant (1/(nM*s))</td>
 </tr>
 <tr class="odd">
-<td align="left">kd_1</td>
+<td align="left">kd_erbb3_hrg</td>
 <td align="right">6.000e+02</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">ErbB3-heregulin dissociation constant (nM)</td>
 </tr>
 <tr class="even">
-<td align="left">k2</td>
+<td align="left">kon_erbb2_erbb3</td>
 <td align="right">1.000e+01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -588,14 +588,14 @@ Supplementary Table S2 unless the table above says otherwise):</p>
 (1/(nM*s))</td>
 </tr>
 <tr class="odd">
-<td align="left">kd_2</td>
+<td align="left">kd_erbb2_erbb3</td>
 <td align="right">1.000e+01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">ErbB2/3 receptor dimer dissociation constant (nM)</td>
 </tr>
 <tr class="even">
-<td align="left">k3</td>
+<td align="left">k_transphosphorylation_erbb2_erbb3</td>
 <td align="right">1.000e+00</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -610,7 +610,7 @@ Supplementary Table S2 unless the table above says otherwise):</p>
 (unitless)</td>
 </tr>
 <tr class="even">
-<td align="left">vmax_4</td>
+<td align="left">vmax_dephosphorylation_erbb2_erbb3</td>
 <td align="right">1.000e+01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -618,7 +618,7 @@ Supplementary Table S2 unless the table above says otherwise):</p>
 (nM/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">km_4</td>
+<td align="left">km_dephosphorylation_erbb2_erbb3</td>
 <td align="right">5.000e+01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -626,7 +626,7 @@ Supplementary Table S2 unless the table above says otherwise):</p>
 (nM)</td>
 </tr>
 <tr class="even">
-<td align="left">k48</td>
+<td align="left">kdeg_e23hp</td>
 <td align="right">1.000e-03</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -634,7 +634,7 @@ Supplementary Table S2 unless the table above says otherwise):</p>
 pE23H (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">k51</td>
+<td align="left">k_e3h_e3h_c</td>
 <td align="right">1.000e-02</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -642,7 +642,7 @@ pE23H (1/s)</td>
 constant (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">k53</td>
+<td align="left">k_e23h_e23h_c</td>
 <td align="right">1.000e-02</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -650,21 +650,21 @@ constant (1/s)</td>
 rate constant (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">k5</td>
+<td align="left">kon_e23hp_shc</td>
 <td align="right">6.000e-02</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">pE23H-Shc binding rate constant (1/(nM*s))</td>
 </tr>
 <tr class="even">
-<td align="left">kd_5</td>
+<td align="left">kd_e23hp_shc</td>
 <td align="right">1.000e+00</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">pE23H-Shc dissociation constant (nM)</td>
 </tr>
 <tr class="odd">
-<td align="left">k6</td>
+<td align="left">k_phosphorylation_shc</td>
 <td align="right">1.200e+01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -672,7 +672,7 @@ rate constant (1/s)</td>
 (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">k_6</td>
+<td align="left">k_phosphorylation_shc_reverse</td>
 <td align="right">3.000e+00</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -680,7 +680,7 @@ rate constant (1/s)</td>
 receptor (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">k7</td>
+<td align="left">kon_e23hp_shcp_gs</td>
 <td align="right">3.600e+01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -688,14 +688,14 @@ receptor (1/s)</td>
 (1/(nM*s))</td>
 </tr>
 <tr class="even">
-<td align="left">kd_7</td>
+<td align="left">kd_e23hp_shcp_gs</td>
 <td align="right">9.000e+00</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">pE23H-pShc-GS dissociation constant (nM)</td>
 </tr>
 <tr class="odd">
-<td align="left">k8</td>
+<td align="left">koff_e23hp_shgs</td>
 <td align="right">1.200e+01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -703,7 +703,7 @@ receptor (1/s)</td>
 (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">kd_8</td>
+<td align="left">kd_e23hp_shgs</td>
 <td align="right">1.000e-01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -711,7 +711,7 @@ receptor (1/s)</td>
 (nM)</td>
 </tr>
 <tr class="odd">
-<td align="left">k9</td>
+<td align="left">koff_shgs</td>
 <td align="right">3.500e+01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -719,7 +719,7 @@ receptor (1/s)</td>
 (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">k_9</td>
+<td align="left">k_reassociation_shcp_gs</td>
 <td align="right">0.000e+00</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -727,63 +727,63 @@ receptor (1/s)</td>
 written in the SBML rate law (1/nM)</td>
 </tr>
 <tr class="odd">
-<td align="left">vmax_10</td>
+<td align="left">vmax_dephosphorylation_shc</td>
 <td align="right">1.540e-02</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">Maximal rate of pShc dephosphorylation (nM/s)</td>
 </tr>
 <tr class="even">
-<td align="left">km_10</td>
+<td align="left">km_dephosphorylation_shc</td>
 <td align="right">3.400e+02</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">Michaelis constant of pShc dephosphorylation (nM)</td>
 </tr>
 <tr class="odd">
-<td align="left">k11</td>
+<td align="left">kcat_activation_ras</td>
 <td align="right">6.000e+00</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">Ras activation catalytic rate constant (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">km_11</td>
+<td align="left">km_activation_ras</td>
 <td align="right">1.800e-01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">Michaelis constant of Ras activation (nM)</td>
 </tr>
 <tr class="odd">
-<td align="left">vmax_12</td>
+<td align="left">vmax_deactivation_ras</td>
 <td align="right">3.000e+00</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">Maximal rate of Ras deactivation (nM/s)</td>
 </tr>
 <tr class="even">
-<td align="left">km_12</td>
+<td align="left">km_deactivation_ras</td>
 <td align="right">1.000e-01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">Michaelis constant of Ras deactivation (nM)</td>
 </tr>
 <tr class="odd">
-<td align="left">lk13</td>
+<td align="left">lkcat_activation_raf</td>
 <td align="right">5.000e+00</td>
 <td align="left">log (value shown back-transformed)</td>
 <td align="left">FALSE</td>
 <td align="left">Raf activation catalytic rate constant, k13 (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">km_13</td>
+<td align="left">km_activation_raf</td>
 <td align="right">1.170e+01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">Michaelis constant of Raf activation (nM)</td>
 </tr>
 <tr class="odd">
-<td align="left">k14</td>
+<td align="left">kcat_deactivation_raf_akt_pi_pp</td>
 <td align="right">1.000e-01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -791,7 +791,7 @@ written in the SBML rate law (1/nM)</td>
 constant (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">km_14</td>
+<td align="left">km_deactivation_raf_akt_pi_pp</td>
 <td align="right">5.000e+01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -799,7 +799,7 @@ constant (1/s)</td>
 (nM)</td>
 </tr>
 <tr class="odd">
-<td align="left">k14_1</td>
+<td align="left">kcat_deactivation_raf_e_raf</td>
 <td align="right">2.000e-01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -807,7 +807,7 @@ constant (1/s)</td>
 catalytic rate constant (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">km_14_1</td>
+<td align="left">km_deactivation_raf_e_raf</td>
 <td align="right">5.000e+01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -823,7 +823,7 @@ catalytic rate constant (1/s)</td>
 E_raf (nM)</td>
 </tr>
 <tr class="even">
-<td align="left">k15</td>
+<td align="left">kcat_phosphorylation_mek</td>
 <td align="right">2.100e+00</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -831,14 +831,14 @@ E_raf (nM)</td>
 (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">km_15</td>
+<td align="left">km_phosphorylation_mek</td>
 <td align="right">1.000e+00</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">Michaelis constant of MEK phosphorylation (nM)</td>
 </tr>
 <tr class="even">
-<td align="left">k16</td>
+<td align="left">kon_pmek_pp2a</td>
 <td align="right">1.500e+00</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -846,7 +846,7 @@ E_raf (nM)</td>
 (1/(nM*s))</td>
 </tr>
 <tr class="odd">
-<td align="left">kd_16</td>
+<td align="left">kd_pmek_pp2a</td>
 <td align="right">1.000e-01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -854,7 +854,7 @@ E_raf (nM)</td>
 (nM)</td>
 </tr>
 <tr class="even">
-<td align="left">k16_cat</td>
+<td align="left">kcat_dephosphorylation_mek</td>
 <td align="right">5.000e+00</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -862,21 +862,21 @@ E_raf (nM)</td>
 dephosphorylation by PP2A (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">k18</td>
+<td align="left">koff_mek_pp2a</td>
 <td align="right">5.000e+00</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">Release rate constant of MEK from MEK-PP2A (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">k22</td>
+<td align="left">koff_mekp_pp2a</td>
 <td align="right">5.000e+00</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">Release rate constant of pMEK from pMEK-PP2A (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">k23</td>
+<td align="left">kcat_phosphorylation_erk</td>
 <td align="right">1.200e+00</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -884,14 +884,14 @@ dephosphorylation by PP2A (1/s)</td>
 (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">km_23</td>
+<td align="left">km_phosphorylation_erk</td>
 <td align="right">1.000e+01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">Michaelis constant of ERK phosphorylation (nM)</td>
 </tr>
 <tr class="odd">
-<td align="left">vmax_24</td>
+<td align="left">vmax_dephosphorylation_erk</td>
 <td align="right">1.000e+01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -899,7 +899,7 @@ dephosphorylation by PP2A (1/s)</td>
 (nM/s)</td>
 </tr>
 <tr class="even">
-<td align="left">km_24</td>
+<td align="left">km_dephosphorylation_erk</td>
 <td align="right">1.000e+01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -907,7 +907,7 @@ dephosphorylation by PP2A (1/s)</td>
 (nM)</td>
 </tr>
 <tr class="odd">
-<td align="left">k27</td>
+<td align="left">kon_e23hp_pi3k</td>
 <td align="right">3.000e+00</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -915,7 +915,7 @@ dephosphorylation by PP2A (1/s)</td>
 (1/(nM*s))</td>
 </tr>
 <tr class="even">
-<td align="left">kd_27</td>
+<td align="left">kd_e23hp_pi3k</td>
 <td align="right">1.000e+00</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -930,7 +930,7 @@ dephosphorylation by PP2A (1/s)</td>
 (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">k_28</td>
+<td align="left">k_pi3k_activation_reverse</td>
 <td align="right">1.000e-02</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -938,14 +938,14 @@ dephosphorylation by PP2A (1/s)</td>
 rate-law form (unitless)</td>
 </tr>
 <tr class="odd">
-<td align="left">k29</td>
+<td align="left">koff_e23hp_pi3ka</td>
 <td align="right">1.352e+04</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">PI3K*-ErbB2/3 dissociation rate constant (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">k_29</td>
+<td align="left">kon_e23hp_pi3ka</td>
 <td align="right">1.000e-02</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -959,7 +959,7 @@ rate-law form (unitless)</td>
 <td align="left">PI3K* inactivation rate constant (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">lk31</td>
+<td align="left">lkon_pi3ka_pi2</td>
 <td align="right">3.000e-02</td>
 <td align="left">log (value shown back-transformed)</td>
 <td align="left">FALSE</td>
@@ -967,21 +967,21 @@ rate-law form (unitless)</td>
 (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">k_d31</td>
+<td align="left">kd_pi3ka_pi2</td>
 <td align="right">1.000e+02</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">PI3K*-PIP2 dissociation constant (nM)</td>
 </tr>
 <tr class="even">
-<td align="left">k55</td>
+<td align="left">k_pi3ka_pi_pi3ka_pip3</td>
 <td align="right">3.000e+01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">PIP2 phosphorylation by PI3K* rate constant (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">k56</td>
+<td align="left">koff_pi3ka_pip3</td>
 <td align="right">3.000e+01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -989,21 +989,21 @@ rate-law form (unitless)</td>
 (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">k32</td>
+<td align="left">kon_pten_pip3</td>
 <td align="right">8.000e+03</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">PIP3 binding with PTEN rate constant (1/(nM*s))</td>
 </tr>
 <tr class="odd">
-<td align="left">kd_32</td>
+<td align="left">kd_pten_pip3</td>
 <td align="right">1.000e-02</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">PTEN-PIP3 dissociation constant (nM)</td>
 </tr>
 <tr class="even">
-<td align="left">k33</td>
+<td align="left">k_pten_pip3_pten_pi</td>
 <td align="right">1.500e+01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -1017,56 +1017,56 @@ rate-law form (unitless)</td>
 <td align="left">PTEN-PIP2 dissociation rate constant (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">vmax_35</td>
+<td align="left">vmax_phosphorylation_pten</td>
 <td align="right">2.000e+02</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">Maximal rate of PTEN phosphorylation (nM/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">km_35</td>
+<td align="left">km_phosphorylation_pten</td>
 <td align="right">2.000e+00</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">Michaelis constant of PTEN phosphorylation (nM)</td>
 </tr>
 <tr class="even">
-<td align="left">vmax_35_reverse</td>
+<td align="left">vmax_dephosphorylation_pten</td>
 <td align="right">1.500e+02</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">Maximal rate of pPTEN dephosphorylation (nM/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">km_35_reverse</td>
+<td align="left">km_dephosphorylation_pten</td>
 <td align="right">2.000e+00</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">Michaelis constant of pPTEN dephosphorylation (nM)</td>
 </tr>
 <tr class="even">
-<td align="left">k39</td>
+<td align="left">kon_akt_pip3</td>
 <td align="right">1.000e+03</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">Akt-PIP3 binding rate constant (1/(nM*s))</td>
 </tr>
 <tr class="odd">
-<td align="left">kd_39</td>
+<td align="left">kd_akt_pip3</td>
 <td align="right">2.000e+01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">Akt-PIP3 dissociation constant (nM)</td>
 </tr>
 <tr class="even">
-<td align="left">vmax_40</td>
+<td align="left">vmax_phosphorylation_akt</td>
 <td align="right">1.000e+02</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
 <td align="left">Maximal rate of Akt phosphorylation by PDK1 (nM/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">km_40</td>
+<td align="left">km_phosphorylation_akt</td>
 <td align="right">1.000e-01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -1074,7 +1074,7 @@ rate-law form (unitless)</td>
 (nM)</td>
 </tr>
 <tr class="even">
-<td align="left">k41</td>
+<td align="left">kon_pakt_pp2a</td>
 <td align="right">3.000e+00</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -1082,7 +1082,7 @@ rate-law form (unitless)</td>
 constant (1/(nM*s))</td>
 </tr>
 <tr class="odd">
-<td align="left">kd_41</td>
+<td align="left">kd_pakt_pp2a</td>
 <td align="right">1.000e-01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -1090,7 +1090,7 @@ constant (1/(nM*s))</td>
 (nM)</td>
 </tr>
 <tr class="even">
-<td align="left">k42</td>
+<td align="left">kcat_dephosphorylation_akt</td>
 <td align="right">1.000e+01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -1098,7 +1098,7 @@ constant (1/(nM*s))</td>
 rate constant (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">k43</td>
+<td align="left">koff_akt_pip3_pp2a</td>
 <td align="right">1.000e+01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -1106,7 +1106,7 @@ rate constant (1/s)</td>
 (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">k47</td>
+<td align="left">koff_akt_pi_p_pp2a</td>
 <td align="right">1.000e+01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -1114,7 +1114,7 @@ rate constant (1/s)</td>
 (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">k49</td>
+<td align="left">kon_erbb2_pertuzumab</td>
 <td align="right">3.000e-03</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -1122,7 +1122,7 @@ rate constant (1/s)</td>
 constant (1/(nM*s))</td>
 </tr>
 <tr class="even">
-<td align="left">kd_49</td>
+<td align="left">kd_erbb2_pertuzumab</td>
 <td align="right">4.000e+04</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -1130,7 +1130,7 @@ constant (1/(nM*s))</td>
 (nM)</td>
 </tr>
 <tr class="odd">
-<td align="left">k50</td>
+<td align="left">k_e2_per_e2_per_c</td>
 <td align="right">1.000e-01</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -1138,7 +1138,7 @@ constant (1/(nM*s))</td>
 (1/s)</td>
 </tr>
 <tr class="even">
-<td align="left">k_50</td>
+<td align="left">k_e2_per_c_e2_per</td>
 <td align="right">1.200e-02</td>
 <td align="left">linear</td>
 <td align="left">FALSE</td>
@@ -1146,7 +1146,7 @@ constant (1/(nM*s))</td>
 (1/s)</td>
 </tr>
 <tr class="odd">
-<td align="left">k57</td>
+<td align="left">kon_bpv_pten</td>
 <td align="right">1.000e+02</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1154,14 +1154,14 @@ constant (1/(nM*s))</td>
 (1/(nM*s))</td>
 </tr>
 <tr class="even">
-<td align="left">kd_57</td>
+<td align="left">kd_bpv_pten</td>
 <td align="right">1.000e+01</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
 <td align="left">PTEN-bpV(pic) dissociation constant (nM)</td>
 </tr>
 <tr class="odd">
-<td align="left">k58</td>
+<td align="left">kon_ly294002_pi3k</td>
 <td align="right">1.000e+02</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1169,14 +1169,14 @@ constant (1/(nM*s))</td>
 (1/(nM*s))</td>
 </tr>
 <tr class="even">
-<td align="left">kd_58</td>
+<td align="left">kd_ly294002_pi3k</td>
 <td align="right">8.000e+01</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
 <td align="left">PI3K-LY294002 dissociation constant (nM)</td>
 </tr>
 <tr class="odd">
-<td align="left">bpv</td>
+<td align="left">conc_bpv</td>
 <td align="right">0.000e+00</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1184,7 +1184,7 @@ constant (1/(nM*s))</td>
 units (nM)</td>
 </tr>
 <tr class="even">
-<td align="left">ly</td>
+<td align="left">conc_ly294002</td>
 <td align="right">0.000e+00</td>
 <td align="left">linear</td>
 <td align="left">TRUE</td>
@@ -1220,7 +1220,7 @@ nM/s:</p>
 <td><code>k * (A - Ke * B)</code></td>
 <td>
 <code>k</code> 1/s, <code>Ke</code> unitless</td>
-<td>V3, V54; V28 with <code>k_28</code>
+<td>V3, V54; V28 with <code>k_pi3k_activation_reverse</code>
 </td>
 </tr>
 <tr class="odd">
@@ -1516,16 +1516,16 @@ presence of pertuzumab.</p>
 <span><span class="va">log_pars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="st">"^lk"</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span>, value <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co"># The 89 Table S2 parameters; the inhibitor-reaction constants carried from</span></span>
 <span><span class="co"># the SBML file are not part of the analysis.</span></span>
-<span><span class="va">gsa_pars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"k_9"</span>, <span class="st">"k57"</span>, <span class="st">"kd_57"</span>, <span class="st">"k58"</span>, <span class="st">"kd_58"</span>, <span class="st">"bpv"</span>, <span class="st">"ly"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">gsa_pars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"k_reassociation_shcp_gs"</span>, <span class="st">"kon_bpv_pten"</span>, <span class="st">"kd_bpv_pten"</span>, <span class="st">"kon_ly294002_pi3k"</span>, <span class="st">"kd_ly294002_pi3k"</span>, <span class="st">"conc_bpv"</span>, <span class="st">"conc_ly294002"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co"># Paper (Table S2 / Fig. 3 / Fig. 6) name of each ini() parameter. The protein</span></span>
 <span><span class="co"># totals are held lower case in ini() and the paper writes them as symbols, so</span></span>
 <span><span class="co"># they are mapped by name, each as its own Table S2 row spells it; every other</span></span>
 <span><span class="co"># parameter keeps its ini() spelling once the log prefix is dropped.</span></span>
 <span><span class="va">paper_total</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  akt_tot <span class="op">=</span> <span class="st">"Akt"</span>, e2_tot <span class="op">=</span> <span class="st">"E2"</span>, e3_tot <span class="op">=</span> <span class="st">"E3"</span>, erk_tot <span class="op">=</span> <span class="st">"ERK"</span>,</span>
-<span>  gs_tot <span class="op">=</span> <span class="st">"GS"</span>, mek_tot <span class="op">=</span> <span class="st">"MEK"</span>, pi3k_tot <span class="op">=</span> <span class="st">"PI3K"</span>, pi_tot <span class="op">=</span> <span class="st">"PI"</span>,</span>
-<span>  pp2a_tot <span class="op">=</span> <span class="st">"PP2A"</span>, pten_tot <span class="op">=</span> <span class="st">"PTEN"</span>, raf_tot <span class="op">=</span> <span class="st">"Raf"</span>,</span>
-<span>  rasgdp_tot <span class="op">=</span> <span class="st">"RasGDP"</span>, shc_tot <span class="op">=</span> <span class="st">"Shc"</span></span>
+<span>  akt_total <span class="op">=</span> <span class="st">"Akt"</span>, e2_total <span class="op">=</span> <span class="st">"E2"</span>, e3_total <span class="op">=</span> <span class="st">"E3"</span>, erk_total <span class="op">=</span> <span class="st">"ERK"</span>,</span>
+<span>  gs_total <span class="op">=</span> <span class="st">"GS"</span>, mek_total <span class="op">=</span> <span class="st">"MEK"</span>, pi3k_total <span class="op">=</span> <span class="st">"PI3K"</span>, pi_total <span class="op">=</span> <span class="st">"PI"</span>,</span>
+<span>  pp2a_total <span class="op">=</span> <span class="st">"PP2A"</span>, pten_total <span class="op">=</span> <span class="st">"PTEN"</span>, raf_total <span class="op">=</span> <span class="st">"Raf"</span>,</span>
+<span>  rasgdp_total <span class="op">=</span> <span class="st">"RasGDP"</span>, shc_total <span class="op">=</span> <span class="st">"Shc"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">paper_name</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">x</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">paper_total</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">paper_total</span><span class="op">[</span><span class="va">x</span><span class="op">]</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">"^lk"</span>, <span class="st">"k"</span>, <span class="va">x</span><span class="op">)</span><span class="op">)</span></span>
@@ -1576,15 +1576,15 @@ edge of the bin.</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fig6</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">par</span>, <span class="op">~</span><span class="va">noPer_upper</span>, <span class="op">~</span><span class="va">Per_upper</span>,</span>
-<span>  <span class="st">"PI"</span>, <span class="fl">3.0</span>, <span class="fl">2.0</span>, <span class="st">"k31"</span>, <span class="fl">2.0</span>, <span class="fl">1.5</span>, <span class="st">"E3"</span>, <span class="fl">1.5</span>, <span class="fl">1.5</span>, <span class="st">"PI3K"</span>, <span class="fl">1.5</span>, <span class="fl">1.0</span>,</span>
-<span>  <span class="st">"k_pi3k_activation"</span>, <span class="fl">1.5</span>, <span class="fl">1.0</span>, <span class="st">"Akt"</span>, <span class="fl">1.0</span>, <span class="fl">1.5</span>, <span class="st">"k27"</span>, <span class="fl">1.0</span>, <span class="fl">1.0</span>, <span class="st">"E2"</span>, <span class="fl">0.5</span>, <span class="fl">1.0</span>,</span>
-<span>  <span class="st">"vmax_40"</span>, <span class="fl">0.5</span>, <span class="fl">1.5</span>, <span class="st">"vmax_35"</span>, <span class="fl">0.5</span>, <span class="fl">2.5</span>, <span class="st">"k55"</span>, <span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="st">"kd_32"</span>, <span class="fl">0.5</span>, <span class="fl">1.0</span>,</span>
-<span>  <span class="st">"k3"</span>, <span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="st">"km_35_reverse"</span>, <span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="st">"k47"</span>, <span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="st">"km_4"</span>, <span class="fl">0.5</span>, <span class="fl">0.5</span>,</span>
-<span>  <span class="st">"MEK"</span>, <span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="st">"k16"</span>, <span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="st">"k_50"</span>, <span class="fl">0.0</span>, <span class="fl">0.5</span>, <span class="st">"k50"</span>, <span class="fl">0.0</span>, <span class="fl">0.0</span>,</span>
-<span>  <span class="st">"kd_49"</span>, <span class="fl">0.0</span>, <span class="fl">1.0</span>, <span class="st">"kd_5"</span>, <span class="fl">0.0</span>, <span class="fl">0.5</span>, <span class="st">"k16_cat"</span>, <span class="fl">0.0</span>, <span class="fl">0.0</span>, <span class="st">"k32"</span>, <span class="fl">0.0</span>, <span class="fl">0.0</span>,</span>
-<span>  <span class="st">"k41"</span>, <span class="fl">0.0</span>, <span class="fl">0.0</span>, <span class="st">"kd_2"</span>, <span class="fl">0.0</span>, <span class="op">-</span><span class="fl">0.5</span>, <span class="st">"vmax_4"</span>, <span class="fl">0.0</span>, <span class="fl">0.0</span>, <span class="st">"keq_transphosphorylation"</span>, <span class="fl">0.0</span>, <span class="fl">0.0</span>,</span>
-<span>  <span class="st">"km_35"</span>, <span class="fl">0.0</span>, <span class="op">-</span><span class="fl">0.5</span>, <span class="st">"k_d31"</span>, <span class="fl">0.0</span>, <span class="fl">0.0</span>, <span class="st">"kd_39"</span>, <span class="fl">0.0</span>, <span class="op">-</span><span class="fl">0.5</span>, <span class="st">"km_40"</span>, <span class="fl">0.0</span>, <span class="op">-</span><span class="fl">0.5</span>,</span>
-<span>  <span class="st">"vmax_35_reverse"</span>, <span class="fl">0.0</span>, <span class="op">-</span><span class="fl">2.0</span>, <span class="st">"k42"</span>, <span class="fl">0.0</span>, <span class="op">-</span><span class="fl">1.0</span>, <span class="st">"PP2A"</span>, <span class="fl">0.0</span>, <span class="op">-</span><span class="fl">1.0</span>, <span class="st">"k33"</span>, <span class="op">-</span><span class="fl">0.5</span>, <span class="op">-</span><span class="fl">0.5</span>,</span>
+<span>  <span class="st">"PI"</span>, <span class="fl">3.0</span>, <span class="fl">2.0</span>, <span class="st">"kon_pi3ka_pi2"</span>, <span class="fl">2.0</span>, <span class="fl">1.5</span>, <span class="st">"E3"</span>, <span class="fl">1.5</span>, <span class="fl">1.5</span>, <span class="st">"PI3K"</span>, <span class="fl">1.5</span>, <span class="fl">1.0</span>,</span>
+<span>  <span class="st">"k_pi3k_activation"</span>, <span class="fl">1.5</span>, <span class="fl">1.0</span>, <span class="st">"Akt"</span>, <span class="fl">1.0</span>, <span class="fl">1.5</span>, <span class="st">"kon_e23hp_pi3k"</span>, <span class="fl">1.0</span>, <span class="fl">1.0</span>, <span class="st">"E2"</span>, <span class="fl">0.5</span>, <span class="fl">1.0</span>,</span>
+<span>  <span class="st">"vmax_phosphorylation_akt"</span>, <span class="fl">0.5</span>, <span class="fl">1.5</span>, <span class="st">"vmax_phosphorylation_pten"</span>, <span class="fl">0.5</span>, <span class="fl">2.5</span>, <span class="st">"k_pi3ka_pi_pi3ka_pip3"</span>, <span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="st">"kd_pten_pip3"</span>, <span class="fl">0.5</span>, <span class="fl">1.0</span>,</span>
+<span>  <span class="st">"k_transphosphorylation_erbb2_erbb3"</span>, <span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="st">"km_dephosphorylation_pten"</span>, <span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="st">"koff_akt_pi_p_pp2a"</span>, <span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="st">"km_dephosphorylation_erbb2_erbb3"</span>, <span class="fl">0.5</span>, <span class="fl">0.5</span>,</span>
+<span>  <span class="st">"MEK"</span>, <span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="st">"kon_pmek_pp2a"</span>, <span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="st">"k_e2_per_c_e2_per"</span>, <span class="fl">0.0</span>, <span class="fl">0.5</span>, <span class="st">"k_e2_per_e2_per_c"</span>, <span class="fl">0.0</span>, <span class="fl">0.0</span>,</span>
+<span>  <span class="st">"kd_erbb2_pertuzumab"</span>, <span class="fl">0.0</span>, <span class="fl">1.0</span>, <span class="st">"kd_e23hp_shc"</span>, <span class="fl">0.0</span>, <span class="fl">0.5</span>, <span class="st">"kcat_dephosphorylation_mek"</span>, <span class="fl">0.0</span>, <span class="fl">0.0</span>, <span class="st">"kon_pten_pip3"</span>, <span class="fl">0.0</span>, <span class="fl">0.0</span>,</span>
+<span>  <span class="st">"kon_pakt_pp2a"</span>, <span class="fl">0.0</span>, <span class="fl">0.0</span>, <span class="st">"kd_erbb2_erbb3"</span>, <span class="fl">0.0</span>, <span class="op">-</span><span class="fl">0.5</span>, <span class="st">"vmax_dephosphorylation_erbb2_erbb3"</span>, <span class="fl">0.0</span>, <span class="fl">0.0</span>, <span class="st">"keq_transphosphorylation"</span>, <span class="fl">0.0</span>, <span class="fl">0.0</span>,</span>
+<span>  <span class="st">"km_phosphorylation_pten"</span>, <span class="fl">0.0</span>, <span class="op">-</span><span class="fl">0.5</span>, <span class="st">"kd_pi3ka_pi2"</span>, <span class="fl">0.0</span>, <span class="fl">0.0</span>, <span class="st">"kd_akt_pip3"</span>, <span class="fl">0.0</span>, <span class="op">-</span><span class="fl">0.5</span>, <span class="st">"km_phosphorylation_akt"</span>, <span class="fl">0.0</span>, <span class="op">-</span><span class="fl">0.5</span>,</span>
+<span>  <span class="st">"vmax_dephosphorylation_pten"</span>, <span class="fl">0.0</span>, <span class="op">-</span><span class="fl">2.0</span>, <span class="st">"kcat_dephosphorylation_akt"</span>, <span class="fl">0.0</span>, <span class="op">-</span><span class="fl">1.0</span>, <span class="st">"PP2A"</span>, <span class="fl">0.0</span>, <span class="op">-</span><span class="fl">1.0</span>, <span class="st">"k_pten_pip3_pten_pi"</span>, <span class="op">-</span><span class="fl">0.5</span>, <span class="op">-</span><span class="fl">0.5</span>,</span>
 <span>  <span class="st">"koff_pten_pip2"</span>, <span class="op">-</span><span class="fl">1.0</span>, <span class="op">-</span><span class="fl">0.5</span>, <span class="st">"k_inactivation_pi3k"</span>, <span class="op">-</span><span class="fl">1.5</span>, <span class="op">-</span><span class="fl">1.0</span>, <span class="st">"PTEN"</span>, <span class="op">-</span><span class="fl">2.0</span>, <span class="op">-</span><span class="fl">1.0</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">bin_dist</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">upper</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">upper</span> <span class="op">-</span> <span class="fl">0.5</span> <span class="op">-</span> <span class="va">x</span>, <span class="va">x</span> <span class="op">-</span> <span class="va">upper</span><span class="op">)</span></span>
@@ -1610,11 +1610,11 @@ edge of the bin.</p>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <colgroup>
-<col width="22%">
-<col width="23%">
+<col width="28%">
+<col width="21%">
+<col width="17%">
 <col width="18%">
-<col width="20%">
-<col width="15%">
+<col width="14%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Parameter</th>
@@ -1632,7 +1632,7 @@ edge of the bin.</p>
 <td align="right">1.07</td>
 </tr>
 <tr class="even">
-<td align="left">k31</td>
+<td align="left">kon_pi3ka_pi2</td>
 <td align="left">[1.5, 2.0]</td>
 <td align="right">1.95</td>
 <td align="left">[1.0, 1.5]</td>
@@ -1667,7 +1667,7 @@ edge of the bin.</p>
 <td align="right">-0.04</td>
 </tr>
 <tr class="odd">
-<td align="left">k27</td>
+<td align="left">kon_e23hp_pi3k</td>
 <td align="left">[0.5, 1.0]</td>
 <td align="right">1.16</td>
 <td align="left">[0.5, 1.0]</td>
@@ -1681,56 +1681,56 @@ edge of the bin.</p>
 <td align="right">0.63</td>
 </tr>
 <tr class="odd">
-<td align="left">vmax_40</td>
+<td align="left">vmax_phosphorylation_akt</td>
 <td align="left">[0.0, 0.5]</td>
 <td align="right">0.94</td>
 <td align="left">[1.0, 1.5]</td>
 <td align="right">0.99</td>
 </tr>
 <tr class="even">
-<td align="left">vmax_35</td>
+<td align="left">vmax_phosphorylation_pten</td>
 <td align="left">[0.0, 0.5]</td>
 <td align="right">1.24</td>
 <td align="left">[2.0, 2.5]</td>
 <td align="right">2.27</td>
 </tr>
 <tr class="odd">
-<td align="left">k55</td>
+<td align="left">k_pi3ka_pi_pi3ka_pip3</td>
 <td align="left">[0.0, 0.5]</td>
 <td align="right">0.23</td>
 <td align="left">[0.0, 0.5]</td>
 <td align="right">0.10</td>
 </tr>
 <tr class="even">
-<td align="left">kd_32</td>
+<td align="left">kd_pten_pip3</td>
 <td align="left">[0.0, 0.5]</td>
 <td align="right">0.57</td>
 <td align="left">[0.5, 1.0]</td>
 <td align="right">0.71</td>
 </tr>
 <tr class="odd">
-<td align="left">k3</td>
+<td align="left">k_transphosphorylation_erbb2_erbb3</td>
 <td align="left">[0.0, 0.5]</td>
 <td align="right">0.11</td>
 <td align="left">[0.0, 0.5]</td>
 <td align="right">0.28</td>
 </tr>
 <tr class="even">
-<td align="left">km_35_reverse</td>
+<td align="left">km_dephosphorylation_pten</td>
 <td align="left">[0.0, 0.5]</td>
 <td align="right">0.31</td>
 <td align="left">[0.0, 0.5]</td>
 <td align="right">0.27</td>
 </tr>
 <tr class="odd">
-<td align="left">k47</td>
+<td align="left">koff_akt_pi_p_pp2a</td>
 <td align="left">[0.0, 0.5]</td>
 <td align="right">0.31</td>
 <td align="left">[0.0, 0.5]</td>
 <td align="right">0.34</td>
 </tr>
 <tr class="even">
-<td align="left">km_4</td>
+<td align="left">km_dephosphorylation_erbb2_erbb3</td>
 <td align="left">[0.0, 0.5]</td>
 <td align="right">0.08</td>
 <td align="left">[0.0, 0.5]</td>
@@ -1744,70 +1744,70 @@ edge of the bin.</p>
 <td align="right">0.02</td>
 </tr>
 <tr class="even">
-<td align="left">k16</td>
+<td align="left">kon_pmek_pp2a</td>
 <td align="left">[0.0, 0.5]</td>
 <td align="right">0.00</td>
 <td align="left">[0.0, 0.5]</td>
 <td align="right">0.01</td>
 </tr>
 <tr class="odd">
-<td align="left">k_50</td>
+<td align="left">k_e2_per_c_e2_per</td>
 <td align="left">[-0.5, 0.0]</td>
 <td align="right">0.00</td>
 <td align="left">[0.0, 0.5]</td>
 <td align="right">0.35</td>
 </tr>
 <tr class="even">
-<td align="left">k50</td>
+<td align="left">k_e2_per_e2_per_c</td>
 <td align="left">[-0.5, 0.0]</td>
 <td align="right">0.00</td>
 <td align="left">[-0.5, 0.0]</td>
 <td align="right">-0.36</td>
 </tr>
 <tr class="odd">
-<td align="left">kd_49</td>
+<td align="left">kd_erbb2_pertuzumab</td>
 <td align="left">[-0.5, 0.0]</td>
 <td align="right">0.00</td>
 <td align="left">[0.5, 1.0]</td>
 <td align="right">0.40</td>
 </tr>
 <tr class="even">
-<td align="left">kd_5</td>
+<td align="left">kd_e23hp_shc</td>
 <td align="left">[-0.5, 0.0]</td>
 <td align="right">0.00</td>
 <td align="left">[0.0, 0.5]</td>
 <td align="right">0.00</td>
 </tr>
 <tr class="odd">
-<td align="left">k16_cat</td>
+<td align="left">kcat_dephosphorylation_mek</td>
 <td align="left">[-0.5, 0.0]</td>
 <td align="right">0.00</td>
 <td align="left">[-0.5, 0.0]</td>
 <td align="right">-0.01</td>
 </tr>
 <tr class="even">
-<td align="left">k32</td>
+<td align="left">kon_pten_pip3</td>
 <td align="left">[-0.5, 0.0]</td>
 <td align="right">-0.11</td>
 <td align="left">[-0.5, 0.0]</td>
 <td align="right">-0.13</td>
 </tr>
 <tr class="odd">
-<td align="left">k41</td>
+<td align="left">kon_pakt_pp2a</td>
 <td align="left">[-0.5, 0.0]</td>
 <td align="right">-0.17</td>
 <td align="left">[-0.5, 0.0]</td>
 <td align="right">-0.19</td>
 </tr>
 <tr class="even">
-<td align="left">kd_2</td>
+<td align="left">kd_erbb2_erbb3</td>
 <td align="left">[-0.5, 0.0]</td>
 <td align="right">-0.08</td>
 <td align="left">[-1.0, -0.5]</td>
 <td align="right">-0.41</td>
 </tr>
 <tr class="odd">
-<td align="left">vmax_4</td>
+<td align="left">vmax_dephosphorylation_erbb2_erbb3</td>
 <td align="left">[-0.5, 0.0]</td>
 <td align="right">-0.11</td>
 <td align="left">[-0.5, 0.0]</td>
@@ -1821,42 +1821,42 @@ edge of the bin.</p>
 <td align="right">-0.17</td>
 </tr>
 <tr class="odd">
-<td align="left">km_35</td>
+<td align="left">km_phosphorylation_pten</td>
 <td align="left">[-0.5, 0.0]</td>
 <td align="right">-0.54</td>
 <td align="left">[-1.0, -0.5]</td>
 <td align="right">-0.77</td>
 </tr>
 <tr class="even">
-<td align="left">k_d31</td>
+<td align="left">kd_pi3ka_pi2</td>
 <td align="left">[-0.5, 0.0]</td>
 <td align="right">-0.19</td>
 <td align="left">[-0.5, 0.0]</td>
 <td align="right">-0.09</td>
 </tr>
 <tr class="odd">
-<td align="left">kd_39</td>
+<td align="left">kd_akt_pip3</td>
 <td align="left">[-0.5, 0.0]</td>
 <td align="right">-0.68</td>
 <td align="left">[-1.0, -0.5]</td>
 <td align="right">-0.84</td>
 </tr>
 <tr class="even">
-<td align="left">km_40</td>
+<td align="left">km_phosphorylation_akt</td>
 <td align="left">[-0.5, 0.0]</td>
 <td align="right">-0.69</td>
 <td align="left">[-1.0, -0.5]</td>
 <td align="right">-0.86</td>
 </tr>
 <tr class="odd">
-<td align="left">vmax_35_reverse</td>
+<td align="left">vmax_dephosphorylation_pten</td>
 <td align="left">[-0.5, 0.0]</td>
 <td align="right">-1.24</td>
 <td align="left">[-2.5, -2.0]</td>
 <td align="right">-2.27</td>
 </tr>
 <tr class="even">
-<td align="left">k42</td>
+<td align="left">kcat_dephosphorylation_akt</td>
 <td align="left">[-0.5, 0.0]</td>
 <td align="right">-1.04</td>
 <td align="left">[-1.5, -1.0]</td>
@@ -1870,7 +1870,7 @@ edge of the bin.</p>
 <td align="right">-0.32</td>
 </tr>
 <tr class="even">
-<td align="left">k33</td>
+<td align="left">k_pten_pip3_pten_pi</td>
 <td align="left">[-1.0, -0.5]</td>
 <td align="right">-0.87</td>
 <td align="left">[-1.0, -0.5]</td>
@@ -1938,7 +1938,7 @@ edge of the bin.</p>
 <span>  <span class="co"># Results: with pertuzumab "LSA predicted the most sensitivity for the</span></span>
 <span>  <span class="co"># parameters of PTEN-phospho-PTEN turnover (V35 and V_35), while the</span></span>
 <span>  <span class="co"># sensitivity to total PTEN and PI3K dropped".</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu">rank_desc</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">lsa</span><span class="op">$</span><span class="va">Per</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"vmax_35"</span>, <span class="st">"vmax_35_reverse"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu">rank_desc</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">lsa</span><span class="op">$</span><span class="va">Per</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"vmax_phosphorylation_pten"</span>, <span class="st">"vmax_dephosphorylation_pten"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">lsa</span><span class="op">$</span><span class="va">Per</span><span class="op">[</span><span class="va">lsa</span><span class="op">$</span><span class="va">par</span> <span class="op">==</span> <span class="st">"PTEN"</span><span class="op">]</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">lsa</span><span class="op">$</span><span class="va">noPer</span><span class="op">[</span><span class="va">lsa</span><span class="op">$</span><span class="va">par</span> <span class="op">==</span> <span class="st">"PTEN"</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">lsa</span><span class="op">$</span><span class="va">Per</span><span class="op">[</span><span class="va">lsa</span><span class="op">$</span><span class="va">par</span> <span class="op">==</span> <span class="st">"PI3K"</span><span class="op">]</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">lsa</span><span class="op">$</span><span class="va">noPer</span><span class="op">[</span><span class="va">lsa</span><span class="op">$</span><span class="va">par</span> <span class="op">==</span> <span class="st">"PI3K"</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -1973,31 +1973,31 @@ short; the PRCC standard error at this size is about 0.03.</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bounds</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">par</span>, <span class="op">~</span><span class="va">min</span>, <span class="op">~</span><span class="va">max</span>,</span>
-<span>  <span class="st">"e3_tot"</span>, <span class="fl">10</span>, <span class="fl">1000</span>, <span class="st">"e2_tot"</span>, <span class="fl">10</span>, <span class="fl">1000</span>, <span class="st">"shc_tot"</span>, <span class="fl">10</span>, <span class="fl">1000</span>,</span>
-<span>  <span class="st">"gs_tot"</span>, <span class="fl">10</span>, <span class="fl">1000</span>, <span class="st">"rasgdp_tot"</span>, <span class="fl">10</span>, <span class="fl">1000</span>, <span class="st">"raf_tot"</span>, <span class="fl">10</span>, <span class="fl">1000</span>,</span>
-<span>  <span class="st">"mek_tot"</span>, <span class="fl">1.01</span>, <span class="fl">1000</span>, <span class="st">"pp2a_tot"</span>, <span class="fl">1</span>, <span class="fl">1000</span>, <span class="st">"erk_tot"</span>, <span class="fl">1.01</span>, <span class="fl">1000</span>,</span>
-<span>  <span class="st">"pi3k_tot"</span>, <span class="fl">10</span>, <span class="fl">1000</span>, <span class="st">"pi_tot"</span>, <span class="fl">10</span>, <span class="fl">1000</span>, <span class="st">"akt_tot"</span>, <span class="fl">10</span>, <span class="fl">1000</span>,</span>
-<span>  <span class="st">"pten_tot"</span>, <span class="fl">1</span>, <span class="fl">500</span>, <span class="st">"k1"</span>, <span class="fl">0.0005</span>, <span class="fl">0.05</span>, <span class="st">"kd_1"</span>, <span class="fl">60</span>, <span class="fl">6000</span>,</span>
-<span>  <span class="st">"k2"</span>, <span class="fl">1</span>, <span class="fl">100</span>, <span class="st">"kd_2"</span>, <span class="fl">1</span>, <span class="fl">100</span>, <span class="st">"k3"</span>, <span class="fl">0.1</span>, <span class="fl">10</span>, <span class="st">"keq_transphosphorylation"</span>, <span class="fl">0.01</span>, <span class="fl">1</span>,</span>
-<span>  <span class="st">"vmax_4"</span>, <span class="fl">1</span>, <span class="fl">100</span>, <span class="st">"km_4"</span>, <span class="fl">5</span>, <span class="fl">500</span>, <span class="st">"k5"</span>, <span class="fl">0.006</span>, <span class="fl">0.6</span>, <span class="st">"kd_5"</span>, <span class="fl">0.1</span>, <span class="fl">10</span>,</span>
-<span>  <span class="st">"k6"</span>, <span class="fl">1.2</span>, <span class="fl">120</span>, <span class="st">"k_6"</span>, <span class="fl">0.3</span>, <span class="fl">30</span>, <span class="st">"k7"</span>, <span class="fl">3.61</span>, <span class="fl">360</span>, <span class="st">"kd_7"</span>, <span class="fl">0.9</span>, <span class="fl">90</span>,</span>
-<span>  <span class="st">"k8"</span>, <span class="fl">1.2</span>, <span class="fl">120</span>, <span class="st">"kd_8"</span>, <span class="fl">0.01</span>, <span class="fl">1</span>, <span class="st">"k9"</span>, <span class="fl">3.5</span>, <span class="fl">350</span>, <span class="st">"vmax_10"</span>, <span class="fl">0.00101</span>, <span class="fl">1</span>,</span>
-<span>  <span class="st">"km_10"</span>, <span class="fl">34.1</span>, <span class="fl">3400</span>, <span class="st">"k11"</span>, <span class="fl">0.6</span>, <span class="fl">60</span>, <span class="st">"km_11"</span>, <span class="fl">0.018</span>, <span class="fl">1.8</span>, <span class="st">"vmax_12"</span>, <span class="fl">0.3</span>, <span class="fl">30</span>,</span>
-<span>  <span class="st">"km_12"</span>, <span class="fl">0.01</span>, <span class="fl">1</span>, <span class="st">"lk13"</span>, <span class="fl">0.1</span>, <span class="fl">10</span>, <span class="st">"km_13"</span>, <span class="fl">1</span>, <span class="fl">100</span>, <span class="st">"k14"</span>, <span class="fl">0.0613</span>, <span class="fl">60</span>,</span>
-<span>  <span class="st">"km_14"</span>, <span class="fl">5</span>, <span class="fl">500</span>, <span class="st">"k14_1"</span>, <span class="fl">0.0601</span>, <span class="fl">6</span>, <span class="st">"km_14_1"</span>, <span class="fl">5</span>, <span class="fl">500</span>, <span class="st">"e_raf"</span>, <span class="fl">0.7</span>, <span class="fl">70</span>,</span>
-<span>  <span class="st">"k15"</span>, <span class="fl">0.21</span>, <span class="fl">21</span>, <span class="st">"km_15"</span>, <span class="fl">0.1</span>, <span class="fl">10</span>, <span class="st">"k16"</span>, <span class="fl">0.00602</span>, <span class="fl">6</span>, <span class="st">"kd_16"</span>, <span class="fl">0.1</span>, <span class="fl">1</span>,</span>
-<span>  <span class="st">"k16_cat"</span>, <span class="fl">0.501</span>, <span class="fl">50</span>, <span class="st">"k18"</span>, <span class="fl">0.501</span>, <span class="fl">6</span>, <span class="st">"k22"</span>, <span class="fl">0.501</span>, <span class="fl">6</span>, <span class="st">"k23"</span>, <span class="fl">0.12</span>, <span class="fl">12</span>,</span>
-<span>  <span class="st">"km_23"</span>, <span class="fl">1</span>, <span class="fl">100</span>, <span class="st">"vmax_24"</span>, <span class="fl">1</span>, <span class="fl">20</span>, <span class="st">"km_24"</span>, <span class="fl">1</span>, <span class="fl">100</span>, <span class="st">"k27"</span>, <span class="fl">0.3</span>, <span class="fl">30</span>,</span>
-<span>  <span class="st">"kd_27"</span>, <span class="fl">0.1</span>, <span class="fl">10</span>, <span class="st">"k_pi3k_activation"</span>, <span class="fl">10</span>, <span class="fl">1000</span>, <span class="st">"k29"</span>, <span class="fl">1000</span>, <span class="fl">20000</span>,</span>
-<span>  <span class="st">"k_28"</span>, <span class="fl">0.00112</span>, <span class="fl">10</span>, <span class="st">"k_29"</span>, <span class="fl">0.00112</span>, <span class="fl">100</span>, <span class="st">"k_inactivation_pi3k"</span>, <span class="fl">100</span>, <span class="fl">5000</span>,</span>
-<span>  <span class="st">"lk31"</span>, <span class="fl">0.003</span>, <span class="fl">0.3</span>, <span class="st">"k_d31"</span>, <span class="fl">10</span>, <span class="fl">1000</span>, <span class="st">"k32"</span>, <span class="fl">1000</span>, <span class="fl">10000</span>,</span>
-<span>  <span class="st">"kd_32"</span>, <span class="fl">0.001</span>, <span class="fl">0.1</span>, <span class="st">"k33"</span>, <span class="fl">1.5</span>, <span class="fl">150</span>, <span class="st">"koff_pten_pip2"</span>, <span class="fl">0.36</span>, <span class="fl">36</span>, <span class="st">"vmax_35"</span>, <span class="fl">15</span>, <span class="fl">1500</span>,</span>
-<span>  <span class="st">"km_35"</span>, <span class="fl">0.2</span>, <span class="fl">20</span>, <span class="st">"vmax_35_reverse"</span>, <span class="fl">15</span>, <span class="fl">1500</span>, <span class="st">"km_35_reverse"</span>, <span class="fl">0.201</span>, <span class="fl">20</span>, <span class="st">"k39"</span>, <span class="fl">100</span>, <span class="fl">50000</span>,</span>
-<span>  <span class="st">"kd_39"</span>, <span class="fl">2.02</span>, <span class="fl">2000</span>, <span class="st">"vmax_40"</span>, <span class="fl">10</span>, <span class="fl">20000</span>, <span class="st">"km_40"</span>, <span class="fl">0.01</span>, <span class="fl">1</span>, <span class="st">"k41"</span>, <span class="fl">0.3</span>, <span class="fl">30</span>,</span>
-<span>  <span class="st">"kd_41"</span>, <span class="fl">0.01</span>, <span class="fl">1</span>, <span class="st">"k42"</span>, <span class="fl">4.5</span>, <span class="fl">450</span>, <span class="st">"k43"</span>, <span class="fl">3</span>, <span class="fl">300</span>, <span class="st">"k47"</span>, <span class="fl">0.03</span>, <span class="fl">30</span>,</span>
-<span>  <span class="st">"k48"</span>, <span class="fl">0.0001</span>, <span class="fl">0.01</span>, <span class="st">"k49"</span>, <span class="fl">0.0003</span>, <span class="fl">0.03</span>, <span class="st">"kd_49"</span>, <span class="fl">1000</span>, <span class="fl">50000</span>,</span>
-<span>  <span class="st">"k50"</span>, <span class="fl">0.06</span>, <span class="fl">6</span>, <span class="st">"k_50"</span>, <span class="fl">0.0012</span>, <span class="fl">0.12</span>, <span class="st">"k51"</span>, <span class="fl">0.001</span>, <span class="fl">0.1</span>,</span>
-<span>  <span class="st">"k53"</span>, <span class="fl">0.001</span>, <span class="fl">0.1</span>, <span class="st">"k55"</span>, <span class="fl">3</span>, <span class="fl">300</span>, <span class="st">"k56"</span>, <span class="fl">3</span>, <span class="fl">300</span></span>
+<span>  <span class="st">"e3_total"</span>, <span class="fl">10</span>, <span class="fl">1000</span>, <span class="st">"e2_total"</span>, <span class="fl">10</span>, <span class="fl">1000</span>, <span class="st">"shc_total"</span>, <span class="fl">10</span>, <span class="fl">1000</span>,</span>
+<span>  <span class="st">"gs_total"</span>, <span class="fl">10</span>, <span class="fl">1000</span>, <span class="st">"rasgdp_total"</span>, <span class="fl">10</span>, <span class="fl">1000</span>, <span class="st">"raf_total"</span>, <span class="fl">10</span>, <span class="fl">1000</span>,</span>
+<span>  <span class="st">"mek_total"</span>, <span class="fl">1.01</span>, <span class="fl">1000</span>, <span class="st">"pp2a_total"</span>, <span class="fl">1</span>, <span class="fl">1000</span>, <span class="st">"erk_total"</span>, <span class="fl">1.01</span>, <span class="fl">1000</span>,</span>
+<span>  <span class="st">"pi3k_total"</span>, <span class="fl">10</span>, <span class="fl">1000</span>, <span class="st">"pi_total"</span>, <span class="fl">10</span>, <span class="fl">1000</span>, <span class="st">"akt_total"</span>, <span class="fl">10</span>, <span class="fl">1000</span>,</span>
+<span>  <span class="st">"pten_total"</span>, <span class="fl">1</span>, <span class="fl">500</span>, <span class="st">"kon_erbb3_hrg"</span>, <span class="fl">0.0005</span>, <span class="fl">0.05</span>, <span class="st">"kd_erbb3_hrg"</span>, <span class="fl">60</span>, <span class="fl">6000</span>,</span>
+<span>  <span class="st">"kon_erbb2_erbb3"</span>, <span class="fl">1</span>, <span class="fl">100</span>, <span class="st">"kd_erbb2_erbb3"</span>, <span class="fl">1</span>, <span class="fl">100</span>, <span class="st">"k_transphosphorylation_erbb2_erbb3"</span>, <span class="fl">0.1</span>, <span class="fl">10</span>, <span class="st">"keq_transphosphorylation"</span>, <span class="fl">0.01</span>, <span class="fl">1</span>,</span>
+<span>  <span class="st">"vmax_dephosphorylation_erbb2_erbb3"</span>, <span class="fl">1</span>, <span class="fl">100</span>, <span class="st">"km_dephosphorylation_erbb2_erbb3"</span>, <span class="fl">5</span>, <span class="fl">500</span>, <span class="st">"kon_e23hp_shc"</span>, <span class="fl">0.006</span>, <span class="fl">0.6</span>, <span class="st">"kd_e23hp_shc"</span>, <span class="fl">0.1</span>, <span class="fl">10</span>,</span>
+<span>  <span class="st">"k_phosphorylation_shc"</span>, <span class="fl">1.2</span>, <span class="fl">120</span>, <span class="st">"k_phosphorylation_shc_reverse"</span>, <span class="fl">0.3</span>, <span class="fl">30</span>, <span class="st">"kon_e23hp_shcp_gs"</span>, <span class="fl">3.61</span>, <span class="fl">360</span>, <span class="st">"kd_e23hp_shcp_gs"</span>, <span class="fl">0.9</span>, <span class="fl">90</span>,</span>
+<span>  <span class="st">"koff_e23hp_shgs"</span>, <span class="fl">1.2</span>, <span class="fl">120</span>, <span class="st">"kd_e23hp_shgs"</span>, <span class="fl">0.01</span>, <span class="fl">1</span>, <span class="st">"koff_shgs"</span>, <span class="fl">3.5</span>, <span class="fl">350</span>, <span class="st">"vmax_dephosphorylation_shc"</span>, <span class="fl">0.00101</span>, <span class="fl">1</span>,</span>
+<span>  <span class="st">"km_dephosphorylation_shc"</span>, <span class="fl">34.1</span>, <span class="fl">3400</span>, <span class="st">"kcat_activation_ras"</span>, <span class="fl">0.6</span>, <span class="fl">60</span>, <span class="st">"km_activation_ras"</span>, <span class="fl">0.018</span>, <span class="fl">1.8</span>, <span class="st">"vmax_deactivation_ras"</span>, <span class="fl">0.3</span>, <span class="fl">30</span>,</span>
+<span>  <span class="st">"km_deactivation_ras"</span>, <span class="fl">0.01</span>, <span class="fl">1</span>, <span class="st">"lkcat_activation_raf"</span>, <span class="fl">0.1</span>, <span class="fl">10</span>, <span class="st">"km_activation_raf"</span>, <span class="fl">1</span>, <span class="fl">100</span>, <span class="st">"kcat_deactivation_raf_akt_pi_pp"</span>, <span class="fl">0.0613</span>, <span class="fl">60</span>,</span>
+<span>  <span class="st">"km_deactivation_raf_akt_pi_pp"</span>, <span class="fl">5</span>, <span class="fl">500</span>, <span class="st">"kcat_deactivation_raf_e_raf"</span>, <span class="fl">0.0601</span>, <span class="fl">6</span>, <span class="st">"km_deactivation_raf_e_raf"</span>, <span class="fl">5</span>, <span class="fl">500</span>, <span class="st">"e_raf"</span>, <span class="fl">0.7</span>, <span class="fl">70</span>,</span>
+<span>  <span class="st">"kcat_phosphorylation_mek"</span>, <span class="fl">0.21</span>, <span class="fl">21</span>, <span class="st">"km_phosphorylation_mek"</span>, <span class="fl">0.1</span>, <span class="fl">10</span>, <span class="st">"kon_pmek_pp2a"</span>, <span class="fl">0.00602</span>, <span class="fl">6</span>, <span class="st">"kd_pmek_pp2a"</span>, <span class="fl">0.1</span>, <span class="fl">1</span>,</span>
+<span>  <span class="st">"kcat_dephosphorylation_mek"</span>, <span class="fl">0.501</span>, <span class="fl">50</span>, <span class="st">"koff_mek_pp2a"</span>, <span class="fl">0.501</span>, <span class="fl">6</span>, <span class="st">"koff_mekp_pp2a"</span>, <span class="fl">0.501</span>, <span class="fl">6</span>, <span class="st">"kcat_phosphorylation_erk"</span>, <span class="fl">0.12</span>, <span class="fl">12</span>,</span>
+<span>  <span class="st">"km_phosphorylation_erk"</span>, <span class="fl">1</span>, <span class="fl">100</span>, <span class="st">"vmax_dephosphorylation_erk"</span>, <span class="fl">1</span>, <span class="fl">20</span>, <span class="st">"km_dephosphorylation_erk"</span>, <span class="fl">1</span>, <span class="fl">100</span>, <span class="st">"kon_e23hp_pi3k"</span>, <span class="fl">0.3</span>, <span class="fl">30</span>,</span>
+<span>  <span class="st">"kd_e23hp_pi3k"</span>, <span class="fl">0.1</span>, <span class="fl">10</span>, <span class="st">"k_pi3k_activation"</span>, <span class="fl">10</span>, <span class="fl">1000</span>, <span class="st">"koff_e23hp_pi3ka"</span>, <span class="fl">1000</span>, <span class="fl">20000</span>,</span>
+<span>  <span class="st">"k_pi3k_activation_reverse"</span>, <span class="fl">0.00112</span>, <span class="fl">10</span>, <span class="st">"kon_e23hp_pi3ka"</span>, <span class="fl">0.00112</span>, <span class="fl">100</span>, <span class="st">"k_inactivation_pi3k"</span>, <span class="fl">100</span>, <span class="fl">5000</span>,</span>
+<span>  <span class="st">"lkon_pi3ka_pi2"</span>, <span class="fl">0.003</span>, <span class="fl">0.3</span>, <span class="st">"kd_pi3ka_pi2"</span>, <span class="fl">10</span>, <span class="fl">1000</span>, <span class="st">"kon_pten_pip3"</span>, <span class="fl">1000</span>, <span class="fl">10000</span>,</span>
+<span>  <span class="st">"kd_pten_pip3"</span>, <span class="fl">0.001</span>, <span class="fl">0.1</span>, <span class="st">"k_pten_pip3_pten_pi"</span>, <span class="fl">1.5</span>, <span class="fl">150</span>, <span class="st">"koff_pten_pip2"</span>, <span class="fl">0.36</span>, <span class="fl">36</span>, <span class="st">"vmax_phosphorylation_pten"</span>, <span class="fl">15</span>, <span class="fl">1500</span>,</span>
+<span>  <span class="st">"km_phosphorylation_pten"</span>, <span class="fl">0.2</span>, <span class="fl">20</span>, <span class="st">"vmax_dephosphorylation_pten"</span>, <span class="fl">15</span>, <span class="fl">1500</span>, <span class="st">"km_dephosphorylation_pten"</span>, <span class="fl">0.201</span>, <span class="fl">20</span>, <span class="st">"kon_akt_pip3"</span>, <span class="fl">100</span>, <span class="fl">50000</span>,</span>
+<span>  <span class="st">"kd_akt_pip3"</span>, <span class="fl">2.02</span>, <span class="fl">2000</span>, <span class="st">"vmax_phosphorylation_akt"</span>, <span class="fl">10</span>, <span class="fl">20000</span>, <span class="st">"km_phosphorylation_akt"</span>, <span class="fl">0.01</span>, <span class="fl">1</span>, <span class="st">"kon_pakt_pp2a"</span>, <span class="fl">0.3</span>, <span class="fl">30</span>,</span>
+<span>  <span class="st">"kd_pakt_pp2a"</span>, <span class="fl">0.01</span>, <span class="fl">1</span>, <span class="st">"kcat_dephosphorylation_akt"</span>, <span class="fl">4.5</span>, <span class="fl">450</span>, <span class="st">"koff_akt_pip3_pp2a"</span>, <span class="fl">3</span>, <span class="fl">300</span>, <span class="st">"koff_akt_pi_p_pp2a"</span>, <span class="fl">0.03</span>, <span class="fl">30</span>,</span>
+<span>  <span class="st">"kdeg_e23hp"</span>, <span class="fl">0.0001</span>, <span class="fl">0.01</span>, <span class="st">"kon_erbb2_pertuzumab"</span>, <span class="fl">0.0003</span>, <span class="fl">0.03</span>, <span class="st">"kd_erbb2_pertuzumab"</span>, <span class="fl">1000</span>, <span class="fl">50000</span>,</span>
+<span>  <span class="st">"k_e2_per_e2_per_c"</span>, <span class="fl">0.06</span>, <span class="fl">6</span>, <span class="st">"k_e2_per_c_e2_per"</span>, <span class="fl">0.0012</span>, <span class="fl">0.12</span>, <span class="st">"k_e3h_e3h_c"</span>, <span class="fl">0.001</span>, <span class="fl">0.1</span>,</span>
+<span>  <span class="st">"k_e23h_e23h_c"</span>, <span class="fl">0.001</span>, <span class="fl">0.1</span>, <span class="st">"k_pi3ka_pi_pi3ka_pip3"</span>, <span class="fl">3</span>, <span class="fl">300</span>, <span class="st">"koff_pi3ka_pip3"</span>, <span class="fl">3</span>, <span class="fl">300</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setequal</a></span><span class="op">(</span><span class="va">bounds</span><span class="op">$</span><span class="va">par</span>, <span class="va">gsa_pars</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -2049,17 +2049,17 @@ published colour scale (-0.5 to 0.5; about +/- 0.03).</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fig3</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">par</span>, <span class="op">~</span><span class="va">noPer_pub</span>, <span class="op">~</span><span class="va">Per_pub</span>,</span>
-<span>  <span class="st">"PI"</span>, <span class="fl">0.34</span>, <span class="fl">0.24</span>, <span class="st">"vmax_40"</span>, <span class="fl">0.30</span>, <span class="fl">0.24</span>, <span class="st">"PI3K"</span>, <span class="fl">0.19</span>, <span class="fl">0.19</span>, <span class="st">"k31"</span>, <span class="fl">0.10</span>, <span class="fl">0.19</span>,</span>
-<span>  <span class="st">"vmax_35"</span>, <span class="fl">0.10</span>, <span class="fl">0.19</span>, <span class="st">"k_pi3k_activation"</span>, <span class="fl">0.14</span>, <span class="fl">0.09</span>, <span class="st">"k55"</span>, <span class="fl">0.09</span>, <span class="fl">0.09</span>, <span class="st">"E2"</span>, <span class="fl">0.09</span>, <span class="fl">0.30</span>,</span>
-<span>  <span class="st">"E3"</span>, <span class="fl">0.09</span>, <span class="fl">0.30</span>, <span class="st">"k29"</span>, <span class="fl">0.09</span>, <span class="fl">0.04</span>, <span class="st">"kd_32"</span>, <span class="fl">0.09</span>, <span class="fl">0.10</span>, <span class="st">"k11"</span>, <span class="fl">0.09</span>, <span class="fl">0.09</span>,</span>
-<span>  <span class="st">"MEK"</span>, <span class="fl">0.09</span>, <span class="fl">0.09</span>, <span class="st">"Shc"</span>, <span class="fl">0.04</span>, <span class="fl">0.09</span>, <span class="st">"k27"</span>, <span class="fl">0.05</span>, <span class="fl">0.19</span>, <span class="st">"km_4"</span>, <span class="fl">0.04</span>, <span class="fl">0.09</span>,</span>
-<span>  <span class="st">"k_50"</span>, <span class="fl">0.04</span>, <span class="fl">0.19</span>, <span class="st">"k3"</span>, <span class="fl">0.04</span>, <span class="fl">0.10</span>, <span class="st">"k50"</span>, <span class="fl">0.04</span>, <span class="op">-</span><span class="fl">0.26</span>, <span class="st">"kd_1"</span>, <span class="fl">0.04</span>, <span class="op">-</span><span class="fl">0.06</span>,</span>
-<span>  <span class="st">"kd_49"</span>, <span class="op">-</span><span class="fl">0.04</span>, <span class="fl">0.30</span>, <span class="st">"kd_2"</span>, <span class="op">-</span><span class="fl">0.04</span>, <span class="op">-</span><span class="fl">0.26</span>, <span class="st">"keq_transphosphorylation"</span>, <span class="op">-</span><span class="fl">0.04</span>, <span class="op">-</span><span class="fl">0.19</span>,</span>
-<span>  <span class="st">"k16_cat"</span>, <span class="op">-</span><span class="fl">0.04</span>, <span class="op">-</span><span class="fl">0.04</span>, <span class="st">"vmax_12"</span>, <span class="op">-</span><span class="fl">0.06</span>, <span class="op">-</span><span class="fl">0.06</span>, <span class="st">"k41"</span>, <span class="op">-</span><span class="fl">0.06</span>, <span class="op">-</span><span class="fl">0.06</span>,</span>
-<span>  <span class="st">"k_d31"</span>, <span class="op">-</span><span class="fl">0.06</span>, <span class="op">-</span><span class="fl">0.06</span>, <span class="st">"k9"</span>, <span class="op">-</span><span class="fl">0.06</span>, <span class="op">-</span><span class="fl">0.06</span>, <span class="st">"km_35"</span>, <span class="op">-</span><span class="fl">0.11</span>, <span class="op">-</span><span class="fl">0.11</span>,</span>
-<span>  <span class="st">"k33"</span>, <span class="op">-</span><span class="fl">0.11</span>, <span class="op">-</span><span class="fl">0.19</span>, <span class="st">"kd_39"</span>, <span class="op">-</span><span class="fl">0.11</span>, <span class="op">-</span><span class="fl">0.20</span>, <span class="st">"km_40"</span>, <span class="op">-</span><span class="fl">0.11</span>, <span class="op">-</span><span class="fl">0.20</span>,</span>
+<span>  <span class="st">"PI"</span>, <span class="fl">0.34</span>, <span class="fl">0.24</span>, <span class="st">"vmax_phosphorylation_akt"</span>, <span class="fl">0.30</span>, <span class="fl">0.24</span>, <span class="st">"PI3K"</span>, <span class="fl">0.19</span>, <span class="fl">0.19</span>, <span class="st">"kon_pi3ka_pi2"</span>, <span class="fl">0.10</span>, <span class="fl">0.19</span>,</span>
+<span>  <span class="st">"vmax_phosphorylation_pten"</span>, <span class="fl">0.10</span>, <span class="fl">0.19</span>, <span class="st">"k_pi3k_activation"</span>, <span class="fl">0.14</span>, <span class="fl">0.09</span>, <span class="st">"k_pi3ka_pi_pi3ka_pip3"</span>, <span class="fl">0.09</span>, <span class="fl">0.09</span>, <span class="st">"E2"</span>, <span class="fl">0.09</span>, <span class="fl">0.30</span>,</span>
+<span>  <span class="st">"E3"</span>, <span class="fl">0.09</span>, <span class="fl">0.30</span>, <span class="st">"koff_e23hp_pi3ka"</span>, <span class="fl">0.09</span>, <span class="fl">0.04</span>, <span class="st">"kd_pten_pip3"</span>, <span class="fl">0.09</span>, <span class="fl">0.10</span>, <span class="st">"kcat_activation_ras"</span>, <span class="fl">0.09</span>, <span class="fl">0.09</span>,</span>
+<span>  <span class="st">"MEK"</span>, <span class="fl">0.09</span>, <span class="fl">0.09</span>, <span class="st">"Shc"</span>, <span class="fl">0.04</span>, <span class="fl">0.09</span>, <span class="st">"kon_e23hp_pi3k"</span>, <span class="fl">0.05</span>, <span class="fl">0.19</span>, <span class="st">"km_dephosphorylation_erbb2_erbb3"</span>, <span class="fl">0.04</span>, <span class="fl">0.09</span>,</span>
+<span>  <span class="st">"k_e2_per_c_e2_per"</span>, <span class="fl">0.04</span>, <span class="fl">0.19</span>, <span class="st">"k_transphosphorylation_erbb2_erbb3"</span>, <span class="fl">0.04</span>, <span class="fl">0.10</span>, <span class="st">"k_e2_per_e2_per_c"</span>, <span class="fl">0.04</span>, <span class="op">-</span><span class="fl">0.26</span>, <span class="st">"kd_erbb3_hrg"</span>, <span class="fl">0.04</span>, <span class="op">-</span><span class="fl">0.06</span>,</span>
+<span>  <span class="st">"kd_erbb2_pertuzumab"</span>, <span class="op">-</span><span class="fl">0.04</span>, <span class="fl">0.30</span>, <span class="st">"kd_erbb2_erbb3"</span>, <span class="op">-</span><span class="fl">0.04</span>, <span class="op">-</span><span class="fl">0.26</span>, <span class="st">"keq_transphosphorylation"</span>, <span class="op">-</span><span class="fl">0.04</span>, <span class="op">-</span><span class="fl">0.19</span>,</span>
+<span>  <span class="st">"kcat_dephosphorylation_mek"</span>, <span class="op">-</span><span class="fl">0.04</span>, <span class="op">-</span><span class="fl">0.04</span>, <span class="st">"vmax_deactivation_ras"</span>, <span class="op">-</span><span class="fl">0.06</span>, <span class="op">-</span><span class="fl">0.06</span>, <span class="st">"kon_pakt_pp2a"</span>, <span class="op">-</span><span class="fl">0.06</span>, <span class="op">-</span><span class="fl">0.06</span>,</span>
+<span>  <span class="st">"kd_pi3ka_pi2"</span>, <span class="op">-</span><span class="fl">0.06</span>, <span class="op">-</span><span class="fl">0.06</span>, <span class="st">"koff_shgs"</span>, <span class="op">-</span><span class="fl">0.06</span>, <span class="op">-</span><span class="fl">0.06</span>, <span class="st">"km_phosphorylation_pten"</span>, <span class="op">-</span><span class="fl">0.11</span>, <span class="op">-</span><span class="fl">0.11</span>,</span>
+<span>  <span class="st">"k_pten_pip3_pten_pi"</span>, <span class="op">-</span><span class="fl">0.11</span>, <span class="op">-</span><span class="fl">0.19</span>, <span class="st">"kd_akt_pip3"</span>, <span class="op">-</span><span class="fl">0.11</span>, <span class="op">-</span><span class="fl">0.20</span>, <span class="st">"km_phosphorylation_akt"</span>, <span class="op">-</span><span class="fl">0.11</span>, <span class="op">-</span><span class="fl">0.20</span>,</span>
 <span>  <span class="st">"koff_pten_pip2"</span>, <span class="op">-</span><span class="fl">0.11</span>, <span class="op">-</span><span class="fl">0.06</span>, <span class="st">"k_inactivation_pi3k"</span>, <span class="op">-</span><span class="fl">0.19</span>, <span class="op">-</span><span class="fl">0.26</span>, <span class="st">"Akt"</span>, <span class="op">-</span><span class="fl">0.20</span>, <span class="op">-</span><span class="fl">0.11</span>,</span>
-<span>  <span class="st">"vmax_35_reverse"</span>, <span class="op">-</span><span class="fl">0.20</span>, <span class="op">-</span><span class="fl">0.35</span>, <span class="st">"PP2A"</span>, <span class="op">-</span><span class="fl">0.26</span>, <span class="op">-</span><span class="fl">0.20</span>, <span class="st">"k42"</span>, <span class="op">-</span><span class="fl">0.26</span>, <span class="op">-</span><span class="fl">0.26</span>,</span>
+<span>  <span class="st">"vmax_dephosphorylation_pten"</span>, <span class="op">-</span><span class="fl">0.20</span>, <span class="op">-</span><span class="fl">0.35</span>, <span class="st">"PP2A"</span>, <span class="op">-</span><span class="fl">0.26</span>, <span class="op">-</span><span class="fl">0.20</span>, <span class="st">"kcat_dephosphorylation_akt"</span>, <span class="op">-</span><span class="fl">0.26</span>, <span class="op">-</span><span class="fl">0.26</span>,</span>
 <span>  <span class="st">"PTEN"</span>, <span class="op">-</span><span class="fl">0.35</span>, <span class="op">-</span><span class="fl">0.26</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">gsa_cmp</span> <span class="op">&lt;-</span> <span class="va">fig3</span> <span class="op">|&gt;</span> <span class="fu">left_join</span><span class="op">(</span><span class="va">gsa</span>, by <span class="op">=</span> <span class="st">"par"</span><span class="op">)</span></span>
@@ -2077,11 +2077,11 @@ published colour scale (-0.5 to 0.5; about +/- 0.03).</p>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <colgroup>
-<col width="23%">
-<col width="20%">
-<col width="20%">
+<col width="30%">
+<col width="19%">
 <col width="18%">
-<col width="17%">
+<col width="16%">
+<col width="15%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Parameter</th>
@@ -2099,7 +2099,7 @@ published colour scale (-0.5 to 0.5; about +/- 0.03).</p>
 <td align="right">0.23</td>
 </tr>
 <tr class="even">
-<td align="left">vmax_40</td>
+<td align="left">vmax_phosphorylation_akt</td>
 <td align="right">0.30</td>
 <td align="right">0.28</td>
 <td align="right">0.24</td>
@@ -2113,14 +2113,14 @@ published colour scale (-0.5 to 0.5; about +/- 0.03).</p>
 <td align="right">0.15</td>
 </tr>
 <tr class="even">
-<td align="left">k31</td>
+<td align="left">kon_pi3ka_pi2</td>
 <td align="right">0.10</td>
 <td align="right">0.11</td>
 <td align="right">0.19</td>
 <td align="right">0.15</td>
 </tr>
 <tr class="odd">
-<td align="left">vmax_35</td>
+<td align="left">vmax_phosphorylation_pten</td>
 <td align="right">0.10</td>
 <td align="right">0.05</td>
 <td align="right">0.19</td>
@@ -2134,7 +2134,7 @@ published colour scale (-0.5 to 0.5; about +/- 0.03).</p>
 <td align="right">0.02</td>
 </tr>
 <tr class="odd">
-<td align="left">k55</td>
+<td align="left">k_pi3ka_pi_pi3ka_pip3</td>
 <td align="right">0.09</td>
 <td align="right">0.10</td>
 <td align="right">0.09</td>
@@ -2155,21 +2155,21 @@ published colour scale (-0.5 to 0.5; about +/- 0.03).</p>
 <td align="right">0.19</td>
 </tr>
 <tr class="even">
-<td align="left">k29</td>
+<td align="left">koff_e23hp_pi3ka</td>
 <td align="right">0.09</td>
 <td align="right">0.05</td>
 <td align="right">0.04</td>
 <td align="right">0.01</td>
 </tr>
 <tr class="odd">
-<td align="left">kd_32</td>
+<td align="left">kd_pten_pip3</td>
 <td align="right">0.09</td>
 <td align="right">0.02</td>
 <td align="right">0.10</td>
 <td align="right">0.10</td>
 </tr>
 <tr class="even">
-<td align="left">k11</td>
+<td align="left">kcat_activation_ras</td>
 <td align="right">0.09</td>
 <td align="right">0.00</td>
 <td align="right">0.09</td>
@@ -2190,56 +2190,56 @@ published colour scale (-0.5 to 0.5; about +/- 0.03).</p>
 <td align="right">-0.03</td>
 </tr>
 <tr class="odd">
-<td align="left">k27</td>
+<td align="left">kon_e23hp_pi3k</td>
 <td align="right">0.05</td>
 <td align="right">0.07</td>
 <td align="right">0.19</td>
 <td align="right">0.15</td>
 </tr>
 <tr class="even">
-<td align="left">km_4</td>
+<td align="left">km_dephosphorylation_erbb2_erbb3</td>
 <td align="right">0.04</td>
 <td align="right">-0.01</td>
 <td align="right">0.09</td>
 <td align="right">0.03</td>
 </tr>
 <tr class="odd">
-<td align="left">k_50</td>
+<td align="left">k_e2_per_c_e2_per</td>
 <td align="right">0.04</td>
 <td align="right">0.02</td>
 <td align="right">0.19</td>
 <td align="right">0.29</td>
 </tr>
 <tr class="even">
-<td align="left">k3</td>
+<td align="left">k_transphosphorylation_erbb2_erbb3</td>
 <td align="right">0.04</td>
 <td align="right">-0.02</td>
 <td align="right">0.10</td>
 <td align="right">0.06</td>
 </tr>
 <tr class="odd">
-<td align="left">k50</td>
+<td align="left">k_e2_per_e2_per_c</td>
 <td align="right">0.04</td>
 <td align="right">-0.06</td>
 <td align="right">-0.26</td>
 <td align="right">-0.25</td>
 </tr>
 <tr class="even">
-<td align="left">kd_1</td>
+<td align="left">kd_erbb3_hrg</td>
 <td align="right">0.04</td>
 <td align="right">0.00</td>
 <td align="right">-0.06</td>
 <td align="right">-0.07</td>
 </tr>
 <tr class="odd">
-<td align="left">kd_49</td>
+<td align="left">kd_erbb2_pertuzumab</td>
 <td align="right">-0.04</td>
 <td align="right">-0.04</td>
 <td align="right">0.30</td>
 <td align="right">0.26</td>
 </tr>
 <tr class="even">
-<td align="left">kd_2</td>
+<td align="left">kd_erbb2_erbb3</td>
 <td align="right">-0.04</td>
 <td align="right">0.02</td>
 <td align="right">-0.26</td>
@@ -2253,63 +2253,63 @@ published colour scale (-0.5 to 0.5; about +/- 0.03).</p>
 <td align="right">-0.20</td>
 </tr>
 <tr class="even">
-<td align="left">k16_cat</td>
+<td align="left">kcat_dephosphorylation_mek</td>
 <td align="right">-0.04</td>
 <td align="right">0.01</td>
 <td align="right">-0.04</td>
 <td align="right">0.03</td>
 </tr>
 <tr class="odd">
-<td align="left">vmax_12</td>
+<td align="left">vmax_deactivation_ras</td>
 <td align="right">-0.06</td>
 <td align="right">0.02</td>
 <td align="right">-0.06</td>
 <td align="right">0.03</td>
 </tr>
 <tr class="even">
-<td align="left">k41</td>
+<td align="left">kon_pakt_pp2a</td>
 <td align="right">-0.06</td>
 <td align="right">-0.06</td>
 <td align="right">-0.06</td>
 <td align="right">-0.04</td>
 </tr>
 <tr class="odd">
-<td align="left">k_d31</td>
+<td align="left">kd_pi3ka_pi2</td>
 <td align="right">-0.06</td>
 <td align="right">-0.09</td>
 <td align="right">-0.06</td>
 <td align="right">-0.10</td>
 </tr>
 <tr class="even">
-<td align="left">k9</td>
+<td align="left">koff_shgs</td>
 <td align="right">-0.06</td>
 <td align="right">-0.04</td>
 <td align="right">-0.06</td>
 <td align="right">-0.01</td>
 </tr>
 <tr class="odd">
-<td align="left">km_35</td>
+<td align="left">km_phosphorylation_pten</td>
 <td align="right">-0.11</td>
 <td align="right">-0.14</td>
 <td align="right">-0.11</td>
 <td align="right">-0.21</td>
 </tr>
 <tr class="even">
-<td align="left">k33</td>
+<td align="left">k_pten_pip3_pten_pi</td>
 <td align="right">-0.11</td>
 <td align="right">-0.18</td>
 <td align="right">-0.19</td>
 <td align="right">-0.20</td>
 </tr>
 <tr class="odd">
-<td align="left">kd_39</td>
+<td align="left">kd_akt_pip3</td>
 <td align="right">-0.11</td>
 <td align="right">-0.12</td>
 <td align="right">-0.20</td>
 <td align="right">-0.25</td>
 </tr>
 <tr class="even">
-<td align="left">km_40</td>
+<td align="left">km_phosphorylation_akt</td>
 <td align="right">-0.11</td>
 <td align="right">-0.12</td>
 <td align="right">-0.20</td>
@@ -2337,7 +2337,7 @@ published colour scale (-0.5 to 0.5; about +/- 0.03).</p>
 <td align="right">-0.10</td>
 </tr>
 <tr class="even">
-<td align="left">vmax_35_reverse</td>
+<td align="left">vmax_dephosphorylation_pten</td>
 <td align="right">-0.20</td>
 <td align="right">-0.27</td>
 <td align="right">-0.35</td>
@@ -2351,7 +2351,7 @@ published colour scale (-0.5 to 0.5; about +/- 0.03).</p>
 <td align="right">-0.11</td>
 </tr>
 <tr class="even">
-<td align="left">k42</td>
+<td align="left">kcat_dephosphorylation_akt</td>
 <td align="right">-0.26</td>
 <td align="right">-0.34</td>
 <td align="right">-0.26</td>
@@ -2448,7 +2448,7 @@ samples).
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sign.html" class="external-link">sign</a></span><span class="op">(</span><span class="va">gsa_cmp</span><span class="op">$</span><span class="va">noPer</span><span class="op">[</span><span class="va">strong_no</span><span class="op">]</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/sign.html" class="external-link">sign</a></span><span class="op">(</span><span class="va">gsa_cmp</span><span class="op">$</span><span class="va">noPer_pub</span><span class="op">[</span><span class="va">strong_no</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sign.html" class="external-link">sign</a></span><span class="op">(</span><span class="va">gsa_cmp</span><span class="op">$</span><span class="va">Per</span><span class="op">[</span><span class="va">strong_per</span><span class="op">]</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/sign.html" class="external-link">sign</a></span><span class="op">(</span><span class="va">gsa_cmp</span><span class="op">$</span><span class="va">Per_pub</span><span class="op">[</span><span class="va">strong_per</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="co"># Results: highest positive PRCC without the drug for PI and V40.</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PI"</span>, <span class="st">"vmax_40"</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu">top_pos</span><span class="op">(</span><span class="va">gsa</span><span class="op">$</span><span class="va">noPer</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PI"</span>, <span class="st">"vmax_phosphorylation_akt"</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu">top_pos</span><span class="op">(</span><span class="va">gsa</span><span class="op">$</span><span class="va">noPer</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="co"># Results: with pertuzumab, total ErbB2 and ErbB3 carry the highest</span></span>
 <span>  <span class="co"># sensitivity (Figure 3: 0.30 each, up from 0.09). Asserted on magnitude</span></span>
 <span>  <span class="co"># and on the gain over the no-drug PRCC rather than on rank: E2, E3, Kd_49</span></span>
@@ -2490,13 +2490,13 @@ time:</p>
 <span><span class="va">s_pre</span> <span class="op">&lt;-</span> <span class="fu">rxSolve</span><span class="op">(</span><span class="va">mod</span>, <span class="va">ev_pre</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span>, atol <span class="op">=</span> <span class="fl">1e-10</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span><span class="op">)</span></span>
 <span><span class="va">s_pre</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">s_pre</span><span class="op">$</span><span class="va">auc_pakt</span><span class="op">[</span><span class="va">s_pre</span><span class="op">$</span><span class="va">time</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">900</span>, <span class="fl">4500</span><span class="op">)</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fl">3600</span></span>
 <span></span>
-<span><span class="va">mod_sbml_k28</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>k_28 <span class="op">=</span> <span class="fl">0</span>, k_29 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `k_28` to `0`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `k_29` to `0`</span></span>
+<span><span class="va">mod_sbml_k28</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">ini</span><span class="op">(</span>k_pi3k_activation_reverse <span class="op">=</span> <span class="fl">0</span>, kon_e23hp_pi3ka <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `k_pi3k_activation_reverse` to `0`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `kon_e23hp_pi3ka` to `0`</span></span>
 <span><span class="va">mod_paper_eq</span> <span class="op">&lt;-</span> <span class="va">mod</span> <span class="op">|&gt;</span> <span class="fu">model</span><span class="op">(</span><span class="op">{</span></span>
-<span>  <span class="va">v16</span> <span class="op">&lt;-</span> <span class="va">k16</span> <span class="op">*</span> <span class="va">mekp</span> <span class="op">*</span> <span class="va">pp2a</span></span>
-<span>  <span class="va">v41</span> <span class="op">&lt;-</span> <span class="va">k41</span> <span class="op">*</span> <span class="op">(</span><span class="va">akt_pi_p</span> <span class="op">*</span> <span class="va">pp2a</span> <span class="op">-</span> <span class="va">kd_41</span> <span class="op">*</span> <span class="va">akt_pi_p_pp2a</span><span class="op">)</span></span>
-<span>  <span class="va">v28</span> <span class="op">&lt;-</span> <span class="va">k_pi3k_activation</span> <span class="op">*</span> <span class="va">e23hp_pi3k</span> <span class="op">-</span> <span class="va">k_28</span> <span class="op">*</span> <span class="va">e23hp_pi3ka</span></span>
+<span>  <span class="va">v16</span> <span class="op">&lt;-</span> <span class="va">kon_pmek_pp2a</span> <span class="op">*</span> <span class="va">mekp</span> <span class="op">*</span> <span class="va">pp2a</span></span>
+<span>  <span class="va">v41</span> <span class="op">&lt;-</span> <span class="va">kon_pakt_pp2a</span> <span class="op">*</span> <span class="op">(</span><span class="va">akt_pi_p</span> <span class="op">*</span> <span class="va">pp2a</span> <span class="op">-</span> <span class="va">kd_pakt_pp2a</span> <span class="op">*</span> <span class="va">akt_pi_p_pp2a</span><span class="op">)</span></span>
+<span>  <span class="va">v28</span> <span class="op">&lt;-</span> <span class="va">k_pi3k_activation</span> <span class="op">*</span> <span class="va">e23hp_pi3k</span> <span class="op">-</span> <span class="va">k_pi3k_activation_reverse</span> <span class="op">*</span> <span class="va">e23hp_pi3ka</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
 <span><span class="va">variants</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="op">(</span></span>
 <span>  variant <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -2568,29 +2568,32 @@ the same parameters are dissociation constants (nM).</li>
 <code>k_pi3k_activation * [pE23H-PI3K] - k_28 * [pE23H-PI3K*]</code>;
 the SBML file has
 <code>k_pi3k_activation * (E23HP_PI3K - k_28 * E23HP_PI3Ka)</code>, so
-<code>k_28</code> is unitless.</li>
+<code>k_pi3k_activation_reverse</code> is unitless.</li>
 </ul>
 At the nominal parameters the three together change
 <code>S_pAkt,n</code> and <code>S_pAktPer,n</code> by less than 1%
 (table above).</li>
 <li>
-<strong><code>k_28</code> and <code>k_29</code>.</strong>
-Supplementary Table S2 gives 0.01 for both; the SBML file sets both to
-0. The Table S2 values, which are the paper’s calibrated values, are
-used. The difference is negligible (table above).</li>
+<strong><code>k_pi3k_activation_reverse</code> and
+<code>kon_e23hp_pi3ka</code>.</strong> Supplementary Table S2 gives 0.01
+for both; the SBML file sets both to 0. The Table S2 values, which are
+the paper’s calibrated values, are used. The difference is negligible
+(table above).</li>
 <li>
-<strong><code>k_9</code>.</strong> The SBML rate law for V9 carries
-a reverse term <code>k_9</code> set to 0; <code>k_9</code> is not among
-the Table S2 parameters, so it is held at 0.</li>
+<strong><code>k_reassociation_shcp_gs</code>.</strong> The SBML rate
+law for V9 carries a reverse term <code>k_reassociation_shcp_gs</code>
+set to 0; <code>k_reassociation_shcp_gs</code> is not among the Table S2
+parameters, so it is held at 0.</li>
 <li>
 <strong>Inhibitor reactions V57/V58.</strong> The SBML file carries
 the PTEN-bpV(pic) and PI3K-LY294002 binding reactions of the predecessor
 model with both inhibitor concentrations at 0. They are kept, with
-<code>k57</code>, <code>Kd_57</code>, <code>k58</code> and
-<code>Kd_58</code> from the SBML file, and are inactive unless
-<code>bpV</code> or <code>LY</code> is set. The paper ran no model
-simulation with LY294002 or UCN-01 (Figures 4 and 5 are experimental),
-so no model-unit concentration for them is published.</li>
+<code>kon_bpv_pten</code>, <code>Kd_57</code>,
+<code>kon_ly294002_pi3k</code> and <code>Kd_58</code> from the SBML
+file, and are inactive unless <code>bpV</code> or <code>LY</code> is
+set. The paper ran no model simulation with LY294002 or UCN-01 (Figures
+4 and 5 are experimental), so no model-unit concentration for them is
+published.</li>
 <li>
 <strong>HRG and pertuzumab concentrations.</strong> Methods give 1
 nM HRG and 100 nM pertuzumab in the medium, and state that the GSA held
@@ -2622,8 +2625,9 @@ variability or residual error; the model is deterministic.</li>
 <li>
 <strong>Parameter names.</strong> Names follow Table S2 and the
 labels of Figures 3 and 6. Total protein concentrations carry a
-<code>_tot</code> suffix, and <code>k13</code> and <code>k31</code> are
-stored on the log scale (<code>lk13</code>, <code>lk31</code>) because
+<code>_tot</code> suffix, and <code>kcat_activation_raf</code> and
+<code>kon_pi3ka_pi2</code> are stored on the log scale
+(<code>lkcat_activation_raf</code>, <code>lkon_pi3ka_pi2</code>) because
 those two names coincide with the package’s canonical PK
 micro-constants. State names are the lower-cased SBML species ids; the
 SBML pair <code>E2_Per</code> / <code>E2Per</code> (loose and tight

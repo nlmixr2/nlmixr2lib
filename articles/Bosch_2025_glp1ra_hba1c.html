@@ -201,14 +201,14 @@ table below collects them in one place.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>kg</code> (glycation rate)</td>
+<code>k_glycation</code> (glycation rate)</td>
 <td>8.37e-6 dL/mg/d</td>
 <td>Bosch 2025 Table 2 (IGRH block); supplement S2 NONMEM $THETA(1)
 FIX</td>
 </tr>
 <tr class="even">
 <td>
-<code>lsp</code> (precursor pool life span)</td>
+<code>t_precursor_lifespan</code> (precursor pool life span)</td>
 <td>8.2 days</td>
 <td>Bosch 2025 Table 2; supplement S2 $THETA(4) FIX</td>
 </tr>
@@ -221,7 +221,8 @@ glucose)</td>
 </tr>
 <tr class="even">
 <td>
-<code>gamma_ls</code> (RBC life span glucose-shape exponent)</td>
+<code>pow_glucose_lifespan</code> (RBC life span glucose-shape
+exponent)</td>
 <td>-0.381</td>
 <td>Bosch 2025 Table 2; supplement S2 $THETA(2) FIX</td>
 </tr>
@@ -285,7 +286,7 @@ CV”</td>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>kg</code></td>
+<td><code>k_glycation</code></td>
 <td>dL/mg/day</td>
 <td>Glucose-dependent glycation rate constant.</td>
 </tr>
@@ -320,8 +321,9 @@ IGRH).</td>
 <tr class="odd">
 <td><code>agls</code></td>
 <td>unitless</td>
-<td>Dynamic life-span multiplier <code>(cag/149)^gamma_ls</code>; equals
-1 at the reference glucose.</td>
+<td>Dynamic life-span multiplier
+<code>(cag/149)^pow_glucose_lifespan</code>; equals 1 at the reference
+glucose.</td>
 </tr>
 <tr class="even">
 <td><code>mtt_rbc</code></td>

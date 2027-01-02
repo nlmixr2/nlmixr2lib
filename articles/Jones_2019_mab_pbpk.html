@@ -257,25 +257,25 @@ N_endo = 0.86E12</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lkd6</code> (Kd, pH 6.0)</td>
+<code>lkd_fcrn_ph6</code> (Kd, pH 6.0)</td>
 <td>700 nM, fixed</td>
 <td>Methods, “binding affinity value of 700 nM for pH 6.0”</td>
 </tr>
 <tr class="even">
 <td>
-<code>lkon6</code> (k_on, pH 6.0)</td>
+<code>lkon_fcrn_ph6</code> (k_on, pH 6.0)</td>
 <td>80.6 1/uM/h, fixed</td>
 <td>Methods, k_on_1st = 8.06E+7 1/M/h</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lkon7</code> (k_on, pH 7.4)</td>
+<code>lkon_fcrn_ph74</code> (k_on, pH 7.4)</td>
 <td>3.22 1/uM/h, fixed</td>
 <td>Madonna <code>k_on_7_EXG</code> = 1.61E7 / 5 1/M/h</td>
 </tr>
 <tr class="even">
 <td>
-<code>lclup</code> (pinocytotic uptake)</td>
+<code>lcl_pinocytosis</code> (pinocytotic uptake)</td>
 <td>150 nL/h/1E6 cells, fixed</td>
 <td>Table 1</td>
 </tr>
@@ -287,7 +287,7 @@ N_endo = 0.86E12</td>
 </tr>
 <tr class="even">
 <td>
-<code>lfcrntot</code> (total body FcRn)</td>
+<code>lfcrn_total</code> (total body FcRn)</td>
 <td>1022 nmol, fixed</td>
 <td>Table 1</td>
 </tr>
@@ -306,7 +306,8 @@ N_endo = 0.86E12</td>
 </tr>
 <tr class="odd">
 <td>
-<code>fr</code> (apical fraction of pinocytosis)</td>
+<code>f_recycling_vascular</code> (apical fraction of
+pinocytosis)</td>
 <td>0.715, fixed</td>
 <td>Methods</td>
 </tr>
@@ -318,7 +319,7 @@ N_endo = 0.86E12</td>
 </tr>
 <tr class="odd">
 <td>
-<code>sigma_l</code> (lymph reflection coefficient)</td>
+<code>reflection_lymph</code> (lymph reflection coefficient)</td>
 <td>0.2, fixed</td>
 <td>Madonna <code>sigma_IS</code>
 </td>
@@ -332,8 +333,8 @@ N_endo = 0.86E12</td>
 </tr>
 <tr class="odd">
 <td>
-<code>tauvm</code>, <code>tauism</code> (membrane residence
-times)</td>
+<code>mtt_membrane_vascular</code>,
+<code>mtt_membrane_interstitial</code> (membrane residence times)</td>
 <td>1/60 h, fixed</td>
 <td>Madonna <code>tau_VM</code>, <code>tau_ISM</code>
 </td>
@@ -353,7 +354,8 @@ times)</td>
 </tr>
 <tr class="even">
 <td>
-<code>lpsa</code>, <code>lpsb</code> (AC-SINS to Kd scaling)</td>
+<code>lintercept_polyspecificity</code>,
+<code>lslope_polyspecificity</code> (AC-SINS to Kd scaling)</td>
 <td>1.8051, 0.2624</td>
 <td>Table 2 human (1.81, -0.262); Madonna <code>PS_a</code>,
 <code>PS_b</code>
@@ -361,7 +363,8 @@ times)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lcmem</code> (membrane site density)</td>
+<code>lconc_binding_sites_membrane</code> (membrane site
+density)</td>
 <td>18.5 uM</td>
 <td>Table 2</td>
 </tr>
@@ -373,7 +376,7 @@ times)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lka</code>, <code>fsc</code> (SC absorption,
+<code>lka</code>, <code>fdepot_sc</code> (SC absorption,
 bioavailability)</td>
 <td>0.26 1/day, 0.60, fixed</td>
 <td>Madonna <code>ka</code>, <code>F</code> (see Errata)</td>
@@ -449,7 +452,7 @@ above, stated separately from them. They are computed inside
 <span>  <span class="st">"Endosomal FcRn concentration (uM)"</span>, <span class="va">d0</span><span class="op">$</span><span class="va">fcrnconc</span>, <span class="fl">44.1</span>, <span class="st">"Methods"</span>,</span>
 <span>  <span class="st">"Human endothelial-cell number (x1E12)"</span>, <span class="va">d0</span><span class="op">$</span><span class="va">nendo</span> <span class="op">/</span> <span class="fl">1e12</span>, <span class="fl">0.86</span>, <span class="st">"Table 1"</span>,</span>
 <span>  <span class="st">"Second FcRn association rate (1/M/h, x1E5)"</span>, <span class="va">d0</span><span class="op">$</span><span class="va">kon6b</span> <span class="op">*</span> <span class="fl">1e6</span> <span class="op">/</span> <span class="fl">1e5</span>, <span class="fl">9.63</span>, <span class="st">"Methods"</span>,</span>
-<span>  <span class="st">"Kd pH 7.4 / Kd pH 6.0"</span>, <span class="va">d0</span><span class="op">$</span><span class="va">kd7</span> <span class="op">/</span> <span class="va">d0</span><span class="op">$</span><span class="va">kd6</span>, <span class="fl">220</span>, <span class="st">"Table 1"</span></span>
+<span>  <span class="st">"Kd pH 7.4 / Kd pH 6.0"</span>, <span class="va">d0</span><span class="op">$</span><span class="va">kd7</span> <span class="op">/</span> <span class="va">d0</span><span class="op">$</span><span class="va">kd_fcrn_ph6</span>, <span class="fl">220</span>, <span class="st">"Table 1"</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>pct_diff <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">model</span> <span class="op">/</span> <span class="va">paper</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">derived</span>, digits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">0</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -578,7 +581,7 @@ parameterised; this is the direct reading.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ev_ko</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span>amt <span class="op">=</span> <span class="va">dose_umol</span>, cmt <span class="op">=</span> <span class="st">"central"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/et.html" class="external-link">et</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.25</span>, <span class="fl">0.5</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">8</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">1000</span>, by <span class="op">=</span> <span class="fl">4</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">sim_ko</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">ev_ko</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lfcrntot <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-6</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">sim_ko</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">ev_ko</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lfcrn_total <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1e-6</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim_fig2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="va">sim_typ</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span>panel <span class="op">=</span> <span class="st">"Wild type"</span>, <span class="va">time</span>, <span class="va">Cc</span><span class="op">)</span>,</span>

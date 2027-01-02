@@ -296,18 +296,18 @@ equation, p. 3064</td>
 </tr>
 <tr class="even">
 <td>
-<code>lkeo</code> (Ke / ke0)</td>
+<code>lke0</code> (Ke / ke0)</td>
 <td>
 <code>log(0.0015)</code> 1/h</td>
 <td>Table 2 final model: theta_Ke = 0.0015 /h</td>
 </tr>
 <tr class="odd">
-<td><code>cov_wt_keo</code></td>
+<td><code>cov_wt_ke0</code></td>
 <td>-0.0080 (1/kg)</td>
 <td>Table 2 final model: theta_weight = -0.0080</td>
 </tr>
 <tr class="even">
-<td><code>cov_ht_keo</code></td>
+<td><code>cov_ht_ke0</code></td>
 <td>-0.0162 (1/cm)</td>
 <td>Table 2 final model: theta_height = -0.0162</td>
 </tr>
@@ -325,7 +325,7 @@ equation, p. 3064</td>
 </tr>
 <tr class="odd">
 <td>
-<code>etalkeo</code> IIV variance</td>
+<code>etalke0</code> IIV variance</td>
 <td>0.000484</td>
 <td>omega_Ke = 2.20% (Table 2) -&gt; omega^2 = log(1 + 0.022^2)</td>
 </tr>
@@ -533,7 +533,7 @@ quasi-steady-state.</p>
 <span>  keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"WT"</span>, <span class="st">"HT"</span>, <span class="st">"SEXF"</span>, <span class="st">"treatment"</span><span class="op">)</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalkeo'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalke0'</span></span>
 <span><span class="va">sim_typ_cc</span>  <span class="op">&lt;-</span> <span class="va">sim_typical</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">CMT</span> <span class="op">==</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="va">sim_typ_csf</span> <span class="op">&lt;-</span> <span class="va">sim_typical</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">CMT</span> <span class="op">==</span> <span class="fl">4</span><span class="op">)</span></span>
 <span></span>
@@ -882,7 +882,7 @@ slow to be plasma elimination and is consistent with the slow plasma-CSF
 equilibration the paper aims to capture (CSF concentrations rise from
 near-zero at 5 min to roughly 9 ng/mL at 45 min, i.e. CSF stays in the
 linear-buildup phase across the entire observation window). The library
-names the parameter <code>lkeo</code> per the Park 2001 ketoprofen
+names the parameter <code>lke0</code> per the Park 2001 ketoprofen
 precedent (<code>Park_2001_ketoprofen.R</code>).</li>
 <li>
 <strong>Single residual error split across two endpoints.</strong>

@@ -189,7 +189,7 @@ driven by the SMBG level plus an offset:
 <span><span class="co">#&gt; Fixed Effects ($theta): </span></span>
 <span><span class="co">#&gt;           lka           lcl           lvc          lke0    lrbase_fpg </span></span>
 <span><span class="co">#&gt;     -1.742969     -3.074775      2.302585     -3.673006      2.293544 </span></span>
-<span><span class="co">#&gt; lslope_icodec         lec50    lkin_hba1c   lkout_hba1c      beta_fpg </span></span>
+<span><span class="co">#&gt; lslope_icodec         lec50    lkin_hba1c   lkout_hba1c    offset_fpg </span></span>
 <span><span class="co">#&gt;     -3.283414      5.536575     -2.420243     -1.709258      7.050000 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; States ($state or $stateDf): </span></span>
@@ -209,7 +209,7 @@ driven by the SMBG level plus an offset:
 <span><span class="co">#&gt;             units = "%", specimen = "whole blood", verified = TRUE))</span></span>
 <span><span class="co">#&gt;     covariateData &lt;- list()</span></span>
 <span><span class="co">#&gt;     description &lt;- "PK/PD simulation model for once-weekly insulin icodec in insulin-naive adults with type 2 diabetes, re-estimated on ONWARDS 1 data (Lin 2026). One-compartment PK with first-order absorption drives an effect compartment (insulin action); prebreakfast self-measured blood glucose (SMBG) falls hyperbolically with insulin action from an intercept, and HbA1c is an indirect response whose input is driven by (SMBG + offset). Typical values are the published medians of the individual-specific parameters (no variances were reported). Sibling: Lin_2026_icodec_onwards3."</span></span>
-<span><span class="co">#&gt;     paper_specific_parameters &lt;- "beta_fpg"</span></span>
+<span><span class="co">#&gt;     paper_specific_parameters &lt;- "offset_fpg"</span></span>
 <span><span class="co">#&gt;     population &lt;- list(species = "human", n_subjects = 455L, </span></span>
 <span><span class="co">#&gt;         n_studies = 1L, trial = "ONWARDS 1 (NCT04460885), icodec arm", </span></span>
 <span><span class="co">#&gt;         age_range = "27-84 years", age_mean = "59.1 years (SD 10)", </span></span>
@@ -241,11 +241,11 @@ driven by the SMBG level plus an offset:
 <span><span class="co">#&gt;         label("HbA1c input rate kin per unit (SMBG + OFFSET) (%/(mmol/L)/week)")</span></span>
 <span><span class="co">#&gt;         lkout_hba1c &lt;- -1.70925824771631</span></span>
 <span><span class="co">#&gt;         label("HbA1c first-order loss rate constant kout (1/week)")</span></span>
-<span><span class="co">#&gt;         beta_fpg &lt;- 7.05</span></span>
+<span><span class="co">#&gt;         offset_fpg &lt;- 7.05</span></span>
 <span><span class="co">#&gt;         label("Glucose offset OFFSET added to SMBG in the HbA1c input (mmol/L)")</span></span>
 <span><span class="co">#&gt;     })</span></span>
 <span><span class="co">#&gt;     model({</span></span>
-<span><span class="co">#&gt;         nmol_per_u &lt;- 6</span></span>
+<span><span class="co">#&gt;         nmol_per_unit &lt;- 6</span></span>
 <span><span class="co">#&gt;         ka &lt;- exp(lka)</span></span>
 <span><span class="co">#&gt;         cl &lt;- exp(lcl)</span></span>
 <span><span class="co">#&gt;         vc &lt;- exp(lvc)</span></span>
@@ -258,11 +258,11 @@ driven by the SMBG level plus an offset:
 <span><span class="co">#&gt;         kout_hba1c &lt;- exp(lkout_hba1c)/168</span></span>
 <span><span class="co">#&gt;         d/dt(depot) &lt;- -ka * depot</span></span>
 <span><span class="co">#&gt;         d/dt(central) &lt;- ka * depot - kel * central</span></span>
-<span><span class="co">#&gt;         Cc &lt;- nmol_per_u * central/vc</span></span>
+<span><span class="co">#&gt;         Cc &lt;- nmol_per_unit * central/vc</span></span>
 <span><span class="co">#&gt;         d/dt(effect) &lt;- ke0 * (Cc - effect)</span></span>
 <span><span class="co">#&gt;         fpg &lt;- rbase_fpg - slope_icodec * effect/(1 + effect/ec50)</span></span>
-<span><span class="co">#&gt;         Hba1c(0) &lt;- kin_hba1c * (rbase_fpg + beta_fpg)/kout_hba1c</span></span>
-<span><span class="co">#&gt;         d/dt(Hba1c) &lt;- kin_hba1c * (fpg + beta_fpg) - kout_hba1c * </span></span>
+<span><span class="co">#&gt;         Hba1c(0) &lt;- kin_hba1c * (rbase_fpg + offset_fpg)/kout_hba1c</span></span>
+<span><span class="co">#&gt;         d/dt(Hba1c) &lt;- kin_hba1c * (fpg + offset_fpg) - kout_hba1c * </span></span>
 <span><span class="co">#&gt;             Hba1c</span></span>
 <span><span class="co">#&gt;     })</span></span>
 <span><span class="co">#&gt; }</span></span></code></pre></div>
@@ -574,7 +574,7 @@ steady-state HbA1c under a fixed SMBG is
 <code class="sourceCode R"><span><span class="va">anchor</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">ui</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">th</span> <span class="op">&lt;-</span> <span class="va">ui</span><span class="op">$</span><span class="va">theta</span></span>
 <span>  <span class="va">kin</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkin_hba1c"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>; <span class="va">kout</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lkout_hba1c"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span>  <span class="va">int</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lrbase_fpg"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>; <span class="va">off</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"beta_fpg"</span><span class="op">]</span><span class="op">]</span></span>
+<span>  <span class="va">int</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"lrbase_fpg"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>; <span class="va">off</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"offset_fpg"</span><span class="op">]</span><span class="op">]</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>baseline_hba1c <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">kin</span> <span class="op">*</span> <span class="op">(</span><span class="va">int</span> <span class="op">+</span> <span class="va">off</span><span class="op">)</span> <span class="op">/</span> <span class="va">kout</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -621,7 +621,7 @@ underlying PK/PD structure, not the titration engine.</li>
 <strong>Unit conversion.</strong> 1 U icodec = 6 nmol is taken from
 the 700 U/mL (4,200 nmol/mL) formulation strength reported in the icodec
 literature, not from this paper; it is carried as
-<code>nmol_per_u</code> so that doses entered in units produce
+<code>nmol_per_unit</code> so that doses entered in units produce
 insulin-action concentrations in the nmol/L units of
 <code>SLOPE</code>/<code>alpha</code>.</li>
 <li>

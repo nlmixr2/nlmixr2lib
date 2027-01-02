@@ -258,7 +258,7 @@ activation</td>
 <td><code>d/dt(Tr)</code></td>
 <td>Eq A4 / 20</td>
 <td>Regulatory T-cells, depleted by irinotecan
-(<code>del_TrIr</code>)</td>
+(<code>kkill_treg_irinotecan</code>)</td>
 </tr>
 <tr class="even">
 <td>
@@ -355,13 +355,15 @@ states are non-dimensional concentrations scaled by (daily median dose)
 </tr>
 <tr class="even">
 <td>
-<code>lam_*</code>, <code>del_*</code>, <code>A_*</code> rate
-constants</td>
+<code>kact_*</code>, <code>ksec_*</code>, <code>kdeath_*</code>,
+<code>kkill_*</code>, <code>kdeg_*</code>, <code>kel_*</code>,
+<code>kprod_*</code>, <code>kgrow_cancer*</code> rate constants</td>
 <td>1/day</td>
 </tr>
 <tr class="odd">
 <td>
-<code>alp_*</code>, <code>M0</code>,
+<code>ratio_*</code>, <code>scale_*</code>,
+<code>carrying_capacity_macrophage</code>,
 <code>carrying_capacity_cancer</code>
 </td>
 <td>dimensionless</td>
@@ -376,85 +378,85 @@ constants</td>
 deposited code. Cluster 1 is the model-file default.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cluster_params</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span>text <span class="op">=</span> <span class="st">"param,cluster1,cluster2,cluster3,cluster4,cluster5</span></span>
-<span><span class="st">lam_ThD,2.139920192,2.761934091,2.316340136,1.761316827,2.017887374</span></span>
-<span><span class="st">lam_ThM,0.03917145411,0.0433714919,0.07893308744,0.03423470785,0.1146164796</span></span>
-<span><span class="st">lam_Thmu1,0.01187095404,0.01933189479,0.05051600843,0.006614607071,0.02608332973</span></span>
-<span><span class="st">lam_TcTh,3.250252642,4.429468002,3.608684168,2.337739246,3.539955517</span></span>
-<span><span class="st">lam_TcD,0.6005301101,0.5350463526,0.6899756943,0.8297042768,0.2539249862</span></span>
-<span><span class="st">lam_TrTh,0.8289795471,0.8925962726,0.7104779122,0.6682050954,0.646335478</span></span>
-<span><span class="st">lam_Trmu2,0.05112031367,0.0430896853,0.1455795845,0.01989118897,0.02689806769</span></span>
-<span><span class="st">lam_TrGb,0.06412036917,0.06199021103,0.2427104956,0.04129587719,0.08447371268</span></span>
-<span><span class="st">lam_DH,0.2613429523,0.2540992178,0.267487709,0.2053103238,0.2525263132</span></span>
-<span><span class="st">lam_DC,0.1012876201,0.1099840622,0.09627462984,0.1461878114,0.0994061468</span></span>
-<span><span class="st">lam_Mmu2,0.00060388579,0.0004091790999,0.0004035731877,0.001068774683,0.000224877268</span></span>
-<span><span class="st">lam_MIg,0.0005453601471,0.0004464727942,3.544929707e-05,0.0005512942817,0.0002489060677</span></span>
-<span><span class="st">lam_MTh,0.02448190028,0.02119020694,0.004923936222,0.08975842144,0.0135089775</span></span>
-<span><span class="st">lam_C,0.005332312393,0.003759583081,0.007832717494,0.005353472246,0.005515029523</span></span>
-<span><span class="st">lam_Cmu1,0.003645252564,0.00565277642,0.001314275959,0.00253210255,0.00255356547</span></span>
-<span><span class="st">alp_NC,1.5,1.5,1.5,1.5,1.5</span></span>
-<span><span class="st">lam_mu1Th,0.09515448363,0.1584763269,0.05174565856,0.04888352091,0.08051976012</span></span>
-<span><span class="st">lam_mu1M,0.9686657121,0.9047949597,1.014776685,1.015018056,0.9874500442</span></span>
-<span><span class="st">lam_mu1D,0.0061798043,0.006728713448,0.003477656111,0.006098422906,0.002030195698</span></span>
-<span><span class="st">lam_mu2M,3.685556427,3.186870323,3.212734073,3.77371697,3.714038104</span></span>
-<span><span class="st">lam_mu2D,0.1881021877,0.1895990862,0.08808073298,0.1813857152,0.0610884508</span></span>
-<span><span class="st">lam_mu2Tr,0.7463413855,1.243530591,1.319185194,0.664897315,0.8448734452</span></span>
-<span><span class="st">lam_HN,56.64504095,56.82449461,57.49392323,56.71982709,56.50428579</span></span>
-<span><span class="st">lam_HM,1.460266769,1.009593481,0.8681651629,1.512951377,1.627112524</span></span>
-<span><span class="st">lam_HTh,0.2868913984,0.3536639208,0.08853923971,0.1457282259,0.2653596725</span></span>
-<span><span class="st">lam_HTc,0.1599456608,0.3152741138,0.0711331118,0.1882086318,0.11817335</span></span>
-<span><span class="st">lam_HTr,0.1478552215,0.1969738727,0.1782392509,0.1332846788,0.1850686673</span></span>
-<span><span class="st">lam_IgTh,8.897986792,6.85799579,6.405253461,4.618127956,9.801138943</span></span>
-<span><span class="st">lam_IgTc,19.84297034,24.45427331,20.58412121,23.85732863,17.45907224</span></span>
-<span><span class="st">lam_IgM,4.52904287,1.957730895,6.280625328,4.79454341,6.009788819</span></span>
-<span><span class="st">lam_GbM,414.9672973,358.9400422,353.7473216,424.2505987,406.5235734</span></span>
-<span><span class="st">lam_GbTr,84.03270273,140.0599578,145.2526784,74.74940125,92.47642658</span></span>
-<span><span class="st">del_Tn,0.00094951,0.00094951,0.00094951,0.00094951,0.00094951</span></span>
-<span><span class="st">del_Thmu2,0.4291090099,0.4377531359,0.4264242647,0.1113085015,0.2364060837</span></span>
-<span><span class="st">del_ThTr,1.530853591,2.155884342,1.788364967,1.459857641,1.691181099</span></span>
-<span><span class="st">del_Th,0.231,0.231,0.231,0.231,0.231</span></span>
-<span><span class="st">del_Tcmu2,0.7541915932,0.7693842994,0.74947295,0.1956331239,0.4155016016</span></span>
-<span><span class="st">del_TcTr,2.690591159,3.789130055,3.143186912,2.565810398,2.972378902</span></span>
-<span><span class="st">del_Tc,0.406,0.406,0.406,0.406,0.406</span></span>
-<span><span class="st">del_Trmu1,0.7132202299,0.7666761689,0.8677679924,0.4983921616,0.5267072584</span></span>
-<span><span class="st">del_Tr,0.231,0.231,0.231,0.231,0.231</span></span>
-<span><span class="st">del_DH,0.03357714495,0.03188279906,0.0355629007,0.01935954976,0.0291046553</span></span>
-<span><span class="st">del_DC,0.05205342743,0.05520048088,0.05119943812,0.05513858545,0.04582780466</span></span>
-<span><span class="st">del_D,0.277,0.277,0.277,0.277,0.277</span></span>
-<span><span class="st">del_M,0.02,0.02,0.02,0.02,0.02</span></span>
-<span><span class="st">del_CGb,0.0009159953623,0.0007101148592,0.001858998419,0.0003950614442,0.001313054297</span></span>
-<span><span class="st">del_CIg,0.0006595069226,0.0005385925794,9.794364487e-05,9.815581305e-05,0.0004627773688</span></span>
-<span><span class="st">del_CTc,0.002127022129,0.00293652774,0.001408487706,0.002659742489,0.001441384077</span></span>
-<span><span class="st">del_C,0.0007862580643,0.0005209445724,0.001208066956,0.0007898276515,0.0008170817536</span></span>
-<span><span class="st">del_N,0.006733173718,0.007059269626,0.00686024509,0.005914181094,0.006051446245</span></span>
-<span><span class="st">del_mu1,1.07,1.07,1.07,1.07,1.07</span></span>
-<span><span class="st">del_mu2,4.62,4.62,4.62,4.62,4.62</span></span>
-<span><span class="st">del_H,58.7,58.7,58.7,58.7,58.7</span></span>
-<span><span class="st">del_Ig,33.27,33.27,33.27,33.27,33.27</span></span>
-<span><span class="st">del_Gb,499,499,499,499,499</span></span>
-<span><span class="st">A_Tn,1.500587989,4.126822916,1.2182652,1.17846129,1.614969934</span></span>
-<span><span class="st">A_Dn,1.026387849,2.117182169,359.4087675,1.835335801,1.143549495</span></span>
+<span><span class="st">kact_tcell_helper_dendritic,2.139920192,2.761934091,2.316340136,1.761316827,2.017887374</span></span>
+<span><span class="st">kact_tcell_helper_macrophage,0.03917145411,0.0433714919,0.07893308744,0.03423470785,0.1146164796</span></span>
+<span><span class="st">kact_tcell_helper_cytokine_il6_il17,0.01187095404,0.01933189479,0.05051600843,0.006614607071,0.02608332973</span></span>
+<span><span class="st">kact_tcell_cytotoxic_tcell_helper,3.250252642,4.429468002,3.608684168,2.337739246,3.539955517</span></span>
+<span><span class="st">kact_tcell_cytotoxic_dendritic,0.6005301101,0.5350463526,0.6899756943,0.8297042768,0.2539249862</span></span>
+<span><span class="st">kact_treg_tcell_helper,0.8289795471,0.8925962726,0.7104779122,0.6682050954,0.646335478</span></span>
+<span><span class="st">kact_treg_cytokine_suppressive,0.05112031367,0.0430896853,0.1455795845,0.01989118897,0.02689806769</span></span>
+<span><span class="st">kact_treg_tgfb,0.06412036917,0.06199021103,0.2427104956,0.04129587719,0.08447371268</span></span>
+<span><span class="st">kact_dendritic_hmgb1,0.2613429523,0.2540992178,0.267487709,0.2053103238,0.2525263132</span></span>
+<span><span class="st">kact_dendritic_cancer,0.1012876201,0.1099840622,0.09627462984,0.1461878114,0.0994061468</span></span>
+<span><span class="st">kact_macrophage_cytokine_suppressive,0.00060388579,0.0004091790999,0.0004035731877,0.001068774683,0.000224877268</span></span>
+<span><span class="st">kact_macrophage_ifng,0.0005453601471,0.0004464727942,3.544929707e-05,0.0005512942817,0.0002489060677</span></span>
+<span><span class="st">kact_macrophage_tcell_helper,0.02448190028,0.02119020694,0.004923936222,0.08975842144,0.0135089775</span></span>
+<span><span class="st">kgrow_cancer,0.005332312393,0.003759583081,0.007832717494,0.005353472246,0.005515029523</span></span>
+<span><span class="st">kgrow_cancer_cytokine_il6_il17,0.003645252564,0.00565277642,0.001314275959,0.00253210255,0.00255356547</span></span>
+<span><span class="st">scale_necrotic_cancer,1.5,1.5,1.5,1.5,1.5</span></span>
+<span><span class="st">ksec_cytokine_il6_il17_tcell_helper,0.09515448363,0.1584763269,0.05174565856,0.04888352091,0.08051976012</span></span>
+<span><span class="st">ksec_cytokine_il6_il17_macrophage,0.9686657121,0.9047949597,1.014776685,1.015018056,0.9874500442</span></span>
+<span><span class="st">ksec_cytokine_il6_il17_dendritic,0.0061798043,0.006728713448,0.003477656111,0.006098422906,0.002030195698</span></span>
+<span><span class="st">ksec_cytokine_suppressive_macrophage,3.685556427,3.186870323,3.212734073,3.77371697,3.714038104</span></span>
+<span><span class="st">ksec_cytokine_suppressive_dendritic,0.1881021877,0.1895990862,0.08808073298,0.1813857152,0.0610884508</span></span>
+<span><span class="st">ksec_cytokine_suppressive_treg,0.7463413855,1.243530591,1.319185194,0.664897315,0.8448734452</span></span>
+<span><span class="st">ksec_hmgb1_necrotic,56.64504095,56.82449461,57.49392323,56.71982709,56.50428579</span></span>
+<span><span class="st">ksec_hmgb1_macrophage,1.460266769,1.009593481,0.8681651629,1.512951377,1.627112524</span></span>
+<span><span class="st">ksec_hmgb1_tcell_helper,0.2868913984,0.3536639208,0.08853923971,0.1457282259,0.2653596725</span></span>
+<span><span class="st">ksec_hmgb1_tcell_cytotoxic,0.1599456608,0.3152741138,0.0711331118,0.1882086318,0.11817335</span></span>
+<span><span class="st">ksec_hmgb1_treg,0.1478552215,0.1969738727,0.1782392509,0.1332846788,0.1850686673</span></span>
+<span><span class="st">ksec_ifng_tcell_helper,8.897986792,6.85799579,6.405253461,4.618127956,9.801138943</span></span>
+<span><span class="st">ksec_ifng_tcell_cytotoxic,19.84297034,24.45427331,20.58412121,23.85732863,17.45907224</span></span>
+<span><span class="st">ksec_ifng_macrophage,4.52904287,1.957730895,6.280625328,4.79454341,6.009788819</span></span>
+<span><span class="st">ksec_tgfb_macrophage,414.9672973,358.9400422,353.7473216,424.2505987,406.5235734</span></span>
+<span><span class="st">ksec_tgfb_treg,84.03270273,140.0599578,145.2526784,74.74940125,92.47642658</span></span>
+<span><span class="st">kdeath_tcell_naive,0.00094951,0.00094951,0.00094951,0.00094951,0.00094951</span></span>
+<span><span class="st">kdeath_tcell_helper_cytokine_suppressive,0.4291090099,0.4377531359,0.4264242647,0.1113085015,0.2364060837</span></span>
+<span><span class="st">kdeath_tcell_helper_treg,1.530853591,2.155884342,1.788364967,1.459857641,1.691181099</span></span>
+<span><span class="st">kdeath_tcell_helper,0.231,0.231,0.231,0.231,0.231</span></span>
+<span><span class="st">kdeath_tcell_cytotoxic_cytokine_suppressive,0.7541915932,0.7693842994,0.74947295,0.1956331239,0.4155016016</span></span>
+<span><span class="st">kdeath_tcell_cytotoxic_treg,2.690591159,3.789130055,3.143186912,2.565810398,2.972378902</span></span>
+<span><span class="st">kdeath_tcell_cytotoxic,0.406,0.406,0.406,0.406,0.406</span></span>
+<span><span class="st">kdeath_treg_cytokine_il6_il17,0.7132202299,0.7666761689,0.8677679924,0.4983921616,0.5267072584</span></span>
+<span><span class="st">kdeath_treg,0.231,0.231,0.231,0.231,0.231</span></span>
+<span><span class="st">kdeath_dendritic_hmgb1,0.03357714495,0.03188279906,0.0355629007,0.01935954976,0.0291046553</span></span>
+<span><span class="st">kdeath_dendritic_cancer,0.05205342743,0.05520048088,0.05119943812,0.05513858545,0.04582780466</span></span>
+<span><span class="st">kdeath_dendritic,0.277,0.277,0.277,0.277,0.277</span></span>
+<span><span class="st">kdeath_macrophage,0.02,0.02,0.02,0.02,0.02</span></span>
+<span><span class="st">kkill_cancer_tgfb,0.0009159953623,0.0007101148592,0.001858998419,0.0003950614442,0.001313054297</span></span>
+<span><span class="st">kkill_cancer_ifng,0.0006595069226,0.0005385925794,9.794364487e-05,9.815581305e-05,0.0004627773688</span></span>
+<span><span class="st">kkill_cancer_tcell_cytotoxic,0.002127022129,0.00293652774,0.001408487706,0.002659742489,0.001441384077</span></span>
+<span><span class="st">kdeath_cancer,0.0007862580643,0.0005209445724,0.001208066956,0.0007898276515,0.0008170817536</span></span>
+<span><span class="st">kdeg_necrotic,0.006733173718,0.007059269626,0.00686024509,0.005914181094,0.006051446245</span></span>
+<span><span class="st">kdeg_cytokine_il6_il17,1.07,1.07,1.07,1.07,1.07</span></span>
+<span><span class="st">kdeg_cytokine_suppressive,4.62,4.62,4.62,4.62,4.62</span></span>
+<span><span class="st">kdeg_hmgb1,58.7,58.7,58.7,58.7,58.7</span></span>
+<span><span class="st">kdeg_ifng,33.27,33.27,33.27,33.27,33.27</span></span>
+<span><span class="st">kdeg_tgfb,499,499,499,499,499</span></span>
+<span><span class="st">kprod_tcell_naive,1.500587989,4.126822916,1.2182652,1.17846129,1.614969934</span></span>
+<span><span class="st">kprod_dendritic_naive,1.026387849,2.117182169,359.4087675,1.835335801,1.143549495</span></span>
 <span><span class="st">M0,1.780300648,1.907199858,4.729284727,1.218869888,2.430332695</span></span>
 <span><span class="st">carrying_capacity_cancer,2,2,2,2,2</span></span>
-<span><span class="st">alp_TnTh,0.3108415595,0.5285571411,0.1500763919,0.1794975595,0.3687865339</span></span>
-<span><span class="st">alp_TnTc,0.173298185,0.4711828786,0.1205725371,0.2318218716,0.1642327176</span></span>
-<span><span class="st">alp_TnTr,0.1601984161,0.2943810236,0.3021203227,0.1641704921,0.2572012231</span></span>
-<span><span class="st">alp_DnD,1.973939205,4.96671907,987.1725747,4.378334042,2.379561236</span></span>
-<span><span class="st">lam_ThD5fu,0.01932269027,0.02493924641,0.02091569731,0.01590404149,0.01822077891</span></span>
-<span><span class="st">lam_TcD5fu,0.005422565457,0.004831271272,0.0062302261,0.007491923676,0.002292848994</span></span>
-<span><span class="st">del_C5fuIg,0.0001786531298,0.0001458987718,2.653184993e-05,2.658932394e-05,0.0001253612699</span></span>
-<span><span class="st">del_5fuM,3.616603317e-06,1.751303679e-06,3.201494322e-06,3.981934875e-06,3.696127034e-06</span></span>
-<span><span class="st">alp_5fu,8470.663786,12531.47808,5966.2654,9091.366911,8381.987902</span></span>
-<span><span class="st">del_5fuD,9.878676501e-07,5.576226598e-07,4.697491276e-07,1.024318497e-06,3.253619418e-07</span></span>
-<span><span class="st">del_5fu,71.3,71.3,71.3,71.3,71.3</span></span>
-<span><span class="st">del_C5fu,0.00141992408,0.0009407874794,0.002181679831,0.001426370491,0.001475589389</span></span>
-<span><span class="st">del_C5fuLV,0.0005361692488,0.0003552452722,0.0008238113945,0.0005386034406,0.0005571887017</span></span>
-<span><span class="st">alp_IrC,12.36009227,18.65500235,8.044440064,12.30423144,11.89381868</span></span>
-<span><span class="st">alp_IrTr,12.36009227,18.65500235,8.044440064,12.30423144,11.89381868</span></span>
-<span><span class="st">del_CIr,0.0391043467,0.02590904704,0.06008290564,0.03928187922,0.04063735512</span></span>
-<span><span class="st">del_TrIr,0.0391043467,0.02590904704,0.06008290564,0.03928187922,0.04063735512</span></span>
-<span><span class="st">del_Ir,1.45,1.45,1.45,1.45,1.45</span></span>
-<span><span class="st">del_LV,2.56,2.56,2.56,2.56,2.56</span></span>
-<span><span class="st">alp_LV,314.1191946,474.0979425,204.441276,312.6995484,302.2693248"</span>,</span>
+<span><span class="st">ratio_th_tn,0.3108415595,0.5285571411,0.1500763919,0.1794975595,0.3687865339</span></span>
+<span><span class="st">ratio_tc_tn,0.173298185,0.4711828786,0.1205725371,0.2318218716,0.1642327176</span></span>
+<span><span class="st">ratio_tr_tn,0.1601984161,0.2943810236,0.3021203227,0.1641704921,0.2572012231</span></span>
+<span><span class="st">ratio_d_dn,1.973939205,4.96671907,987.1725747,4.378334042,2.379561236</span></span>
+<span><span class="st">kact_tcell_helper_dendritic_5fu,0.01932269027,0.02493924641,0.02091569731,0.01590404149,0.01822077891</span></span>
+<span><span class="st">kact_tcell_cytotoxic_dendritic_5fu,0.005422565457,0.004831271272,0.0062302261,0.007491923676,0.002292848994</span></span>
+<span><span class="st">kkill_cancer_5fu_ifng,0.0001786531298,0.0001458987718,2.653184993e-05,2.658932394e-05,0.0001253612699</span></span>
+<span><span class="st">kkill_attenuation_cancer_5fu_macrophage,3.616603317e-06,1.751303679e-06,3.201494322e-06,3.981934875e-06,3.696127034e-06</span></span>
+<span><span class="st">scale_consumption_5fu_cancer,8470.663786,12531.47808,5966.2654,9091.366911,8381.987902</span></span>
+<span><span class="st">kel_5fu_dendritic,9.878676501e-07,5.576226598e-07,4.697491276e-07,1.024318497e-06,3.253619418e-07</span></span>
+<span><span class="st">kel_5fu,71.3,71.3,71.3,71.3,71.3</span></span>
+<span><span class="st">kkill_cancer_5fu,0.00141992408,0.0009407874794,0.002181679831,0.001426370491,0.001475589389</span></span>
+<span><span class="st">kkill_cancer_5fu_leucovorin,0.0005361692488,0.0003552452722,0.0008238113945,0.0005386034406,0.0005571887017</span></span>
+<span><span class="st">scale_consumption_irinotecan_cancer,12.36009227,18.65500235,8.044440064,12.30423144,11.89381868</span></span>
+<span><span class="st">scale_consumption_irinotecan_treg,12.36009227,18.65500235,8.044440064,12.30423144,11.89381868</span></span>
+<span><span class="st">kkill_cancer_irinotecan,0.0391043467,0.02590904704,0.06008290564,0.03928187922,0.04063735512</span></span>
+<span><span class="st">kkill_treg_irinotecan,0.0391043467,0.02590904704,0.06008290564,0.03928187922,0.04063735512</span></span>
+<span><span class="st">kel_irinotecan,1.45,1.45,1.45,1.45,1.45</span></span>
+<span><span class="st">kel_leucovorin,2.56,2.56,2.56,2.56,2.56</span></span>
+<span><span class="st">scale_consumption_leucovorin_cancer,314.1191946,474.0979425,204.441276,312.6995484,302.2693248"</span>,</span>
 <span>  stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">cluster_vec</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">k</span><span class="op">)</span> <span class="op">{</span></span>
@@ -612,33 +614,33 @@ trajectories.</caption>
 <td align="left">2</td>
 <td align="right">2000</td>
 <td align="right">0.04737</td>
-<td align="right">0.04817</td>
+<td align="right">0.04804</td>
 <td align="right">0.9965</td>
-<td align="right">0.99656</td>
+<td align="right">0.98402</td>
 </tr>
 <tr class="odd">
 <td align="left">3</td>
 <td align="right">500</td>
 <td align="right">0.00026</td>
-<td align="right">0.00026</td>
+<td align="right">0.00056</td>
 <td align="right">0.0012</td>
-<td align="right">0.00124</td>
+<td align="right">0.00290</td>
 </tr>
 <tr class="even">
 <td align="left">4</td>
 <td align="right">500</td>
 <td align="right">0.00589</td>
-<td align="right">0.00606</td>
+<td align="right">0.00536</td>
 <td align="right">0.0226</td>
-<td align="right">0.02324</td>
+<td align="right">0.02470</td>
 </tr>
 <tr class="odd">
 <td align="left">5</td>
 <td align="right">500</td>
 <td align="right">0.00482</td>
-<td align="right">0.00486</td>
+<td align="right">0.00550</td>
 <td align="right">0.0187</td>
-<td align="right">0.01890</td>
+<td align="right">0.02007</td>
 </tr>
 </tbody>
 </table>

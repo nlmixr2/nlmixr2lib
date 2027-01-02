@@ -447,7 +447,7 @@ between-subject variability:</p>
 <span>  <span class="va">mod_typical</span>, <span class="va">events</span>,</span>
 <span>  keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"arm"</span>, <span class="st">"WT_kg"</span>, <span class="st">"SEIZURE_ACUTE"</span>, <span class="st">"EFFLUX_INHIB"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk23', 'etalk32', 'etalv3a', 'etalv3c', 'etalfr', 'etald2'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalk_central_effect', 'etalk_effect_central', 'etalv_biophase_control', 'etalv_biophase_efflux_inhibited', 'etalf_zero_order', 'etald2'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
 <span><span class="co">#&gt; Warning: bolus doses into compartments with a modeled 'rate()'/'dur()' ignore</span></span>
 <span><span class="co">#&gt; the model value: 'central' (dur(), 180 doses); give them 'rate=-1' for the</span></span>
@@ -697,19 +697,21 @@ should show roughly brain Cmax(seizure) / Cmax(control) ~ 813 / 563 =
 <ul>
 <li><p><strong>Rate-constant parameterisation preserved from the
 source.</strong> The Clinckers 2008 NONMEM ADVAN6 model parameterises in
-rate constants (<code>k</code>, <code>k23</code>, <code>k32</code>)
-rather than the nlmixr2lib-canonical CL / Q parameterisation. Because
-the biophase distribution has asymmetric inter-compartmental rates
-(<code>k23 != k32</code>) and three condition-specific biophase volumes
-(<code>V3a</code>, <code>V3b</code>, <code>V3c</code>), there is no
-single equivalent <code>Q</code> that captures the paper’s structure.
-The non-canonical log-parameter names (<code>lkel</code>,
-<code>lk23</code>, <code>lk32</code>, <code>lv3a</code>,
-<code>lv3b</code>, <code>lv3c</code>, <code>lalag</code>,
-<code>lfr</code>, <code>ld2</code>) reproduce the paper’s THETA values
-1:1 at the cost of <code><a href="../reference/checkModelConventions.html">checkModelConventions()</a></code> flagging them as
-outside the canonical <code>lcl</code> / <code>lq</code> /
-<code>lvp</code> set.</p></li>
+rate constants (<code>k</code>, <code>k_central_effect</code>,
+<code>k_effect_central</code>) rather than the nlmixr2lib-canonical CL /
+Q parameterisation. Because the biophase distribution has asymmetric
+inter-compartmental rates (<code>k23 != k32</code>) and three
+condition-specific biophase volumes (<code>V3a</code>, <code>V3b</code>,
+<code>V3c</code>), there is no single equivalent <code>Q</code> that
+captures the paper’s structure. The non-canonical log-parameter names
+(<code>lkel</code>, <code>lk_central_effect</code>,
+<code>lk_effect_central</code>, <code>lv_biophase_control</code>,
+<code>lv_biophase_seizure</code>,
+<code>lv_biophase_efflux_inhibited</code>, <code>lalag</code>,
+<code>lf_zero_order</code>, <code>ld2</code>) reproduce the paper’s
+THETA values 1:1 at the cost of <code><a href="../reference/checkModelConventions.html">checkModelConventions()</a></code>
+flagging them as outside the canonical <code>lcl</code> /
+<code>lq</code> / <code>lvp</code> set.</p></li>
 <li>
 <p><strong>Brain residual encoding.</strong> The paper’s brain
 residual is a proportional error with an additive weighing factor
@@ -755,14 +757,16 @@ shared with seizure arm in the original fit) and a separate
 <code>omega^2</code> for <code>V3c</code> (verapamil), but no
 <code>omega^2</code> for <code>V3b</code> (seizure). In the model file
 each rat is allocated to exactly one arm, so the three per-condition V3
-components are computed on separate lines (<code>v3a</code>,
-<code>v3b</code>, <code>v3c</code>) and the mutually-exclusive switch on
-<code>SEIZURE_ACUTE</code> / <code>EFFLUX_INHIB</code> selects the
-relevant one. The seizure arm carries <code>etalv3a</code> (the IIV the
-paper reports for control + seizure pooled) implicitly because the
-seizure V3b in this implementation has no IIV slot; this matches the
-paper’s Table 2 footnote that <code>V3b</code> was not reported with a
-separate variance term.</p></li>
+components are computed on separate lines
+(<code>v_biophase_control</code>, <code>v_biophase_seizure</code>,
+<code>v_biophase_efflux_inhibited</code>) and the mutually-exclusive
+switch on <code>SEIZURE_ACUTE</code> / <code>EFFLUX_INHIB</code> selects
+the relevant one. The seizure arm carries
+<code>etalv_biophase_control</code> (the IIV the paper reports for
+control + seizure pooled) implicitly because the seizure V3b in this
+implementation has no IIV slot; this matches the paper’s Table 2
+footnote that <code>V3b</code> was not reported with a separate variance
+term.</p></li>
 <li><p><strong>Parallel absorption encoding requires two simultaneous
 dose records.</strong> The IP bolus is split between (a) a lagged
 first-order portion (fraction <code>1 - F1</code>, delivered via

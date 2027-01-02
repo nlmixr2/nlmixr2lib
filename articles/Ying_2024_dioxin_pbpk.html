@@ -265,7 +265,7 @@ the provenance of all parameters and equations.</p>
 </tr>
 <tr class="even">
 <td>
-<code>ka_lipid</code> (<code>ka</code>)</td>
+<code>kel_fecal_lipid</code> (<code>ka</code>)</td>
 <td>
 <code>0.0066</code> 1/month</td>
 <td>Estimated (posterior mean, SD 0.0017)</td>
@@ -301,7 +301,7 @@ the provenance of all parameters and equations.</p>
 </tr>
 <tr class="even">
 <td>
-<code>f_ab</code> (<code>fab</code>)</td>
+<code>fa_diet</code> (<code>fab</code>)</td>
 <td>
 <code>0.97</code> fraction</td>
 <td>Estimated (posterior mean, SD 0.008)</td>
@@ -441,7 +441,7 @@ terms)</td>
 </tr>
 <tr class="odd">
 <td><code>intake_diet</code></td>
-<td><code>dose_daily * 30 * f_ab / 1000</code></td>
+<td><code>dose_daily * 30 * fa_diet / 1000</code></td>
 <td><code>(pg/kg/day) * (day/month) * 1 / (1000 pg/ng) = ng/(kg*month)</code></td>
 </tr>
 <tr class="even">
@@ -469,7 +469,7 @@ terms)</td>
 </tr>
 <tr class="even">
 <td><code>adipose_change</code></td>
-<td><code>ka_lipid * Ca * fvol_adipose</code></td>
+<td><code>kel_fecal_lipid * Ca * fvol_adipose</code></td>
 <td><code>(1/month) * (ng/kg fat) * (kg fat/kg bw) = ng/(kg*month)</code></td>
 </tr>
 <tr class="odd">
@@ -524,9 +524,9 @@ where <code>|bw - bw_old| / bw</code> is small.)</p>
 <span></span>
 <span><span class="co"># Exact analytical steady-state root when bw_change = 0</span></span>
 <span><span class="va">solve_ss_cbody</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">dose_daily</span>, <span class="va">params</span> <span class="op">=</span> <span class="va">th</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">intake</span> <span class="op">&lt;-</span> <span class="va">dose_daily</span> <span class="op">*</span> <span class="fl">30</span> <span class="op">*</span> <span class="va">params</span><span class="op">[[</span><span class="st">"f_ab"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="fl">1000</span></span>
+<span>  <span class="va">intake</span> <span class="op">&lt;-</span> <span class="va">dose_daily</span> <span class="op">*</span> <span class="fl">30</span> <span class="op">*</span> <span class="va">params</span><span class="op">[[</span><span class="st">"fa_diet"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="fl">1000</span></span>
 <span>  <span class="va">ke</span> <span class="op">&lt;-</span> <span class="va">params</span><span class="op">[[</span><span class="st">"ke_hep"</span><span class="op">]</span><span class="op">]</span></span>
-<span>  <span class="va">ka</span> <span class="op">&lt;-</span> <span class="va">params</span><span class="op">[[</span><span class="st">"ka_lipid"</span><span class="op">]</span><span class="op">]</span></span>
+<span>  <span class="va">ka</span> <span class="op">&lt;-</span> <span class="va">params</span><span class="op">[[</span><span class="st">"kel_fecal_lipid"</span><span class="op">]</span><span class="op">]</span></span>
 <span>  <span class="va">kh</span> <span class="op">&lt;-</span> <span class="va">params</span><span class="op">[[</span><span class="st">"k_half"</span><span class="op">]</span><span class="op">]</span></span>
 <span>  <span class="va">fmin</span> <span class="op">&lt;-</span> <span class="va">params</span><span class="op">[[</span><span class="st">"f_liver_min"</span><span class="op">]</span><span class="op">]</span></span>
 <span>  <span class="va">fmax</span> <span class="op">&lt;-</span> <span class="va">params</span><span class="op">[[</span><span class="st">"f_liver_max"</span><span class="op">]</span><span class="op">]</span></span>
@@ -541,9 +541,9 @@ where <code>|bw - bw_old| / bw</code> is small.)</p>
 <span><span class="va">cbody_ss</span> <span class="op">&lt;-</span> <span class="fu">solve_ss_cbody</span><span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"dose_daily"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">hf_ss</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"f_liver_min"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"f_liver_max"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"f_liver_min"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">cbody_ss</span> <span class="op">/</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"k_half"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">cbody_ss</span><span class="op">)</span></span>
 <span><span class="va">ca_ss</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">cbody_ss</span> <span class="op">/</span> <span class="va">th</span><span class="op">[[</span><span class="st">"fvol_adipose"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">hf_ss</span><span class="op">)</span></span>
-<span><span class="va">flux_in</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"dose_daily"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="fl">30</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"f_ab"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="fl">1000</span></span>
+<span><span class="va">flux_in</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"dose_daily"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="fl">30</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"fa_diet"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="fl">1000</span></span>
 <span><span class="va">flux_hep</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"ke_hep"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">cbody_ss</span> <span class="op">*</span> <span class="va">hf_ss</span></span>
-<span><span class="va">flux_adip</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"ka_lipid"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">ca_ss</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"fvol_adipose"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">flux_adip</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kel_fecal_lipid"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">ca_ss</span> <span class="op">*</span> <span class="va">th</span><span class="op">[[</span><span class="st">"fvol_adipose"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">net_flux</span> <span class="op">&lt;-</span> <span class="va">flux_in</span> <span class="op">-</span> <span class="va">flux_hep</span> <span class="op">-</span> <span class="va">flux_adip</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">net_flux</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-12</span><span class="op">)</span></span>
@@ -664,13 +664,13 @@ along a Michaelis-Menten curve from <code>f_min = 0.0096</code> at low
 background burden to <code>f_max = 0.70</code> at high burden
 (<code>K_half = 80.16 ng/kg bw</code>). Because hepatic elimination
 (<code>ke_hep = 0.126 /month</code>) is 19-fold faster than intestinal
-lipid partitioning (<code>ka_lipid = 0.0066 /month</code>), the apparent
-whole-body elimination half-life shortens dramatically at high body
-burdens.</p>
+lipid partitioning (<code>kel_fecal_lipid = 0.0066 /month</code>), the
+apparent whole-body elimination half-life shortens dramatically at high
+body burdens.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">grid_cb</span> <span class="op">&lt;-</span> <span class="fl">10</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">3.5</span>, length.out <span class="op">=</span> <span class="fl">200</span><span class="op">)</span></span>
 <span><span class="va">hf_grid</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"f_liver_min"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"f_liver_max"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"f_liver_min"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span> <span class="va">grid_cb</span> <span class="op">/</span> <span class="op">(</span><span class="va">th</span><span class="op">[[</span><span class="st">"k_half"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">grid_cb</span><span class="op">)</span></span>
-<span><span class="va">k_eff_mo</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"ke_hep"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">hf_grid</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"ka_lipid"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">hf_grid</span><span class="op">)</span></span>
+<span><span class="va">k_eff_mo</span> <span class="op">&lt;-</span> <span class="va">th</span><span class="op">[[</span><span class="st">"ke_hep"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">hf_grid</span> <span class="op">+</span> <span class="va">th</span><span class="op">[[</span><span class="st">"kel_fecal_lipid"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">hf_grid</span><span class="op">)</span></span>
 <span><span class="va">t_half_yr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="va">k_eff_mo</span> <span class="op">/</span> <span class="fl">12</span></span>
 <span></span>
 <span><span class="co"># Verify half-life at background (~0.87 ng/kg) vs high burden (1000 ng/kg)</span></span>
@@ -1006,22 +1006,23 @@ comparison<a class="anchor" aria-label="anchor" href="#prior-efsa-2018-tcdd-vs--
 <p>Ying et al. (2024, Results and Supporting Information Figures
 S10-S11) report that posterior hepatic (<code>ke_hep = 0.126</code>
 vs. EFSA <code>0.05 /month</code>) and intestinal lipid
-(<code>ka_lipid = 0.0066</code> vs. EFSA <code>0.0025 /month</code>)
-elimination rate constants for PCDD/Fs in Chinese residents are roughly
-2.5-fold larger than the original EFSA TCDD parameters. Consequently,
-for the same dietary intake, the Ying 2024 parameterization predicts
-substantially lower lipid-adjusted concentrations than EFSA 2018.</p>
+(<code>kel_fecal_lipid = 0.0066</code> vs. EFSA
+<code>0.0025 /month</code>) elimination rate constants for PCDD/Fs in
+Chinese residents are roughly 2.5-fold larger than the original EFSA
+TCDD parameters. Consequently, for the same dietary intake, the Ying
+2024 parameterization predicts substantially lower lipid-adjusted
+concentrations than EFSA 2018.</p>
 <p>First, swapping the six kinetic parameters back to the EFSA 2018 TCDD
 defaults verifies that our CADM implementation reproduces EFSA 2018
 Table 15 verbatim (both female and male growth curves):</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">efsa_params</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  ke_hep <span class="op">=</span> <span class="fl">0.05</span>,</span>
-<span>  ka_lipid <span class="op">=</span> <span class="fl">0.0025</span>,</span>
+<span>  kel_fecal_lipid <span class="op">=</span> <span class="fl">0.0025</span>,</span>
 <span>  k_half <span class="op">=</span> <span class="fl">100</span>,</span>
 <span>  f_liver_min <span class="op">=</span> <span class="fl">0.01</span>,</span>
 <span>  f_liver_max <span class="op">=</span> <span class="fl">0.70</span>,</span>
-<span>  f_ab <span class="op">=</span> <span class="fl">0.97</span></span>
+<span>  fa_diet <span class="op">=</span> <span class="fl">0.97</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># EFSA 2018 Table 15 verification:</span></span>

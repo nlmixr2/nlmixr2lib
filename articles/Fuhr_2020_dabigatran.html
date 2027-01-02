@@ -157,9 +157,9 @@ organ volumes, blood flows and partition coefficients that the paper
 does not print, so they are not reproduced (see the vignette
 ‘Assumptions and deviations’). The unbound sum dabigatran concentration
 is therefore supplied by the user as the time-varying covariate
-CU_DABIGATRAN_UM. No inter-individual variability and no residual-error
-model are reported (the PD data were digitised study-arm means), so both
-are encoded as zero.</li>
+CONC_DABIGATRAN_UNBOUND_UM. No inter-individual variability and no
+residual-error model are reported (the PD data were digitised study-arm
+means), so both are encoded as zero.</li>
 <li>Article: <a href="https://doi.org/10.1007/s40262-019-00857-y" class="external-link uri">https://doi.org/10.1007/s40262-019-00857-y</a> (open access,
 PMC7292816)</li>
 </ul>
@@ -181,8 +181,8 @@ Suite 8.0). <strong>Only part 4, the PD layer, is packaged in
 nlmixr2lib.</strong> The reasons are in <a href="#assumptions-and-deviations">Assumptions and deviations</a>. The
 PD layer does not depend on the PBPK model’s structure. Its only input
 is the unbound sum dabigatran concentration, which you supply as the
-time-varying covariate <code>CU_DABIGATRAN_UM</code> (umol/L). You can
-take it from any dabigatran PK model or from measured
+time-varying covariate <code>CONC_DABIGATRAN_UNBOUND_UM</code> (umol/L).
+You can take it from any dabigatran PK model or from measured
 concentrations.</p>
 </div>
 <div class="section level2">
@@ -222,8 +222,8 @@ individuals behind the PD fit is not reported.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td>Driver <code>CU_DABIGATRAN_UM</code> = unbound dabigatran + unbound
-glucuronide</td>
+<td>Driver <code>CONC_DABIGATRAN_UNBOUND_UM</code> = unbound dabigatran
++ unbound glucuronide</td>
 <td>umol/L</td>
 <td>ESM Eq. 3; main text 2.3</td>
 </tr>
@@ -335,7 +335,7 @@ glucuronide</td>
 <span>  dvid <span class="op">=</span> <span class="fl">1L</span>,</span>
 <span>  conc_ngml <span class="op">=</span> <span class="va">conc_ngml</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">mutate</span><span class="op">(</span>CU_DABIGATRAN_UM <span class="op">=</span> <span class="va">conc_ngml</span> <span class="op">/</span> <span class="va">mw_dab</span><span class="op">)</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>CONC_DABIGATRAN_UNBOUND_UM <span class="op">=</span> <span class="va">conc_ngml</span> <span class="op">/</span> <span class="va">mw_dab</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="va">mod</span>,</span>
@@ -525,7 +525,7 @@ follow. The Figure 6 peaks for comparison are about 70 s (aPTT), 65 s
 <code class="sourceCode R"><span><span class="va">c_peak</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">115</span> <span class="op">-</span> <span class="fl">34.85</span><span class="op">)</span> <span class="op">/</span> <span class="fl">209.70</span> <span class="co"># umol/L, from the ECT peak</span></span>
 <span><span class="va">peak</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="va">mod</span>,</span>
-<span>  events <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1L</span>, time <span class="op">=</span> <span class="fl">0</span>, evid <span class="op">=</span> <span class="fl">0L</span>, amt <span class="op">=</span> <span class="fl">0</span>, dvid <span class="op">=</span> <span class="fl">1L</span>, CU_DABIGATRAN_UM <span class="op">=</span> <span class="va">c_peak</span><span class="op">)</span>,</span>
+<span>  events <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1L</span>, time <span class="op">=</span> <span class="fl">0</span>, evid <span class="op">=</span> <span class="fl">0L</span>, amt <span class="op">=</span> <span class="fl">0</span>, dvid <span class="op">=</span> <span class="fl">1L</span>, CONC_DABIGATRAN_UNBOUND_UM <span class="op">=</span> <span class="va">c_peak</span><span class="op">)</span>,</span>
 <span>  omega <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  sigma <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
@@ -602,7 +602,7 @@ the hydrolysed “sum” moiety.</p>
 <span>  evid <span class="op">=</span> <span class="fl">0L</span>,</span>
 <span>  amt <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  dvid <span class="op">=</span> <span class="fl">1L</span>,</span>
-<span>  CU_DABIGATRAN_UM <span class="op">=</span> <span class="fl">0.65</span> <span class="op">*</span> <span class="va">pk_sim</span><span class="op">$</span><span class="va">Cc</span> <span class="op">/</span> <span class="va">mw_dab</span></span>
+<span>  CONC_DABIGATRAN_UNBOUND_UM <span class="op">=</span> <span class="fl">0.65</span> <span class="op">*</span> <span class="va">pk_sim</span><span class="op">$</span><span class="va">Cc</span> <span class="op">/</span> <span class="va">mw_dab</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">pd_sim</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">mod</span>, events <span class="op">=</span> <span class="va">pd_ev</span>, omega <span class="op">=</span> <span class="cn">NA</span>, sigma <span class="op">=</span> <span class="cn">NA</span>, returnType <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
 <span></span>
@@ -645,12 +645,13 @@ is available as <code>Liesenfeld_2013_dabigatran</code>.</p>
 <div class="section level3">
 <h3 id="driver-definition">Driver definition<a class="anchor" aria-label="anchor" href="#driver-definition"></a>
 </h3>
-<p><code>CU_DABIGATRAN_UM</code> is the unbound sum of dabigatran and
-its acyl-glucuronide. It excludes drug bound to plasma proteins and drug
-bound to idarucizumab. This matches the assays in the source studies,
-which hydrolysed the glucuronide and ultrafiltered the sample. A total
-plasma concentration must be multiplied by the unbound fraction (about
-0.65) before use. A value in ng/mL must be divided by 471.5.</p>
+<p><code>CONC_DABIGATRAN_UNBOUND_UM</code> is the unbound sum of
+dabigatran and its acyl-glucuronide. It excludes drug bound to plasma
+proteins and drug bound to idarucizumab. This matches the assays in the
+source studies, which hydrolysed the glucuronide and ultrafiltered the
+sample. A total plasma concentration must be multiplied by the unbound
+fraction (about 0.65) before use. A value in ng/mL must be divided by
+471.5.</p>
 </div>
 <div class="section level3">
 <h3 id="no-iiv-and-no-residual-error">No IIV and no residual error<a class="anchor" aria-label="anchor" href="#no-iiv-and-no-residual-error"></a>

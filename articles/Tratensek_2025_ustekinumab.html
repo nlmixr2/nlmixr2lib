@@ -316,8 +316,8 @@ deviations</td>
 <td>Poster Table II (Model parametrization)</td>
 </tr>
 <tr class="even">
-<td>QE algebraic binding (<code>cfree</code>, <code>complex</code>,
-<code>tfree</code>)</td>
+<td>QE algebraic binding (<code>Cc_unbound</code>, <code>complex</code>,
+<code>target_unbound</code>)</td>
 <td>n/a</td>
 <td>Gibiansky et al. 2008 Eq. 7 (poster ref. 7); Poster Figure 1</td>
 </tr>
@@ -462,8 +462,8 @@ nonlinear TMDD disposition.</p>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalogitfdepot'</span></span>
 <span><span class="va">t0_expected</span> <span class="op">&lt;-</span> <span class="fl">21.2</span> <span class="op">/</span> <span class="fl">950.4</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_hold</span><span class="op">$</span><span class="va">total_target</span> <span class="op">-</span> <span class="va">t0_expected</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_hold</span><span class="op">$</span><span class="va">tfree</span> <span class="op">-</span> <span class="va">t0_expected</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_hold</span><span class="op">$</span><span class="va">target_total</span> <span class="op">-</span> <span class="va">t0_expected</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_hold</span><span class="op">$</span><span class="va">target_unbound</span> <span class="op">-</span> <span class="va">t0_expected</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-8</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sim_hold</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-10</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -562,16 +562,16 @@ dynamics of the Gibiansky QE-TMDD model.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">typ_390</span> <span class="op">&lt;-</span> <span class="va">sim_typ</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">treatment</span> <span class="op">==</span> <span class="st">"390 mg IV + 90 mg SC Q8W"</span>, <span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">24</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">cfree</span>, <span class="va">ctot</span>, <span class="va">total_target</span>, <span class="va">tfree</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc_unbound</span>, <span class="va">Cc_total</span>, <span class="va">target_total</span>, <span class="va">target_unbound</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span></span>
-<span>    cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">cfree</span>, <span class="va">ctot</span>, <span class="va">total_target</span>, <span class="va">tfree</span><span class="op">)</span>,</span>
+<span>    cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">Cc_unbound</span>, <span class="va">Cc_total</span>, <span class="va">target_total</span>, <span class="va">target_unbound</span><span class="op">)</span>,</span>
 <span>    names_to <span class="op">=</span> <span class="st">"species"</span>,</span>
 <span>    values_to <span class="op">=</span> <span class="st">"conc"</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    species <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span></span>
 <span>      <span class="va">species</span>,</span>
-<span>      levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ctot"</span>, <span class="st">"cfree"</span>, <span class="st">"total_target"</span>, <span class="st">"tfree"</span><span class="op">)</span>,</span>
+<span>      levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Cc_total"</span>, <span class="st">"Cc_unbound"</span>, <span class="st">"target_total"</span>, <span class="st">"target_unbound"</span><span class="op">)</span>,</span>
 <span>      labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>        <span class="st">"Total drug (free + complex)"</span>,</span>
 <span>        <span class="st">"Free drug (Cc)"</span>,</span>
@@ -1033,12 +1033,12 @@ high uncertainty (107% RSE) and <code>IIV F</code> carries 67% RSE.</li>
 the Gibiansky QE-TMDD formulation and the Ljubljana group’s ImmunoGuide
 free-ustekinumab ELISA assay (<code>Aguiar_2021_ustekinumab</code>),
 <code>Cc</code> is set to free (unbound) central ustekinumab
-(<code>cfree</code>, nmol/L). Because <code>kdeg</code> (950.4 1/day)
-greatly exceeds <code>kint</code> (0.0152 1/day), drug binding protects
-the soluble target from rapid degradation and produces substantial
-accumulation of the drug-target complex relative to the drug-free
-baseline <code>R0 = ksyn / kdeg = 0.0223 nmol/L</code>; free and total
-ustekinumab concentrations therefore differ appreciably during
+(<code>Cc_unbound</code>, nmol/L). Because <code>kdeg</code> (950.4
+1/day) greatly exceeds <code>kint</code> (0.0152 1/day), drug binding
+protects the soluble target from rapid degradation and produces
+substantial accumulation of the drug-target complex relative to the
+drug-free baseline <code>R0 = ksyn / kdeg = 0.0223 nmol/L</code>; free
+and total ustekinumab concentrations therefore differ appreciably during
 therapy.</li>
 <li>
 <strong>Molecular weight for mg-to-nmol conversion.</strong> The

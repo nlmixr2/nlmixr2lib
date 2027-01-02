@@ -223,13 +223,13 @@ IIV for this analysis.</p>
 8.88%)</td>
 </tr>
 <tr class="odd">
-<td><code>logitfnh</code></td>
+<td><code>logitf_nonhepatic</code></td>
 <td>qlogis(0.129)</td>
 <td>Yoshida 2018 Table 2, RIF-CPI column ‘fNH’ = 12.9 % (RSE 6.66%);
 estimated</td>
 </tr>
 <tr class="even">
-<td><code>lkiu</code></td>
+<td><code>lki_oatp_rif</code></td>
 <td>log(0.0203)</td>
 <td>Yoshida 2018 Table 2, RIF-CPI column ‘Ki,u (uM)’ = 0.0203 (RSE
 17.0%)</td>
@@ -401,26 +401,26 @@ of the original Yoshida 2018 fit – the original used a time-varying
 Simcyp-predicted portal-vein profile that is not reproducible from the
 available sources.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fnh</span> <span class="op">&lt;-</span> <span class="fl">0.129</span></span>
-<span><span class="va">kiu</span> <span class="op">&lt;-</span> <span class="fl">0.0203</span></span>
+<code class="sourceCode R"><span><span class="va">f_nonhepatic</span> <span class="op">&lt;-</span> <span class="fl">0.129</span></span>
+<span><span class="va">ki_oatp_rif</span> <span class="op">&lt;-</span> <span class="fl">0.0203</span></span>
 <span><span class="va">baseline</span> <span class="op">&lt;-</span> <span class="fl">0.863</span></span>
 <span></span>
 <span><span class="va">cinh_grid</span> <span class="op">&lt;-</span> <span class="fl">10</span> <span class="op">^</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>, <span class="fl">2</span>, length.out <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
-<span><span class="va">css_grid</span>  <span class="op">&lt;-</span> <span class="va">baseline</span> <span class="op">/</span> <span class="op">(</span><span class="va">fnh</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">fnh</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">cinh_grid</span> <span class="op">/</span> <span class="va">kiu</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">css_grid</span>  <span class="op">&lt;-</span> <span class="va">baseline</span> <span class="op">/</span> <span class="op">(</span><span class="va">f_nonhepatic</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">f_nonhepatic</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">cinh_grid</span> <span class="op">/</span> <span class="va">ki_oatp_rif</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">ratio_grid</span> <span class="op">&lt;-</span> <span class="va">css_grid</span> <span class="op">/</span> <span class="va">baseline</span></span>
 <span></span>
 <span><span class="va">inhib_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>cinh <span class="op">=</span> <span class="va">cinh_grid</span>, css <span class="op">=</span> <span class="va">css_grid</span>, ratio <span class="op">=</span> <span class="va">ratio_grid</span><span class="op">)</span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">inhib_df</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">cinh</span>, <span class="va">ratio</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_x_log10</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_hline</span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="va">fnh</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, alpha <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_vline</span><span class="op">(</span>xintercept <span class="op">=</span> <span class="va">kiu</span>, linetype <span class="op">=</span> <span class="st">"dotted"</span>, alpha <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_hline</span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="va">f_nonhepatic</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, alpha <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_vline</span><span class="op">(</span>xintercept <span class="op">=</span> <span class="va">ki_oatp_rif</span>, linetype <span class="op">=</span> <span class="st">"dotted"</span>, alpha <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Sustained rifampin unbound portal-vein concentration (umol/L, log scale)"</span>,</span>
 <span>       y <span class="op">=</span> <span class="st">"Steady-state CPI ratio (Css / Baseline)"</span>,</span>
 <span>       title <span class="op">=</span> <span class="st">"Yoshida 2018 RIF-CPI inhibition response (algebra-only)"</span>,</span>
 <span>       caption <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span></span>
-<span>         <span class="st">"Dotted vertical line: Ki,u = "</span>, <span class="va">kiu</span>, <span class="st">" umol/L; "</span>,</span>
-<span>         <span class="st">"dashed horizontal asymptote: 1 / fNH = "</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">fnh</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>         <span class="st">"Dotted vertical line: Ki,u = "</span>, <span class="va">ki_oatp_rif</span>, <span class="st">" umol/L; "</span>,</span>
+<span>         <span class="st">"dashed horizontal asymptote: 1 / fNH = "</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">f_nonhepatic</span>, <span class="fl">2</span><span class="op">)</span>,</span>
 <span>         <span class="st">" (complete hepatic inhibition)."</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">theme_minimal</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p><img src="Yoshida_2018_coproporphyrin_I_rifampin_files/figure-html/inhib-curve-1.png" class="r-plt" alt="" width="672"></p>

@@ -283,21 +283,21 @@ compound-specific inputs across all four files under
 <td>SI1 Table 1; SI2 (Brown et al. 1997)</td>
 </tr>
 <tr class="even">
-<td>Intestinal subcompartment geometry (<code>v_in</code>,
-<code>sa_in</code>)</td>
+<td>Intestinal subcompartment geometry
+(<code>v_intestine_segment</code>, <code>sa_in</code>)</td>
 <td>
 <code>0.0012</code> L; <code>0.134</code> dm^2</td>
 <td>SI2 (<code>Vin</code>, <code>SAin</code>)</td>
 </tr>
 <tr class="odd">
 <td>Intestinal transit and fecal rates (<code>lktr</code>,
-<code>lkfec</code>)</td>
+<code>lkfeces</code>)</td>
 <td>
 <code>log(4.17)</code> 1/h; <code>log(0.0198)</code> 1/h</td>
 <td>SI2 (<code>kin</code>, <code>kfe</code>)</td>
 </tr>
 <tr class="even">
-<td>Rat liver S9 protein yield (<code>s9p</code>)</td>
+<td>Rat liver S9 protein yield (<code>s9pgl</code>)</td>
 <td>
 <code>87</code> g/kg liver (<code>87*1000</code> mg/kg)</td>
 <td>Methods; SI2 (<code>S9P</code>, Chiu &amp; Ginsberg 2011)</td>
@@ -423,7 +423,7 @@ levels and routes from Table 3 and Figure 5. Doses are converted from
 <code>345.65</code> g/mol (MXC). Oral doses enter <code>transit1</code>
 and IV bolus doses enter <code>a_blood</code>. All observation records
 target the ODE state <code>a_blood</code> (returning both
-<code>Cc</code> and <code>Cfree</code>).</p>
+<code>Cc</code> and <code>Cc_unbound</code>).</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bw_ref</span> <span class="op">&lt;-</span> <span class="fl">0.25</span></span>
 <span></span>
@@ -689,7 +689,7 @@ when perturbing individual blood flow fractions).</p>
 <span>  QRc <span class="op">=</span> <span class="st">"fq_rapidly_perfused"</span>,</span>
 <span>  QSc <span class="op">=</span> <span class="st">"fq_slowly_perfused"</span>,</span>
 <span>  Papp <span class="op">=</span> <span class="st">"log10_papp_caco2"</span>,</span>
-<span>  Vin <span class="op">=</span> <span class="st">"v_in"</span>,</span>
+<span>  Vin <span class="op">=</span> <span class="st">"v_intestine_segment"</span>,</span>
 <span>  SAin <span class="op">=</span> <span class="st">"sa_in"</span>,</span>
 <span>  kin <span class="op">=</span> <span class="st">"lktr"</span>,</span>
 <span>  PR <span class="op">=</span> <span class="st">"lkp_rapidly_perfused"</span>,</span>

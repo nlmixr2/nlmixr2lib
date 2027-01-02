@@ -218,8 +218,9 @@ still-conjugated species; the bare canonical names hold the released
 <li>The <strong>dose enters <code>blood_np</code> only</strong> – just
 the conjugate is administered.</li>
 <li>The conjugate <strong>extravasates</strong> into liver and spleen at
-fitted rates (<code>nbl</code>, <code>nbs</code>); <code>nbr</code> is
-fixed at zero. There is <strong>no separate nanoparticle clearance
+fitted rates (<code>ps_liver_nanoparticle</code>,
+<code>ps_spleen_nanoparticle</code>); <code>ps_other_nanoparticle</code>
+is fixed at zero. There is <strong>no separate nanoparticle clearance
 term</strong>: the conjugate disappears only by releasing its API.</li>
 <li>API <strong>release is first-order and
 compartment-specific</strong>, and the rate constants differ ~20-fold
@@ -530,11 +531,11 @@ traces).</caption>
 <td align="right">85.9000000</td>
 </tr>
 <tr class="even">
-<td align="left">kdl</td>
+<td align="left">kd_liver</td>
 <td align="right">0.5991500</td>
 </tr>
 <tr class="odd">
-<td align="left">pl</td>
+<td align="left">kns_liver</td>
 <td align="right">1.3100000</td>
 </tr>
 <tr class="even">
@@ -542,11 +543,11 @@ traces).</caption>
 <td align="right">217.8400000</td>
 </tr>
 <tr class="odd">
-<td align="left">kds</td>
+<td align="left">kd_spleen</td>
 <td align="right">0.6323800</td>
 </tr>
 <tr class="even">
-<td align="left">ps</td>
+<td align="left">kns_spleen</td>
 <td align="right">0.2920000</td>
 </tr>
 <tr class="odd">
@@ -558,19 +559,19 @@ traces).</caption>
 <td align="right">0.4500000</td>
 </tr>
 <tr class="odd">
-<td align="left">vnb</td>
+<td align="left">v_blood_nanoparticle</td>
 <td align="right">0.0900000</td>
 </tr>
 <tr class="even">
-<td align="left">nbl</td>
+<td align="left">ps_liver_nanoparticle</td>
 <td align="right">0.0001078</td>
 </tr>
 <tr class="odd">
-<td align="left">nbs</td>
+<td align="left">ps_spleen_nanoparticle</td>
 <td align="right">0.0000040</td>
 </tr>
 <tr class="even">
-<td align="left">nbr</td>
+<td align="left">ps_other_nanoparticle</td>
 <td align="right">0.0000000</td>
 </tr>
 <tr class="odd">
@@ -744,9 +745,9 @@ own output column at those rows.</p>
 <span>  <span class="va">s</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">transmute</span><span class="op">(</span></span>
 <span>      species <span class="op">=</span> <span class="va">sp</span>, dose <span class="op">=</span> <span class="va">ds</span>, time <span class="op">=</span> <span class="va">time</span>,</span>
-<span>      `Total API_Plasma`    <span class="op">=</span> <span class="va">CplasmaTotal</span>,</span>
-<span>      `Total API_Liver`     <span class="op">=</span> <span class="va">CliverTotal</span>,</span>
-<span>      `Total API_Spleen`    <span class="op">=</span> <span class="va">CspleenTotal</span>,</span>
+<span>      `Total API_Plasma`    <span class="op">=</span> <span class="va">Cc_total</span>,</span>
+<span>      `Total API_Liver`     <span class="op">=</span> <span class="va">Cliver_total</span>,</span>
+<span>      `Total API_Spleen`    <span class="op">=</span> <span class="va">Cspleen_total</span>,</span>
 <span>      `Released API_Plasma` <span class="op">=</span> <span class="va">Cc</span>,</span>
 <span>      `Released API_Liver`  <span class="op">=</span> <span class="va">CliverReleased</span>,</span>
 <span>      `Released API_Spleen` <span class="op">=</span> <span class="va">CspleenReleased</span></span>
@@ -1400,8 +1401,8 @@ row-group above it, which reads as a copy-paste of the wrong two cells
 during table assembly. The <strong>S3 File values are packaged</strong>,
 because S3 is the code the paper states generated the simulations. Every
 other value in Tables 4 and 5 reconciles with S3 to rounding. This
-affects only the residual-blood term of <code>CliverTotal</code> and
-<code>CspleenTotal</code> (Eqs 20-21).</li>
+affects only the residual-blood term of <code>Cliver_total</code> and
+<code>Cspleen_total</code> (Eqs 20-21).</li>
 <li>
 <strong>Hematocrit is not in the paper.</strong>
 <code>hct = 0.45</code> appears only in the S3 File

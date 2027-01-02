@@ -178,8 +178,8 @@ week of sampling in study PEP0201.</li>
 <strong>Total SN-38 (tSN38)</strong> – the sum of two terms:
 <ul>
 <li>
-<em>unencapsulated</em> SN-38 (<code>Cu_sn38</code>), a
-one-compartment model formed from tIRI by a single first-order rate
+<em>unencapsulated</em> SN-38 (<code>Cc_sn38_unencapsulated</code>),
+a one-compartment model formed from tIRI by a single first-order rate
 constant <code>kmet</code> that lumps together release of irinotecan
 from the liposome and its conversion to SN-38, and eliminated with
 clearance <code>cl_sn38</code>. Its volume is <em>not</em> estimated:
@@ -872,7 +872,7 @@ much later and is what the exposure-response analyses use.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span></span>
 <span>    time <span class="op">=</span> <span class="va">.data</span><span class="op">$</span><span class="va">time</span>,</span>
 <span>    `Encapsulated SN-38` <span class="op">=</span> <span class="va">.data</span><span class="op">$</span><span class="va">Ce_sn38</span> <span class="op">*</span> <span class="fl">1000</span>,</span>
-<span>    `Unencapsulated SN-38` <span class="op">=</span> <span class="va">.data</span><span class="op">$</span><span class="va">Cu_sn38</span> <span class="op">*</span> <span class="fl">1000</span>,</span>
+<span>    `Unencapsulated SN-38` <span class="op">=</span> <span class="va">.data</span><span class="op">$</span><span class="va">Cc_sn38_unencapsulated</span> <span class="op">*</span> <span class="fl">1000</span>,</span>
 <span>    `Total SN-38` <span class="op">=</span> <span class="va">.data</span><span class="op">$</span><span class="va">Cc_sn38</span> <span class="op">*</span> <span class="fl">1000</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="op">-</span><span class="st">"time"</span>, names_to <span class="op">=</span> <span class="st">"component"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -889,7 +889,7 @@ components, typical subject, 70 mg/m^2.
 </div>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">peak_e</span> <span class="op">&lt;-</span> <span class="va">split_sim</span><span class="op">$</span><span class="va">time</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">split_sim</span><span class="op">$</span><span class="va">Ce_sn38</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="va">peak_u</span> <span class="op">&lt;-</span> <span class="va">split_sim</span><span class="op">$</span><span class="va">time</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">split_sim</span><span class="op">$</span><span class="va">Cu_sn38</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">peak_u</span> <span class="op">&lt;-</span> <span class="va">split_sim</span><span class="op">$</span><span class="va">time</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">split_sim</span><span class="op">$</span><span class="va">Cc_sn38_unencapsulated</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Encapsulated SN-38 peaks at %.2f weeks; unencapsulated SN-38 peaks at %.2f weeks (%.0f h)."</span>,</span>
 <span>  <span class="va">peak_e</span>, <span class="va">peak_u</span>, <span class="va">peak_u</span> <span class="op">*</span> <span class="fl">24</span> <span class="op">*</span> <span class="fl">7</span></span>
@@ -934,7 +934,7 @@ describes.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    tIRI <span class="op">=</span> <span class="va">.data</span><span class="op">$</span><span class="va">Cc</span>,</span>
 <span>    tSN38 <span class="op">=</span> <span class="va">.data</span><span class="op">$</span><span class="va">Cc_sn38</span> <span class="op">*</span> <span class="fl">1000</span>,</span>
-<span>    uSN38 <span class="op">=</span> <span class="va">.data</span><span class="op">$</span><span class="va">Cu_sn38</span> <span class="op">*</span> <span class="fl">1000</span></span>
+<span>    uSN38 <span class="op">=</span> <span class="va">.data</span><span class="op">$</span><span class="va">Cc_sn38_unencapsulated</span> <span class="op">*</span> <span class="fl">1000</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
 <span><span class="va">dose_df</span> <span class="op">&lt;-</span> <span class="va">cohort</span> <span class="op">|&gt;</span></span>
@@ -1022,7 +1022,7 @@ reported separately below for context.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    tIRI <span class="op">=</span> <span class="va">.data</span><span class="op">$</span><span class="va">Cc</span>,</span>
 <span>    tSN38 <span class="op">=</span> <span class="va">.data</span><span class="op">$</span><span class="va">Cc_sn38</span> <span class="op">*</span> <span class="fl">1000</span>,</span>
-<span>    uSN38 <span class="op">=</span> <span class="va">.data</span><span class="op">$</span><span class="va">Cu_sn38</span> <span class="op">*</span> <span class="fl">1000</span></span>
+<span>    uSN38 <span class="op">=</span> <span class="va">.data</span><span class="op">$</span><span class="va">Cc_sn38_unencapsulated</span> <span class="op">*</span> <span class="fl">1000</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl', 'etalcl_sn38', 'etalkmet', 'etalfsn38'</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl', 'etalcl_sn38', 'etalkmet', 'etalfsn38'</span></span>
@@ -1422,7 +1422,7 @@ lower rate of diarrhea.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
 <span>    `tIRI Cmax (ug/mL)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">.data</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>    `tIRI AUC0-2wk (ug*week/mL)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu">trapezoid</span><span class="op">(</span><span class="va">.data</span><span class="op">$</span><span class="va">time</span>, <span class="va">.data</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>,</span>
-<span>    `uSN38 Cmax (ng/mL)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">.data</span><span class="op">$</span><span class="va">Cu_sn38</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1000</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>    `uSN38 Cmax (ng/mL)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">.data</span><span class="op">$</span><span class="va">Cc_sn38_unencapsulated</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1000</span>, <span class="fl">2</span><span class="op">)</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl', 'etalcl_sn38', 'etalkmet', 'etalfsn38'</span></span>
@@ -1519,9 +1519,9 @@ that threshold.</p>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="co"># Cohort median (7 umol/L) against the paper's hyperbilirubinaemia threshold.</span></span>
-<span><span class="va">usn38_low</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu">bili_profile</span><span class="op">(</span><span class="fl">7</span><span class="op">)</span><span class="op">$</span><span class="va">Cu_sn38</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1000</span></span>
+<span><span class="va">usn38_low</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu">bili_profile</span><span class="op">(</span><span class="fl">7</span><span class="op">)</span><span class="op">$</span><span class="va">Cc_sn38_unencapsulated</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1000</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl', 'etalcl_sn38', 'etalkmet', 'etalfsn38'</span></span>
-<span><span class="va">usn38_high</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu">bili_profile</span><span class="op">(</span><span class="fl">17.1</span><span class="op">)</span><span class="op">$</span><span class="va">Cu_sn38</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1000</span></span>
+<span><span class="va">usn38_high</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu">bili_profile</span><span class="op">(</span><span class="fl">17.1</span><span class="op">)</span><span class="op">$</span><span class="va">Cc_sn38_unencapsulated</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1000</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalvc', 'etalcl', 'etalcl_sn38', 'etalkmet', 'etalfsn38'</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span></span>

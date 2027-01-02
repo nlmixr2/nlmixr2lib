@@ -346,19 +346,20 @@ mL/min</td>
 </tr>
 <tr class="odd">
 <td>Cure <code>logit_ref</code>,
-<code>cov_log10faucmic_success</code>
+<code>cov_log10aucmic_unbound_success</code>
 </td>
 <td>-0.4565, 1.0865</td>
 <td>Table 6, continuous model; log10 per footnote a</td>
 </tr>
 <tr class="even">
-<td>CART <code>logit_ref</code>, <code>cov_faucmic28_success</code>
+<td>CART <code>logit_ref</code>,
+<code>cov_aucmic28_unbound_success</code>
 </td>
 <td>-0.4055, 2.8214</td>
 <td>Table 6, categorical model</td>
 </tr>
 <tr class="odd">
-<td>CART split <code>faucmic_split</code>
+<td>CART split <code>aucmic_unbound_split</code>
 </td>
 <td>28 h</td>
 <td>Table 6 footnote b; Results</td>
@@ -1128,13 +1129,13 @@ covariate grid below spans fAUC0-24/MIC from 1 to 1000 h.</p>
 <code class="sourceCode R"><span><span class="va">ratio_grid</span> <span class="op">&lt;-</span> <span class="fl">10</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">3</span>, length.out <span class="op">=</span> <span class="fl">121</span><span class="op">)</span></span>
 <span><span class="va">cov_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>AUC_GARENOXACIN <span class="op">=</span> <span class="va">ratio_grid</span> <span class="op">/</span> <span class="fl">0.25</span>, MIC <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">er_curve</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
-<span>  faucmic <span class="op">=</span> <span class="va">ratio_grid</span>,</span>
+<span>  aucmic_unbound <span class="op">=</span> <span class="va">ratio_grid</span>,</span>
 <span>  continuous <span class="op">=</span> <span class="fu">er_eval</span><span class="op">(</span><span class="va">mod_cure</span>, <span class="va">cov_grid</span><span class="op">)</span>,</span>
 <span>  cart <span class="op">=</span> <span class="fu">er_eval</span><span class="op">(</span><span class="va">mod_cart</span>, <span class="va">cov_grid</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">er_curve</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="op">-</span><span class="va">faucmic</span>, names_to <span class="op">=</span> <span class="st">"model"</span>, values_to <span class="op">=</span> <span class="st">"p"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">faucmic</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">p</span>, linetype <span class="op">=</span> <span class="va">model</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="op">-</span><span class="va">aucmic_unbound</span>, names_to <span class="op">=</span> <span class="st">"model"</span>, values_to <span class="op">=</span> <span class="st">"p"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">aucmic_unbound</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">p</span>, linetype <span class="op">=</span> <span class="va">model</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_vline</span><span class="op">(</span>xintercept <span class="op">=</span> <span class="fl">28</span>, linetype <span class="op">=</span> <span class="st">"dotted"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_x_log10</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>

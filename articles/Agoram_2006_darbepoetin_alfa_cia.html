@@ -416,7 +416,7 @@ PCNT &gt; 0</td>
 </tr>
 <tr class="odd">
 <td>C0 (eEPO)</td>
-<td><code>leepo</code></td>
+<td><code>lrbase_epo</code></td>
 <td>0.415 ng/mL</td>
 <td>Table 3</td>
 </tr>
@@ -453,7 +453,7 @@ PCNT &gt; 0</td>
 </tr>
 <tr class="odd">
 <td>omega^2 C0</td>
-<td><code>etaleepo</code></td>
+<td><code>etalrbase_epo</code></td>
 <td>0.501</td>
 <td>Table 3</td>
 </tr>
@@ -581,7 +581,7 @@ zeroed.</p>
 <span><span class="co"># additive eEPO baseline that never decays would make AUCinf infinite.</span></span>
 <span><span class="va">sim_pk</span> <span class="op">&lt;-</span> <span class="va">sim_pk</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>Cdrug <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">Cc</span> <span class="op">-</span> <span class="va">eepo</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>Cdrug <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">Cc</span> <span class="op">-</span> <span class="va">rbase_epo</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ggplot</span><span class="op">(</span><span class="va">sim_pk</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">Cc</span>, colour <span class="op">=</span> <span class="va">arm</span>, linetype <span class="op">=</span> <span class="va">arm</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>

@@ -214,7 +214,7 @@ cisplatin’</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lv_ip</code> (VIP)</td>
+<code>lv_peritoneum</code> (VIP)</td>
 <td>2.26 L</td>
 <td>Supplementary Table S1</td>
 </tr>
@@ -244,7 +244,7 @@ cisplatin’</td>
 </tr>
 <tr class="even">
 <td>
-<code>lk23</code> (K23)</td>
+<code>lk_central_bound</code> (K23)</td>
 <td>0.394 1/h</td>
 <td>Supplementary Table S1</td>
 </tr>
@@ -270,7 +270,7 @@ cisplatin’</td>
 <td>Supplementary Table S1</td>
 </tr>
 <tr class="odd">
-<td><code>etalk23</code></td>
+<td><code>etalk_central_bound</code></td>
 <td>6.4% CV -&gt; 0.004088</td>
 <td>Supplementary Table S1</td>
 </tr>
@@ -295,7 +295,7 @@ cisplatin’</td>
 <td>Supplementary Table S1 (epsilon UF plasma 29.2%)</td>
 </tr>
 <tr class="even">
-<td><code>propSd_Cbound</code></td>
+<td><code>propSd_Cc_bound</code></td>
 <td>0.261</td>
 <td>Supplementary Table S1 (epsilon bound plasma 26.1%)</td>
 </tr>
@@ -368,9 +368,9 @@ infusion, the reference the paper uses for Tmax.</p>
 <span>  keep <span class="op">=</span> <span class="st">"tinf"</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka_ip', 'etalk12', 'etalk21', 'etalk23', 'etalv_bound'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka_ip', 'etalk12', 'etalk21', 'etalk_central_bound', 'etalv_bound'</span></span>
 <span><span class="co">#&gt; Warning: multi-subject simulation without 'omega'</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">sim_typ</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">sim_typ</span><span class="op">$</span><span class="va">Ctot</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">sim_typ</span><span class="op">$</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">sim_typ</span><span class="op">$</span><span class="va">Cc_total</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="pknca-on-the-typical-value-solves">PKNCA on the typical-value solves<a class="anchor" aria-label="anchor" href="#pknca-on-the-typical-value-solves"></a>
 </h3>
@@ -380,8 +380,8 @@ infusion, the reference the paper uses for Tmax.</p>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, conc <span class="op">=</span> <span class="va">Cc</span>, analyte <span class="op">=</span> <span class="st">"Ultrafiltered plasma"</span><span class="op">)</span>,</span>
 <span>  <span class="va">sim_typ</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Ctot</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, conc <span class="op">=</span> <span class="va">Ctot</span>, analyte <span class="op">=</span> <span class="st">"Total plasma"</span><span class="op">)</span></span>
+<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">Cc_total</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">time</span>, conc <span class="op">=</span> <span class="va">Cc_total</span>, analyte <span class="op">=</span> <span class="st">"Total plasma"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">dose_df</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="va">table2</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">id</span>, time <span class="op">=</span> <span class="fl">0</span>, amt <span class="op">=</span> <span class="va">dose</span>, analyte <span class="op">=</span> <span class="st">"Ultrafiltered plasma"</span><span class="op">)</span>,</span>
@@ -659,9 +659,9 @@ the shapes in Supplementary Figs S2 and S3.</p>
 <span>  events <span class="op">=</span> <span class="fu">build_events</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1L</span>, dose <span class="op">=</span> <span class="fl">170</span>, tinf <span class="op">=</span> <span class="fl">55</span> <span class="op">/</span> <span class="fl">60</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  returnType <span class="op">=</span> <span class="st">"data.frame"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka_ip', 'etalk12', 'etalk21', 'etalk23', 'etalv_bound'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalka_ip', 'etalk12', 'etalk21', 'etalk_central_bound', 'etalv_bound'</span></span>
 <span><span class="va">typ_one</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, `Ultrafiltered` <span class="op">=</span> <span class="va">Cc</span>, `Protein-bound` <span class="op">=</span> <span class="va">Cbound</span>, `Total` <span class="op">=</span> <span class="va">Ctot</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">time</span>, `Ultrafiltered` <span class="op">=</span> <span class="va">Cc</span>, `Protein-bound` <span class="op">=</span> <span class="va">Cc_bound</span>, `Total` <span class="op">=</span> <span class="va">Cc_total</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="op">-</span><span class="va">time</span>, names_to <span class="op">=</span> <span class="st">"fraction"</span>, values_to <span class="op">=</span> <span class="st">"conc"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">time</span>, <span class="va">conc</span>, colour <span class="op">=</span> <span class="va">fraction</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>

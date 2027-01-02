@@ -244,7 +244,7 @@ below.</p>
 </td>
 </tr>
 <tr class="even">
-<td>Initial conditions (<code>dar0</code>, <code>cells0</code>,
+<td>Initial conditions (<code>mdar</code>, <code>cells0</code>,
 <code>E1_0</code> … <code>BTK_0</code>, <code>PTEN</code>)</td>
 <td>21</td>
 <td>Supplementary Table S1, sheet <strong>Species</strong>
@@ -368,12 +368,12 @@ each homodimer, so it carries a factor of two there.</p>
 <span><span class="va">cellV</span>   <span class="op">&lt;-</span> <span class="fl">1e-12</span>                       <span class="co"># L; Table S1 sheet Compartments</span></span>
 <span><span class="va">per_cell</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">nM</span><span class="op">)</span> <span class="va">nM</span> <span class="op">*</span> <span class="fl">1e-9</span> <span class="op">*</span> <span class="va">cellV</span> <span class="op">*</span> <span class="va">NA_AVO</span></span>
 <span></span>
-<span><span class="va">s0</span> <span class="op">&lt;-</span> <span class="fu">run</span><span class="op">(</span><span class="fu">events</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">conc_reference_hill</span> <span class="op">&lt;-</span> <span class="fu">run</span><span class="op">(</span><span class="fu">events</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">totals</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  EGFR <span class="op">=</span> <span class="va">s0</span><span class="op">$</span><span class="va">E1</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="va">s0</span><span class="op">$</span><span class="va">EGF_E1</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
-<span>  HER2 <span class="op">=</span> <span class="va">s0</span><span class="op">$</span><span class="va">E2</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">s0</span><span class="op">$</span><span class="va">E2_E2</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">s0</span><span class="op">$</span><span class="va">E2_E2p</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="va">s0</span><span class="op">$</span><span class="va">E2_E3</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="va">s0</span><span class="op">$</span><span class="va">E2_E3p</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
-<span>  HER3 <span class="op">=</span> <span class="va">s0</span><span class="op">$</span><span class="va">E3</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="va">s0</span><span class="op">$</span><span class="va">E2_E3</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="va">s0</span><span class="op">$</span><span class="va">E2_E3p</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
-<span>  HER4 <span class="op">=</span> <span class="va">s0</span><span class="op">$</span><span class="va">E4</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
+<span>  EGFR <span class="op">=</span> <span class="va">conc_reference_hill</span><span class="op">$</span><span class="va">E1</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="va">conc_reference_hill</span><span class="op">$</span><span class="va">EGF_E1</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
+<span>  HER2 <span class="op">=</span> <span class="va">conc_reference_hill</span><span class="op">$</span><span class="va">E2</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">conc_reference_hill</span><span class="op">$</span><span class="va">E2_E2</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">conc_reference_hill</span><span class="op">$</span><span class="va">E2_E2p</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="va">conc_reference_hill</span><span class="op">$</span><span class="va">E2_E3</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="va">conc_reference_hill</span><span class="op">$</span><span class="va">E2_E3p</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
+<span>  HER3 <span class="op">=</span> <span class="va">conc_reference_hill</span><span class="op">$</span><span class="va">E3</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="va">conc_reference_hill</span><span class="op">$</span><span class="va">E2_E3</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="va">conc_reference_hill</span><span class="op">$</span><span class="va">E2_E3p</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
+<span>  HER4 <span class="op">=</span> <span class="va">conc_reference_hill</span><span class="op">$</span><span class="va">E4</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">published</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>EGFR <span class="op">=</span> <span class="fl">150000</span>, HER2 <span class="op">=</span> <span class="fl">1500000</span>, HER3 <span class="op">=</span> <span class="fl">40000</span>, HER4 <span class="op">=</span> <span class="fl">2000</span><span class="op">)</span></span>
 <span></span>
@@ -1155,12 +1155,14 @@ plus capecitabine alone refers to its Figure 7e simulation over a full
 </h2>
 <p>The paper identifies NRG1 as a resistance mechanism: NRG1 drives the
 HER3/HER2 and HER4/HER2 heterodimers, whose phosphorylation lapatinib
-inhibits only weakly (<code>km7</code> = 1.5e5 and <code>km8</code> =
-1e5, against <code>km3</code> = 5000 for the HER2 homodimer). It then
-reports that “blocking the binding between NRG1 and HER3 (mimicking the
-effect of HER3 antibodies, as suggested by the sensitivity analysis) can
-overcome resistance and restore the antitumor activity of TKI (Fig. 7h)”
-- that is, a reduction in <code>k8on</code>.</p>
+inhibits only weakly (<code>ic50_hill_lapatinib_nrg1_her3_her2</code> =
+1.5e5 and <code>ec50_hill_kdeg_lapatinib_nrg1_her3_her2</code> = 1e5,
+against <code>ic50_hill_lapatinib_her2_her2</code> = 5000 for the HER2
+homodimer). It then reports that “blocking the binding between NRG1 and
+HER3 (mimicking the effect of HER3 antibodies, as suggested by the
+sensitivity analysis) can overcome resistance and restore the antitumor
+activity of TKI (Fig. 7h)” - that is, a reduction in
+<code>kon_nrg1_her3</code>.</p>
 <p><code>NRG1</code> has no synthesis reaction in the published system:
 its only ODE is <code>d(NRG1)/dt = 1/Cell * (-v44 - v49)</code>, so it
 is consumed irreversibly by binding to HER3 and HER4. A one-off NRG1
@@ -1180,7 +1182,7 @@ exogenous production rate, delivered as a zero-order infusion into the
 <span>  <span class="st">"Lapatinib, NRG1 1 nM/day"</span>              <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>prod <span class="op">=</span> <span class="fl">1</span>,  p <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="st">"Lapatinib, NRG1 10 nM/day"</span>             <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>prod <span class="op">=</span> <span class="fl">10</span>, p <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="st">"Lapatinib + HER3 blockade, NRG1 10 nM/day"</span> <span class="op">=</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>prod <span class="op">=</span> <span class="fl">10</span>, p <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>k8on <span class="op">=</span> <span class="fl">0.354</span> <span class="op">*</span> <span class="fl">1440</span> <span class="op">*</span> <span class="fl">0.01</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>prod <span class="op">=</span> <span class="fl">10</span>, p <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kon_nrg1_her3 <span class="op">=</span> <span class="fl">0.354</span> <span class="op">*</span> <span class="fl">1440</span> <span class="op">*</span> <span class="fl">0.01</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">nrg1_sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="fu">dplyr</span><span class="fu">::</span><span class="va"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">nrg1_arms</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">nm</span><span class="op">)</span> <span class="op">{</span></span>
@@ -1275,39 +1277,43 @@ treated tumour past the control). This matches the paper’s Figure 4f
 result in vitro, where “the addition of NRG1 promotes cell proliferation
 and confers resistance to lapatinib dose-dependently”.</p>
 <p>The <strong>HER3-blockade</strong> half does not reproduce. Reducing
-<code>k8on</code> 100-fold leaves the day-20 volume unchanged or
-marginally worse, and that result is robust across everything that could
-reasonably be varied:</p>
+<code>kon_nrg1_her3</code> 100-fold leaves the day-20 volume unchanged
+or marginally worse, and that result is robust across everything that
+could reasonably be varied:</p>
 <ul>
-<li>sweeping <code>k8on</code> from 10-fold down to 1e-9-fold reduction:
-0% to -6% rescue;</li>
+<li>sweeping <code>kon_nrg1_her3</code> from 10-fold down to 1e-9-fold
+reduction: 0% to -6% rescue;</li>
 <li>sweeping the NRG1 production rate from 1 to 1e7 nM/day, including
 regimes where NRG1 stands in vast excess over HER3: no rescue at any
 level;</li>
 <li>substituting pyrotinib 30 mg/kg for lapatinib (Figure 7h covers both
 TKIs): -0.1% rescue;</li>
-<li>blocking <code>k9on</code> instead, the NRG1:HER3-plus-HER2
-heterodimerisation step: -5.4%;</li>
-<li>blocking the HER4 escape route (<code>k11on</code>) rather than the
-HER3 route: +2.4%, the only positive figure found and still an order of
-magnitude short of “restoring the antitumor activity of TKI”.</li>
+<li>blocking <code>kon_nrg1_her3_her2</code> instead, the
+NRG1:HER3-plus-HER2 heterodimerisation step: -5.4%;</li>
+<li>blocking the HER4 escape route (<code>kon_nrg1_her4</code>) rather
+than the HER3 route: +2.4%, the only positive figure found and still an
+order of magnitude short of “restoring the antitumor activity of
+TKI”.</li>
 </ul>
 <p>The mechanism is visible in the published parameters. NRG1 is
 consumed rather than catalytic, so blocking any one route does not
 remove the NRG1 drive – it <strong>redirects</strong> it. The HER4 route
 (<code>v49</code>, NRG1 + HER4) is the more potent destination: the
-NRG1:HER4/HER2 phospho-dimer carries <code>w5</code> = 100 into PI3K and
-<code>w10</code> = 40 into Raf, against <code>w4</code> = 8 and
-<code>w9</code> = 2 for the NRG1:HER3/HER2 dimer. And critically, fluxes
-<code>v51</code> and <code>v52</code> contain a pyrotinib term but
-<strong>no lapatinib term at all</strong>, so that escape route is
-lapatinib-insensitive by construction. Blocking HER3 therefore trades a
-weak, partially-inhibited pathway for a strong, uninhibited one;
-blocking HER4 instead simply routes NRG1 back to HER3. Because the
-tumour-growth drive is already near the top of its Hill function,
-neither substitution changes the outcome much. The non-reproduction is
-therefore a property of the published network topology, not an artefact
-of picking the wrong parameter to perturb.</p>
+NRG1:HER4/HER2 phospho-dimer carries
+<code>coef_activation_pi3k_nrg1_her4_her2</code> = 100 into PI3K and
+<code>coef_activation_raf_nrg1_her4_her2</code> = 40 into Raf, against
+<code>coef_activation_pi3k_nrg1_her3_her2</code> = 8 and
+<code>coef_activation_raf_nrg1_her3_her2</code> = 2 for the
+NRG1:HER3/HER2 dimer. And critically, fluxes <code>v51</code> and
+<code>v52</code> contain a pyrotinib term but <strong>no lapatinib term
+at all</strong>, so that escape route is lapatinib-insensitive by
+construction. Blocking HER3 therefore trades a weak, partially-inhibited
+pathway for a strong, uninhibited one; blocking HER4 instead simply
+routes NRG1 back to HER3. Because the tumour-growth drive is already
+near the top of its Hill function, neither substitution changes the
+outcome much. The non-reproduction is therefore a property of the
+published network topology, not an artefact of picking the wrong
+parameter to perturb.</p>
 <p>Reproducing the published Figure 7h result would require something
 the supplement does not contain – most plausibly an explicit
 HER3-antibody species that sequesters HER3 itself, removing it from the
@@ -1419,20 +1425,24 @@ file.</p></li>
 (non-reproduction).</strong> The paper reports that blocking NRG1-HER3
 binding “can overcome resistance and restore the antitumor activity of
 TKI”. In the shipped 79-reaction system it does not: reducing
-<code>k8on</code> gives between 0% and -6% rescue of the NRG1 effect,
-and the finding survives sweeping <code>k8on</code> over nine orders of
-magnitude, sweeping the NRG1 production rate over seven, switching
-lapatinib for pyrotinib, and perturbing <code>k9on</code> or
-<code>k11on</code> instead. The cause is structural – NRG1 is consumed
-rather than catalytic, so blocking one receptor route redirects its
-ligand into the other, and the HER4 route carries higher pathway weights
-(<code>w5</code> = 100, <code>w10</code> = 40 against <code>w4</code> =
-8, <code>w9</code> = 2) while containing no lapatinib term at all. A
-faithful HER3 antibody would need a species that sequesters HER3, which
-the paper lists as a platform capability (Fig. 1 caption) but does not
-specify or parameterise anywhere. The <strong>resistance</strong> half
-of Figure 7h does reproduce and is asserted with
-<code><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot()</a></code>. Nothing was tuned to close the gap.</p></li>
+<code>kon_nrg1_her3</code> gives between 0% and -6% rescue of the NRG1
+effect, and the finding survives sweeping <code>kon_nrg1_her3</code>
+over nine orders of magnitude, sweeping the NRG1 production rate over
+seven, switching lapatinib for pyrotinib, and perturbing
+<code>kon_nrg1_her3_her2</code> or <code>kon_nrg1_her4</code> instead.
+The cause is structural – NRG1 is consumed rather than catalytic, so
+blocking one receptor route redirects its ligand into the other, and the
+HER4 route carries higher pathway weights
+(<code>coef_activation_pi3k_nrg1_her4_her2</code> = 100,
+<code>coef_activation_raf_nrg1_her4_her2</code> = 40 against
+<code>coef_activation_pi3k_nrg1_her3_her2</code> = 8,
+<code>coef_activation_raf_nrg1_her3_her2</code> = 2) while containing no
+lapatinib term at all. A faithful HER3 antibody would need a species
+that sequesters HER3, which the paper lists as a platform capability
+(Fig. 1 caption) but does not specify or parameterise anywhere. The
+<strong>resistance</strong> half of Figure 7h does reproduce and is
+asserted with <code><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot()</a></code>. Nothing was tuned to close the
+gap.</p></li>
 <li><p><strong>HER4 initial condition is the supplement’s rounded
 value.</strong> The sheet Species notes give 2,000 HER4 receptors per
 SKBR3 cell, which is 3.32 nM, but print <code>Cell.E4</code> as

@@ -1,1 +1,0 @@
-{"names":["FORM_SILDENAFIL_SRSLOW"],"notes":"Sibling of `FORM_SILDENAFIL_SRFAST`, whose Notes apply here.","aliases":["`SRslow` -- Kim 2019 formulation label (Tables 1-5)."],"models":[{"n":"Kim_2019_sildenafil_dog","v":"Kim_2019_sildenafil"},{"n":"Kim_2019_sildenafil_dog_ivivc","v":"Kim_2019_sildenafil"},{"n":"Kim_2019_sildenafil_invitro","v":"Kim_2019_sildenafil"}]}

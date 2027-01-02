@@ -369,7 +369,7 @@ branch</td>
 </tr>
 <tr class="odd">
 <td>
-<code>lgmax</code> (Gmax)</td>
+<code>lemax_reabsorption_glucose</code> (Gmax)</td>
 <td>317 mg/dL</td>
 <td>330 mg/dL</td>
 <td>Suppl. Table 2</td>
@@ -404,7 +404,8 @@ branch</td>
 </tr>
 <tr class="even">
 <td>
-<code>cov_sexf_gmax</code> / <code>cov_age_gmax</code>
+<code>cov_sexf_emax_reabsorption_glucose</code> /
+<code>cov_age_emax_reabsorption_glucose</code>
 </td>
 <td>1.13 / -0.0205</td>
 <td>1.12 / -0.0554</td>
@@ -1543,7 +1544,7 @@ alone, so it can be checked exactly.</p>
 <span>    effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Gmax, age 20"</span>, <span class="st">"Gmax, age 60"</span>, <span class="st">"Gmax, female"</span>,</span>
 <span>               <span class="st">"Imax, age 20"</span>, <span class="st">"Imax, age 60"</span>, <span class="st">"Imax, female"</span><span class="op">)</span>,</span>
 <span>    relative <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>      <span class="op">(</span><span class="va">ages</span> <span class="op">/</span> <span class="va">ref_age</span><span class="op">)</span><span class="op">^</span><span class="fu">th</span><span class="op">(</span><span class="st">"cov_age_gmax"</span><span class="op">)</span>, <span class="fu">th</span><span class="op">(</span><span class="st">"cov_sexf_gmax"</span><span class="op">)</span>,</span>
+<span>      <span class="op">(</span><span class="va">ages</span> <span class="op">/</span> <span class="va">ref_age</span><span class="op">)</span><span class="op">^</span><span class="fu">th</span><span class="op">(</span><span class="st">"cov_age_emax_reabsorption_glucose"</span><span class="op">)</span>, <span class="fu">th</span><span class="op">(</span><span class="st">"cov_sexf_emax_reabsorption_glucose"</span><span class="op">)</span>,</span>
 <span>      <span class="op">(</span><span class="va">ages</span> <span class="op">/</span> <span class="va">ref_age</span><span class="op">)</span><span class="op">^</span><span class="fu">th</span><span class="op">(</span><span class="st">"cov_age_imax"</span><span class="op">)</span>, <span class="fu">th</span><span class="op">(</span><span class="st">"cov_sexf_imax"</span><span class="op">)</span></span>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
@@ -1820,8 +1821,8 @@ estimates</strong> even though both 95% CIs span zero and the paper
 concludes that “no influence of age on Gmax and Imax could be
 identified”. They are part of the reported full covariate model, so they
 are encoded rather than dropped; a user who wants the paper’s conclusion
-can set <code>cov_age_gmax</code> and <code>cov_age_imax</code> to
-zero.</li>
+can set <code>cov_age_emax_reabsorption_glucose</code> and
+<code>cov_age_imax</code> to zero.</li>
 <li>
 <strong>The excretion rate is discontinuous at the branch
 point</strong> between equations 1 and 2, by

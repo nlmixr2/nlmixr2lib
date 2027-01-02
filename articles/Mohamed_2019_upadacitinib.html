@@ -279,70 +279,70 @@ source. The table collects them.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>llambda01</code> (K01)</td>
+<code>lk_noresp_acr20</code> (K01)</td>
 <td>log(0.0209) /day</td>
 <td>log(0.0132) /day (male)</td>
 <td>Tables S1 / S2</td>
 </tr>
 <tr class="even">
 <td>
-<code>llambda10</code> (K10)</td>
+<code>lk_acr20_noresp</code> (K10)</td>
 <td>log(0.0339) /day</td>
 <td>log(0.0550) /day (anti-CCP negative, DAS28-CRP 5.66)</td>
 <td>Tables S1 / S2</td>
 </tr>
 <tr class="odd">
 <td>
-<code>llambda12</code> (K12)</td>
+<code>lk_acr20_acr50</code> (K12)</td>
 <td>log(0.0309) /day</td>
 <td>log(0.0204) /day</td>
 <td>Tables S1 / S2</td>
 </tr>
 <tr class="even">
 <td>
-<code>llambda21</code> (K21)</td>
+<code>lk_acr50_acr20</code> (K21)</td>
 <td>log(0.0589) /day</td>
 <td>log(0.0407) /day</td>
 <td>Tables S1 / S2</td>
 </tr>
 <tr class="odd">
 <td>
-<code>llambda23</code> (K23)</td>
+<code>lk_acr50_acr70</code> (K23)</td>
 <td>log(0.0269) /day</td>
 <td>log(0.0234) /day</td>
 <td>Tables S1 / S2</td>
 </tr>
 <tr class="even">
 <td>
-<code>llambda32</code> (K32)</td>
+<code>lk_acr70_acr50</code> (K32)</td>
 <td>log(0.0263) /day</td>
 <td>log(0.0240) /day</td>
 <td>Tables S1 / S2</td>
 </tr>
 <tr class="odd">
 <td>
-<code>llambda0d</code> (K0D)</td>
+<code>lk_noresp_dropout</code> (K0D)</td>
 <td>log(0.00269) /day</td>
 <td>log(0.00120) /day</td>
 <td>Tables S1 / S2</td>
 </tr>
 <tr class="even">
 <td>
-<code>llambda1d</code> (K1D)</td>
+<code>lk_acr20_dropout</code> (K1D)</td>
 <td>log(0.000246) /day</td>
 <td>log(0.000891) /day</td>
 <td>Tables S1 / S2</td>
 </tr>
 <tr class="odd">
 <td>
-<code>llambda2d</code> (K2D)</td>
+<code>lk_acr50_dropout</code> (K2D)</td>
 <td>log(0.000871) /day</td>
 <td>log(0.000617) /day</td>
 <td>Tables S1 / S2</td>
 </tr>
 <tr class="even">
 <td>
-<code>llambda3d</code> (K3D)</td>
+<code>lk_acr70_dropout</code> (K3D)</td>
 <td>fixed(log(1e-10)) /day</td>
 <td>log(0.000468) /day</td>
 <td>Table S1 (‘1E-10 (fixed)’) / Table S2</td>
@@ -380,19 +380,19 @@ weeks</td>
 <td>Table S1 ‘Exponent for the Effect of Baseline hs-CRP on Emax’</td>
 </tr>
 <tr class="even">
-<td><code>cov_das28_lambda10</code></td>
+<td><code>cov_das28_k_acr20_noresp</code></td>
 <td>(none)</td>
 <td>-2.26</td>
 <td>Table S2 ‘Exponent for the Effect of Baseline DAS28-CRP on K10’</td>
 </tr>
 <tr class="odd">
-<td><code>cov_sexf_lambda01</code></td>
+<td><code>cov_sexf_k_noresp_acr20</code></td>
 <td>(none)</td>
 <td>1.7</td>
 <td>Table S2 ‘Ratio of K01 in females relative to males’</td>
 </tr>
 <tr class="even">
-<td><code>cov_anticcp_lambda10</code></td>
+<td><code>cov_anticcp_k_acr20_noresp</code></td>
 <td>(none)</td>
 <td>0.394</td>
 <td>Table S2 ‘Ratio of K10 in anti-CCP positive relative to negative
@@ -1297,12 +1297,12 @@ drawn around 100 mL/min for the virtual cohorts. It affects only the PK
 driver.</li>
 <li>
 <strong>Naming.</strong> The paper’s K01 … K3D are named
-<code>lambda01</code> … <code>lambda3d</code> because <code>k12</code> /
-<code>k21</code> are the PK micro-constants in the same model. Baseline
-anti-CCP status uses the <code>ANTICCP_POS</code> covariate column. The
-state-occupancy compartments follow the <code>s_&lt;state&gt;</code>
-shape of the other multistate models in the library
-(<code>Lin_2024_TB_multistate</code>,
+<code>k_noresp_acr20</code> … <code>k_acr70_dropout</code> because
+<code>k12</code> / <code>k21</code> are the PK micro-constants in the
+same model. Baseline anti-CCP status uses the <code>ANTICCP_POS</code>
+covariate column. The state-occupancy compartments follow the
+<code>s_&lt;state&gt;</code> shape of the other multistate models in the
+library (<code>Lin_2024_TB_multistate</code>,
 <code>Ibrahim_2023_ibrutinib_competing_risk</code>); the register has no
 canonical entry for them, so <code><a href="../reference/checkModelConventions.html">checkModelConventions()</a></code>
 reports one non-canonical compartment warning per state.</li>

@@ -379,7 +379,7 @@ population-PK model rather than symmetric sampling windows.</caption>
 <td align="right">-0.61</td>
 </tr>
 <tr class="even">
-<td align="left">vmcl</td>
+<td align="left">vmax_nabpaclitaxel</td>
 <td align="right">6500.00</td>
 <td align="right">9836.00</td>
 <td align="right">8.07e+03</td>
@@ -387,7 +387,7 @@ population-PK model rather than symmetric sampling windows.</caption>
 <td align="right">1.21</td>
 </tr>
 <tr class="odd">
-<td align="left">kcl</td>
+<td align="left">km_elimination_nabp</td>
 <td align="right">24.90</td>
 <td align="right">58.90</td>
 <td align="right">4.02e+01</td>
@@ -691,7 +691,7 @@ closed form implied by Table S2 and Table S4.</caption>
 <td align="left">+21.0%*</td>
 </tr>
 <tr class="even">
-<td align="left">t½ (day)</td>
+<td align="left">t½ (unit_day)</td>
 <td align="left">Atezolizumab 1200 mg</td>
 <td align="left">10.7</td>
 <td align="left">—</td>
@@ -765,13 +765,13 @@ construction.</p>
 <span>  <span class="st">"k_c_resist"</span>, <span class="st">"lnorm"</span>, <span class="fl">1e-4</span>, <span class="fl">1</span>,</span>
 <span>  <span class="st">"k_secr_angiogenic_nabp"</span>, <span class="st">"lnorm"</span>, <span class="fl">1.7e-8</span>, <span class="fl">1</span>,</span>
 <span>  <span class="st">"k_c1_death"</span>, <span class="st">"lunif"</span>, <span class="fl">1e-5</span>, <span class="fl">1e-3</span>,</span>
-<span>  <span class="st">"k_t1"</span>, <span class="st">"lunif"</span>, <span class="fl">0.01</span>, <span class="fl">1</span>,</span>
+<span>  <span class="st">"kdeath_tcell_exhaustion"</span>, <span class="st">"lunif"</span>, <span class="fl">0.01</span>, <span class="fl">1</span>,</span>
 <span>  <span class="st">"k_treg"</span>, <span class="st">"lunif"</span>, <span class="fl">0.05</span>, <span class="fl">0.5</span>,</span>
 <span>  <span class="st">"c1_pdl1_base"</span>, <span class="st">"lunif"</span>, <span class="fl">1.49448516046e-11</span>, <span class="fl">2.98897032091e-10</span>,</span>
 <span>  <span class="st">"apc_pdl1_base"</span>, <span class="st">"lunif"</span>, <span class="fl">2.15870078733e-11</span>, <span class="fl">4.42809310887e-10</span>,</span>
 <span>  <span class="st">"k_k_g"</span>, <span class="st">"unif"</span>, <span class="fl">2.9</span>, <span class="fl">6.9</span>,</span>
-<span>  <span class="st">"vmcl"</span>, <span class="st">"unif"</span>, <span class="fl">156000</span>, <span class="fl">236064</span>,</span>
-<span>  <span class="st">"kcl"</span>, <span class="st">"unif"</span>, <span class="fl">24.9</span>, <span class="fl">58.9</span>,</span>
+<span>  <span class="st">"vmax_nabpaclitaxel"</span>, <span class="st">"unif"</span>, <span class="fl">156000</span>, <span class="fl">236064</span>,</span>
+<span>  <span class="st">"km_elimination_nabp"</span>, <span class="st">"unif"</span>, <span class="fl">24.9</span>, <span class="fl">58.9</span>,</span>
 <span>  <span class="st">"vmax_distribution_nabp"</span>, <span class="st">"unif"</span>, <span class="fl">4576656</span>, <span class="fl">12970680</span>,</span>
 <span>  <span class="st">"km_distribution_nabp"</span>, <span class="st">"unif"</span>, <span class="fl">2210</span>, <span class="fl">7910</span>,</span>
 <span>  <span class="st">"bsa"</span>, <span class="st">"unif"</span>, <span class="fl">130</span>, <span class="fl">240</span>,</span>

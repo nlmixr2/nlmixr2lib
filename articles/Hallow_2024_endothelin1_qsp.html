@@ -372,7 +372,7 @@ code)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>rtot_p</code> (<code>Rtot,p</code>)</td>
+<code>receptor_p_total</code> (<code>Rtot,p</code>)</td>
 <td><code>460</code></td>
 <td><code>pmol/L</code></td>
 <td>Estimated (1.2% RSE)</td>
@@ -380,7 +380,7 @@ code)</td>
 </tr>
 <tr class="even">
 <td>
-<code>fb_t</code> (<code>fB,t</code>)</td>
+<code>f_etb_receptor_tissue</code> (<code>fB,t</code>)</td>
 <td><code>0.65</code></td>
 <td><code>fraction</code></td>
 <td>Estimated (11% RSE)</td>
@@ -388,7 +388,7 @@ code)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>fb_p</code> (<code>fB,c</code>)</td>
+<code>f_etb_receptor_plasma</code> (<code>fB,c</code>)</td>
 <td><code>0.8</code></td>
 <td><code>fraction</code></td>
 <td>Estimated (15% RSE)</td>
@@ -396,7 +396,7 @@ code)</td>
 </tr>
 <tr class="even">
 <td>
-<code>kia</code> (<code>Kia</code>)</td>
+<code>ki_antagonist_eta_receptor</code> (<code>Kia</code>)</td>
 <td><code>1</code></td>
 <td><code>nmol/L</code></td>
 <td>Fixed (default)</td>
@@ -404,7 +404,7 @@ code)</td>
 </tr>
 <tr class="odd">
 <td>
-<code>kib</code> (<code>Kib</code>)</td>
+<code>ki_antagonist_etb_receptor</code> (<code>Kib</code>)</td>
 <td><code>1</code></td>
 <td><code>nmol/L</code></td>
 <td>Fixed (default)</td>
@@ -422,7 +422,7 @@ Figure 3A)</td>
 <tr class="odd">
 <td>
 <code>prod_biget</code>, <code>et1_t0</code>,
-<code>rtot_t</code>
+<code>receptor_t_total</code>
 </td>
 <td>Derived</td>
 <td>
@@ -593,19 +593,19 @@ hours (1440 min).</p>
 <code class="sourceCode R"><span><span class="va">ss_events</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>    id <span class="op">=</span> <span class="fl">1L</span>, study <span class="op">=</span> <span class="st">"Hunter 2017 (default)"</span>,</span>
-<span>    time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1440</span>, by <span class="op">=</span> <span class="fl">60</span><span class="op">)</span>, evid <span class="op">=</span> <span class="fl">0L</span>, amt <span class="op">=</span> <span class="fl">0</span>, cmt <span class="op">=</span> <span class="st">"et1_tot_p"</span>,</span>
+<span>    time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1440</span>, by <span class="op">=</span> <span class="fl">60</span><span class="op">)</span>, evid <span class="op">=</span> <span class="fl">0L</span>, amt <span class="op">=</span> <span class="fl">0</span>, cmt <span class="op">=</span> <span class="st">"et1_p_total"</span>,</span>
 <span>    CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>    STUDY_PARKER1999 <span class="op">=</span> <span class="fl">0</span>, STUDY_KAASJAGER1997 <span class="op">=</span> <span class="fl">0</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>    id <span class="op">=</span> <span class="fl">2L</span>, study <span class="op">=</span> <span class="st">"Parker 1999"</span>,</span>
-<span>    time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1440</span>, by <span class="op">=</span> <span class="fl">60</span><span class="op">)</span>, evid <span class="op">=</span> <span class="fl">0L</span>, amt <span class="op">=</span> <span class="fl">0</span>, cmt <span class="op">=</span> <span class="st">"et1_tot_p"</span>,</span>
+<span>    time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1440</span>, by <span class="op">=</span> <span class="fl">60</span><span class="op">)</span>, evid <span class="op">=</span> <span class="fl">0L</span>, amt <span class="op">=</span> <span class="fl">0</span>, cmt <span class="op">=</span> <span class="st">"et1_p_total"</span>,</span>
 <span>    CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>    STUDY_PARKER1999 <span class="op">=</span> <span class="fl">1</span>, STUDY_KAASJAGER1997 <span class="op">=</span> <span class="fl">0</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>    id <span class="op">=</span> <span class="fl">3L</span>, study <span class="op">=</span> <span class="st">"Kaasjager 1997"</span>,</span>
-<span>    time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1440</span>, by <span class="op">=</span> <span class="fl">60</span><span class="op">)</span>, evid <span class="op">=</span> <span class="fl">0L</span>, amt <span class="op">=</span> <span class="fl">0</span>, cmt <span class="op">=</span> <span class="st">"et1_tot_p"</span>,</span>
+<span>    time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1440</span>, by <span class="op">=</span> <span class="fl">60</span><span class="op">)</span>, evid <span class="op">=</span> <span class="fl">0L</span>, amt <span class="op">=</span> <span class="fl">0</span>, cmt <span class="op">=</span> <span class="st">"et1_p_total"</span>,</span>
 <span>    CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>    STUDY_PARKER1999 <span class="op">=</span> <span class="fl">0</span>, STUDY_KAASJAGER1997 <span class="op">=</span> <span class="fl">1</span></span>
 <span>  <span class="op">)</span></span>
@@ -623,7 +623,7 @@ hours (1440 min).</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
 <span>    ece_nm <span class="op">=</span> <span class="fu">first</span><span class="op">(</span><span class="va">ece_nm</span><span class="op">)</span>,</span>
 <span>    prod_biget <span class="op">=</span> <span class="fu">first</span><span class="op">(</span><span class="va">prod_biget</span><span class="op">)</span>,</span>
-<span>    rtot_t <span class="op">=</span> <span class="fu">first</span><span class="op">(</span><span class="va">rtot_t</span><span class="op">)</span>,</span>
+<span>    receptor_t_total <span class="op">=</span> <span class="fu">first</span><span class="op">(</span><span class="va">receptor_t_total</span><span class="op">)</span>,</span>
 <span>    max_drift_cc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">Cc</span> <span class="op">-</span> <span class="fl">3.2</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    max_drift_et1_t <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">et1_t</span> <span class="op">-</span> <span class="va">et1_t</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    max_drift_biget <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">c_biget</span> <span class="op">-</span> <span class="fl">0.93</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -642,7 +642,7 @@ hours (1440 min).</p>
 <span>    <span class="st">"Study switch"</span> <span class="op">=</span> <span class="va">study</span>,</span>
 <span>    <span class="st">"[ECE] (nmol/L)"</span> <span class="op">=</span> <span class="va">ece_nm</span>,</span>
 <span>    <span class="st">"Prod_BigET (pmol/min)"</span> <span class="op">=</span> <span class="va">prod_biget</span>,</span>
-<span>    <span class="st">"Rtot,t (pmol/L)"</span> <span class="op">=</span> <span class="va">rtot_t</span>,</span>
+<span>    <span class="st">"Rtot,t (pmol/L)"</span> <span class="op">=</span> <span class="va">receptor_t_total</span>,</span>
 <span>    <span class="st">"Max |Cc - 3.2| (pmol/L)"</span> <span class="op">=</span> <span class="va">max_drift_cc</span>,</span>
 <span>    <span class="st">"Max |ET1t - ET1t0| (pmol/L)"</span> <span class="op">=</span> <span class="va">max_drift_et1_t</span>,</span>
 <span>    <span class="st">"Max |BigET - 0.93| (pmol/L)"</span> <span class="op">=</span> <span class="va">max_drift_biget</span></span>
@@ -705,25 +705,26 @@ study-specific [ECE] switches.</caption>
 <h3 id="perturbation-recovery-check">2. Perturbation-recovery check<a class="anchor" aria-label="anchor" href="#perturbation-recovery-check"></a>
 </h3>
 <p>Displacing the system away from equilibrium – either upward via an
-acute IV bolus of unlabeled ET-1 into <code>et1_tot_p</code>
+acute IV bolus of unlabeled ET-1 into <code>et1_p_total</code>
 (<code>+500 pmol</code>, nearly doubling total plasma ET-1) or via an
 acute Big ET-1 bolus into <code>big_et</code> (<code>+500 pmol</code>),
-or downward by initializing <code>et1_tot_p</code> at half its baseline
-amount – must return smoothly to the unique baseline steady state
-(<code>Cc = 3.20 pmol/L</code>, <code>et1_t = 88.90 pmol/L</code>).</p>
+or downward by initializing <code>et1_p_total</code> at half its
+baseline amount – must return smoothly to the unique baseline steady
+state (<code>Cc = 3.20 pmol/L</code>,
+<code>et1_t = 88.90 pmol/L</code>).</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">t_rec</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">60</span>, by <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">70</span>, <span class="fl">1440</span>, by <span class="op">=</span> <span class="fl">20</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">ev_up_et1</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>    id <span class="op">=</span> <span class="fl">1L</span>, scenario <span class="op">=</span> <span class="st">"Plasma ET-1 bolus (+500 pmol)"</span>,</span>
-<span>    time <span class="op">=</span> <span class="fl">0</span>, evid <span class="op">=</span> <span class="fl">1L</span>, amt <span class="op">=</span> <span class="fl">500</span>, cmt <span class="op">=</span> <span class="st">"et1_tot_p"</span>,</span>
+<span>    time <span class="op">=</span> <span class="fl">0</span>, evid <span class="op">=</span> <span class="fl">1L</span>, amt <span class="op">=</span> <span class="fl">500</span>, cmt <span class="op">=</span> <span class="st">"et1_p_total"</span>,</span>
 <span>    CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>    STUDY_PARKER1999 <span class="op">=</span> <span class="fl">0</span>, STUDY_KAASJAGER1997 <span class="op">=</span> <span class="fl">0</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>    id <span class="op">=</span> <span class="fl">1L</span>, scenario <span class="op">=</span> <span class="st">"Plasma ET-1 bolus (+500 pmol)"</span>,</span>
-<span>    time <span class="op">=</span> <span class="va">t_rec</span>, evid <span class="op">=</span> <span class="fl">0L</span>, amt <span class="op">=</span> <span class="fl">0</span>, cmt <span class="op">=</span> <span class="st">"et1_tot_p"</span>,</span>
+<span>    time <span class="op">=</span> <span class="va">t_rec</span>, evid <span class="op">=</span> <span class="fl">0L</span>, amt <span class="op">=</span> <span class="fl">0</span>, cmt <span class="op">=</span> <span class="st">"et1_p_total"</span>,</span>
 <span>    CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>    STUDY_PARKER1999 <span class="op">=</span> <span class="fl">0</span>, STUDY_KAASJAGER1997 <span class="op">=</span> <span class="fl">0</span></span>
 <span>  <span class="op">)</span>,</span>
@@ -735,7 +736,7 @@ amount – must return smoothly to the unique baseline steady state
 <span>  <span class="op">)</span>,</span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>    id <span class="op">=</span> <span class="fl">2L</span>, scenario <span class="op">=</span> <span class="st">"Big ET-1 bolus (+500 pmol)"</span>,</span>
-<span>    time <span class="op">=</span> <span class="va">t_rec</span>, evid <span class="op">=</span> <span class="fl">0L</span>, amt <span class="op">=</span> <span class="fl">0</span>, cmt <span class="op">=</span> <span class="st">"et1_tot_p"</span>,</span>
+<span>    time <span class="op">=</span> <span class="va">t_rec</span>, evid <span class="op">=</span> <span class="fl">0L</span>, amt <span class="op">=</span> <span class="fl">0</span>, cmt <span class="op">=</span> <span class="st">"et1_p_total"</span>,</span>
 <span>    CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>    STUDY_PARKER1999 <span class="op">=</span> <span class="fl">0</span>, STUDY_KAASJAGER1997 <span class="op">=</span> <span class="fl">0</span></span>
 <span>  <span class="op">)</span></span>
@@ -751,12 +752,12 @@ amount – must return smoothly to the unique baseline steady state
 <span><span class="co"># Downward perturbation: scale baseline plasma and tissue ET-1 states to 50%</span></span>
 <span><span class="va">ui_low</span> <span class="op">&lt;-</span> <span class="va">ui</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/model.html" class="external-link">model</a></span><span class="op">(</span><span class="op">{</span></span>
-<span>    <span class="fu">et1_tot_p</span><span class="op">(</span><span class="fl">0</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">et1_tot_p0</span> <span class="op">*</span> <span class="va">vc</span></span>
-<span>    <span class="fu">et1_tot_t</span><span class="op">(</span><span class="fl">0</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">et1_tot_t0</span> <span class="op">*</span> <span class="va">vp</span></span>
+<span>    <span class="fu">et1_p_total</span><span class="op">(</span><span class="fl">0</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">et1_p_total0</span> <span class="op">*</span> <span class="va">vc</span></span>
+<span>    <span class="fu">et1_t_total</span><span class="op">(</span><span class="fl">0</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">et1_t_total0</span> <span class="op">*</span> <span class="va">vp</span></span>
 <span>  <span class="op">}</span><span class="op">)</span></span>
 <span><span class="va">ev_low</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="fl">3L</span>, scenario <span class="op">=</span> <span class="st">"50% initial ET-1 depletion"</span>,</span>
-<span>  time <span class="op">=</span> <span class="va">t_rec</span>, evid <span class="op">=</span> <span class="fl">0L</span>, amt <span class="op">=</span> <span class="fl">0</span>, cmt <span class="op">=</span> <span class="st">"et1_tot_p"</span>,</span>
+<span>  time <span class="op">=</span> <span class="va">t_rec</span>, evid <span class="op">=</span> <span class="fl">0L</span>, amt <span class="op">=</span> <span class="fl">0</span>, cmt <span class="op">=</span> <span class="st">"et1_p_total"</span>,</span>
 <span>  CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  STUDY_PARKER1999 <span class="op">=</span> <span class="fl">0</span>, STUDY_KAASJAGER1997 <span class="op">=</span> <span class="fl">0</span></span>
 <span><span class="op">)</span></span>
@@ -822,8 +823,8 @@ precision both at baseline and under antagonist exposure.</p>
 <span>    <span class="va">b0</span><span class="op">$</span><span class="va">et1_prod_from_biget</span>,</span>
 <span>    <span class="va">b0</span><span class="op">$</span><span class="va">q_tp</span> <span class="op">*</span> <span class="va">b0</span><span class="op">$</span><span class="va">et1_t</span> <span class="op">+</span> <span class="va">b0</span><span class="op">$</span><span class="va">et1_etb_int_t</span> <span class="op">+</span> <span class="va">b0</span><span class="op">$</span><span class="va">et1_eta_int_t</span>,</span>
 <span>    <span class="va">b0</span><span class="op">$</span><span class="va">q_pt</span> <span class="op">*</span> <span class="va">b0</span><span class="op">$</span><span class="va">Cc</span> <span class="op">+</span> <span class="va">b0</span><span class="op">$</span><span class="va">et1_etb_int_p</span> <span class="op">+</span> <span class="va">b0</span><span class="op">$</span><span class="va">et1_eta_int_p</span>,</span>
-<span>    <span class="va">b0</span><span class="op">$</span><span class="va">c_et1_tot_p</span>,</span>
-<span>    <span class="va">b0</span><span class="op">$</span><span class="va">c_et1_tot_t</span></span>
+<span>    <span class="va">b0</span><span class="op">$</span><span class="va">c_et1_p_total</span>,</span>
+<span>    <span class="va">b0</span><span class="op">$</span><span class="va">c_et1_t_total</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  Residual <span class="op">=</span> <span class="va">Inflow_or_LHS</span> <span class="op">-</span> <span class="va">Outflow_or_RHS</span>,</span>
 <span>  Units <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pmol/min"</span>, <span class="st">"pmol/min"</span>, <span class="st">"pmol/min"</span>, <span class="st">"pmol/L"</span>, <span class="st">"pmol/L"</span><span class="op">)</span></span>
@@ -908,13 +909,13 @@ tot)</td>
 <p>Panel A simulates the Parker et al. (1999) radiolabeled ET-1 bolus
 infusion (<code>STUDY_PARKER1999 = 1</code>, trace
 <code>0.0001 pmol</code> infused over 5 min into
-<code>et1_tot_p_lab</code>, normalized to peak). Panel B simulates the
+<code>et1_p_lab_total</code>, normalized to peak). Panel B simulates the
 Hunter et al. (2017) graded Big ET-1 infusion (<code>0.75</code>,
 <code>15</code>, and <code>300 pmol/min</code> for 30 min each into
 <code>big_et</code>). Panel C simulates the Kaasjager et al. (1997)
 ascending ET-1 infusion (<code>STUDY_KAASJAGER1997 = 1</code>,
 <code>0.5</code>, <code>1.0</code>, and <code>2.0 ng/kg/min</code> for
-60 min each into <code>et1_tot_p</code>, using
+60 min each into <code>et1_p_total</code>, using
 <code>MW = 2491.9 g/mol</code> and <code>77 kg</code> body weight as in
 the authors’ script).</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
@@ -923,13 +924,13 @@ the authors’ script).</p>
 <span><span class="va">ev_parker</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>    id <span class="op">=</span> <span class="fl">1L</span>, time <span class="op">=</span> <span class="fl">0</span>, evid <span class="op">=</span> <span class="fl">1L</span>, amt <span class="op">=</span> <span class="va">dose_parker</span>, rate <span class="op">=</span> <span class="va">dose_parker</span> <span class="op">/</span> <span class="fl">5</span>,</span>
-<span>    cmt <span class="op">=</span> <span class="st">"et1_tot_p_lab"</span>,</span>
+<span>    cmt <span class="op">=</span> <span class="st">"et1_p_lab_total"</span>,</span>
 <span>    CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>    STUDY_PARKER1999 <span class="op">=</span> <span class="fl">1</span>, STUDY_KAASJAGER1997 <span class="op">=</span> <span class="fl">0</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>    id <span class="op">=</span> <span class="fl">1L</span>, time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">100</span>, by <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>, evid <span class="op">=</span> <span class="fl">0L</span>, amt <span class="op">=</span> <span class="fl">0</span>, rate <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>    cmt <span class="op">=</span> <span class="st">"et1_tot_p"</span>,</span>
+<span>    cmt <span class="op">=</span> <span class="st">"et1_p_total"</span>,</span>
 <span>    CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>    STUDY_PARKER1999 <span class="op">=</span> <span class="fl">1</span>, STUDY_KAASJAGER1997 <span class="op">=</span> <span class="fl">0</span></span>
 <span>  <span class="op">)</span></span>
@@ -953,7 +954,7 @@ the authors’ script).</p>
 <span>  <span class="op">)</span>,</span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>    id <span class="op">=</span> <span class="fl">2L</span>, time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">180</span>, by <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, evid <span class="op">=</span> <span class="fl">0L</span>, amt <span class="op">=</span> <span class="fl">0</span>, rate <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>    cmt <span class="op">=</span> <span class="st">"et1_tot_p"</span>,</span>
+<span>    cmt <span class="op">=</span> <span class="st">"et1_p_total"</span>,</span>
 <span>    CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>    STUDY_PARKER1999 <span class="op">=</span> <span class="fl">0</span>, STUDY_KAASJAGER1997 <span class="op">=</span> <span class="fl">0</span></span>
 <span>  <span class="op">)</span></span>
@@ -972,13 +973,13 @@ the authors’ script).</p>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>    id <span class="op">=</span> <span class="fl">3L</span>, time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">60</span>, <span class="fl">120</span><span class="op">)</span>, evid <span class="op">=</span> <span class="fl">1L</span>,</span>
 <span>    amt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">r_kaas</span>, <span class="fl">2</span> <span class="op">*</span> <span class="va">r_kaas</span>, <span class="fl">4</span> <span class="op">*</span> <span class="va">r_kaas</span><span class="op">)</span> <span class="op">*</span> <span class="fl">60</span>,</span>
-<span>    rate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">r_kaas</span>, <span class="fl">2</span> <span class="op">*</span> <span class="va">r_kaas</span>, <span class="fl">4</span> <span class="op">*</span> <span class="va">r_kaas</span><span class="op">)</span>, cmt <span class="op">=</span> <span class="st">"et1_tot_p"</span>,</span>
+<span>    rate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">r_kaas</span>, <span class="fl">2</span> <span class="op">*</span> <span class="va">r_kaas</span>, <span class="fl">4</span> <span class="op">*</span> <span class="va">r_kaas</span><span class="op">)</span>, cmt <span class="op">=</span> <span class="st">"et1_p_total"</span>,</span>
 <span>    CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>    STUDY_PARKER1999 <span class="op">=</span> <span class="fl">0</span>, STUDY_KAASJAGER1997 <span class="op">=</span> <span class="fl">1</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>    id <span class="op">=</span> <span class="fl">3L</span>, time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">240</span>, by <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, evid <span class="op">=</span> <span class="fl">0L</span>, amt <span class="op">=</span> <span class="fl">0</span>, rate <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>    cmt <span class="op">=</span> <span class="st">"et1_tot_p"</span>,</span>
+<span>    cmt <span class="op">=</span> <span class="st">"et1_p_total"</span>,</span>
 <span>    CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>    STUDY_PARKER1999 <span class="op">=</span> <span class="fl">0</span>, STUDY_KAASJAGER1997 <span class="op">=</span> <span class="fl">1</span></span>
 <span>  <span class="op">)</span></span>
@@ -1043,13 +1044,13 @@ and the delayed BQ788 arm lowers tissue antagonist equilibration
 <span><span class="va">make_bohm_ev</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">arm_label</span>, <span class="va">id_val</span>, <span class="va">i_vec</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">obs</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>    id <span class="op">=</span> <span class="va">id_val</span>, arm <span class="op">=</span> <span class="va">arm_label</span>, time <span class="op">=</span> <span class="va">t_bohm</span>, evid <span class="op">=</span> <span class="fl">0L</span>, amt <span class="op">=</span> <span class="fl">0</span>, rate <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>    cmt <span class="op">=</span> <span class="st">"et1_tot_p"</span>,</span>
+<span>    cmt <span class="op">=</span> <span class="st">"et1_p_total"</span>,</span>
 <span>    CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM <span class="op">=</span> <span class="va">i_vec</span>,</span>
 <span>    STUDY_PARKER1999 <span class="op">=</span> <span class="fl">0</span>, STUDY_KAASJAGER1997 <span class="op">=</span> <span class="fl">0</span></span>
 <span>  <span class="op">)</span></span>
 <span>  <span class="va">dose</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>    id <span class="op">=</span> <span class="va">id_val</span>, arm <span class="op">=</span> <span class="va">arm_label</span>, time <span class="op">=</span> <span class="fl">30</span>, evid <span class="op">=</span> <span class="fl">1L</span>, amt <span class="op">=</span> <span class="fl">4</span> <span class="op">*</span> <span class="fl">77</span> <span class="op">*</span> <span class="fl">20</span>,</span>
-<span>    rate <span class="op">=</span> <span class="fl">4</span> <span class="op">*</span> <span class="fl">77</span>, cmt <span class="op">=</span> <span class="st">"et1_tot_p"</span>,</span>
+<span>    rate <span class="op">=</span> <span class="fl">4</span> <span class="op">*</span> <span class="fl">77</span>, cmt <span class="op">=</span> <span class="st">"et1_p_total"</span>,</span>
 <span>    CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM <span class="op">=</span> <span class="va">i_vec</span><span class="op">[</span><span class="va">t_bohm</span> <span class="op">==</span> <span class="fl">30</span><span class="op">]</span>,</span>
 <span>    STUDY_PARKER1999 <span class="op">=</span> <span class="fl">0</span>, STUDY_KAASJAGER1997 <span class="op">=</span> <span class="fl">0</span></span>
 <span>  <span class="op">)</span></span>
@@ -1070,30 +1071,30 @@ and the delayed BQ788 arm lowers tissue antagonist equilibration
 <span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">sim_pbo</span><span class="op">$</span><span class="va">id</span><span class="op">)</span><span class="op">)</span> <span class="va">sim_pbo</span><span class="op">$</span><span class="va">id</span> <span class="op">&lt;-</span> <span class="fl">1L</span></span>
 <span></span>
 <span><span class="va">sim_bq123</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
-<span>  <span class="va">ui</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>kia <span class="op">=</span> <span class="fl">0.78</span>, kib <span class="op">=</span> <span class="fl">24300</span><span class="op">)</span>,</span>
+<span>  <span class="va">ui</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>ki_antagonist_eta_receptor <span class="op">=</span> <span class="fl">0.78</span>, ki_antagonist_etb_receptor <span class="op">=</span> <span class="fl">24300</span><span class="op">)</span>,</span>
 <span>  <span class="fu">make_bohm_ev</span><span class="op">(</span><span class="st">"BQ123 (ETA antagonist)"</span>, <span class="fl">2L</span>, <span class="va">i_bq123</span><span class="op">)</span>,</span>
 <span>  keep <span class="op">=</span> <span class="st">"arm"</span>, covsInterpolation <span class="op">=</span> <span class="st">"linear"</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kia` to `0.78`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kib` to `24300`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_eta_receptor` to `0.78`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_etb_receptor` to `24300`</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">sim_bq123</span><span class="op">$</span><span class="va">id</span><span class="op">)</span><span class="op">)</span> <span class="va">sim_bq123</span><span class="op">$</span><span class="va">id</span> <span class="op">&lt;-</span> <span class="fl">2L</span></span>
 <span></span>
 <span><span class="va">sim_bq788</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
-<span>  <span class="va">ui</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>kia <span class="op">=</span> <span class="fl">1000</span>, kib <span class="op">=</span> <span class="fl">9.8</span><span class="op">)</span>,</span>
+<span>  <span class="va">ui</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>ki_antagonist_eta_receptor <span class="op">=</span> <span class="fl">1000</span>, ki_antagonist_etb_receptor <span class="op">=</span> <span class="fl">9.8</span><span class="op">)</span>,</span>
 <span>  <span class="fu">make_bohm_ev</span><span class="op">(</span><span class="st">"BQ788 (ETB antagonist)"</span>, <span class="fl">3L</span>, <span class="va">i_bq788</span><span class="op">)</span>,</span>
 <span>  keep <span class="op">=</span> <span class="st">"arm"</span>, covsInterpolation <span class="op">=</span> <span class="st">"linear"</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kia` to `1000`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kib` to `9.8`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_eta_receptor` to `1000`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_etb_receptor` to `9.8`</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">sim_bq788</span><span class="op">$</span><span class="va">id</span><span class="op">)</span><span class="op">)</span> <span class="va">sim_bq788</span><span class="op">$</span><span class="va">id</span> <span class="op">&lt;-</span> <span class="fl">3L</span></span>
 <span></span>
 <span><span class="va">sim_bq788_del</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
-<span>  <span class="va">ui</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>kia <span class="op">=</span> <span class="fl">1000</span>, kib <span class="op">=</span> <span class="fl">9.8</span>, k_era_t <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span>,</span>
+<span>  <span class="va">ui</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>ki_antagonist_eta_receptor <span class="op">=</span> <span class="fl">1000</span>, ki_antagonist_etb_receptor <span class="op">=</span> <span class="fl">9.8</span>, k_era_t <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span>,</span>
 <span>  <span class="fu">make_bohm_ev</span><span class="op">(</span><span class="st">"BQ788 delayed (k_era_t = 0.05/min)"</span>, <span class="fl">4L</span>, <span class="va">i_bq788</span><span class="op">)</span>,</span>
 <span>  keep <span class="op">=</span> <span class="st">"arm"</span>, covsInterpolation <span class="op">=</span> <span class="st">"linear"</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kia` to `1000`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kib` to `9.8`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_eta_receptor` to `1000`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_etb_receptor` to `9.8`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `k_era_t` to `0.05`</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">sim_bq788_del</span><span class="op">$</span><span class="va">id</span><span class="op">)</span><span class="op">)</span> <span class="va">sim_bq788_del</span><span class="op">$</span><span class="va">id</span> <span class="op">&lt;-</span> <span class="fl">4L</span></span>
 <span></span>
@@ -1169,7 +1170,7 @@ relative to baseline (<code>I = 0</code>).</p>
 <span><span class="va">ev_f4</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">concs_f4</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>    id <span class="op">=</span> <span class="va">i</span>, conc_ratio <span class="op">=</span> <span class="va">concs_f4</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>,</span>
-<span>    time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1440</span><span class="op">)</span>, evid <span class="op">=</span> <span class="fl">0L</span>, amt <span class="op">=</span> <span class="fl">0</span>, cmt <span class="op">=</span> <span class="st">"et1_tot_p"</span>,</span>
+<span>    time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1440</span><span class="op">)</span>, evid <span class="op">=</span> <span class="fl">0L</span>, amt <span class="op">=</span> <span class="fl">0</span>, cmt <span class="op">=</span> <span class="st">"et1_p_total"</span>,</span>
 <span>    CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM <span class="op">=</span> <span class="va">concs_f4</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>,</span>
 <span>    STUDY_PARKER1999 <span class="op">=</span> <span class="fl">0</span>, STUDY_KAASJAGER1997 <span class="op">=</span> <span class="fl">0</span></span>
 <span>  <span class="op">)</span></span>
@@ -1177,24 +1178,24 @@ relative to baseline (<code>I = 0</code>).</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/duplicated.html" class="external-link">anyDuplicated</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">ev_f4</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"time"</span>, <span class="st">"evid"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">s4a</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
-<span>  <span class="va">ui</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>kia <span class="op">=</span> <span class="fl">1</span>, kib <span class="op">=</span> <span class="fl">1e20</span><span class="op">)</span>,</span>
+<span>  <span class="va">ui</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>ki_antagonist_eta_receptor <span class="op">=</span> <span class="fl">1</span>, ki_antagonist_etb_receptor <span class="op">=</span> <span class="fl">1e20</span><span class="op">)</span>,</span>
 <span>  events <span class="op">=</span> <span class="va">ev_f4</span>, keep <span class="op">=</span> <span class="st">"conc_ratio"</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="fl">1440</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>panel <span class="op">=</span> <span class="st">"A: Selective ETA Antagonism (Kia = 1, Kib = 1e20 nM)"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kia` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kib` to `1e+20`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_eta_receptor` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_etb_receptor` to `1e+20`</span></span>
 <span></span>
 <span><span class="va">s4b</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
-<span>  <span class="va">ui</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>kia <span class="op">=</span> <span class="fl">1e20</span>, kib <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
+<span>  <span class="va">ui</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>ki_antagonist_eta_receptor <span class="op">=</span> <span class="fl">1e20</span>, ki_antagonist_etb_receptor <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
 <span>  events <span class="op">=</span> <span class="va">ev_f4</span>, keep <span class="op">=</span> <span class="st">"conc_ratio"</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="fl">1440</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>panel <span class="op">=</span> <span class="st">"B: Selective ETB Antagonism (Kia = 1e20, Kib = 1 nM)"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kia` to `1e+20`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kib` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_eta_receptor` to `1e+20`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_etb_receptor` to `1`</span></span>
 <span></span>
 <span><span class="va">f4_df</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="va">s4a</span>, <span class="va">s4b</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
@@ -1268,7 +1269,7 @@ sitaxentan 7,000, and zibotentan 20,000).</p>
 <span><span class="va">ev_sweep</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">concs_f5</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>    id <span class="op">=</span> <span class="va">i</span>, conc_kia <span class="op">=</span> <span class="va">concs_f5</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>,</span>
-<span>    time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">120</span><span class="op">)</span>, evid <span class="op">=</span> <span class="fl">0L</span>, amt <span class="op">=</span> <span class="fl">0</span>, cmt <span class="op">=</span> <span class="st">"et1_tot_p"</span>,</span>
+<span>    time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">120</span><span class="op">)</span>, evid <span class="op">=</span> <span class="fl">0L</span>, amt <span class="op">=</span> <span class="fl">0</span>, cmt <span class="op">=</span> <span class="st">"et1_p_total"</span>,</span>
 <span>    CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM <span class="op">=</span> <span class="va">concs_f5</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>,</span>
 <span>    STUDY_PARKER1999 <span class="op">=</span> <span class="fl">0</span>, STUDY_KAASJAGER1997 <span class="op">=</span> <span class="fl">0</span></span>
 <span>  <span class="op">)</span></span>
@@ -1277,7 +1278,7 @@ sitaxentan 7,000, and zibotentan 20,000).</p>
 <span></span>
 <span><span class="va">f5_df</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">sels_f5</span>, <span class="kw">function</span><span class="op">(</span><span class="va">sel</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
-<span>    <span class="va">ui</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>kia <span class="op">=</span> <span class="fl">1</span>, kib <span class="op">=</span> <span class="va">sel</span><span class="op">)</span>,</span>
+<span>    <span class="va">ui</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>ki_antagonist_eta_receptor <span class="op">=</span> <span class="fl">1</span>, ki_antagonist_etb_receptor <span class="op">=</span> <span class="va">sel</span><span class="op">)</span>,</span>
 <span>    events <span class="op">=</span> <span class="va">ev_sweep</span>, keep <span class="op">=</span> <span class="st">"conc_kia"</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1287,24 +1288,24 @@ sitaxentan 7,000, and zibotentan 20,000).</p>
 <span>      pct_etb_p <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">et1_etb_p</span> <span class="op">/</span> <span class="va">b0</span><span class="op">$</span><span class="va">et1_etb_p</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
 <span>    <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kia` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kib` to `1e-04`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kia` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kib` to `0.001`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kia` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kib` to `0.01`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kia` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kib` to `0.1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kia` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kib` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kia` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kib` to `10`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kia` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kib` to `100`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kia` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kib` to `1000`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kia` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kib` to `10000`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_eta_receptor` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_etb_receptor` to `1e-04`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_eta_receptor` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_etb_receptor` to `0.001`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_eta_receptor` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_etb_receptor` to `0.01`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_eta_receptor` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_etb_receptor` to `0.1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_eta_receptor` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_etb_receptor` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_eta_receptor` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_etb_receptor` to `10`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_eta_receptor` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_etb_receptor` to `100`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_eta_receptor` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_etb_receptor` to `1000`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_eta_receptor` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_etb_receptor` to `10000`</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="va">f5_df</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">conc_kia</span>, y <span class="op">=</span> <span class="va">pct_etb_p</span>, group <span class="op">=</span> <span class="va">selectivity</span>, colour <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="va">selectivity</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_hline</span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, colour <span class="op">=</span> <span class="st">"grey50"</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1333,25 +1334,25 @@ sitaxentan 7,000, and zibotentan 20,000).</p>
 <span></span>
 <span><span class="va">f6_df</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">era_table</span><span class="op">)</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">k</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
-<span>    <span class="va">ui</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>kia <span class="op">=</span> <span class="fl">1</span>, kib <span class="op">=</span> <span class="va">era_table</span><span class="op">$</span><span class="va">sel</span><span class="op">[</span><span class="va">k</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>    <span class="va">ui</span> <span class="op">|&gt;</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/ini.html" class="external-link">ini</a></span><span class="op">(</span>ki_antagonist_eta_receptor <span class="op">=</span> <span class="fl">1</span>, ki_antagonist_etb_receptor <span class="op">=</span> <span class="va">era_table</span><span class="op">$</span><span class="va">sel</span><span class="op">[</span><span class="va">k</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>    events <span class="op">=</span> <span class="va">ev_sweep</span>, keep <span class="op">=</span> <span class="st">"conc_kia"</span>, rtol <span class="op">=</span> <span class="fl">1e-10</span>, atol <span class="op">=</span> <span class="fl">1e-12</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">time</span> <span class="op">==</span> <span class="fl">120</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>drug <span class="op">=</span> <span class="va">era_table</span><span class="op">$</span><span class="va">drug</span><span class="op">[</span><span class="va">k</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kia` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kib` to `20`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kia` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kib` to `70`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kia` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kib` to `250`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kia` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kib` to `2000`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kia` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kib` to `7000`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kia` to `1`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `kib` to `20000`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_eta_receptor` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_etb_receptor` to `20`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_eta_receptor` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_etb_receptor` to `70`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_eta_receptor` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_etb_receptor` to `250`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_eta_receptor` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_etb_receptor` to `2000`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_eta_receptor` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_etb_receptor` to `7000`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_eta_receptor` to `1`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `ki_antagonist_etb_receptor` to `20000`</span></span>
 <span></span>
 <span><span class="co"># Verify selectivity ordering at Conc/Kia = 1e4: higher selectivity preserves more [ET1-ETB]</span></span>
 <span><span class="va">at_1e4</span> <span class="op">&lt;-</span> <span class="va">f6_df</span> <span class="op">|&gt;</span></span>
@@ -1412,8 +1413,8 @@ code structure, the packaged model encodes all three fitted
 <code>[ECE]</code> values (Hunter 98 nmol/L as default, Parker and
 Kaasjager via <code>STUDY_PARKER1999</code> and
 <code>STUDY_KAASJAGER1997</code>) and derives <code>prod_biget</code>,
-<code>et1_t0</code>, and <code>rtot_t</code> dynamically from steady
-state.</li>
+<code>et1_t0</code>, and <code>receptor_t_total</code> dynamically from
+steady state.</li>
 <li>
 <strong>Table 1 <code>[ET1]t(0)</code> label:</strong> Table 1
 describes <code>[ET1]t(0) = 88.3 pmol/L</code> as “Total (bound and

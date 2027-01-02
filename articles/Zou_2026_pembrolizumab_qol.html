@@ -314,10 +314,10 @@ authoritative where it and the article’s prose differ, because it is the
 code that produced Table S1.</p>
 <table class="table">
 <colgroup>
-<col width="14%">
-<col width="15%">
-<col width="44%">
-<col width="25%">
+<col width="13%">
+<col width="17%">
+<col width="43%">
+<col width="24%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Quantity</th>
@@ -374,13 +374,13 @@ beta_*_TRT_Placebo}</td>
 </tr>
 <tr class="even">
 <td align="left">Toxicity rate Kp</td>
-<td align="left">lkel</td>
+<td align="left">lkonset</td>
 <td align="left">Table S1 ‘Toxicity offset rate (Kp, 1/week)’</td>
 <td align="left">0.0705 /week (RSE 30.4%)</td>
 </tr>
 <tr class="odd">
 <td align="left">Improvement rate SLP</td>
-<td align="left">lslp</td>
+<td align="left">lslope_qol_improvement</td>
 <td align="left">Table S1 ‘QoL improvement rate (SLP, 1/week)’</td>
 <td align="left">9.98e-4 /week (RSE 24.1%)</td>
 </tr>
@@ -392,7 +392,7 @@ beta_*_TRT_Placebo}</td>
 </tr>
 <tr class="odd">
 <td align="left">Control effect on SLP</td>
-<td align="left">cov_trt_slp</td>
+<td align="left">cov_trt_slope_qol_improvement</td>
 <td align="left">Table S1 ‘Effect of control arm on SLP’</td>
 <td align="left">-1.4 (RSE 32.2%)</td>
 </tr>
@@ -429,10 +429,10 @@ directly here, so a mis-transcription cannot pass silently.</p>
 <span><span class="va">published</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  logite0    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.656</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">0.656</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  logitemax  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0268</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">0.0268</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  lkel       <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0705</span><span class="op">)</span>,</span>
-<span>  lslp       <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">9.98e-4</span><span class="op">)</span>,</span>
+<span>  lkonset       <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.0705</span><span class="op">)</span>,</span>
+<span>  lslope_qol_improvement       <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">9.98e-4</span><span class="op">)</span>,</span>
 <span>  cov_trt_emax <span class="op">=</span> <span class="op">-</span><span class="fl">0.758</span>,</span>
-<span>  cov_trt_slp  <span class="op">=</span> <span class="op">-</span><span class="fl">1.4</span>,</span>
+<span>  cov_trt_slope_qol_improvement  <span class="op">=</span> <span class="op">-</span><span class="fl">1.4</span>,</span>
 <span>  addSd      <span class="op">=</span> <span class="fl">1.1</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
@@ -463,8 +463,8 @@ interval settles it arithmetically:</p>
 <p>The model file works directly on the <code>1/week</code> scale. A
 constant factor shifts <code>log(SLP)</code> without changing its
 log-scale standard deviation or its log-scale covariate coefficient, so
-<code>eta_arm_slp</code> and <code>cov_trt_slp</code> are untouched by
-the change of scale.</p>
+<code>eta_arm_slp</code> and <code>cov_trt_slope_qol_improvement</code>
+are untouched by the change of scale.</p>
 </div>
 </div>
 <div class="section level2">
@@ -532,7 +532,7 @@ here.</p>
 <span>  <span class="fu">mutate</span><span class="op">(</span>id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">id</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">left_join</span><span class="op">(</span><span class="va">etas</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
-<span>    q_ref   <span class="op">=</span> <span class="va">e0Arm</span> <span class="op">-</span> <span class="va">emaxArm</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">kel</span> <span class="op">*</span> <span class="va">time</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> <span class="va">slp</span> <span class="op">*</span> <span class="va">time</span>,</span>
+<span>    q_ref   <span class="op">=</span> <span class="va">e0Arm</span> <span class="op">-</span> <span class="va">emaxArm</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">konset</span> <span class="op">*</span> <span class="va">time</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> <span class="va">slope_qol_improvement</span> <span class="op">*</span> <span class="va">time</span>,</span>
 <span>    sat_ref <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">q_ref</span>, <span class="fl">0.01</span><span class="op">)</span>, <span class="fl">0.99</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
@@ -562,10 +562,10 @@ assignment:</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">closed</span><span class="op">$</span><span class="va">emaxArm</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="va">published</span><span class="op">[[</span><span class="st">"logitemax"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span></span>
 <span>                                    <span class="va">published</span><span class="op">[[</span><span class="st">"cov_trt_emax"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">closed</span><span class="op">$</span><span class="va">TRT</span> <span class="op">+</span></span>
 <span>                                    <span class="va">closed</span><span class="op">$</span><span class="va">eta_study_emax</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-12</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">closed</span><span class="op">$</span><span class="va">slp</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">published</span><span class="op">[[</span><span class="st">"lslp"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span></span>
-<span>                             <span class="va">published</span><span class="op">[[</span><span class="st">"cov_trt_slp"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">closed</span><span class="op">$</span><span class="va">TRT</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">closed</span><span class="op">$</span><span class="va">slope_qol_improvement</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">published</span><span class="op">[[</span><span class="st">"lslope_qol_improvement"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span></span>
+<span>                             <span class="va">published</span><span class="op">[[</span><span class="st">"cov_trt_slope_qol_improvement"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">closed</span><span class="op">$</span><span class="va">TRT</span> <span class="op">+</span></span>
 <span>                             <span class="va">closed</span><span class="op">$</span><span class="va">eta_arm_slp</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-12</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">closed</span><span class="op">$</span><span class="va">kel</span> <span class="op">-</span> <span class="fl">0.0705</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-12</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">closed</span><span class="op">$</span><span class="va">konset</span> <span class="op">-</span> <span class="fl">0.0705</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-12</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
@@ -653,7 +653,7 @@ the typical-value parameters rather than on a simulated cohort.</p>
 <span>  <span class="fu">transmute</span><span class="op">(</span></span>
 <span>    Arm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">TRT</span> <span class="op">==</span> <span class="fl">0</span>, <span class="st">"Pembrolizumab"</span>, <span class="st">"Control"</span><span class="op">)</span>,</span>
 <span>    `Maximal toxicity (GHS/QoL points)` <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">emaxArm</span>,</span>
-<span>    `Improvement rate (points/week)`    <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">slp</span></span>
+<span>    `Improvement rate (points/week)`    <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">slope_qol_improvement</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="va">eff</span> <span class="op">|&gt;</span> <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
 <table class="table">

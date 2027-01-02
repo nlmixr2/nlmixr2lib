@@ -421,7 +421,7 @@ for review.</p>
 <td>Table 3</td>
 </tr>
 <tr class="odd">
-<td><code>logitffo</code></td>
+<td><code>logitf_first_order</code></td>
 <td>Logit F1</td>
 <td>1.4</td>
 <td>Table 3; equation (a)</td>
@@ -463,7 +463,7 @@ for review.</p>
 <td>Table 3; equation (d)</td>
 </tr>
 <tr class="even">
-<td><code>cov_wt_logitffo</code></td>
+<td><code>cov_wt_logitf_first_order</code></td>
 <td>F1_BBW</td>
 <td>-1.11</td>
 <td>Table 3; equation (a)</td>
@@ -505,7 +505,7 @@ for review.</p>
 <td>Table 3</td>
 </tr>
 <tr class="odd">
-<td><code>etalogitffo</code></td>
+<td><code>etalogitf_first_order</code></td>
 <td>Logit F1 BSV</td>
 <td>96.2% CV</td>
 <td>Table 3; additive on the logit scale per Sect. 3.2</td>
@@ -653,7 +653,7 @@ rather than restatements of it.</p>
 <span>      <span class="fl">255.6</span>, <span class="va">Vss</span>, <span class="fl">0.2</span>, <span class="st">"L"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Fraction absorbed by the first-order route at the 67 kg reference weight.</span></span>
-<span><span class="va">ffo_ref</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">p</span><span class="op">[[</span><span class="st">"logitffo"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">ffo_ref</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="va">p</span><span class="op">[[</span><span class="st">"logitf_first_order"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">claim</span><span class="op">(</span><span class="st">"Fraction of the dose absorbed by the first-order route at 67 kg"</span>,</span>
 <span>      <span class="fl">0.80</span>, <span class="va">ffo_ref</span>, <span class="fl">0.01</span>, <span class="st">"fraction"</span><span class="op">)</span></span>
 <span></span>
@@ -690,7 +690,7 @@ rather than restatements of it.</p>
 <span><span class="op">}</span></span></code></pre></div>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ref</span> <span class="op">&lt;-</span> <span class="fu">tv_profile</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitffo', 'etalka', 'etald1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitf_first_order', 'etalka', 'etald1'</span></span>
 <span></span>
 <span><span class="fu">claim</span><span class="op">(</span><span class="st">"Tmax at steady state, 400 mg b.i.d. (4/3)"</span>, <span class="fl">1.4</span>, <span class="va">ref</span><span class="op">$</span><span class="va">tmax_ss</span>, <span class="fl">0.15</span>, <span class="st">"h"</span><span class="op">)</span></span>
 <span><span class="fu">claim</span><span class="op">(</span><span class="st">"AUC12,ss, 400 mg b.i.d. (4/3)"</span>, <span class="fl">7730</span>, <span class="va">ref</span><span class="op">$</span><span class="va">auc12_ss</span>, <span class="fl">300</span>, <span class="st">"ug*h/L"</span><span class="op">)</span></span>
@@ -874,12 +874,12 @@ no-paclitaxel reference (Fernandez-Teruel 2024 Sect. 3.5 and ESM Fig.
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">tv</span>, <span class="va">ev</span>, addDosing <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>time <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">time</span>, Cc <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">Cc</span>, schedule <span class="op">=</span> <span class="va">sch</span>, dose <span class="op">=</span> <span class="va">d</span><span class="op">)</span></span>
 <span><span class="op">}</span>, <span class="va">profile_grid</span><span class="op">$</span><span class="va">schedule</span>, <span class="va">profile_grid</span><span class="op">$</span><span class="va">dose</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitffo', 'etalka', 'etald1'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitffo', 'etalka', 'etald1'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitffo', 'etalka', 'etald1'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitffo', 'etalka', 'etald1'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitffo', 'etalka', 'etald1'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitffo', 'etalka', 'etald1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitf_first_order', 'etalka', 'etald1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitf_first_order', 'etalka', 'etald1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitf_first_order', 'etalka', 'etald1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitf_first_order', 'etalka', 'etald1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitf_first_order', 'etalka', 'etald1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitf_first_order', 'etalka', 'etald1'</span></span>
 <span></span>
 <span><span class="va">profiles</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>schedule <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">schedule</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"continuous"</span>, <span class="st">"4/3"</span>, <span class="st">"2/5"</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -918,9 +918,9 @@ second week once the time-dependent clearance has settled (steady state
 <span>  <span class="va">r</span> <span class="op">&lt;-</span> <span class="fu">tv_profile</span><span class="op">(</span>FORM_CAPSULE <span class="op">=</span> <span class="va">cap</span>, FASTED_STRICT <span class="op">=</span> <span class="va">fast</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>auc12_ss <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">auc12_ss</span>, cmax_ss <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">cmax_ss</span>, tmax_ss <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">tmax_ss</span><span class="op">)</span></span>
 <span><span class="op">}</span>, <span class="va">variants</span><span class="op">$</span><span class="va">FORM_CAPSULE</span>, <span class="va">variants</span><span class="op">$</span><span class="va">FASTED_STRICT</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitffo', 'etalka', 'etald1'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitffo', 'etalka', 'etald1'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitffo', 'etalka', 'etald1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitf_first_order', 'etalka', 'etald1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitf_first_order', 'etalka', 'etald1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitf_first_order', 'etalka', 'etald1'</span></span>
 <span></span>
 <span><span class="va">form_tab</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  Scenario <span class="op">=</span> <span class="va">variants</span><span class="op">$</span><span class="va">label</span>,</span>
@@ -997,9 +997,9 @@ AUC12,ss and Cmax,ss unchanged (Fernandez-Teruel 2024 Sect.
 <span>  <span class="va">r</span> <span class="op">&lt;-</span> <span class="fu">tv_profile</span><span class="op">(</span>WT <span class="op">=</span> <span class="va">w</span>, CONMED_PACLITAXEL <span class="op">=</span> <span class="va">pac</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>auc <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">auc12_ss</span>, cmax <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">cmax_ss</span><span class="op">)</span></span>
 <span><span class="op">}</span>, <span class="va">cov_scenarios</span><span class="op">$</span><span class="va">WT</span>, <span class="va">cov_scenarios</span><span class="op">$</span><span class="va">CONMED_PACLITAXEL</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitffo', 'etalka', 'etald1'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitffo', 'etalka', 'etald1'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitffo', 'etalka', 'etald1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitf_first_order', 'etalka', 'etald1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitf_first_order', 'etalka', 'etald1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitf_first_order', 'etalka', 'etald1'</span></span>
 <span></span>
 <span><span class="va">cov_tab</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  Covariate <span class="op">=</span> <span class="va">cov_scenarios</span><span class="op">$</span><span class="va">label</span>,</span>
@@ -1075,16 +1075,16 @@ plotted but not given a numeric ratio in the paper’s text.</caption>
 <span><span class="co"># break visible.</span></span>
 <span><span class="va">dose_levels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">80</span>, <span class="fl">160</span>, <span class="fl">240</span>, <span class="fl">320</span>, <span class="fl">360</span>, <span class="fl">400</span>, <span class="fl">480</span>, <span class="fl">560</span>, <span class="fl">640</span>, <span class="fl">800</span><span class="op">)</span></span>
 <span><span class="va">dose_res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">dose_levels</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="fu">tv_profile</span><span class="op">(</span>dose <span class="op">=</span> <span class="va">d</span><span class="op">)</span><span class="op">$</span><span class="va">auc12_ss</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitffo', 'etalka', 'etald1'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitffo', 'etalka', 'etald1'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitffo', 'etalka', 'etald1'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitffo', 'etalka', 'etald1'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitffo', 'etalka', 'etald1'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitffo', 'etalka', 'etald1'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitffo', 'etalka', 'etald1'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitffo', 'etalka', 'etald1'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitffo', 'etalka', 'etald1'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitffo', 'etalka', 'etald1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitf_first_order', 'etalka', 'etald1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitf_first_order', 'etalka', 'etald1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitf_first_order', 'etalka', 'etald1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitf_first_order', 'etalka', 'etald1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitf_first_order', 'etalka', 'etald1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitf_first_order', 'etalka', 'etald1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitf_first_order', 'etalka', 'etald1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitf_first_order', 'etalka', 'etald1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitf_first_order', 'etalka', 'etald1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitf_first_order', 'etalka', 'etald1'</span></span>
 <span><span class="va">dn</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">dose_res</span> <span class="op">/</span> <span class="va">dose_levels</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">ref</span><span class="op">$</span><span class="va">auc12_ss</span> <span class="op">/</span> <span class="fl">400</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>dose <span class="op">=</span> <span class="va">dose_levels</span>, dn <span class="op">=</span> <span class="va">dn</span><span class="op">)</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">dose</span>, <span class="va">dn</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1348,7 +1348,7 @@ why the full-variability cohort median sits above them.</p>
 <span>                         treatment <span class="op">=</span> <span class="st">"400 mg b.i.d. (4/3)"</span><span class="op">)</span></span>
 <span><span class="va">tv_sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span><span class="va">tv</span>, <span class="va">tv_events</span>, keep <span class="op">=</span> <span class="st">"treatment"</span>,</span>
 <span>                                        addDosing <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitffo', 'etalka', 'etald1'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalcl', 'etalvc', 'etalcl_time_emax', 'etaltlag', 'etalogitf_first_order', 'etalka', 'etald1'</span></span>
 <span><span class="co"># rxSolve omits the `id` column entirely for a single-subject event table;</span></span>
 <span><span class="co"># PKNCA's grouping formula needs it back.</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">tv_sim</span><span class="op">$</span><span class="va">id</span><span class="op">)</span><span class="op">)</span> <span class="va">tv_sim</span><span class="op">$</span><span class="va">id</span> <span class="op">&lt;-</span> <span class="fl">1L</span></span>

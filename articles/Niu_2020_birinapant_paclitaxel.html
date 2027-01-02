@@ -171,9 +171,9 @@ and Supplementary Table S4.</li>
 <td><code>Niu_2020_birinapant_paclitaxel_growth</code></td>
 <td>Empirical cell growth kinetic PD model (Fig. 1a; Supplementary
 Tables S1 and S4): exponential growth with 3-compartment
-signal-transduction delays and synergy factor <code>psi</code> on
-<code>KC50</code>, fitted to 96-well plate SRB proliferation data over
-0-120 h.</td>
+signal-transduction delays and synergy factor
+<code>sf_kc50_combination</code> on <code>KC50</code>, fitted to 96-well
+plate SRB proliferation data over 0-120 h.</td>
 </tr>
 <tr class="even">
 <td><code>Niu_2020_birinapant_paclitaxel_qsp</code></td>
@@ -253,7 +253,7 @@ Supplementary Table S4 (and the accompanying Results text) of Niu et al.
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>lkg</code></td>
+<td><code>lkgrow</code></td>
 <td><code>log(0.0225)</code></td>
 <td>
 <code>2.25e-2</code> (1.08%)</td>
@@ -286,7 +286,7 @@ Supplementary Table S4 (and the accompanying Results text) of Niu et al.
 <td>Supplementary Table S4 (<code>gamma</code>, Birinapant)</td>
 </tr>
 <tr class="odd">
-<td><code>ltau_brp</code></td>
+<td><code>lmtt_brp</code></td>
 <td><code>log(11.0)</code></td>
 <td>
 <code>11.0</code> (16.4%)</td>
@@ -318,7 +318,7 @@ Supplementary Table S4 (and the accompanying Results text) of Niu et al.
 <td>Supplementary Table S4 (<code>gamma</code>, Paclitaxel)</td>
 </tr>
 <tr class="odd">
-<td><code>ltau_ptx</code></td>
+<td><code>lmtt_ptx</code></td>
 <td><code>log(4.62)</code></td>
 <td>
 <code>4.62</code> (9.72%)</td>
@@ -326,7 +326,7 @@ Supplementary Table S4 (and the accompanying Results text) of Niu et al.
 <td>Supplementary Table S4 (<code>tau</code>, Paclitaxel)</td>
 </tr>
 <tr class="even">
-<td><code>lpsi</code></td>
+<td><code>lsf_kc50_combination</code></td>
 <td><code>log(0.690)</code></td>
 <td>
 <code>0.690</code> (3.71%)</td>
@@ -483,7 +483,7 @@ p65)</td>
 <td>Table 1 (<code>kdeg_i</code>, BAX)</td>
 </tr>
 <tr class="odd">
-<td><code>gam_pp65_ciap1</code></td>
+<td><code>pow_ciap1_pp65</code></td>
 <td><code>-0.298</code></td>
 <td>
 <code>-0.298</code> (9.31%)</td>
@@ -491,7 +491,7 @@ p65)</td>
 <td>Table 1 (<code>gamma_i-j</code>, pNF-kB inhibited by cIAP1)</td>
 </tr>
 <tr class="even">
-<td><code>gam_bax_pp65</code></td>
+<td><code>pow_pp65_bax</code></td>
 <td><code>1.85</code></td>
 <td>
 <code>1.85</code> (11.0%)</td>
@@ -499,7 +499,7 @@ p65)</td>
 <td>Table 1 (<code>gamma_i-j</code>, BAX activated by pNF-kB)</td>
 </tr>
 <tr class="odd">
-<td><code>gam_bcl2_pp65</code></td>
+<td><code>pow_pp65_bcl2</code></td>
 <td><code>0.768</code></td>
 <td>
 <code>0.768</code> (8.36%)</td>
@@ -507,7 +507,7 @@ p65)</td>
 <td>Table 1 (<code>gamma_i-j</code>, Bcl2 activated by pNF-kB)</td>
 </tr>
 <tr class="even">
-<td><code>gam_linear_prot</code></td>
+<td><code>pow_protein_linear</code></td>
 <td><code>fixed(1.0)</code></td>
 <td>
 <code>1.0</code> (fixed)</td>
@@ -516,7 +516,7 @@ p65)</td>
 ELYS-&gt;ASPP2)</td>
 </tr>
 <tr class="odd">
-<td><code>gam_bcl2_pstat3</code></td>
+<td><code>pow_pstat3_bcl2</code></td>
 <td><code>1.33</code></td>
 <td>
 <code>1.33</code> (20.9%)</td>
@@ -524,7 +524,7 @@ ELYS-&gt;ASPP2)</td>
 <td>Table 1 (<code>gamma_i-j</code>, Bcl2 activated by pSTAT3)</td>
 </tr>
 <tr class="even">
-<td><code>gam_bcl2_vdac1</code></td>
+<td><code>pow_vdac1_bcl2</code></td>
 <td><code>-4.16</code></td>
 <td>
 <code>-4.16</code> (8.38%)</td>
@@ -532,7 +532,7 @@ ELYS-&gt;ASPP2)</td>
 <td>Table 1 (<code>gamma_i-j</code>, Bcl2 inhibited by VDAC1)</td>
 </tr>
 <tr class="odd">
-<td><code>gam_pstat3_pjnk</code></td>
+<td><code>pow_pjnk_pstat3</code></td>
 <td><code>-2.30</code></td>
 <td>
 <code>-2.30</code> (30.3%)</td>
@@ -540,7 +540,7 @@ ELYS-&gt;ASPP2)</td>
 <td>Table 1 (<code>gamma_i-j</code>, pSTAT3 inhibited by pJNK)</td>
 </tr>
 <tr class="even">
-<td><code>gam_bax_bax</code></td>
+<td><code>pow_bax_bax</code></td>
 <td><code>-9.55</code></td>
 <td>
 <code>-9.55</code> (16.2%)</td>
@@ -548,7 +548,7 @@ ELYS-&gt;ASPP2)</td>
 <td>Table 1 (<code>gamma_i-j</code>, BAX self-inhibition)</td>
 </tr>
 <tr class="odd">
-<td><code>gam_elys_elys</code></td>
+<td><code>pow_elys_elys</code></td>
 <td><code>-6.10</code></td>
 <td>
 <code>-6.10</code> (12.6%)</td>
@@ -556,45 +556,45 @@ ELYS-&gt;ASPP2)</td>
 <td>Table 1 (<code>gamma_i-j</code>, ELYS self-inhibition)</td>
 </tr>
 <tr class="even">
-<td><code>lk12</code></td>
+<td><code>lk_g0g1_s_phase</code></td>
 <td><code>log(4.48e-2)</code></td>
 <td>
 <code>4.48e-2</code> (8.60%)</td>
 <td><code>1/h</code></td>
-<td>Table 1 (<code>k12</code>, G0/G1 to S)</td>
+<td>Table 1 (<code>k_g0g1_s_phase</code>, G0/G1 to S)</td>
 </tr>
 <tr class="odd">
-<td><code>lk23</code></td>
+<td><code>lk_s_phase_g2m</code></td>
 <td><code>log(0.129)</code></td>
 <td>
 <code>0.129</code> (7.25%)</td>
 <td><code>1/h</code></td>
-<td>Table 1 (<code>k23</code>, S to G2/M)</td>
+<td>Table 1 (<code>k_s_phase_g2m</code>, S to G2/M)</td>
 </tr>
 <tr class="even">
-<td><code>lk31</code></td>
+<td><code>lk_g2m_g0g1</code></td>
 <td><code>log(8.07e-2)</code></td>
 <td>
 <code>8.07e-2</code> (5.78%)</td>
 <td><code>1/h</code></td>
-<td>Table 1 (<code>k31</code>, G2/M to G0/G1)</td>
+<td>Table 1 (<code>k_g2m_g0g1</code>, G2/M to G0/G1)</td>
 </tr>
 <tr class="odd">
-<td><code>lkap</code></td>
+<td><code>lkdeath_spontaneous</code></td>
 <td><code>log(2.18e-3)</code></td>
 <td>
 <code>2.18e-3</code> (15.6%)</td>
 <td><code>1/h</code></td>
-<td>Table 1 (<code>kap</code>, live to apoptotic and apoptotic
-turnover)</td>
+<td>Table 1 (<code>kdeath_spontaneous</code>, live to apoptotic and
+apoptotic turnover)</td>
 </tr>
 <tr class="even">
-<td><code>lkpl</code></td>
+<td><code>lk_ma_pl</code></td>
 <td><code>log(1.97e-2)</code></td>
 <td>
 <code>1.97e-2</code> (0.938%)</td>
 <td><code>1/h</code></td>
-<td>Table 1 (<code>kpl</code>, MA to polyploid and polyploid
+<td>Table 1 (<code>k_ma_pl</code>, MA to polyploid and polyploid
 turnover)</td>
 </tr>
 <tr class="odd">
@@ -607,21 +607,22 @@ turnover)</td>
 (96-well)</td>
 </tr>
 <tr class="even">
-<td><code>live0</code></td>
+<td><code>rbase_cells_total</code></td>
 <td><code>fixed(2.0e5)</code></td>
 <td>
 <code>2.0e5</code> (fixed)</td>
 <td><code>cells</code></td>
-<td>Table 1 (<code>live0</code>, 6-well seeding density)</td>
+<td>Table 1 (<code>rbase_cells_total</code>, 6-well seeding
+density)</td>
 </tr>
 <tr class="odd">
-<td><code>lkma0</code></td>
+<td><code>lk_g2m_ma_basal</code></td>
 <td><code>log(2.39e-2)</code></td>
 <td>
 <code>2.39e-2</code> (2.01%); <code>1.67e-2</code> (96-well)</td>
 <td><code>1/h</code></td>
-<td>Table 1 (<code>kma0</code>, 6-well); Supplementary Table S6
-(96-well)</td>
+<td>Table 1 (<code>k_g2m_ma_basal</code>, 6-well); Supplementary Table
+S6 (96-well)</td>
 </tr>
 <tr class="even">
 <td><code>lkapm0</code></td>
@@ -632,15 +633,16 @@ turnover)</td>
 <td>Table 1 (<code>kapm0</code>, MA to apoptosis)</td>
 </tr>
 <tr class="odd">
-<td><code>gam_ciap1_ap</code></td>
+<td><code>pow_ciap1_death_spontaneous</code></td>
 <td><code>-0.532</code></td>
 <td>
 <code>-0.532</code> (0.81%)</td>
 <td><code>unitless</code></td>
-<td>Table 1 (<code>gamma_i</code>, cIAP1 inhibits <code>kap</code>)</td>
+<td>Table 1 (<code>gamma_i</code>, cIAP1 inhibits
+<code>kdeath_spontaneous</code>)</td>
 </tr>
 <tr class="even">
-<td><code>gam_ciap1_apm</code></td>
+<td><code>pow_ciap1_ma_apo</code></td>
 <td><code>-7.72e-2</code></td>
 <td>
 <code>-7.72e-2</code> (13.7%)</td>
@@ -649,7 +651,7 @@ turnover)</td>
 <code>kapm0</code>)</td>
 </tr>
 <tr class="odd">
-<td><code>gam_bax_apm</code></td>
+<td><code>pow_bax_ma_apo</code></td>
 <td><code>0.208</code></td>
 <td>
 <code>0.208</code> (45.8%)</td>
@@ -658,7 +660,7 @@ turnover)</td>
 <code>kapm0</code>)</td>
 </tr>
 <tr class="even">
-<td><code>gam_elys_ma</code></td>
+<td><code>pow_elys_g2m_ma</code></td>
 <td><code>fixed(3)</code></td>
 <td>
 <code>3</code> (fixed)</td>
@@ -837,10 +839,10 @@ hold at their normalized baseline <code>1.0</code> across 72 h, and
 <span></span>
 <span><span class="co"># Paper reports approximate PANC-1 doubling time 1/(k12*I0) + 1/k23 + 1/(2*k31)</span></span>
 <span><span class="co"># increasing from 25.1 h at t = 0 to 53.6 h at t = 72 h (Results).</span></span>
-<span><span class="va">k12</span> <span class="op">&lt;-</span> <span class="fl">4.48e-2</span></span>
-<span><span class="va">k23</span> <span class="op">&lt;-</span> <span class="fl">0.129</span></span>
-<span><span class="va">k31</span> <span class="op">&lt;-</span> <span class="fl">8.07e-2</span></span>
-<span><span class="va">dt_qsp</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="va">k12</span> <span class="op">*</span> <span class="va">sim_ctrl_qsp</span><span class="op">$</span><span class="va">i0</span><span class="op">)</span> <span class="op">+</span> <span class="fl">1</span> <span class="op">/</span> <span class="va">k23</span> <span class="op">+</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">k31</span><span class="op">)</span></span>
+<span><span class="va">k_g0g1_s_phase</span> <span class="op">&lt;-</span> <span class="fl">4.48e-2</span></span>
+<span><span class="va">k_s_phase_g2m</span> <span class="op">&lt;-</span> <span class="fl">0.129</span></span>
+<span><span class="va">k_g2m_g0g1</span> <span class="op">&lt;-</span> <span class="fl">8.07e-2</span></span>
+<span><span class="va">dt_qsp</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="va">k_g0g1_s_phase</span> <span class="op">*</span> <span class="va">sim_ctrl_qsp</span><span class="op">$</span><span class="va">i0</span><span class="op">)</span> <span class="op">+</span> <span class="fl">1</span> <span class="op">/</span> <span class="va">k_s_phase_g2m</span> <span class="op">+</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">k_g2m_g0g1</span><span class="op">)</span></span>
 <span><span class="va">dt_t0</span> <span class="op">&lt;-</span> <span class="va">dt_qsp</span><span class="op">[</span><span class="va">sim_ctrl_qsp</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">0</span><span class="op">]</span></span>
 <span><span class="va">dt_t72</span> <span class="op">&lt;-</span> <span class="va">dt_qsp</span><span class="op">[</span><span class="va">sim_ctrl_qsp</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="fl">72</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">dt_t0</span> <span class="op">-</span> <span class="fl">25.1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.2</span><span class="op">)</span></span>
@@ -1016,7 +1018,7 @@ emergence of synergy at &gt;= 72 h (Fig. 2b).</p>
 <span><span class="va">sim_add</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="va">mod_growth</span>,</span>
 <span>  events <span class="op">=</span> <span class="va">ev_add</span>,</span>
-<span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lpsi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lsf_kc50_combination <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  keep <span class="op">=</span> <span class="st">"arm"</span>,</span>
 <span>  rtol <span class="op">=</span> <span class="fl">1e-8</span>,</span>
 <span>  atol <span class="op">=</span> <span class="fl">1e-10</span></span>
@@ -1370,7 +1372,7 @@ the four external-qualification regimens of Fig. 6a over 0-120 h.</p>
 <span><span class="va">sim_fig6a</span> <span class="op">&lt;-</span> <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/rxSolve.html" class="external-link">rxSolve</a></span><span class="op">(</span></span>
 <span>  <span class="va">mod_qsp</span>,</span>
 <span>  events <span class="op">=</span> <span class="va">ev_fig6a</span>,</span>
-<span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lfold_cell_capacity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">30</span><span class="op">)</span>, lkma0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.67e-2</span><span class="op">)</span>, live0 <span class="op">=</span> <span class="fl">3000</span><span class="op">)</span>,</span>
+<span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lfold_cell_capacity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">30</span><span class="op">)</span>, lk_g2m_ma_basal <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.67e-2</span><span class="op">)</span>, rbase_cells_total <span class="op">=</span> <span class="fl">3000</span><span class="op">)</span>,</span>
 <span>  keep <span class="op">=</span> <span class="st">"arm"</span>,</span>
 <span>  rtol <span class="op">=</span> <span class="fl">1e-8</span>,</span>
 <span>  atol <span class="op">=</span> <span class="fl">1e-10</span></span>
@@ -1437,7 +1439,7 @@ are not printed in the text or tables. The maintainers digitised the T0
 fractions directly from Fig. 4a, 4b, 4c, and 4e
 (<code>f_g0g1_0 = 0.292</code>, <code>f_s_0 = 0.164</code>,
 <code>f_g2m_0 = 0.544</code>, <code>f_apo_0 = 0.090</code>) and
-partitioned <code>live0</code> into
+partitioned <code>rbase_cells_total</code> into
 <code>Live(0) = live0 * (1 - f_apo_0)</code> and
 <code>Apo(0) = live0 * f_apo_0</code> so that
 <code>Total(0) / 2e5 = 1.0</code> and
@@ -1469,7 +1471,8 @@ use positive <code>InhB = 0.967</code>; Table 1 prints <code>kar</code>
 for <code>kma</code> in the <code>gamma_ELYS = 3</code> row; and Results
 prose states <code>-0.531</code> where Table 1 reports
 <code>-0.532 (CV 0.81%)</code> for <code>gamma_cIAP1</code> on
-<code>kap</code> (Table 1’s <code>-0.532</code> is used).</li>
+<code>kdeath_spontaneous</code> (Table 1’s <code>-0.532</code> is
+used).</li>
 <li>
 <strong>Erratum check:</strong> No correction notice or erratum was
 found in the PMC record or BMC Cancer article metadata as of

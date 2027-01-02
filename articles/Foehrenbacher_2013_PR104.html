@@ -281,7 +281,7 @@ conversion.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>phicell</code></td>
+<td><code>f_volume_intracellular</code></td>
 <td>0.313</td>
 <td>0.465</td>
 <td>unitless</td>
@@ -289,7 +289,7 @@ conversion.</p>
 </td>
 </tr>
 <tr class="even">
-<td><code>ko2</code></td>
+<td><code>ic50_oxygen</code></td>
 <td>0.126</td>
 <td>0.126</td>
 <td>uM</td>
@@ -382,7 +382,7 @@ conversion.</p>
 </td>
 </tr>
 <tr class="odd">
-<td><code>auc10_metab</code></td>
+<td><code>auc10_metabolite</code></td>
 <td>9.20</td>
 <td>7.64</td>
 <td>uM*h</td>
@@ -436,12 +436,12 @@ conversion.</p>
 <code class="sourceCode R"><span><span class="co"># The HCT116/WT alternate parameter set, for the cell-line comparisons below.</span></span>
 <span><span class="co"># HCT116/sPOR#6 is this set with kmetamax raised 20.4-fold to 1.8e-2 (main text).</span></span>
 <span><span class="va">hct116</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  phicell <span class="op">=</span> <span class="fl">0.465</span>, kmetamax <span class="op">=</span> <span class="fl">9.00e-4</span>, kmetamin <span class="op">=</span> <span class="fl">2.07e-5</span>,</span>
+<span>  f_volume_intracellular <span class="op">=</span> <span class="fl">0.465</span>, kmetamax <span class="op">=</span> <span class="fl">9.00e-4</span>, kmetamin <span class="op">=</span> <span class="fl">2.07e-5</span>,</span>
 <span>  kmeth <span class="op">=</span> <span class="fl">1.5e-2</span>, kmetm <span class="op">=</span> <span class="fl">3.0e-3</span>,</span>
 <span>  kmemin_pr104a <span class="op">=</span> <span class="fl">5.0e-2</span>, kmemout_pr104a <span class="op">=</span> <span class="fl">1.0e-2</span>,</span>
 <span>  kmemin_pr104h <span class="op">=</span> <span class="fl">1.5e-2</span>, kmemout_pr104h <span class="op">=</span> <span class="fl">5.0e-3</span>,</span>
 <span>  kmemin_pr104m <span class="op">=</span> <span class="fl">1.5e-2</span>, kmemout_pr104m <span class="op">=</span> <span class="fl">5.0e-3</span>,</span>
-<span>  auc10_metab <span class="op">=</span> <span class="fl">7.64</span>, auc10_pr104a <span class="op">=</span> <span class="fl">76.9</span></span>
+<span>  auc10_metabolite <span class="op">=</span> <span class="fl">7.64</span>, auc10_pr104a <span class="op">=</span> <span class="fl">76.9</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="dimensional-analysis">Dimensional analysis<a class="anchor" aria-label="anchor" href="#dimensional-analysis"></a>
@@ -742,11 +742,11 @@ below.</p>
 <span><span class="co">#&gt;     # =====================================================================</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # --- Volume fraction -------------------------------------------------</span></span>
-<span><span class="co">#&gt;     phicell &lt;- fixed(0.313); label("Intracellular volume fraction of the tissue or culture (unitless)") # Table S1 'phi_i' SiHa = 0.313 +/- 28% (HCT116 0.465)</span></span>
+<span><span class="co">#&gt;     f_volume_intracellular &lt;- fixed(0.313); label("Intracellular volume fraction of the tissue or culture (unitless)") # Table S1 'phi_i' SiHa = 0.313 +/- 28% (HCT116 0.465)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # --- Oxygen-dependent bioreductive activation of PR-104A -------------</span></span>
 <span><span class="co">#&gt;     #     Equation (3): kmetA = kmetamin + (kmetamax - kmetamin) * ko2/(ko2+[O2])</span></span>
-<span><span class="co">#&gt;     ko2 &lt;- fixed(0.126); label("Oxygen concentration for half-maximum PR-104A activation (uM)") # Table S1 'KO2' = 0.126 uM +/- 17% (common to SiHa and HCT116)</span></span>
+<span><span class="co">#&gt;     ic50_oxygen &lt;- fixed(0.126); label("Oxygen concentration for half-maximum PR-104A activation (uM)") # Table S1 'KO2' = 0.126 uM +/- 17% (common to SiHa and HCT116)</span></span>
 <span><span class="co">#&gt;     kmetamax &lt;- fixed(0.0159); label("Maximum (anoxic) rate constant for intracellular PR-104A reduction to PR-104H (1/s)") # Table S1 'kmetA,max' SiHa = 0.0159 +/- 36% (HCT116/WT 9.00e-4; HCT116/sPOR#6 1.8e-2)</span></span>
 <span><span class="co">#&gt;     kmetamin &lt;- fixed(9.70e-4); label("Minimum (aerobic) rate constant for intracellular PR-104A reduction to PR-104H (1/s)") # Table S1 'kmetA,min' SiHa = 9.70e-4 (assumed 0.061 x kmetA,max; HCT116 2.07e-5)</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -774,7 +774,7 @@ below.</p>
 <span><span class="co">#&gt;     kmemout_pr104m &lt;- fixed(0.0160); label("PR-104M intracellular-to-extracellular transfer rate constant kieM (1/s)") # Table S1 'kieM' SiHa = 0.0160 +/- 20% (HCT116 5.0e-3; kieH = kieM assumed)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # --- Pharmacodynamics: intracellular AUC giving 10% clonogenic survival</span></span>
-<span><span class="co">#&gt;     auc10_metab &lt;- fixed(9.20); label("Intracellular PR-104H + PR-104M AUC giving 10% clonogenic survival (uM*h)") # Table S1 'AUC10 H+M' SiHa = 9.20 +/- 28% uM.h (equation 4; HCT116 7.64)</span></span>
+<span><span class="co">#&gt;     auc10_metabolite &lt;- fixed(9.20); label("Intracellular PR-104H + PR-104M AUC giving 10% clonogenic survival (uM*h)") # Table S1 'AUC10 H+M' SiHa = 9.20 +/- 28% uM.h (equation 4; HCT116 7.64)</span></span>
 <span><span class="co">#&gt;     auc10_pr104a &lt;- fixed(9.67); label("Intracellular PR-104A AUC giving 10% clonogenic survival under anoxia (uM*h)") # Table S1 'AUC10 A' SiHa = 9.67 +/- 6.4% uM.h (equation 5; HCT116 76.9)</span></span>
 <span><span class="co">#&gt;   })</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -807,7 +807,7 @@ below.</p>
 <span><span class="co">#&gt;     #    At [O2] = 0, kmetA = kmetA,max; as [O2] -&gt; Inf, kmetA = kmetA,min.</span></span>
 <span><span class="co">#&gt;     #    fo2 = kmetA / kmetA,max is the fraction f([O2]) used in equation (5).</span></span>
 <span><span class="co">#&gt;     # ===================================================================</span></span>
-<span><span class="co">#&gt;     kmetA &lt;- kmetaminr + (kmetamaxr - kmetaminr) * ko2 / (ko2 + STIM_OXYGEN_UM)</span></span>
+<span><span class="co">#&gt;     kmetA &lt;- kmetaminr + (kmetamaxr - kmetaminr) * ic50_oxygen / (ic50_oxygen + STIM_OXYGEN_UM)</span></span>
 <span><span class="co">#&gt;     fo2 &lt;- kmetA / kmetamaxr</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # ===================================================================</span></span>
@@ -817,7 +817,7 @@ below.</p>
 <span><span class="co">#&gt;     #    side scaled by phi_i / phi_e while the intracellular side is unscaled.</span></span>
 <span><span class="co">#&gt;     #    That asymmetry is what conserves mass.</span></span>
 <span><span class="co">#&gt;     # ===================================================================</span></span>
-<span><span class="co">#&gt;     phiRatio &lt;- phicell / (1 - phicell)</span></span>
+<span><span class="co">#&gt;     phiRatio &lt;- f_volume_intracellular / (1 - f_volume_intracellular)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     # ===================================================================</span></span>
 <span><span class="co">#&gt;     # 3. The cascade. Equation (1) governs each extracellular species and</span></span>
@@ -859,7 +859,7 @@ below.</p>
 <span><span class="co">#&gt;     #    readout is scaled by f([O2]), the oxygen-dependence of PR-104A</span></span>
 <span><span class="co">#&gt;     #    cytotoxicity (equation 5).</span></span>
 <span><span class="co">#&gt;     # ===================================================================</span></span>
-<span><span class="co">#&gt;     lck_bystander &lt;- auc_metab_ic / auc10_metab # equation (4), 'bystander' model</span></span>
+<span><span class="co">#&gt;     lck_bystander &lt;- auc_metab_ic / auc10_metabolite # equation (4), 'bystander' model</span></span>
 <span><span class="co">#&gt;     lck_nobystander &lt;- fo2 * auc_pr104a_ic / auc10_pr104a # equation (5), 'no bystander' model</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     sf_bystander &lt;- 10^(-lck_bystander) # surviving fraction, 'bystander' model</span></span>
@@ -871,7 +871,7 @@ below.</p>
 <span><span class="co">#&gt;     # 16.5% HCT116) and parameter CVs are not propagated into the simulations.</span></span>
 <span><span class="co">#&gt;   })</span></span>
 <span><span class="co">#&gt; }</span></span>
-<span><span class="co">#&gt; &lt;environment: 0x5593582905e0&gt;</span></span></code></pre></div>
+<span><span class="co">#&gt; &lt;environment: 0x5573e27a1f80&gt;</span></span></code></pre></div>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># One helper used throughout: solve the cellular model at a given oxygen</span></span>
 <span><span class="co"># concentration and (optionally) an alternate parameter set. `amt` sets the</span></span>
@@ -919,7 +919,7 @@ both.</p>
 <span><span class="va">ratio_siha</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">oxic_siha</span><span class="op">$</span><span class="va">pr104a_ic</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">oxic_siha</span><span class="op">$</span><span class="va">pr104a_ec</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">oxic_hct</span> <span class="op">&lt;-</span> <span class="fu">simulate_cells</span><span class="op">(</span>o2 <span class="op">=</span> <span class="fl">1e6</span>, pars <span class="op">=</span> <span class="va">hct116</span>, tmax <span class="op">=</span> <span class="fl">20</span>, by <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `phicell` to `0.465`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `f_volume_intracellular` to `0.465`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `kmetamax` to `9e-04`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `kmetamin` to `2.07e-05`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `kmeth` to `0.015`</span></span>
@@ -930,7 +930,7 @@ both.</p>
 <span><span class="co">#&gt; ℹ change initial estimate of `kmemout_pr104h` to `0.005`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `kmemin_pr104m` to `0.015`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `kmemout_pr104m` to `0.005`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `auc10_metab` to `7.64`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `auc10_metabolite` to `7.64`</span></span>
 <span><span class="co">#&gt; ℹ change initial estimate of `auc10_pr104a` to `76.9`</span></span>
 <span><span class="va">ratio_hct</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">oxic_hct</span><span class="op">$</span><span class="va">pr104a_ic</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">oxic_hct</span><span class="op">$</span><span class="va">pr104a_ec</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span></span>
@@ -973,15 +973,15 @@ a pure identity on the <code>ini()</code> values.</p>
 <span><span class="co">#&gt;                       0.061                       0.061</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">insensitive_fraction</span> <span class="op">-</span> <span class="fl">0.061</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">5e-4</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ko2</span> <span class="op">&lt;-</span> <span class="fl">0.126</span></span>
+<code class="sourceCode R"><span><span class="va">ic50_oxygen</span> <span class="op">&lt;-</span> <span class="fl">0.126</span></span>
 <span><span class="va">kmetamax</span> <span class="op">&lt;-</span> <span class="fl">0.0159</span></span>
 <span><span class="va">kmetamin</span> <span class="op">&lt;-</span> <span class="fl">9.70e-4</span></span>
 <span><span class="va">o2_grid</span> <span class="op">&lt;-</span> <span class="fl">10</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">3</span>, <span class="fl">2.5</span>, length.out <span class="op">=</span> <span class="fl">400</span><span class="op">)</span></span>
-<span><span class="va">frac</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">kmetamin</span> <span class="op">+</span> <span class="op">(</span><span class="va">kmetamax</span> <span class="op">-</span> <span class="va">kmetamin</span><span class="op">)</span> <span class="op">*</span> <span class="va">ko2</span> <span class="op">/</span> <span class="op">(</span><span class="va">ko2</span> <span class="op">+</span> <span class="va">o2_grid</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="va">kmetamax</span></span>
+<span><span class="va">frac</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">kmetamin</span> <span class="op">+</span> <span class="op">(</span><span class="va">kmetamax</span> <span class="op">-</span> <span class="va">kmetamin</span><span class="op">)</span> <span class="op">*</span> <span class="va">ic50_oxygen</span> <span class="op">/</span> <span class="op">(</span><span class="va">ic50_oxygen</span> <span class="op">+</span> <span class="va">o2_grid</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="va">kmetamax</span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>o2 <span class="op">=</span> <span class="va">o2_grid</span>, frac <span class="op">=</span> <span class="va">frac</span><span class="op">)</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">o2</span>, <span class="va">frac</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.9</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_vline</span><span class="op">(</span>xintercept <span class="op">=</span> <span class="fl">1</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, colour <span class="op">=</span> <span class="st">"grey40"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_vline</span><span class="op">(</span>xintercept <span class="op">=</span> <span class="va">ko2</span>, linetype <span class="op">=</span> <span class="st">"dotted"</span>, colour <span class="op">=</span> <span class="st">"grey40"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_vline</span><span class="op">(</span>xintercept <span class="op">=</span> <span class="va">ic50_oxygen</span>, linetype <span class="op">=</span> <span class="st">"dotted"</span>, colour <span class="op">=</span> <span class="st">"grey40"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_x_log10</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Oxygen concentration (uM)"</span>,</span>
 <span>       y <span class="op">=</span> <span class="st">"kmetA / kmetamax (fraction of anoxic activation)"</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1001,19 +1001,19 @@ definition of the tumour hypoxic fraction; the dotted line marks KO2 =
 <p><code>AUC10</code> is defined as the intracellular exposure giving
 10% clonogenic survival. Equations (4) and (5) express log cell kill as
 <code>AUC / AUC10</code>, so when the accumulated intracellular PR-104H
-+ PR-104M exposure reaches <code>auc10_metab</code> the model must
++ PR-104M exposure reaches <code>auc10_metabolite</code> the model must
 report exactly 1 log of kill and a surviving fraction of exactly 0.1.
 This catches a reciprocal, a base-10 / base-e confusion, or the two
 <code>AUC10</code> values being swapped between the bystander and
 no-bystander readouts.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">anox</span> <span class="op">&lt;-</span> <span class="fu">simulate_cells</span><span class="op">(</span>o2 <span class="op">=</span> <span class="fl">0</span>, amt <span class="op">=</span> <span class="fl">300</span>, tmax <span class="op">=</span> <span class="fl">6</span>, by <span class="op">=</span> <span class="fl">0.002</span><span class="op">)</span></span>
-<span><span class="va">auc10_metab</span> <span class="op">&lt;-</span> <span class="fl">9.20</span></span>
+<span><span class="va">auc10_metabolite</span> <span class="op">&lt;-</span> <span class="fl">9.20</span></span>
 <span></span>
 <span><span class="co"># Log cell kill is LINEAR in accumulated AUC, so interpolating it to the exact</span></span>
 <span><span class="co"># crossing is exact; the surviving fraction is recovered from the interpolated</span></span>
 <span><span class="co"># log kill rather than interpolated directly.</span></span>
-<span><span class="va">lck_at</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/approxfun.html" class="external-link">approx</a></span><span class="op">(</span><span class="va">anox</span><span class="op">$</span><span class="va">auc_metab_ic</span>, <span class="va">anox</span><span class="op">$</span><span class="va">lck_bystander</span>, xout <span class="op">=</span> <span class="va">auc10_metab</span><span class="op">)</span><span class="op">$</span><span class="va">y</span></span>
+<span><span class="va">lck_at</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/approxfun.html" class="external-link">approx</a></span><span class="op">(</span><span class="va">anox</span><span class="op">$</span><span class="va">auc_metab_ic</span>, <span class="va">anox</span><span class="op">$</span><span class="va">lck_bystander</span>, xout <span class="op">=</span> <span class="va">auc10_metabolite</span><span class="op">)</span><span class="op">$</span><span class="va">y</span></span>
 <span><span class="co">#&gt; Warning in regularize.values(x, y, ties, missing(ties), na.rm = na.rm):</span></span>
 <span><span class="co">#&gt; collapsing to unique 'x' values</span></span>
 <span><span class="va">sf_at</span> <span class="op">&lt;-</span> <span class="fl">10</span><span class="op">^</span><span class="op">(</span><span class="op">-</span><span class="va">lck_at</span><span class="op">)</span></span>
@@ -1125,17 +1125,17 @@ datasets.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">phi_levels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.313</span>, <span class="fl">0.03</span>, <span class="fl">0.01</span>, <span class="fl">0.003</span>, <span class="fl">0.001</span><span class="op">)</span></span>
 <span><span class="va">trap</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">phi_levels</span>, <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">simulate_cells</span><span class="op">(</span>o2 <span class="op">=</span> <span class="fl">0</span>, pars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>phicell <span class="op">=</span> <span class="va">p</span><span class="op">)</span>, amt <span class="op">=</span> <span class="fl">60</span>, tmax <span class="op">=</span> <span class="fl">3</span>, by <span class="op">=</span> <span class="fl">0.005</span><span class="op">)</span></span>
+<span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">simulate_cells</span><span class="op">(</span>o2 <span class="op">=</span> <span class="fl">0</span>, pars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>f_volume_intracellular <span class="op">=</span> <span class="va">p</span><span class="op">)</span>, amt <span class="op">=</span> <span class="fl">60</span>, tmax <span class="op">=</span> <span class="fl">3</span>, by <span class="op">=</span> <span class="fl">0.005</span><span class="op">)</span></span>
 <span>  <span class="va">w</span> <span class="op">&lt;-</span> <span class="va">s</span><span class="op">$</span><span class="va">time</span> <span class="op">&gt;=</span> <span class="fl">0.5</span> <span class="co"># the 30-180 min steady-state window of the source</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>phi_i <span class="op">=</span> <span class="va">p</span>,</span>
 <span>             PR104H <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">pr104h_ic</span><span class="op">[</span><span class="va">w</span><span class="op">]</span> <span class="op">/</span> <span class="va">s</span><span class="op">$</span><span class="va">pr104h_ec</span><span class="op">[</span><span class="va">w</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>             PR104M <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">pr104m_ic</span><span class="op">[</span><span class="va">w</span><span class="op">]</span> <span class="op">/</span> <span class="va">s</span><span class="op">$</span><span class="va">pr104m_ec</span><span class="op">[</span><span class="va">w</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `phicell` to `0.313`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `phicell` to `0.03`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `phicell` to `0.01`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `phicell` to `0.003`</span></span>
-<span><span class="co">#&gt; ℹ change initial estimate of `phicell` to `0.001`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `f_volume_intracellular` to `0.313`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `f_volume_intracellular` to `0.03`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `f_volume_intracellular` to `0.01`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `f_volume_intracellular` to `0.003`</span></span>
+<span><span class="co">#&gt; ℹ change initial estimate of `f_volume_intracellular` to `0.001`</span></span>
 <span></span>
 <span><span class="va">trap</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span><span class="fu">across</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">PR104H</span>, <span class="va">PR104M</span><span class="op">)</span>, \<span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">x</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1358,8 +1358,8 @@ single-cell suspensions whose <code>phi_i</code> was computed per
 experiment from cell number and median cell volume and not reported.
 Section 5 therefore validates the trapping qualitatively (direction and
 order of magnitude) rather than reproducing the exact ratios; the
-packaged <code>phicell</code> is the tumour/MCL value of 0.313 from
-Table S1.</li>
+packaged <code>f_volume_intracellular</code> is the tumour/MCL value of
+0.313 from Table S1.</li>
 <li>
 <strong>No IIV and no residual error.</strong> The cellular PK
 parameters were fitted by NONMEM with between- and within-experiment

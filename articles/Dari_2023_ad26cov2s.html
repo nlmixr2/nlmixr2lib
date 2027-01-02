@@ -165,17 +165,17 @@ different random effects), so they are packaged as two models. Both are
 the paper’s “final updated model”, which added the day-169 and day-239
 visits and is the model behind every simulation in the paper.</p>
 <p>The model (Dari 2023 Eq. 1-6, Figure 1): a K-PD virtual antigen
-compartment (<code>antigen</code>) decays at <code>k_ag</code>; antigen
-drives memory-B-cell (<code>bcell_memory</code>) production at
+compartment (<code>antigen</code>) decays at <code>kdeg_antigen</code>;
+antigen drives memory-B-cell (<code>bcell_memory</code>) production at
 <code>kp_ag</code>, which also self-replicates logistically
-(<code>kp_m</code>, ceiling <code>n_mem</code>) and differentiates, by a
-second-order antigen x memory-B-cell process, into short-lived
-(<code>plasma_short</code>) and long-lived (<code>plasma_long</code>)
-plasma cells. Plasma cells secrete antibody (<code>kab_s</code>,
-<code>kab_l</code>) into serum (<code>antibody</code>), which
-distributes to a peripheral compartment (<code>antibody_periph</code>)
-and is eliminated (<code>ke_ab</code>). The observation <code>Cc</code>
-is the serum antibody level.</p>
+(<code>kgrow_bcell_memory</code>, ceiling <code>n_mem</code>) and
+differentiates, by a second-order antigen x memory-B-cell process, into
+short-lived (<code>plasma_short</code>) and long-lived
+(<code>plasma_long</code>) plasma cells. Plasma cells secrete antibody
+(<code>kab_s</code>, <code>kab_l</code>) into serum
+(<code>antibody</code>), which distributes to a peripheral compartment
+(<code>antibody_periph</code>) and is eliminated (<code>ke_ab</code>).
+The observation <code>Cc</code> is the serum antibody level.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod_s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Dari_2023_ad26cov2s_selisa"</span><span class="op">)</span></span>
 <span><span class="va">mod_v</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/readModelDb.html">readModelDb</a></span><span class="op">(</span><span class="st">"Dari_2023_ad26cov2s_wtvna"</span><span class="op">)</span></span>
@@ -222,7 +222,7 @@ the same trace.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>k_ag</code> (1/day)</td>
+<code>kdeg_antigen</code> (1/day)</td>
 <td>0.065 (fixed)</td>
 <td>0.065 (fixed)</td>
 <td>Table 2; Balelli 2020</td>
@@ -236,14 +236,14 @@ the same trace.</p>
 </tr>
 <tr class="odd">
 <td>
-<code>kp_m</code>, age &lt; 60 y (1/day)</td>
+<code>kgrow_bcell_memory</code>, age &lt; 60 y (1/day)</td>
 <td>0.523</td>
 <td>0.523 (from S-ELISA)</td>
 <td>Table 2</td>
 </tr>
 <tr class="even">
 <td>
-<code>ke_m</code> (1/day)</td>
+<code>kdeath_bcell_memory</code> (1/day)</td>
 <td>0 (fixed)</td>
 <td>0 (fixed)</td>
 <td>Table 2 (0 /year)</td>
@@ -280,14 +280,14 @@ kpS</td>
 </tr>
 <tr class="odd">
 <td>
-<code>ke_s</code> (1/day)</td>
+<code>kdeath_plasma_short</code> (1/day)</td>
 <td>0.578 (fixed)</td>
 <td>0.578 (fixed)</td>
 <td>Table 2; Pasin 2019</td>
 </tr>
 <tr class="even">
 <td>
-<code>ke_l</code> (1/day)</td>
+<code>kdeath_plasma_long</code> (1/day)</td>
 <td>16.8 x 10^-4</td>
 <td>0 (fixed)</td>
 <td>Table 2 (final updated model); Supplementary Materials 1.4</td>
@@ -314,7 +314,7 @@ kpS</td>
 <td>Table 2; Davda 2014</td>
 </tr>
 <tr class="even">
-<td><code>cov_age_ge60_kp_m</code></td>
+<td><code>cov_age_ge60_kgrow_bcell_memory</code></td>
 <td>-0.441</td>
 <td>-0.441 (from S-ELISA)</td>
 <td>Table 2; form <code>kpM * (1 + e * AGE_GE60)</code>, Supplementary
@@ -328,7 +328,7 @@ Materials 1.7</td>
 </td>
 </tr>
 <tr class="even">
-<td>IIV on <code>kp_m</code> (CV)</td>
+<td>IIV on <code>kgrow_bcell_memory</code> (CV)</td>
 <td>78.5%</td>
 <td>none</td>
 <td>Table 2 (final updated model);
@@ -424,19 +424,19 @@ log10).</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>log10_Cc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="va">Cc</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="va">fig2_median</span>, by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"assay"</span>, <span class="st">"time"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkp_m', 'etalkab_s', 'etalkab_l'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow_bcell_memory', 'etalkab_s', 'etalkab_l'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkab_s', 'etalkab_l'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkp_m', 'etalkab_s', 'etalkab_l'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow_bcell_memory', 'etalkab_s', 'etalkab_l'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkab_s', 'etalkab_l'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkp_m', 'etalkab_s', 'etalkab_l'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow_bcell_memory', 'etalkab_s', 'etalkab_l'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkab_s', 'etalkab_l'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
-<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkp_m', 'etalkab_s', 'etalkab_l'</span></span>
+<span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkgrow_bcell_memory', 'etalkab_s', 'etalkab_l'</span></span>
 <span><span class="co">#&gt; ℹ parameter labels from comments will be replaced by 'label()'</span></span>
 <span><span class="co">#&gt; ℹ omega/sigma items treated as zero: 'etalkab_s', 'etalkab_l'</span></span>
 <span></span>
@@ -1404,10 +1404,11 @@ almost flat after month 8 (about 89% at 24 months), against 80.4% in
 Table 3; the log10 reading gives 83-85%.</li>
 <li>
 <strong>Final model vs final updated model.</strong> Only the final
-updated model (day-239 data, <code>ke_l</code> estimated for S-ELISA,
-IIV and residual error re-estimated) is packaged. The day-85 final model
-shares the same structural estimates with <code>ke_l = 0</code>; its IIV
-and residual-error values are recorded in the model-file comments.</li>
+updated model (day-239 data, <code>kdeath_plasma_long</code> estimated
+for S-ELISA, IIV and residual error re-estimated) is packaged. The
+day-85 final model shares the same structural estimates with
+<code>kdeath_plasma_long = 0</code>; its IIV and residual-error values
+are recorded in the model-file comments.</li>
 <li>
 <strong>Persistence simulation.</strong> The paper simulated 250,000
 participants with parameter uncertainty and drew age from the COV3001

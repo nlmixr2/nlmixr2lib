@@ -261,7 +261,7 @@ estimated with a logit model</td>
 <td>Table 2, <code>IC50</code> = “0.01 FIX”</td>
 </tr>
 <tr class="even">
-<td><code>lke0</code></td>
+<td><code>lkin_effect</code></td>
 <td>0.002 1/h</td>
 <td>Table 2, <code>KIC</code> (RSE 14.9%)</td>
 </tr>
@@ -1252,7 +1252,7 @@ covers, so the two forms are numerically almost indistinguishable there
 – the choice is documented rather than load-bearing.</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod_equil</span> <span class="op">&lt;-</span> <span class="va">mod_typ</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/model.html" class="external-link">model</a></span><span class="op">(</span><span class="va">d</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">effect</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">ke0</span> <span class="op">*</span> <span class="op">(</span><span class="va">Cc</span> <span class="op">-</span> <span class="va">effect</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu">rxode2</span><span class="fu">::</span><span class="fu"><a href="https://nlmixr2.github.io/rxode2/reference/model.html" class="external-link">model</a></span><span class="op">(</span><span class="va">d</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">dt</a></span><span class="op">(</span><span class="va">effect</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">kin_effect</span> <span class="op">*</span> <span class="op">(</span><span class="va">Cc</span> <span class="op">-</span> <span class="va">effect</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">form_cmp</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  time <span class="op">=</span> <span class="va">fig_s1</span><span class="op">$</span><span class="va">time</span>,</span>
@@ -1388,14 +1388,14 @@ discriminate.</li>
 <li>
 <strong>Inhibition-compartment ODE.</strong> Not printed in the
 paper. Encoded as the degenerate pure-integrator effect-compartment form
-per Figure 1 and Table 2, under the canonical <code>ke0</code> name as
-the <code>data-raw/registers/parameters/</code> register entry directs
-for this shape. The Sheiner equilibration alternative is shown above to
-differ by under 1% over the published window. Kim 2019’s reference [23]
-for the inhibition-compartment concept (Plock et al., <em>Drug Metab
-Dispos</em> 2007;35:1816-23, linezolid auto-inhibition) is not open
-access and could not be retrieved, so the paper’s own Figure 1 is the
-governing source for the connectivity.</li>
+per Figure 1 and Table 2, under the canonical <code>kin_effect</code>
+name as the <code>data-raw/registers/parameters/</code> register entry
+directs for this shape. The Sheiner equilibration alternative is shown
+above to differ by under 1% over the published window. Kim 2019’s
+reference [23] for the inhibition-compartment concept (Plock et al.,
+<em>Drug Metab Dispos</em> 2007;35:1816-23, linezolid auto-inhibition)
+is not open access and could not be retrieved, so the paper’s own Figure
+1 is the governing source for the connectivity.</li>
 <li>
 <strong><code>IC50</code> fixed at 0.01 mg/L.</strong> Table 2
 reports it as “0.01 FIX”. Under the pure-integrator form
