@@ -1,0 +1,516 @@
+---
+title: "Vancomycin trough regressions on creatinine and cystatin C (Frazee 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin trough regressions on creatinine and cystatin C (Frazee 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Models and source
+
+* Citation: `r rxode2::rxode(readModelDb("Frazee_2014_vancomycin_ckdepi_creatinine_cystatinc"))$reference`
+* Article: <https://doi.org/10.1186/cc13899> (open access, PMC4075252)
+
+Frazee et al. followed 173 hospitalized adults on scheduled intravenous
+vancomycin and fitted seven competing ordinary-least-squares linear
+regressions (JMP 9) for the steady-state trough drawn immediately before the
+fourth dose. Every model contains the cumulative dose of the first three doses
+and the dosing interval; they differ in the renal marker (Table 3):
+
+| Model | Renal marker | Other regressors | Model file |
+|-------|--------------|------------------|------------|
+| 1 | natural-log serum creatinine | age, sex, weight | `Frazee_2014_vancomycin_creatinine` |
+| 2 | natural-log serum cystatin C | age, sex, weight | `Frazee_2014_vancomycin_cystatinc` |
+| 3 | both natural logs | age, sex, weight | `Frazee_2014_vancomycin_creatinine_cystatinc` |
+| 4 | Cockcroft-Gault creatinine clearance, mL/min | none | `Frazee_2014_vancomycin_cockcroftgault` |
+| 5 | CKD-EPI creatinine eGFR, absolute mL/min | none | `Frazee_2014_vancomycin_ckdepi_creatinine` |
+| 6 | CKD-EPI cystatin C eGFR, absolute mL/min | none | `Frazee_2014_vancomycin_ckdepi_cystatinc` |
+| 7 | CKD-EPI creatinine-cystatin C eGFR, absolute mL/min | none | `Frazee_2014_vancomycin_ckdepi_creatinine_cystatinc` |
+
+The authors identify Model 7 as optimal (R^2 = 0.580) and suggest Model 5 for
+initial dosing when cystatin C is not yet available.
+
+These are empirical regressions, not pharmacokinetic models. Each record is
+one patient with no time course: the output `Cc` is the predicted
+steady-state trough in mg/L, the dose enters as a covariate, and there are no
+dose events, compartments or between-subject random effects. The residual
+error `addSd` is the regression residual. The linear predictor has no lower
+bound, so it goes negative for a high renal function combined with a low
+dose.
+
+# Population
+
+The cohort (Table 1) was 173 adults hospitalized at the Mayo Clinic,
+Rochester, Minnesota, between March and October 2012: age 59 +/- 16 years, 54%
+male, 95% Caucasian, body mass index 25.5 +/- 3.6 kg/m^2 (patients with a BMI
+above 32 kg/m^2 were excluded) and Du Bois body-surface area 1.86 +/- 0.2 m^2.
+22% were in an intensive care unit; patients with KDIGO stage 2-3 acute
+kidney injury were excluded. Serum creatinine was 0.8 +/- 0.4 mg/dL and
+cystatin C 1.1 +/- 0.5 mg/L. Maintenance doses were 1,206 +/- 263 mg
+(16.3 +/- 2.4 mg/kg); 37% received a 20-30 mg/kg loading dose. The dosing
+interval was 8 h in 5%, 12 h in 86% and 24 h in 10%. The observed trough was
+12.5 +/- 6.0 mg/L; twelve troughs below the 5.0 mg/L quantification limit
+were recorded as 2.5 mg/L.
+
+The same information is available programmatically as
+`readModelDb("Frazee_2014_vancomycin_ckdepi_creatinine_cystatinc")()$population`.
+
+# Source trace
+
+Every value is from Table 3 of Frazee 2014 except `addSd`, which the paper does
+not print (see "Residual error" below). The in-file comment on each `ini()`
+line gives the same location.
+
+| Parameter | Table 3 row | Model 1 | Model 2 | Model 3 | Model 4 | Model 5 | Model 6 | Model 7 |
+|-----------|-------------|---------|---------|---------|---------|---------|---------|---------|
+| `e0` (mg/L) | Intercept | 9.10 | 10.2 | 11.5 | 10.3 | 16.4 | 14.3 | 16.7 |
+| `cov_age_cc` (mg/L/year) | Age, years | 0.0886 | -0.00578 | 0.00582 | | | | |
+| `cov_male_cc` (mg/L) | Male | -2.30 | -2.32 | -2.64 | | | | |
+| `cov_wt_cc` (mg/L/kg) | Weight, kg | -0.136 (printed -0.0136) | -0.0708 | -0.0931 | | | | |
+| `cov_dose_cc` (mg/L/g) | Vancomycin total dose, g | 3.28 | 2.50 | 2.70 | 2.66 | 3.35 | 2.61 | 2.95 |
+| `cov_regimen_q8h_cc` (mg/L) | Every 8-hour interval | 3.18 | 4.25 | 4.15 | 3.20 | 3.47 | 4.91 | 4.84 |
+| `cov_regimen_q24h_cc` (mg/L) | Every 24-hour interval | -6.61 | -6.66 | -7.90 | -4.11 | -7.58 | -5.94 | -7.70 |
+| `cov_creat_cc` (mg/L) | Log baseline creatinine | 8.80 | | 2.89 | | | | |
+| `cov_cysc_cc` (mg/L) | Log baseline cystatin C | | 12.6 | 11.3 | | | | |
+| `cov_crcl_cc` (mg/L per mL/min) | eGFR, mL/min | | | | -0.0704 | -0.163 | -0.134 | -0.163 |
+| R^2 (not a parameter) | Model fit | 0.306 | 0.559 | 0.575 | 0.269 | 0.394 | 0.538 | 0.580 |
+| `addSd` (mg/L) | back-solved from R^2 | 5.10 | 4.07 | 4.01 | 5.19 | 4.73 | 4.13 | 3.93 |
+
+Equation (all models, Methods "Data analysis" and Table 3):
+`Cc = e0 + sum(coefficient x regressor)`, with the every-12-hour interval as
+the reference level, the male coefficient applied to `(1 - SEXF)`, and
+creatinine and cystatin C entering as natural logarithms.
+
+```{r load-models}
+model_names <- c(
+  "Model 1" = "Frazee_2014_vancomycin_creatinine",
+  "Model 2" = "Frazee_2014_vancomycin_cystatinc",
+  "Model 3" = "Frazee_2014_vancomycin_creatinine_cystatinc",
+  "Model 4" = "Frazee_2014_vancomycin_cockcroftgault",
+  "Model 5" = "Frazee_2014_vancomycin_ckdepi_creatinine",
+  "Model 6" = "Frazee_2014_vancomycin_ckdepi_cystatinc",
+  "Model 7" = "Frazee_2014_vancomycin_ckdepi_creatinine_cystatinc"
+)
+mods <- lapply(model_names, function(nm) rxode2::rxode(readModelDb(nm)))
+
+# The models have no between-subject random effects, so every solve warns
+# that there are no omega parameters. Only that expected warning is muffled.
+solve_quiet <- function(mod, data) {
+  withCallingHandlers(
+    rxode2::rxSolve(mod, data, returnType = "data.frame"),
+    warning = function(w) {
+      if (grepl("omega", conditionMessage(w))) invokeRestart("muffleWarning")
+    }
+  )
+}
+
+# Table 3 R^2 and expected target-trough attainment, and the number of
+# regressors (intercept excluded) in each model.
+table3 <- data.frame(
+  model = names(model_names),
+  r2 = c(0.306, 0.559, 0.575, 0.269, 0.394, 0.538, 0.580),
+  attainment_paper = c(35, 52, 53, 33, 38, 51, 54),
+  n_regressors = c(7, 7, 8, 4, 4, 4, 4)
+)
+```
+
+# Residual error
+
+The paper prints R^2 but no residual standard deviation. For an
+ordinary-least-squares fit with an intercept, the residual sum of squares is
+`(1 - R^2)` times the total sum of squares, so with the observed trough SD of
+6.0 mg/L (Table 1) and n = 173 the residual SD is
+
+`addSd = sqrt((1 - R^2) x 6.0^2 x (n - 1) / (n - p - 1))`,
+
+where `p` is the number of regressors. The chunk below recomputes it and
+confirms that each model file carries the value.
+
+```{r residual-sd}
+n <- 173
+table3$addSd_backsolved <- sqrt((1 - table3$r2) * 6.0^2 * (n - 1) /
+  (n - table3$n_regressors - 1))
+table3$addSd_model <- vapply(mods, function(m) {
+  m$iniDf$est[m$iniDf$name == "addSd"]
+}, numeric(1))
+# The model files hold the back-solved value rounded to 0.01 mg/L.
+stopifnot(all(abs(table3$addSd_backsolved - table3$addSd_model) < 0.006))
+knitr::kable(
+  table3 |>
+    select(model, r2, n_regressors, addSd_backsolved, addSd_model) |>
+    rename(
+      "Model" = model, "R^2" = r2, "Regressors" = n_regressors,
+      "addSd back-solved (mg/L)" = addSd_backsolved,
+      "addSd in model (mg/L)" = addSd_model
+    ),
+  digits = 3
+)
+```
+
+The 6.0 mg/L SD is printed to one decimal place, so each residual SD is
+uncertain by about 1%.
+
+# Structural check: each model reproduces the cohort mean trough
+
+An ordinary-least-squares regression with an intercept passes through the
+means: the average fitted value equals the average observed trough,
+12.5 mg/L. Every term here is linear in its regressor, so a model evaluated at
+the cohort means of its regressors must return 12.5 mg/L, apart from the
+rounding of the Table 1 summaries. This check would catch a mis-transcribed
+coefficient, a wrong sign, or the wrong logarithm base.
+
+The cohort means come from Table 1 and the Results text. Three need a
+derivation:
+
+* **Weight** is not reported. Body mass index (25.5 kg/m^2) and Du Bois
+  body-surface area (1.86 m^2) together fix height and weight, solved below.
+* **Cumulative dose of the first three doses**: three maintenance doses of
+  1.206 g, with the first replaced by a 25 mg/kg loading dose (the midpoint of
+  the recommended 20-30 mg/kg) in the 37% who received one.
+* **Mean natural-log creatinine and cystatin C**: the mean of a logarithm is
+  not the logarithm of the mean. Assuming log-normal distributions with the
+  Table 1 mean and SD, `E[ln X] = ln(mean) - ln(1 + CV^2) / 2`.
+
+```{r cohort-means}
+# Height (cm) and weight (kg) that give BMI 25.5 kg/m^2 and Du Bois BSA
+# 1.86 m^2: BSA = 0.007184 x H^0.725 x W^0.425 (Table 1 footnote c).
+bsa_gap <- function(h) 0.007184 * h^0.725 * (25.5 * (h / 100)^2)^0.425 - 1.86
+height_mean <- uniroot(bsa_gap, c(140, 200))$root
+weight_mean <- 25.5 * (height_mean / 100)^2
+
+loading_dose_g <- 25 * weight_mean / 1000
+dose_mean <- 3 * 1.206 + 0.37 * (loading_dose_g - 1.206)
+
+mean_log <- function(m, s) log(m) - log(1 + (s / m)^2) / 2
+
+cohort_mean <- data.frame(
+  id = 1L, time = 0, evid = 0L,
+  AGE = 59,
+  SEXF = 1 - 93 / 173,
+  WT = weight_mean,
+  DOSE_VANCOMYCIN_CUM_G = dose_mean,
+  REGIMEN_Q8H = 8 / 173,
+  REGIMEN_Q24H = 17 / 173,
+  # exp(E[ln X]) so that log(CREAT) in the model returns E[ln X]
+  CREAT = exp(mean_log(0.8, 0.4)),
+  CYSC = exp(mean_log(1.1, 0.5))
+)
+c(height_cm = height_mean, weight_kg = weight_mean, dose_g = dose_mean)
+
+# Table 1 eGFR means, absolute mL/min, for Models 4 to 7.
+crcl_mean <- c(
+  "Model 1" = NA, "Model 2" = NA, "Model 3" = NA,
+  "Model 4" = 108, "Model 5" = 98, "Model 6" = 84, "Model 7" = 91
+)
+
+predict_typical <- function(mod, data) {
+  solve_quiet(rxode2::zeroRe(mod), data)$Cc
+}
+
+mean_check <- data.frame(
+  model = names(mods),
+  predicted = vapply(names(mods), function(m) {
+    predict_typical(mods[[m]], mutate(cohort_mean, CRCL = crcl_mean[[m]]))
+  }, numeric(1))
+)
+
+# Model 1 with the weight coefficient exactly as Table 3 prints it.
+mod1_printed <- rxode2::ini(mods[["Model 1"]], cov_wt_cc = -0.0136)
+mean_check <- rbind(
+  mean_check,
+  data.frame(
+    model = "Model 1, printed weight coefficient -0.0136",
+    predicted = predict_typical(mod1_printed, cohort_mean)
+  )
+)
+mean_check$observed <- 12.5
+knitr::kable(
+  mean_check |>
+    rename(
+      "Model" = model,
+      "Predicted at cohort means (mg/L)" = predicted,
+      "Observed mean trough (mg/L)" = observed
+    ),
+  digits = 2
+)
+
+packaged <- mean_check$predicted[mean_check$model %in% names(mods)]
+# Deterministic evaluations at fixed covariates, not a cohort draw. The
+# tolerance covers the rounding of the Table 1 summaries and the derived
+# weight, dose and log-means.
+stopifnot(all(abs(packaged - 12.5) < 1))
+# The printed Model 1 weight coefficient misses the identity by about 9 mg/L.
+stopifnot(mean_check$predicted[8] - 12.5 > 7)
+```
+
+All seven packaged models return the observed mean within 0.3 mg/L. With the
+printed weight coefficient, Model 1 predicts 21 mg/L for the average patient,
+which an intercept-containing least-squares fit cannot do; see "Assumptions
+and deviations".
+
+# Expected target-trough attainment (Table 3)
+
+The authors estimated target attainment under each model by adding every
+patient's residual to the centre of that patient's target range (12.5 mg/L for
+a 10-15 mg/L target, 17.5 mg/L for a 15-20 mg/L target) and counting the
+expected troughs that fell inside the range. Both ranges are 5 mg/L wide and
+centred on the target, so the count is the fraction of residuals smaller than
+2.5 mg/L in absolute value. For a normal residual with SD `addSd` this is
+`2 x pnorm(2.5 / addSd) - 1`. The packaged models are checked here by
+simulating residuals from them.
+
+```{r attainment}
+# 200 replicate records per model, all at the cohort means: the spread of
+# `sim` around `Cc` is the packaged residual error alone.
+rxode2::rxSetSeed(20140613)
+attain <- bind_rows(lapply(names(mods), function(m) {
+  d <- cohort_mean[rep(1, 200), ]
+  d$id <- seq_len(200)
+  d$CRCL <- crcl_mean[[m]]
+  s <- solve_quiet(mods[[m]], d)
+  data.frame(model = m, resid = s$sim - s$Cc)
+})) |>
+  group_by(model) |>
+  summarise(attainment_sim = 100 * mean(abs(resid) < 2.5), .groups = "drop") |>
+  left_join(table3, by = "model") |>
+  mutate(attainment_normal = 100 * (2 * pnorm(2.5 / addSd_model) - 1))
+
+knitr::kable(
+  attain |>
+    select(model, attainment_paper, attainment_normal, attainment_sim) |>
+    rename(
+      "Model" = model,
+      "Table 3 attainment (%)" = attainment_paper,
+      "Normal residual, addSd (%)" = attainment_normal,
+      "Simulated, 200 draws (%)" = attainment_sim
+    ),
+  digits = 1
+)
+
+# Deterministic in addSd: the normal-theory attainment ranks the seven models
+# exactly as Table 3 does, and lies within 7 percentage points of it.
+stopifnot(
+  cor(attain$attainment_paper, attain$attainment_normal,
+    method = "spearman"
+  ) > 0.95,
+  all(abs(attain$attainment_normal - attain$attainment_paper) < 7)
+)
+# Centre of the simulated draws, robust to which records land in the tails:
+# the pooled simulated attainment tracks the normal-theory value.
+stopifnot(abs(mean(attain$attainment_sim) - mean(attain$attainment_normal)) < 5)
+```
+
+The back-solved residual SDs reproduce the order of the seven models and
+their attainments to within 7 percentage points. The normal approximation
+falls 5 to 7 points below Table 3 for the four cystatin C models (2, 3, 6 and
+7) and 2 to 4 points above it for the three creatinine-only models (1, 4 and
+5). The authors counted their empirical residuals. Those are not normal:
+twelve troughs were floored at 2.5 mg/L, and the distribution is more peaked
+than a normal. The attainment calculation is the authors' retrospective
+metric and is not part of the packaged models. The 200-draw column carries
+Monte-Carlo error of about 3.5 percentage points per model, which is why only
+its average over the seven models is checked.
+
+# Replicate Figure 4: trough against CKD-EPI creatinine-cystatin C eGFR
+
+Figure 4 shows the observed troughs falling as eGFR (CKD-EPI
+creatinine-cystatin C) rises, and notes that patients with eGFR above
+120 mL/min rarely reached the 10 mg/L minimum. The typical-value curves of
+Model 7 below use a cumulative dose of 3.6 g (three 1.2 g doses) for each
+dosing interval.
+
+```{r figure4}
+grid <- expand.grid(
+  CRCL = seq(20, 200, by = 5),
+  interval = c("every 8 h", "every 12 h", "every 24 h")
+) |>
+  mutate(
+    id = row_number(), time = 0, evid = 0L,
+    DOSE_VANCOMYCIN_CUM_G = 3.6,
+    REGIMEN_Q8H = as.integer(interval == "every 8 h"),
+    REGIMEN_Q24H = as.integer(interval == "every 24 h")
+  )
+grid$Cc <- predict_typical(mods[["Model 7"]], grid)
+
+ggplot(grid, aes(CRCL, Cc, colour = interval)) +
+  annotate("rect",
+    xmin = -Inf, xmax = Inf, ymin = 10, ymax = 20,
+    alpha = 0.12, fill = "grey40"
+  ) +
+  geom_hline(yintercept = 0, colour = "grey60") +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "eGFR, CKD-EPI creatinine-cystatin C (mL/min)",
+    y = "Predicted trough (mg/L)",
+    colour = "Dosing interval",
+    caption = paste(
+      "Model 7 typical values, cumulative dose 3.6 g.",
+      "Shaded: 10-20 mg/L target band. Compare with Figure 4 of Frazee 2014."
+    )
+  ) +
+  theme_bw()
+
+q12 <- filter(grid, interval == "every 12 h")
+# Typical values, no cohort draw: at eGFR 120 mL/min the every-12-hour
+# trough is below 10 mg/L, as the Figure 4 legend states.
+stopifnot(q12$Cc[q12$CRCL == 120] < 10)
+```
+
+At the usual every-12-hour interval and a 1.2 g dose, Model 7 predicts
+`r sprintf("%.1f", q12$Cc[q12$CRCL == 120])` mg/L at 120 mL/min and
+crosses the 10 mg/L minimum near
+`r sprintf("%.0f", approx(q12$Cc, q12$CRCL, xout = 10)$y)` mL/min. This is
+consistent with the Figure 4 legend: troughs at eGFR above 120 mL/min rarely
+reached 10 mg/L.
+
+# Virtual cohort: simulated troughs under Models 5 and 7
+
+This cohort draws the regressors of Models 5 and 7 from Table 1:
+log-normal eGFR with the Table 1 mean and SD for each equation, the observed
+interval mix, and a cumulative dose from a normal maintenance dose
+(1,206 +/- 263 mg) with a loading dose in 37%. The two eGFR values are drawn
+with an assumed correlation of 0.8, and eGFR, dose and interval are drawn
+independently of each other. In the clinic the interval was chosen partly
+from renal function, so this cohort has a wider spread of troughs than the
+observed 6.0 mg/L SD. It is for illustration; only its centre is checked.
+
+```{r cohort}
+set.seed(2014)
+rxode2::rxSetSeed(2014)
+n_sub <- 200
+lognormal_params <- function(m, s) {
+  sdlog <- sqrt(log(1 + (s / m)^2))
+  c(meanlog = log(m) - sdlog^2 / 2, sdlog = sdlog)
+}
+p5 <- lognormal_params(98, 29)
+p7 <- lognormal_params(91, 33)
+z1 <- rnorm(n_sub)
+z2 <- 0.8 * z1 + sqrt(1 - 0.8^2) * rnorm(n_sub)
+maintenance_g <- pmax(rnorm(n_sub, 1.206, 0.263), 0.5)
+loading <- runif(n_sub) < 0.37
+loading_g <- 25 * weight_mean / 1000
+interval <- sample(c("q8h", "q12h", "q24h"), n_sub,
+  replace = TRUE, prob = c(8, 148, 17)
+)
+cohort <- data.frame(
+  id = seq_len(n_sub), time = 0, evid = 0L,
+  DOSE_VANCOMYCIN_CUM_G = 3 * maintenance_g +
+    ifelse(loading, loading_g - maintenance_g, 0),
+  REGIMEN_Q8H = as.integer(interval == "q8h"),
+  REGIMEN_Q24H = as.integer(interval == "q24h"),
+  egfr_ckdepi_cr = exp(p5[["meanlog"]] + p5[["sdlog"]] * z1),
+  egfr_ckdepi_crcys = exp(p7[["meanlog"]] + p7[["sdlog"]] * z2)
+)
+
+sim_cohort <- bind_rows(
+  solve_quiet(mods[["Model 5"]], mutate(cohort, CRCL = egfr_ckdepi_cr)) |>
+    mutate(model = "Model 5", egfr = cohort$egfr_ckdepi_cr),
+  solve_quiet(mods[["Model 7"]], mutate(cohort, CRCL = egfr_ckdepi_crcys)) |>
+    mutate(model = "Model 7", egfr = cohort$egfr_ckdepi_crcys)
+)
+stopifnot(!anyNA(sim_cohort$sim))
+
+sim_cohort |>
+  group_by(model) |>
+  summarise(
+    mean_trough = mean(sim),
+    median_trough = median(sim),
+    sd_trough = sd(sim),
+    pct_10_to_20 = 100 * mean(sim >= 10 & sim <= 20),
+    pct_below_zero = 100 * mean(sim < 0),
+    .groups = "drop"
+  ) |>
+  rename(
+    "Model" = model, "Mean (mg/L)" = mean_trough,
+    "Median (mg/L)" = median_trough, "SD (mg/L)" = sd_trough,
+    "10-20 mg/L (%)" = pct_10_to_20, "Below 0 (%)" = pct_below_zero
+  ) |>
+  knitr::kable(digits = 1)
+
+# Centre only: the cohort mean of the regressors is close to the Table 1
+# means, so the mean simulated trough is close to the observed 12.5 mg/L.
+# Sampling error of a 200-subject mean here is about 0.5 mg/L.
+cohort_centre <- sim_cohort |>
+  group_by(model) |>
+  summarise(m = mean(sim), .groups = "drop")
+stopifnot(all(abs(cohort_centre$m - 12.5) < 2.5))
+
+ggplot(sim_cohort, aes(egfr, sim)) +
+  annotate("rect",
+    xmin = -Inf, xmax = Inf, ymin = 10, ymax = 20,
+    alpha = 0.12, fill = "grey40"
+  ) +
+  geom_point(alpha = 0.5, size = 1) +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE, colour = "black") +
+  facet_wrap(~model) +
+  labs(
+    x = "eGFR used by the model (mL/min)",
+    y = "Simulated trough with residual (mg/L)",
+    caption = "Virtual cohort of 200 patients; shaded: 10-20 mg/L."
+  ) +
+  theme_bw()
+```
+
+# NCA
+
+Not applicable. The models predict one steady-state trough per patient from
+covariates, with no concentration-time course, so there is nothing for PKNCA
+to analyse. The paper reports no NCA parameters.
+
+# Assumptions and deviations
+
+* **Model 1 weight coefficient.** Table 3 prints -0.0136 mg/L per kg. The
+  packaged Model 1 uses -0.136, read as a decimal-shift misprint, for three
+  reasons. (i) With -0.0136, Model 1 predicts 21 mg/L at the cohort means, where
+  a least-squares fit with an intercept must return the observed mean of
+  12.5 mg/L; with -0.136 it returns 12.2 mg/L, in line with Models 2 to 7.
+  (ii) A weight slope of -0.0136 cannot reach the printed P = 0.004: with a
+  weight SD of roughly 11 kg, a residual SD of 5.1 mg/L and n = 173, the
+  slope's standard error is about 0.035-0.047, which needs |beta| of about
+  0.10-0.14 for P = 0.004. (iii) The sibling Models 2 and 3, with the same
+  regressors, have weight slopes of -0.0708 and -0.0931.
+* **Natural logarithm.** The Methods say only that a logarithmic
+  transformation of creatinine and cystatin C improved the fit. JMP's `Log()`
+  is the natural logarithm, and the cohort-mean identity supports it: Model 1
+  returns 12.2 mg/L with natural logs and 13.9 mg/L with base-10 logs.
+* **Residual error.** The residual SD is not printed; it is back-solved from
+  R^2, the Table 1 trough SD and n (see "Residual error"). The attainment
+  check above shows these SDs reproduce the paper's own attainment figures
+  and their order.
+* **Sex.** The paper codes a male indicator. The models use
+  `SEXF` (1 = female) and apply the printed male coefficient to `1 - SEXF`, so
+  the printed coefficients and intercepts are unchanged.
+* **Renal function.** The Cockcroft-Gault and CKD-EPI values enter as
+  absolute mL/min, in the `CRCL` column. The CKD-EPI estimates
+  (mL/min/1.73 m^2) must first be multiplied by the Du Bois BSA / 1.73, as
+  the authors did (Table 3 footnote b); the supplementary table shows that
+  the BSA-indexed form fits worse. The CKD-EPI equations are the 2009
+  creatinine and 2012 cystatin C and creatinine-cystatin C equations cited by
+  the paper (Inker et al., N Engl J Med 2012).
+* **Dose and interval.** `DOSE_VANCOMYCIN_CUM_G` is the sum of the first
+  three doses, loading dose included, per Table 3 footnote a.
+  `REGIMEN_Q8H` and `REGIMEN_Q24H` are the paper's two interval indicators,
+  with every 12 h as the reference; they must not both be 1, and intervals
+  other than 8, 12 and 24 h are outside the data.
+* **Range of validity.** The regressions were fitted to troughs drawn
+  immediately before the fourth dose in patients with stable renal function
+  (no KDIGO stage 2-3 acute kidney injury) and a BMI of 32 kg/m^2 or less.
+  The linear predictor is unbounded and can go negative at high eGFR and low
+  dose.
+* **Virtual cohort.** The cohort-mean weight (about 74 kg) and the
+  cumulative-dose mean (about 3.85 g, using a 25 mg/kg loading dose) are
+  derived from Table 1 summaries, and the log-normal shapes and the 0.8
+  correlation between the two eGFR estimates are the maintainers'
+  assumptions. None of them enters the packaged models.
+* **Errata.** No erratum or correction to Frazee 2014 was found (Europe PMC
+  record and citing literature checked 2027-01-01).

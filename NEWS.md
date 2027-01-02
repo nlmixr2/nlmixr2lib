@@ -2,7 +2,9 @@
 
 # development version
 
-- Add Kristensen 2026 insulin icodec ([doi:10.1007/s40262-026-01710-9](https://doi.org/10.1007/s40262-026-01710-9)) -- adults with type 1 or type 2 diabetes on once-weekly icodec in the phase II and ONWARDS 2, 3, 4 and 6 trials.
+- Add Frazee 2014 vancomycin steady-state trough regressions on creatinine, cystatin C and eGFR ([doi:10.1186/cc13899](https://doi.org/10.1186/cc13899)) -- hospitalized adults on scheduled intravenous vancomycin.
+
+- Add FDA 2015 rufinamide steady-state population PK model fitted by the sponsor (`FDA_2015_rufinamide`, [sNDA 201367 Supplement 003 Clinical Pharmacology review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/201367%20rufinamide%20clinpharm%20bpca.pdf); also [doi:10.1016/j.ejpn.2015.12.015](https://doi.org/10.1016/j.ejpn.2015.12.015)) -- patients aged 1-35 years with Lennox-Gastaut syndrome.
 
 - Add Ohashi 2018 serum insulin and C-peptide hepatic/peripheral clearance ([doi:10.1038/s41540-018-0051-6](https://doi.org/10.1038/s41540-018-0051-6)) -- adults with normal glucose tolerance, borderline type, and type 2 diabetes during a consecutive hyperglycemic and hyperinsulinemic-euglycemic clamp.
 
