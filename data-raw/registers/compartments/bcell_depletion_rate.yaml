@@ -1,0 +1,22 @@
+names:
+- bcell_depletion_rate
+role: 'Per-subject scalar endpoint: the initial first-order rate at which circulating
+  B cells are depleted after a B-cell-directed therapy starts, expressed as the percent
+  of the peripheral B-cell count lost per hour, `(1 - exp(-lambda)) * 100`, where
+  `lambda` is the slope of log B-cell count against time over the first hours of treatment.
+  One value per subject, no ODE state; units %/h.'
+source_aliases:
+- alias: B-cell-specific depletion rate
+  note: '"B-cell-specific depletion rate", written k_dep in the source (Hijazi 2018
+    blinatumomab, Methods section 2.5.2: lambda from a semi-log regression over 0-6
+    h of continuous infusion, 3-4 points). The bare symbol is not kept as an alias
+    because `kdep` is already a registered source alias of `ke0`.'
+  from: header
+example_models:
+- Hijazi_2018_blinatumomab_bcell.R
+notes: 'Distinct from the absolute B-cell count state `bcell` (a time course) and from
+  a rate-constant parameter: this is an observed per-subject summary that an exposure-response
+  model predicts. Bare `kdep` is not used for it because `kdep` is a registered source
+  alias of `ke0` (the Goulooze 2021 dependence-compartment rate constant).'
+gloss: canonical initial peripheral B-cell depletion rate PD output
+section: Standard clinical PD-output biomarkers

@@ -1,0 +1,20 @@
+names:
+- spd_fold
+role: 'Per-subject scalar endpoint: tumour size as the sum of the products of the
+  perpendicular diameters (SPD; lymphoma response per Cheson criteria) at a given
+  assessment divided by the same patient''s screening SPD. Unitless; 1 = unchanged,
+  0.5 = the 50% decrease that qualifies as a partial response, 2 = doubled. One value
+  per subject, no ODE state.'
+source_aliases:
+- alias: SPD fold-change
+  note: '"fold-change in SPD from screening to treatment end" (Hijazi 2018 blinatumomab,
+    Methods section 2.5.3 and Table 1).'
+  from: header
+example_models:
+- Hijazi_2018_blinatumomab_spd.R
+notes: 'The `_fold` suffix marks a change relative to the subject''s own reference,
+  not a ratio of one analyte to another (which would take a `_ratio` suffix). The
+  `spd` token parallels the registered solid-tumour state `sld` (RECIST sum of longest
+  diameters); SPD is the bidimensional lymphoma measure and the two are not interchangeable.'
+gloss: canonical fold-change from screening in tumour SPD PD output
+section: Standard clinical PD-output biomarkers

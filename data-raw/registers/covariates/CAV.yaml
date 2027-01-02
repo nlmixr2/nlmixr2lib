@@ -43,6 +43,7 @@ source_aliases:
     by individual CL/F, in ng/mL); no value transformation.'
   from: bullet
 example_models:
+- Hijazi_2018_blinatumomab_bcell.R
 - FiedlerKelly_2020_fremanezumab_em.R
 - FiedlerKelly_2020_fremanezumab_cm.R
 - Schoemaker_2018_levetiracetam.R

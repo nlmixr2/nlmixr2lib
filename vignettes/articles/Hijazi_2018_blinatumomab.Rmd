@@ -1,0 +1,368 @@
+---
+title: "Blinatumomab B-cell depletion and tumour-size exposure-response in NHL (Hijazi 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Blinatumomab B-cell depletion and tumour-size exposure-response in NHL (Hijazi 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hijazi_2018_blinatumomab_bcell"))$reference`
+* Article: <https://doi.org/10.2174/1574884713666180518102514>
+* Open-access full text: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6327122/>
+
+Hijazi et al. (2018) analysed pharmacokinetics (PK) and pharmacodynamics (PD)
+from the phase 1 dose-escalation study of the CD19 x CD3 bispecific T-cell
+engager **blinatumomab** in 76 adults with relapsed or refractory non-Hodgkin
+lymphoma (NHL; NCT00274742), given as a continuous intravenous infusion for
+4 weeks at 0.5 to 90 ug/m^2/day.
+
+The PK were analysed noncompartmentally, so the paper has no PK model. Two
+exposure-response models were fitted, independently, in Phoenix WinNonlin
+6.2.1, and each is packaged as its own model file:
+
+| Model file | Exposure (covariate) | Response | Form |
+|---|---|---|---|
+| `Hijazi_2018_blinatumomab_bcell` | first-dose Css (`CAV`, pg/mL) | initial B-cell depletion rate `bcell_depletion_rate` (%/h) | simple Emax |
+| `Hijazi_2018_blinatumomab_spd` | 4-week cumulative AUC (`AUC_BLINATUMOMAB_CUM`, h*ug/L) | SPD fold-change from screening `spd_fold` | sigmoidal inhibitory Emax with baseline |
+
+Both are static: the response is a per-patient value computed from a
+per-patient exposure, with no time course, no random effects and no reported
+residual error.
+
+```{r load-models}
+mod_bcell <- readModelDb("Hijazi_2018_blinatumomab_bcell")
+mod_spd <- readModelDb("Hijazi_2018_blinatumomab_spd")
+
+# Static models: no ODE states and no dose events, so the event table is a
+# plain observation frame carrying the driving covariates (cmt = NA).
+# rxode2 warns "multi-subject simulation without 'omega'" on every solve of a
+# model that has no random effects; only that message is muffled.
+solve_static <- function(mod, cav = 0, auc = 0) {
+  n <- max(length(cav), length(auc))
+  ev <- data.frame(
+    id = seq_len(n),
+    CAV = rep_len(cav, n),
+    AUC_BLINATUMOMAB_CUM = rep_len(auc, n),
+    time = 0,
+    evid = 0,
+    amt = 0,
+    cmt = NA_character_
+  )
+  withCallingHandlers(
+    as.data.frame(rxode2::rxSolve(mod, events = ev)),
+    warning = function(w) {
+      if (grepl("without.*'omega'", conditionMessage(w))) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+```
+
+# Population
+
+All 76 treated patients were adults with histologically confirmed relapsed or
+refractory NHL: median age 65 years (range 20-80), 75% male, with follicular
+(n = 28), mantle cell (n = 24), diffuse large B-cell (n = 14) and other (n = 10)
+lymphomas (Results section 3.1). Dose levels and schedules are in Supplemental
+Table 1: flat doses of 0.5 (n = 3), 1.5 (6), 5 (3), 15 (13), 30 (6), 60 (9) and
+90 (4) ug/m^2/day, and stepwise schedules 5-60 (6), 15-60 (2) and 5-15-60 (24)
+ug/m^2/day.
+
+* B-cell depletion model: the 28 patients (37%) with measurable peripheral B
+  cells before and during treatment and enough samples between 0 and 6 hours
+  (Results section 3.4.1).
+* Tumour-size model: 68 patients with AUCcum data, after excluding 5 early
+  discontinuations and 1 outlier whose SPD rose 3.2-fold (Results section
+  3.4.2, Table 1).
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| B-cell depletion rate definition | kdep = (1 - exp(-lambda)) x 100, lambda from log-linear regression, 0-6 h | Methods 2.5.2 |
+| B-cell model form | kdep = kdep,max x C / (EC50 + C), C = first-dose Css | Methods 2.5.2 |
+| `emax` (bcell) | 81 %/h | Results 3.4.1 |
+| `lec50` (bcell) | log(1456 pg/mL) | Results 3.4.1 |
+| Precision (bcell) | CV% < 30% for both | Results 3.4.1 |
+| SPD model form | E = Eo - Emax x C^gamma / (EC50^gamma + C^gamma), C = AUCcum | Methods 2.5.3 |
+| `e0` (spd) | 1.20-fold (CV 13%) | Table 1 |
+| `emax` (spd) | 1.15 (CV 32%) | Table 1 |
+| `lec50` (spd) | log(1000 h*ug/L) (CV 45%) | Table 1 |
+| `hill` (spd) | 1.50 (CV 60%) | Table 1 |
+| Eo - Emax | 0.05-fold | Table 1 |
+| AUCcum at 0.5-fold SPD | 1,340 h*ug/L | Table 1, Results 3.4.2 |
+| `addSd` (both) | 0, not reported | -- |
+| Css definition | average of concentrations >= 10 h after infusion start | Methods 2.5.1 |
+| AUCcum definition | cumulative dose / CL, CL = Ro / Css | Methods 2.5.1 |
+| Dose proportionality | Css (pg/mL) = 42.5 x dose (ug/m^2/day), R^2 = 0.98 | Results 3.2, Figure 1 |
+| Mean (SD) Css by dose | 210 (85), 651 (307), 1210 (476), 2730 (985), 3490 (904) pg/mL at 5, 15, 30, 60, 90 ug/m^2/day | Results 3.2 |
+| Duration identity | time (day) = AUCcum x 1000 / (Css x 24) | Results 3.4.2 |
+
+## Units
+
+`CAV` is in pg/mL, the same unit as the B-cell EC50, so no conversion enters
+the Emax term. `AUC_BLINATUMOMAB_CUM` is in h*ug/L, the unit of the SPD EC50.
+Because 1 ug/L = 1,000 pg/mL, a flat infusion at Css (pg/mL) for T days gives
+AUCcum = Css x 24 x T / 1000 h*ug/L, which is the paper's duration identity
+rearranged.
+
+# Dose proportionality: dose to exposure
+
+The paper reports a single regression through the origin, Css = 42.5 x dose
+(Figure 1), which it uses both to assign Css to low-dose patients below the
+assay LLOQ and to translate its exposure targets into a dose. The table
+compares the regression against the reported dose-level means.
+
+```{r dose-proportionality}
+css_tab <- data.frame(
+  dose = c(5, 15, 30, 60, 90),
+  css_mean = c(210, 651, 1210, 2730, 3490),
+  css_sd = c(85, 307, 476, 985, 904)
+) |>
+  mutate(
+    css_reg = 42.5 * dose,
+    pct_diff = 100 * (css_reg - css_mean) / css_mean
+  )
+css_tab |>
+  dplyr::rename(
+    "Dose (ug/m^2/day)" = dose,
+    "Reported mean Css (pg/mL)" = css_mean,
+    "Reported SD (pg/mL)" = css_sd,
+    "42.5 x dose (pg/mL)" = css_reg,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 1)
+
+# Deterministic arithmetic on transcribed numbers. The regression was fitted
+# to the means, so it sits within about 10% of each; a mis-read slope or mean
+# would leave one dose level far outside that.
+stopifnot(max(abs(css_tab$pct_diff)) < 11)
+# The extrapolated low-dose means quoted in Results 3.2 (21 and 63 pg/mL).
+stopifnot(abs(42.5 * 0.5 - 21) < 0.5, abs(42.5 * 1.5 - 63) < 1)
+```
+
+# Structural verification
+
+```{r structural}
+bc <- solve_static(mod_bcell, cav = c(0, 1456, 1e7))
+sp <- solve_static(mod_spd, auc = c(0, 1000, 1e9))
+
+# Deterministic curve evaluations: tight bounds are correct here.
+stopifnot(
+  abs(bc$bcell_depletion_rate[1]) < 1e-12, # no drug, no depletion
+  abs(bc$bcell_depletion_rate[2] - 81 / 2) < 1e-8, # EC50 gives kdep,max / 2
+  abs(bc$bcell_depletion_rate[3] - 81) < 0.02, # plateau at kdep,max
+  abs(sp$spd_fold[1] - 1.20) < 1e-12, # Eo: 20% growth untreated
+  abs(sp$spd_fold[2] - (1.20 - 1.15 / 2)) < 1e-8, # EC50 gives Emax / 2
+  abs(sp$spd_fold[3] - 0.05) < 1e-4 # Table 1 'Eo - Emax' = 0.05-fold
+)
+```
+
+## Reproducing the paper's derived targets
+
+The paper reports that an AUCcum of 1,340 h*ug/L gives a 0.5-fold SPD
+(Table 1), and that this corresponds to a dose of 47 ug/m^2/day for 28 days
+(Results section 3.4.2). Both follow from the packaged model by inverting it.
+
+```{r targets}
+auc_half <- uniroot(
+  function(a) solve_static(mod_spd, auc = a)$spd_fold - 0.5,
+  c(100, 10000),
+  tol = 1e-8
+)$root
+# Closed form of the same inversion, for an independent check.
+auc_half_closed <- 1000 * ((1.20 - 0.5) / (1.15 - (1.20 - 0.5)))^(1 / 1.5)
+
+css_needed <- auc_half * 1000 / (28 * 24) # pg/mL over 28 days
+dose_needed <- css_needed / 42.5 # ug/m^2/day
+
+data.frame(
+  Quantity = c("AUCcum at 0.5-fold SPD (h*ug/L)", "Dose for 28 days (ug/m^2/day)"),
+  Packaged = c(auc_half, dose_needed),
+  Published = c(1340, 47)
+) |>
+  mutate(`Difference (%)` = 100 * (Packaged - Published) / Published) |>
+  knitr::kable(digits = 2)
+
+stopifnot(
+  abs(auc_half - auc_half_closed) < 1e-3,
+  # The paper rounds to three significant figures; the model gives 1,342.
+  abs(auc_half - 1340) / 1340 < 0.005,
+  abs(dose_needed - 47) / 47 < 0.01
+)
+```
+
+This analysis has no concentration-time output to put through PKNCA. Css and
+AUCcum are the paper's own noncompartmental results and are the inputs of
+these models, so the checks above verify the exposure arithmetic directly
+instead.
+
+# Replicate published figures
+
+```{r figure-2b, fig.width = 6.5, fig.height = 4.2}
+# Replicates Figure 2b of Hijazi 2018: initial B-cell depletion rate against
+# first-dose Css, fitted Emax curve. The individual observations (n = 28) are
+# not available; their reported range, 4.5-86 %/h, is shaded.
+grid_css <- 10^seq(1, 4, length.out = 200)
+fig2 <- solve_static(mod_bcell, cav = grid_css)
+ggplot(fig2, aes(CAV, bcell_depletion_rate)) +
+  annotate("rect", xmin = 10, xmax = 1e4, ymin = 4.5, ymax = 86, alpha = 0.1) +
+  geom_line(linewidth = 1) +
+  scale_x_log10() +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(
+    x = "Css (pg/mL)",
+    y = "B-cell depletion rate (%/h)",
+    caption = "Replicates Figure 2b of Hijazi 2018. Shaded band: observed kdep range."
+  ) +
+  theme_bw()
+```
+
+```{r figure-2b-check}
+# Read off the printed curve: about 30 %/h at 1,000 pg/mL and about 65 %/h at
+# the right-hand end of the data (about 6,000 pg/mL).
+chk2 <- solve_static(mod_bcell, cav = c(1000, 6000))$bcell_depletion_rate
+chk2
+stopifnot(abs(chk2[1] - 30) < 5, abs(chk2[2] - 65) < 5)
+```
+
+```{r figure-3b, fig.width = 6.5, fig.height = 4.2}
+# Replicates Figure 3b of Hijazi 2018: SPD fold-change from screening against
+# AUCcum, fitted sigmoidal inhibitory Emax curve, with the Eo and Eo - Emax
+# reference lines and the 1,340 h*ug/L 0.5-fold exposure.
+grid_auc <- 10^seq(0, 4, length.out = 200)
+fig3 <- solve_static(mod_spd, auc = grid_auc)
+ggplot(fig3, aes(AUC_BLINATUMOMAB_CUM, spd_fold)) +
+  geom_hline(yintercept = c(1.20, 0.05), linetype = "dashed") +
+  geom_vline(xintercept = 1340, linetype = "dashed") +
+  geom_line(linewidth = 1) +
+  scale_x_log10() +
+  coord_cartesian(ylim = c(0, 2)) +
+  labs(
+    x = "AUCcum (h*ug/L)",
+    y = "SPD (fold change from screening)",
+    caption = "Replicates Figure 3b of Hijazi 2018."
+  ) +
+  theme_bw()
+```
+
+# Virtual cohort: predicted response by flat dose level
+
+To show what the two models imply across the studied doses, each flat dose
+level of Supplemental Table 1 gets 200 virtual patients. Css is drawn
+log-normally around the dose-proportionality line (Css = 42.5 x dose) with the
+between-patient CV the paper reports at each dose (SD / mean at 5-90
+ug/m^2/day; 40% is assumed at 0.5 and 1.5 ug/m^2/day, where no SD is
+reported), and AUCcum assumes the full 28-day infusion. The spread in the
+predictions is therefore exposure variability only: neither model has
+random effects or a residual error.
+
+```{r cohort}
+set.seed(20180518) # base R rnorm() draws the cohort below
+n_per_arm <- 200
+arms <- data.frame(
+  dose = c(0.5, 1.5, 5, 15, 30, 60, 90),
+  cv = c(0.40, 0.40, 85 / 210, 307 / 651, 476 / 1210, 985 / 2730, 904 / 3490)
+)
+cohort <- arms[rep(seq_len(nrow(arms)), each = n_per_arm), ] |>
+  mutate(
+    omega = sqrt(log(cv^2 + 1)),
+    css = 42.5 * dose * exp(rnorm(n(), -omega^2 / 2, omega)),
+    auc = css * 24 * 28 / 1000
+  )
+
+pred <- cohort |>
+  mutate(
+    bcell_depletion_rate = solve_static(mod_bcell, cav = css)$bcell_depletion_rate,
+    spd_fold = solve_static(mod_spd, auc = auc)$spd_fold
+  )
+stopifnot(!anyNA(pred$bcell_depletion_rate), !anyNA(pred$spd_fold))
+
+summ <- pred |>
+  group_by(dose) |>
+  summarise(
+    css_med = median(css),
+    kdep_med = median(bcell_depletion_rate),
+    spd_med = median(spd_fold),
+    pct_half = 100 * mean(spd_fold <= 0.5),
+    .groups = "drop"
+  )
+summ |>
+  dplyr::rename(
+    "Dose (ug/m^2/day)" = dose,
+    "Median Css (pg/mL)" = css_med,
+    "Median kdep (%/h)" = kdep_med,
+    "Median SPD fold-change" = spd_med,
+    "Predicted SPD <= 0.5-fold (%)" = pct_half
+  ) |>
+  knitr::kable(digits = 2)
+
+# Centre-based checks (robust to which patients land in the tails): the
+# 60 ug/m^2/day target dose is predicted to halve SPD in the typical patient,
+# 15 ug/m^2/day is not, and the median response falls with dose.
+spd_med <- setNames(summ$spd_med, summ$dose)
+stopifnot(
+  spd_med[["60"]] < 0.5,
+  spd_med[["15"]] > 0.8,
+  all(diff(summ$spd_med) < 0),
+  all(diff(summ$kdep_med) > 0)
+)
+```
+
+```{r cohort-plot, fig.width = 6.5, fig.height = 4.2}
+ggplot(pred, aes(factor(dose), spd_fold)) +
+  geom_boxplot(outlier.size = 0.5) +
+  geom_hline(yintercept = 0.5, linetype = "dashed") +
+  labs(
+    x = "Flat dose (ug/m^2/day, 28 days)",
+    y = "Predicted SPD fold-change",
+    caption = "Exposure variability only; dashed line: 50% reduction (Cheson partial response)."
+  ) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **No PK model.** The paper's PK are noncompartmental. Both models are driven
+  by a per-patient exposure covariate, not by dose events. To use them from a
+  dose, derive Css from the paper's regression (Css = 42.5 x dose) and AUCcum
+  as Css x 24 x T / 1000 for a flat infusion of T days, as this article does.
+  The regression is not packaged as a model of its own: it is a fit to the
+  dose-level mean Css, used here only to map dose to exposure.
+* **Residual error and variability not reported.** The WinNonlin fits report
+  point estimates and the precision of each estimate only (the SPD fit used
+  weighting factors that are not stated). `addSd` is fixed at 0 in both files
+  and neither has random effects, so both return the fitted curve.
+* **Css in the B-cell model is first-dose Css.** For patients at 0.5 and 1.5
+  ug/m^2/day, whose concentrations were below the LLOQ, the authors assigned
+  Css from the dose-proportionality regression.
+* **AUCcum carries duration.** It is the cumulative exposure actually received
+  over the initial 4-week treatment, so a patient who stopped early has a lower
+  AUCcum at the same dose. The virtual cohort above assumes every patient
+  completes 28 days.
+* **Stepwise schedules are not simulated.** The step durations of the 5-60,
+  15-60 and 5-15-60 ug/m^2/day schedules are given in the primary clinical
+  report cited by the paper, not in this paper; the cohort is limited to the
+  flat dose levels.
+* **Css-SPD target is descriptive.** The paper's target Css of >= 1,830 pg/mL
+  comes from Figure 3a (26 patients, 70% with >= 50% reduction), not from a
+  fitted model, and is not part of either file.
+* **Cytokines were analysed descriptively** (percent of patients above LLOQ
+  and peak levels by dose) with no model, so there is nothing to package for
+  them.
+* **Covariate columns.** First-dose Css is carried by the canonical
+  average-concentration column `CAV` (under continuous infusion the
+  steady-state concentration is the average concentration).
+  `AUC_BLINATUMOMAB_CUM` is defined by the model's own `covariateData` entry.
