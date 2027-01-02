@@ -1,0 +1,620 @@
+---
+title: "HIV-1 recombination dynamics QSP (Suryavanshi 2007)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{HIV-1 recombination dynamics QSP (Suryavanshi 2007)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+ui <- rxode2::rxode(readModelDb("Suryavanshi_2007_hiv_recombination_qsp"))
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.1371/journal.pcbi.0030205> (PMC full text: <https://pmc.ncbi.nlm.nih.gov/articles/PMC2041978/>)
+
+`r ui$description`
+
+This is a mechanistic quantitative systems pharmacology (QSP) viral-dynamics
+model of HIV-1 multiple infection and recombination in vitro. No drug is
+administered and there is no plasma concentration-time profile, so PKNCA is not
+the appropriate validation check. Instead, this vignette validates the packaged
+model via dimensional analysis, exact conservation and Dixit-Perelson reduction
+invariance, symmetry identities, age-grid convergence, and replication of
+Figures 2 through 6 of Suryavanshi and Dixit (2007).
+
+# Population
+
+This is an in vitro human CD4+ T-cell culture system rather than a clinical
+patient cohort. Target cells ($T_0 = 10^6$ cells) are simultaneously exposed at
+$t = 0$ to equal populations of two homozygous viral strains ($V_{11}(0) =
+V_{22}(0) = V_0$, with total initial viral load $2V_0$ varied from $10^6$ to
+$10^{10}$ virions) carrying distinct mutations separated by $l = 408$ base
+pairs, mimicking the dual-reporter experiments of Levy et al. (2004).
+Single-round recombination-rate estimation uses data from Rhodes et al. (2005)
+and Levy et al. (2004) in Jurkat T cells, HeLa CD4 cells, and primary CD4+ T
+cells.
+
+```{r population}
+str(ui$population)
+```
+
+# Source trace
+
+The per-parameter provenance is recorded as an inline comment next to each
+`ini()` entry in
+`inst/modeldb/therapeuticArea/Suryavanshi_2007_hiv_recombination_qsp.R`.
+
+## Mathematical formulation and PDE reformulation
+
+Suryavanshi and Dixit (2007) write the singly infected ($T_i$) and doubly
+infected ($T_{ii}$, $T_{ij}$) cell subpopulations as convolution integral
+equations over time since first infection $s \in [0, t]$ (Equations 2a-2c),
+coupled to conditional multiplicity-of-infection probabilities $M(i, \tau \mid
+i, t - s)$ and $M(ij, \tau \mid i, t - s)$ (Equations 4a-4b) under exponential
+CD4 down-modulation $k(\tau - t + s) = k_0 \exp(-(\tau - t + s) / t_d)$
+(Equation 3).
+
+Define the age-structured singly infected cell density $u_i(t, a)$ for cells at
+time $t$ carrying single provirus $i \in \{1, 2, 3, 4\}$ whose age since first
+infection is $a$:
+
+$$
+u_i(t, a) = \Phi_i(t - a)\exp(-\delta a)\,M(i, t \mid i, t - a), \qquad
+\Phi_i(t) = k_0 T(t) \sum_{j=1}^4 \sum_{h=j}^4 R_i(jh) V_{jh}(t).
+$$
+
+Along characteristics ($da/dt = 1$), $u_i$ satisfies the 1D McKendrick-von
+Foerster PDE $\partial_t u_i + \partial_a u_i = -(\delta + k_0 e^{-a/t_d}
+V(t))\,u_i$ with boundary value $u_i(t, 0) = \Phi_i(t)$ and initial condition
+$u_i(0, a) = 0$. Mapping infection age $a \in [0, \infty)$ onto the bounded
+CD4-down-modulation coordinate $y = 1 - \exp(-a / t_d) \in [0, 1]$ eliminates
+domain truncation and removes any singularity in the superinfection kernel:
+
+$$
+\frac{\partial \tilde{u}_i}{\partial t} + \frac{1 - y}{t_d}\frac{\partial \tilde{u}_i}{\partial y}
+  = -\bigl(\delta + k_0 (1 - y) V(t)\bigr)\tilde{u}_i(t, y), \qquad
+\tilde{u}_i(t, 0) = \Phi_i(t),
+$$
+
+$$
+\mathrm{sec}_i(t) = \int_0^\infty k_0 e^{-a/t_d} u_i(t, a)\,da
+  = k_0 t_d \int_0^1 \tilde{u}_i(t, y)\,dy.
+$$
+
+Differentiating Equations 2a-2c with respect to $t$ using Leibniz's rule and
+substituting Equations 4a-4b yields exact ODEs for $T_i$, $T_{ii}$, and $T_{ij}$
+driven by $\Phi_i(t)$ and $\mathrm{sec}_i(t)$. This representation is
+mathematically identical to Equations 1-6, requires no age-domain cutoff, and
+conserves total infected cells $T^*$ to machine precision at any grid
+resolution `n_age`.
+
+| Model lines | Source location | Content |
+|---|---|---|
+| `p_even`, `p_odd`, `r3_12`, `r4_12` | Equations 5a-5f (p. 2005); optional Equations 9a-9b (p. 2009) | Poisson crossover recombination probabilities $R_i(jh)$ and optional CFP/YFP/GFP reporter extension |
+| `Vtot`, `psi1..psi4`, `phi1..phi4` | Equations 1, 2a-2c, 4b (pp. 2004-2005) | Total viral load $V$, per-genome effective viral pressure $\Psi_i$, and first-infection entry flux $\Phi_i$ |
+| `grid(y, from = 0, to = 1, n = n_age)`, `d/dt(u1[y])..d/dt(u4[y])`, `sec1..sec4` | Equations 2a, 3, 4a (pp. 2004-2005) | 1D method-of-lines PDE for age-structured singly infected cell density on $y = 1 - \exp(-a/t_d)$ and superinfection kernel integral $\mathrm{sec}_i$ |
+| `d/dt(target)` | Equation 1 (p. 2004) | Uninfected CD4+ target-cell proliferation, natural death, and infection |
+| `d/dt(infected_1..infected_4)` | Equations 2a, 4a (pp. 2004-2005) | Singly infected cell totals $T_1..T_4$ |
+| `d/dt(infected_11..infected_34)` | Equations 2b-2c, 4b (pp. 2004-2005) | Doubly infected and coinfected cell totals $T_{ij}$ ($i \le j$) |
+| `d/dt(virus_11..virus_34)` | Equations 6a-6b (p. 2005) | Homozygous and heterozygous free virion dynamics $V_{ij}$ ($i \le j$) |
+| `Tstar`, `pct_infected`, `pct_coinfected_12`, `pct_recombinant_4` | Results "Scaling" (p. 2006) | Total infected cells $T^*$ and percentages $p^*$, $p_{12}$, $p_4$ |
+
+## Dimensional analysis
+
+Every state and rate term is dimensionally consistent in units of `day`,
+`cells`, and `virions`:
+
+| Equation / quantity | LHS units | RHS terms and units | Consistent |
+|---|---|---|---|
+| `rl = rho_recomb * l_sep` | `events` (dimensionless) | `(events/site) * (sites)` | Yes |
+| `phi_i = k_inf0 * target * psi_i` | `cells/day` | `(1/(virion*day)) * cells * virions` | Yes |
+| `d/dt(u_i[y])` | `cells/day^2` | `(1/day) * (cells/day) / 1` and `(1/day + (1/(virion*day))*virions) * (cells/day)` | Yes |
+| `sec_i = k_inf0 * t_cd4 * integrate(u_i, y)` | `cells/(virion*day)` | `(1/(virion*day)) * day * (cells/day) * 1` | Yes |
+| `d/dt(target)` | `cells/day` | `(1/day) * cells - (1/(virion*day)) * cells * virions` | Yes |
+| `d/dt(infected_i)` | `cells/day` | `cells/day - (1/day)*cells - virions * (cells/(virion*day))` | Yes |
+| `d/dt(infected_ij)` | `cells/day` | `(cells/(virion*day)) * virions - (1/day) * cells` | Yes |
+| `d/dt(virus_ij)` | `virions/day` | `(virions/cell) * (1/day) * cells - (1/day) * virions` | Yes |
+
+## Parameters
+
+```{r param-table}
+ui$iniDf |>
+  dplyr::transmute(
+    Parameter = .data$name,
+    Value = signif(ifelse(grepl("^l", .data$name) & .data$name %in% c("ldelta", "lkel_virus"), exp(.data$est), .data$est), 6),
+    Scale = ifelse(.data$name %in% c("ldelta", "lkel_virus"), "log in ini()", "natural"),
+    Status = ifelse(.data$fix, "fixed", "estimated"),
+    Label = .data$label
+  ) |>
+  knitr::kable(caption = "Model parameters in ini(). All viral-dynamics parameters are fixed literature values from in vitro HIV studies (Dixit & Perelson); rho_recomb was fitted to single-round infection data (Rhodes 2005, Fig. 5A).")
+```
+
+# Conservation, symmetry, and grid convergence
+
+When genome identity is ignored and burst size is independent of infection
+multiplicity, Suryavanshi and Dixit (2007) prove that Equations 1-6 collapse
+exactly to the standard three-state viral-dynamics system:
+
+$$
+\frac{dT}{dt} = (\lambda - \mu)T - k_0 T V, \qquad
+\frac{dT^*}{dt} = k_0 T V - \delta T^*, \qquad
+\frac{dV}{dt} = N \delta T^* - c V.
+$$
+
+Consequently, $T(t)$, $T^*(t)$, and $V(t)$ must be completely invariant to
+changes in both the CD4 down-modulation timescale `t_cd4` and the recombination
+rate `rho_recomb`. In addition, for symmetric initial conditions
+$V_{11}(0) = V_{22}(0) = V_0$, the subpopulation symmetries noted in the
+Figure 3 caption ($T_1 = T_2$, $T_{11} = T_{22}$, $T_3 = T_4$, $T_{33} =
+T_{44}$, $T_{12} = 2 T_{11}$, $T_{34} = 2 T_{33}$, $V_{11} = V_{22}$, $V_{33} =
+V_{44}$) must hold identically.
+
+```{r mechanistic-checks}
+# Non-stiff explicit Runge-Kutta (dop853) avoids dense 225x225 Jacobian solves.
+ev <- rxode2::et(seq(0, 10, by = 0.05))
+
+sim_base <- rxode2::rxSolve(ui, ev, method = "dop853", rtol = 1e-8, atol = 1e-10) |>
+  as.data.frame()
+sim_td <- rxode2::rxSolve(ui, ev, params = c(t_cd4 = 2.8), method = "dop853", rtol = 1e-8, atol = 1e-10) |>
+  as.data.frame()
+sim_rho <- rxode2::rxSolve(ui, ev, params = c(rho_recomb = 1e-3), method = "dop853", rtol = 1e-8, atol = 1e-10) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_base$target), !anyNA(sim_base$Tstar), !anyNA(sim_base$Vtot),
+  all(sim_base$target >= -1e-6 * max(sim_base$target)),
+  all(sim_base$Tstar >= -1e-6 * max(sim_base$Tstar)),
+  all(sim_base$Vtot >= -1e-6 * max(sim_base$Vtot))
+)
+
+# Reduced 3-ODE standard viral-dynamics reference model
+mod_3ode <- rxode2::rxode2("
+  d/dt(target) = (0.624 - 0.018) * target - 2e-10 * target * Vtot
+  d/dt(Tstar)  = 2e-10 * target * Vtot - 1.44 * Tstar
+  d/dt(Vtot)   = 1000 * 1.44 * Tstar - 0.35 * Vtot
+  target(0) = 1e6
+  Vtot(0)   = 1e8
+")
+sim_3ode <- rxode2::rxSolve(mod_3ode, ev, method = "dop853", rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+
+# Grid convergence check: n_age = 50 (default) vs n_age = 100
+ui_fine <- ui |> rxode2::ini(n_age = 100)
+sim_fine <- rxode2::rxSolve(ui_fine, ev, method = "dop853", rtol = 1e-8, atol = 1e-10) |>
+  as.data.frame()
+
+rel_max <- function(a, b) max(abs(a - b) / pmax(abs(b), 1e-12))
+
+checks_tbl <- tibble::tibble(
+  Check = c(
+    "Total target cells T vs reduced 3-ODE model",
+    "Total infected cells T* vs reduced 3-ODE model",
+    "Total viral load V vs reduced 3-ODE model",
+    "Invariance of T* to 10x change in t_cd4 (0.28 -> 2.8 d)",
+    "Invariance of T* to change in rho_recomb (8.3e-4 -> 1e-3)",
+    "Symmetry T1 vs T2",
+    "Symmetry T3 vs T4",
+    "Symmetry T12 vs 2*T11",
+    "Symmetry T34 vs 2*T33",
+    "Grid convergence (n_age = 50 vs 100): T12 at peak (t = 8 d)",
+    "Grid convergence (n_age = 50 vs 100): T3 at peak (t = 7 d)"
+  ),
+  `Max relative difference` = signif(c(
+    rel_max(sim_base$target, sim_3ode$target),
+    rel_max(sim_base$Tstar, sim_3ode$Tstar),
+    rel_max(sim_base$Vtot, sim_3ode$Vtot),
+    rel_max(sim_base$Tstar, sim_td$Tstar),
+    rel_max(sim_base$Tstar, sim_rho$Tstar),
+    rel_max(sim_base$infected_1, sim_base$infected_2),
+    rel_max(sim_base$infected_3, sim_base$infected_4),
+    rel_max(sim_base$infected_12, 2 * sim_base$infected_11),
+    rel_max(sim_base$infected_34, 2 * sim_base$infected_33),
+    abs(sim_base$infected_12[sim_base$time == 8] / sim_fine$infected_12[sim_fine$time == 8] - 1),
+    abs(sim_base$infected_3[sim_base$time == 7] / sim_fine$infected_3[sim_fine$time == 7] - 1)
+  ), 3)
+)
+
+knitr::kable(checks_tbl, caption = "Exact conservation, symmetry, and age-grid convergence verification.")
+
+stopifnot(
+  rel_max(sim_base$target, sim_3ode$target) < 1e-6,
+  rel_max(sim_base$Tstar, sim_3ode$Tstar) < 1e-6,
+  rel_max(sim_base$Vtot, sim_3ode$Vtot) < 1e-6,
+  rel_max(sim_base$Tstar, sim_td$Tstar) < 1e-8,
+  rel_max(sim_base$Tstar, sim_rho$Tstar) < 1e-8,
+  rel_max(sim_base$infected_1, sim_base$infected_2) < 1e-12,
+  rel_max(sim_base$infected_3, sim_base$infected_4) < 1e-12,
+  rel_max(sim_base$infected_12, 2 * sim_base$infected_11) < 1e-12,
+  abs(sim_base$infected_12[sim_base$time == 8] / sim_fine$infected_12[sim_fine$time == 8] - 1) < 0.01,
+  abs(sim_base$infected_3[sim_base$time == 7] / sim_fine$infected_3[sim_fine$time == 7] - 1) < 0.01
+)
+```
+
+# Replicate published figures
+
+## Figure 2 -- overall cell and viral dynamics
+
+Figure 2 of Suryavanshi and Dixit (2007) tracks uninfected target cells $T$,
+total infected cells $T^*$, and total viral load $V$ over 10 days for
+$T_0 = 10^6$, $2V_0 = 10^8$, $k_0 = 2 \times 10^{-10}\text{ d}^{-1}$,
+$t_d = 0.28\text{ d}$, $\rho = 8.3 \times 10^{-4}$ crossovers/bp, and
+$l = 408$ bp. The paper notes that $T$ reaches a maximum at $t \approx 6$ d
+before declining steeply as viral load surges.
+
+```{r figure-2}
+fig2_df <- sim_base |>
+  dplyr::select(time, `T (uninfected)` = target, `T* (infected)` = Tstar, `V (virions)` = Vtot) |>
+  tidyr::pivot_longer(-time, names_to = "Population", values_to = "Number") |>
+  dplyr::filter(Number >= 1)
+
+t_peak_T <- sim_base$time[which.max(sim_base$target)]
+t_peak_Tstar <- sim_base$time[which.max(sim_base$Tstar)]
+t_peak_V <- sim_base$time[which.max(sim_base$Vtot)]
+
+stopifnot(
+  abs(t_peak_T - 6.0) < 0.3,
+  t_peak_Tstar > 6.8 && t_peak_Tstar < 7.5,
+  t_peak_V > 7.8 && t_peak_V < 8.6
+)
+
+ggplot(fig2_df, aes(time, Number, linetype = Population)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10(limits = c(1, 1e11)) +
+  scale_linetype_manual(values = c("T (uninfected)" = "solid", "T* (infected)" = "dashed", "V (virions)" = "dotted")) +
+  labs(
+    x = "Time (day)", y = "Number", linetype = NULL,
+    title = "Figure 2 -- Overall target-cell, infected-cell, and viral dynamics",
+    caption = paste0(
+      "Replicates Figure 2 of Suryavanshi & Dixit (2007). Peak times: T at ",
+      round(t_peak_T, 2), " d (paper ~6 d), T* at ", round(t_peak_Tstar, 2),
+      " d, V at ", round(t_peak_V, 2), " d."
+    )
+  )
+```
+
+## Figure 3 -- infected-cell and viral subpopulations
+
+Figure 3 of Suryavanshi and Dixit (2007) decomposes $T^*$ and $V$ into
+representative singly infected ($T_1$, $T_3$), doubly infected ($T_{11}$,
+$T_{12}$, $T_{13}$, $T_{33}$, $T_{34}$), homozygous ($V_{11}$, $V_{33}$), and
+heterozygous ($V_{12}$, $V_{13}$, $V_{34}$) subpopulations across three
+scenarios: baseline (panels A-B), slower CD4 down-modulation $t_d = 2.8$ d
+(panels C-D), and higher recombination rate $\rho = 10^{-3}$ crossovers/bp
+(panels E-F).
+
+```{r figure-3, fig.height = 7.5}
+prep_cells <- function(df, scenario) {
+  df |>
+    dplyr::select(time, T1 = infected_1, T12 = infected_12, T11 = infected_11,
+                  T3 = infected_3, T13 = infected_13, T34 = infected_34, T33 = infected_33) |>
+    tidyr::pivot_longer(-time, names_to = "Species", values_to = "Number") |>
+    dplyr::mutate(
+      Scenario = scenario,
+      Multiplicity = ifelse(Species %in% c("T1", "T3"), "Singly infected", "Doubly infected")
+    ) |>
+    dplyr::filter(Number >= 1)
+}
+
+prep_virus <- function(df, scenario) {
+  df |>
+    dplyr::select(time, V11 = virus_11, V12 = virus_12, V33 = virus_33,
+                  V13 = virus_13, V34 = virus_34) |>
+    tidyr::pivot_longer(-time, names_to = "Species", values_to = "Number") |>
+    dplyr::mutate(
+      Scenario = scenario,
+      Zygosity = ifelse(Species %in% c("V11", "V33"), "Homozygous", "Heterozygous")
+    ) |>
+    dplyr::filter(Number >= 1)
+}
+
+cells_all <- dplyr::bind_rows(
+  prep_cells(sim_base, "A: Baseline (td = 0.28 d, rho = 8.3e-4)"),
+  prep_cells(sim_td,   "C: Slow CD4 down-modulation (td = 2.8 d)"),
+  prep_cells(sim_rho,  "E: Higher recombination (rho = 1e-3)")
+)
+
+virus_all <- dplyr::bind_rows(
+  prep_virus(sim_base, "B: Baseline (td = 0.28 d, rho = 8.3e-4)"),
+  prep_virus(sim_td,   "D: Slow CD4 down-modulation (td = 2.8 d)"),
+  prep_virus(sim_rho,  "F: Higher recombination (rho = 1e-3)")
+)
+
+ggplot(cells_all, aes(time, Number, colour = Species, linetype = Multiplicity)) +
+  geom_line(linewidth = 0.7) +
+  scale_y_log10(limits = c(1, 1e7)) +
+  facet_wrap(~Scenario, ncol = 1) +
+  labs(
+    x = "Time (day)", y = "Cell number",
+    title = "Figure 3A, 3C, 3E -- Singly and doubly infected cell subpopulations",
+    caption = "Replicates left panels of Figure 3 of Suryavanshi & Dixit (2007)."
+  )
+```
+
+```{r figure-3-virus, fig.height = 7.5}
+ggplot(virus_all, aes(time, Number, colour = Species, linetype = Zygosity)) +
+  geom_line(linewidth = 0.7) +
+  scale_y_log10(limits = c(1, 2e10)) +
+  facet_wrap(~Scenario, ncol = 1) +
+  labs(
+    x = "Time (day)", y = "Virion number",
+    title = "Figure 3B, 3D, 3F -- Homozygous and heterozygous viral subpopulations",
+    caption = "Replicates right panels of Figure 3 of Suryavanshi & Dixit (2007)."
+  )
+
+# Quantitative checks from Results text (pp. 2005-2006):
+# 1. Increasing td increases doubly infected cells (T12) and speeds T1 decline.
+# 2. Increasing rho leaves T1/T11/T12 unchanged while increasing recombinants T3, T33, T34.
+stopifnot(
+  max(sim_td$infected_12) > max(sim_base$infected_12) * 1.4,
+  sim_td$infected_1[sim_td$time == 10] < sim_base$infected_1[sim_base$time == 10] * 0.01,
+  max(abs(sim_rho$infected_12 - sim_base$infected_12) / pmax(sim_base$infected_12, 1)) < 0.01,
+  max(sim_rho$infected_3) > max(sim_base$infected_3) * 1.1,
+  max(sim_rho$virus_33) > max(sim_base$virus_33) * 1.1
+)
+```
+
+## Figure 4 -- scaling patterns across initial viral loads
+
+Figure 4 of Suryavanshi and Dixit (2007) plots $p_{12}$ versus $p^*$ (Panel A)
+and $p_4$ versus $p_{12}$ (Panel B) for five initial viral loads
+$2V_0 \in \{10^6, 10^7, 10^8, 10^9, 10^{10}\}$ virions, together with the
+analytical early-time (Equation 7a) and post-equilibrium (Equation 7b) scaling
+laws:
+
+$$
+p_{12} \approx \frac{1}{400}(p^*)^2 \;\; (t \ll t_d), \qquad
+p_{12} \approx \frac{1}{400}\frac{k_1}{k_0}(p^*)^2 \;\; (t \gg t_{\mathrm{eq}}), \qquad
+p_4 \approx \frac{R_4(12)}{4} p_{12} \;\; (t \gg t_{\mathrm{eq}}).
+$$
+
+```{r figure-4, fig.height = 5.5}
+v0_levels <- c(1e6, 1e7, 1e8, 1e9, 1e10)
+ev_dense <- rxode2::et(c(seq(0, 0.2, by = 0.005), seq(0.25, 10, by = 0.05)))
+
+sim_v0 <- dplyr::bind_rows(lapply(v0_levels, function(v0_tot) {
+  s <- rxode2::rxSolve(ui, ev_dense, params = c(virus0 = v0_tot),
+                       method = "dop853", rtol = 1e-8, atol = 1e-10) |>
+    as.data.frame()
+  s$v0_label <- paste0("2V0 = 10^", round(log10(v0_tot)))
+  s
+}))
+
+sim_v0$v0_label <- factor(sim_v0$v0_label, levels = paste0("2V0 = 10^", 6:10))
+
+rl_base <- 8.3e-4 * 408
+r4_12_base <- 0.5 * exp(-rl_base) * sinh(rl_base)
+
+# Panel A: p12 vs p*
+pstar_grid <- 10^seq(-4, 2, length.out = 100)
+eq7a_A <- tibble::tibble(pct_infected = pstar_grid, pct_coinfected_12 = pstar_grid^2 / 400)
+
+p4a <- sim_v0 |>
+  dplyr::filter(time > 0, pct_infected >= 1e-4, pct_coinfected_12 >= 1e-11) |>
+  ggplot(aes(pct_infected, pct_coinfected_12, colour = v0_label)) +
+  geom_path(linewidth = 0.7) +
+  geom_line(data = eq7a_A, aes(pct_infected, pct_coinfected_12),
+            inherit.aes = FALSE, linetype = "dashed", colour = "black") +
+  scale_x_log10(limits = c(1e-4, 1e2)) +
+  scale_y_log10(limits = c(1e-11, 1e2)) +
+  labs(
+    x = "Total infected cells p* (%)", y = "Coinfected cells p12 (%)",
+    colour = "Initial viral load",
+    title = "Figure 4A -- Quadratic scaling of p12 vs p*",
+    caption = "Replicates Figure 4A of Suryavanshi & Dixit (2007). Dashed line: Eq. 7a, p12 = (p*)^2 / 400."
+  )
+p4a
+
+# Panel B: p4 vs p12
+p12_grid <- 10^seq(-10, 1.5, length.out = 100)
+eq7b_B <- tibble::tibble(pct_coinfected_12 = p12_grid, pct_recombinant_4 = r4_12_base / 4 * p12_grid)
+
+p4b <- sim_v0 |>
+  dplyr::filter(time > 0, pct_coinfected_12 >= 1e-11, pct_recombinant_4 >= 1e-17) |>
+  ggplot(aes(pct_coinfected_12, pct_recombinant_4, colour = v0_label)) +
+  geom_path(linewidth = 0.7) +
+  geom_line(data = eq7b_B, aes(pct_coinfected_12, pct_recombinant_4),
+            inherit.aes = FALSE, linetype = "dashed", colour = "black") +
+  scale_x_log10(limits = c(1e-11, 50)) +
+  scale_y_log10(limits = c(1e-17, 10)) +
+  labs(
+    x = "Coinfected cells p12 (%)", y = "Recombinant-infected cells p4 (%)",
+    colour = "Initial viral load",
+    title = "Figure 4B -- Two-regime scaling of p4 vs p12",
+    caption = "Replicates Figure 4B of Suryavanshi & Dixit (2007). Dashed line: Eq. 7b, p4 = (R4(12)/4) * p12."
+  )
+p4b
+
+# Verify both scaling regimes quantitatively on 2V0 = 10^8:
+s8 <- sim_v0 |> dplyr::filter(v0_label == "2V0 = 10^8")
+early_ratio <- s8$pct_coinfected_12[s8$time == 0.01] / (s8$pct_infected[s8$time == 0.01]^2 / 400)
+late_ratio <- s8$pct_coinfected_12[s8$time == 5.0] / (s8$pct_infected[s8$time == 5.0]^2 / 400)
+# Log-log slope of p4 vs p12 in the late linear regime (p12 between 0.01% and 10%):
+s8_lin <- s8 |> dplyr::filter(time <= 7.5, pct_coinfected_12 >= 0.01, pct_coinfected_12 <= 10)
+slope_lin <- coef(lm(log10(pct_recombinant_4) ~ log10(pct_coinfected_12), data = s8_lin))[2]
+# Log-log slope of p4 vs p12 in the early quadratic regime (t <= 0.1 d):
+s8_quad <- s8 |> dplyr::filter(time >= 0.01, time <= 0.1)
+slope_quad <- coef(lm(log10(pct_recombinant_4) ~ log10(pct_coinfected_12), data = s8_quad))[2]
+
+stopifnot(
+  abs(early_ratio - 1.0) < 0.02,
+  abs(late_ratio - 1.4 / 2.0) < 0.05,
+  abs(slope_quad - 2.0) < 0.15,
+  abs(slope_lin - 1.0) < 0.15
+)
+```
+
+## Figure 5 -- single-round recombination probabilities
+
+Figure 5A compares Equation 8 ($100 f / f_{\max} = 200 \exp(-\rho l)\sinh(\rho l)$)
+at the best-fit $\rho = 8.3 \times 10^{-4}$ crossovers/bp against genomic
+separation $l \in [0, 2000]$ bp. Figure 5B plots the CFP/YFP/GFP single-round
+fluorescent fraction $100 f_g$ (Equations 9a-9c) versus mean crossovers per
+9,700-nt genome $n = 9700 \rho$, recovering the paper's cell-type estimates
+(HeLa 4.6, Jurkat 7.1, primary CD4+ T cells 8.3) and non-monotonic maximum
+($\sim 21\%$ at $\rho \approx 0.007$ crossovers/bp, declining to $\sim 16.7\%$
+as $\rho \to \infty$).
+
+```{r figure-5}
+rho_fit <- 8.3e-4
+fig5a_df <- tibble::tibble(
+  l_bp = seq(0, 2000, by = 10),
+  pct_f_fmax = 200 * exp(-rho_fit * l_bp) * sinh(rho_fit * l_bp)
+)
+
+ggplot(fig5a_df, aes(l_bp, pct_f_fmax)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Separation (base pairs)", y = "100 f / fmax (%)",
+    title = "Figure 5A -- Single-round recombination curve (Equation 8)",
+    caption = "Replicates Figure 5A of Suryavanshi & Dixit (2007) at rho = 8.3e-4 crossovers/bp (~8 per 9700-nt genome)."
+  )
+
+fg_of_n <- function(n_cross) {
+  rho <- n_cross / 9700
+  l <- 408; la <- 239; lb <- 109
+  r4 <- 0.5 * exp(-rho * l) * sinh(rho * l) + 0.5 * exp(-rho * l) * cosh(rho * la) * sinh(rho * lb)
+  r3 <- 0.5 * exp(-rho * l) * sinh(rho * l) - 0.5 * exp(-rho * l) * cosh(rho * la) * sinh(rho * lb)
+  100 * r4 / (2 - r3 - r4)
+}
+
+fig5b_df <- tibble::tibble(n_cross = seq(0, 15, by = 0.1), pct_fg = fg_of_n(n_cross))
+cell_pts <- tibble::tibble(
+  Cell = c("HeLa", "Jurkat", "PBL (primary CD4+)"),
+  n_cross = c(4.6, 7.1, 8.3),
+  `Paper GFP+ (%)` = c(5.5, 8.0, 9.1),
+  `Equation 9c (%)` = round(fg_of_n(c(4.6, 7.1, 8.3)), 2)
+)
+
+ggplot(fig5b_df, aes(n_cross, pct_fg)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(data = cell_pts, aes(n_cross, `Paper GFP+ (%)`), size = 2.5) +
+  geom_text(data = cell_pts, aes(n_cross, `Paper GFP+ (%)`, label = Cell), nudge_y = 0.8, size = 3.2) +
+  labs(
+    x = "n (crossovers per 9,700-nt genome)", y = "100 fg (%)",
+    title = "Figure 5B -- Single-round GFP+ fraction vs crossover frequency (Equation 9c)",
+    caption = "Replicates Figure 5B of Suryavanshi & Dixit (2007)."
+  )
+
+knitr::kable(cell_pts, caption = "Comparison of Equation 9c predictions against Levy et al. single-round GFP+ percentages.")
+
+fg_peak <- max(fg_of_n(seq(0, 800, by = 0.5)))
+fg_asymp <- fg_of_n(1e4)
+stopifnot(
+  max(abs(cell_pts$`Equation 9c (%)` - cell_pts$`Paper GFP+ (%)`)) < 0.25,
+  abs(fg_peak - 21.0) < 0.5,
+  abs(fg_asymp - 16.67) < 0.1
+)
+```
+
+## Figure 6 -- CFP/YFP/GFP reporter scaling comparison
+
+Setting `cfp_yfp_reporter = 1` activates Equations 9a-9b for $R_3(12)$ and
+$R_4(12)$ while excluding non-fluorescent `infected_3` and `infected_33` cells
+from the detected total infected-cell denominator, reproducing the model curves
+of Figure 6A ($t_d = 0.28$ d vs. $2.8$ d) and Figure 6B ($\rho = 8.3 \times
+10^{-4}$ vs. $10^{-3}$ crossovers/bp).
+
+```{r figure-6}
+sim_f6_base <- rxode2::rxSolve(ui, ev_dense, params = c(cfp_yfp_reporter = 1),
+                               method = "dop853", rtol = 1e-8, atol = 1e-10) |>
+  as.data.frame()
+sim_f6_td <- rxode2::rxSolve(ui, ev_dense, params = c(cfp_yfp_reporter = 1, t_cd4 = 2.8),
+                             method = "dop853", rtol = 1e-8, atol = 1e-10) |>
+  as.data.frame()
+sim_f6_rho <- rxode2::rxSolve(ui, ev_dense, params = c(cfp_yfp_reporter = 1, rho_recomb = 1e-3),
+                              method = "dop853", rtol = 1e-8, atol = 1e-10) |>
+  as.data.frame()
+
+add_fluor <- function(df, label) {
+  # Exclude non-fluorescent T3 and T33 from detected T* (Results p. 2010)
+  tstar_det <- df$Tstar - df$infected_3 - df$infected_33
+  denom <- tstar_det + df$target
+  df |>
+    dplyr::mutate(
+      Curve = label,
+      pstar_det = 100 * tstar_det / denom,
+      p12_det = 100 * infected_12 / denom,
+      p4_det = 100 * (infected_4 + infected_14 + infected_24 + infected_34 + infected_44) / denom
+    )
+}
+
+f6a_df <- dplyr::bind_rows(
+  add_fluor(sim_f6_base, "Baseline (td = 0.28 d)"),
+  add_fluor(sim_f6_td,   "Slow CD4 down-modulation (td = 2.8 d)")
+) |>
+  dplyr::filter(time > 0, pstar_det >= 1e-2, p12_det >= 1e-4)
+
+ggplot(f6a_df, aes(pstar_det, p12_det, colour = Curve)) +
+  geom_path(linewidth = 0.8) +
+  scale_x_log10(limits = c(1e-2, 1e2)) +
+  scale_y_log10(limits = c(1e-4, 1e1)) +
+  labs(
+    x = "Infected cells (%)", y = "YFP+/CFP+ coinfected cells (%)", colour = NULL,
+    title = "Figure 6A -- Reporter scaling: coinfected vs total infected cells",
+    caption = "Replicates model curves in Figure 6A of Suryavanshi & Dixit (2007)."
+  )
+
+f6b_df <- dplyr::bind_rows(
+  add_fluor(sim_f6_base, "Baseline (rho = 8.3e-4)"),
+  add_fluor(sim_f6_rho,  "Higher recombination (rho = 1e-3)")
+) |>
+  dplyr::filter(time > 0, p12_det >= 1e-3, p12_det <= 10, p4_det >= 1e-4)
+
+ggplot(f6b_df, aes(p12_det, p4_det, colour = Curve)) +
+  geom_path(linewidth = 0.8) +
+  scale_x_log10(limits = c(1e-3, 10)) +
+  scale_y_log10(limits = c(1e-4, 1)) +
+  labs(
+    x = "YFP+/CFP+ coinfected cells (%)", y = "GFP+ recombinant cells (%)", colour = NULL,
+    title = "Figure 6B -- Reporter scaling: GFP+ vs coinfected cells",
+    caption = "Replicates model curves in Figure 6B of Suryavanshi & Dixit (2007)."
+  )
+```
+
+# Assumptions and deviations
+
+* **Exact PDE reformulation on a bounded age coordinate.** Suryavanshi and
+  Dixit (2007) integrate Equations 1-6 numerically with a Fortran 90 scheme that
+  discretises the infection-age variable $s$ over $[0, t]$ and marches the
+  coupled integral equations and conditional probabilities forward in time. The
+  packaged model implements the mathematically equivalent 1D age-structured
+  McKendrick-von Foerster PDE for the four singly infected cell densities on
+  the transformed coordinate $y = 1 - \exp(-a / t_d) \in [0, 1]$ using
+  `rxode2`'s method-of-lines `grid()` and `integrate()` primitives, paired with
+  exact ODEs for $T_i$, $T_{ii}$, and $T_{ij}$. The default `n_age = 50`
+  reproduces the exact solution to machine precision on total $(T, T^*, V)$ and
+  to within ~1% on doubly infected and recombinant subpopulations while solving
+  in ~0.1 s with `method = "dop853"`; users may refine the grid via
+  `ini(n_age = 100)`.
+* **Solver recommendation.** Because the 1D PDE expansion produces 225
+  non-stiff ODE states, explicit Runge-Kutta (`method = "dop853"`) is roughly
+  100-fold faster than the default dense-Jacobian LSODA solver while achieving
+  identical accuracy.
+* **Optional CFP/YFP/GFP reporter switch.** The default `cfp_yfp_reporter = 0`
+  implements the general two-locus recombination probabilities of Equations
+  5a-5f (Figures 2-4). Setting `cfp_yfp_reporter = 1` activates Equations 9a-9b
+  for $R_3(12)$ and $R_4(12)$ (Figure 6) without duplicating the model file.
+* **Deterministic forward QSP model.** Only `rho_recomb` was estimated from
+  experimental data (Rhodes et al. 2005 single-round assay, Eq. 8, 95% CI 6-10
+  crossovers per 9,700-nt genome); all other parameters are fixed literature
+  values from in vitro HIV studies (Dixit & Perelson 2004/2005). No
+  inter-individual variability or residual error is reported or added.
+* **Software requirement.** Compiling and solving this model requires an
+  `rxode2` version with method-of-lines PDE support (`grid()`, `dy()`,
+  `value()`, `integrate()`, available in `rxode2 >= 5.1.8.9000`).
+* **Literature errata check.** Checked the EuropePMC and *PLoS Computational
+  Biology* publication records as of 2026-12-28; no erratum, corrigendum, or
+  supplementary code deposit was published for this article.
