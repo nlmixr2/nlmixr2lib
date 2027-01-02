@@ -308,15 +308,15 @@ test_that("the citation check finds an inline article and passes a list one", {
   dir.create(file.path(tmp, "vignettes", "articles"), recursive = TRUE)
   writeLines(
     c(
-      'Two_2020_drug <- function() {',
+      "Two_2020_drug <- function() {",
       '  reference <- c("Paper.", "FDA review.")',
       '  vignette <- "Two_2020_drug"',
-      '}'
+      "}"
     ),
     file.path(tmp, "inst", "modeldb", "Two_2020_drug.R")
   )
   writeLines(
-    c('One_2019_drug <- function() {', '  reference <- "Paper."', '  vignette <- "One_2019_drug"', '}'),
+    c("One_2019_drug <- function() {", '  reference <- "Paper."', '  vignette <- "One_2019_drug"', "}"),
     file.path(tmp, "inst", "modeldb", "One_2019_drug.R")
   )
   # The single-citation model keeps the inline form, so it must not be reported.

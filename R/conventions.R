@@ -881,7 +881,10 @@
     # included FFM and LBM. A model() DERIVED MULTIPLIER that merely raises a
     # ratio to an already-canonical exponent is not this parameter at all and
     # takes `allom_v`.
-    allo_v = "cov_wt_vc / cov_wt_vc_vp (or cov_ffm_/cov_lbm_ per the driving covariate); a derived multiplier is allom_v",
+    allo_v = paste(
+      "cov_wt_vc / cov_wt_vc_vp (or cov_ffm_/cov_lbm_ per the driving covariate);",
+      "a derived multiplier is allom_v"
+    ),
     dCLdWT = "cov_wt_cl",
     dVdWT = "cov_wt_vc",
     # #475 logit-scale fractions: F vs absorption-pathway split

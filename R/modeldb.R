@@ -1366,11 +1366,14 @@ addFileToModelDb <- function(dir, file, modeldb) {
 # `path`, so that retired signatures do not accumulate.
 .modeldbCachePrune <- function(path, keep = 6L) {
   files <- .collateListFiles(dirname(path), pattern = "^modeldb-cache-[0-9a-f]{12}[.]rds$", full.names = TRUE)
-  files <- setdiff(files, path)
+  # By name, not by path: the listing spells the directory as dirname() does
+  # (forward slashes on Windows), which `path` need not.
+  files <- files[basename(files) != basename(path)]
   if (length(files) < keep) {
     return(invisible(character()))
   }
-  old <- files[.collateOrder(file.mtime(files), decreasing = TRUE)][-seq_len(keep - 1L)]
+  newestFirst <- files[.collateOrder(file.mtime(files), decreasing = TRUE)]
+  old <- newestFirst[seq_along(newestFirst) > keep - 1L]
   unlink(old)
   invisible(old)
 }
