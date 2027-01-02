@@ -71,8 +71,6 @@ Skip_2014_nickel <- function() {
     )
   )
 
-  paper_specific_parameters <- c("tkchange")
-
   ini({
     # Exposure-scenario inputs ('When estimating model parameters, the
     # following data were used', Case Studies). These are measured quantities

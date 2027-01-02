@@ -23,6 +23,8 @@ example_models:
 - Francis_2020_lumefantrine.R
 - Kloosterboer_2020_pipamperone.R
 - Kong_2025b_piperacillin_tazobactam.R
+- Yeung_2025_indomethacin_cmh.R
+- Yeung_2025_indomethacin_vumc.R
 notes: 'Registered as a pair rather than a single integer stratum so that each level''s
   coefficient reads off the source table directly, following the precedent set in
   the `ASSAY_CMIA` Notes ("A pooled dataset that mixes CMIA, EMIT *and* LC-MS/MS needs

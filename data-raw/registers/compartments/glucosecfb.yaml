@@ -1,0 +1,16 @@
+names:
+- glucosecfb
+role: 'Change from baseline in blood / plasma glucose concentration (mg/dL),
+  `glucose(t) - glucose(0)`, used as the modelled PD endpoint in dose-response /
+  exposure-response models that fit the glucose increment directly rather than the
+  absolute concentration. **Sign convention: POSITIVE for a glucose rise** (the
+  glucose-raising effect of glucagon). Algebraic output in the founding model (a
+  static sigmoid-Emax dose-response with no ODE state).'
+example_models: FDA_2019_glucagon_dr.R
+notes: The `<state>cfb` suffix is the library-wide change-from-baseline convention
+  (maintainers' ruling 2026-09-11); follows the `das28cfb` / `crcfb` / `egfrcfb`
+  precedent. Companion to the absolute `glucose` state; use `glucosecfb` when the
+  paper's structural equation targets the change from baseline. A percent-change
+  variant should register a sibling rather than overload this name.
+gloss: canonical change-from-baseline blood glucose output
+section: Endogenous metabolic species

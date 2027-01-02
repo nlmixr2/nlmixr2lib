@@ -1,0 +1,256 @@
+---
+title: "Anti-ARS autoantibody titer in antisynthetase syndrome (Suzuki 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Anti-ARS autoantibody titer in antisynthetase syndrome (Suzuki 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5, message = FALSE)
+options(knitr.kable.NA = "")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Suzuki et al. (2026) followed serum anti-aminoacyl-tRNA synthetase (anti-ARS)
+autoantibody titers in a single-centre Japanese cohort with antisynthetase
+syndrome, comparing patients with isolated organ involvement (IOI, one of the
+four organ domains: interstitial lung disease, arthritis, characteristic rash,
+myositis) with patients with multiple organ involvement (MOI, two or more).
+Titers were measured with the MESACUP anti-ARS ELISA, which reads the Jo-1,
+PL-7, PL-12, EJ and KS specificities together and reports an index (positive at
+25 index or more).
+
+The longitudinal model is a linear mixed-effects model of the log-transformed
+titer, with group, time (days) and their interaction as fixed effects and a
+random patient intercept (Methods 'Statistical analyses'; Table 2):
+
+$$\log \mathrm{titer}(t) = \beta_0 + \beta_1\,\mathrm{MOI} + (\beta_2 + \beta_3\,\mathrm{MOI})\, t$$
+
+so the titer decays mono-exponentially, at a rate of $-\beta_2$ per day with IOI
+and $-(\beta_2 + \beta_3)$ per day with MOI. Treatment (glucocorticoids,
+tacrolimus and, in the MOI group, other immunosuppressants and rituximab) was
+chosen by the treating physicians and is not a term of the model, which
+therefore describes the titer course under treatment as given.
+
+* Citation: `r rxode2::rxode(readModelDb("Suzuki_2026_antisynthetase_antiars"))$reference`
+* Article: <https://doi.org/10.1002/acr2.90079> (PMC13239070)
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("Suzuki_2026_antisynthetase_antiars"))
+```
+
+# Population
+
+The full cohort is 23 patients (12 IOI, 11 MOI) seen between 2014 and 2024
+(Table 1): 15 women (65.2%), mean age 55.9 and 65.9 years in the two groups.
+The mixed-effects model uses the `r mod$population$n_subjects` treated
+patients with serial antibody data, 7 with IOI and 10 with MOI. Six of the
+seven treated IOI patients had nonspecific interstitial pneumonia alone (one
+with pleuritis) and one had organizing pneumonia; in the MOI group 9 of 11
+patients had skin and 9 had muscle involvement. Median follow-up was 15.8
+months (IOI) and 63.1 months (MOI), with a median of 126 and 84 days between
+antibody measurements.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Model form: log-titer linear in group, time and group x time, random patient intercept | | Methods 'Statistical analyses'; Table 2 footnote |
+| `lrbase` (intercept, IOI) | 3.8170 | Table 2 'Intercept' (SE 0.3443) |
+| `cov_dis_antisynthetase_multiorgan_lrbase` (MOI shift in intercept) | 1.0079 | Table 2 'MOI group' (SE 0.4433) |
+| `slope_time` (time slope, IOI, 1/day) | -0.0010 | Table 2 'Time, days' (SE 0.0003) |
+| `cov_dis_antisynthetase_multiorgan_slope_time` (MOI shift in slope, 1/day) | 0.0007 | Table 2 'MOI x time' (SE 0.0003) |
+| Time origin: days since the first antibody measurement | | Supplementary Figure 2 x-axis 'Days' |
+| Natural logarithm | | Inferred: 3.8170 back-transforms to 45.5 index (log10 would give 6,561 index, far above the observed 0-220) |
+| `DIS_ANTISYNTHETASE_MULTIORGAN` definition (two or more organ domains at diagnosis) | | Methods 'Group stratification' |
+| Random-intercept and residual variances | not reported | Table 2 |
+
+# Typical trajectories
+
+The model has no random effects, so a solve gives the population-marginal
+trajectory of each group. Observation rows only; there is no dose.
+
+```{r simulate}
+times <- seq(0, 2600, by = 10)
+events <- bind_rows(
+  data.frame(id = 1L, time = times, evid = 0L, DIS_ANTISYNTHETASE_MULTIORGAN = 0L),
+  data.frame(id = 2L, time = times, evid = 0L, DIS_ANTISYNTHETASE_MULTIORGAN = 1L)
+)
+sim <- as.data.frame(rxode2::rxSolve(mod, events = events, returnType = "data.frame", keep = "DIS_ANTISYNTHETASE_MULTIORGAN"))
+sim$group <- factor(ifelse(sim$DIS_ANTISYNTHETASE_MULTIORGAN == 1, "MOI", "IOI"), levels = c("IOI", "MOI"))
+stopifnot(!anyNA(sim$antiars), all(sim$antiars > 0))
+```
+
+```{r fig-trajectories, fig.cap = "Typical anti-ARS titer by organ-involvement group. Replicates the population-level marginal predictions of Figure 3C of Suzuki 2026 (solid lines; the published confidence bands and individual trajectories are not reproduced). The dashed line is the assay's positivity cut-off of 25 index."}
+ggplot(sim, aes(time, antiars, colour = group)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = 25, linetype = "dashed", colour = "grey40") +
+  labs(x = "Days since the first antibody measurement", y = "Anti-ARS titer (index)", colour = NULL) +
+  theme_bw()
+```
+
+## Closed-form check
+
+The solve is the Table 2 equation evaluated at the printed coefficients, so it
+must match it to numerical precision.
+
+```{r closed-form}
+b <- c(b0 = 3.8170, b1 = 1.0079, b2 = -0.0010, b3 = 0.0007)
+sim$closed_form <- exp(b[["b0"]] + b[["b1"]] * sim$DIS_ANTISYNTHETASE_MULTIORGAN +
+  (b[["b2"]] + b[["b3"]] * sim$DIS_ANTISYNTHETASE_MULTIORGAN) * sim$time)
+stopifnot(all(abs(sim$antiars / sim$closed_form - 1) < 1e-10))
+```
+
+## Derived kinetics
+
+```{r derived}
+derived <- sim |>
+  group_by(group) |>
+  summarise(
+    titer_day0 = antiars[time == 0],
+    slope_per_day = log(antiars[time == 1000] / antiars[time == 0]) / 1000,
+    .groups = "drop"
+  ) |>
+  mutate(
+    pct_change_per_day = 100 * (exp(slope_per_day) - 1),
+    half_life_days = log(2) / -slope_per_day,
+    days_to_25_index = ifelse(titer_day0 > 25, log(25 / titer_day0) / slope_per_day, 0)
+  )
+stopifnot(
+  abs(derived$titer_day0[derived$group == "IOI"] - exp(3.8170)) < 1e-6,
+  abs(derived$half_life_days[derived$group == "IOI"] - log(2) / 0.0010) < 1e-3,
+  abs(derived$half_life_days[derived$group == "MOI"] - log(2) / 0.0003) < 1e-3
+)
+derived |>
+  dplyr::rename(
+    "Group" = group,
+    "Titer at day 0 (index)" = titer_day0,
+    "Log-titer slope (1/day)" = slope_per_day,
+    "Change per day (%)" = pct_change_per_day,
+    "Half-life (days)" = half_life_days,
+    "Days to 25 index" = days_to_25_index
+  ) |>
+  knitr::kable(digits = c(0, 1, 4, 3, 0, 0))
+```
+
+The typical IOI titer halves in about `r round(derived$half_life_days[1])`
+days and falls to the assay's positivity cut-off at about
+`r round(derived$days_to_25_index[1])` days; the typical MOI titer starts
+`r round(exp(1.0079), 2)`-fold higher and halves only every
+`r round(derived$half_life_days[2])` days. The paper's statement that the
+decline is steeper with IOI (group x time interaction, P = 0.026) is the
+difference between these two slopes.
+
+# Cumulative antibody burden (PKNCA)
+
+The paper's primary metric is the area under the observed titer curve divided
+by the observation time (Figure 3B: median 33.7 index with IOI, 103.0 index
+with MOI). The patients' observation spans are not tabulated; the median
+follow-up of each group (15.8 and 63.1 months) is used here as the span. The
+typical curve is not the median of the individual curves, and the observation
+span is approximate, so this is a consistency check on the model's level and
+slope, not a reproduction: it asks that the typical-curve value lie within 25%
+of the published median.
+
+```{r pknca}
+span <- data.frame(group = c("IOI", "MOI"), span_days = c(15.8, 63.1) * 365.25 / 12)
+conc <- sim |>
+  inner_join(span, by = "group") |>
+  filter(time <= span_days) |>
+  select(group, id, time, antiars)
+stopifnot(!anyNA(conc$antiars))
+# Close each curve exactly at the span end, not at the last 10-day grid point.
+ends <- span |>
+  mutate(
+    id = ifelse(group == "IOI", 1L, 2L),
+    time = span_days,
+    antiars = exp(3.8170 + 1.0079 * (group == "MOI") + (-0.0010 + 0.0007 * (group == "MOI")) * span_days)
+  ) |>
+  select(group, id, time, antiars)
+conc <- bind_rows(conc, ends) |> arrange(group, id, time)
+
+intervals <- span |>
+  transmute(group, start = 0, end = span_days, auclast = TRUE)
+o_conc <- PKNCAconc(conc, antiars ~ time | group + id)
+o_data <- PKNCAdata(o_conc, intervals = intervals, options = list(auc.method = "linear"))
+nca <- as.data.frame(pk.nca(o_data))
+
+burden <- nca |>
+  filter(PPTESTCD == "auclast") |>
+  inner_join(span, by = "group") |>
+  mutate(normalized_auc = PPORRES / span_days) |>
+  select(group, normalized_auc)
+
+# Analytic integral of the exponential over the same span.
+burden$analytic <- with(
+  span,
+  exp(3.8170 + 1.0079 * (group == "MOI")) *
+    (exp((-0.0010 + 0.0007 * (group == "MOI")) * span_days) - 1) /
+    ((-0.0010 + 0.0007 * (group == "MOI")) * span_days)
+)
+burden$published_median <- c(33.7, 103.0)
+burden$pct_diff <- 100 * (burden$normalized_auc / burden$published_median - 1)
+stopifnot(
+  all(abs(burden$normalized_auc / burden$analytic - 1) < 1e-3),
+  all(abs(burden$pct_diff) < 25)
+)
+burden |>
+  dplyr::rename(
+    "Group" = group,
+    "Normalized AUC, typical curve (PKNCA, index)" = normalized_auc,
+    "Normalized AUC, typical curve (analytic, index)" = analytic,
+    "Published median (Figure 3B, index)" = published_median,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+The typical curves land `r sprintf("%+.0f%%", burden$pct_diff[1])` (IOI) and
+`r sprintf("%+.0f%%", burden$pct_diff[2])` (MOI) from the published medians,
+with the MOI burden `r round(burden$normalized_auc[2] / burden$normalized_auc[1], 1)`
+times the IOI burden (published medians: `r round(103.0 / 33.7, 1)` times).
+
+# Assumptions and deviations
+
+* **Typical-value model only.** Table 2 reports the fixed effects with their
+  standard errors but neither the random patient-intercept variance nor the
+  residual variance. The model therefore carries no random effect and no
+  residual-error model and simulates only the population-marginal trajectory.
+  No placeholder variances were introduced.
+* **Natural logarithm.** The paper says only that titers were
+  "log-transformed" (Python 3.10 / SciPy). The natural logarithm is the only
+  reading that puts the intercept (45.5 index for IOI, 124.6 index for MOI)
+  inside the observed titer range. Supplementary Figure 2 shows some IOI
+  titers at or near 0 index, which an untransformed logarithm cannot take;
+  if the authors used log(1 + titer), the back-transformed curve would differ
+  by at most 1 index.
+* **Time origin.** Time is days since each patient's first antibody
+  measurement, as on the x-axis of Supplementary Figure 2, where every
+  trajectory starts at day 0 (around diagnosis and treatment start).
+* **Rounded coefficients.** The two time coefficients are printed to four
+  decimal places (-0.0010 and 0.0007), about two significant figures, so the
+  slopes carry a rounding uncertainty of up to 5% (IOI) and 17% (MOI) on top of
+  their standard errors. The values are used as printed.
+* **Per-patient exploratory fits not encoded.** The Supplementary Methods fit
+  linear, mono-exponential and bi-exponential curves to each patient by
+  nonlinear least squares. Supplementary Table 1 reports only the selected
+  form, goodness-of-fit statistics and normalized AUCs, not the fitted
+  parameters, and these are individual rather than population fits, so they
+  are not part of the model.
+* **Internal inconsistencies in the source.** The abstract gives the IOI
+  baseline titer as median 84.1 (IQR 57.6-117.5, P = 0.007) whereas the Results
+  give 60.2 (IQR 47.7-112.8, P = 0.002); Table 1 lists mean ages of 65.9 (IOI)
+  and 55.9 (MOI) years, whereas the Results text says the MOI group was older
+  (65.9 vs 55.9 years); and the IOI_Case2 row of Supplementary Table 1 repeats
+  the normalized AUC (25.391) in the R-squared column. None of these affects
+  the Table 2 coefficients used here.
+* **Errata.** No erratum or correction was found for this article as of
+  2026-12-30.

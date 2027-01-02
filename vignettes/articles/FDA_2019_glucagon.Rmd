@@ -1,0 +1,373 @@
+---
+title: "Nasal glucagon PK / glucose PD and dose-response (FDA 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Nasal glucagon PK / glucose PD and dose-response (FDA 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Models and source
+
+This vignette packages the two population models reported in the FDA Office of
+Clinical Pharmacology review of NDA 210134 (BAQSIMI, glucagon nasal powder; Eli
+Lilly and Company). Both models were fitted by the **sponsor** and reviewed by
+the FDA; the review reproduces the sponsor's analysis reports.
+
+* `FDA_2019_glucagon_pkpd` &mdash; the Section 4.2 sequential population PK model
+  (one-compartment, first-order absorption) coupled to an indirect-response
+  glucose PD model (glucagon stimulates glucose production).
+* `FDA_2019_glucagon_dr` &mdash; the Section 4.3 static sigmoid-Emax dose-response
+  model for the change from baseline glucose at 30 minutes in adults.
+
+* Citation:
+
+```{r citation, echo = FALSE, results = "asis"}
+cat(paste0("    * ", rxode2::rxode(readModelDb("FDA_2019_glucagon_pkpd"))$reference, collapse = "\n"))
+cat("\n")
+cat(paste0("    * ", rxode2::rxode(readModelDb("FDA_2019_glucagon_dr"))$reference, collapse = "\n"))
+```
+
+* Review: [Drugs@FDA pediatric review, NDA 210134](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/480_210134%20glucagon%20clinpharm%20prea.pdf)
+
+# Population
+
+The population PK analysis pooled six clinical studies (IGBA, IGBB, IGBC, IGBD,
+IGBG, IGBI) of nasal glucagon (NG) and injectable glucagon (intramuscular, IMG,
+or subcutaneous, SCG), in paediatric and adult patients with type 1 or type 2
+diabetes and in healthy adults (study IGBD), across doses of 0.5-6 mg NG and
+0.5-1 mg injectable glucagon (review Table 5). The glucose PD analysis used five
+of the six studies (IGBD excluded). In four studies (IGBA, IGBB, IGBC, IGBI)
+blood glucose was lowered with exogenous insulin before glucagon ("insulin
+induction"). The dose-response analysis (Section 4.3) used the five adult
+studies IGBA, IGBC, IGBD, IGBG and IGBI.
+
+The pivotal study IGBI was a crossover of NG 3 mg versus IMG 1 mg during
+controlled insulin-induced hypoglycaemia in 70 adults (18-64 years) with type 1
+diabetes, using the commercially representative NG formulation. The subject
+counts of the pooled analyses are not tabulated in the review.
+
+The `population` metadata of each model is available programmatically, e.g.
+`readModelDb("FDA_2019_glucagon_pkpd")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its location in the
+review. The two tables collect them.
+
+**`FDA_2019_glucagon_pkpd` (Tables 8-9).**
+
+| Parameter | Value | Source |
+|-----------|-------|--------|
+| `lka` (Ka, IMG/SCG) | 1.39 /h | Table 8 |
+| `ltlag` (ALAG1, NG) | 0.0673 h | Table 8 |
+| `lcl` (CL/F) | 363 L/h | Table 8 |
+| `lvc` (V/F) | 37.3 L | Table 8 |
+| `lrbase` (BLGCG) | 64.3 pg/mL | Table 8 |
+| `lfdepot` (F1, IMG/SCG) | 1 (fixed) | Table 8 |
+| `cov_wt_cl` / `cov_wt_vc` | 0.75 / 1 (fixed) | Section 4.2 (standard allometry; 70 kg assumed) |
+| `cov_route_intranasal_fdepot` / `_ka` | -0.843 / 0.698 | Table 8 footnotes c-d |
+| `cov_study_igbg_igbi_fdepot` / `_ka` | 0.809 / 0.304 | Table 8 footnotes c-d |
+| `lkin` (Kin) | 104 mg/dL/h | Table 9, Eq. 5 |
+| `lkout` (Kout) | 1.11 /h | Table 9, Eq. 5 |
+| `lemax` (Emax) | 1.98 | Table 9 |
+| `lec50` (EC50) | 551 pg/mL | Table 9 |
+| `lkout_exp_famp` (insulin effect on Kout) | 4.48 | Table 9 |
+| `lkout_exp_thalf` (half-life of insulin effect) | 0.0548 h | Table 9 |
+| `cov_glu_bl_kin` / `cov_study_igbb_igbg_kin` | 0.00383 / -0.315 | Table 9 footnote c |
+| `cov_glu_bl_emax` / `cov_study_igbb_igbg_emax` | -0.00277 / 0.83 | Table 9 footnote e |
+| `cov_study_igbg_ec50` | 0.804 | Table 9 footnote d (assigned to IGBG) |
+| IIV (CL, V, BLGCG, Kout, EC50, insulin effect) | 29.9, 49.6, 107.2, 41.5, 226, 47.6 % | Tables 8-9 |
+| IOV (F1, Ka) | 57.3, 48.6 % | Table 8 |
+| Residual (glucagon / glucose) | 29.6 / 12.6 % | Tables 8-9 |
+
+**`FDA_2019_glucagon_dr` (Table 10).**
+
+| Parameter | Value | Source |
+|-----------|-------|--------|
+| `emax` | 81.0 mg/dL | Table 10 |
+| `cov_glu_bl_emax` (centred 57.6) | -0.00308 /(mg/dL) | Table 10 |
+| `led50` (ED50) | 1.29 mg | Table 10 |
+| `hill` | 2.25 | Table 10 |
+| IIV on Emax (additive normal) | 32.6 % | Table 10 |
+| Residual (additive) | 15.0 mg/dL | Table 10 |
+
+# PK / glucose PD model
+
+The Section 4.2 model is simulated for the three arms the review summarised in
+Table 2 at a median baseline glucose of 40 mg/dL: NG 3 mg, NG 2 mg (both using
+the finer-particle Study IGBI parameters) and IMG 1 mg, each in 200 virtual
+subjects.
+
+```{r pkpd-cohort}
+set.seed(2019)
+n_arm <- 200L
+
+make_pk_arm <- function(dose, nasal, label, id_offset) {
+  obs <- seq(0, 1.5, by = 0.02) # h; glucagon peaks and decays within ~0.5 h
+  doses <- tibble::tibble(id = seq_len(n_arm) + id_offset, time = 0, amt = dose, evid = 1L, cmt = "depot")
+  # Observe the glucose ODE state; rxSolve returns the algebraic glucagon
+  # observable `Cc` as a column alongside it (observing the `Cc` endpoint name
+  # directly is avoided per the nlmixr2lib vignette conventions).
+  samp <- tidyr::crossing(id = seq_len(n_arm) + id_offset, time = obs) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "glucose")
+  dplyr::bind_rows(doses, samp) |>
+    dplyr::mutate(
+      WT = 70, ROUTE_INTRANASAL = nasal, STUDY_IGBG_IGBI = 1L,
+      STUDY_IGBB_IGBG = 0L, STUDY_IGBG = 0L,
+      INSULIN_INDUCED_HYPOGLYCEMIA = 1L, GLU_BL = 40, OCC = 1L, arm = label
+    ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_pk <- dplyr::bind_rows(
+  make_pk_arm(3, 1L, "NG 3 mg", 0L),
+  make_pk_arm(2, 1L, "NG 2 mg", n_arm),
+  make_pk_arm(1, 0L, "IMG 1 mg", 2L * n_arm)
+)
+stopifnot(!anyDuplicated(unique(events_pk[, c("id", "time", "evid")])))
+```
+
+```{r pkpd-simulate}
+mod_pkpd <- readModelDb("FDA_2019_glucagon_pkpd")
+sim_pk <- rxode2::rxSolve(
+  mod_pkpd, events_pk,
+  keep = c("arm"), addlKeepsCov = FALSE, covsInterpolation = "locf"
+) |>
+  as.data.frame()
+# A failed subject returns NA in every row; fail here rather than hide it.
+stopifnot(!anyNA(sim_pk$Cc), !anyNA(sim_pk$glucose))
+```
+
+## Glucagon exposure (Figures 25, 27)
+
+`Cc` is the total measured glucagon: endogenous baseline plus the drug-derived
+concentration. The prediction interval below comes from the between-subject and
+inter-occasion variability.
+
+```{r fig-glucagon}
+vpc_gluc <- sim_pk |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(
+    lo = quantile(Cc, 0.05), med = quantile(Cc, 0.50), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc_gluc, aes(time * 60, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
+  geom_line() +
+  facet_wrap(~arm) +
+  labs(
+    x = "Time (min)", y = "Glucagon (pg/mL)",
+    title = "Glucagon exposure by arm",
+    caption = "Median (line) and 5th-95th percentile (band). Cf. review Figures 25, 27."
+  )
+```
+
+## Glucose response (Figures 26, 28)
+
+```{r fig-glucose}
+vpc_glu <- sim_pk |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(
+    lo = quantile(glucose, 0.05), med = quantile(glucose, 0.50),
+    hi = quantile(glucose, 0.95), .groups = "drop"
+  )
+ggplot(vpc_glu, aes(time * 60, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
+  geom_line() +
+  facet_wrap(~arm) +
+  labs(
+    x = "Time (min)", y = "Blood glucose (mg/dL)",
+    title = "Glucose response by arm (baseline 40 mg/dL)",
+    caption = "Median (line) and 5th-95th percentile (band). Cf. review Figures 26, 28."
+  )
+```
+
+The typical-value glucose rise at 30 minutes reproduces Table 2: the median
+change from a 40 mg/dL baseline is about 70, 66 and 71 mg/dL for NG 3 mg, NG 2 mg
+and IMG 1 mg, close to the review's geometric-mean increases of 73.5, 68.6 and
+74.6 mg/dL.
+
+```{r glucose-30min-check}
+g30 <- sim_pk |>
+  dplyr::filter(abs(time - 0.5) < 1e-6) |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(median_dBG = median(glucose) - 40, .groups = "drop")
+g30
+# Structural check: a mis-transcribed Kin, Emax or baseline centring would move
+# the whole 30-minute response by tens of mg/dL. Assert on the centre.
+published_dBG <- c("NG 3 mg" = 73.5, "NG 2 mg" = 68.6, "IMG 1 mg" = 74.6)
+stopifnot(all(abs(g30$median_dBG - published_dBG[g30$arm]) < 12))
+```
+
+# PKNCA validation of glucagon exposure
+
+Table 2 reports the geometric-mean Cmax and partial AUC(0-30 min) of glucagon.
+Table 2 is a simulation "including all sources of variability", so the
+proportional residual error (`propSd` = 0.296 in the model) is applied to the
+simulated glucagon concentration before NCA; NCA is computed over the first 30
+minutes.
+
+```{r pknca}
+set.seed(210134)
+prop_sd <- 0.296 # FDA_2019_glucagon_pkpd ini(): propSd (glucagon residual)
+conc_pk <- sim_pk |>
+  dplyr::filter(time <= 0.5) |>
+  dplyr::mutate(conc = pmax(Cc * (1 + prop_sd * rnorm(dplyr::n())), 0)) |>
+  dplyr::select(id, time, conc, arm)
+stopifnot(!anyNA(conc_pk$conc), all(conc_pk$conc >= -1e-6 * max(conc_pk$conc)))
+
+conc_obj <- PKNCA::PKNCAconc(conc_pk, conc ~ time | arm + id)
+dose_obj <- PKNCA::PKNCAdose(
+  events_pk |> dplyr::filter(evid == 1) |> dplyr::select(id, time, amt, arm),
+  amt ~ time | arm + id
+)
+intervals <- data.frame(start = 0, end = 0.5, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_geo <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  dplyr::group_by(arm, PPTESTCD) |>
+  dplyr::summarise(geomean = exp(mean(log(PPORRES))), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = geomean)
+nca_geo
+```
+
+```{r pknca-compare}
+published_pk <- tibble::tribble(
+  ~arm,       ~cmax_pub, ~auc_pub,
+  "NG 3 mg",  6390,      2090,
+  "NG 2 mg",  4390,      1410,
+  "IMG 1 mg", 4630,      1640
+)
+cmp_pk <- nca_geo |>
+  dplyr::left_join(published_pk, by = "arm") |>
+  dplyr::rename("Cmax sim (pg/mL)" = cmax, "AUC0-30 sim (pg*h/mL)" = auclast,
+                "Cmax pub" = cmax_pub, "AUC0-30 pub" = auc_pub)
+knitr::kable(cmp_pk, digits = 0, caption = "Simulated vs review Table 2 glucagon exposure (geometric means).")
+```
+
+The simulated glucagon geometric-mean Cmax and partial AUC are of the same
+magnitude as Table 2 and preserve the ordering (NG 3 mg > IMG 1 mg / NG 2 mg).
+The remaining under-prediction reflects the finite observation grid over a very
+rapid 15-minute peak and is not tuned.
+
+# Dose-response model
+
+The Section 4.3 model is algebraic: the 30-minute change from baseline glucose
+is a sigmoid-Emax function of the nasal glucagon dose, with an additive-normal
+between-subject term on Emax. The model is simulated over the dose and baseline
+grid of review Tables 11-12 to reproduce the probabilities of treatment success.
+
+```{r dr-simulate}
+set.seed(4468)
+mod_dr <- readModelDb("FDA_2019_glucagon_dr")
+n_cell <- 4000L
+dr_grid <- tidyr::crossing(GLU_BL = c(30, 40, 50, 60), DOSE = c(1, 2, 3, 6))
+dr_cells <- do.call(rbind, lapply(seq_len(nrow(dr_grid)), function(k) {
+  cell <- dr_grid[k, ]
+  ev <- tibble::tibble(id = seq_len(n_cell), time = 0, amt = 0, evid = 0L, cmt = "glucosecfb",
+                       DOSE = cell$DOSE, GLU_BL = cell$GLU_BL)
+  s <- as.data.frame(rxode2::rxSolve(mod_dr, ev, addlKeepsCov = FALSE))
+  tibble::tibble(
+    GLU_BL = cell$GLU_BL, DOSE = cell$DOSE,
+    p20 = mean(s$sim >= 20) * 100,
+    p70 = mean(cell$GLU_BL + s$sim >= 70) * 100
+  )
+}))
+```
+
+```{r dr-tables}
+tab11 <- dr_cells |>
+  dplyr::select(GLU_BL, DOSE, p20) |>
+  tidyr::pivot_wider(names_from = DOSE, values_from = p20, names_prefix = "NG ")
+knitr::kable(tab11, digits = 1, caption = "Simulated P(glucose rise >= 20 mg/dL at 30 min), %. Cf. review Table 11.")
+
+tab12 <- dr_cells |>
+  dplyr::select(GLU_BL, DOSE, p70) |>
+  tidyr::pivot_wider(names_from = DOSE, values_from = p70, names_prefix = "NG ")
+knitr::kable(tab12, digits = 1, caption = "Simulated P(glucose rises to >= 70 mg/dL at 30 min), %. Cf. review Table 12.")
+```
+
+```{r dr-check}
+# Published Table 11 / Table 12 cells (rows baseline 30/40/50/60; cols dose 1/2/3/6).
+pub11 <- c(75.3, 96.3, 97.9, 98.6, 72.5, 95.6, 97.4, 98.1,
+           71.2, 94.8, 96.9, 98.0, 69.6, 94.4, 96.4, 97.4)
+pub12 <- c(32.3, 83.5, 90.2, 93.2, 51.1, 90.7, 94.3, 96.1,
+           71.2, 94.8, 96.9, 98.0, 85.8, 97.5, 98.3, 98.9)
+sim11 <- dr_cells$p20[order(dr_cells$GLU_BL, dr_cells$DOSE)]
+sim12 <- dr_cells$p70[order(dr_cells$GLU_BL, dr_cells$DOSE)]
+# The additive-normal IIV reproduces every cell of Tables 11-12 to within a few
+# percentage points; assert on the worst-cell absolute error.
+stopifnot(max(abs(sim11 - pub11)) < 4, max(abs(sim12 - pub12)) < 4)
+```
+
+```{r fig-dr}
+set.seed(99)
+dr_curve <- tidyr::crossing(DOSE = seq(0, 6, by = 0.1), GLU_BL = 40)
+curve <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod_dr), dr_curve |> dplyr::mutate(id = dplyr::row_number(), time = 0, amt = 0, evid = 0L, cmt = "glucosecfb")))
+ggplot(curve, aes(DOSE, glucosecfb)) +
+  geom_line() +
+  labs(
+    x = "Nasal glucagon dose (mg)", y = "Change from baseline glucose at 30 min (mg/dL)",
+    title = "Dose-response at baseline glucose 40 mg/dL", caption = "Cf. review Figure 29."
+  )
+```
+
+# Assumptions and deviations
+
+- **Sponsor-fitted, FDA-reviewed.** Both models were estimated by the sponsor
+  (Eli Lilly) and reproduced in the FDA review; no values were re-estimated here.
+- **Allometric scaling (PK).** The review states that "standard allometry scaling
+  factors were applied to CL and V" without tabulating the exponents or the
+  reference weight. The maintainers used the canonical fixed exponents 0.75 on
+  CL/F and 1 on V/F with a 70 kg reference; this reproduces the adult and
+  paediatric VPCs (review Figure 25) and the Study IGBI profiles (Figure 27).
+- **Study effect on bioavailability / absorption is nasal-specific.** Table 8
+  footnotes c-d write the finer-particle study effect (IGBG/IGBI) without
+  explicitly gating it by route, but the particle-size mechanism is a nasal
+  powder property and the review's own statement that "the relative
+  bioavailability of NG was 28% in Study IGBI" (= 0.157 x 1.809) holds only when
+  the study effect is applied to the nasal route alone. The maintainers gate the
+  Study IGBG/IGBI effect on F1 and Ka by the nasal route, so injectable glucagon
+  keeps F1 = 1 and Ka = 1.39 /h.
+- **EC50 study effect assigned to IGBG.** Table 9 footnote d reads "study IGBB",
+  but the Table 9 parameter-row label ("Increase in EC50 for IGBG"), the
+  Section 4.2 prose ("Study IGBG has 80% higher EC50") and the Figure 26 VPC all
+  assign the +80.4% EC50 effect to Study IGBG; the maintainers follow IGBG.
+- **Swapped Kin/Kout unit labels.** Table 9 prints Kin with units h^-1 and Kout
+  with mg/dL/h, which are transposed; Equation 5 and the steady-state relation
+  Kin = Kout x baseline glucose establish Kin = 104 mg/dL/h and Kout = 1.11 /h.
+- **Garbled Emax covariate footnote.** Table 9 footnote e prints malformed
+  parentheses; Equations 1 and 4 and the Section 4.2 prose establish
+  Emax = TVEmax x (1 + 0.83 x I1) x (1 - 0.00277 x (baseline glucose - 54.00)).
+- **Insulin carryover uses absolute time.** The review's insulin-on-Kout
+  carryover is exp(-k t) with t = time after the glucagon dose. It is encoded
+  with the model time `t`; build single-dose event tables with the glucagon dose
+  at t = 0 (the clinical design is single-dose rescue glucagon). The equivalent
+  `tad()` form is not used because it evaluates to a non-finite value at solver
+  initialisation.
+- **Glucagon concentration unit conversion.** Dose is in mg and V/F in L, so
+  `central / vc` is mg/L; the model multiplies by 1e6 to report the pg/mL of the
+  review's tables.
+- **Inter-occasion variability.** Table 8 reports IOV on F1 and Ka without
+  fixing the number of occasions; two occasions are encoded (the common
+  injectable-then-nasal design), each carrying the printed IOV variance. A
+  single-occasion simulation uses OCC = 1.
+- **Baseline glucose covariate.** Registered as the new canonical covariate
+  `GLU_BL` (pre-dose, non-fasting blood glucose), distinct from fasting plasma
+  glucose `FPG` and the time-varying glucose regressor `GLU`.
+- **Unreported subject counts.** The review does not tabulate the subject counts
+  of the pooled PK / PD / dose-response analyses, so `n_subjects` is `NA`.
+- No correction notice for this review was found on Drugs@FDA as of 2027-01-01.
+```

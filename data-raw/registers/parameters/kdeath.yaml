@@ -1288,5 +1288,9 @@ former_names:
   now: lkdeath_macrophage
   models: 1
   step: greek-fused
+- name: ldelta
+  now: lkdeath_infected
+  models: 1
+  step: merged-after-naming
 gloss: canonical constitutive cell-death / loss rate
 section: Paper-named mechanistic parameters

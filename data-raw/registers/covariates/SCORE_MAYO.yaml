@@ -17,6 +17,8 @@ example_models:
 - Mukherjee_2018_tofacitinib_endoimp_dose.R
 - Mukherjee_2018_tofacitinib_endoimp_cav.R
 - Mukherjee_2018_tofacitinib_endoimp_ctrough.R
+- FDA_2019_ustekinumab_w8_clinrem_us.R
+- FDA_2019_ustekinumab_w8_endoimp.R
 notes: 'Reference: the transform is model-specific and must be recorded per model
   (Mukherjee 2018 enters it as `SCORE_MAYO / 12`, uncentered). Member of the `SCORE_<INSTRUMENT>`
   family. The full instrument, distinct from `SCORE_PMAYO` (partial Mayo, 0-9: no

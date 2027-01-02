@@ -42,5 +42,13 @@ former_names:
   now: fa_diet
   models: 1
   step: short-names
+- name: fa0
+  now: fa_min
+  models: 1
+  step: merged-after-naming
+- name: faspan
+  now: fa_span
+  models: 1
+  step: merged-after-naming
 gloss: canonical fraction of the oral dose absorbed from the gut lumen
 section: Paper-named mechanistic parameters

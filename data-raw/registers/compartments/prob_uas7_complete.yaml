@@ -1,0 +1,13 @@
+names:
+- prob_uas7_complete
+role: Probability (0..1) of a complete response on the weekly urticaria activity score,
+  UAS7 = 0 (no itch and no hives over the 7-day scoring week), at a landmark visit
+  in chronic spontaneous (idiopathic) urticaria, from a static exposure-response logistic
+  model.
+example_models: FDA_2014_omalizumab_uas7.R
+notes: A probability output in `[0, 1]`, shape-validated by `conv$probOutputRegex`;
+  this entry is the required documentation. The landmark visit is not part of the
+  name and must be recorded per model (week 12 in the founding model). Distinct from
+  a well-controlled response (UAS7 <= 6), which needs its own name such as `prob_uas7_le6`.
+gloss: canonical complete UAS7 response probability output
+section: Paper-specific PD-endpoint output states
